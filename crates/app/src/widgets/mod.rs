@@ -10,4 +10,5 @@ pub mod loader;
 pub mod offline;
 pub mod row;
 pub mod shelf;
+pub mod swipe;
 pub mod switcher;

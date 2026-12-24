@@ -27,6 +27,7 @@ pub struct Collection {
     pub window: glib::WeakRef<Window>,
     pub hero: Hero,
     pub songs: Rc<Songs>,
+    list: glib::WeakRef<gtk::ListView>,
     pub going: Going,
     /// Play and Shuffle, if there's anything to play with.
     buttons: Vec<gtk::Button>,
@@ -56,6 +57,7 @@ impl Collection {
             ListOptions {
                 header: Some(hero.widget.clone().upcast()),
                 menu: Some(menu),
+                swiped: Some(songs.swiped()),
                 activate: Some(songs.activate()),
                 headings,
             },
@@ -71,6 +73,7 @@ impl Collection {
             window: window.downgrade(),
             hero,
             songs,
+            list: list.downgrade(),
             going: Going::default(),
             buttons,
             covers: RefCell::default(),
@@ -97,6 +100,12 @@ impl Collection {
         self.hero.title.set_label(title);
         self.hero.about.set_label(facts);
         self.hero.about.set_visible(!facts.is_empty());
+    }
+
+    pub fn to_top(&self) {
+        if let Some(list) = self.list.upgrade() {
+            list.scroll_to(0, gtk::ListScrollFlags::NONE, None);
+        }
     }
 
     /// Whether a kid's looking.

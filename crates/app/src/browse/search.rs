@@ -230,6 +230,7 @@ impl Search {
             ListOptions {
                 header: Some(self.top.whole.clone().upcast()),
                 menu: Some(self.songs.menu(page)),
+                swiped: Some(self.songs.swiped()),
                 activate: Some(Box::new(move |item| {
                     if let Some(this) = weak.upgrade() {
                         this.press(item);

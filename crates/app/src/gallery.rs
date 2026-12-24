@@ -223,7 +223,7 @@ fn library(window: &Window) -> Page {
     };
     let playlists = list::rows(
         &store((0..PLAYLISTS.len()).map(playlist)),
-        ListOptions { menu: Some(song_menu()), ..Default::default() },
+        ListOptions { menu: Some(song_menu()), swiped: Some(std::rc::Rc::new(|_| {})), ..Default::default() },
     );
     parts.add_titled(&scrolled(playlists.upcast_ref()), Some("playlists"), tr!(library_tab_playlists));
     let artists = list::rows(&store((0..60).map(artist)), ListOptions::default());
