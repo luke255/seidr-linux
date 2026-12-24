@@ -8,8 +8,8 @@ sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: seidr
 
-# Only what the app uses today. A job that needs another adds it here with its reason (network, sound,
-# Bluetooth and the rest come with the features that use them).
+# Only what the app uses today. A job that needs another adds it here with its reason (sound, Bluetooth and
+# the rest come with the features that use them).
 finish-args:
   # Its window.
   - --socket=wayland
@@ -18,6 +18,8 @@ finish-args:
   - --share=ipc
   # Drawing with the graphics card.
   - --device=dri
+  # The music server, and later the devices on the same network.
+  - --share=network
 
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin

@@ -24,7 +24,7 @@ that's Flatpak's job. The only places it will talk to:
 - **Google Cast speakers and TVs** on your local network, to list them and when you play on one. They get the music from
   your computer, never your login.
 
-Today's version talks to nothing at all: its Flatpak has no network access.
+Today's version talks to nothing at all: there's nowhere to sign in yet.
 
 Your password will stay on your computer, in the system keyring. It will go only to your server and, encrypted with a key
 the two agree, to a device you choose to sign in or play on. Signing a device in has you check a code on both screens. A

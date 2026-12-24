@@ -1,6 +1,8 @@
 //! The engine against a real Navidrome: a throwaway one with made-up music (`docs/TESTING.md`). Skipped unless
 //! `SEIDR_TEST_ND` names its folder; `scripts/test-server.sh` sees to that.
 
+#![allow(clippy::unwrap_used, reason = "a test: where it stops is what's wrong")]
+
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};

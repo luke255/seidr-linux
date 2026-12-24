@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 seidr-core = { path = "crates/core" }
+seidr-engine = { path = "crates/engine" }
 seidr-i18n = { path = "crates/i18n" }
 # As new as the GNOME 51 SDK: GTK 4.24, libadwaita 1.10.
 adw = { package = "libadwaita", version = "0.9.2", features = ["v1_10", "gtk_v4_24"] }

@@ -1542,6 +1542,7 @@ dependencies = [
  "gtk4",
  "libadwaita",
  "seidr-core",
+ "seidr-engine",
  "seidr-i18n",
 ]
 
