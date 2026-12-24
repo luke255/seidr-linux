@@ -1,0 +1,231 @@
+//! Settings: one page, its parts always in this order, with what few people change behind Advanced settings.
+//!
+//! A job adds its rows in `fill` with [`Preferences::add`], saying which part and whether they're advanced: that only hides
+//! them, and never resets what they set. Every new one has to be put on one side or the other.
+
+mod account_card;
+
+use std::cell::RefCell;
+
+use adw::prelude::*;
+use gtk::glib;
+use seidr_i18n::tr;
+
+use crate::{
+    state::{Kind, State},
+    whats_new,
+    window::Window,
+};
+
+/// In the order they show, after the account card and before the Advanced settings switch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Part {
+    Accounts,
+    /// Job A4-colours puts the colour picker here, then "Only on this device" (advanced).
+    Appearance,
+    Visualiser,
+    Playback,
+    Connection,
+    KidsAndGuests,
+    Library,
+    Reporting,
+    About,
+}
+
+impl Part {
+    const ALL: [Self; 9] = [
+        Self::Accounts,
+        Self::Appearance,
+        Self::Visualiser,
+        Self::Playback,
+        Self::Connection,
+        Self::KidsAndGuests,
+        Self::Library,
+        Self::Reporting,
+        Self::About,
+    ];
+
+    fn title(self) -> &'static str {
+        match self {
+            Self::Accounts => tr!(accounts_title),
+            Self::Appearance => tr!(settings_appearance),
+            Self::Visualiser => tr!(settings_visualiser),
+            Self::Playback => tr!(settings_playback_downloads),
+            Self::Connection => tr!(settings_connection),
+            Self::KidsAndGuests => tr!(accounts_kids_and_guests),
+            Self::Library => tr!(settings_library),
+            Self::Reporting => tr!(settings_reporting),
+            Self::About => tr!(settings_about),
+        }
+    }
+
+    /// Kids don't keep other kids' logins, or report problems.
+    fn is_for(self, kind: Option<Kind>) -> bool {
+        kind != Some(Kind::Kid) || !matches!(self, Self::KidsAndGuests | Self::Reporting)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Shown {
+    Always,
+    /// Only with Advanced settings on.
+    Advanced,
+}
+
+pub struct Preferences {
+    pub dialog: adw::PreferencesDialog,
+    state: State,
+    groups: [adw::PreferencesGroup; 9],
+    advanced: RefCell<Vec<gtk::Widget>>,
+}
+
+impl Preferences {
+    /// Adds a row (`AdwActionRow`, `AdwSwitchRow` and the like) to the end of a part.
+    pub fn add(&self, part: Part, row: &impl IsA<gtk::Widget>, shown: Shown) {
+        self.groups[part as usize].add(row);
+        if shown == Shown::Advanced {
+            self.advanced.borrow_mut().push(row.clone().upcast());
+        }
+    }
+
+    /// Shows a page over this one, with a Back of its own.
+    pub fn open(&self, page: &adw::NavigationPage) {
+        self.dialog.push_subpage(page);
+    }
+
+    /// Hides what's advanced, and any part left with nothing in it.
+    fn arrange(advanced: &[gtk::Widget], groups: &[(adw::PreferencesGroup, bool, bool)], on: bool) {
+        for row in advanced {
+            row.set_visible(on);
+        }
+        for (group, always, any) in groups {
+            group.set_visible(*always || (on && *any));
+        }
+    }
+}
+
+/// A row that opens another page.
+pub fn link(title: &str, hint: &str, icon: &str) -> adw::ActionRow {
+    let row = adw::ActionRow::builder().title(title).subtitle(hint).activatable(true).build();
+    row.add_prefix(&gtk::Image::from_icon_name(icon));
+    row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    row
+}
+
+/// A switch, pressed anywhere on its row.
+pub fn switch(title: &str, hint: &str, icon: &str) -> adw::SwitchRow {
+    let row = adw::SwitchRow::builder().title(title).subtitle(hint).build();
+    row.add_prefix(&gtk::Image::from_icon_name(icon));
+    row
+}
+
+/// Every job's rows.
+fn fill(preferences: &std::rc::Rc<Preferences>) {
+    let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
+    news.connect_activated(glib::clone!(
+        #[weak]
+        preferences,
+        move |_| preferences.open(&whats_new::page())
+    ));
+    preferences.add(Part::About, &news, Shown::Always);
+}
+
+pub fn dialog(window: &Window) -> adw::PreferencesDialog {
+    let state = window.state();
+    let dialog = adw::PreferencesDialog::builder()
+        .title(tr!(settings_title))
+        .search_enabled(true)
+        .content_width(640)
+        .content_height(720)
+        .build();
+    let page = adw::PreferencesPage::new();
+    dialog.add(&page);
+
+    let card = adw::PreferencesGroup::new();
+    card.add(&account_card::new(window));
+    page.add(&card);
+
+    let kind = state.kind();
+    let groups = Part::ALL.map(|part| adw::PreferencesGroup::builder().title(part.title()).build());
+    let preferences = std::rc::Rc::new(Preferences {
+        dialog: dialog.clone(),
+        state: state.clone(),
+        groups,
+        advanced: RefCell::default(),
+    });
+    fill(&preferences);
+    #[cfg(feature = "gallery")]
+    if window.is_gallery() {
+        crate::gallery::fill_preferences(&preferences);
+    }
+
+    let advanced = preferences.advanced.borrow().clone();
+    let groups: Vec<_> = Part::ALL
+        .into_iter()
+        .zip(&preferences.groups)
+        .map(|(part, group)| {
+            let rows: Vec<_> = (0..).map_while(|i| group.row(i)).collect();
+            let here = part.is_for(kind) && !rows.is_empty();
+            let always = here && rows.iter().any(|row| !advanced.contains(row));
+            page.add(group);
+            (group.clone(), always, here)
+        })
+        .collect();
+    Preferences::arrange(&advanced, &groups, state.advanced());
+
+    let last = adw::PreferencesGroup::new();
+    let all = switch(tr!(settings_advanced), tr!(settings_advanced_hint), "preferences-other-symbolic");
+    preferences.state.bind_property("advanced", &all, "active").sync_create().bidirectional().build();
+    last.add(&all);
+    page.add(&last);
+
+    // What it shows goes in above it, so stay with the switch rather than lose it off the bottom.
+    let to_the_end = glib::clone!(
+        #[weak]
+        page,
+        move || {
+            page.add_tick_callback({
+                let frames = std::cell::Cell::new(0);
+                move |page, _| {
+                    if let Some(a) = scroller(page.upcast_ref()).map(|s| s.vadjustment()) {
+                        a.set_value(a.upper() - a.page_size());
+                    }
+                    frames.set(frames.get() + 1);
+                    if frames.get() < 3 { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
+                }
+            });
+        }
+    );
+    let focus = gtk::EventControllerFocus::new();
+    focus.connect_enter({
+        let to_the_end = to_the_end.clone();
+        move |_| to_the_end()
+    });
+    all.add_controller(focus);
+    let handler = state.connect_advanced_notify(move |state| {
+        Preferences::arrange(&advanced, &groups, state.advanced());
+        if state.advanced() {
+            to_the_end();
+        }
+    });
+    let handler = RefCell::new(Some(handler));
+    dialog.connect_closed(move |_| {
+        if let Some(handler) = handler.take() {
+            state.disconnect(handler);
+        }
+    });
+    dialog
+}
+
+fn scroller(widget: &gtk::Widget) -> Option<gtk::ScrolledWindow> {
+    widget.downcast_ref::<gtk::ScrolledWindow>().cloned().or_else(|| {
+        let mut child = widget.first_child();
+        while let Some(c) = child {
+            if let found @ Some(_) = scroller(&c) {
+                return found;
+            }
+            child = c.next_sibling();
+        }
+        None
+    })
+}

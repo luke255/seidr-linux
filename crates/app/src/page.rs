@@ -1,0 +1,195 @@
+//! A screen: a header bar over something that loads. Every page in a tab is one of these, so they all behave alike:
+//! F5 refreshes them, Ctrl+F searches them, the keyboard lands on their main button, and they say when they're offline.
+
+use std::cell::{Cell, OnceCell, RefCell};
+
+use adw::{prelude::*, subclass::prelude::*};
+use gtk::{gio, glib, pango};
+use seidr_core::route::Route;
+use seidr_i18n::tr;
+
+use crate::{
+    widgets::{loader::Loader, offline},
+    window::Window,
+};
+
+mod imp {
+    use super::*;
+
+    #[derive(Default)]
+    pub struct Page {
+        pub header: adw::HeaderBar,
+        pub loader: OnceCell<Loader>,
+        pub main: glib::WeakRef<gtk::Widget>,
+        pub seen: Cell<bool>,
+        pub actions: gio::SimpleActionGroup,
+        pub close: gtk::Button,
+        pub spinner: adw::Spinner,
+        pub heading: gtk::Label,
+        pub route: RefCell<Option<Route>>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Page {
+        const NAME: &'static str = "SeidrPage";
+        type Type = super::Page;
+        type ParentType = adw::NavigationPage;
+    }
+
+    impl ObjectImpl for Page {}
+    impl WidgetImpl for Page {}
+
+    impl NavigationPageImpl for Page {
+        fn shown(&self) {
+            self.parent_shown();
+            // Coming back to a page, libadwaita returns the keyboard to where it was.
+            if !self.seen.replace(true) {
+                self.obj().focus_main();
+            }
+        }
+    }
+}
+
+glib::wrapper! {
+    pub struct Page(ObjectSubclass<imp::Page>)
+        @extends adw::NavigationPage, gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl Page {
+    /// Starts out loading: say `loader().ready()` once there's a body.
+    pub fn new(window: &Window, title: &str) -> Self {
+        let page: Self = glib::Object::builder().property("title", title).build();
+        let imp = page.imp();
+        page.insert_action_group("page", Some(&imp.actions));
+
+        imp.heading.set_css_classes(&["title"]);
+        imp.heading.set_ellipsize(pango::EllipsizeMode::End);
+        page.bind_property("title", &imp.heading, "label").sync_create().build();
+        let title = offline::title(&window.state(), &imp.heading, window.upcast_ref());
+        imp.header.set_title_widget(Some(&title));
+        // Only for the first page beside a list: header bars know when to show Back everywhere else.
+        imp.close.set_icon_name("go-previous-symbolic");
+        imp.close.set_tooltip_text(Some(tr!(common_back)));
+        imp.close.set_action_name(Some("win.back"));
+        imp.close.set_visible(false);
+        imp.header.pack_start(&imp.close);
+        imp.spinner.set_visible(false);
+        imp.header.pack_end(&imp.spinner);
+
+        let loader = Loader::new();
+        let view = adw::ToolbarView::builder().content(loader.widget()).build();
+        view.add_top_bar(&imp.header);
+        page.set_child(Some(&view));
+        imp.loader.set(loader).ok();
+        page
+    }
+
+    pub fn loader(&self) -> &Loader {
+        self.imp().loader.get().expect("made with the page")
+    }
+
+    /// The content, which scrolls: a list from `widgets::list`, or a box, which is kept to a readable width.
+    pub fn set_body(&self, body: &impl IsA<gtk::Widget>) {
+        let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).build();
+        if body.is::<gtk::Scrollable>() {
+            // A row wider than this is hard to follow across.
+            let wide = if body.is::<gtk::GridView>() { 1600 } else { 1000 };
+            let clamp = adw::ClampScrollable::builder().maximum_size(wide).tightening_threshold(wide).child(body);
+            scroller.set_child(Some(&clamp.build()));
+        } else {
+            scroller.set_child(Some(body));
+        }
+        self.loader().set_content(&scroller);
+    }
+
+    /// Buttons at the end of the header bar, from the edge inwards.
+    pub fn add_button(&self, button: &impl IsA<gtk::Widget>) {
+        self.imp().header.pack_end(button);
+    }
+
+    /// Something in place of the title: tabs, say.
+    pub fn set_title_widget(&self, widget: &impl IsA<gtk::Widget>) {
+        self.imp().header.set_title_widget(Some(widget));
+    }
+
+    /// F5 and Refresh in the menu: fetch it again. `set_refreshing` while it does.
+    pub fn on_refresh(&self, f: impl Fn() + 'static) {
+        self.action("refresh", f);
+    }
+
+    /// Ctrl+F. Without it, that goes to the Search tab.
+    pub fn on_search(&self, f: impl Fn() + 'static) {
+        self.action("search", f);
+    }
+
+    /// Asked to show one of its parts from the top, with nothing filtered (See all on Home, for Library).
+    pub fn on_show(&self, f: impl Fn(&str) + 'static) {
+        let action = gio::SimpleAction::new("show", Some(glib::VariantTy::STRING));
+        action.connect_activate(move |_, part| {
+            if let Some(part) = part.and_then(|part| part.str()) {
+                f(part);
+            }
+        });
+        self.imp().actions.add_action(&action);
+    }
+
+    fn action(&self, name: &str, f: impl Fn() + 'static) {
+        let action = gio::SimpleAction::new(name, None);
+        action.connect_activate(move |_, _| f());
+        self.imp().actions.add_action(&action);
+    }
+
+    /// Whether the page had such an action to run.
+    pub fn ask(&self, name: &str, value: Option<&glib::Variant>) -> bool {
+        let has = self.imp().actions.has_action(name);
+        if has {
+            self.imp().actions.activate_action(name, value);
+        }
+        has
+    }
+
+    /// Refreshing what's already on screen: a small spinner in the header, and everything stays put.
+    pub fn set_refreshing(&self, refreshing: bool) {
+        self.imp().spinner.set_visible(refreshing);
+    }
+
+    /// What the keyboard lands on when the page opens: Play on an album, the first row of a list.
+    pub fn set_main(&self, main: &impl IsA<gtk::Widget>) {
+        self.imp().main.set(Some(main.upcast_ref()));
+        // It may have finished loading after the page came up.
+        if self.is_mapped() && self.imp().seen.get() {
+            self.focus_main();
+        }
+    }
+
+    fn focus_main(&self) {
+        let (Some(root), Some(main)) = (self.root(), self.imp().main.upgrade()) else { return };
+        // Only from the header, or nowhere: never away from something somebody has gone to themselves.
+        let busy = root.focus().is_some_and(|focus| {
+            focus.is_ancestor(self.upcast_ref::<gtk::Widget>())
+                && !focus.is_ancestor(self.imp().header.upcast_ref::<gtk::Widget>())
+        });
+        if !busy {
+            main.grab_focus();
+        }
+    }
+
+    /// For a page beside its tab's list: it has nothing below it to go back to, so it gets a Back of its own.
+    pub(crate) fn set_beside(&self, beside: bool) {
+        self.imp().close.set_visible(beside);
+    }
+
+    /// Which page it is; a tab's first has none.
+    pub fn route(&self) -> Option<Route> {
+        self.imp().route.borrow().clone()
+    }
+
+    pub(crate) fn set_route(&self, route: &Route) {
+        self.imp().route.replace(Some(route.clone()));
+    }
+
+    pub(crate) fn add_start(&self, widget: &impl IsA<gtk::Widget>) {
+        self.imp().header.pack_start(widget);
+    }
+}

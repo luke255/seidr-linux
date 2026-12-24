@@ -1,0 +1,140 @@
+//! A cover with its title below, for shelves and grids. Made by [`super::list`] and [`super::shelf`].
+
+use std::cell::{OnceCell, RefCell};
+
+use gtk::{glib, pango, prelude::*, subclass::prelude::*};
+
+use super::{cover::Cover, item::Item, list::MenuFor};
+
+/// How wide a cover is on a shelf, in `sp`, and at most in pixels.
+const SHELF: f64 = 156.0;
+const LARGEST: f64 = 240.0;
+
+mod imp {
+    use super::*;
+
+    #[derive(Default)]
+    pub struct Card {
+        pub item: RefCell<Option<Item>>,
+        pub bindings: RefCell<Vec<glib::Binding>>,
+        pub handler: RefCell<Option<glib::SignalHandlerId>>,
+        pub parts: OnceCell<(Cover, gtk::Label, gtk::Label)>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Card {
+        const NAME: &'static str = "SeidrCard";
+        type Type = super::Card;
+        type ParentType = gtk::Box;
+    }
+
+    impl ObjectImpl for Card {}
+    impl WidgetImpl for Card {}
+    impl BoxImpl for Card {}
+}
+
+glib::wrapper! {
+    pub struct Card(ObjectSubclass<imp::Card>)
+        @extends gtk::Box, gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget, gtk::Orientable;
+}
+
+impl Card {
+    /// `fixed` for a shelf, whose height comes from its cards; otherwise as wide as its column.
+    pub fn new(menu_for: Option<MenuFor>, fixed: bool) -> Self {
+        let card: Self = glib::Object::builder()
+            .property("orientation", gtk::Orientation::Vertical)
+            .property("spacing", 6)
+            .property("valign", gtk::Align::Start)
+            .build();
+        card.add_css_class("item-card");
+        let cover = Cover::new(0);
+        // Always the height of two lines, so a shelf doesn't change height as cards scroll into it.
+        let title = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .wrap_mode(pango::WrapMode::WordChar)
+            .lines(2)
+            .ellipsize(pango::EllipsizeMode::End)
+            .max_width_chars(1)
+            .hexpand(true)
+            .halign(gtk::Align::Fill)
+            .build();
+        let subtitle = gtk::Label::builder()
+            .xalign(0.0)
+            .ellipsize(pango::EllipsizeMode::End)
+            .max_width_chars(1)
+            .css_classes(["caption", "dimmed"])
+            .build();
+        let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3).build();
+        words.append(&title);
+        words.append(&subtitle);
+        let clamp = adw::Clamp::builder().child(&words).build();
+        if fixed {
+            // However long the title, no wider than the cover.
+            cover.bind_property("size", &clamp, "maximum-size").build();
+            cover.bind_property("size", &clamp, "tightening-threshold").build();
+            let size = |settings: &gtk::Settings| {
+                // Bigger with larger text, rather than cutting every title short.
+                adw::LengthUnit::Sp.to_px(SHELF, Some(settings)).min(LARGEST) as i32
+            };
+            let settings = card.settings();
+            cover.set_size(size(&settings));
+            settings.connect_gtk_xft_dpi_notify(glib::clone!(
+                #[weak]
+                cover,
+                move |settings| cover.set_size(size(settings))
+            ));
+        }
+        card.append(&cover);
+        card.append(&clamp);
+        if let Some(menu_for) = menu_for {
+            super::list::add_pointer_menu(&card, menu_for, |card| card.item());
+        }
+        card.imp().parts.set((cover, title, subtitle)).ok();
+        card
+    }
+
+    pub fn item(&self) -> Option<Item> {
+        self.imp().item.borrow().clone()
+    }
+
+    pub fn set_item(&self, item: Option<&Item>) {
+        let imp = self.imp();
+        for binding in imp.bindings.take() {
+            binding.unbind();
+        }
+        if let (Some(old), Some(handler)) = (imp.item.take(), imp.handler.take()) {
+            old.disconnect(handler);
+        }
+        let (Some(item), Some((cover, title, subtitle))) = (item, imp.parts.get()) else { return };
+        imp.item.replace(Some(item.clone()));
+        let bind = |from, to: &gtk::Widget, prop| item.bind_property(from, to, prop).sync_create().build();
+        imp.bindings.replace(vec![
+            bind("title", title.upcast_ref(), "label"),
+            bind("subtitle", subtitle.upcast_ref(), "label"),
+            bind("cover", cover.upcast_ref(), "paintable"),
+            bind("icon", cover.upcast_ref(), "icon"),
+            bind("round", cover.upcast_ref(), "round"),
+        ]);
+        // An artist's name goes under the middle of a round picture.
+        let align = if item.round() { (0.5, gtk::Justification::Center) } else { (0.0, gtk::Justification::Left) };
+        for label in [title, subtitle] {
+            label.set_xalign(align.0);
+            label.set_justify(align.1);
+        }
+        let dim = glib::clone!(
+            #[weak(rename_to = card)]
+            self,
+            move |item: &Item| {
+                if item.available() {
+                    card.remove_css_class("unavailable");
+                } else {
+                    card.add_css_class("unavailable");
+                }
+            }
+        );
+        dim(item);
+        imp.handler.replace(Some(item.connect_available_notify(dim)));
+    }
+}

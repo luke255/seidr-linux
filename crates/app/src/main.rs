@@ -1,13 +1,33 @@
 //! Seiðr's window. GTK only: rules belong in `seidr-core`, work in `seidr-engine`.
 
+// The gallery uses every shared piece, so with it on (`scripts/checks/gallery.sh`) one that nothing needs is still noticed.
+#![cfg_attr(not(feature = "gallery"), allow(dead_code))]
+
 mod about;
 mod banner;
 mod config;
+#[cfg(feature = "gallery")]
+mod gallery;
+mod nav;
+mod page;
+mod player_bar;
+mod preferences;
+mod screens;
+mod sheets;
+mod shortcuts;
+mod state;
+mod tab_pane;
+mod toasts;
+mod welcome;
 mod whats_new;
+mod widgets;
 mod window;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
+use seidr_core::route::{Route, Tab};
+
+use crate::{sheets::Layer, window::Window};
 
 fn main() -> glib::ExitCode {
     seidr_i18n::init();
@@ -20,14 +40,36 @@ fn main() -> glib::ExitCode {
     // The same resource path for both ids: left alone it would follow the id.
     let app = adw::Application::builder().application_id(config::APP_ID).resource_base_path(config::RESOURCES).build();
     app.connect_startup(|app| {
-        app.add_action_entries([gio::ActionEntry::builder("quit")
-            .activate(|app: &adw::Application, _, _| app.quit())
-            .build()]);
-        app.set_accels_for_action("app.quit", &["<Control>q"]);
-        app.set_accels_for_action("window.close", &["<Control>w"]);
+        app.add_action_entries([
+            gio::ActionEntry::builder("quit").activate(|app: &adw::Application, _, _| app.quit()).build(),
+            // For notifications: they open the window if it's closed.
+            gio::ActionEntry::builder("now-playing")
+                .activate(|app: &adw::Application, _, _| {
+                    let window = show(app);
+                    window.close_sheet(Layer::Art);
+                    window.open_sheet(Layer::NowPlaying);
+                })
+                .build(),
+            gio::ActionEntry::builder("open-downloads")
+                .activate(|app: &adw::Application, _, _| show(app).open_in(Tab::Library, &Route::Downloads))
+                .build(),
+        ]);
+        shortcuts::set(app);
     });
     app.connect_activate(|app| {
-        app.active_window().unwrap_or_else(|| window::new(app).upcast()).present();
+        show(app);
     });
     app.run()
+}
+
+/// The window, made if there isn't one, in front.
+fn show(app: &adw::Application) -> Window {
+    let window = app.windows().into_iter().find_map(|w| w.downcast::<Window>().ok()).unwrap_or_else(|| {
+        let window = Window::new(app);
+        #[cfg(feature = "gallery")]
+        gallery::dress(&window);
+        window
+    });
+    window.present();
+    window
 }

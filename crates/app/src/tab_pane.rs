@@ -1,0 +1,204 @@
+//! One tab: its first page, and the pages opened from it. With room for both, the first page stays on the left and the others
+//! stack up on the right; otherwise they cover it. Nothing is rebuilt when the window's resized.
+
+use std::{cell::Cell, cell::RefCell, rc::Rc};
+
+use adw::prelude::*;
+use gtk::glib;
+use seidr_core::route::{Route, Tab};
+
+use crate::{nav, page::Page, screens, window::Window};
+
+pub struct TabPane {
+    tab: Tab,
+    window: glib::WeakRef<Window>,
+    split: adw::NavigationSplitView,
+    beside: adw::NavigationView,
+    /// There's room for two.
+    wide: Cell<bool>,
+    opened: Cell<bool>,
+    /// What had the keyboard in the first page when another was opened.
+    before: glib::WeakRef<gtk::Widget>,
+    first: RefCell<Option<Page>>,
+}
+
+fn make(window: &Window, route: &Route) -> Page {
+    let page = screens::page(window, route);
+    page.set_route(route);
+    page
+}
+
+impl TabPane {
+    pub fn new(window: &Window, tab: Tab) -> Rc<Self> {
+        let beside = adw::NavigationView::new();
+        let holder = adw::NavigationPage::builder().title(screens::title(tab)).child(&beside).build();
+        let split = adw::NavigationSplitView::builder()
+            .collapsed(true)
+            .content(&holder)
+            .sidebar_width_fraction(0.4)
+            .min_sidebar_width(300.0)
+            .max_sidebar_width(640.0)
+            .build();
+        let pane = Rc::new(Self {
+            tab,
+            window: window.downgrade(),
+            split,
+            beside,
+            wide: Cell::default(),
+            opened: Cell::default(),
+            before: glib::WeakRef::new(),
+            first: RefCell::default(),
+        });
+        nav::handle(
+            &holder,
+            glib::clone!(
+                #[weak]
+                pane,
+                move |route| pane.push(&route)
+            ),
+        );
+        // Back, by the header's button or a swipe, went to the first page.
+        pane.split.connect_show_content_notify(glib::clone!(
+            #[weak]
+            pane,
+            move |split| {
+                if !split.shows_content() && pane.opened.replace(false) {
+                    pane.arrange();
+                }
+            }
+        ));
+        // Not before it's out of sight: it slides away with its page still on it.
+        holder.connect_hidden(glib::clone!(
+            #[weak]
+            pane,
+            move |_| pane.sweep()
+        ));
+        for signal in ["pushed", "replaced"] {
+            pane.beside.connect_local(
+                signal,
+                false,
+                glib::clone!(
+                    #[weak]
+                    pane,
+                    #[upgrade_or]
+                    None,
+                    move |_| {
+                        pane.arrange();
+                        None
+                    }
+                ),
+            );
+        }
+        pane.beside.connect_popped(glib::clone!(
+            #[weak]
+            pane,
+            move |_, _| pane.arrange()
+        ));
+        pane.reset();
+        pane
+    }
+
+    pub fn widget(&self) -> &adw::NavigationSplitView {
+        &self.split
+    }
+
+    pub fn set_wide(&self, wide: bool) {
+        if self.wide.replace(wide) != wide {
+            self.arrange();
+        }
+    }
+
+    /// A page with nothing from before: for a start, or a different person.
+    pub fn reset(self: &Rc<Self>) {
+        self.close();
+        self.sweep();
+        let Some(window) = self.window.upgrade() else { return };
+        let first = screens::first(&window, self.tab);
+        window.furnish(&first);
+        nav::handle(
+            &first,
+            glib::clone!(
+                #[weak(rename_to = pane)]
+                self,
+                move |route| pane.replace(&route)
+            ),
+        );
+        self.split.set_sidebar(Some(&first));
+        self.first.replace(Some(first));
+    }
+
+    pub fn first(&self) -> Option<Page> {
+        self.first.borrow().clone()
+    }
+
+    /// The page on top, or the first with nothing on it.
+    pub fn top(&self) -> Option<Page> {
+        self.opened.get().then(|| self.beside.visible_page()).flatten().and_downcast().or_else(|| self.first())
+    }
+
+    /// Opens a page on top. The one already on top isn't opened again.
+    pub fn push(&self, route: &Route) {
+        if !self.opened.get() {
+            self.replace(route);
+        } else if self.top().is_none_or(|top| top.route().as_ref() != Some(route))
+            && let Some(window) = self.window.upgrade()
+        {
+            self.beside.push(&make(&window, route));
+        }
+    }
+
+    /// Opens a page from the first one, in place of any beside it.
+    fn replace(&self, route: &Route) {
+        let alone = self.beside.navigation_stack().n_items() == 1;
+        if self.opened.get() && alone && self.top().is_some_and(|top| top.route().as_ref() == Some(route)) {
+            return;
+        }
+        let Some(window) = self.window.upgrade() else { return };
+        if !self.opened.get() {
+            self.before.set(gtk::prelude::GtkWindowExt::focus(&window).as_ref());
+        }
+        self.beside.replace(&[make(&window, route).upcast()]);
+        self.opened.set(true);
+        self.arrange();
+        self.split.set_show_content(true);
+    }
+
+    /// Whether there was a page to go back from.
+    pub fn back(&self) -> bool {
+        self.opened.get() && (self.beside.pop() || self.close())
+    }
+
+    /// Back to the first page. Whether anything was open.
+    pub fn close(&self) -> bool {
+        if !self.opened.get() {
+            return false;
+        }
+        let two = !self.split.is_collapsed();
+        self.split.set_show_content(false);
+        if two {
+            self.sweep();
+            if let Some(before) = self.before.upgrade() {
+                before.grab_focus();
+            }
+        }
+        true
+    }
+
+    fn sweep(&self) {
+        if !self.opened.get() {
+            self.beside.replace(&[]);
+        }
+    }
+
+    fn arrange(&self) {
+        let two = self.wide.get() && self.opened.get();
+        if self.split.is_collapsed() == two {
+            self.split.set_collapsed(!two);
+        }
+        for (i, page) in self.beside.navigation_stack().iter::<glib::Object>().flatten().enumerate() {
+            if let Some(page) = page.downcast_ref::<Page>() {
+                page.set_beside(two && i == 0);
+            }
+        }
+    }
+}

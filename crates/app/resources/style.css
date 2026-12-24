@@ -1,0 +1,73 @@
+/* Shapes and spacing only. Colours come from libadwaita's variables, so the theme (src/theme) and a cover's colours reach
+   everything here without a rule of their own.
+
+   A highlight has 12px corners, as libadwaita's cards do. What sits inside it has 12 less the padding, so the two curves
+   share a centre: 4px in a row (8 of padding), 6px in a card (6 of padding). */
+
+cover {
+  border-radius: 6px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+cover.big { border-radius: 12px; }
+cover.round { border-radius: 9999px; }
+
+.items { background: none; }
+.items > row,
+.items > child {
+  border-radius: 12px;
+  padding: 0;
+}
+.item-row {
+  padding: 8px;
+  min-height: 48px;
+}
+.item-row > cover { border-radius: 4px; }
+.item-row > cover.round { border-radius: 9999px; }
+.item-row.playing label:first-child { color: var(--accent-color); }
+.item-row .badge { -gtk-icon-size: 12px; }
+.item-row.unavailable > cover,
+.item-row.unavailable > label,
+.item-row.unavailable > box,
+.item-card.unavailable { opacity: 0.4; }
+
+/* In em, so cards widen with larger text rather than cutting every title short. */
+.item-card { padding: 6px; }
+gridview.cards .item-card { min-width: 9.5em; }
+listview.shelf { padding: 0 12px; }
+gridview.cards { padding: 6px 12px 12px; }
+listview.items:not(.shelf) { padding: 6px 12px 12px; }
+
+.shelf-whole { margin-top: 18px; }
+.shelf-top { padding: 0 18px 6px; }
+
+.hero { padding: 18px 12px 24px; }
+.hero > cover { border-radius: 12px; }
+
+.offline-pill {
+  margin: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.side-foot { padding: 6px; }
+button.who { padding: 5px 8px; border-radius: 9999px; font-weight: normal; }
+
+.player-bar { padding: 6px 12px; }
+.player-bar.narrow { padding: 3px 6px; }
+.player-bar button.now-playing {
+  padding: 6px;
+  border-radius: 12px;
+  font-weight: normal;
+}
+.player-bar button.now-playing cover { border-radius: 6px; }
+.player-bar scale.seek { padding: 0; min-width: 60px; }
+.player-bar button.play { min-width: 40px; min-height: 40px; }
+
+/* Now Playing and the like: solid, over the pages. */
+.cover-all { background-color: var(--window-bg-color); color: var(--window-fg-color); }
+
+.account-card { padding: 18px; }
+.dot { min-width: 8px; min-height: 8px; border-radius: 9999px; background-color: color-mix(in srgb, currentColor 35%, transparent); }
+.dot.online { background-color: var(--success-color); }
