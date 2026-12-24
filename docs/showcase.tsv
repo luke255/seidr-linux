@@ -1,0 +1,10 @@
+# What the README says and shows of each feature. scripts/showcase-check.py checks it, and scripts/release.sh won't
+# release a version until it says it's reviewed for it. Adding or changing a feature? Update its row, and the README,
+# in the same commit. Before a release, go down the changelog against this list, then set the line below.
+#
+# Tab-separated: feature, phrase that must be in README.md or "-", pictures in docs/screenshots (no extension) or "-",
+# notes or "-". Shown nowhere at all? Say why in the notes.
+# Reviewed for: none
+What's New and About	What's New and About	-	Pictures come with the first real screens
+Privacy	The only places it will talk to	-	-
+What's kept on the server	What Seiðr keeps on your server	-	-

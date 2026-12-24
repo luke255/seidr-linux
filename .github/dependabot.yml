@@ -1,0 +1,8 @@
+# Weekly PRs to bump the SHA-pinned GitHub Actions in .github/workflows. Crates are bumped by hand, because
+# build-aux/cargo-sources.json has to change with them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
