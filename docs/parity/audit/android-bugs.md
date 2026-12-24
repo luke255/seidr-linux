@@ -202,7 +202,13 @@ By reading the change against 4fd3204b, except W5 and W6, for which `WrappedYear
 | Y4 | One listing without the kids' approved playlist empties the list and deletes all that kid's downloads | Two empty answers needed |
 | Y5 | An edit replayed against a cut-short playlist can be dropped as "already gone", or an undo take away the wrong copy | A short list is refused |
 | Y6 | A fetch dated in the future (a wrong clock) stops the daily re-check until the clock catches up | Fixed, tested |
-| Y7 | A server whose music is partly unmounted, or reinstalled empty, answers the same twice, so the downloads go | Kept as Android does, unless Luke wants a limit |
+| Y7 | A server whose music is partly unmounted, or reinstalled empty, answers the same twice, so the downloads go | Asks first: SYN-190 |
+
+## To add on Android (Luke's asked for these)
+
+| What | Why | Where it's described |
+| --- | --- | --- |
+| Ask before a sync deletes more than half of someone's downloads, and at least 50 songs (counted over 24 hours). Not for what they did on this device; a kid's account waits a day instead of asking | Music not mounted, or a server reinstalled empty, gives the same wrong answer twice, and the downloads go (Y7) | Row SYN-190 in `areas/SYN.tsv`, word for word the same behaviour. In Android's code: before `SyncEngine.filePass` and the claims it follows |
 
 ## What Linux should take from this
 
