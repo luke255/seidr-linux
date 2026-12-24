@@ -1,0 +1,185 @@
+//! One line of a list: a cover or a number, a title over a subtitle, a length, and the ⋮ menu. Made by [`super::list`].
+
+use std::cell::{OnceCell, RefCell};
+
+use gtk::{glib, pango, prelude::*, subclass::prelude::*};
+use seidr_i18n::tr;
+
+use super::{cover::Cover, item::Item, list::MenuFor};
+
+/// The cover's size in a row.
+const COVER: i32 = 48;
+/// A track's number, or the bars in its place while it plays: as wide as each other, so titles line up.
+const NUMBER: i32 = 36;
+
+mod imp {
+    use super::*;
+
+    #[derive(Default)]
+    pub struct Row {
+        pub item: RefCell<Option<Item>>,
+        pub bindings: RefCell<Vec<glib::Binding>>,
+        pub handlers: RefCell<Vec<glib::SignalHandlerId>>,
+        pub parts: OnceCell<Parts>,
+    }
+
+    pub struct Parts {
+        pub cover: Cover,
+        pub number: gtk::Label,
+        pub playing: gtk::Image,
+        pub title: gtk::Label,
+        pub subtitle: gtk::Label,
+        pub second: gtk::Box,
+        pub badge: gtk::Image,
+        pub trailing: gtk::Label,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Row {
+        const NAME: &'static str = "SeidrRow";
+        type Type = super::Row;
+        type ParentType = gtk::Box;
+    }
+
+    impl ObjectImpl for Row {}
+    impl WidgetImpl for Row {}
+    impl BoxImpl for Row {}
+}
+
+glib::wrapper! {
+    pub struct Row(ObjectSubclass<imp::Row>)
+        @extends gtk::Box, gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget, gtk::Orientable;
+}
+
+impl Row {
+    pub fn new(menu_for: Option<MenuFor>) -> Self {
+        let row: Self = glib::Object::builder().property("spacing", 12).build();
+        row.add_css_class("item-row");
+
+        let cover = Cover::new(COVER);
+        let number =
+            gtk::Label::builder().width_chars(3).width_request(NUMBER).css_classes(["numeric", "dimmed"]).build();
+        let playing = gtk::Image::builder()
+            .icon_name("seidr-playing-symbolic")
+            .css_classes(["accent"])
+            .width_request(NUMBER)
+            .build();
+        let title = gtk::Label::builder().xalign(0.0).ellipsize(pango::EllipsizeMode::End).build();
+        let subtitle = gtk::Label::builder()
+            .xalign(0.0)
+            .hexpand(true)
+            .ellipsize(pango::EllipsizeMode::End)
+            .css_classes(["caption", "dimmed"])
+            .build();
+        let badge = gtk::Image::builder().css_classes(["badge", "accent"]).build();
+        let second = gtk::Box::builder().spacing(6).build();
+        second.append(&badge);
+        second.append(&subtitle);
+        let words = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(3)
+            .valign(gtk::Align::Center)
+            .hexpand(true)
+            .build();
+        words.append(&title);
+        words.append(&second);
+        let trailing = gtk::Label::builder().css_classes(["numeric", "dimmed", "caption"]).build();
+        let menu = gtk::MenuButton::builder()
+            .icon_name("view-more-symbolic")
+            .valign(gtk::Align::Center)
+            .css_classes(["flat", "circular"])
+            .tooltip_text(tr!(common_more))
+            .visible(menu_for.is_some())
+            .build();
+        menu.set_focus_on_click(false);
+
+        for part in [cover.upcast_ref::<gtk::Widget>(), number.upcast_ref(), playing.upcast_ref()] {
+            row.append(part);
+        }
+        row.append(&words);
+        row.append(&trailing);
+        row.append(&menu);
+        if let Some(menu_for) = menu_for {
+            super::list::add_menu(&row, &menu, menu_for, |row| row.item());
+        }
+        let parts = imp::Parts { cover, number, playing, title, subtitle, second, badge, trailing };
+        row.imp().parts.set(parts).ok();
+        super::list::mark_opened(&row, Self::item);
+        row
+    }
+
+    pub fn item(&self) -> Option<Item> {
+        self.imp().item.borrow().clone()
+    }
+
+    /// Follows this item until told another, or none.
+    pub fn set_item(&self, item: Option<&Item>) {
+        let imp = self.imp();
+        for binding in imp.bindings.take() {
+            binding.unbind();
+        }
+        if let Some(old) = imp.item.take() {
+            for handler in imp.handlers.take() {
+                old.disconnect(handler);
+            }
+            old.hidden();
+        }
+        let (Some(item), Some(parts)) = (item, imp.parts.get()) else { return };
+        imp.item.replace(Some(item.clone()));
+        item.shown();
+
+        let bind = |from, to: &gtk::Widget, prop| item.bind_property(from, to, prop).sync_create().build();
+        let there = |from, to: &gtk::Widget| {
+            item.bind_property(from, to, "visible")
+                .transform_to(|_, text: String| Some(!text.is_empty()))
+                .sync_create()
+                .build()
+        };
+        imp.bindings.replace(vec![
+            bind("title", parts.title.upcast_ref(), "label"),
+            bind("subtitle", parts.subtitle.upcast_ref(), "label"),
+            there("subtitle", parts.second.upcast_ref()),
+            bind("trailing", parts.trailing.upcast_ref(), "label"),
+            there("trailing", parts.trailing.upcast_ref()),
+            bind("cover", parts.cover.upcast_ref(), "paintable"),
+            bind("icon", parts.cover.upcast_ref(), "icon"),
+            bind("round", parts.cover.upcast_ref(), "round"),
+            bind("badge", parts.badge.upcast_ref(), "icon-name"),
+            there("badge", parts.badge.upcast_ref()),
+            bind("badge-label", parts.badge.upcast_ref(), "tooltip-text"),
+        ]);
+        let update = glib::clone!(
+            #[weak(rename_to = row)]
+            self,
+            move |item: &Item| row.update(item)
+        );
+        update(item);
+        imp.handlers.replace(vec![
+            item.connect_playing_notify(update.clone()),
+            item.connect_number_notify(update.clone()),
+            item.connect_available_notify(update),
+        ]);
+    }
+
+    fn update(&self, item: &Item) {
+        let Some(parts) = self.imp().parts.get() else { return };
+        let (number, playing) = (item.number(), item.playing());
+        parts.number.set_label(&number.to_string());
+        parts.cover.set_visible(number == 0);
+        parts.number.set_visible(number != 0 && !playing);
+        parts.playing.set_visible(number != 0 && playing);
+        for (class, on) in [("playing", playing), ("unavailable", !item.available())] {
+            if on {
+                self.add_css_class(class);
+            } else {
+                self.remove_css_class(class);
+            }
+        }
+        if playing {
+            self.update_property(&[gtk::accessible::Property::Description(tr!(nav_now_playing))]);
+        } else {
+            self.reset_property(gtk::AccessibleProperty::Description);
+        }
+    }
+}

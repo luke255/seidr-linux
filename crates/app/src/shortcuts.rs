@@ -1,0 +1,92 @@
+//! Every keyboard shortcut, once: they're set from this table and Keyboard shortcuts lists it. One whose action isn't there
+//! isn't listed.
+
+use adw::prelude::*;
+use gtk::gio;
+use seidr_i18n::{Msg, msg};
+
+use crate::window::Window;
+
+struct Shortcut {
+    title: Msg,
+    keys: &'static [&'static str],
+    does: Does,
+}
+
+enum Does {
+    /// Whatever has the keyboard, except in a dialog.
+    Action(&'static str),
+    /// Told of here, done elsewhere: by GTK, or once nothing nearer wants the key (`Window::listen`).
+    Elsewhere,
+}
+
+use Does::{Action, Elsewhere};
+
+const SECTIONS: &[(Msg, &[Shortcut])] = &[
+    (
+        msg::shortcuts_general,
+        &[
+            Shortcut { title: msg::nav_search, keys: &["<Control>f"], does: Action("win.search") },
+            Shortcut { title: msg::menu_new_playlist, keys: &["<Control>n"], does: Action("win.new-playlist") },
+            Shortcut { title: msg::common_refresh, keys: &["<Control>r", "F5"], does: Action("win.refresh") },
+            Shortcut { title: msg::shortcuts_item_menu, keys: &["<Shift>F10", "Menu"], does: Elsewhere },
+            Shortcut { title: msg::common_main_menu, keys: &["F10"], does: Elsewhere },
+            Shortcut { title: msg::settings_title, keys: &["<Control>comma"], does: Action("win.settings") },
+            Shortcut { title: msg::shortcuts_title, keys: &["<Control>question"], does: Action("win.shortcuts") },
+            Shortcut { title: msg::shortcuts_close_window, keys: &["<Control>w"], does: Action("window.close") },
+            Shortcut { title: msg::shortcuts_quit, keys: &["<Control>q"], does: Action("app.quit") },
+        ],
+    ),
+    (msg::shortcuts_playback, &[Shortcut { title: msg::shortcuts_play_pause, keys: &["space"], does: Elsewhere }]),
+    (
+        msg::shortcuts_go_to,
+        &[
+            Shortcut { title: msg::nav_home, keys: &["<Alt>1"], does: Action("win.tab::home") },
+            Shortcut { title: msg::nav_search, keys: &["<Alt>2"], does: Action("win.tab::search") },
+            Shortcut { title: msg::nav_library, keys: &["<Alt>3"], does: Action("win.tab::library") },
+            Shortcut { title: msg::common_back, keys: &["Escape", "<Alt>Left"], does: Elsewhere },
+        ],
+    ),
+];
+
+pub fn set(app: &adw::Application) {
+    for shortcut in SECTIONS.iter().flat_map(|(_, shortcuts)| *shortcuts) {
+        if let Action(name) = shortcut.does {
+            app.set_accels_for_action(name, shortcut.keys);
+        }
+    }
+}
+
+pub fn dialog(window: &Window) -> adw::ShortcutsDialog {
+    let dialog = adw::ShortcutsDialog::new();
+    for (title, shortcuts) in SECTIONS {
+        let section = adw::ShortcutsSection::new(Some(title.text()));
+        let mut any = false;
+        for shortcut in *shortcuts {
+            if there(window, shortcut) {
+                section.add(adw::ShortcutsItem::new(shortcut.title.text(), &shortcut.keys.join(" ")));
+                any = true;
+            }
+        }
+        if any {
+            dialog.add(section);
+        }
+    }
+    dialog
+}
+
+fn there(window: &Window, shortcut: &Shortcut) -> bool {
+    let name = match shortcut.does {
+        Action(name) => name,
+        Elsewhere if shortcut.keys == ["space"] => "win.play-pause",
+        Elsewhere => return true,
+    };
+    match name.split("::").next().and_then(|name| name.split_once('.')) {
+        Some(("win", name)) => window.has_action(name),
+        Some(("app", name)) => {
+            window.application().is_some_and(|app| gio::prelude::ActionGroupExt::has_action(&app, name))
+        }
+        // GTK's own, such as window.close.
+        _ => true,
+    }
+}

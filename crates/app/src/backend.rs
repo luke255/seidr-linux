@@ -9,7 +9,7 @@ use gtk::prelude::*;
 use gtk::{gio, glib};
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 
-use crate::config;
+use crate::{config, state::State};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -19,7 +19,7 @@ thread_local! {
 }
 
 /// The one engine. Only from GTK's thread, between [`start`] and [`stop`].
-#[expect(dead_code, reason = "the first page that loads anything is job A2's")]
+#[allow(dead_code, reason = "the first page that loads anything is job A2's")]
 pub fn engine() -> Rc<Engine> {
     ENGINE.with_borrow(|e| e.clone().expect("the engine is started before any window"))
 }
@@ -90,4 +90,23 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
     window.connect_suspended_notify(look);
     window.connect_map(look);
     window.connect_unmap(look);
+}
+
+/// Keeps `state` told whether the server's there: the Offline pill, and rows that can't play without it.
+#[cfg_attr(feature = "gallery", allow(dead_code))]
+pub fn follow_status(state: &State) {
+    let mut status =
+        ENGINE.with_borrow(|e| e.as_ref().expect("the engine is started before any window").status.watch());
+    let state = state.downgrade();
+    glib::spawn_future_local(async move {
+        loop {
+            let online = status.borrow_and_update().online();
+            let Some(state) = state.upgrade() else { return };
+            state.set_online(online);
+            drop(state);
+            if status.changed().await.is_err() {
+                return;
+            }
+        }
+    });
 }
