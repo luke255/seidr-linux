@@ -1,0 +1,155 @@
+# What Android's numbered placeholders (%1$s, %2$d) are called here: name of the string, then the names in number order.
+# A plural is chosen by {count}. "size:.1" is a number shown with 1 decimal, "count:," one with the language's separators.
+account_check_failed	user
+account_check_failed_why	user error
+account_connect_failed	server error
+account_kid_is_admin	user
+accounts_code_progress	entered total
+accounts_create_failed	user error
+accounts_create_message	server
+accounts_exists	user
+accounts_forgot_message	user
+accounts_lock_title	user
+accounts_server_guest	server
+accounts_sign_out_title	user
+accounts_sign_out_with	users
+accounts_wait	time
+album_disc	number
+cast_load_failed	device song
+cast_taken	device
+cast_unreachable	device
+cert_imported	name
+cert_link_text	name server
+cert_link_text_signed_out	name
+cert_password_message	file
+common_albums	count
+common_approved_count	count
+common_by_owner	owner
+common_downloading_progress	done total
+common_downloads_removed	name
+common_duration_hr_min	hours minutes
+common_duration_min	minutes
+common_edit_failed	error
+common_size_gb	size:.1
+common_size_kb	size:.0
+common_size_mb	size:.0
+common_songs	count
+connect_lost_connection	device
+connect_lost_why	device error
+connect_no_answer	device
+connect_nobody_answered	device
+connect_not_allowed	device
+connect_peer_changed	device
+connect_peer_disconnected	device
+connect_peer_other_account	device
+connect_peer_signed_in	device
+connect_peer_unreachable	device
+connect_taken_over	device here
+connect_update_first	device
+connect_update_for_kids	device
+deleted_playlists_on	date
+downloads_edits_waiting	count
+downloads_failed	count
+downloads_free	size
+downloads_last_synced	when
+downloads_progress	done count size
+downloads_unchecked	count
+downloads_waiting	count
+history_added_since	count
+history_copy_name	name
+history_removed_since	count
+home_by_owner	owner
+kids_add_message	server
+kids_filter_warning	button
+kids_remove_description	user
+kids_remove_message	user
+kids_remove_title	user
+kids_setup_failed	error
+library_albums	count
+library_by_owner	owner
+library_downloading_left	count
+library_no_match	query
+library_songs	count
+listening_from	playlist
+listening_paused_who	user
+listening_playing_at	position length
+listening_through	device output
+listening_two	first second
+login_check_same_code	device
+login_check_this_code	device
+login_other_device_steps	device
+login_play_on_peer	device
+login_sign_in_peer	device
+login_sign_in_request	device user server
+login_sign_in_request_kid	device user server
+login_will_sign_in	user
+login_will_sign_in_kid	user
+menu_added_to	playlist
+menu_added_to_queue	count
+menu_already_in	playlist
+menu_created	playlist
+menu_report_no_playlist	playlist
+notif_downloading	count
+notif_storage_text	megabytes
+own_ask_text	device
+own_ask_there	device
+own_no_answer	device
+pair_intro	user
+pair_intro_kid	user
+pair_signed_in_as	device user
+pair_signing_in	device
+player_playing_for	user device
+player_playing_on	device
+playlist_by_owner	owner
+playlist_copied	playlist
+playlist_delete_title	playlist
+playlist_deleted	playlist
+playlist_put_back	playlist
+playlist_removed_from	playlist
+playlist_restored	playlist
+queue_next_from	name
+report_conflict	playlist
+report_failed	playlist error
+report_no_playlist	playlist
+report_queued	playlist
+report_removed	playlist
+search_context	query
+search_kind_album_by	artist
+search_kind_playlist	count
+search_kind_song_by	artist
+search_no_results	query
+settings_build	build
+settings_hide_lists_hint	first second third
+settings_replay_gain_coverage	percent
+settings_report_info	songs art lyrics
+settings_report_missing	playlists
+settings_server_kid	server
+share_asking	user
+share_declined	user
+share_ended	user
+share_joined	user
+share_left	user
+share_no_answer	user
+share_no_signal	user
+share_removed	user
+share_request	user
+share_with	user
+share_you_joined	user
+sleep_minutes	minutes
+sleep_set_until	time
+sleep_timer_until	time
+smart_created	playlist
+smart_days	count
+smart_quoted	text
+smart_refused	status
+smart_rules_count	count
+smart_saved	count
+vis_next_from	name
+vis_pack_downloading	percent
+vis_pack_missing	megabytes
+vissettings_delete_presets_hint	megabytes
+whatsnew_this_version	version
+wrapped_genres	count:,
+wrapped_hours	count:,
+wrapped_minutes	count:,
+wrapped_plays	count:,

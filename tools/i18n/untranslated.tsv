@@ -1,0 +1,26 @@
+# Android's strings that are never translated: constants in the code, never in the po files. Made by `i18n.py android`: don't edit.
+app_name	Seiðr
+downloads_kind_line	%1$s · %2$s
+downloads_summary	%1$s · %2$s
+kids_help_list_what	 – %1$s
+licences_androidx	AndroidX: Compose, Material 3, Media3, Room, WorkManager
+licences_apache2	Apache 2.0
+licences_app_by	github.com/luke255/seidr
+licences_app_name	Seiðr
+licences_coil	Coil
+licences_google	Google
+licences_gpl3	GNU GPL 3.0
+licences_jetbrains	JetBrains
+licences_khronos	The Khronos Group
+licences_kotlin	Kotlin, kotlinx.coroutines, kotlinx.serialization
+licences_lgpl21	GNU LGPL 2.1
+licences_licence_by	%1$s · %2$s
+licences_projectm	projectM 4.1.8
+licences_square	Square
+listening_more	%1$s +%2$d
+login_logo_description	Seiðr
+login_server_url_placeholder	https://music.example.com
+settings_app_version	Seiðr %1$s
+smart_range	%1$s – %2$s
+smart_rule_summary	%1$s %2$s %3$s
+smart_test_value	%1$s %2$s

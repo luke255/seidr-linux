@@ -1,0 +1,4410 @@
+# Polish translation of Seiðr.
+msgid ""
+msgstr ""
+"Project-Id-Version: seidr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: pl\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+#. Notifications and channels (sync/Notifications, DownloadWorker).
+#: android/strings.xml
+msgctxt "notif_channel_downloads"
+msgid "Downloads"
+msgstr "Pobieranie"
+
+#: android/strings.xml
+msgctxt "notif_channel_storage"
+msgid "Storage warnings"
+msgstr "Ostrzeżenia o pamięci"
+
+#. {count} is the number of tracks left to download.
+#: android/strings.xml
+#, python-brace-format
+msgctxt "notif_downloading"
+msgid "Downloading {count} track"
+msgid_plural "Downloading {count} tracks"
+msgstr[0] "Pobieranie {count} utworu"
+msgstr[1] "Pobieranie {count} utworów"
+msgstr[2] "Pobieranie {count} utworów"
+
+#: android/strings.xml
+msgctxt "notif_preparing"
+msgid "Preparing…"
+msgstr "Przygotowywanie…"
+
+#: android/strings.xml
+msgctxt "notif_storage_title"
+msgid "Downloads paused: storage full"
+msgstr "Pobieranie wstrzymane: brak miejsca"
+
+#. {megabytes} is a number of megabytes.
+#: android/strings.xml
+#, python-brace-format
+msgctxt "notif_storage_text"
+msgid "Free up about {megabytes} MB to continue. Nothing already downloaded was removed."
+msgstr "Zwolnij około {megabytes} MB, aby kontynuować. Nic z tego, co już pobrano, nie zostało usunięte."
+
+#. Playlist edits (PlaylistEditor): error text shown in toasts.
+#: android/strings.xml
+msgctxt "sync_server_error"
+msgid "Server error"
+msgstr "Błąd serwera"
+
+#: android/strings.xml
+msgctxt "sync_cant_reach"
+msgid "Can't reach the server"
+msgstr "Nie można połączyć się z serwerem"
+
+#. Connect: messages shown on this device, or sent to the other device. %1$s is a device name unless noted.
+#: android/strings.xml
+msgctxt "connect_not_signed_in"
+msgid "This device isn't signed in"
+msgstr "To urządzenie nie jest zalogowane"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_update_for_kids"
+msgid "Update Seiðr on {device} first: this version can't keep a kid's login safe"
+msgstr "Najpierw zaktualizuj Seiðr na urządzeniu {device}: ta wersja nie ochroni danych logowania dziecka"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_no_answer"
+msgid "{device} didn't answer"
+msgstr "{device} nie odpowiada"
+
+#. {error} is the technical reason the link failed.
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_lost_why"
+msgid "Lost {device}: {error}"
+msgstr "Utracono połączenie z urządzeniem {device}: {error}"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_peer_other_account"
+msgid "{device} is signed in as someone else"
+msgstr "Na urządzeniu {device} zalogowany jest ktoś inny"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_peer_changed"
+msgid "{device} has signed in or out. Try again in a moment."
+msgstr "Na urządzeniu {device} ktoś się zalogował lub wylogował. Spróbuj ponownie za chwilę."
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_peer_unreachable"
+msgid "Couldn't reach {device}. Is Seiðr open on it?"
+msgstr "Nie udało się połączyć z urządzeniem {device}. Czy Seiðr jest na nim otwarty?"
+
+#: android/strings.xml
+msgctxt "connect_playback_not_ready"
+msgid "Playback isn't ready yet"
+msgstr "Odtwarzanie nie jest jeszcze gotowe"
+
+#. Name shown for a nearby device that didn't announce one.
+#: android/strings.xml
+msgctxt "connect_device_fallback"
+msgid "Seiðr device"
+msgstr "Urządzenie Seiðr"
+
+#. In the messages from here to connect_not_allowed, {device} is a device's name (the one being played on), never a person.
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_peer_disconnected"
+msgid "{device} disconnected"
+msgstr "{device}: rozłączono"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_peer_signed_in"
+msgid "{device} signed in"
+msgstr "{device}: zalogowano"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_nobody_answered"
+msgid "No one answered on {device}"
+msgstr "Nikt nie odpowiedział na urządzeniu {device}"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_not_allowed"
+msgid "Not allowed on {device}"
+msgstr "Nie zezwolono na urządzeniu {device}"
+
+#. {device} is the name of the device that took over (not a person); {here} is this device's name. E.g. "Luke's phone is playing on Living Room TV now".
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_taken_over"
+msgid "{device} is playing on {here} now"
+msgstr "{device} odtwarza teraz na urządzeniu {here}"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_update_first"
+msgid "Update Seiðr on {device} first"
+msgstr "Najpierw zaktualizuj Seiðr na urządzeniu {device}"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "connect_lost_connection"
+msgid "Lost connection to {device}"
+msgstr "Utracono połączenie z urządzeniem {device}"
+
+#. Sign-in checks (Account). {server} is a server address or a username; {error} a technical error.
+#. {server} is the server's address; {error} a technical error.
+#: android/strings.xml
+#, python-brace-format
+msgctxt "account_connect_failed"
+msgid "Couldn't connect to {server}: {error}"
+msgstr "Nie udało się połączyć z serwerem {server}: {error}"
+
+#. After account_connect_failed, for a server with API keys (LMS).
+#: android/strings.xml
+msgctxt "account_api_key"
+msgid "If this server uses API keys, make one in its settings and enter it in place of your password."
+msgstr "Jeśli ten serwer używa kluczy API, utwórz klucz w jego ustawieniach i wpisz go zamiast hasła."
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "account_check_failed_why"
+msgid "Couldn't check {user}'s account: {error}"
+msgstr "Nie udało się sprawdzić konta {user}: {error}"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "account_check_failed"
+msgid "Couldn't check {user}'s account"
+msgstr "Nie udało się sprawdzić konta {user}"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "account_kid_is_admin"
+msgid "{user} is an admin on the server. A kid's account can't be an admin."
+msgstr "{user} ma na serwerze uprawnienia administratora. Konto dziecka nie może być kontem administratora."
+
+#: android/strings.xml
+msgctxt "account_not_grownup"
+msgid "Not signed in as a grown-up"
+msgstr "To nie jest konto osoby dorosłej"
+
+#. Kids (non-UI text).
+#: android/strings.xml
+msgctxt "kids_signed_in_as_kid"
+msgid "Signed in as a kid"
+msgstr "Zalogowano jako dziecko"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "kids_setup_failed"
+msgid "Couldn't set up the kids' playlists: {error}"
+msgstr "Nie udało się przygotować playlist dla dzieci: {error}"
+
+#. Bad reports (toasts). {playlist} is the name of a server playlist such as "Bad: Songs"; leave it untranslated.
+#: android/strings.xml
+#, python-brace-format
+msgctxt "report_no_playlist"
+msgid "No \"{playlist}\" playlist on the server"
+msgstr "Na serwerze nie ma playlisty „{playlist}”"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "report_removed"
+msgid "Removed from {playlist}"
+msgstr "Usunięto z playlisty {playlist}"
+
+#: android/strings.xml
+msgctxt "report_song_reported"
+msgid "Reported. This song will be skipped."
+msgstr "Zgłoszono. Ten utwór będzie pomijany."
+
+#: android/strings.xml
+msgctxt "report_art_reported"
+msgid "Reported the artwork"
+msgstr "Zgłoszono okładkę"
+
+#: android/strings.xml
+msgctxt "report_lyrics_reported"
+msgid "Reported the lyrics"
+msgstr "Zgłoszono tekst"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "report_queued"
+msgid "Offline: will update {playlist} when the server's back"
+msgstr "Offline: playlista {playlist} zaktualizuje się, gdy serwer wróci"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "report_conflict"
+msgid "Couldn't update {playlist}"
+msgstr "Nie udało się zaktualizować playlisty {playlist}"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "report_failed"
+msgid "Couldn't update {playlist}: {error}"
+msgstr "Nie udało się zaktualizować playlisty {playlist}: {error}"
+
+#. Visualiser (overlay, warning, activities).
+#: android/strings.xml
+msgctxt "vis_close"
+msgid "Close visualiser"
+msgstr "Zamknij wizualizację"
+
+#: android/strings.xml
+msgctxt "vis_now_playing"
+msgid "Now playing"
+msgstr "Teraz odtwarzane"
+
+#. As queue_next_in_queue: songs the user added with Add to queue.
+#: android/strings.xml
+msgctxt "vis_next_in_queue"
+msgid "Next in queue"
+msgstr "Następne w kolejce"
+
+#. {name} is the name of the playlist or album being played.
+#: android/strings.xml
+#, python-brace-format
+msgctxt "vis_next_from"
+msgid "Next from: {name}"
+msgstr "Następne z: {name}"
+
+#: android/strings.xml
+msgctxt "vis_next_from_queue"
+msgid "Next from: queue"
+msgstr "Następne z: kolejki"
+
+#: android/strings.xml
+msgctxt "vis_hide_preset"
+msgid "Hide preset"
+msgstr "Ukryj preset"
+
+#: android/strings.xml
+msgctxt "vis_love_preset"
+msgid "Love preset"
+msgstr "Dodaj preset do ulubionych"
+
+#: android/strings.xml
+msgctxt "vis_unlove_preset"
+msgid "Unlove preset"
+msgstr "Usuń preset z ulubionych"
+
+#: android/strings.xml
+msgctxt "vis_previous_preset"
+msgid "Previous preset"
+msgstr "Poprzedni preset"
+
+#: android/strings.xml
+msgctxt "vis_next_preset"
+msgid "Next preset"
+msgstr "Następny preset"
+
+#. Label over a preset being previewed from Settings.
+#: android/strings.xml
+msgctxt "vis_preview"
+msgid "Preview"
+msgstr "Podgląd"
+
+#: android/strings.xml
+msgctxt "vis_preset_hidden"
+msgid "Preset hidden. Settings → Visualiser brings it back."
+msgstr "Preset ukryty. Przywrócisz go w: Ustawienia → Wizualizacja."
+
+#: android/strings.xml
+msgctxt "vis_warning_title"
+msgid "Flashing lights"
+msgstr "Migające światła"
+
+#: android/strings.xml
+msgctxt "vis_warning_flat"
+msgid "Some presets flash, strobe and swirl quickly. That can trigger seizures in people with photosensitive epilepsy. If you feel unwell, look away and close the visualiser."
+msgstr "Niektóre presety szybko migają, błyskają i wirują. U osób z padaczką fotowrażliwą może to wywołać napad. Jeśli poczujesz się źle, odwróć wzrok i zamknij wizualizację."
+
+#: android/strings.xml
+msgctxt "vis_continue"
+msgid "Continue"
+msgstr "Dalej"
+
+#: android/strings.xml
+msgctxt "vis_not_now"
+msgid "Not now"
+msgstr "Nie teraz"
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "cast_unreachable"
+msgid "Couldn't reach {device}."
+msgstr "Nie udało się połączyć z {device}."
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "cast_taken"
+msgid "{device} is playing something else now."
+msgstr "{device} odtwarza teraz coś innego."
+
+#: android/strings.xml
+#, python-brace-format
+msgctxt "cast_load_failed"
+msgid "{device} couldn't play {song}."
+msgstr "{device} nie może odtworzyć {song}."
+
+#. Several accounts on one device: the picker, locks, pictures, the guest account.
+#: android/strings_accounts.xml
+msgctxt "accounts_title"
+msgid "Accounts"
+msgstr "Konta"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_who"
+msgid "Who's listening?"
+msgstr "Kto słucha?"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_add"
+msgid "Add account"
+msgstr "Dodaj konto"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_switch"
+msgid "Switch account"
+msgstr "Przełącz konto"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_switch_hint"
+msgid "Or add another one to this device"
+msgstr "Albo dodaj kolejne na tym urządzeniu"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_ask"
+msgid "Ask who's listening"
+msgstr "Pytaj, kto słucha"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_ask_hint"
+msgid "When Seiðr opens, rather than carrying on as the last person"
+msgstr "Przy otwieraniu Seiðr, zamiast kontynuować na ostatnim koncie"
+
+#. Locks
+#: android/strings_accounts.xml
+msgctxt "accounts_locked"
+msgid "Locked"
+msgstr "Zablokowane"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_lock"
+msgid "Lock"
+msgstr "Blokada"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_lock_off"
+msgid "Ask for a code before this account opens on this device"
+msgstr "Pytaj o kod przed otwarciem tego konta na tym urządzeniu"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_lock_off_shared"
+msgid "Off: anyone using this device can open this account"
+msgstr "Wyłączona: każdy, kto używa tego urządzenia, może otworzyć to konto"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_lock_on_pin"
+msgid "On, with a PIN"
+msgstr "Włączona, z kodem PIN"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_lock_change"
+msgid "Choose a new code for this account, or stop asking for one."
+msgstr "Wybierz nowy kod do tego konta albo przestań o niego pytać."
+
+#: android/strings_accounts.xml
+msgctxt "accounts_change"
+msgid "Change"
+msgstr "Zmień"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_remove_lock"
+msgid "Remove lock"
+msgstr "Usuń blokadę"
+
+#. {user}: username
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_lock_title"
+msgid "Lock {user}"
+msgstr "Zablokuj konto {user}"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_lock_choose_pin"
+msgid "Choose a four-digit PIN"
+msgstr "Wybierz czterocyfrowy PIN"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_lock_again"
+msgid "Once more, to check"
+msgstr "Jeszcze raz, dla pewności"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_lock_mismatch"
+msgid "Those didn't match. Start again."
+msgstr "Kody się różnią. Zacznij od nowa."
+
+#: android/strings_accounts.xml
+msgctxt "accounts_start_over"
+msgid "Start over"
+msgstr "Zacznij od nowa"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_enter_pin"
+msgid "Enter your PIN"
+msgstr "Wpisz swój PIN"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_wrong_code"
+msgid "That's not it. Try again."
+msgstr "To nie to. Spróbuj ponownie."
+
+#. {time}: minutes and seconds, e.g. 00:30
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_wait"
+msgid "Too many tries. Wait {time}."
+msgstr "Za dużo prób. Poczekaj {time}."
+
+#: android/strings_accounts.xml
+msgctxt "accounts_someone_else"
+msgid "Someone else"
+msgstr "Ktoś inny"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_forgot"
+msgid "Forgot your code?"
+msgstr "Nie pamiętasz kodu?"
+
+#. {user}: username
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_forgot_message"
+msgid "Enter the server password for {user} to take the lock off."
+msgstr "Wpisz hasło do serwera dla konta {user}, aby usunąć blokadę."
+
+#: android/strings_accounts.xml
+msgctxt "accounts_wrong_password"
+msgid "That's not the password."
+msgstr "To nie jest to hasło."
+
+#. For screen readers. {entered} of {total} characters of a code are in
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_code_progress"
+msgid "{entered} of {total} entered"
+msgstr "Wprowadzono {entered} z {total}"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_erase"
+msgid "Erase"
+msgstr "Usuń"
+
+#. Profile pictures
+#: android/strings_accounts.xml
+msgctxt "accounts_picture"
+msgid "Profile picture"
+msgstr "Zdjęcie profilowe"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_picture_hint"
+msgid "A photo, or a cover: choose Use as profile picture in any song's, album's, artist's or playlist's menu"
+msgstr "Zdjęcie albo okładka: wybierz Użyj jako zdjęcia profilowego w menu dowolnego utworu, albumu, wykonawcy lub playlisty"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_use_as_picture"
+msgid "Use as profile picture"
+msgstr "Użyj jako zdjęcia profilowego"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_picture_changed"
+msgid "Profile picture changed"
+msgstr "Zmieniono zdjęcie profilowe"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_picture_remove"
+msgid "Remove picture"
+msgstr "Usuń zdjęcie"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_picture_removed"
+msgid "Profile picture removed"
+msgstr "Usunięto zdjęcie profilowe"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_picture_unloadable"
+msgid "Couldn't load that cover"
+msgstr "Nie udało się wczytać tej okładki"
+
+#. Signing out. {user}: username, or usernames
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_sign_out_title"
+msgid "Sign out {user}?"
+msgstr "Wylogować konto {user}?"
+
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_sign_out_with"
+msgid "This also signs out: {users}."
+msgstr "Wylogowane zostaną też: {users}."
+
+#: android/strings_accounts.xml
+msgctxt "accounts_sign_out_message"
+msgid "Playback stops, and downloads no other account here uses are removed."
+msgstr "Odtwarzanie się zatrzyma, a pobrane utwory, których nie używa tu żadne inne konto, zostaną usunięte."
+
+#. The guest account
+#: android/strings_accounts.xml
+msgctxt "accounts_kids_and_guests"
+msgid "Kids and guests"
+msgstr "Dzieci i goście"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_guest"
+msgid "Guest"
+msgstr "Gość"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_add_guest"
+msgid "Add a guest account"
+msgstr "Dodaj konto gościa"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_add_guest_hint"
+msgid "For visitors: kids' music only, and nothing can be changed"
+msgstr "Dla odwiedzających: tylko muzyka dla dzieci i niczego nie można zmienić"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_guest_summary"
+msgid "Kids' music, read-only"
+msgstr "Muzyka dla dzieci, tylko do odczytu"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_guest_message"
+msgid "Guests hear the music you've approved for kids and the playlists people share. They can't change anything."
+msgstr "Goście słyszą muzykę zatwierdzoną dla dzieci i playlisty, które ludzie udostępniają. Nie mogą niczego zmieniać."
+
+#. {server}: server address
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_server_guest"
+msgid "{server} · Guest account"
+msgstr "{server} · Konto gościa"
+
+#: android/strings_accounts.xml
+msgctxt "common_read_only_guest"
+msgid "The guest account is read-only"
+msgstr "Konto gościa jest tylko do odczytu"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_create_new"
+msgid "New account"
+msgstr "Nowe konto"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_existing"
+msgid "Existing account"
+msgstr "Istniejące konto"
+
+#. {server}: server address
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_create_message"
+msgid "Makes an account on {server} with a random password. Nobody needs to know it: this device signs other devices in."
+msgstr "Tworzy na {server} konto z losowym hasłem. Nikt nie musi go znać: to urządzenie loguje inne urządzenia."
+
+#. {user}: username
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_exists"
+msgid "{user} is already on the server. Give them a new random password? Their old one stops working everywhere."
+msgstr "Konto {user} już jest na serwerze. Nadać mu nowe losowe hasło? Stare przestanie działać wszędzie."
+
+#: android/strings_accounts.xml
+msgctxt "accounts_take_over"
+msgid "New password"
+msgstr "Nowe hasło"
+
+#. {user}: username; {error}: error
+#: android/strings_accounts.xml
+#, python-brace-format
+msgctxt "accounts_create_failed"
+msgid "Couldn't create {user}: {error}"
+msgstr "Nie udało się utworzyć konta {user}: {error}"
+
+#: android/strings_accounts.xml
+msgctxt "accounts_protect_yours"
+msgid "Added. You can lock your own account in Settings."
+msgstr "Dodano. Własne konto możesz zablokować w Ustawieniach."
+
+#. Downloads
+#: android/strings_accounts.xml
+msgctxt "accounts_other_downloads"
+msgid "Other accounts"
+msgstr "Inne konta"
+
+#. Shared counts used by the library screens' subtitles. {count} is the number.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "library_songs"
+msgid "{count} song"
+msgid_plural "{count} songs"
+msgstr[0] "{count} utwór"
+msgstr[1] "{count} utwory"
+msgstr[2] "{count} utworów"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "library_albums"
+msgid "{count} album"
+msgid_plural "{count} albums"
+msgstr[0] "{count} album"
+msgstr[1] "{count} albumy"
+msgstr[2] "{count} albumów"
+
+#. Library
+#: android/strings_library.xml
+msgctxt "library_title"
+msgid "Library"
+msgstr "Biblioteka"
+
+#: android/strings_library.xml
+msgctxt "library_tab_playlists"
+msgid "Playlists"
+msgstr "Playlisty"
+
+#: android/strings_library.xml
+msgctxt "library_tab_artists"
+msgid "Artists"
+msgstr "Wykonawcy"
+
+#: android/strings_library.xml
+msgctxt "library_tab_albums"
+msgid "Albums"
+msgstr "Albumy"
+
+#: android/strings_library.xml
+msgctxt "library_search_playlists"
+msgid "Search playlists"
+msgstr "Szukaj playlist"
+
+#: android/strings_library.xml
+msgctxt "library_search_artists"
+msgid "Search artists"
+msgstr "Szukaj wykonawców"
+
+#: android/strings_library.xml
+msgctxt "library_search_albums"
+msgid "Search albums"
+msgstr "Szukaj albumów"
+
+#: android/strings_library.xml
+msgctxt "library_close_search"
+msgid "Close search"
+msgstr "Zamknij wyszukiwanie"
+
+#: android/strings_library.xml
+msgctxt "library_search_library"
+msgid "Search your library"
+msgstr "Szukaj w bibliotece"
+
+#: android/strings_library.xml
+msgctxt "library_create_playlist"
+msgid "Create playlist"
+msgstr "Utwórz playlistę"
+
+#: android/strings_library.xml
+msgctxt "library_downloaded"
+msgid "Downloaded"
+msgstr "Pobrane"
+
+#: android/strings_library.xml
+msgctxt "library_shared"
+msgid "Shared"
+msgstr "Udostępnione"
+
+#: android/strings_library.xml
+msgctxt "library_sort_custom"
+msgid "Custom order"
+msgstr "Własna kolejność"
+
+#: android/strings_library.xml
+msgctxt "library_sort_name"
+msgid "Name"
+msgstr "Nazwa"
+
+#: android/strings_library.xml
+msgctxt "library_sort_updated"
+msgid "Recently updated"
+msgstr "Ostatnio zmieniane"
+
+#: android/strings_library.xml
+msgctxt "library_sort_most_albums"
+msgid "Most albums"
+msgstr "Najwięcej albumów"
+
+#: android/strings_library.xml
+msgctxt "library_sort_artist"
+msgid "Artist"
+msgstr "Wykonawca"
+
+#: android/strings_library.xml
+msgctxt "library_sort_added"
+msgid "Recently added"
+msgstr "Ostatnio dodane"
+
+#: android/strings_library.xml
+msgctxt "library_sort_year"
+msgid "Year"
+msgstr "Rok"
+
+#: android/strings_library.xml
+msgctxt "library_sort_most_played"
+msgid "Most played"
+msgstr "Najczęściej odtwarzane"
+
+#: android/strings_library.xml
+msgctxt "playlist_sort_title"
+msgid "Title"
+msgstr "Tytuł"
+
+#: android/strings_library.xml
+msgctxt "playlist_sort_album"
+msgid "Album"
+msgstr "Album"
+
+#: android/strings_library.xml
+msgctxt "playlist_sort_plays"
+msgid "Play count"
+msgstr "Liczba odtworzeń"
+
+#: android/strings_library.xml
+msgctxt "sort_ascending"
+msgid "Ascending"
+msgstr "Rosnąco"
+
+#: android/strings_library.xml
+msgctxt "sort_descending"
+msgid "Descending"
+msgstr "Malejąco"
+
+#: android/strings_library.xml
+msgctxt "library_show_list"
+msgid "Show as list"
+msgstr "Pokaż jako listę"
+
+#: android/strings_library.xml
+msgctxt "library_show_grid"
+msgid "Show as grid"
+msgstr "Pokaż jako siatkę"
+
+#. Playlist owner shown in a subtitle. {owner} is the owner's username.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "library_by_owner"
+msgid "by {owner}"
+msgstr "autor: {owner}"
+
+#. Subtitle of the built-in Loved playlist while its song count is unknown
+#: android/strings_library.xml
+msgctxt "library_playlist"
+msgid "Playlist"
+msgstr "Playlista"
+
+#: android/strings_library.xml
+msgctxt "library_name"
+msgid "Name"
+msgstr "Nazwa"
+
+#: android/strings_library.xml
+msgctxt "library_create"
+msgid "Create"
+msgstr "Utwórz"
+
+#: android/strings_library.xml
+msgctxt "library_cancel"
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: android/strings_library.xml
+msgctxt "library_create_failed"
+msgid "Couldn't create the playlist (needs the server)"
+msgstr "Nie udało się utworzyć playlisty (potrzebny jest serwer)"
+
+#. Empty-search message. {query} is what the user typed.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "library_no_match"
+msgid "Nothing matches \"{query}\""
+msgstr "Nic nie pasuje do „{query}”"
+
+#: android/strings_library.xml
+msgctxt "library_none_downloaded"
+msgid "Nothing downloaded here yet"
+msgstr "Nie ma tu jeszcze nic pobranego"
+
+#: android/strings_library.xml
+msgctxt "library_empty"
+msgid "Nothing here yet"
+msgstr "Na razie nic tu nie ma"
+
+#. Strip shown while downloads run. {count} is how many songs remain.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "library_downloading_left"
+msgid "Downloading: {count} song to go"
+msgid_plural "Downloading: {count} songs to go"
+msgstr[0] "Pobieranie: został {count} utwór"
+msgstr[1] "Pobieranie: zostały {count} utwory"
+msgstr[2] "Pobieranie: zostało {count} utworów"
+
+#. Search
+#: android/strings_library.xml
+msgctxt "search_title"
+msgid "Search"
+msgstr "Szukaj"
+
+#: android/strings_library.xml
+msgctxt "search_hint"
+msgid "Artists, songs, albums or playlists"
+msgstr "Wykonawcy, utwory, albumy lub playlisty"
+
+#: android/strings_library.xml
+msgctxt "search_recent"
+msgid "Recent searches"
+msgstr "Ostatnie wyszukiwania"
+
+#: android/strings_library.xml
+msgctxt "search_clear"
+msgid "Clear"
+msgstr "Wyczyść"
+
+#: android/strings_library.xml
+msgctxt "search_filter_all"
+msgid "All"
+msgstr "Wszystko"
+
+#: android/strings_library.xml
+msgctxt "search_filter_songs"
+msgid "Songs"
+msgstr "Utwory"
+
+#: android/strings_library.xml
+msgctxt "search_filter_artists"
+msgid "Artists"
+msgstr "Wykonawcy"
+
+#: android/strings_library.xml
+msgctxt "search_filter_albums"
+msgid "Albums"
+msgstr "Albumy"
+
+#: android/strings_library.xml
+msgctxt "search_filter_playlists"
+msgid "Playlists"
+msgstr "Playlisty"
+
+#: android/strings_library.xml
+msgctxt "search_failed"
+msgid "Search failed"
+msgstr "Wyszukiwanie nie powiodło się"
+
+#. {query} is what the user searched for
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "search_no_results"
+msgid "No results for \"{query}\""
+msgstr "Brak wyników dla „{query}”"
+
+#. Name of the queue source after playing a search result. {query} is the search text.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "search_context"
+msgid "Search: {query}"
+msgstr "Wyszukiwanie: {query}"
+
+#: android/strings_library.xml
+msgctxt "search_top_result"
+msgid "Top result"
+msgstr "Najlepszy wynik"
+
+#. Kind label under the top result card
+#: android/strings_library.xml
+msgctxt "search_kind_artist"
+msgid "Artist"
+msgstr "Wykonawca"
+
+#: android/strings_library.xml
+msgctxt "search_kind_album"
+msgid "Album"
+msgstr "Album"
+
+#: android/strings_library.xml
+msgctxt "search_kind_song"
+msgid "Song"
+msgstr "Utwór"
+
+#. {artist} is the artist name
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "search_kind_album_by"
+msgid "Album · {artist}"
+msgstr "Album · {artist}"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "search_kind_song_by"
+msgid "Song · {artist}"
+msgstr "Utwór · {artist}"
+
+#. Top result is a playlist. {count} is its song count.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "search_kind_playlist"
+msgid "Playlist · {count} song"
+msgid_plural "Playlist · {count} songs"
+msgstr[0] "Playlista · {count} utwór"
+msgstr[1] "Playlista · {count} utwory"
+msgstr[2] "Playlista · {count} utworów"
+
+#. Playlist
+#. {owner} is the playlist owner's username
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "playlist_by_owner"
+msgid "by {owner}"
+msgstr "autor: {owner}"
+
+#: android/strings_library.xml
+msgctxt "playlist_shared"
+msgid "Shared"
+msgstr "Udostępniona"
+
+#: android/strings_library.xml
+msgctxt "playlist_share"
+msgid "Share playlist"
+msgstr "Udostępnij playlistę"
+
+#: android/strings_library.xml
+msgctxt "playlist_shared_now"
+msgid "Shared: everyone on the server can now see this playlist"
+msgstr "Udostępniono: wszyscy na serwerze widzą teraz tę playlistę"
+
+#: android/strings_library.xml
+msgctxt "playlist_unshared_now"
+msgid "No longer shared"
+msgstr "Już nie jest udostępniana"
+
+#: android/strings_library.xml
+msgctxt "playlist_save_copy"
+msgid "Save a copy"
+msgstr "Zapisz kopię"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "playlist_copied"
+msgid "Saved a copy of {playlist} to your playlists"
+msgstr "Zapisano kopię playlisty {playlist} w Twoich playlistach"
+
+#: android/strings_library.xml
+msgctxt "playlist_copy_failed"
+msgid "Couldn't save a copy. Check your connection and try again."
+msgstr "Nie udało się zapisać kopii. Sprawdź połączenie i spróbuj ponownie."
+
+#: android/strings_library.xml
+msgctxt "playlist_done"
+msgid "Done"
+msgstr "Gotowe"
+
+#: android/strings_library.xml
+msgctxt "playlist_reorder"
+msgid "Reorder songs"
+msgstr "Zmień kolejność utworów"
+
+#: android/strings_library.xml
+msgctxt "playlist_picture_change"
+msgid "Change picture"
+msgstr "Zmień obraz"
+
+#: android/strings_library.xml
+msgctxt "playlist_picture_remove"
+msgid "Remove picture"
+msgstr "Usuń obraz"
+
+#: android/strings_library.xml
+msgctxt "playlist_picture_changed"
+msgid "Picture changed"
+msgstr "Obraz zmieniony"
+
+#: android/strings_library.xml
+msgctxt "playlist_picture_removed"
+msgid "Picture removed"
+msgstr "Obraz usunięty"
+
+#: android/strings_library.xml
+msgctxt "playlist_picture_fill"
+msgid "Fill"
+msgstr "Wypełnij"
+
+#: android/strings_library.xml
+msgctxt "playlist_picture_fit"
+msgid "Fit"
+msgstr "Dopasuj"
+
+#: android/strings_library.xml
+msgctxt "playlist_picture_unreadable"
+msgid "That picture couldn't be opened."
+msgstr "Nie udało się otworzyć obrazu."
+
+#: android/strings_library.xml
+msgctxt "playlist_rename"
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+#: android/strings_library.xml
+msgctxt "playlist_delete"
+msgid "Delete playlist"
+msgstr "Usuń playlistę"
+
+#: android/strings_library.xml
+msgctxt "playlist_remove_from_this"
+msgid "Remove from this playlist"
+msgstr "Usuń z tej playlisty"
+
+#: android/strings_library.xml
+msgctxt "playlist_order_saved"
+msgid "Playlist order saved"
+msgstr "Zapisano kolejność playlisty"
+
+#. {playlist} is the playlist name
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "playlist_removed_from"
+msgid "Removed from {playlist}"
+msgstr "Usunięto z playlisty {playlist}"
+
+#: android/strings_library.xml
+msgctxt "playlist_rename_title"
+msgid "Rename playlist"
+msgstr "Zmień nazwę playlisty"
+
+#: android/strings_library.xml
+msgctxt "playlist_renamed"
+msgid "Renamed"
+msgstr "Zmieniono nazwę"
+
+#: android/strings_library.xml
+msgctxt "playlist_save"
+msgid "Save"
+msgstr "Zapisz"
+
+#: android/strings_library.xml
+msgctxt "playlist_cancel"
+msgid "Cancel"
+msgstr "Anuluj"
+
+#. {playlist} is the playlist name
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "playlist_delete_title"
+msgid "Delete \"{playlist}\"?"
+msgstr "Usunąć „{playlist}”?"
+
+#. Toast after deleting. {playlist} is the playlist name.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "playlist_deleted"
+msgid "Deleted {playlist}"
+msgstr "Usunięto playlistę {playlist}"
+
+#: android/strings_library.xml
+msgctxt "playlist_delete_confirm"
+msgid "Delete"
+msgstr "Usuń"
+
+#. Downloads
+#: android/strings_library.xml
+msgctxt "downloads_title"
+msgid "Downloads"
+msgstr "Pobrane"
+
+#. Heading for the download queue (songs waiting to download), not the play queue.
+#: android/strings_library.xml
+msgctxt "downloads_queue"
+msgid "Queue"
+msgstr "Kolejka"
+
+#: android/strings_library.xml
+msgctxt "downloads_all_done"
+msgid "Everything is downloaded"
+msgstr "Wszystko jest pobrane"
+
+#. {count} is the number of queued songs
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "downloads_waiting"
+msgid "{count} song waiting"
+msgid_plural "{count} songs waiting"
+msgstr[0] "{count} utwór czeka"
+msgstr[1] "{count} utwory czekają"
+msgstr[2] "{count} utworów czeka"
+
+#. {count} is the number of songs that failed to download
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "downloads_failed"
+msgid "{count} failed"
+msgid_plural "{count} failed"
+msgstr[0] "Nieudane: {count}"
+msgstr[1] "Nieudane: {count}"
+msgstr[2] "Nieudane: {count}"
+
+#: android/strings_library.xml
+msgctxt "downloads_retry"
+msgid "Retry"
+msgstr "Ponów"
+
+#. {count} is the number of playlist edits queued while offline
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "downloads_edits_waiting"
+msgid "{count} playlist edit waiting"
+msgid_plural "{count} playlist edits waiting"
+msgstr[0] "{count} zmiana w playlistach czeka"
+msgstr[1] "{count} zmiany w playlistach czekają"
+msgstr[2] "{count} zmian w playlistach czeka"
+
+#: android/strings_library.xml
+msgctxt "downloads_edits_note"
+msgid "Sent when the server is reachable"
+msgstr "Zostaną wysłane, gdy serwer będzie dostępny"
+
+#: android/strings_library.xml
+msgctxt "downloads_settings"
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: android/strings_library.xml
+msgctxt "downloads_syncing"
+msgid "Syncing…"
+msgstr "Synchronizacja…"
+
+#: android/strings_library.xml
+msgctxt "downloads_not_synced"
+msgid "Not synced yet"
+msgstr "Jeszcze nie zsynchronizowano"
+
+#. {when} is a relative time such as "5 minutes ago"
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "downloads_last_synced"
+msgid "Last synced {when}"
+msgstr "Ostatnia synchronizacja: {when}"
+
+#. {count} is how many playlists or albums could not be checked during sync
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "downloads_unchecked"
+msgid "{count} playlist or album couldn't be checked; nothing was removed"
+msgid_plural "{count} playlists or albums couldn't be checked; nothing was removed"
+msgstr[0] "Nie udało się sprawdzić {count} pozycji; nic nie usunięto"
+msgstr[1] "Nie udało się sprawdzić {count} pozycji; nic nie usunięto"
+msgstr[2] "Nie udało się sprawdzić {count} pozycji; nic nie usunięto"
+
+#: android/strings_library.xml
+msgctxt "downloads_sync_now"
+msgid "Sync now"
+msgstr "Synchronizuj teraz"
+
+#: android/strings_library.xml
+msgctxt "downloads_downloaded"
+msgid "Downloaded"
+msgstr "Pobrane"
+
+#: android/strings_library.xml
+msgctxt "downloads_nothing"
+msgid "Nothing yet"
+msgstr "Na razie nic"
+
+#. Per-source progress. {done} songs done, {count} total songs, {size} size (e.g. "120 MB"). The plural form follows {count}, the total.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "downloads_progress"
+msgid "{done} of {count} song · {size}"
+msgid_plural "{done} of {count} songs · {size}"
+msgstr[0] "{done}/{count} utworu · {size}"
+msgstr[1] "{done}/{count} utworów · {size}"
+msgstr[2] "{done}/{count} utworów · {size}"
+
+#: android/strings_library.xml
+msgctxt "downloads_waiting_short"
+msgid "Waiting"
+msgstr "Oczekuje"
+
+#: android/strings_library.xml
+msgctxt "downloads_kind_playlist"
+msgid "Playlist"
+msgstr "Playlista"
+
+#: android/strings_library.xml
+msgctxt "downloads_kind_album"
+msgid "Album"
+msgstr "Album"
+
+#: android/strings_library.xml
+msgctxt "home_offline"
+msgid "You're offline. Downloaded music is still here: look in Library with the Downloaded filter."
+msgstr "Jesteś offline. Pobrana muzyka nadal tu jest: zajrzyj do Biblioteki i włącz filtr „Pobrane”."
+
+#: android/strings_library.xml
+msgctxt "home_kid_empty"
+msgid "Nothing's been approved for you yet. Ask whoever signed you in to add some songs."
+msgstr "Nic nie zostało jeszcze dla Ciebie zatwierdzone. Poproś osobę, która Cię zalogowała, o dodanie kilku utworów."
+
+#: android/strings_library.xml
+msgctxt "home_playlists"
+msgid "Playlists"
+msgstr "Playlisty"
+
+#. Home shelf of the albums added to the server most recently.
+#: android/strings_library.xml
+msgctxt "home_new"
+msgid "New"
+msgstr "Nowości"
+
+#. Home row of the albums, artists and playlists you've starred (not songs: those are Loved).
+#: android/strings_library.xml
+msgctxt "home_starred"
+msgid "Starred"
+msgstr "Oznaczone gwiazdką"
+
+#. Spoken labels of the star button on album, artist and playlist pages.
+#: android/strings_library.xml
+msgctxt "star_add"
+msgid "Star"
+msgstr "Oznacz gwiazdką"
+
+#: android/strings_library.xml
+msgctxt "star_remove"
+msgid "Remove star"
+msgstr "Usuń gwiazdkę"
+
+#. Playlist shelf sort buttons: alphabetical / most recent first. For alphabetical, use the language's natural short label (e.g. "by name" where A–Z means nothing).
+#: android/strings_library.xml
+msgctxt "home_sort_recent"
+msgid "Recent"
+msgstr "Ostatnie"
+
+#. {owner} is the playlist owner's username
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "home_by_owner"
+msgid "by {owner}"
+msgstr "autor: {owner}"
+
+#. Spoken label of the arrow ending each Home shelf, which opens the whole list in Library.
+#: android/strings_library.xml
+msgctxt "home_see_all"
+msgid "See all"
+msgstr "Pokaż wszystko"
+
+#. Artist
+#: android/strings_library.xml
+msgctxt "artist_load_failed"
+msgid "Couldn't load songs"
+msgstr "Nie udało się wczytać utworów"
+
+#: android/strings_library.xml
+msgctxt "artist_label"
+msgid "Artist"
+msgstr "Wykonawca"
+
+#: android/strings_library.xml
+msgctxt "artist_popular"
+msgid "Popular"
+msgstr "Popularne"
+
+#: android/strings_library.xml
+msgctxt "artist_show_less"
+msgid "Show less"
+msgstr "Pokaż mniej"
+
+#: android/strings_library.xml
+msgctxt "artist_show_all"
+msgid "Show all"
+msgstr "Pokaż wszystko"
+
+#: android/strings_library.xml
+msgctxt "artist_albums"
+msgid "Albums"
+msgstr "Albumy"
+
+#: android/strings_library.xml
+msgctxt "artist_singles"
+msgid "Singles and EPs"
+msgstr "Single i EP-ki"
+
+#: android/strings_library.xml
+msgctxt "artist_appears_on"
+msgid "Appears on"
+msgstr "Występuje w"
+
+#. Album
+#. Disc heading in a multi-disc album. {number} is the disc number.
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "album_disc"
+msgid "Disc {number}"
+msgstr "Płyta {number}"
+
+#. The built-in playlist of the songs you've loved (starred).
+#: android/strings_library.xml
+msgctxt "loved_title"
+msgid "Loved"
+msgstr "Ulubione"
+
+#. The built-in playlists made from your own plays: most played ever, lately, and once but not for a long time. Names, not instructions.
+#: android/strings_library.xml
+msgctxt "stock_anthems"
+msgid "Anthems"
+msgstr "Hymny"
+
+#: android/strings_library.xml
+msgctxt "stock_hot"
+msgid "Hot"
+msgstr "Na topie"
+
+#: android/strings_library.xml
+msgctxt "stock_rediscover"
+msgid "Rediscover"
+msgstr "Odkryj na nowo"
+
+#: android/strings_library.xml
+msgctxt "stock_anthems_about"
+msgid "Your most played songs of all time"
+msgstr "Twoje najczęściej odtwarzane utwory wszech czasów"
+
+#: android/strings_library.xml
+msgctxt "stock_hot_about"
+msgid "Your most played songs of the last 3 months"
+msgstr "Twoje najczęściej odtwarzane utwory z ostatnich 3 miesięcy"
+
+#: android/strings_library.xml
+msgctxt "stock_rediscover_about"
+msgid "Old favourites you haven't played for 6 months"
+msgstr "Dawne ulubione, których nie odtwarzasz od 6 miesięcy"
+
+#: android/strings_library.xml
+msgctxt "stock_empty"
+msgid "Nothing here yet. It fills up as you listen."
+msgstr "Jeszcze nic tu nie ma. Lista zapełni się, gdy będziesz słuchać."
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "playlist_put_back"
+msgid "Put back in {playlist}"
+msgstr "Przywrócono do playlisty {playlist}"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "playlist_restored"
+msgid "Restored {playlist}"
+msgstr "Przywrócono {playlist}"
+
+#: android/strings_library.xml
+msgctxt "playlist_restore_failed"
+msgid "Couldn't restore it. Check your connection and try again."
+msgstr "Nie udało się przywrócić. Sprawdź połączenie i spróbuj ponownie."
+
+#: android/strings_library.xml
+msgctxt "playlist_history"
+msgid "Earlier versions"
+msgstr "Wcześniejsze wersje"
+
+#: android/strings_library.xml
+msgctxt "playlist_history_hint"
+msgid "Each time this device sees this playlist change, from any app, the version before is kept here for 90 days. Save a copy to get one back."
+msgstr "Za każdym razem, gdy to urządzenie zobaczy zmianę tej playlisty (w dowolnej aplikacji), poprzednia wersja jest tu przechowywana przez 90 dni. Zapisz kopię, aby ją odzyskać."
+
+#: android/strings_library.xml
+msgctxt "playlist_history_none"
+msgid "No earlier versions yet. Each time this device sees this playlist change, from any app, the version before is kept here for 90 days."
+msgstr "Nie ma jeszcze wcześniejszych wersji. Za każdym razem, gdy to urządzenie zobaczy zmianę tej playlisty (w dowolnej aplikacji), poprzednia wersja jest tu przechowywana przez 90 dni."
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "history_removed_since"
+msgid "{count} removed since"
+msgid_plural "{count} removed since"
+msgstr[0] "Usunięte od tego czasu: {count}"
+msgstr[1] "Usunięte od tego czasu: {count}"
+msgstr[2] "Usunięte od tego czasu: {count}"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "history_added_since"
+msgid "{count} added since"
+msgid_plural "{count} added since"
+msgstr[0] "Dodane od tego czasu: {count}"
+msgstr[1] "Dodane od tego czasu: {count}"
+msgstr[2] "Dodane od tego czasu: {count}"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "history_copy_name"
+msgid "{name} (restored)"
+msgstr "{name} (przywrócona)"
+
+#: android/strings_library.xml
+msgctxt "deleted_playlists"
+msgid "Recently deleted playlists"
+msgstr "Ostatnio usunięte playlisty"
+
+#: android/strings_library.xml
+msgctxt "deleted_playlists_summary"
+msgid "Get back a playlist deleted in the last 90 days"
+msgstr "Odzyskaj playlistę usuniętą w ciągu ostatnich 90 dni"
+
+#: android/strings_library.xml
+msgctxt "deleted_playlists_hint"
+msgid "Playlists this device had seen that were deleted in the last 90 days, from any app. Save a copy to get one back."
+msgstr "Playlisty, które to urządzenie znało, usunięte w ciągu ostatnich 90 dni (w dowolnej aplikacji). Zapisz kopię, aby ją odzyskać."
+
+#: android/strings_library.xml
+msgctxt "deleted_playlists_none"
+msgid "No playlists deleted lately. Ones this device had seen show here for 90 days after they're deleted, from any app."
+msgstr "Ostatnio nie usunięto żadnej playlisty. Te, które to urządzenie znało, są tu widoczne przez 90 dni po usunięciu (w dowolnej aplikacji)."
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "deleted_playlists_on"
+msgid "Deleted {date}"
+msgstr "Usunięto {date}"
+
+#: android/strings_library.xml
+msgctxt "collection_show_art"
+msgid "Show the art full screen"
+msgstr "Pokaż okładkę na pełnym ekranie"
+
+#: android/strings_library.xml
+msgctxt "home_listening"
+msgid "Listening now"
+msgstr "Teraz słuchają"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "listening_two"
+msgid "{first} and {second}"
+msgstr "{first} i {second}"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "listening_paused_who"
+msgid "{user} · paused"
+msgstr "{user} · wstrzymano"
+
+#: android/strings_library.xml
+msgctxt "listening_playing"
+msgid "Playing"
+msgstr "Odtwarzanie"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "listening_playing_at"
+msgid "Playing · {position} of {length}"
+msgstr "Odtwarzanie · {position} z {length}"
+
+#: android/strings_library.xml
+msgctxt "listening_paused"
+msgid "Paused"
+msgstr "Wstrzymano"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "listening_from"
+msgid "From {playlist}"
+msgstr "Z {playlist}"
+
+#: android/strings_library.xml
+msgctxt "listening_output_headphones"
+msgid "Headphones"
+msgstr "Słuchawki"
+
+#: android/strings_library.xml
+msgctxt "listening_output_bluetooth"
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: android/strings_library.xml
+msgctxt "listening_output_car"
+msgid "Car"
+msgstr "Samochód"
+
+#: android/strings_library.xml
+#, python-brace-format
+msgctxt "listening_through"
+msgid "{device}, playing through {output}"
+msgstr "{device}, przez {output}"
+
+#: android/strings_library.xml
+msgctxt "listening_details"
+msgid "Details"
+msgstr "Szczegóły"
+
+#. ===== Common: shared by player, components and screens =====
+#: android/strings_player.xml
+msgctxt "common_back"
+msgid "Back"
+msgstr "Wstecz"
+
+#: android/strings_player.xml
+msgctxt "common_cancel"
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: android/strings_player.xml
+msgctxt "common_clear"
+msgid "Clear"
+msgstr "Wyczyść"
+
+#: android/strings_player.xml
+msgctxt "common_close"
+msgid "Close"
+msgstr "Zamknij"
+
+#: android/strings_player.xml
+msgctxt "common_done"
+msgid "Done"
+msgstr "Gotowe"
+
+#: android/strings_player.xml
+msgctxt "common_more"
+msgid "More"
+msgstr "Więcej"
+
+#: android/strings_player.xml
+msgctxt "common_remove"
+msgid "Remove"
+msgstr "Usuń"
+
+#: android/strings_player.xml
+msgctxt "common_try_again"
+msgid "Try again"
+msgstr "Spróbuj ponownie"
+
+#. Pill shown while the server can't be reached. Keep short.
+#: android/strings_player.xml
+msgctxt "common_offline"
+msgid "Offline"
+msgstr "Offline"
+
+#: android/strings_player.xml
+msgctxt "common_load_failed"
+msgid "Couldn't load this"
+msgstr "Nie udało się tego wczytać"
+
+#. Accessibility labels for the drag handle on reorderable rows.
+#: android/strings_player.xml
+msgctxt "common_drag_to_reorder"
+msgid "Drag to reorder"
+msgstr "Przeciągnij, aby zmienić kolejność"
+
+#: android/strings_player.xml
+msgctxt "common_moving_hint"
+msgid "Moving: up or down, then select to drop"
+msgstr "Przenoszenie: w górę lub w dół, potem wybierz, aby upuścić"
+
+#. Accessibility labels for the round buttons under a playlist/album header.
+#: android/strings_player.xml
+msgctxt "common_shuffle_play"
+msgid "Shuffle play"
+msgstr "Odtwarzaj losowo"
+
+#: android/strings_player.xml
+msgctxt "common_play_in_order"
+msgid "Play in order"
+msgstr "Odtwarzaj po kolei"
+
+#: android/strings_player.xml
+msgctxt "common_play"
+msgid "Play"
+msgstr "Odtwórz"
+
+#. Download state: icons, the Download switch and its toasts.
+#: android/strings_player.xml
+msgctxt "common_download"
+msgid "Download"
+msgstr "Pobierz"
+
+#: android/strings_player.xml
+msgctxt "common_downloaded"
+msgid "Downloaded"
+msgstr "Pobrane"
+
+#: android/strings_player.xml
+msgctxt "common_queued"
+msgid "Queued"
+msgstr "W kolejce"
+
+#: android/strings_player.xml
+msgctxt "common_download_failed"
+msgid "Download failed"
+msgstr "Pobieranie nie powiodło się"
+
+#: android/strings_player.xml
+msgctxt "common_waiting_to_download"
+msgid "Waiting to download…"
+msgstr "Oczekiwanie na pobranie…"
+
+#. {done} = tracks downloaded so far, {total} = total tracks.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_downloading_progress"
+msgid "Downloading… {done} of {total}"
+msgstr "Pobieranie… {done}/{total}"
+
+#: android/strings_player.xml
+msgctxt "common_download_when_reachable"
+msgid "Will download when the server is reachable"
+msgstr "Pobierze się, gdy serwer będzie dostępny"
+
+#. {name} = name of the playlist or album.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_downloads_removed"
+msgid "Removed downloads for {name}"
+msgstr "Usunięto pobrane pliki: {name}"
+
+#. Accessibility label on a song that a kid's login can't play yet.
+#: android/strings_player.xml
+msgctxt "common_not_approved_yet"
+msgid "Not approved yet"
+msgstr "Jeszcze niezatwierdzony"
+
+#. Toasts from AppActions.
+#: android/strings_player.xml
+msgctxt "common_cant_reach_server"
+msgid "Couldn't reach the server"
+msgstr "Nie udało się połączyć z serwerem"
+
+#: android/strings_player.xml
+msgctxt "common_loved"
+msgid "Loved"
+msgstr "Dodano do ulubionych"
+
+#: android/strings_player.xml
+msgctxt "common_unloved"
+msgid "Unloved"
+msgstr "Usunięto z ulubionych"
+
+#: android/strings_player.xml
+msgctxt "common_edit_queued"
+msgid "Offline: will save to the server when it's back"
+msgstr "Offline: zapisze się na serwerze, gdy ten wróci"
+
+#: android/strings_player.xml
+msgctxt "common_edit_conflict"
+msgid "The playlist changed elsewhere, so nothing was saved. Reloaded."
+msgstr "Playlista zmieniła się gdzie indziej, więc nic nie zapisano. Wczytano ją ponownie."
+
+#. {error} = the error message.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_edit_failed"
+msgid "Couldn't save: {error}"
+msgstr "Nie udało się zapisać: {error}"
+
+#: android/strings_player.xml
+msgctxt "common_undo"
+msgid "Undo"
+msgstr "Cofnij"
+
+#. Counts in subtitles.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_songs"
+msgid "{count} song"
+msgid_plural "{count} songs"
+msgstr[0] "{count} utwór"
+msgstr[1] "{count} utwory"
+msgstr[2] "{count} utworów"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_albums"
+msgid "{count} album"
+msgid_plural "{count} albums"
+msgstr[0] "{count} album"
+msgstr[1] "{count} albumy"
+msgstr[2] "{count} albumów"
+
+#. Signed in as a kid: how many songs in the list they may play. {count} = count.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_approved_count"
+msgid "{count} approved"
+msgid_plural "{count} approved"
+msgstr[0] "Zatwierdzone: {count}"
+msgstr[1] "Zatwierdzone: {count}"
+msgstr[2] "Zatwierdzone: {count}"
+
+#. Playlist owner in a subtitle, shown only for other people's playlists. {owner} = username.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_by_owner"
+msgid "by {owner}"
+msgstr "autor: {owner}"
+
+#. Durations. {hours} = hours, {minutes} = minutes.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_duration_hr_min"
+msgid "{hours} hr {minutes} min"
+msgstr "{hours} godz. {minutes} min"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_duration_min"
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#. File sizes. {size} / {size} = the number.
+#. Format: size=.1
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_size_gb"
+msgid "{size} GB"
+msgstr "{size} GB"
+
+#. Format: size=.0
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_size_mb"
+msgid "{size} MB"
+msgstr "{size} MB"
+
+#. Format: size=.0
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "common_size_kb"
+msgid "{size} KB"
+msgstr "{size} KB"
+
+#. ===== Navigation: bar and rail labels. Keep very short. =====
+#: android/strings_player.xml
+msgctxt "nav_home"
+msgid "Home"
+msgstr "Główna"
+
+#: android/strings_player.xml
+msgctxt "nav_search"
+msgid "Search"
+msgstr "Szukaj"
+
+#: android/strings_player.xml
+msgctxt "nav_library"
+msgid "Library"
+msgstr "Biblioteka"
+
+#: android/strings_player.xml
+msgctxt "nav_now_playing"
+msgid "Now Playing"
+msgstr "Odtwarzane"
+
+#: android/strings_player.xml
+msgctxt "nav_settings"
+msgid "Settings"
+msgstr "Ustawienia"
+
+#. ===== Now Playing =====
+#: android/strings_player.xml
+msgctxt "player_nothing_playing"
+msgid "Nothing playing"
+msgstr "Nic nie jest odtwarzane"
+
+#. Small all-caps heading above the name of the playlist/album being played. Keep short.
+#: android/strings_player.xml
+msgctxt "player_playing_from"
+msgid "PLAYING FROM"
+msgstr "ODTWARZANE Z"
+
+#. Shown when the playing-from name is unknown; also the Queue button description.
+#: android/strings_player.xml
+msgctxt "player_queue"
+msgid "Queue"
+msgstr "Kolejka"
+
+#: android/strings_player.xml
+msgctxt "player_disconnect"
+msgid "Disconnect"
+msgstr "Rozłącz"
+
+#: android/strings_player.xml
+msgctxt "player_play_on_another_device"
+msgid "Play on another device"
+msgstr "Odtwarzaj na innym urządzeniu"
+
+#: android/strings_player.xml
+msgctxt "player_lyrics"
+msgid "Lyrics"
+msgstr "Tekst"
+
+#: android/strings_player.xml
+msgctxt "player_hide_lyrics"
+msgid "Hide lyrics"
+msgstr "Ukryj tekst"
+
+#: android/strings_player.xml
+msgctxt "player_visualiser"
+msgid "Visualiser"
+msgstr "Wizualizacja"
+
+#: android/strings_player.xml
+msgctxt "player_previous"
+msgid "Previous"
+msgstr "Poprzedni"
+
+#: android/strings_player.xml
+msgctxt "player_next"
+msgid "Next"
+msgstr "Następny"
+
+#: android/strings_player.xml
+msgctxt "player_play"
+msgid "Play"
+msgstr "Odtwórz"
+
+#: android/strings_player.xml
+msgctxt "player_pause"
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+#. Pill under the controls. {device} = name of the other device that is playing.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "player_playing_on"
+msgid "Playing on {device}"
+msgstr "Odtwarzanie na: {device}"
+
+#. Shown on a signed-out device that someone else is playing on. {user} = their username, {device} = the name of the device they control it from.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "player_playing_for"
+msgid "{user} is playing from {device}"
+msgstr "Odtwarzanie dla {user} z urządzenia {device}"
+
+#. Repeat and shuffle buttons.
+#: android/strings_player.xml
+msgctxt "player_repeat_one"
+msgid "Repeat one"
+msgstr "Powtarzaj utwór"
+
+#: android/strings_player.xml
+msgctxt "player_repeat_all"
+msgid "Repeat all"
+msgstr "Powtarzaj wszystko"
+
+#: android/strings_player.xml
+msgctxt "player_repeat_off"
+msgid "Repeat off"
+msgstr "Powtarzanie wyłączone"
+
+#: android/strings_player.xml
+msgctxt "player_shuffle"
+msgid "Shuffle"
+msgstr "Losowo"
+
+#: android/strings_player.xml
+msgctxt "player_on"
+msgid "On"
+msgstr "Włączone"
+
+#: android/strings_player.xml
+msgctxt "player_off"
+msgid "Off"
+msgstr "Wyłączone"
+
+#. Accessibility action labels.
+#: android/strings_player.xml
+msgctxt "player_toggle_shuffle"
+msgid "Toggle shuffle"
+msgstr "Przełącz odtwarzanie losowe"
+
+#: android/strings_player.xml
+msgctxt "player_reshuffle"
+msgid "Reshuffle"
+msgstr "Przetasuj"
+
+#. Bubble above the shuffle button.
+#: android/strings_player.xml
+msgctxt "player_reshuffled"
+msgid "Reshuffled"
+msgstr "Przetasowano"
+
+#: android/strings_player.xml
+msgctxt "player_hold_to_reshuffle"
+msgid "Hold to reshuffle"
+msgstr "Przytrzymaj, aby przetasować"
+
+#. ===== Queue =====
+#: android/strings_player.xml
+msgctxt "queue_title"
+msgid "Play queue"
+msgstr "Kolejka odtwarzania"
+
+#: android/strings_player.xml
+msgctxt "queue_empty"
+msgid "The queue is empty"
+msgstr "Kolejka jest pusta"
+
+#. Queue heading: songs already played (history).
+#: android/strings_player.xml
+msgctxt "queue_earlier"
+msgid "Earlier"
+msgstr "Wcześniej"
+
+#: android/strings_player.xml
+msgctxt "queue_now_playing"
+msgid "Now playing"
+msgstr "Teraz odtwarzane"
+
+#: android/strings_player.xml
+msgctxt "queue_next"
+msgid "Next"
+msgstr "Następne"
+
+#. Queue heading: songs the user added with Add to queue. They play before the rest of the playlist or album.
+#: android/strings_player.xml
+msgctxt "queue_next_in_queue"
+msgid "Next in queue"
+msgstr "Następne w kolejce"
+
+#: android/strings_player.xml
+msgctxt "queue_clear"
+msgid "Clear queue"
+msgstr "Wyczyść kolejkę"
+
+#. Section heading. {name} = name of the playlist or album the rest of the queue comes from.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "queue_next_from"
+msgid "Next from: {name}"
+msgstr "Następne z: {name}"
+
+#. Used as %1$s in queue_next_from when no name is known. Lower case.
+#: android/strings_player.xml
+msgctxt "queue_fallback_context"
+msgid "queue"
+msgstr "kolejki"
+
+#: android/strings_player.xml
+msgctxt "queue_remove"
+msgid "Remove from queue"
+msgstr "Usuń z kolejki"
+
+#. ===== Lyrics =====
+#: android/strings_player.xml
+msgctxt "lyrics_none"
+msgid "No lyrics for this song"
+msgstr "Brak tekstu tego utworu"
+
+#: android/strings_player.xml
+msgctxt "lyrics_failed"
+msgid "Couldn't load lyrics"
+msgstr "Nie udało się wczytać tekstu"
+
+#. Timing nudge ruler: a state label under the current offset, meaning the lyrics now show earlier (or later) than their original timing; then the reset button.
+#: android/strings_player.xml
+msgctxt "lyrics_earlier"
+msgid "Lyrics earlier"
+msgstr "Tekst wcześniej"
+
+#: android/strings_player.xml
+msgctxt "lyrics_later"
+msgid "Lyrics later"
+msgstr "Tekst później"
+
+#: android/strings_player.xml
+msgctxt "lyrics_original_timing"
+msgid "Original timing"
+msgstr "Oryginalna synchronizacja"
+
+#: android/strings_player.xml
+msgctxt "lyrics_reset"
+msgid "Reset"
+msgstr "Resetuj"
+
+#. ===== Play on (devices dialog) =====
+#: android/strings_player.xml
+msgctxt "devices_title"
+msgid "Play on"
+msgstr "Odtwarzaj na"
+
+#: android/strings_player.xml
+msgctxt "devices_this_device"
+msgid "This device"
+msgstr "To urządzenie"
+
+#: android/strings_player.xml
+msgctxt "devices_not_signed_in"
+msgid "Not signed in"
+msgstr "Niezalogowane"
+
+#: android/strings_player.xml
+msgctxt "devices_connecting"
+msgid "Connecting…"
+msgstr "Łączenie…"
+
+#: android/strings_player.xml
+msgctxt "devices_connected"
+msgid "Connected"
+msgstr "Połączono"
+
+#. ===== Track menu and add-to-playlist =====
+#: android/strings_player.xml
+msgctxt "menu_love"
+msgid "Love"
+msgstr "Dodaj do ulubionych"
+
+#: android/strings_player.xml
+msgctxt "menu_unlove"
+msgid "Unlove"
+msgstr "Usuń z ulubionych"
+
+#: android/strings_player.xml
+msgctxt "menu_add_to_playlist"
+msgid "Add to playlist"
+msgstr "Dodaj do playlisty"
+
+#: android/strings_player.xml
+msgctxt "menu_add_to_queue"
+msgid "Add to queue"
+msgstr "Dodaj do kolejki"
+
+#: android/strings_player.xml
+msgctxt "menu_go_to_album"
+msgid "Go to album"
+msgstr "Przejdź do albumu"
+
+#: android/strings_player.xml
+msgctxt "menu_go_to_artist"
+msgid "Go to artist"
+msgstr "Przejdź do wykonawcy"
+
+#: android/strings_player.xml
+msgctxt "menu_share_picture"
+msgid "Share as picture"
+msgstr "Udostępnij jako obraz"
+
+#. On a shared playlist's or album's picture: the five songs on it that the person sharing has played most. Also the switch that adds them.
+#: android/strings_player.xml
+msgctxt "share_top_songs"
+msgid "My top songs"
+msgstr "Moje najczęściej słuchane utwory"
+
+#. Toast after adding songs to the queue.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_added_to_queue"
+msgid "Added to queue"
+msgid_plural "Added {count} songs to queue"
+msgstr[0] "Dodano do kolejki"
+msgstr[1] "Dodano {count} utwory do kolejki"
+msgstr[2] "Dodano {count} utworów do kolejki"
+
+#: android/strings_player.xml
+msgctxt "menu_new_playlist"
+msgid "New playlist"
+msgstr "Nowa playlista"
+
+#. Text field label for the playlist name.
+#: android/strings_player.xml
+msgctxt "menu_playlist_name"
+msgid "Name"
+msgstr "Nazwa"
+
+#: android/strings_player.xml
+msgctxt "menu_create"
+msgid "Create"
+msgstr "Utwórz"
+
+#: android/strings_player.xml
+msgctxt "menu_create_failed"
+msgid "Couldn't create the playlist (needs the server)"
+msgstr "Nie udało się utworzyć playlisty (potrzebny jest serwer)"
+
+#. {playlist} = playlist name.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_created"
+msgid "Created \"{playlist}\""
+msgstr "Utworzono „{playlist}”"
+
+#. Toast after adding. {playlist} = playlist name.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_added_to"
+msgid "Added to {playlist}"
+msgstr "Dodano do playlisty {playlist}"
+
+#: android/strings_player.xml
+msgctxt "menu_already_added"
+msgid "Already added"
+msgstr "Już dodano"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_already_in"
+msgid "This song is already in {playlist}."
+msgstr "Ten utwór jest już na playliście {playlist}."
+
+#: android/strings_player.xml
+msgctxt "menu_add_anyway"
+msgid "Add anyway"
+msgstr "Dodaj mimo to"
+
+#: android/strings_player.xml
+msgctxt "menu_dont_add"
+msgid "Don't add"
+msgstr "Nie dodawaj"
+
+#. Report a problem (Bad: playlists).
+#: android/strings_player.xml
+msgctxt "menu_report_a_problem"
+msgid "Report a problem"
+msgstr "Zgłoś problem"
+
+#. Shown when the server lacks the playlist. {playlist} = the server playlist name (kept as is).
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_report_no_playlist"
+msgid "No {playlist} playlist"
+msgstr "Brak playlisty {playlist}"
+
+#: android/strings_player.xml
+msgctxt "menu_report_undo_song"
+msgid "Undo song report"
+msgstr "Cofnij zgłoszenie utworu"
+
+#: android/strings_player.xml
+msgctxt "menu_report_undo_art"
+msgid "Undo artwork report"
+msgstr "Cofnij zgłoszenie okładki"
+
+#: android/strings_player.xml
+msgctxt "menu_report_undo_lyrics"
+msgid "Undo lyrics report"
+msgstr "Cofnij zgłoszenie tekstu"
+
+#: android/strings_player.xml
+msgctxt "menu_report_bad_song"
+msgid "Bad song (skip it)"
+msgstr "Wadliwy utwór (pomijaj go)"
+
+#: android/strings_player.xml
+msgctxt "menu_report_bad_art"
+msgid "Bad artwork"
+msgstr "Zła okładka"
+
+#: android/strings_player.xml
+msgctxt "menu_report_bad_lyrics"
+msgid "Bad lyrics"
+msgstr "Zły tekst"
+
+#. ===== Sign in a device =====
+#: android/strings_player.xml
+msgctxt "pair_title"
+msgid "Sign in a device"
+msgstr "Zaloguj urządzenie"
+
+#. {device} = name of the device being signed in.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "pair_signing_in"
+msgid "Signing in {device}… Allow it on {device}."
+msgstr "Logowanie urządzenia {device}… Zezwól na to na urządzeniu {device}."
+
+#. {device} = device name, {user} = username.
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "pair_signed_in_as"
+msgid "{device} is signed in as {user}"
+msgstr "{device}: zalogowano jako {user}"
+
+#. Choice of who to sign in: yourself, or one of your kids.
+#: android/strings_player.xml
+msgctxt "pair_you"
+msgid "You"
+msgstr "Ty"
+
+#: android/strings_player.xml
+msgctxt "pair_kid_approved_only"
+msgid "Kid: approved songs only"
+msgstr "Dziecko: tylko zatwierdzone utwory"
+
+#: android/strings_player.xml
+msgctxt "pair_looking"
+msgid "Looking for signed-out devices…"
+msgstr "Szukam wylogowanych urządzeń…"
+
+#. ===== Colour names in Settings → Colour =====
+#: android/strings_player.xml
+msgctxt "theme_system"
+msgid "System"
+msgstr "Systemowy"
+
+#: android/strings_player.xml
+msgctxt "theme_neutral"
+msgid "Neutral"
+msgstr "Neutralny"
+
+#: android/strings_player.xml
+msgctxt "theme_red"
+msgid "Red"
+msgstr "Czerwony"
+
+#: android/strings_player.xml
+msgctxt "theme_orange"
+msgid "Orange"
+msgstr "Pomarańczowy"
+
+#: android/strings_player.xml
+msgctxt "theme_amber"
+msgid "Amber"
+msgstr "Bursztynowy"
+
+#: android/strings_player.xml
+msgctxt "theme_yellow"
+msgid "Yellow"
+msgstr "Żółty"
+
+#: android/strings_player.xml
+msgctxt "theme_lime"
+msgid "Lime"
+msgstr "Limonkowy"
+
+#: android/strings_player.xml
+msgctxt "theme_green"
+msgid "Green"
+msgstr "Zielony"
+
+#: android/strings_player.xml
+msgctxt "theme_emerald"
+msgid "Emerald"
+msgstr "Szmaragdowy"
+
+#: android/strings_player.xml
+msgctxt "theme_teal"
+msgid "Teal"
+msgstr "Morski"
+
+#: android/strings_player.xml
+msgctxt "theme_cyan"
+msgid "Cyan"
+msgstr "Cyjanowy"
+
+#: android/strings_player.xml
+msgctxt "theme_sky"
+msgid "Sky"
+msgstr "Błękitny"
+
+#: android/strings_player.xml
+msgctxt "theme_blue"
+msgid "Blue"
+msgstr "Niebieski"
+
+#: android/strings_player.xml
+msgctxt "theme_indigo"
+msgid "Indigo"
+msgstr "Indygo"
+
+#: android/strings_player.xml
+msgctxt "theme_violet"
+msgid "Violet"
+msgstr "Fioletowy"
+
+#: android/strings_player.xml
+msgctxt "theme_purple"
+msgid "Purple"
+msgstr "Purpurowy"
+
+#: android/strings_player.xml
+msgctxt "theme_magenta"
+msgid "Magenta"
+msgstr "Magenta"
+
+#: android/strings_player.xml
+msgctxt "theme_pink"
+msgid "Pink"
+msgstr "Różowy"
+
+#: android/strings_player.xml
+msgctxt "sleep_timer"
+msgid "Sleep timer"
+msgstr "Wyłącznik czasowy"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "sleep_timer_until"
+msgid "Sleep timer: stops at {time}"
+msgstr "Wyłącznik czasowy: stop o {time}"
+
+#: android/strings_player.xml
+msgctxt "sleep_timer_end_of_song"
+msgid "Sleep timer: after this song"
+msgstr "Wyłącznik czasowy: po tym utworze"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "sleep_minutes"
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: android/strings_player.xml
+msgctxt "sleep_end_of_song"
+msgid "End of this song"
+msgstr "Na końcu tego utworu"
+
+#: android/strings_player.xml
+msgctxt "sleep_turn_off"
+msgid "Turn off"
+msgstr "Wyłącz"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "sleep_set_until"
+msgid "Music stops at {time}"
+msgstr "Muzyka zatrzyma się o {time}"
+
+#: android/strings_player.xml
+msgctxt "sleep_set_end_of_song"
+msgid "Music stops after this song"
+msgstr "Muzyka zatrzyma się po tym utworze"
+
+#: android/strings_player.xml
+msgctxt "sleep_off_toast"
+msgid "Sleep timer off"
+msgstr "Wyłącznik czasowy wyłączony"
+
+#: android/strings_player.xml
+msgctxt "vis_pack_title"
+msgid "Visualiser presets"
+msgstr "Ustawienia wizualizacji"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "vis_pack_missing"
+msgid "The visualiser's presets aren't on this device yet. They come from the projectM project's collection, about {megabytes} MB, and download once."
+msgstr "Ustawień wizualizacji nie ma jeszcze na tym urządzeniu. Pochodzą z kolekcji projektu projectM, zajmują około {megabytes} MB i pobiera się je raz."
+
+#: android/strings_player.xml
+msgctxt "vis_pack_failed"
+msgid "The last download didn't finish."
+msgstr "Ostatnie pobieranie się nie zakończyło."
+
+#: android/strings_player.xml
+msgctxt "vis_pack_download"
+msgid "Download"
+msgstr "Pobierz"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "vis_pack_downloading"
+msgid "Downloading the visualiser's presets… {percent}%"
+msgstr "Pobieranie ustawień wizualizacji… {percent}%"
+
+#: android/strings_player.xml
+msgctxt "vis_pack_not_ready"
+msgid "The visualiser's presets haven't downloaded yet."
+msgstr "Ustawienia wizualizacji nie zostały jeszcze pobrane."
+
+#: android/strings_player.xml
+msgctxt "clean_turn_on"
+msgid "Turn on clean mode"
+msgstr "Włącz tryb bez wulgaryzmów"
+
+#: android/strings_player.xml
+msgctxt "clean_turn_off"
+msgid "Turn off clean mode"
+msgstr "Wyłącz tryb bez wulgaryzmów"
+
+#: android/strings_player.xml
+msgctxt "private_turn_on"
+msgid "Turn on private listening"
+msgstr "Włącz prywatne słuchanie"
+
+#: android/strings_player.xml
+msgctxt "private_turn_off"
+msgid "Turn off private listening"
+msgstr "Wyłącz prywatne słuchanie"
+
+#: android/strings_player.xml
+msgctxt "private_pill"
+msgid "Private listening"
+msgstr "Prywatne słuchanie"
+
+#: android/strings_player.xml
+msgctxt "private_on_title"
+msgid "Private listening is on"
+msgstr "Prywatne słuchanie jest włączone"
+
+#: android/strings_player.xml
+msgctxt "private_on_body"
+msgid "Nobody else on this server can see what you're playing or join your queue. Your plays still count."
+msgstr "Nikt inny na tym serwerze nie zobaczy, czego słuchasz, ani nie dołączy do twojej kolejki. Twoje odtworzenia nadal się liczą."
+
+#: android/strings_player.xml
+msgctxt "clean_on_title"
+msgid "Clean mode is on"
+msgstr "Tryb bez wulgaryzmów jest włączony"
+
+#: android/strings_player.xml
+msgctxt "clean_on_body"
+msgid "Only songs approved for kids play on this device. The rest are skipped until you turn it off."
+msgstr "Na tym urządzeniu grają tylko utwory zatwierdzone dla dzieci. Pozostałe są pomijane, dopóki go nie wyłączysz."
+
+#: android/strings_player.xml
+msgctxt "clean_none_approved"
+msgid "No songs are approved for kids yet, so nothing will play."
+msgstr "Nie ma jeszcze utworów zatwierdzonych dla dzieci, więc nic nie zagra."
+
+#: android/strings_player.xml
+msgctxt "clean_off_button"
+msgid "Turn off"
+msgstr "Wyłącz"
+
+#: android/strings_player.xml
+msgctxt "clean_pill"
+msgid "Clean mode"
+msgstr "Bez wulgaryzmów"
+
+#: android/strings_player.xml
+msgctxt "clean_lists_failed"
+msgid "Couldn't fetch the songs approved for kids, so clean mode is still off."
+msgstr "Nie udało się pobrać utworów zatwierdzonych dla dzieci, więc tryb bez wulgaryzmów pozostaje wyłączony."
+
+#: android/strings_player.xml
+msgctxt "lyrics_look_up"
+msgid "Look up lyrics"
+msgstr "Znajdź tekst"
+
+#: android/strings_player.xml
+msgctxt "lyrics_look_up_title"
+msgid "Look up lyrics online?"
+msgstr "Poszukać tekstu w internecie?"
+
+#: android/strings_player.xml
+msgctxt "lyrics_look_up_text"
+msgid "This sends the song's title, artist, album and length to lrclib.net, a free lyrics site."
+msgstr "Tytuł, wykonawca, album i długość utworu zostaną wysłane do lrclib.net, bezpłatnego serwisu z tekstami."
+
+#: android/strings_player.xml
+msgctxt "lyrics_look_up_always"
+msgid "Always"
+msgstr "Zawsze"
+
+#: android/strings_player.xml
+msgctxt "lyrics_look_up_once"
+msgid "Just this once"
+msgstr "Tylko tym razem"
+
+#: android/strings_player.xml
+msgctxt "lyrics_none_online"
+msgid "No lyrics found online either"
+msgstr "W internecie też nie ma tekstu"
+
+#. Settings: main screen
+#: android/strings_settings.xml
+msgctxt "settings_title"
+msgid "Settings"
+msgstr "Ustawienia"
+
+#: android/strings_settings.xml
+msgctxt "settings_appearance"
+msgid "Appearance"
+msgstr "Wygląd"
+
+#: android/strings_settings.xml
+msgctxt "settings_visualiser"
+msgid "Visualiser"
+msgstr "Wizualizacja"
+
+#: android/strings_settings.xml
+msgctxt "settings_vis_item"
+msgid "Track info and presets"
+msgstr "Informacje o utworze i presety"
+
+#: android/strings_settings.xml
+msgctxt "settings_vis_item_hint"
+msgid "What shows over it; loved and hidden presets"
+msgstr "Co widać na wizualizacji; ulubione i ukryte presety"
+
+#: android/strings_settings.xml
+msgctxt "settings_playback_downloads"
+msgid "Playback and downloads"
+msgstr "Odtwarzanie i pobieranie"
+
+#: android/strings_settings.xml
+msgctxt "settings_downloads_storage"
+msgid "Downloads and storage"
+msgstr "Pobrane i pamięć"
+
+#: android/strings_settings.xml
+msgctxt "settings_library"
+msgid "Library"
+msgstr "Biblioteka"
+
+#: android/strings_settings.xml
+msgctxt "settings_others_private"
+msgid "Other people's private playlists"
+msgstr "Prywatne playlisty innych osób"
+
+#: android/strings_settings.xml
+msgctxt "settings_others_private_hint"
+msgid "You're an admin, so the server shows you everyone's. Off keeps them out of your library."
+msgstr "Jesteś administratorem, więc serwer pokazuje Ci playlisty wszystkich. Wyłącz, aby nie trafiały do Twojej biblioteki."
+
+#. Settings: Reporting
+#: android/strings_settings.xml
+msgctxt "settings_reporting"
+msgid "Reporting"
+msgstr "Zgłaszanie"
+
+#: android/strings_settings.xml
+msgctxt "settings_report_problems"
+msgid "Report problems"
+msgstr "Zgłaszaj problemy"
+
+#: android/strings_settings.xml
+msgctxt "settings_report_problems_hint"
+msgid "Adds Report a problem to each song's ⋮ menu"
+msgstr "Dodaje „Zgłoś problem” do menu ⋮ każdego utworu"
+
+#. {songs}, {art}, {lyrics} are the exact names of three playlists on the server ("Bad: Songs", "Bad: Art", "Bad: Lyrics"). Do not translate them; they are matched against the server.
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "settings_report_info"
+msgid "A bad file, wrong art or broken lyrics goes on the server's {songs}, {art} or {lyrics} playlist for whoever runs it to fix. Songs in {songs} are skipped until they're fixed."
+msgstr "Wadliwy plik, zła okładka lub błędny tekst trafia na serwerową playlistę {songs}, {art} lub {lyrics}, żeby osoba opiekująca się serwerem mogła to naprawić. Utwory z {songs} są pomijane, dopóki nie zostaną naprawione."
+
+#. {playlists} is a comma-separated list of exact playlist names (not translatable)
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "settings_report_missing"
+msgid "Not found on the server: {playlists}."
+msgstr "Nie znaleziono na serwerze: {playlists}."
+
+#: android/strings_settings.xml
+msgctxt "settings_hide_bad"
+msgid "Hide the report playlists"
+msgstr "Ukryj playlisty zgłoszeń"
+
+#. {first}, {second}, {third} are the exact names of three server playlists (the kids' lists or the Bad: lists). Do not translate them.
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "settings_hide_lists_hint"
+msgid "Keeps {first}, {second} and {third} out of your library."
+msgstr "Trzyma {first}, {second} i {third} poza twoją biblioteką."
+
+#. Settings: About
+#: android/strings_settings.xml
+msgctxt "settings_about"
+msgid "About"
+msgstr "O aplikacji"
+
+#: android/strings_settings.xml
+msgctxt "settings_whats_new"
+msgid "What's new"
+msgstr "Co nowego"
+
+#: android/strings_settings.xml
+msgctxt "settings_whats_new_hint"
+msgid "Changes in each version"
+msgstr "Zmiany w każdej wersji"
+
+#: android/strings_settings.xml
+msgctxt "settings_licences"
+msgid "Open-source licences"
+msgstr "Licencje open source"
+
+#: android/strings_settings.xml
+msgctxt "settings_licences_hint"
+msgid "Seiðr is free software (GNU GPL 3.0)"
+msgstr "Seiðr to wolne oprogramowanie (GNU GPL 3.0)"
+
+#. {build} is the build number
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "settings_build"
+msgid "Build {build}"
+msgstr "Kompilacja {build}"
+
+#. Settings: sign out dialog
+#: android/strings_settings.xml
+msgctxt "settings_sign_out"
+msgid "Sign out"
+msgstr "Wyloguj się"
+
+#: android/strings_settings.xml
+msgctxt "settings_cancel"
+msgid "Cancel"
+msgstr "Anuluj"
+
+#. Settings: account card
+#: android/strings_settings.xml
+msgctxt "settings_not_signed_in"
+msgid "Not signed in"
+msgstr "Nie zalogowano"
+
+#: android/strings_settings.xml
+msgctxt "settings_not_connected"
+msgid "Not connected"
+msgstr "Brak połączenia"
+
+#. {server} is the server address (host)
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "settings_server_kid"
+msgid "{server} · Kid's account"
+msgstr "{server} · Konto dziecka"
+
+#: android/strings_settings.xml
+msgctxt "settings_sign_in_device"
+msgid "Sign in a device"
+msgstr "Zaloguj urządzenie"
+
+#. Settings: colour picker
+#: android/strings_settings.xml
+msgctxt "settings_colour"
+msgid "Colour"
+msgstr "Kolor"
+
+#: android/strings_settings.xml
+msgctxt "settings_theme_neutral"
+msgid "Neutral"
+msgstr "Neutralny"
+
+#. Settings: kids' accounts (grown-ups only)
+#. {user} is the kid's username
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "kids_remove_description"
+msgid "Remove {user}"
+msgstr "Usuń {user}"
+
+#: android/strings_settings.xml
+msgctxt "kids_add"
+msgid "Add a kid's account"
+msgstr "Dodaj konto dziecka"
+
+#: android/strings_settings.xml
+msgctxt "kids_how"
+msgid "How kids' accounts work"
+msgstr "Jak działają konta dzieci"
+
+#: android/strings_settings.xml
+msgctxt "kids_hide_lists"
+msgid "Hide the kids' playlists"
+msgstr "Ukryj playlisty dzieci"
+
+#. {user} is the kid's username
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "kids_remove_title"
+msgid "Remove {user}?"
+msgstr "Usunąć {user}?"
+
+#. {user} is the kid's username
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "kids_remove_message"
+msgid "This device forgets the login. Devices already signed in as {user} stay signed in."
+msgstr "To urządzenie zapomni dane logowania dziecka. Urządzenia już zalogowane jako {user} pozostaną zalogowane."
+
+#: android/strings_settings.xml
+msgctxt "kids_remove"
+msgid "Remove"
+msgstr "Usuń"
+
+#: android/strings_settings.xml
+msgctxt "kids_cancel"
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: android/strings_settings.xml
+msgctxt "kids_help_title"
+msgid "Kids' accounts"
+msgstr "Konta dzieci"
+
+#: android/strings_settings.xml
+msgctxt "kids_help_step1"
+msgid "1. Make each child their own Navidrome account (not an admin) and add it here."
+msgstr "1. Załóż każdemu dziecku osobne konto w Navidrome (bez uprawnień administratora) i dodaj je tutaj."
+
+#: android/strings_settings.xml
+msgctxt "kids_help_step2"
+msgid "2. Sign their device in from Sign in a device. Keep their password to yourself."
+msgstr "2. Zaloguj urządzenie dziecka przez „Zaloguj urządzenie”. Hasło dziecka zachowaj dla siebie."
+
+#: android/strings_settings.xml
+msgctxt "kids_help_step3"
+msgid "3. Choose what they get with three playlists on your account, made when you add a kid:"
+msgstr "3. O tym, co dziecko dostaje, decydują trzy playlisty na Twoim koncie, tworzone przy dodawaniu dziecka:"
+
+#: android/strings_settings.xml
+msgctxt "kids_help_approved"
+msgid "songs they can play"
+msgstr "utwory, które może odtwarzać"
+
+#: android/strings_settings.xml
+msgctxt "kids_help_safe_titles"
+msgid "shown greyed out, name only"
+msgstr "widoczne na szaro, sama nazwa"
+
+#: android/strings_settings.xml
+msgctxt "kids_help_safe_art"
+msgid "shown greyed out, with the cover"
+msgstr "widoczne na szaro, z okładką"
+
+#: android/strings_settings.xml
+msgctxt "kids_help_hidden"
+msgid "Everything else is hidden from them. These playlists stay out of your library, so edit them in Navidrome's web player or another app."
+msgstr "Wszystko inne jest przed dzieckiem ukryte. Tych playlist nie ma w Twojej bibliotece, więc edytuj je w odtwarzaczu internetowym Navidrome albo w innej aplikacji."
+
+#: android/strings_settings.xml
+msgctxt "kids_got_it"
+msgid "Got it"
+msgstr "Rozumiem"
+
+#: android/strings_settings.xml
+msgctxt "kids_own_account"
+msgid "That's your own account"
+msgstr "To Twoje własne konto"
+
+#. {server} is the server address
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "kids_add_message"
+msgid "Their Navidrome login on {server}."
+msgstr "Dane logowania dziecka do Navidrome na {server}."
+
+#. In the Add kid dialog and Kids help. {button} is the "Sign in a device" button label (settings_sign_in_device)
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "kids_filter_warning"
+msgid "Only Seiðr filters what they see; Navidrome itself doesn't. With this login, Navidrome's web player or any other app shows everything. Don't give it to them: sign their devices in with “{button}”."
+msgstr "Treści filtruje tylko Seiðr, a nie Navidrome. Z tymi danymi odtwarzacz webowy Navidrome lub dowolna inna aplikacja pokaże wszystko. Nie przekazuj ich dziecku: zaloguj jego urządzenia przez „{button}”."
+
+#: android/strings_settings.xml
+msgctxt "kids_username"
+msgid "Username"
+msgstr "Nazwa użytkownika"
+
+#: android/strings_settings.xml
+msgctxt "kids_password"
+msgid "Password"
+msgstr "Hasło"
+
+#: android/strings_settings.xml
+msgctxt "kids_add_button"
+msgid "Add"
+msgstr "Dodaj"
+
+#. Login and signed-out screens
+#: android/strings_settings.xml
+msgctxt "login_unencrypted_title"
+msgid "Unencrypted connection"
+msgstr "Połączenie nieszyfrowane"
+
+#: android/strings_settings.xml
+msgctxt "login_unencrypted_message"
+msgid "This server is on the internet, but its address starts with http://, so your login and music travel unencrypted. Anyone along the way could read them and reuse your login. Use an https:// address if your server has one."
+msgstr "Ten serwer jest dostępny w internecie, ale jego adres zaczyna się od http://, więc Twoje dane logowania i muzyka są przesyłane bez szyfrowania. Każdy po drodze mógłby je odczytać i użyć Twoich danych logowania. Jeśli serwer ma adres https://, użyj go."
+
+#: android/strings_settings.xml
+msgctxt "login_connect_anyway"
+msgid "Connect anyway"
+msgstr "Połącz mimo to"
+
+#: android/strings_settings.xml
+msgctxt "login_go_back"
+msgid "Go back"
+msgstr "Wróć"
+
+#: android/strings_settings.xml
+msgctxt "login_heading"
+msgid "Connect to your Navidrome server"
+msgstr "Połącz się ze swoim serwerem Navidrome"
+
+#: android/strings_settings.xml
+msgctxt "login_server_url"
+msgid "Server URL"
+msgstr "Adres URL serwera"
+
+#: android/strings_settings.xml
+msgctxt "login_username"
+msgid "Username"
+msgstr "Nazwa użytkownika"
+
+#: android/strings_settings.xml
+msgctxt "login_password"
+msgid "Password"
+msgstr "Hasło"
+
+#: android/strings_settings.xml
+msgctxt "login_log_in"
+msgid "Log in"
+msgstr "Zaloguj się"
+
+#: android/strings_settings.xml
+msgctxt "login_other_device_title"
+msgid "Signed in on another device?"
+msgstr "Masz już zalogowane inne urządzenie?"
+
+#: android/strings_settings.xml
+msgctxt "login_back"
+msgid "Back"
+msgstr "Wstecz"
+
+#. Status shown on a signed-out device, waiting for someone to play on it. Keep short.
+#: android/strings_settings.xml
+msgctxt "login_idle_ready"
+msgid "Ready to play"
+msgstr "Gotowe do odtwarzania"
+
+#: android/strings_settings.xml
+msgctxt "login_pairing_code"
+msgid "Pairing code"
+msgstr "Kod parowania"
+
+#. {device} is the name of the other device
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "login_check_same_code"
+msgid "Check that {device} shows the same code."
+msgstr "Sprawdź, czy {device} pokazuje ten sam kod."
+
+#: android/strings_settings.xml
+msgctxt "login_sign_in_this_device"
+msgid "Sign in this device?"
+msgstr "Zalogować to urządzenie?"
+
+#. {device} other device's name, {user} username, {server} server address
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "login_sign_in_request"
+msgid "{device} wants to sign this device in as {user} on {server}."
+msgstr "{device} chce zalogować to urządzenie jako {user} na {server}."
+
+#. Same as above, for a kid's account. {device} other device's name, {user} username, {server} server address
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "login_sign_in_request_kid"
+msgid "{device} wants to sign this device in as {user}, a kid's account, on {server}."
+msgstr "{device} chce zalogować to urządzenie jako {user} (konto dziecka) na {server}."
+
+#: android/strings_settings.xml
+msgctxt "login_allow"
+msgid "Allow"
+msgstr "Zezwól"
+
+#: android/strings_settings.xml
+msgctxt "login_dont_allow"
+msgid "Don't allow"
+msgstr "Nie zezwalaj"
+
+#: android/strings_settings.xml
+msgctxt "login_cancel"
+msgid "Cancel"
+msgstr "Anuluj"
+
+#. {device} is the name of the other device
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "login_sign_in_peer"
+msgid "Sign in {device}?"
+msgstr "Zalogować urządzenie {device}?"
+
+#. {device} is the name of the other device
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "login_play_on_peer"
+msgid "Play on {device}?"
+msgstr "Odtwarzać na urządzeniu {device}?"
+
+#. {device} is the name of the other device
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "login_check_this_code"
+msgid "Check that {device} shows this code:"
+msgstr "Sprawdź, czy {device} pokazuje ten kod:"
+
+#. {user} is a kid's username
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "login_will_sign_in_kid"
+msgid "It will sign in as {user}, a kid's account: approved songs only."
+msgstr "Zaloguje się jako {user}, konto dziecka: tylko zatwierdzone utwory."
+
+#. {user} is a username
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "login_will_sign_in"
+msgid "It will sign in as {user}, with your password."
+msgstr "Zaloguje się jako {user}, Twoim hasłem."
+
+#: android/strings_settings.xml
+msgctxt "login_will_play"
+msgid "It plays with your login until it's disconnected. You won't be asked again for this device."
+msgstr "Odtwarza z Twoim loginem, dopóki się nie rozłączy. W przypadku tego urządzenia nie zapytamy ponownie."
+
+#: android/strings_settings.xml
+msgctxt "login_it_matches"
+msgid "It matches"
+msgstr "Zgadza się"
+
+#. Settings → About → Open-source licences
+#: android/strings_settings.xml
+msgctxt "licences_title"
+msgid "Open-source licences"
+msgstr "Licencje open source"
+
+#: android/strings_settings.xml
+msgctxt "licences_includes"
+msgid "Seiðr includes"
+msgstr "Seiðr zawiera"
+
+#: android/strings_settings.xml
+msgctxt "licences_shared_freely"
+msgid "Shared freely; authors may ask for removal"
+msgstr "Udostępniane swobodnie; autorzy mogą poprosić o usunięcie"
+
+#: android/strings_settings.xml
+msgctxt "licences_projectm_by"
+msgid "The projectM team. Shipped unmodified; its source is in Seiðr's repository"
+msgstr "Zespół projectM. Dołączony bez zmian; jego kod źródłowy jest w repozytorium Seiðr"
+
+#: android/strings_settings.xml
+msgctxt "licences_presets"
+msgid "MilkDrop presets (Cream of the Crop)"
+msgstr "Presety MilkDrop (Cream of the Crop)"
+
+#: android/strings_settings.xml
+msgctxt "licences_presets_by"
+msgid "Curated by Jason Fletcher; each preset by the author in its name"
+msgstr "Wybór: Jason Fletcher; autor każdego presetu jest podany w jego nazwie"
+
+#: android/strings_settings.xml
+msgctxt "licences_textures"
+msgid "MilkDrop texture pack"
+msgstr "Pakiet tekstur MilkDrop"
+
+#: android/strings_settings.xml
+msgctxt "licences_textures_by"
+msgid "Collected by the projectM team"
+msgstr "Zebrane przez zespół projectM"
+
+#. Settings → Visualiser
+#: android/strings_settings.xml
+msgctxt "vissettings_title"
+msgid "Visualiser"
+msgstr "Wizualizacja"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_track_info"
+msgid "Show track info"
+msgstr "Pokazuj informacje o utworze"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_quality_first"
+msgid "Favour quality"
+msgstr "Stawiaj na jakość"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_quality_first_hint"
+msgid "A preset too demanding for this device drops to 30 fps before losing any sharpness or detail."
+msgstr "Preset zbyt wymagający dla tego urządzenia najpierw spada do 30 kl./s, zanim straci ostrość lub szczegóły."
+
+#: android/strings_settings.xml
+msgctxt "vissettings_performance"
+msgid "Show performance"
+msgstr "Pokazuj wydajność"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_performance_hint"
+msgid "Frame rate, render size and quality level in a corner, as the visualiser adjusts itself."
+msgstr "Liczba klatek, rozmiar renderowania i poziom jakości w rogu, na bieżąco, gdy wizualizacja sama się dostraja."
+
+#: android/strings_settings.xml
+msgctxt "vissettings_loved"
+msgid "Loved presets"
+msgstr "Ulubione presety"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_loved_hint"
+msgid "The heart in the visualiser's controls. Loved presets come up 25 times as often as the rest."
+msgstr "Serce w sterowaniu wizualizacji. Ulubione presety pojawiają się 25 razy częściej niż pozostałe."
+
+#: android/strings_settings.xml
+msgctxt "vissettings_unlove"
+msgid "Unlove"
+msgstr "Usuń z ulubionych"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_hidden"
+msgid "Hidden presets"
+msgstr "Ukryte presety"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_hidden_by_you"
+msgid "Hidden by you"
+msgstr "Ukryte przez Ciebie"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_too_heavy"
+msgid "Too heavy for this device"
+msgstr "Zbyt ciężkie dla tego urządzenia"
+
+#: android/strings_settings.xml
+msgctxt "vissettings_unhide"
+msgid "Unhide"
+msgstr "Przywróć"
+
+#. Settings → About → What's new
+#: android/strings_settings.xml
+msgctxt "whatsnew_title"
+msgid "What's new"
+msgstr "Co nowego"
+
+#. {version} is a version number, shown for the version currently installed
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "whatsnew_this_version"
+msgid "{version} (this version)"
+msgstr "{version} (ta wersja)"
+
+#: android/strings_settings.xml
+msgctxt "settings_share_log"
+msgid "Share a log"
+msgstr "Udostępnij dziennik"
+
+#: android/strings_settings.xml
+msgctxt "settings_share_log_hint"
+msgid "For a bug report, with logins and addresses taken out"
+msgstr "Do zgłoszenia błędu, bez danych logowania i adresów"
+
+#: android/strings_settings.xml
+msgctxt "log_title"
+msgid "Share a log"
+msgstr "Udostępnij dziennik"
+
+#: android/strings_settings.xml
+msgctxt "log_intro"
+msgid "Seiðr's recent log, to attach to a bug report. Server addresses, usernames, passwords and device names have been taken out. Read it through before you share it."
+msgstr "Ostatni dziennik Seiðr do dołączenia do zgłoszenia błędu. Adresy serwera, nazwy użytkowników, hasła i nazwy urządzeń zostały usunięte. Przeczytaj go przed udostępnieniem."
+
+#: android/strings_settings.xml
+msgctxt "common_share"
+msgid "Share"
+msgstr "Udostępnij"
+
+#: android/strings_settings.xml
+msgctxt "log_copy"
+msgid "Copy"
+msgstr "Kopiuj"
+
+#: android/strings_settings.xml
+msgctxt "log_copied"
+msgid "Log copied"
+msgstr "Skopiowano dziennik"
+
+#: android/strings_settings.xml
+msgctxt "log_subject"
+msgid "Seiðr log"
+msgstr "Dziennik Seiðr"
+
+#: android/strings_settings.xml
+msgctxt "settings_mobile_unsupported"
+msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
+msgstr "Twój serwer nie potrafi konwertować muzyki do strumieniowania (Navidrome potrzebuje do tego ffmpeg), więc Seiðr odtwarza oryginalne pliki."
+
+#: android/strings_settings.xml
+msgctxt "settings_replay_gain"
+msgid "Even out volume"
+msgstr "Wyrównaj głośność"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "settings_replay_gain_coverage"
+msgid "About {percent}% of your library is tagged."
+msgstr "Znaczniki ma około {percent}% twojej biblioteki."
+
+#: android/strings_settings.xml
+msgctxt "settings_replay_gain_hint"
+msgid "Uses your music's ReplayGain tags."
+msgstr "Korzysta ze znaczników ReplayGain twojej muzyki."
+
+#: android/strings_settings.xml
+msgctxt "settings_replay_gain_auto"
+msgid "It turns on by itself once most of it is."
+msgstr "Włącza się samo, gdy będzie ich większość."
+
+#: android/strings_settings.xml
+msgctxt "settings_playlist_order"
+msgid "Playlist order"
+msgstr "Kolejność playlist"
+
+#: android/strings_settings.xml
+msgctxt "settings_playlist_order_hint"
+msgid "How a playlist lists its songs until you pick an order for it. Custom order keeps the playlist's own."
+msgstr "Jak playlista układa utwory, dopóki nie wybierzesz dla niej kolejności. Własna kolejność zachowuje kolejność playlisty."
+
+#: android/strings_settings.xml
+msgctxt "settings_connection"
+msgid "Connection"
+msgstr "Połączenie"
+
+#: android/strings_settings.xml
+msgctxt "settings_client_cert"
+msgid "Client certificate"
+msgstr "Certyfikat klienta"
+
+#: android/strings_settings.xml
+msgctxt "settings_client_cert_remove"
+msgid "Stop using the certificate"
+msgstr "Przestań używać certyfikatu"
+
+#: android/strings_settings.xml
+msgctxt "settings_client_cert_import"
+msgid "Import from a file"
+msgstr "Importuj z pliku"
+
+#: android/strings_settings.xml
+msgctxt "settings_client_cert_import_hint"
+msgid "A .p12 or .pfx file and its password. Seiðr keeps the certificate to itself, on this device only."
+msgstr "Plik .p12 lub .pfx i jego hasło. Seiðr zatrzymuje certyfikat dla siebie, tylko na tym urządzeniu."
+
+#: android/strings_settings.xml
+msgctxt "cert_password_title"
+msgid "Certificate password"
+msgstr "Hasło certyfikatu"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "cert_password_message"
+msgid "Enter the password for {file}."
+msgstr "Wpisz hasło do {file}."
+
+#: android/strings_settings.xml
+msgctxt "cert_password"
+msgid "Password"
+msgstr "Hasło"
+
+#: android/strings_settings.xml
+msgctxt "cert_import"
+msgid "Import"
+msgstr "Importuj"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "cert_imported"
+msgid "Using the certificate for {name}."
+msgstr "Używany jest certyfikat dla {name}."
+
+#: android/strings_settings.xml
+msgctxt "cert_error_password"
+msgid "That password doesn't open this file."
+msgstr "To hasło nie otwiera tego pliku."
+
+#: android/strings_settings.xml
+msgctxt "cert_error_no_key"
+msgid "This file has a certificate but not its private key. Export it again with the key included."
+msgstr "Ten plik zawiera certyfikat, ale nie jego klucz prywatny. Wyeksportuj go ponownie razem z kluczem."
+
+#: android/strings_settings.xml
+msgctxt "cert_error_unreadable"
+msgid "Seiðr can't read that. Choose the .p12 or .pfx file your certificate came in."
+msgstr "Seiðr nie może tego odczytać. Wybierz plik .p12 lub .pfx, w którym przyszedł twój certyfikat."
+
+#: android/strings_settings.xml
+msgctxt "cert_offer_title"
+msgid "Your server asks for a certificate"
+msgstr "Twój serwer prosi o certyfikat"
+
+#: android/strings_settings.xml
+msgctxt "cert_offer_text"
+msgid "Import the .p12 or .pfx file you were given, with its password. Seiðr keeps it to itself, on this device only."
+msgstr "Zaimportuj otrzymany plik .p12 lub .pfx razem z hasłem. Seiðr zatrzymuje go dla siebie, tylko na tym urządzeniu."
+
+#: android/strings_settings.xml
+msgctxt "cert_offer_choose"
+msgid "Choose file"
+msgstr "Wybierz plik"
+
+#: android/strings_settings.xml
+msgctxt "cert_link_title"
+msgid "Use this certificate?"
+msgstr "Użyć tego certyfikatu?"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "cert_link_text"
+msgid "A link offers the certificate for {name}. Use it to connect to {server}? Only say yes if you opened the link from your server's set-up page."
+msgstr "Link oferuje certyfikat dla {name}. Użyć go do połączenia z {server}? Zgódź się tylko wtedy, gdy link otwarto ze strony konfiguracji twojego serwera."
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "cert_link_text_signed_out"
+msgid "A link offers the certificate for {name}. Use it to connect to your server? Only say yes if you opened the link from your server's set-up page."
+msgstr "Link oferuje certyfikat dla {name}. Użyć go do połączenia z twoim serwerem? Zgódź się tylko wtedy, gdy link otwarto ze strony konfiguracji twojego serwera."
+
+#: android/strings_settings.xml
+msgctxt "cert_link_use"
+msgid "Use it"
+msgstr "Użyj"
+
+#: android/strings_settings.xml
+msgctxt "cert_link_unreadable"
+msgid "That certificate link didn't work. Try opening it again from the set-up page."
+msgstr "Link do certyfikatu nie zadziałał. Otwórz go ponownie ze strony konfiguracji."
+
+#: android/strings_settings.xml
+msgctxt "settings_theme_here"
+msgid "Only on this device"
+msgstr "Tylko na tym urządzeniu"
+
+#: android/strings_settings.xml
+msgctxt "settings_theme_here_hint"
+msgid "When this is off, your colour is the same on all your devices."
+msgstr "Gdy wyłączone, Twój kolor jest taki sam na wszystkich Twoich urządzeniach."
+
+#: android/strings_settings.xml
+msgctxt "settings_keep_awake"
+msgid "Keep the screen on"
+msgstr "Nie wygaszaj ekranu"
+
+#: android/strings_settings.xml
+msgctxt "settings_keep_awake_hint"
+msgid "In Now Playing, while music plays. Left alone, the controls fade and the picture moves now and then, so nothing burns in."
+msgstr "Na ekranie odtwarzania, gdy gra muzyka. Gdy niczego nie dotykasz, przyciski znikają, a obraz co jakiś czas się przesuwa, żeby nic się nie wypaliło."
+
+#: android/strings_settings.xml
+msgctxt "settings_plays_in_background"
+msgid "Play in the background"
+msgstr "Odtwarzaj w tle"
+
+#: android/strings_settings.xml
+msgctxt "settings_one_queue"
+msgid "One queue on all your devices"
+msgstr "Jedna kolejka na wszystkich urządzeniach"
+
+#: android/strings_settings.xml
+msgctxt "settings_one_queue_hint"
+msgid "Open Seiðr on another device and it shows what you're already playing, ready to control. Playing here stops your music elsewhere. Turn it off and this device keeps its own queue."
+msgstr "Otwórz Seiðr na innym urządzeniu, a zobaczysz, co już odtwarzasz, i możesz tym sterować. Odtwarzanie tutaj zatrzymuje muzykę gdzie indziej. Po wyłączeniu to urządzenie ma własną kolejkę."
+
+#: android/strings_settings.xml
+msgctxt "settings_anyone_plays"
+msgid "Let anyone play here"
+msgstr "Pozwól każdemu odtwarzać tutaj"
+
+#: android/strings_settings.xml
+msgctxt "settings_lyrics_lookup"
+msgid "Look up missing lyrics online"
+msgstr "Szukaj brakujących tekstów w internecie"
+
+#: android/strings_settings.xml
+msgctxt "settings_lyrics_lookup_hint"
+msgid "When you open the lyrics of a song without any, its title, artist, album and length go to lrclib.net."
+msgstr "Gdy otworzysz tekst utworu, który go nie ma, jego tytuł, wykonawca, album i długość trafią do lrclib.net."
+
+#: android/strings_settings.xml
+msgctxt "vissettings_delete_presets"
+msgid "Delete the presets"
+msgstr "Usuń presety"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "vissettings_delete_presets_hint"
+msgid "Frees about {megabytes} MB. They download again when you next open the visualiser."
+msgstr "Zwalnia około {megabytes} MB. Pobiorą się ponownie, gdy następnym razem otworzysz wizualizację."
+
+#: android/strings_settings.xml
+msgctxt "settings_advanced"
+msgid "Advanced settings"
+msgstr "Ustawienia zaawansowane"
+
+#: android/strings_settings.xml
+msgctxt "settings_advanced_hint"
+msgid "Shows more to change, such as playback, the visualiser, your library and account locks."
+msgstr "Pokazuje więcej opcji, takich jak odtwarzanie, wizualizacja, biblioteka i blokady kont."
+
+#: android/strings_share.xml
+msgctxt "share_channel"
+msgid "Requests to join your queue"
+msgstr "Prośby o dołączenie do kolejki"
+
+#: android/strings_share.xml
+msgctxt "share_ask"
+msgid "Ask to join"
+msgstr "Poproś o dołączenie"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_asking"
+msgid "Asking {user}…"
+msgstr "Oczekiwanie na odpowiedź: {user}…"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_with"
+msgid "Listening with {user}"
+msgstr "Wspólne słuchanie: {user}"
+
+#: android/strings_share.xml
+msgctxt "share_yours"
+msgid "In your queue"
+msgstr "W twojej kolejce"
+
+#: android/strings_share.xml
+msgctxt "share_leave"
+msgid "Leave"
+msgstr "Wyjdź"
+
+#: android/strings_share.xml
+msgctxt "share_stop"
+msgid "Stop sharing"
+msgstr "Zakończ udostępnianie"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_request"
+msgid "{user} wants to join your queue"
+msgstr "{user} chce dołączyć do twojej kolejki"
+
+#: android/strings_share.xml
+msgctxt "share_request_all"
+msgid "They'll control what plays here, as you do."
+msgstr "Ta osoba będzie sterować odtwarzaniem tutaj tak jak ty."
+
+#: android/strings_share.xml
+msgctxt "share_request_kid"
+msgid "They'll only be able to add songs, a few at a time."
+msgstr "Będzie można tylko dodawać utwory, po kilka naraz."
+
+#: android/strings_share.xml
+msgctxt "share_let_in"
+msgid "Let in"
+msgstr "Wpuść"
+
+#: android/strings_share.xml
+msgctxt "share_not_now"
+msgid "Not now"
+msgstr "Nie teraz"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_joined"
+msgid "{user} joined your queue"
+msgstr "{user} dołącza do twojej kolejki"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_left"
+msgid "{user} left your queue"
+msgstr "{user} opuszcza twoją kolejkę"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_declined"
+msgid "{user} can't share right now"
+msgstr "{user} nie może teraz udostępniać"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_no_answer"
+msgid "{user} didn't answer"
+msgstr "{user} nie odpowiada"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_ended"
+msgid "{user} stopped sharing their queue"
+msgstr "{user} nie udostępnia już kolejki"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_removed"
+msgid "{user} took you out of their queue"
+msgstr "{user} usuwa cię ze swojej kolejki"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_you_joined"
+msgid "You're in {user}'s queue now"
+msgstr "Jesteś teraz we wspólnej kolejce: {user}"
+
+#: android/strings_share.xml
+msgctxt "share_kid_only"
+msgid "You can only add songs to this queue"
+msgstr "Do tej kolejki możesz tylko dodawać utwory"
+
+#: android/strings_share.xml
+msgctxt "share_kid_too_many"
+msgid "That's enough for now: wait until one of yours has played"
+msgstr "Na razie wystarczy: poczekaj, aż zagra jeden z twoich utworów"
+
+#: android/strings_share.xml
+msgctxt "share_kid_already"
+msgid "That song's already in the queue"
+msgstr "Ten utwór jest już w kolejce"
+
+#: android/strings_share.xml
+msgctxt "share_title"
+msgid "Listen together"
+msgstr "Słuchaj razem"
+
+#: android/strings_share.xml
+msgctxt "share_nobody"
+msgid "There's nobody to join right now. When someone else on this server is playing music near you, they'll show here."
+msgstr "Teraz nie ma do kogo dołączyć. Gdy ktoś inny na tym serwerze włączy muzykę w pobliżu, pojawi się tutaj."
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "share_no_signal"
+msgid "{user}'s phone has no signal, so only songs downloaded on it can play"
+msgstr "Telefon użytkownika {user} nie ma zasięgu, więc można odtwarzać tylko utwory pobrane na nim"
+
+#: android/strings_share.xml
+msgctxt "own_ask_title"
+msgid "Where should it play?"
+msgstr "Gdzie odtworzyć?"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "own_ask_text"
+msgid "Your music is on {device}."
+msgstr "Twoja muzyka jest na urządzeniu {device}."
+
+#: android/strings_share.xml
+msgctxt "own_ask_here"
+msgid "Play here"
+msgstr "Odtwórz tutaj"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "own_ask_there"
+msgid "Play on {device}"
+msgstr "Odtwórz na urządzeniu {device}"
+
+#: android/strings_share.xml
+msgctxt "own_earlier"
+msgid "Play this device's last queue"
+msgstr "Odtwórz ostatnią kolejkę tego urządzenia"
+
+#: android/strings_share.xml
+#, python-brace-format
+msgctxt "own_no_answer"
+msgid "{device} isn't answering, so it's playing here"
+msgstr "{device} nie odpowiada, więc odtwarzanie jest tutaj"
+
+#. Smart playlists: their rules editor (Navidrome)
+#: android/strings_smart.xml
+msgctxt "smart_edit_rules"
+msgid "Edit rules"
+msgstr "Edytuj reguły"
+
+#: android/strings_smart.xml
+msgctxt "smart_new_title"
+msgid "New smart playlist"
+msgstr "Nowa inteligentna playlista"
+
+#: android/strings_smart.xml
+msgctxt "smart_create_choice"
+msgid "Smart playlist: songs chosen by rules"
+msgstr "Inteligentna playlista: utwory wybierane według reguł"
+
+#: android/strings_smart.xml
+msgctxt "smart_badge"
+msgid "Smart playlist"
+msgstr "Inteligentna playlista"
+
+#: android/strings_smart.xml
+msgctxt "smart_songs_that_match"
+msgid "Songs that match"
+msgstr "Pasujące utwory"
+
+#: android/strings_smart.xml
+msgctxt "smart_match_all"
+msgid "All of these"
+msgstr "Wszystkie te"
+
+#: android/strings_smart.xml
+msgctxt "smart_match_any"
+msgid "Any of these"
+msgstr "Którakolwiek z tych"
+
+#: android/strings_smart.xml
+msgctxt "smart_add_rule"
+msgid "Add rule"
+msgstr "Dodaj regułę"
+
+#: android/strings_smart.xml
+msgctxt "smart_add_group"
+msgid "Add group"
+msgstr "Dodaj grupę"
+
+#: android/strings_smart.xml
+msgctxt "smart_add_to_group"
+msgid "Add to this group"
+msgstr "Dodaj do tej grupy"
+
+#: android/strings_smart.xml
+msgctxt "smart_remove_rule"
+msgid "Remove rule"
+msgstr "Usuń regułę"
+
+#: android/strings_smart.xml
+msgctxt "smart_remove_group"
+msgid "Remove group"
+msgstr "Usuń grupę"
+
+#: android/strings_smart.xml
+msgctxt "smart_kept"
+msgid "This app can't edit this rule, so it's kept as it is."
+msgstr "Aplikacja nie może edytować tej reguły, więc pozostaje bez zmian."
+
+#: android/strings_smart.xml
+msgctxt "smart_sort_header"
+msgid "Order"
+msgstr "Kolejność"
+
+#: android/strings_smart.xml
+msgctxt "smart_sort_default"
+msgid "The server's default order."
+msgstr "Domyślna kolejność serwera."
+
+#: android/strings_smart.xml
+msgctxt "smart_add_sort"
+msgid "Add sort"
+msgstr "Dodaj sortowanie"
+
+#: android/strings_smart.xml
+msgctxt "smart_remove_sort"
+msgid "Remove sort"
+msgstr "Usuń sortowanie"
+
+#: android/strings_smart.xml
+msgctxt "smart_sort_random"
+msgid "Random"
+msgstr "Losowo"
+
+#: android/strings_smart.xml
+msgctxt "smart_ascending"
+msgid "Ascending"
+msgstr "Rosnąco"
+
+#: android/strings_smart.xml
+msgctxt "smart_descending"
+msgid "Descending"
+msgstr "Malejąco"
+
+#: android/strings_smart.xml
+msgctxt "smart_limit_header"
+msgid "Limit"
+msgstr "Limit"
+
+#: android/strings_smart.xml
+msgctxt "smart_limit"
+msgid "Most songs"
+msgstr "Najwyżej tyle utworów"
+
+#: android/strings_smart.xml
+msgctxt "smart_limit_none"
+msgid "No limit"
+msgstr "Bez limitu"
+
+#: android/strings_smart.xml
+msgctxt "smart_rule_title"
+msgid "Rule"
+msgstr "Reguła"
+
+#: android/strings_smart.xml
+msgctxt "smart_field"
+msgid "Field"
+msgstr "Pole"
+
+#: android/strings_smart.xml
+msgctxt "smart_test"
+msgid "Test"
+msgstr "Warunek"
+
+#: android/strings_smart.xml
+msgctxt "smart_value"
+msgid "Value"
+msgstr "Wartość"
+
+#: android/strings_smart.xml
+msgctxt "smart_from"
+msgid "From"
+msgstr "Od"
+
+#: android/strings_smart.xml
+msgctxt "smart_to"
+msgid "To"
+msgstr "Do"
+
+#: android/strings_smart.xml
+msgctxt "smart_days_label"
+msgid "Days"
+msgstr "Dni"
+
+#: android/strings_smart.xml
+msgctxt "smart_yes"
+msgid "Yes"
+msgstr "Tak"
+
+#: android/strings_smart.xml
+msgctxt "smart_no"
+msgid "No"
+msgstr "Nie"
+
+#: android/strings_smart.xml
+msgctxt "smart_pick_playlist"
+msgid "Choose a playlist"
+msgstr "Wybierz playlistę"
+
+#: android/strings_smart.xml
+msgctxt "smart_unknown_playlist"
+msgid "A playlist you can't see"
+msgstr "Playlista, której nie widzisz"
+
+#. A text value in a rule, e.g. contains “live”
+#: android/strings_smart.xml
+#, python-brace-format
+msgctxt "smart_quoted"
+msgid "“{text}”"
+msgstr "„{text}”"
+
+#: android/strings_smart.xml
+#, python-brace-format
+msgctxt "smart_days"
+msgid "{count} day"
+msgid_plural "{count} days"
+msgstr[0] "{count} dnia"
+msgstr[1] "{count} dni"
+msgstr[2] "{count} dni"
+
+#: android/strings_smart.xml
+#, python-brace-format
+msgctxt "smart_rules_count"
+msgid "{count} rule"
+msgid_plural "{count} rules"
+msgstr[0] "{count} reguła"
+msgstr[1] "{count} reguły"
+msgstr[2] "{count} reguł"
+
+#: android/strings_smart.xml
+#, python-brace-format
+msgctxt "smart_saved"
+msgid "Rules saved: {count} song matches"
+msgid_plural "Rules saved: {count} songs match"
+msgstr[0] "Zapisano reguły: pasuje {count} utwór"
+msgstr[1] "Zapisano reguły: pasują {count} utwory"
+msgstr[2] "Zapisano reguły: pasuje {count} utworów"
+
+#: android/strings_smart.xml
+msgctxt "smart_saved_plain"
+msgid "Rules saved"
+msgstr "Zapisano reguły"
+
+#: android/strings_smart.xml
+#, python-brace-format
+msgctxt "smart_created"
+msgid "Created {playlist}"
+msgstr "Utworzono: {playlist}"
+
+#: android/strings_smart.xml
+msgctxt "smart_restored"
+msgid "Rules restored"
+msgstr "Przywrócono reguły"
+
+#: android/strings_smart.xml
+msgctxt "smart_restore"
+msgid "Restore"
+msgstr "Przywróć"
+
+#: android/strings_smart.xml
+msgctxt "smart_discard_title"
+msgid "Discard your changes?"
+msgstr "Odrzucić zmiany?"
+
+#: android/strings_smart.xml
+msgctxt "smart_discard"
+msgid "Discard"
+msgstr "Odrzuć"
+
+#: android/strings_smart.xml
+msgctxt "smart_keep_editing"
+msgid "Keep editing"
+msgstr "Edytuj dalej"
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_name"
+msgid "Give it a name first."
+msgstr "Najpierw nadaj jej nazwę."
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_empty_group"
+msgid "Every group needs at least one rule."
+msgstr "Każda grupa musi mieć co najmniej jedną regułę."
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_limit"
+msgid "The limit must be at least 1."
+msgstr "Limit musi wynosić co najmniej 1."
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_value"
+msgid "Check the value."
+msgstr "Sprawdź wartość."
+
+#: android/strings_smart.xml
+msgctxt "smart_unreadable"
+msgid "These rules are written in a way this app can't edit. They stay as they are."
+msgstr "Te reguły są zapisane w sposób, którego aplikacja nie może edytować. Pozostają bez zmian."
+
+#: android/strings_smart.xml
+msgctxt "smart_not_smart"
+msgid "This isn't a smart playlist."
+msgstr "To nie jest inteligentna playlista."
+
+#: android/strings_smart.xml
+msgctxt "smart_not_navidrome"
+msgid "Smart playlists need a Navidrome server."
+msgstr "Inteligentne playlisty wymagają serwera Navidrome."
+
+#: android/strings_smart.xml
+#, python-brace-format
+msgctxt "smart_refused"
+msgid "The server didn't accept these rules (HTTP {status})."
+msgstr "Serwer nie przyjął tych reguł (HTTP {status})."
+
+#: android/strings_smart.xml
+msgctxt "smart_history_hint"
+msgid "Each time this device sees these rules change, from any app, the version before is kept here for 90 days. Restore puts one back."
+msgstr "Za każdym razem, gdy to urządzenie zauważy zmianę tych reguł, w dowolnej aplikacji, poprzednia wersja jest tu przechowywana przez 90 dni. Przywróć przywraca jedną z nich."
+
+#: android/strings_smart.xml
+msgctxt "smart_history_none"
+msgid "No earlier versions yet. Each time this device sees these rules change, from any app, the version before is kept here for 90 days."
+msgstr "Nie ma jeszcze wcześniejszych wersji. Za każdym razem, gdy to urządzenie zauważy zmianę tych reguł, w dowolnej aplikacji, poprzednia wersja jest tu przechowywana przez 90 dni."
+
+#: android/strings_smart.xml
+msgctxt "smart_field_title"
+msgid "Title"
+msgstr "Tytuł"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist"
+msgid "Artist"
+msgstr "Wykonawca"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_artist"
+msgid "Album artist"
+msgstr "Wykonawca albumu"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album"
+msgid "Album"
+msgstr "Album"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_genre"
+msgid "Genre"
+msgstr "Gatunek"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_year"
+msgid "Year"
+msgstr "Rok"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_original_year"
+msgid "Original year"
+msgstr "Pierwotny rok"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_release_date"
+msgid "Release date"
+msgstr "Data wydania"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_date_added"
+msgid "Date added"
+msgstr "Data dodania"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_last_played"
+msgid "Last played"
+msgstr "Ostatnio odtwarzany"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_play_count"
+msgid "Play count"
+msgstr "Liczba odtworzeń"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_loved"
+msgid "Loved"
+msgstr "Ulubiony"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_date_loved"
+msgid "Date loved"
+msgstr "Ulubiony od"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_rating"
+msgid "Rating"
+msgstr "Ocena"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_playlist"
+msgid "Playlist"
+msgstr "Playlista"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_duration"
+msgid "Length (seconds)"
+msgstr "Długość (sekundy)"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_track_number"
+msgid "Track number"
+msgstr "Numer utworu"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_disc_number"
+msgid "Disc number"
+msgstr "Numer płyty"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_compilation"
+msgid "Compilation"
+msgstr "Składanka"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_release_type"
+msgid "Release type"
+msgstr "Rodzaj wydania"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_record_label"
+msgid "Record label"
+msgstr "Wytwórnia"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_composer"
+msgid "Composer"
+msgstr "Kompozytor"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_mood"
+msgid "Mood"
+msgstr "Nastrój"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_bpm"
+msgid "BPM"
+msgstr "BPM"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_comment"
+msgid "Comment"
+msgstr "Komentarz"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_lyrics"
+msgid "Lyrics"
+msgstr "Tekst"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_has_cover_art"
+msgid "Has cover art"
+msgstr "Ma okładkę"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_file_type"
+msgid "File type"
+msgstr "Typ pliku"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_bitrate"
+msgid "Bitrate (kbps)"
+msgstr "Szybkość transmisji (kb/s)"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_file_path"
+msgid "File path"
+msgstr "Ścieżka pliku"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is"
+msgid "is"
+msgstr "to"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_not"
+msgid "is not"
+msgstr "to nie"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_contains"
+msgid "contains"
+msgstr "zawiera"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_not_contains"
+msgid "doesn't contain"
+msgstr "nie zawiera"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_starts_with"
+msgid "starts with"
+msgstr "zaczyna się od"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_ends_with"
+msgid "ends with"
+msgstr "kończy się na"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_gt"
+msgid "is more than"
+msgstr "jest większy niż"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_lt"
+msgid "is less than"
+msgstr "jest mniejszy niż"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_before"
+msgid "is before"
+msgstr "jest przed"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_after"
+msgid "is after"
+msgstr "jest po"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_in_the_last"
+msgid "is in the last"
+msgstr "jest w ciągu ostatnich"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_not_in_the_last"
+msgid "isn't in the last"
+msgstr "nie jest w ciągu ostatnich"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_in_the_range"
+msgid "is between"
+msgstr "jest między"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_in_playlist"
+msgid "has the song"
+msgstr "zawiera utwór"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_not_in_playlist"
+msgid "doesn't have the song"
+msgstr "nie zawiera utworu"
+
+#. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
+#. Button-like label on Home's card: opens the story
+#: android/strings_wrapped.xml
+msgctxt "wrapped_go"
+msgid "Let's go"
+msgstr "Zaczynamy"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_year_in_music"
+msgid "Your year in music"
+msgstr "Twój rok w muzyce"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_play_story"
+msgid "Play the story"
+msgstr "Odtwórz historię"
+
+#. Home row of earlier years' Wrapped! playlists
+#: android/strings_wrapped.xml
+msgctxt "wrapped_past"
+msgid "Past years"
+msgstr "Poprzednie lata"
+
+#. Above a huge number
+#: android/strings_wrapped.xml
+msgctxt "wrapped_minutes_of_music"
+msgid "Minutes of music"
+msgstr "Minuty muzyki"
+
+#. Small label above the number, on the card that's shared
+#: android/strings_wrapped.xml
+msgctxt "wrapped_minutes_label"
+msgid "Minutes"
+msgstr "Minuty"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_biggest_month"
+msgid "Your biggest month"
+msgstr "Twój najmocniejszy miesiąc"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_biggest_day"
+msgid "Your biggest day"
+msgstr "Twój najmocniejszy dzień"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_your_genres"
+msgid "Your top genres"
+msgstr "Twoje ulubione gatunki"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_your_artists"
+msgid "Your top artists"
+msgstr "Twoi ulubieni wykonawcy"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_your_album"
+msgid "Your top album"
+msgstr "Twój ulubiony album"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_your_songs"
+msgid "Your top songs"
+msgstr "Twoje ulubione utwory"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_your_song"
+msgid "Your top song"
+msgstr "Twój ulubiony utwór"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_top_artists"
+msgid "Top artists"
+msgstr "Ulubieni wykonawcy"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_top_songs"
+msgid "Top songs"
+msgstr "Ulubione utwory"
+
+#: android/strings_wrapped.xml
+msgctxt "wrapped_top_genre"
+msgid "Top genre"
+msgstr "Ulubiony gatunek"
+
+#: android/strings_wrapped.xml
+msgctxt "common_share_failed"
+msgid "Couldn't share the picture"
+msgstr "Nie udało się udostępnić obrazu"
+
+#. {count} is the number, already written out with its separators
+#. Format: count=,
+#: android/strings_wrapped.xml
+#, python-brace-format
+msgctxt "wrapped_minutes"
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minuta"
+msgstr[1] "{count} minuty"
+msgstr[2] "{count} minut"
+
+#. Format: count=,
+#: android/strings_wrapped.xml
+#, python-brace-format
+msgctxt "wrapped_hours"
+msgid "That's more than {count} hour"
+msgid_plural "That's more than {count} hours"
+msgstr[0] "To ponad {count} godzina"
+msgstr[1] "To ponad {count} godziny"
+msgstr[2] "To ponad {count} godzin"
+
+#. Format: count=,
+#: android/strings_wrapped.xml
+#, python-brace-format
+msgctxt "wrapped_plays"
+msgid "{count} play"
+msgid_plural "{count} plays"
+msgstr[0] "{count} odtworzenie"
+msgstr[1] "{count} odtworzenia"
+msgstr[2] "{count} odtworzeń"
+
+#. Format: count=,
+#: android/strings_wrapped.xml
+#, python-brace-format
+msgctxt "wrapped_genres"
+msgid "You listened to {count} genre"
+msgid_plural "You listened to {count} genres"
+msgstr[0] "Słuchane gatunki: {count}"
+msgstr[1] "Słuchane gatunki: {count}"
+msgstr[2] "Słuchane gatunki: {count}"
+
+#. In the question before deleting a playlist.
+#. Android's English: This deletes it on the server. Downloads only it was keeping are removed from the phone.
+#: linux
+msgctxt "playlist_delete_body"
+msgid "This deletes it on the server. Downloads only it was keeping are removed from this device."
+msgstr "Playlista zostanie usunięta z serwera. Pobrane utwory, które były na tym urządzeniu tylko dzięki niej, też znikną."
+
+#. Under the storage bar on the Downloads page. {size} is a size, e.g. "3.4 GB".
+#. Android's English: {size} free on this phone
+#: linux
+#, python-brace-format
+msgctxt "downloads_free"
+msgid "{size} free on this computer"
+msgstr "{size} wolnego miejsca na tym komputerze"
+
+#. Switch on the Downloads page, on at first. Metered: a connection the desktop marks as having a data limit or costing by use (GNOME's Settings: Metered Connection).
+#. Android's English: Download using Wi-Fi only
+#: linux
+msgctxt "downloads_wifi_only"
+msgid "Download on unmetered connections only"
+msgstr "Pobieraj tylko przez połączenia bez taryfy"
+
+#. Under "5 songs waiting" when a metered connection is what's holding them back.
+#. Android's English: Downloads on Wi-Fi only
+#: linux
+msgctxt "downloads_wifi_only_note"
+msgid "Downloads on unmetered connections only"
+msgstr "Pobieranie tylko przez połączenia bez taryfy"
+
+#. Under downloads_wifi_only. The phone is somebody's phone sharing its connection with this computer.
+#. Android's English: Turn off to also download on mobile data
+#: linux
+msgctxt "downloads_wifi_only_hint"
+msgid "Turn off to also download on metered ones, such as a phone's hotspot"
+msgstr "Wyłącz, aby pobierać także przez połączenia taryfowe, np. hotspot z telefonu"
+
+#. Under "Nothing yet" on the Downloads page.
+#. Android's English: Switch on Download for a playlist or album to keep it on the phone.
+#: linux
+msgctxt "downloads_nothing_hint"
+msgid "Switch on Download for a playlist or album to keep it on this computer."
+msgstr "Włącz przełącznik „Pobierz” przy playliście lub albumie, aby mieć je na tym komputerze."
+
+#. Under Downloads and storage in Settings: what's on that page.
+#. Android's English: Queue, storage per playlist, Wi-Fi only
+#: linux
+msgctxt "settings_downloads_storage_hint"
+msgid "Queue, storage per playlist, metered connections"
+msgstr "Kolejka, miejsce zajęte przez playlisty, połączenia taryfowe"
+
+#. In the offer to download the visualiser's presets, on a metered connection.
+#. Android's English: You're on mobile data.
+#: linux
+msgctxt "vis_pack_metered"
+msgid "You're on a metered connection."
+msgstr "Korzystasz z połączenia taryfowego."
+
+#. Switch in Settings, Playback and downloads.
+#. Android's English: Save mobile data
+#: linux
+msgctxt "settings_save_mobile_data"
+msgid "Save data on metered connections"
+msgstr "Oszczędzaj dane na połączeniach taryfowych"
+
+#. Under settings_save_mobile_data.
+#. Android's English: On mobile data, songs that aren't downloaded stream at a lower bitrate, to suit the connection.
+#: linux
+msgctxt "settings_save_mobile_data_hint"
+msgid "On a metered connection, songs that aren't downloaded stream at a lower bitrate, to suit the connection."
+msgstr "Przez połączenie taryfowe niepobrane utwory grają z niższą przepływnością, dopasowaną do połączenia."
+
+#. In Play on, with no other devices found yet.
+#. Android's English: Looking for devices. Open Seiðr on another device on the same Wi-Fi: one signed in as you, or one that isn't signed in.
+#: linux
+msgctxt "devices_looking"
+msgid "Looking for devices. Open Seiðr on another device on the same network: one signed in as you, or one that isn't signed in."
+msgstr "Szukam urządzeń. Otwórz Seiðr na innym urządzeniu w tej samej sieci: zalogowanym na Twoje konto albo niezalogowanym."
+
+#. Sign in a device. {user} is the username the device will sign in as.
+#. Android's English: Open Seiðr on the device you want to sign in, on the same Wi-Fi as this one. It shows up here while it's signed out. You'll check that both screens show the same code, then it signs in as {user}.
+#: linux
+#, python-brace-format
+msgctxt "pair_intro"
+msgid "Open Seiðr on the device you want to sign in, on the same network as this one. It shows up here while it's signed out. You'll check that both screens show the same code, then it signs in as {user}."
+msgstr "Otwórz Seiðr na urządzeniu, które chcesz zalogować, w tej samej sieci co to. Pojawi się tutaj, dopóki jest wylogowane. Sprawdzisz, czy na obu ekranach widać ten sam kod, a potem urządzenie zaloguje się jako {user}."
+
+#. Under the log-in form. {device} is this computer's name, as shown on the other device's list.
+#. Android's English: Open Seiðr there and go to Settings → Sign in a device, then pick {device}. Both need to be on the same Wi-Fi, with Seiðr open on this one. Check the code matches on both screens, and you're in.
+#: linux
+#, python-brace-format
+msgctxt "login_other_device_steps"
+msgid "Open Seiðr there and go to Settings → Sign in a device, then pick {device}. Both need to be on the same network, with Seiðr open on this one. Check the code matches on both screens, and you're in."
+msgstr "Otwórz na nim Seiðr, przejdź do Ustawienia → Zaloguj urządzenie i wybierz {device}. Oba urządzenia muszą być w tej samej sieci, a na tym Seiðr musi być otwarty. Sprawdź, czy kod na obu ekranach jest taki sam, i gotowe."
+
+#. On the signed-out screen, waiting for someone to play on this computer. "Play on" is devices_title.
+#. Android's English: Open Seiðr on another device, tap Play on, then pick this one.
+#: linux
+msgctxt "login_idle_hint"
+msgid "Open Seiðr on another device, choose Play on, then pick this one."
+msgstr "Otwórz Seiðr na innym urządzeniu, przejdź do „Odtwarzaj na” i wybierz to."
+
+#. Under Show track info in the visualiser's settings. The controls over the visualiser open with a right click, by holding the button down, or with the arrow keys.
+#. Android's English: Cover, title and time in a corner. Off, they show only with the controls (hold, or up/down on a remote).
+#: linux
+msgctxt "vissettings_track_info_hint"
+msgid "Cover, title and time in a corner. Off, they show only with the controls (right-click or hold, or press up or down)."
+msgstr "Okładka, tytuł i czas w rogu. Po wyłączeniu widać je tylko razem ze sterowaniem (kliknij prawym przyciskiem lub przytrzymaj albo użyj strzałek góra/dół)."
+
+#. Above the list of hidden presets in the visualiser's settings. Preset: one of the visualiser's effects.
+#. Android's English: The flag in the visualiser's controls hides a preset. Presets too heavy for this device to show smoothly are hidden for you. Tap one to preview it.
+#: linux
+msgctxt "vissettings_hidden_hint"
+msgid "The flag in the visualiser's controls hides a preset. Presets too heavy for this device to show smoothly are hidden for you. Choose one to preview it."
+msgstr "Flaga w sterowaniu wizualizacji ukrywa preset. Presety zbyt ciężkie, by to urządzenie pokazywało je płynnie, ukrywają się same. Wybierz preset, aby zobaczyć podgląd."
+
+#. Sign in a device, when it's for a kid. {user} is the kid's username. The first sentences are pair_intro.
+#. Android's English: Open Seiðr on the device you want to sign in, on the same Wi-Fi as this one. It shows up here while it's signed out. You'll check that both screens show the same code, then it signs in as {user}. It'll be a kid's device too, with the same songs.
+#: linux
+#, python-brace-format
+msgctxt "pair_intro_kid"
+msgid "Open Seiðr on the device you want to sign in, on the same network as this one. It shows up here while it's signed out. You'll check that both screens show the same code, then it signs in as {user}. It'll be a kid's device too, with the same songs."
+msgstr "Otwórz Seiðr na urządzeniu, które chcesz zalogować, w tej samej sieci co to. Pojawi się tutaj, dopóki jest wylogowane. Sprawdzisz, czy na obu ekranach widać ten sam kod, a potem urządzenie zaloguje się jako {user}. Ono też będzie urządzeniem dziecka, z tymi samymi utworami."
+
+#. Under Client certificate in Settings, Connection.
+#. Android's English: Only needed if your server asks for one. Install it in Android's settings first, then tap here.
+#: linux
+msgctxt "settings_client_cert_hint"
+msgid "Only needed if your server asks for one. Import the .p12 or .pfx file it came in."
+msgstr "Potrzebny tylko wtedy, gdy serwer go wymaga. Zaimportuj plik .p12 lub .pfx, w którym go otrzymano."
+
+#. Under Let anyone play here in Settings.
+#. Android's English: Anyone on your Wi-Fi can play on this device from Seiðr, even while you're signed in. Your own queue is kept for when they finish.
+#: linux
+msgctxt "settings_anyone_plays_hint"
+msgid "Anyone on your network can play on this device from Seiðr, even while you're signed in. Your own queue is kept for when they finish."
+msgstr "Każdy w Twojej sieci może odtwarzać na tym urządzeniu z Seiðr, nawet gdy korzystasz z niego na swoim koncie. Twoja kolejka poczeka, aż skończy."
+
+#. In Listen together, with Bluetooth off.
+#. Android's English: Turn on Bluetooth to find people close by when you're not on the same Wi-Fi.
+#: linux
+msgctxt "share_near_off"
+msgid "Turn on Bluetooth to find people close by when you're not on the same network."
+msgstr "Włącz Bluetooth, aby znaleźć osoby w pobliżu, gdy nie jesteście w tej samej sieci."
+
+#. As share_no_signal, for when the queue's host is a computer, not a phone. {user} is whose queue it is.
+#: linux
+#, python-brace-format
+msgctxt "share_no_signal_computer"
+msgid "{user}'s computer is offline, so only songs downloaded on it can play"
+msgstr "Komputer użytkownika {user} jest offline, więc można odtwarzać tylko utwory pobrane na nim"
+
+#. On the account card, only when the desktop's keyring (GNOME's Passwords and Keys) can't store the login.
+#. Android's English: This device's key store isn't working, so your login is saved without encryption. It's still private to this app and never goes into a backup.
+#: linux
+msgctxt "settings_secrets_unprotected"
+msgid "The keyring isn't working, so your login is saved without encryption, in a file only your user account on this computer can read."
+msgstr "Baza kluczy nie działa, więc dane logowania są zapisane bez szyfrowania, w pliku, który może odczytać tylko Twoje konto użytkownika na tym komputerze."
+
+#. Under Play in the background in Settings.
+#. Android's English: When this is off, music on this device stops when you leave Seiðr, and it may ask who's listening when you come back.
+#: linux
+msgctxt "settings_plays_in_background_hint"
+msgid "When this is off, music on this device stops when you close Seiðr's window, and it may ask who's listening when you open it again."
+msgstr "Gdy to wyłączysz, muzyka na tym urządzeniu zatrzyma się po zamknięciu okna Seiðr, a po ponownym otwarciu może pojawić się pytanie, kto słucha."
+
+#. The first colour in Settings, Colour: follows the desktop's accent colour (GNOME's Settings, Appearance).
+#. Android's English: System (wallpaper)
+#: linux
+msgctxt "settings_theme_system"
+msgid "System (accent colour)"
+msgstr "Systemowy (kolor akcentu)"
+
+#. Why Seiðr asks the desktop to let it run in the background, shown by the desktop itself, perhaps after the app's name.
+#: linux
+msgctxt "background_reason"
+msgid "Your music carries on with the window closed."
+msgstr "Muzyka gra dalej po zamknięciu okna."
+
+#. What kind of app it is, in the desktop's app list.
+#: linux
+msgctxt "desktop_generic_name"
+msgid "Music Player"
+msgstr "Odtwarzacz muzyki"
+
+#. One line about the app, in the desktop's app list and in the software shop.
+#: linux
+msgctxt "desktop_comment"
+msgid "Play the music on your Navidrome server"
+msgstr "Odtwarzaj muzykę ze swojego serwera Navidrome"
+
+#. Words people might search their apps for. Not shown. Keep a semicolon after each, the last one too.
+#: linux
+msgctxt "desktop_keywords"
+msgid "music;audio;player;Navidrome;Subsonic;Seidr;"
+msgstr "muzyka;dźwięk;odtwarzacz;utwory;Navidrome;Subsonic;Seidr;"
+
+#. The app's page in the software shop, first paragraph.
+#: linux
+msgctxt "metainfo_about"
+msgid "Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet."
+msgstr "Seiðr to odtwarzacz muzyki dla Twojego własnego serwera Navidrome. Ta wersja dla Linuksa jest jeszcze w budowie: otwiera okno, ale nie potrafi się jeszcze zalogować ani odtwarzać muzyki."
+
+#. The app's page in the software shop, above a list.
+#: linux
+msgctxt "metainfo_privacy"
+msgid "It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:"
+msgstr "Nie ma analityki, śledzenia ani reklam, ani własnych kont. Gdy będzie gotowy, będzie się łączyć tylko z:"
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_server"
+msgid "your server"
+msgstr "Twoim serwerem"
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_github"
+msgid "GitHub, once, for the visualiser’s presets"
+msgstr "GitHubem, raz, po presety wizualizacji"
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_lyrics"
+msgid "lrclib.net, only when you ask it to look for lyrics: it gets the song’s title, artist, album and length"
+msgstr "lrclib.net, tylko gdy poprosisz o wyszukanie tekstu: dostaje tytuł, wykonawcę, album i długość utworu"
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_devices"
+msgid "other devices running Seiðr, on your local network or nearby over Bluetooth"
+msgstr "innymi urządzeniami z Seiðr, w Twojej sieci lokalnej lub w pobliżu przez Bluetooth"
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_cast"
+msgid "Google Cast speakers and TVs on your local network, which get the music and never your login"
+msgstr "głośnikami i telewizorami Google Cast w Twojej sieci lokalnej, które dostają muzykę, a nigdy dane logowania"
+
+#. The app's page in the software shop, last paragraph.
+#: linux
+msgctxt "metainfo_credits"
+msgid "Seiðr is written entirely by Claude, Anthropic’s AI model, and designed, directed and tested by Luke Bradshaw."
+msgstr "Seiðr w całości napisał Claude, model AI firmy Anthropic, a zaprojektował, poprowadził i przetestował Luke Bradshaw."

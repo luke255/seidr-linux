@@ -1,0 +1,253 @@
+# Text that's only in the Linux app, or that Linux words differently from Android. po/README.md says how to add to it.
+msgid ""
+msgstr ""
+"Project-Id-Version: seidr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#. In the question before deleting a playlist.
+#. Android's English: This deletes it on the server. Downloads only it was keeping are removed from the phone.
+#: linux
+msgctxt "playlist_delete_body"
+msgid "This deletes it on the server. Downloads only it was keeping are removed from this device."
+msgstr ""
+
+#. Under the storage bar on the Downloads page. {size} is a size, e.g. "3.4 GB".
+#. Android's English: {size} free on this phone
+#: linux
+#, python-brace-format
+msgctxt "downloads_free"
+msgid "{size} free on this computer"
+msgstr ""
+
+#. Switch on the Downloads page, on at first. Metered: a connection the desktop marks as having a data limit or costing by use (GNOME's Settings: Metered Connection).
+#. Android's English: Download using Wi-Fi only
+#: linux
+msgctxt "downloads_wifi_only"
+msgid "Download on unmetered connections only"
+msgstr ""
+
+#. Under "5 songs waiting" when a metered connection is what's holding them back.
+#. Android's English: Downloads on Wi-Fi only
+#: linux
+msgctxt "downloads_wifi_only_note"
+msgid "Downloads on unmetered connections only"
+msgstr ""
+
+#. Under downloads_wifi_only. The phone is somebody's phone sharing its connection with this computer.
+#. Android's English: Turn off to also download on mobile data
+#: linux
+msgctxt "downloads_wifi_only_hint"
+msgid "Turn off to also download on metered ones, such as a phone's hotspot"
+msgstr ""
+
+#. Under "Nothing yet" on the Downloads page.
+#. Android's English: Switch on Download for a playlist or album to keep it on the phone.
+#: linux
+msgctxt "downloads_nothing_hint"
+msgid "Switch on Download for a playlist or album to keep it on this computer."
+msgstr ""
+
+#. Under Downloads and storage in Settings: what's on that page.
+#. Android's English: Queue, storage per playlist, Wi-Fi only
+#: linux
+msgctxt "settings_downloads_storage_hint"
+msgid "Queue, storage per playlist, metered connections"
+msgstr ""
+
+#. In the offer to download the visualiser's presets, on a metered connection.
+#. Android's English: You're on mobile data.
+#: linux
+msgctxt "vis_pack_metered"
+msgid "You're on a metered connection."
+msgstr ""
+
+#. Switch in Settings, Playback and downloads.
+#. Android's English: Save mobile data
+#: linux
+msgctxt "settings_save_mobile_data"
+msgid "Save data on metered connections"
+msgstr ""
+
+#. Under settings_save_mobile_data.
+#. Android's English: On mobile data, songs that aren't downloaded stream at a lower bitrate, to suit the connection.
+#: linux
+msgctxt "settings_save_mobile_data_hint"
+msgid "On a metered connection, songs that aren't downloaded stream at a lower bitrate, to suit the connection."
+msgstr ""
+
+#. In Play on, with no other devices found yet.
+#. Android's English: Looking for devices. Open Seiðr on another device on the same Wi-Fi: one signed in as you, or one that isn't signed in.
+#: linux
+msgctxt "devices_looking"
+msgid "Looking for devices. Open Seiðr on another device on the same network: one signed in as you, or one that isn't signed in."
+msgstr ""
+
+#. Sign in a device. {user} is the username the device will sign in as.
+#. Android's English: Open Seiðr on the device you want to sign in, on the same Wi-Fi as this one. It shows up here while it's signed out. You'll check that both screens show the same code, then it signs in as {user}.
+#: linux
+#, python-brace-format
+msgctxt "pair_intro"
+msgid "Open Seiðr on the device you want to sign in, on the same network as this one. It shows up here while it's signed out. You'll check that both screens show the same code, then it signs in as {user}."
+msgstr ""
+
+#. Under the log-in form. {device} is this computer's name, as shown on the other device's list.
+#. Android's English: Open Seiðr there and go to Settings → Sign in a device, then pick {device}. Both need to be on the same Wi-Fi, with Seiðr open on this one. Check the code matches on both screens, and you're in.
+#: linux
+#, python-brace-format
+msgctxt "login_other_device_steps"
+msgid "Open Seiðr there and go to Settings → Sign in a device, then pick {device}. Both need to be on the same network, with Seiðr open on this one. Check the code matches on both screens, and you're in."
+msgstr ""
+
+#. On the signed-out screen, waiting for someone to play on this computer. "Play on" is devices_title.
+#. Android's English: Open Seiðr on another device, tap Play on, then pick this one.
+#: linux
+msgctxt "login_idle_hint"
+msgid "Open Seiðr on another device, choose Play on, then pick this one."
+msgstr ""
+
+#. Under Show track info in the visualiser's settings. The controls over the visualiser open with a right click, by holding the button down, or with the arrow keys.
+#. Android's English: Cover, title and time in a corner. Off, they show only with the controls (hold, or up/down on a remote).
+#: linux
+msgctxt "vissettings_track_info_hint"
+msgid "Cover, title and time in a corner. Off, they show only with the controls (right-click or hold, or press up or down)."
+msgstr ""
+
+#. Above the list of hidden presets in the visualiser's settings. Preset: one of the visualiser's effects.
+#. Android's English: The flag in the visualiser's controls hides a preset. Presets too heavy for this device to show smoothly are hidden for you. Tap one to preview it.
+#: linux
+msgctxt "vissettings_hidden_hint"
+msgid "The flag in the visualiser's controls hides a preset. Presets too heavy for this device to show smoothly are hidden for you. Choose one to preview it."
+msgstr ""
+
+#. Sign in a device, when it's for a kid. {user} is the kid's username. The first sentences are pair_intro.
+#. Android's English: Open Seiðr on the device you want to sign in, on the same Wi-Fi as this one. It shows up here while it's signed out. You'll check that both screens show the same code, then it signs in as {user}. It'll be a kid's device too, with the same songs.
+#: linux
+#, python-brace-format
+msgctxt "pair_intro_kid"
+msgid "Open Seiðr on the device you want to sign in, on the same network as this one. It shows up here while it's signed out. You'll check that both screens show the same code, then it signs in as {user}. It'll be a kid's device too, with the same songs."
+msgstr ""
+
+#. Under Client certificate in Settings, Connection.
+#. Android's English: Only needed if your server asks for one. Install it in Android's settings first, then tap here.
+#: linux
+msgctxt "settings_client_cert_hint"
+msgid "Only needed if your server asks for one. Import the .p12 or .pfx file it came in."
+msgstr ""
+
+#. Under Let anyone play here in Settings.
+#. Android's English: Anyone on your Wi-Fi can play on this device from Seiðr, even while you're signed in. Your own queue is kept for when they finish.
+#: linux
+msgctxt "settings_anyone_plays_hint"
+msgid "Anyone on your network can play on this device from Seiðr, even while you're signed in. Your own queue is kept for when they finish."
+msgstr ""
+
+#. In Listen together, with Bluetooth off.
+#. Android's English: Turn on Bluetooth to find people close by when you're not on the same Wi-Fi.
+#: linux
+msgctxt "share_near_off"
+msgid "Turn on Bluetooth to find people close by when you're not on the same network."
+msgstr ""
+
+#. As share_no_signal, for when the queue's host is a computer, not a phone. {user} is whose queue it is.
+#: linux
+#, python-brace-format
+msgctxt "share_no_signal_computer"
+msgid "{user}'s computer is offline, so only songs downloaded on it can play"
+msgstr ""
+
+#. On the account card, only when the desktop's keyring (GNOME's Passwords and Keys) can't store the login.
+#. Android's English: This device's key store isn't working, so your login is saved without encryption. It's still private to this app and never goes into a backup.
+#: linux
+msgctxt "settings_secrets_unprotected"
+msgid "The keyring isn't working, so your login is saved without encryption, in a file only your user account on this computer can read."
+msgstr ""
+
+#. Under Play in the background in Settings.
+#. Android's English: When this is off, music on this device stops when you leave Seiðr, and it may ask who's listening when you come back.
+#: linux
+msgctxt "settings_plays_in_background_hint"
+msgid "When this is off, music on this device stops when you close Seiðr's window, and it may ask who's listening when you open it again."
+msgstr ""
+
+#. The first colour in Settings, Colour: follows the desktop's accent colour (GNOME's Settings, Appearance).
+#. Android's English: System (wallpaper)
+#: linux
+msgctxt "settings_theme_system"
+msgid "System (accent colour)"
+msgstr ""
+
+#. Why Seiðr asks the desktop to let it run in the background, shown by the desktop itself, perhaps after the app's name.
+#: linux
+msgctxt "background_reason"
+msgid "Your music carries on with the window closed."
+msgstr ""
+
+#. What kind of app it is, in the desktop's app list.
+#: linux
+msgctxt "desktop_generic_name"
+msgid "Music Player"
+msgstr ""
+
+#. One line about the app, in the desktop's app list and in the software shop.
+#: linux
+msgctxt "desktop_comment"
+msgid "Play the music on your Navidrome server"
+msgstr ""
+
+#. Words people might search their apps for. Not shown. Keep a semicolon after each, the last one too.
+#: linux
+msgctxt "desktop_keywords"
+msgid "music;audio;player;Navidrome;Subsonic;Seidr;"
+msgstr ""
+
+#. The app's page in the software shop, first paragraph.
+#: linux
+msgctxt "metainfo_about"
+msgid "Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet."
+msgstr ""
+
+#. The app's page in the software shop, above a list.
+#: linux
+msgctxt "metainfo_privacy"
+msgid "It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:"
+msgstr ""
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_server"
+msgid "your server"
+msgstr ""
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_github"
+msgid "GitHub, once, for the visualiser’s presets"
+msgstr ""
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_lyrics"
+msgid "lrclib.net, only when you ask it to look for lyrics: it gets the song’s title, artist, album and length"
+msgstr ""
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_devices"
+msgid "other devices running Seiðr, on your local network or nearby over Bluetooth"
+msgstr ""
+
+#. In the list under metainfo_privacy.
+#: linux
+msgctxt "metainfo_talks_cast"
+msgid "Google Cast speakers and TVs on your local network, which get the music and never your login"
+msgstr ""
+
+#. The app's page in the software shop, last paragraph.
+#: linux
+msgctxt "metainfo_credits"
+msgid "Seiðr is written entirely by Claude, Anthropic’s AI model, and designed, directed and tested by Luke Bradshaw."
+msgstr ""

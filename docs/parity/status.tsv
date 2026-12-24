@@ -1,0 +1,11 @@
+SET-128	blocked	F1-i18n	Waiting for windows, dialogs and notifications that use tr!, and for the build to run 'i18n.py metadata' on data/*.in. Done: 25 po files converted; 18898 messages identical to aapt2's reading of Android's resources; the French .desktop and AppStream text is generated and validates
+SET-129	built	F1-i18n	crates/i18n tests locales_and_their_translation and environment.rs: started with LANG=es_MX.UTF-8 says Configuración, zh_HK.UTF-8 says 設定, with those locales not installed
+SET-130	built	F1-i18n	DECISIONS #23: follows the system (LANGUAGE, LC_ALL, LC_MESSAGES, LANG); environment.rs a_program_starts_in_the_readers_language; no setting
+SET-131	built	F1-i18n	tools/i18n/check.sh: same placeholders in 25 languages bar the singular of menu_added_to_queue; a wrong name doesn't compile (compile_fail doctests); test percent_signs_are_where_each_language_puts_them sees %35 in Turkish
+SET-132	built	F1-i18n	crates/i18n/tests/plurals.rs: every plural for 0 1 2 5 21 22 101 1000000 in 26 languages is Android's text for the category ICU's CLDR rules give
+SET-133	built	F1-i18n	msgctxt is the Android name, none merged; Russian identical to aapt2's reading name by name, both Play strings included; test the_same_english_can_differ_by_place
+SET-134	built	F1-i18n	25 constants kept out (tools/i18n/untranslated.tsv), XML comments kept as extracted comments; test names_on_the_server_are_never_translated covers Japanese
+SET-135	built	F1-i18n	nav_home removed from a copy's fr.po: cargo test fails (fr: no nav_home) and so does tools/i18n/check.sh; selftest.py breaks po files 12 ways and each is noticed
+SET-136	blocked	F1-i18n	Waiting for a download notification and the background portal to exist, and for the build to run 'i18n.py metadata'. Done: any thread's first text is already in the right language (environment.rs); .desktop, AppStream and portal reason (background_reason) translated
+SET-137	built	F1-i18n	crates/i18n/src/order.rs tests: Swedish Å after Z, pinyin, strokes, kana, hangul, Android's NameOrderTest, and with no locale set
+SET-139	built	F1-i18n	23 strings reworded and share_no_signal_computer added, in 25 languages; check.sh fails on Android, phone, tap, Wi-Fi or mobile data in any language, bar two strings about somebody's phone

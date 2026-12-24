@@ -1,0 +1,77 @@
+# Android's strings that Linux doesn't use, so nobody has to translate them. Made by `i18n.py android` from
+# docs/parity/areas and overrides.tsv: don't edit.
+account_lan_permission	Android 17's local network permission; Linux and Flatpak have no such permission
+accounts_arrow_down	ACC-050 is 'drop'
+accounts_arrow_left	ACC-050 is 'drop'
+accounts_arrow_right	ACC-050 is 'drop'
+accounts_arrow_up	ACC-050 is 'drop'
+accounts_enter_arrows	ACC-050 is 'drop'
+accounts_lock_choose_arrows	ACC-050 is 'drop'
+accounts_lock_choose_buttons	ACC-050 is 'drop'
+accounts_lock_on_arrows	ACC-050 is 'drop'
+accounts_next	ACC-050 is 'drop'
+accounts_picture_hint_tv	only shown on a TV, which has no photo picker; Linux always has one
+accounts_remote_hint	ACC-050 is 'drop'
+accounts_sign_out_message_tv	for TVs, which don't download; Linux downloads, so it uses the ordinary message
+car_playlist	PLY-087 is 'drop'
+car_playlists	PLY-087 is 'drop'
+car_recent	PLY-087 is 'drop'
+car_songs	PLY-087 is 'drop'
+channel_updates	SYN-187 is 'replace'
+devices_allow	CON-037 is 'replace'
+devices_permission_rationale	CON-037 is 'replace'
+home_offline_tv	Android TV wording only; Linux uses home_offline
+licences_coil_by	Not in the Linux app (SET-119)
+licences_material_icons	Only if the Material icons are ever shipped (SET-119)
+licences_okhttp	Not in the Linux app (SET-119)
+licences_openxr	Not in the Linux app (SET-119)
+log_no_app	About Android's share sheet; Linux saves and copies (SET-124)
+login_hide_password	ACC-036 is 'replace'
+login_show_password	ACC-036 is 'replace'
+main_battery_allow	SET-035 is 'replace'
+main_battery_text	SET-035 is 'replace'
+main_battery_title	SET-035 is 'replace'
+nav_settings_update_available	Flatpak updates the app, so there is no update dot
+nav_update_available	Flatpak updates the app, so there is no update dot
+pair_cancelled	never shown on Android: a cancelled code goes straight back to the list
+pair_permission_rationale	CON-037 is 'replace'
+permission_nearby_idle	CON-037 is 'replace'
+permission_nearby_text	SET-078 is 'drop'
+permission_nearby_title	SET-078 is 'drop'
+permission_notifications_text	SET-080 is 'replace'
+permission_notifications_title	SET-080 is 'replace'
+permission_together_text	SET-079 is 'replace'
+permission_together_title	SET-079 is 'replace'
+playback_love	PLY-082 is 'ask'
+playback_unlove	PLY-082 is 'ask'
+player_immersive_visualiser	PLY-115 is 'drop'
+settings_auto_update	SET-109 is 'replace'
+settings_auto_update_hint	SET-109 is 'replace'
+settings_background_playback	SET-034 is 'replace'
+settings_battery_off	SET-034 is 'replace'
+settings_battery_tap	SET-034 is 'replace'
+settings_betas	SET-110 is 'ask'
+settings_betas_hint	SET-110 is 'ask'
+settings_betas_staying	SET-110 is 'ask'
+settings_check_updates	SET-111 is 'replace'
+settings_checking	SET-111 is 'replace'
+settings_client_cert_hint_restricted	For phones that can't install certificates. Linux only imports files (SET-039), so there is one hint
+settings_install_update	SET-111 is 'replace'
+settings_installs_straight_away	SET-111 is 'replace'
+settings_latest_version	SET-111 is 'replace'
+settings_new_badge	SET-111 is 'replace'
+settings_on	SET-034 is 'replace'
+settings_playback	The section is always Playback and downloads (SET-024)
+settings_version_ready	SET-111 is 'replace'
+share_near_permission	SHR-158 is 'replace'
+update_install	SET-112 is 'replace'
+update_later	SET-112 is 'replace'
+update_offer_text	SET-112 is 'replace'
+update_offer_title	SET-112 is 'replace'
+update_ready_text	SYN-187 is 'replace'
+update_ready_title	SYN-187 is 'replace'
+update_whats_new	SET-112 is 'replace'
+update_whats_new_title	SET-112 is 'replace'
+vis_warning_headset	VIS-013 is 'drop'
+vis_xr_failed	VIS-124 is 'drop'
+widget_description	SET-147 is 'drop'

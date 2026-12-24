@@ -1,0 +1,1473 @@
+# language, name, CLDR category, text. Made by `i18n.py android`: don't edit.
+en	notif_downloading	one	Downloading {count} track
+en	notif_downloading	other	Downloading {count} tracks
+en	library_songs	one	{count} song
+en	library_songs	other	{count} songs
+en	library_albums	one	{count} album
+en	library_albums	other	{count} albums
+en	library_downloading_left	one	Downloading: {count} song to go
+en	library_downloading_left	other	Downloading: {count} songs to go
+en	search_kind_playlist	one	Playlist · {count} song
+en	search_kind_playlist	other	Playlist · {count} songs
+en	downloads_waiting	one	{count} song waiting
+en	downloads_waiting	other	{count} songs waiting
+en	downloads_failed	one	{count} failed
+en	downloads_failed	other	{count} failed
+en	downloads_edits_waiting	one	{count} playlist edit waiting
+en	downloads_edits_waiting	other	{count} playlist edits waiting
+en	downloads_unchecked	one	{count} playlist or album couldn't be checked; nothing was removed
+en	downloads_unchecked	other	{count} playlists or albums couldn't be checked; nothing was removed
+en	downloads_progress	one	{done} of {count} song · {size}
+en	downloads_progress	other	{done} of {count} songs · {size}
+en	history_removed_since	one	{count} removed since
+en	history_removed_since	other	{count} removed since
+en	history_added_since	one	{count} added since
+en	history_added_since	other	{count} added since
+en	common_songs	one	{count} song
+en	common_songs	other	{count} songs
+en	common_albums	one	{count} album
+en	common_albums	other	{count} albums
+en	common_approved_count	one	{count} approved
+en	common_approved_count	other	{count} approved
+en	menu_added_to_queue	one	Added to queue
+en	menu_added_to_queue	other	Added {count} songs to queue
+en	smart_days	one	{count} day
+en	smart_days	other	{count} days
+en	smart_rules_count	one	{count} rule
+en	smart_rules_count	other	{count} rules
+en	smart_saved	one	Rules saved: {count} song matches
+en	smart_saved	other	Rules saved: {count} songs match
+en	wrapped_minutes	one	{count} minute
+en	wrapped_minutes	other	{count} minutes
+en	wrapped_hours	one	That's more than {count} hour
+en	wrapped_hours	other	That's more than {count} hours
+en	wrapped_plays	one	{count} play
+en	wrapped_plays	other	{count} plays
+en	wrapped_genres	one	You listened to {count} genre
+en	wrapped_genres	other	You listened to {count} genres
+ca	notif_downloading	one	S'està baixant {count} cançó
+ca	notif_downloading	many	S'estan baixant {count} cançons
+ca	notif_downloading	other	S'estan baixant {count} cançons
+ca	library_songs	one	{count} cançó
+ca	library_songs	many	{count} cançons
+ca	library_songs	other	{count} cançons
+ca	library_albums	one	{count} àlbum
+ca	library_albums	many	{count} àlbums
+ca	library_albums	other	{count} àlbums
+ca	library_downloading_left	one	S'està baixant: falta {count} cançó
+ca	library_downloading_left	many	S'està baixant: falten {count} cançons
+ca	library_downloading_left	other	S'està baixant: falten {count} cançons
+ca	search_kind_playlist	one	Llista · {count} cançó
+ca	search_kind_playlist	many	Llista · {count} cançons
+ca	search_kind_playlist	other	Llista · {count} cançons
+ca	downloads_waiting	one	{count} cançó en espera
+ca	downloads_waiting	many	{count} cançons en espera
+ca	downloads_waiting	other	{count} cançons en espera
+ca	downloads_failed	one	{count} ha fallat
+ca	downloads_failed	many	{count} han fallat
+ca	downloads_failed	other	{count} han fallat
+ca	downloads_edits_waiting	one	{count} canvi de llista en espera
+ca	downloads_edits_waiting	many	{count} canvis de llistes en espera
+ca	downloads_edits_waiting	other	{count} canvis de llistes en espera
+ca	downloads_unchecked	one	{count} no s'ha pogut comprovar; no s'ha tret res
+ca	downloads_unchecked	many	{count} no s'han pogut comprovar; no s'ha tret res
+ca	downloads_unchecked	other	{count} no s'han pogut comprovar; no s'ha tret res
+ca	downloads_progress	one	{done} de {count} cançó · {size}
+ca	downloads_progress	many	{done} de {count} cançons · {size}
+ca	downloads_progress	other	{done} de {count} cançons · {size}
+ca	history_removed_since	one	Tretes des de llavors: {count}
+ca	history_removed_since	many	Tretes des de llavors: {count}
+ca	history_removed_since	other	Tretes des de llavors: {count}
+ca	history_added_since	one	Afegides des de llavors: {count}
+ca	history_added_since	many	Afegides des de llavors: {count}
+ca	history_added_since	other	Afegides des de llavors: {count}
+ca	common_songs	one	{count} cançó
+ca	common_songs	many	{count} cançons
+ca	common_songs	other	{count} cançons
+ca	common_albums	one	{count} àlbum
+ca	common_albums	many	{count} àlbums
+ca	common_albums	other	{count} àlbums
+ca	common_approved_count	one	{count} aprovada
+ca	common_approved_count	many	{count} aprovades
+ca	common_approved_count	other	{count} aprovades
+ca	menu_added_to_queue	one	S'ha afegit a la cua
+ca	menu_added_to_queue	many	S'han afegit {count} cançons a la cua
+ca	menu_added_to_queue	other	S'han afegit {count} cançons a la cua
+ca	smart_days	one	{count} dia
+ca	smart_days	many	{count} dies
+ca	smart_days	other	{count} dies
+ca	smart_rules_count	one	{count} regla
+ca	smart_rules_count	many	{count} regles
+ca	smart_rules_count	other	{count} regles
+ca	smart_saved	one	S'han desat les regles: hi coincideix {count} cançó
+ca	smart_saved	many	S'han desat les regles: hi coincideixen {count} cançons
+ca	smart_saved	other	S'han desat les regles: hi coincideixen {count} cançons
+ca	wrapped_minutes	one	{count} minut
+ca	wrapped_minutes	many	{count} de minuts
+ca	wrapped_minutes	other	{count} minuts
+ca	wrapped_hours	one	Això és més de {count} hora
+ca	wrapped_hours	many	Això són més de {count} d'hores
+ca	wrapped_hours	other	Això són més de {count} hores
+ca	wrapped_plays	one	{count} reproducció
+ca	wrapped_plays	many	{count} de reproduccions
+ca	wrapped_plays	other	{count} reproduccions
+ca	wrapped_genres	one	Has escoltat {count} gènere
+ca	wrapped_genres	many	Has escoltat {count} de gèneres
+ca	wrapped_genres	other	Has escoltat {count} gèneres
+cs	notif_downloading	one	Stahuje se {count} skladba
+cs	notif_downloading	few	Stahují se {count} skladby
+cs	notif_downloading	many	Stahuje se {count} skladby
+cs	notif_downloading	other	Stahuje se {count} skladeb
+cs	library_songs	one	{count} skladba
+cs	library_songs	few	{count} skladby
+cs	library_songs	many	{count} skladby
+cs	library_songs	other	{count} skladeb
+cs	library_albums	one	{count} album
+cs	library_albums	few	{count} alba
+cs	library_albums	many	{count} alba
+cs	library_albums	other	{count} alb
+cs	library_downloading_left	one	Stahování: zbývá {count} skladba
+cs	library_downloading_left	few	Stahování: zbývají {count} skladby
+cs	library_downloading_left	many	Stahování: zbývá {count} skladby
+cs	library_downloading_left	other	Stahování: zbývá {count} skladeb
+cs	search_kind_playlist	one	Playlist · {count} skladba
+cs	search_kind_playlist	few	Playlist · {count} skladby
+cs	search_kind_playlist	many	Playlist · {count} skladby
+cs	search_kind_playlist	other	Playlist · {count} skladeb
+cs	downloads_waiting	one	{count} skladba čeká
+cs	downloads_waiting	few	{count} skladby čekají
+cs	downloads_waiting	many	{count} skladby čeká
+cs	downloads_waiting	other	{count} skladeb čeká
+cs	downloads_failed	one	Nezdařilo se: {count}
+cs	downloads_failed	few	Nezdařilo se: {count}
+cs	downloads_failed	many	Nezdařilo se: {count}
+cs	downloads_failed	other	Nezdařilo se: {count}
+cs	downloads_edits_waiting	one	{count} úprava playlistů čeká
+cs	downloads_edits_waiting	few	{count} úpravy playlistů čekají
+cs	downloads_edits_waiting	many	{count} úpravy playlistů čeká
+cs	downloads_edits_waiting	other	{count} úprav playlistů čeká
+cs	downloads_unchecked	one	{count} položku se nepodařilo zkontrolovat; nic se neodstranilo
+cs	downloads_unchecked	few	{count} položky se nepodařilo zkontrolovat; nic se neodstranilo
+cs	downloads_unchecked	many	{count} položky se nepodařilo zkontrolovat; nic se neodstranilo
+cs	downloads_unchecked	other	{count} položek se nepodařilo zkontrolovat; nic se neodstranilo
+cs	downloads_progress	one	{done}/{count} skladby · {size}
+cs	downloads_progress	few	{done}/{count} skladeb · {size}
+cs	downloads_progress	many	{done}/{count} skladby · {size}
+cs	downloads_progress	other	{done}/{count} skladeb · {size}
+cs	history_removed_since	one	Od té doby odebráno: {count}
+cs	history_removed_since	few	Od té doby odebráno: {count}
+cs	history_removed_since	many	Od té doby odebráno: {count}
+cs	history_removed_since	other	Od té doby odebráno: {count}
+cs	history_added_since	one	Od té doby přidáno: {count}
+cs	history_added_since	few	Od té doby přidáno: {count}
+cs	history_added_since	many	Od té doby přidáno: {count}
+cs	history_added_since	other	Od té doby přidáno: {count}
+cs	common_songs	one	{count} skladba
+cs	common_songs	few	{count} skladby
+cs	common_songs	many	{count} skladby
+cs	common_songs	other	{count} skladeb
+cs	common_albums	one	{count} album
+cs	common_albums	few	{count} alba
+cs	common_albums	many	{count} alba
+cs	common_albums	other	{count} alb
+cs	common_approved_count	one	Schváleno: {count}
+cs	common_approved_count	few	Schváleno: {count}
+cs	common_approved_count	many	Schváleno: {count}
+cs	common_approved_count	other	Schváleno: {count}
+cs	menu_added_to_queue	one	Přidáno do fronty
+cs	menu_added_to_queue	few	Do fronty přidány {count} skladby
+cs	menu_added_to_queue	many	Do fronty přidáno {count} skladby
+cs	menu_added_to_queue	other	Do fronty přidáno {count} skladeb
+cs	smart_days	one	{count} den
+cs	smart_days	few	{count} dny
+cs	smart_days	many	{count} dne
+cs	smart_days	other	{count} dní
+cs	smart_rules_count	one	{count} pravidlo
+cs	smart_rules_count	few	{count} pravidla
+cs	smart_rules_count	many	{count} pravidla
+cs	smart_rules_count	other	{count} pravidel
+cs	smart_saved	one	Pravidla uložena: odpovídá {count} skladba
+cs	smart_saved	few	Pravidla uložena: odpovídají {count} skladby
+cs	smart_saved	many	Pravidla uložena: odpovídá {count} skladby
+cs	smart_saved	other	Pravidla uložena: odpovídá {count} skladeb
+cs	wrapped_minutes	one	{count} minuta
+cs	wrapped_minutes	few	{count} minuty
+cs	wrapped_minutes	many	{count} minuty
+cs	wrapped_minutes	other	{count} minut
+cs	wrapped_hours	one	To je víc než {count} hodina
+cs	wrapped_hours	few	To je víc než {count} hodiny
+cs	wrapped_hours	many	To je víc než {count} hodiny
+cs	wrapped_hours	other	To je víc než {count} hodin
+cs	wrapped_plays	one	{count} přehrání
+cs	wrapped_plays	few	{count} přehrání
+cs	wrapped_plays	many	{count} přehrání
+cs	wrapped_plays	other	{count} přehrání
+cs	wrapped_genres	one	Počet poslouchaných žánrů: {count}
+cs	wrapped_genres	few	Počet poslouchaných žánrů: {count}
+cs	wrapped_genres	many	Počet poslouchaných žánrů: {count}
+cs	wrapped_genres	other	Počet poslouchaných žánrů: {count}
+da	notif_downloading	one	Downloader {count} sang
+da	notif_downloading	other	Downloader {count} sange
+da	library_songs	one	{count} sang
+da	library_songs	other	{count} sange
+da	library_albums	one	{count} album
+da	library_albums	other	{count} albummer
+da	library_downloading_left	one	Downloader: {count} sang tilbage
+da	library_downloading_left	other	Downloader: {count} sange tilbage
+da	search_kind_playlist	one	Playliste · {count} sang
+da	search_kind_playlist	other	Playliste · {count} sange
+da	downloads_waiting	one	{count} sang venter
+da	downloads_waiting	other	{count} sange venter
+da	downloads_failed	one	{count} mislykkedes
+da	downloads_failed	other	{count} mislykkedes
+da	downloads_edits_waiting	one	{count} playlisteændring venter
+da	downloads_edits_waiting	other	{count} playlisteændringer venter
+da	downloads_unchecked	one	{count} kunne ikke tjekkes; intet blev fjernet
+da	downloads_unchecked	other	{count} kunne ikke tjekkes; intet blev fjernet
+da	downloads_progress	one	{done} af {count} sang · {size}
+da	downloads_progress	other	{done} af {count} sange · {size}
+da	history_removed_since	one	{count} fjernet siden
+da	history_removed_since	other	{count} fjernet siden
+da	history_added_since	one	{count} tilføjet siden
+da	history_added_since	other	{count} tilføjet siden
+da	common_songs	one	{count} sang
+da	common_songs	other	{count} sange
+da	common_albums	one	{count} album
+da	common_albums	other	{count} albummer
+da	common_approved_count	one	{count} godkendt
+da	common_approved_count	other	{count} godkendte
+da	menu_added_to_queue	one	Føjet til køen
+da	menu_added_to_queue	other	{count} sange føjet til køen
+da	smart_days	one	{count} dag
+da	smart_days	other	{count} dage
+da	smart_rules_count	one	{count} regel
+da	smart_rules_count	other	{count} regler
+da	smart_saved	one	Regler gemt: {count} sang passer
+da	smart_saved	other	Regler gemt: {count} sange passer
+da	wrapped_minutes	one	{count} minut
+da	wrapped_minutes	other	{count} minutter
+da	wrapped_hours	one	Det er mere end {count} time
+da	wrapped_hours	other	Det er mere end {count} timer
+da	wrapped_plays	one	{count} afspilning
+da	wrapped_plays	other	{count} afspilninger
+da	wrapped_genres	one	Du lyttede til {count} genre
+da	wrapped_genres	other	Du lyttede til {count} genrer
+de	notif_downloading	one	{count} Song wird heruntergeladen
+de	notif_downloading	other	{count} Songs werden heruntergeladen
+de	library_songs	one	{count} Song
+de	library_songs	other	{count} Songs
+de	library_albums	one	{count} Album
+de	library_albums	other	{count} Alben
+de	library_downloading_left	one	Download läuft: noch {count} Song
+de	library_downloading_left	other	Download läuft: noch {count} Songs
+de	search_kind_playlist	one	Playlist · {count} Song
+de	search_kind_playlist	other	Playlist · {count} Songs
+de	downloads_waiting	one	{count} Song wartet
+de	downloads_waiting	other	{count} Songs warten
+de	downloads_failed	one	{count} fehlgeschlagen
+de	downloads_failed	other	{count} fehlgeschlagen
+de	downloads_edits_waiting	one	{count} Playlist-Änderung wartet
+de	downloads_edits_waiting	other	{count} Playlist-Änderungen warten
+de	downloads_unchecked	one	{count} konnte nicht geprüft werden; nichts wurde entfernt
+de	downloads_unchecked	other	{count} konnten nicht geprüft werden; nichts wurde entfernt
+de	downloads_progress	one	{done} von {count} Song · {size}
+de	downloads_progress	other	{done} von {count} Songs · {size}
+de	history_removed_since	one	Seitdem entfernt: {count}
+de	history_removed_since	other	Seitdem entfernt: {count}
+de	history_added_since	one	Seitdem hinzugefügt: {count}
+de	history_added_since	other	Seitdem hinzugefügt: {count}
+de	common_songs	one	{count} Song
+de	common_songs	other	{count} Songs
+de	common_albums	one	{count} Album
+de	common_albums	other	{count} Alben
+de	common_approved_count	one	{count} freigegeben
+de	common_approved_count	other	{count} freigegeben
+de	menu_added_to_queue	one	Zur Warteschlange hinzugefügt
+de	menu_added_to_queue	other	{count} Songs zur Warteschlange hinzugefügt
+de	smart_days	one	{count} Tag
+de	smart_days	other	{count} Tagen
+de	smart_rules_count	one	{count} Regel
+de	smart_rules_count	other	{count} Regeln
+de	smart_saved	one	Regeln gespeichert: {count} Song passt
+de	smart_saved	other	Regeln gespeichert: {count} Songs passen
+de	wrapped_minutes	one	{count} Minute
+de	wrapped_minutes	other	{count} Minuten
+de	wrapped_hours	one	Das ist mehr als {count} Stunde
+de	wrapped_hours	other	Das sind mehr als {count} Stunden
+de	wrapped_plays	one	{count} Wiedergabe
+de	wrapped_plays	other	{count} Wiedergaben
+de	wrapped_genres	one	Du hast {count} Genre gehört
+de	wrapped_genres	other	Du hast {count} Genres gehört
+el	notif_downloading	one	Γίνεται λήψη {count} κομματιού
+el	notif_downloading	other	Γίνεται λήψη {count} κομματιών
+el	library_songs	one	{count} τραγούδι
+el	library_songs	other	{count} τραγούδια
+el	library_albums	one	{count} άλμπουμ
+el	library_albums	other	{count} άλμπουμ
+el	library_downloading_left	one	Λήψη: απομένει {count} τραγούδι
+el	library_downloading_left	other	Λήψη: απομένουν {count} τραγούδια
+el	search_kind_playlist	one	Playlist · {count} τραγούδι
+el	search_kind_playlist	other	Playlist · {count} τραγούδια
+el	downloads_waiting	one	{count} τραγούδι σε αναμονή
+el	downloads_waiting	other	{count} τραγούδια σε αναμονή
+el	downloads_failed	one	{count} απέτυχε
+el	downloads_failed	other	{count} απέτυχαν
+el	downloads_edits_waiting	one	{count} αλλαγή σε playlist σε αναμονή
+el	downloads_edits_waiting	other	{count} αλλαγές σε playlist σε αναμονή
+el	downloads_unchecked	one	{count} δεν ήταν δυνατό να ελεγχθεί· δεν αφαιρέθηκε τίποτα
+el	downloads_unchecked	other	{count} δεν ήταν δυνατό να ελεγχθούν· δεν αφαιρέθηκε τίποτα
+el	downloads_progress	one	{done} από {count} τραγούδι · {size}
+el	downloads_progress	other	{done} από {count} τραγούδια · {size}
+el	history_removed_since	one	Αφαιρέθηκαν από τότε: {count}
+el	history_removed_since	other	Αφαιρέθηκαν από τότε: {count}
+el	history_added_since	one	Προστέθηκαν από τότε: {count}
+el	history_added_since	other	Προστέθηκαν από τότε: {count}
+el	common_songs	one	{count} τραγούδι
+el	common_songs	other	{count} τραγούδια
+el	common_albums	one	{count} άλμπουμ
+el	common_albums	other	{count} άλμπουμ
+el	common_approved_count	one	{count} εγκεκριμένο
+el	common_approved_count	other	{count} εγκεκριμένα
+el	menu_added_to_queue	one	Προστέθηκε στην ουρά
+el	menu_added_to_queue	other	Προστέθηκαν {count} τραγούδια στην ουρά
+el	smart_days	one	{count} ημέρα
+el	smart_days	other	{count} ημέρες
+el	smart_rules_count	one	{count} κανόνας
+el	smart_rules_count	other	{count} κανόνες
+el	smart_saved	one	Οι κανόνες αποθηκεύτηκαν: ταιριάζει {count} τραγούδι
+el	smart_saved	other	Οι κανόνες αποθηκεύτηκαν: ταιριάζουν {count} τραγούδια
+el	wrapped_minutes	one	{count} λεπτό
+el	wrapped_minutes	other	{count} λεπτά
+el	wrapped_hours	one	Είναι πάνω από {count} ώρα
+el	wrapped_hours	other	Είναι πάνω από {count} ώρες
+el	wrapped_plays	one	{count} αναπαραγωγή
+el	wrapped_plays	other	{count} αναπαραγωγές
+el	wrapped_genres	one	Άκουσες {count} είδος
+el	wrapped_genres	other	Άκουσες {count} είδη
+es	notif_downloading	one	Descargando {count} canción
+es	notif_downloading	many	Descargando {count} canciones
+es	notif_downloading	other	Descargando {count} canciones
+es	library_songs	one	{count} canción
+es	library_songs	many	{count} canciones
+es	library_songs	other	{count} canciones
+es	library_albums	one	{count} álbum
+es	library_albums	many	{count} álbumes
+es	library_albums	other	{count} álbumes
+es	library_downloading_left	one	Descargando: falta {count} canción
+es	library_downloading_left	many	Descargando: faltan {count} canciones
+es	library_downloading_left	other	Descargando: faltan {count} canciones
+es	search_kind_playlist	one	Playlist · {count} canción
+es	search_kind_playlist	many	Playlist · {count} canciones
+es	search_kind_playlist	other	Playlist · {count} canciones
+es	downloads_waiting	one	{count} canción en espera
+es	downloads_waiting	many	{count} canciones en espera
+es	downloads_waiting	other	{count} canciones en espera
+es	downloads_failed	one	{count} fallida
+es	downloads_failed	many	{count} fallidas
+es	downloads_failed	other	{count} fallidas
+es	downloads_edits_waiting	one	{count} cambio de playlist en espera
+es	downloads_edits_waiting	many	{count} cambios de playlists en espera
+es	downloads_edits_waiting	other	{count} cambios de playlists en espera
+es	downloads_unchecked	one	{count} no se ha podido comprobar; no se ha quitado nada
+es	downloads_unchecked	many	{count} no se han podido comprobar; no se ha quitado nada
+es	downloads_unchecked	other	{count} no se han podido comprobar; no se ha quitado nada
+es	downloads_progress	one	{done} de {count} canción · {size}
+es	downloads_progress	many	{done} de {count} canciones · {size}
+es	downloads_progress	other	{done} de {count} canciones · {size}
+es	history_removed_since	one	Quitadas desde entonces: {count}
+es	history_removed_since	many	Quitadas desde entonces: {count}
+es	history_removed_since	other	Quitadas desde entonces: {count}
+es	history_added_since	one	Añadidas desde entonces: {count}
+es	history_added_since	many	Añadidas desde entonces: {count}
+es	history_added_since	other	Añadidas desde entonces: {count}
+es	common_songs	one	{count} canción
+es	common_songs	many	{count} canciones
+es	common_songs	other	{count} canciones
+es	common_albums	one	{count} álbum
+es	common_albums	many	{count} álbumes
+es	common_albums	other	{count} álbumes
+es	common_approved_count	one	{count} aprobada
+es	common_approved_count	many	{count} aprobadas
+es	common_approved_count	other	{count} aprobadas
+es	menu_added_to_queue	one	Añadida a la cola
+es	menu_added_to_queue	many	{count} canciones añadidas a la cola
+es	menu_added_to_queue	other	{count} canciones añadidas a la cola
+es	smart_days	one	{count} día
+es	smart_days	many	{count} días
+es	smart_days	other	{count} días
+es	smart_rules_count	one	{count} regla
+es	smart_rules_count	many	{count} reglas
+es	smart_rules_count	other	{count} reglas
+es	smart_saved	one	Reglas guardadas: coincide {count} canción
+es	smart_saved	many	Reglas guardadas: coinciden {count} canciones
+es	smart_saved	other	Reglas guardadas: coinciden {count} canciones
+es	wrapped_minutes	one	{count} minuto
+es	wrapped_minutes	many	{count} de minutos
+es	wrapped_minutes	other	{count} minutos
+es	wrapped_hours	one	Eso es más de {count} hora
+es	wrapped_hours	many	Eso son más de {count} de horas
+es	wrapped_hours	other	Eso son más de {count} horas
+es	wrapped_plays	one	{count} reproducción
+es	wrapped_plays	many	{count} de reproducciones
+es	wrapped_plays	other	{count} reproducciones
+es	wrapped_genres	one	Has escuchado {count} género
+es	wrapped_genres	many	Has escuchado {count} de géneros
+es	wrapped_genres	other	Has escuchado {count} géneros
+es_419	notif_downloading	one	Descargando {count} canción
+es_419	notif_downloading	many	Descargando {count} canciones
+es_419	notif_downloading	other	Descargando {count} canciones
+es_419	library_songs	one	{count} canción
+es_419	library_songs	many	{count} canciones
+es_419	library_songs	other	{count} canciones
+es_419	library_albums	one	{count} álbum
+es_419	library_albums	many	{count} álbumes
+es_419	library_albums	other	{count} álbumes
+es_419	library_downloading_left	one	Descargando: falta {count} canción
+es_419	library_downloading_left	many	Descargando: faltan {count} canciones
+es_419	library_downloading_left	other	Descargando: faltan {count} canciones
+es_419	search_kind_playlist	one	Playlist · {count} canción
+es_419	search_kind_playlist	many	Playlist · {count} canciones
+es_419	search_kind_playlist	other	Playlist · {count} canciones
+es_419	downloads_waiting	one	{count} canción en espera
+es_419	downloads_waiting	many	{count} canciones en espera
+es_419	downloads_waiting	other	{count} canciones en espera
+es_419	downloads_failed	one	{count} falló
+es_419	downloads_failed	many	{count} fallaron
+es_419	downloads_failed	other	{count} fallaron
+es_419	downloads_edits_waiting	one	{count} cambio de playlist en espera
+es_419	downloads_edits_waiting	many	{count} cambios de playlists en espera
+es_419	downloads_edits_waiting	other	{count} cambios de playlists en espera
+es_419	downloads_unchecked	one	{count} no se pudo verificar; no se quitó nada
+es_419	downloads_unchecked	many	{count} no se pudieron verificar; no se quitó nada
+es_419	downloads_unchecked	other	{count} no se pudieron verificar; no se quitó nada
+es_419	downloads_progress	one	{done} de {count} canción · {size}
+es_419	downloads_progress	many	{done} de {count} canciones · {size}
+es_419	downloads_progress	other	{done} de {count} canciones · {size}
+es_419	history_removed_since	one	Quitadas desde entonces: {count}
+es_419	history_removed_since	many	Quitadas desde entonces: {count}
+es_419	history_removed_since	other	Quitadas desde entonces: {count}
+es_419	history_added_since	one	Agregadas desde entonces: {count}
+es_419	history_added_since	many	Agregadas desde entonces: {count}
+es_419	history_added_since	other	Agregadas desde entonces: {count}
+es_419	common_songs	one	{count} canción
+es_419	common_songs	many	{count} canciones
+es_419	common_songs	other	{count} canciones
+es_419	common_albums	one	{count} álbum
+es_419	common_albums	many	{count} álbumes
+es_419	common_albums	other	{count} álbumes
+es_419	common_approved_count	one	{count} aprobada
+es_419	common_approved_count	many	{count} aprobadas
+es_419	common_approved_count	other	{count} aprobadas
+es_419	menu_added_to_queue	one	Se agregó a la cola
+es_419	menu_added_to_queue	many	Se agregaron {count} canciones a la cola
+es_419	menu_added_to_queue	other	Se agregaron {count} canciones a la cola
+es_419	smart_days	one	{count} día
+es_419	smart_days	many	{count} días
+es_419	smart_days	other	{count} días
+es_419	smart_rules_count	one	{count} regla
+es_419	smart_rules_count	many	{count} reglas
+es_419	smart_rules_count	other	{count} reglas
+es_419	smart_saved	one	Reglas guardadas: coincide {count} canción
+es_419	smart_saved	many	Reglas guardadas: coinciden {count} canciones
+es_419	smart_saved	other	Reglas guardadas: coinciden {count} canciones
+es_419	wrapped_minutes	one	{count} minuto
+es_419	wrapped_minutes	many	{count} de minutos
+es_419	wrapped_minutes	other	{count} minutos
+es_419	wrapped_hours	one	Eso es más de {count} hora
+es_419	wrapped_hours	many	Eso son más de {count} de horas
+es_419	wrapped_hours	other	Eso son más de {count} horas
+es_419	wrapped_plays	one	{count} reproducción
+es_419	wrapped_plays	many	{count} de reproducciones
+es_419	wrapped_plays	other	{count} reproducciones
+es_419	wrapped_genres	one	Escuchaste {count} género
+es_419	wrapped_genres	many	Escuchaste {count} de géneros
+es_419	wrapped_genres	other	Escuchaste {count} géneros
+fi	notif_downloading	one	Ladataan {count} kappale
+fi	notif_downloading	other	Ladataan {count} kappaletta
+fi	library_songs	one	{count} kappale
+fi	library_songs	other	{count} kappaletta
+fi	library_albums	one	{count} albumi
+fi	library_albums	other	{count} albumia
+fi	library_downloading_left	one	Ladataan: {count} kappale jäljellä
+fi	library_downloading_left	other	Ladataan: {count} kappaletta jäljellä
+fi	search_kind_playlist	one	Soittolista · {count} kappale
+fi	search_kind_playlist	other	Soittolista · {count} kappaletta
+fi	downloads_waiting	one	{count} kappale odottaa
+fi	downloads_waiting	other	{count} kappaletta odottaa
+fi	downloads_failed	one	{count} epäonnistui
+fi	downloads_failed	other	{count} epäonnistui
+fi	downloads_edits_waiting	one	{count} soittolistamuutos odottaa
+fi	downloads_edits_waiting	other	{count} soittolistamuutosta odottaa
+fi	downloads_unchecked	one	{count} kohde jäi tarkistamatta; mitään ei poistettu
+fi	downloads_unchecked	other	{count} kohdetta jäi tarkistamatta; mitään ei poistettu
+fi	downloads_progress	one	{done}/{count} kappale · {size}
+fi	downloads_progress	other	{done}/{count} kappaletta · {size}
+fi	history_removed_since	one	Poistettu sen jälkeen: {count}
+fi	history_removed_since	other	Poistettu sen jälkeen: {count}
+fi	history_added_since	one	Lisätty sen jälkeen: {count}
+fi	history_added_since	other	Lisätty sen jälkeen: {count}
+fi	common_songs	one	{count} kappale
+fi	common_songs	other	{count} kappaletta
+fi	common_albums	one	{count} albumi
+fi	common_albums	other	{count} albumia
+fi	common_approved_count	one	{count} hyväksytty
+fi	common_approved_count	other	{count} hyväksyttyä
+fi	menu_added_to_queue	one	Lisätty jonoon
+fi	menu_added_to_queue	other	{count} kappaletta lisätty jonoon
+fi	smart_days	one	{count} päivän aikana
+fi	smart_days	other	{count} päivän aikana
+fi	smart_rules_count	one	{count} sääntö
+fi	smart_rules_count	other	{count} sääntöä
+fi	smart_saved	one	Säännöt tallennettu: {count} kappale täyttää ne
+fi	smart_saved	other	Säännöt tallennettu: {count} kappaletta täyttää ne
+fi	wrapped_minutes	one	{count} minuutti
+fi	wrapped_minutes	other	{count} minuuttia
+fi	wrapped_hours	one	Se on yli {count} tunti
+fi	wrapped_hours	other	Se on yli {count} tuntia
+fi	wrapped_plays	one	{count} toisto
+fi	wrapped_plays	other	{count} toistoa
+fi	wrapped_genres	one	Kuuntelit {count} tyylilajia
+fi	wrapped_genres	other	Kuuntelit {count} tyylilajia
+fr	notif_downloading	one	Téléchargement de {count} titre
+fr	notif_downloading	many	Téléchargement de {count} titres
+fr	notif_downloading	other	Téléchargement de {count} titres
+fr	library_songs	one	{count} titre
+fr	library_songs	many	{count} titres
+fr	library_songs	other	{count} titres
+fr	library_albums	one	{count} album
+fr	library_albums	many	{count} albums
+fr	library_albums	other	{count} albums
+fr	library_downloading_left	one	Téléchargement : encore {count} titre
+fr	library_downloading_left	many	Téléchargement : encore {count} titres
+fr	library_downloading_left	other	Téléchargement : encore {count} titres
+fr	search_kind_playlist	one	Playlist · {count} titre
+fr	search_kind_playlist	many	Playlist · {count} titres
+fr	search_kind_playlist	other	Playlist · {count} titres
+fr	downloads_waiting	one	{count} titre en attente
+fr	downloads_waiting	many	{count} titres en attente
+fr	downloads_waiting	other	{count} titres en attente
+fr	downloads_failed	one	{count} échec
+fr	downloads_failed	many	{count} échecs
+fr	downloads_failed	other	{count} échecs
+fr	downloads_edits_waiting	one	{count} modification de playlist en attente
+fr	downloads_edits_waiting	many	{count} modifications de playlists en attente
+fr	downloads_edits_waiting	other	{count} modifications de playlists en attente
+fr	downloads_unchecked	one	{count} n'a pas pu être vérifié ; rien n'a été supprimé
+fr	downloads_unchecked	many	{count} n'ont pas pu être vérifiés ; rien n'a été supprimé
+fr	downloads_unchecked	other	{count} n'ont pas pu être vérifiés ; rien n'a été supprimé
+fr	downloads_progress	one	{done} titre sur {count} · {size}
+fr	downloads_progress	many	{done} titres sur {count} · {size}
+fr	downloads_progress	other	{done} titres sur {count} · {size}
+fr	history_removed_since	one	Retirés depuis : {count}
+fr	history_removed_since	many	Retirés depuis : {count}
+fr	history_removed_since	other	Retirés depuis : {count}
+fr	history_added_since	one	Ajoutés depuis : {count}
+fr	history_added_since	many	Ajoutés depuis : {count}
+fr	history_added_since	other	Ajoutés depuis : {count}
+fr	common_songs	one	{count} titre
+fr	common_songs	many	{count} titres
+fr	common_songs	other	{count} titres
+fr	common_albums	one	{count} album
+fr	common_albums	many	{count} albums
+fr	common_albums	other	{count} albums
+fr	common_approved_count	one	{count} approuvé
+fr	common_approved_count	many	{count} approuvés
+fr	common_approved_count	other	{count} approuvés
+fr	menu_added_to_queue	one	{count} titre ajouté à la file d'attente
+fr	menu_added_to_queue	many	{count} titres ajoutés à la file d'attente
+fr	menu_added_to_queue	other	{count} titres ajoutés à la file d'attente
+fr	smart_days	one	{count} jour
+fr	smart_days	many	{count} jours
+fr	smart_days	other	{count} jours
+fr	smart_rules_count	one	{count} règle
+fr	smart_rules_count	many	{count} règles
+fr	smart_rules_count	other	{count} règles
+fr	smart_saved	one	Règles enregistrées : {count} titre correspond
+fr	smart_saved	many	Règles enregistrées : {count} titres correspondent
+fr	smart_saved	other	Règles enregistrées : {count} titres correspondent
+fr	wrapped_minutes	one	{count} minute
+fr	wrapped_minutes	many	{count} de minutes
+fr	wrapped_minutes	other	{count} minutes
+fr	wrapped_hours	one	Soit plus de {count} heure
+fr	wrapped_hours	many	Soit plus de {count} d'heures
+fr	wrapped_hours	other	Soit plus de {count} heures
+fr	wrapped_plays	one	{count} écoute
+fr	wrapped_plays	many	{count} d'écoutes
+fr	wrapped_plays	other	{count} écoutes
+fr	wrapped_genres	one	Vous avez écouté {count} genre
+fr	wrapped_genres	many	Vous avez écouté {count} de genres
+fr	wrapped_genres	other	Vous avez écouté {count} genres
+hu	notif_downloading	one	{count} szám letöltése
+hu	notif_downloading	other	{count} szám letöltése
+hu	library_songs	one	{count} dal
+hu	library_songs	other	{count} dal
+hu	library_albums	one	{count} album
+hu	library_albums	other	{count} album
+hu	library_downloading_left	one	Letöltés: még {count} dal van hátra
+hu	library_downloading_left	other	Letöltés: még {count} dal van hátra
+hu	search_kind_playlist	one	Lejátszási lista · {count} dal
+hu	search_kind_playlist	other	Lejátszási lista · {count} dal
+hu	downloads_waiting	one	{count} dal várakozik
+hu	downloads_waiting	other	{count} dal várakozik
+hu	downloads_failed	one	{count} sikertelen
+hu	downloads_failed	other	{count} sikertelen
+hu	downloads_edits_waiting	one	{count} listamódosítás várakozik
+hu	downloads_edits_waiting	other	{count} listamódosítás várakozik
+hu	downloads_unchecked	one	{count} elemet nem sikerült ellenőrizni; semmi sem törlődött
+hu	downloads_unchecked	other	{count} elemet nem sikerült ellenőrizni; semmi sem törlődött
+hu	downloads_progress	one	{done} / {count} dal · {size}
+hu	downloads_progress	other	{done} / {count} dal · {size}
+hu	history_removed_since	one	Azóta eltávolítva: {count}
+hu	history_removed_since	other	Azóta eltávolítva: {count}
+hu	history_added_since	one	Azóta hozzáadva: {count}
+hu	history_added_since	other	Azóta hozzáadva: {count}
+hu	common_songs	one	{count} dal
+hu	common_songs	other	{count} dal
+hu	common_albums	one	{count} album
+hu	common_albums	other	{count} album
+hu	common_approved_count	one	{count} jóváhagyva
+hu	common_approved_count	other	{count} jóváhagyva
+hu	menu_added_to_queue	one	Hozzáadva a sorhoz
+hu	menu_added_to_queue	other	{count} dal hozzáadva a sorhoz
+hu	smart_days	one	{count} napban
+hu	smart_days	other	{count} napban
+hu	smart_rules_count	one	{count} szabály
+hu	smart_rules_count	other	{count} szabály
+hu	smart_saved	one	Szabályok mentve: {count} dal felel meg
+hu	smart_saved	other	Szabályok mentve: {count} dal felel meg
+hu	wrapped_minutes	one	{count} perc
+hu	wrapped_minutes	other	{count} perc
+hu	wrapped_hours	one	Ez több mint {count} óra
+hu	wrapped_hours	other	Ez több mint {count} óra
+hu	wrapped_plays	one	{count} lejátszás
+hu	wrapped_plays	other	{count} lejátszás
+hu	wrapped_genres	one	{count} műfajt hallgattál
+hu	wrapped_genres	other	{count} műfajt hallgattál
+it	notif_downloading	one	Download di {count} brano
+it	notif_downloading	many	Download di {count} brani
+it	notif_downloading	other	Download di {count} brani
+it	library_songs	one	{count} brano
+it	library_songs	many	{count} brani
+it	library_songs	other	{count} brani
+it	library_albums	one	{count} album
+it	library_albums	many	{count} album
+it	library_albums	other	{count} album
+it	library_downloading_left	one	Download: manca {count} brano
+it	library_downloading_left	many	Download: mancano {count} brani
+it	library_downloading_left	other	Download: mancano {count} brani
+it	search_kind_playlist	one	Playlist · {count} brano
+it	search_kind_playlist	many	Playlist · {count} brani
+it	search_kind_playlist	other	Playlist · {count} brani
+it	downloads_waiting	one	{count} brano in attesa
+it	downloads_waiting	many	{count} brani in attesa
+it	downloads_waiting	other	{count} brani in attesa
+it	downloads_failed	one	{count} non riuscito
+it	downloads_failed	many	{count} non riusciti
+it	downloads_failed	other	{count} non riusciti
+it	downloads_edits_waiting	one	{count} modifica alle playlist in attesa
+it	downloads_edits_waiting	many	{count} modifiche alle playlist in attesa
+it	downloads_edits_waiting	other	{count} modifiche alle playlist in attesa
+it	downloads_unchecked	one	Impossibile controllarne {count}; non è stato rimosso nulla
+it	downloads_unchecked	many	Impossibile controllarne {count}; non è stato rimosso nulla
+it	downloads_unchecked	other	Impossibile controllarne {count}; non è stato rimosso nulla
+it	downloads_progress	one	{done} di {count} brano · {size}
+it	downloads_progress	many	{done} di {count} brani · {size}
+it	downloads_progress	other	{done} di {count} brani · {size}
+it	history_removed_since	one	Rimossi da allora: {count}
+it	history_removed_since	many	Rimossi da allora: {count}
+it	history_removed_since	other	Rimossi da allora: {count}
+it	history_added_since	one	Aggiunti da allora: {count}
+it	history_added_since	many	Aggiunti da allora: {count}
+it	history_added_since	other	Aggiunti da allora: {count}
+it	common_songs	one	{count} brano
+it	common_songs	many	{count} brani
+it	common_songs	other	{count} brani
+it	common_albums	one	{count} album
+it	common_albums	many	{count} album
+it	common_albums	other	{count} album
+it	common_approved_count	one	{count} approvato
+it	common_approved_count	many	{count} approvati
+it	common_approved_count	other	{count} approvati
+it	menu_added_to_queue	one	Aggiunto alla coda
+it	menu_added_to_queue	many	{count} brani aggiunti alla coda
+it	menu_added_to_queue	other	{count} brani aggiunti alla coda
+it	smart_days	one	{count} giorno
+it	smart_days	many	{count} giorni
+it	smart_days	other	{count} giorni
+it	smart_rules_count	one	{count} regola
+it	smart_rules_count	many	{count} regole
+it	smart_rules_count	other	{count} regole
+it	smart_saved	one	Regole salvate: {count} brano corrisponde
+it	smart_saved	many	Regole salvate: {count} brani corrispondono
+it	smart_saved	other	Regole salvate: {count} brani corrispondono
+it	wrapped_minutes	one	{count} minuto
+it	wrapped_minutes	many	{count} di minuti
+it	wrapped_minutes	other	{count} minuti
+it	wrapped_hours	one	Sono più di {count} ora
+it	wrapped_hours	many	Sono più di {count} di ore
+it	wrapped_hours	other	Sono più di {count} ore
+it	wrapped_plays	one	{count} ascolto
+it	wrapped_plays	many	{count} di ascolti
+it	wrapped_plays	other	{count} ascolti
+it	wrapped_genres	one	Hai ascoltato {count} genere
+it	wrapped_genres	many	Hai ascoltato {count} di generi
+it	wrapped_genres	other	Hai ascoltato {count} generi
+ja	notif_downloading	other	{count}曲をダウンロード中
+ja	library_songs	other	{count}曲
+ja	library_albums	other	アルバム{count}枚
+ja	library_downloading_left	other	ダウンロード中：残り{count}曲
+ja	search_kind_playlist	other	プレイリスト · {count}曲
+ja	downloads_waiting	other	{count}曲が待機中
+ja	downloads_failed	other	{count}件失敗
+ja	downloads_edits_waiting	other	プレイリストの編集{count}件が待機中
+ja	downloads_unchecked	other	{count}件を確認できませんでした。何も削除していません
+ja	downloads_progress	other	{count}曲中{done}曲 · {size}
+ja	history_removed_since	other	その後の削除: {count}曲
+ja	history_added_since	other	その後の追加: {count}曲
+ja	common_songs	other	{count}曲
+ja	common_albums	other	アルバム{count}枚
+ja	common_approved_count	other	{count}曲が許可済み
+ja	menu_added_to_queue	other	{count}曲をキューに追加しました
+ja	smart_days	other	{count}日
+ja	smart_rules_count	other	{count}件のルール
+ja	smart_saved	other	ルールを保存しました：{count}曲が一致
+ja	wrapped_minutes	other	{count}分
+ja	wrapped_hours	other	{count}時間以上になります
+ja	wrapped_plays	other	{count}回再生
+ja	wrapped_genres	other	{count}種類のジャンルを聴きました
+ko	notif_downloading	other	{count}곡 다운로드 중
+ko	library_songs	other	{count}곡
+ko	library_albums	other	앨범 {count}개
+ko	library_downloading_left	other	다운로드 중: {count}곡 남음
+ko	search_kind_playlist	other	플레이리스트 · {count}곡
+ko	downloads_waiting	other	{count}곡 대기 중
+ko	downloads_failed	other	{count}개 실패
+ko	downloads_edits_waiting	other	플레이리스트 수정 {count}건 대기 중
+ko	downloads_unchecked	other	{count}개를 확인할 수 없었어요. 삭제된 것은 없어요
+ko	downloads_progress	other	{count}곡 중 {done}곡 · {size}
+ko	history_removed_since	other	이후 삭제: {count}곡
+ko	history_added_since	other	이후 추가: {count}곡
+ko	common_songs	other	{count}곡
+ko	common_albums	other	앨범 {count}개
+ko	common_approved_count	other	{count}곡 허용됨
+ko	menu_added_to_queue	other	{count}곡을 대기열에 추가했어요
+ko	smart_days	other	{count}일
+ko	smart_rules_count	other	규칙 {count}개
+ko	smart_saved	other	규칙을 저장했습니다: {count}곡 일치
+ko	wrapped_minutes	other	{count}분
+ko	wrapped_hours	other	{count}시간이 넘어요
+ko	wrapped_plays	other	{count}회 재생
+ko	wrapped_genres	other	장르 {count}개를 들었어요
+nb	notif_downloading	one	Laster ned {count} låt
+nb	notif_downloading	other	Laster ned {count} låter
+nb	library_songs	one	{count} låt
+nb	library_songs	other	{count} låter
+nb	library_albums	one	{count} album
+nb	library_albums	other	{count} album
+nb	library_downloading_left	one	Laster ned: {count} låt igjen
+nb	library_downloading_left	other	Laster ned: {count} låter igjen
+nb	search_kind_playlist	one	Spilleliste · {count} låt
+nb	search_kind_playlist	other	Spilleliste · {count} låter
+nb	downloads_waiting	one	{count} låt venter
+nb	downloads_waiting	other	{count} låter venter
+nb	downloads_failed	one	{count} mislyktes
+nb	downloads_failed	other	{count} mislyktes
+nb	downloads_edits_waiting	one	{count} spillelisteendring venter
+nb	downloads_edits_waiting	other	{count} spillelisteendringer venter
+nb	downloads_unchecked	one	{count} kunne ikke sjekkes; ingenting ble fjernet
+nb	downloads_unchecked	other	{count} kunne ikke sjekkes; ingenting ble fjernet
+nb	downloads_progress	one	{done} av {count} låt · {size}
+nb	downloads_progress	other	{done} av {count} låter · {size}
+nb	history_removed_since	one	{count} fjernet siden
+nb	history_removed_since	other	{count} fjernet siden
+nb	history_added_since	one	{count} lagt til siden
+nb	history_added_since	other	{count} lagt til siden
+nb	common_songs	one	{count} låt
+nb	common_songs	other	{count} låter
+nb	common_albums	one	{count} album
+nb	common_albums	other	{count} album
+nb	common_approved_count	one	{count} godkjent
+nb	common_approved_count	other	{count} godkjente
+nb	menu_added_to_queue	one	Lagt til i køen
+nb	menu_added_to_queue	other	{count} låter lagt til i køen
+nb	smart_days	one	{count} dag
+nb	smart_days	other	{count} dager
+nb	smart_rules_count	one	{count} regel
+nb	smart_rules_count	other	{count} regler
+nb	smart_saved	one	Reglene er lagret: {count} låt passer
+nb	smart_saved	other	Reglene er lagret: {count} låter passer
+nb	wrapped_minutes	one	{count} minutt
+nb	wrapped_minutes	other	{count} minutter
+nb	wrapped_hours	one	Det er mer enn {count} time
+nb	wrapped_hours	other	Det er mer enn {count} timer
+nb	wrapped_plays	one	{count} avspilling
+nb	wrapped_plays	other	{count} avspillinger
+nb	wrapped_genres	one	Du hørte på {count} sjanger
+nb	wrapped_genres	other	Du hørte på {count} sjangre
+nl	notif_downloading	one	{count} nummer downloaden
+nl	notif_downloading	other	{count} nummers downloaden
+nl	library_songs	one	{count} nummer
+nl	library_songs	other	{count} nummers
+nl	library_albums	one	{count} album
+nl	library_albums	other	{count} albums
+nl	library_downloading_left	one	Downloaden: nog {count} nummer
+nl	library_downloading_left	other	Downloaden: nog {count} nummers
+nl	search_kind_playlist	one	Playlist · {count} nummer
+nl	search_kind_playlist	other	Playlist · {count} nummers
+nl	downloads_waiting	one	{count} nummer wacht
+nl	downloads_waiting	other	{count} nummers wachten
+nl	downloads_failed	one	{count} mislukt
+nl	downloads_failed	other	{count} mislukt
+nl	downloads_edits_waiting	one	{count} playlistwijziging wacht
+nl	downloads_edits_waiting	other	{count} playlistwijzigingen wachten
+nl	downloads_unchecked	one	{count} kon niet worden gecontroleerd; er is niets verwijderd
+nl	downloads_unchecked	other	{count} konden niet worden gecontroleerd; er is niets verwijderd
+nl	downloads_progress	one	{done} van {count} nummer · {size}
+nl	downloads_progress	other	{done} van {count} nummers · {size}
+nl	history_removed_since	one	Sindsdien verwijderd: {count}
+nl	history_removed_since	other	Sindsdien verwijderd: {count}
+nl	history_added_since	one	Sindsdien toegevoegd: {count}
+nl	history_added_since	other	Sindsdien toegevoegd: {count}
+nl	common_songs	one	{count} nummer
+nl	common_songs	other	{count} nummers
+nl	common_albums	one	{count} album
+nl	common_albums	other	{count} albums
+nl	common_approved_count	one	{count} goedgekeurd
+nl	common_approved_count	other	{count} goedgekeurd
+nl	menu_added_to_queue	one	Toegevoegd aan wachtrij
+nl	menu_added_to_queue	other	{count} nummers toegevoegd aan wachtrij
+nl	smart_days	one	{count} dag
+nl	smart_days	other	{count} dagen
+nl	smart_rules_count	one	{count} regel
+nl	smart_rules_count	other	{count} regels
+nl	smart_saved	one	Regels opgeslagen: {count} nummer voldoet
+nl	smart_saved	other	Regels opgeslagen: {count} nummers voldoen
+nl	wrapped_minutes	one	{count} minuut
+nl	wrapped_minutes	other	{count} minuten
+nl	wrapped_hours	one	Dat is meer dan {count} uur
+nl	wrapped_hours	other	Dat is meer dan {count} uur
+nl	wrapped_plays	one	{count} keer afgespeeld
+nl	wrapped_plays	other	{count} keer afgespeeld
+nl	wrapped_genres	one	Je luisterde naar {count} genre
+nl	wrapped_genres	other	Je luisterde naar {count} genres
+pl	notif_downloading	one	Pobieranie {count} utworu
+pl	notif_downloading	few	Pobieranie {count} utworów
+pl	notif_downloading	many	Pobieranie {count} utworów
+pl	notif_downloading	other	Pobieranie {count} utworu
+pl	library_songs	one	{count} utwór
+pl	library_songs	few	{count} utwory
+pl	library_songs	many	{count} utworów
+pl	library_songs	other	{count} utworu
+pl	library_albums	one	{count} album
+pl	library_albums	few	{count} albumy
+pl	library_albums	many	{count} albumów
+pl	library_albums	other	{count} albumu
+pl	library_downloading_left	one	Pobieranie: został {count} utwór
+pl	library_downloading_left	few	Pobieranie: zostały {count} utwory
+pl	library_downloading_left	many	Pobieranie: zostało {count} utworów
+pl	library_downloading_left	other	Pobieranie: zostało {count} utworu
+pl	search_kind_playlist	one	Playlista · {count} utwór
+pl	search_kind_playlist	few	Playlista · {count} utwory
+pl	search_kind_playlist	many	Playlista · {count} utworów
+pl	search_kind_playlist	other	Playlista · {count} utworu
+pl	downloads_waiting	one	{count} utwór czeka
+pl	downloads_waiting	few	{count} utwory czekają
+pl	downloads_waiting	many	{count} utworów czeka
+pl	downloads_waiting	other	{count} utworu czeka
+pl	downloads_failed	one	Nieudane: {count}
+pl	downloads_failed	few	Nieudane: {count}
+pl	downloads_failed	many	Nieudane: {count}
+pl	downloads_failed	other	Nieudane: {count}
+pl	downloads_edits_waiting	one	{count} zmiana w playlistach czeka
+pl	downloads_edits_waiting	few	{count} zmiany w playlistach czekają
+pl	downloads_edits_waiting	many	{count} zmian w playlistach czeka
+pl	downloads_edits_waiting	other	{count} zmiany w playlistach czeka
+pl	downloads_unchecked	one	Nie udało się sprawdzić {count} pozycji; nic nie usunięto
+pl	downloads_unchecked	few	Nie udało się sprawdzić {count} pozycji; nic nie usunięto
+pl	downloads_unchecked	many	Nie udało się sprawdzić {count} pozycji; nic nie usunięto
+pl	downloads_unchecked	other	Nie udało się sprawdzić {count} pozycji; nic nie usunięto
+pl	downloads_progress	one	{done}/{count} utworu · {size}
+pl	downloads_progress	few	{done}/{count} utworów · {size}
+pl	downloads_progress	many	{done}/{count} utworów · {size}
+pl	downloads_progress	other	{done}/{count} utworu · {size}
+pl	history_removed_since	one	Usunięte od tego czasu: {count}
+pl	history_removed_since	few	Usunięte od tego czasu: {count}
+pl	history_removed_since	many	Usunięte od tego czasu: {count}
+pl	history_removed_since	other	Usunięte od tego czasu: {count}
+pl	history_added_since	one	Dodane od tego czasu: {count}
+pl	history_added_since	few	Dodane od tego czasu: {count}
+pl	history_added_since	many	Dodane od tego czasu: {count}
+pl	history_added_since	other	Dodane od tego czasu: {count}
+pl	common_songs	one	{count} utwór
+pl	common_songs	few	{count} utwory
+pl	common_songs	many	{count} utworów
+pl	common_songs	other	{count} utworu
+pl	common_albums	one	{count} album
+pl	common_albums	few	{count} albumy
+pl	common_albums	many	{count} albumów
+pl	common_albums	other	{count} albumu
+pl	common_approved_count	one	Zatwierdzone: {count}
+pl	common_approved_count	few	Zatwierdzone: {count}
+pl	common_approved_count	many	Zatwierdzone: {count}
+pl	common_approved_count	other	Zatwierdzone: {count}
+pl	menu_added_to_queue	one	Dodano do kolejki
+pl	menu_added_to_queue	few	Dodano {count} utwory do kolejki
+pl	menu_added_to_queue	many	Dodano {count} utworów do kolejki
+pl	menu_added_to_queue	other	Dodano {count} utworu do kolejki
+pl	smart_days	one	{count} dnia
+pl	smart_days	few	{count} dni
+pl	smart_days	many	{count} dni
+pl	smart_days	other	{count} dnia
+pl	smart_rules_count	one	{count} reguła
+pl	smart_rules_count	few	{count} reguły
+pl	smart_rules_count	many	{count} reguł
+pl	smart_rules_count	other	{count} reguły
+pl	smart_saved	one	Zapisano reguły: pasuje {count} utwór
+pl	smart_saved	few	Zapisano reguły: pasują {count} utwory
+pl	smart_saved	many	Zapisano reguły: pasuje {count} utworów
+pl	smart_saved	other	Zapisano reguły: pasuje {count} utworu
+pl	wrapped_minutes	one	{count} minuta
+pl	wrapped_minutes	few	{count} minuty
+pl	wrapped_minutes	many	{count} minut
+pl	wrapped_minutes	other	{count} minuty
+pl	wrapped_hours	one	To ponad {count} godzina
+pl	wrapped_hours	few	To ponad {count} godziny
+pl	wrapped_hours	many	To ponad {count} godzin
+pl	wrapped_hours	other	To ponad {count} godziny
+pl	wrapped_plays	one	{count} odtworzenie
+pl	wrapped_plays	few	{count} odtworzenia
+pl	wrapped_plays	many	{count} odtworzeń
+pl	wrapped_plays	other	{count} odtworzenia
+pl	wrapped_genres	one	Słuchane gatunki: {count}
+pl	wrapped_genres	few	Słuchane gatunki: {count}
+pl	wrapped_genres	many	Słuchane gatunki: {count}
+pl	wrapped_genres	other	Słuchane gatunki: {count}
+pt_BR	notif_downloading	one	Baixando {count} música
+pt_BR	notif_downloading	many	Baixando {count} músicas
+pt_BR	notif_downloading	other	Baixando {count} músicas
+pt_BR	library_songs	one	{count} música
+pt_BR	library_songs	many	{count} músicas
+pt_BR	library_songs	other	{count} músicas
+pt_BR	library_albums	one	{count} álbum
+pt_BR	library_albums	many	{count} álbuns
+pt_BR	library_albums	other	{count} álbuns
+pt_BR	library_downloading_left	one	Baixando: falta {count} música
+pt_BR	library_downloading_left	many	Baixando: faltam {count} músicas
+pt_BR	library_downloading_left	other	Baixando: faltam {count} músicas
+pt_BR	search_kind_playlist	one	Playlist · {count} música
+pt_BR	search_kind_playlist	many	Playlist · {count} músicas
+pt_BR	search_kind_playlist	other	Playlist · {count} músicas
+pt_BR	downloads_waiting	one	{count} música aguardando
+pt_BR	downloads_waiting	many	{count} músicas aguardando
+pt_BR	downloads_waiting	other	{count} músicas aguardando
+pt_BR	downloads_failed	one	{count} falhou
+pt_BR	downloads_failed	many	{count} falharam
+pt_BR	downloads_failed	other	{count} falharam
+pt_BR	downloads_edits_waiting	one	{count} edição de playlist aguardando
+pt_BR	downloads_edits_waiting	many	{count} edições de playlists aguardando
+pt_BR	downloads_edits_waiting	other	{count} edições de playlists aguardando
+pt_BR	downloads_unchecked	one	{count} não pôde ser verificado; nada foi removido
+pt_BR	downloads_unchecked	many	{count} não puderam ser verificados; nada foi removido
+pt_BR	downloads_unchecked	other	{count} não puderam ser verificados; nada foi removido
+pt_BR	downloads_progress	one	{done} de {count} música · {size}
+pt_BR	downloads_progress	many	{done} de {count} músicas · {size}
+pt_BR	downloads_progress	other	{done} de {count} músicas · {size}
+pt_BR	history_removed_since	one	Removidas desde então: {count}
+pt_BR	history_removed_since	many	Removidas desde então: {count}
+pt_BR	history_removed_since	other	Removidas desde então: {count}
+pt_BR	history_added_since	one	Adicionadas desde então: {count}
+pt_BR	history_added_since	many	Adicionadas desde então: {count}
+pt_BR	history_added_since	other	Adicionadas desde então: {count}
+pt_BR	common_songs	one	{count} música
+pt_BR	common_songs	many	{count} músicas
+pt_BR	common_songs	other	{count} músicas
+pt_BR	common_albums	one	{count} álbum
+pt_BR	common_albums	many	{count} álbuns
+pt_BR	common_albums	other	{count} álbuns
+pt_BR	common_approved_count	one	{count} aprovada
+pt_BR	common_approved_count	many	{count} aprovadas
+pt_BR	common_approved_count	other	{count} aprovadas
+pt_BR	menu_added_to_queue	one	{count} música adicionada à fila
+pt_BR	menu_added_to_queue	many	{count} músicas adicionadas à fila
+pt_BR	menu_added_to_queue	other	{count} músicas adicionadas à fila
+pt_BR	smart_days	one	{count} dia
+pt_BR	smart_days	many	{count} dias
+pt_BR	smart_days	other	{count} dias
+pt_BR	smart_rules_count	one	{count} regra
+pt_BR	smart_rules_count	many	{count} regras
+pt_BR	smart_rules_count	other	{count} regras
+pt_BR	smart_saved	one	Regras salvas: {count} música corresponde
+pt_BR	smart_saved	many	Regras salvas: {count} músicas correspondem
+pt_BR	smart_saved	other	Regras salvas: {count} músicas correspondem
+pt_BR	wrapped_minutes	one	{count} minuto
+pt_BR	wrapped_minutes	many	{count} de minutos
+pt_BR	wrapped_minutes	other	{count} minutos
+pt_BR	wrapped_hours	one	Isso é mais de {count} hora
+pt_BR	wrapped_hours	many	São mais de {count} de horas
+pt_BR	wrapped_hours	other	São mais de {count} horas
+pt_BR	wrapped_plays	one	{count} reprodução
+pt_BR	wrapped_plays	many	{count} de reproduções
+pt_BR	wrapped_plays	other	{count} reproduções
+pt_BR	wrapped_genres	one	Você ouviu {count} gênero
+pt_BR	wrapped_genres	many	Você ouviu {count} de gêneros
+pt_BR	wrapped_genres	other	Você ouviu {count} gêneros
+pt_PT	notif_downloading	one	A transferir {count} música
+pt_PT	notif_downloading	many	A transferir {count} músicas
+pt_PT	notif_downloading	other	A transferir {count} músicas
+pt_PT	library_songs	one	{count} música
+pt_PT	library_songs	many	{count} músicas
+pt_PT	library_songs	other	{count} músicas
+pt_PT	library_albums	one	{count} álbum
+pt_PT	library_albums	many	{count} álbuns
+pt_PT	library_albums	other	{count} álbuns
+pt_PT	library_downloading_left	one	A transferir: falta {count} música
+pt_PT	library_downloading_left	many	A transferir: faltam {count} músicas
+pt_PT	library_downloading_left	other	A transferir: faltam {count} músicas
+pt_PT	search_kind_playlist	one	Playlist · {count} música
+pt_PT	search_kind_playlist	many	Playlist · {count} músicas
+pt_PT	search_kind_playlist	other	Playlist · {count} músicas
+pt_PT	downloads_waiting	one	{count} música em espera
+pt_PT	downloads_waiting	many	{count} músicas em espera
+pt_PT	downloads_waiting	other	{count} músicas em espera
+pt_PT	downloads_failed	one	{count} falhou
+pt_PT	downloads_failed	many	{count} falharam
+pt_PT	downloads_failed	other	{count} falharam
+pt_PT	downloads_edits_waiting	one	{count} alteração de playlist em espera
+pt_PT	downloads_edits_waiting	many	{count} alterações de playlists em espera
+pt_PT	downloads_edits_waiting	other	{count} alterações de playlists em espera
+pt_PT	downloads_unchecked	one	{count} não pôde ser verificado; nada foi removido
+pt_PT	downloads_unchecked	many	{count} não puderam ser verificados; nada foi removido
+pt_PT	downloads_unchecked	other	{count} não puderam ser verificados; nada foi removido
+pt_PT	downloads_progress	one	{done} de {count} música · {size}
+pt_PT	downloads_progress	many	{done} de {count} músicas · {size}
+pt_PT	downloads_progress	other	{done} de {count} músicas · {size}
+pt_PT	history_removed_since	one	Removidas desde então: {count}
+pt_PT	history_removed_since	many	Removidas desde então: {count}
+pt_PT	history_removed_since	other	Removidas desde então: {count}
+pt_PT	history_added_since	one	Adicionadas desde então: {count}
+pt_PT	history_added_since	many	Adicionadas desde então: {count}
+pt_PT	history_added_since	other	Adicionadas desde então: {count}
+pt_PT	common_songs	one	{count} música
+pt_PT	common_songs	many	{count} músicas
+pt_PT	common_songs	other	{count} músicas
+pt_PT	common_albums	one	{count} álbum
+pt_PT	common_albums	many	{count} álbuns
+pt_PT	common_albums	other	{count} álbuns
+pt_PT	common_approved_count	one	{count} aprovada
+pt_PT	common_approved_count	many	{count} aprovadas
+pt_PT	common_approved_count	other	{count} aprovadas
+pt_PT	menu_added_to_queue	one	{count} música adicionada à fila
+pt_PT	menu_added_to_queue	many	{count} músicas adicionadas à fila
+pt_PT	menu_added_to_queue	other	{count} músicas adicionadas à fila
+pt_PT	smart_days	one	{count} dia
+pt_PT	smart_days	many	{count} dias
+pt_PT	smart_days	other	{count} dias
+pt_PT	smart_rules_count	one	{count} regra
+pt_PT	smart_rules_count	many	{count} regras
+pt_PT	smart_rules_count	other	{count} regras
+pt_PT	smart_saved	one	Regras guardadas: {count} música corresponde
+pt_PT	smart_saved	many	Regras guardadas: {count} músicas correspondem
+pt_PT	smart_saved	other	Regras guardadas: {count} músicas correspondem
+pt_PT	wrapped_minutes	one	{count} minuto
+pt_PT	wrapped_minutes	many	{count} de minutos
+pt_PT	wrapped_minutes	other	{count} minutos
+pt_PT	wrapped_hours	one	É mais de {count} hora
+pt_PT	wrapped_hours	many	São mais de {count} de horas
+pt_PT	wrapped_hours	other	São mais de {count} horas
+pt_PT	wrapped_plays	one	{count} reprodução
+pt_PT	wrapped_plays	many	{count} de reproduções
+pt_PT	wrapped_plays	other	{count} reproduções
+pt_PT	wrapped_genres	one	Ouviste {count} género
+pt_PT	wrapped_genres	many	Ouviste {count} de géneros
+pt_PT	wrapped_genres	other	Ouviste {count} géneros
+ro	notif_downloading	one	Se descarcă {count} piesă
+ro	notif_downloading	few	Se descarcă {count} piese
+ro	notif_downloading	other	Se descarcă {count} de piese
+ro	library_songs	one	{count} melodie
+ro	library_songs	few	{count} melodii
+ro	library_songs	other	{count} de melodii
+ro	library_albums	one	{count} album
+ro	library_albums	few	{count} albume
+ro	library_albums	other	{count} de albume
+ro	library_downloading_left	one	Se descarcă: a mai rămas {count} melodie
+ro	library_downloading_left	few	Se descarcă: au mai rămas {count} melodii
+ro	library_downloading_left	other	Se descarcă: au mai rămas {count} de melodii
+ro	search_kind_playlist	one	Playlist · {count} melodie
+ro	search_kind_playlist	few	Playlist · {count} melodii
+ro	search_kind_playlist	other	Playlist · {count} de melodii
+ro	downloads_waiting	one	{count} melodie în așteptare
+ro	downloads_waiting	few	{count} melodii în așteptare
+ro	downloads_waiting	other	{count} de melodii în așteptare
+ro	downloads_failed	one	{count} eșuată
+ro	downloads_failed	few	{count} eșuate
+ro	downloads_failed	other	{count} eșuate
+ro	downloads_edits_waiting	one	{count} modificare de playlist în așteptare
+ro	downloads_edits_waiting	few	{count} modificări de playlist în așteptare
+ro	downloads_edits_waiting	other	{count} de modificări de playlist în așteptare
+ro	downloads_unchecked	one	{count} nu a putut fi verificat; nu s-a șters nimic
+ro	downloads_unchecked	few	{count} nu au putut fi verificate; nu s-a șters nimic
+ro	downloads_unchecked	other	{count} nu au putut fi verificate; nu s-a șters nimic
+ro	downloads_progress	one	{done} din {count} melodie · {size}
+ro	downloads_progress	few	{done} din {count} melodii · {size}
+ro	downloads_progress	other	{done} din {count} de melodii · {size}
+ro	history_removed_since	one	Eliminate de atunci: {count}
+ro	history_removed_since	few	Eliminate de atunci: {count}
+ro	history_removed_since	other	Eliminate de atunci: {count}
+ro	history_added_since	one	Adăugate de atunci: {count}
+ro	history_added_since	few	Adăugate de atunci: {count}
+ro	history_added_since	other	Adăugate de atunci: {count}
+ro	common_songs	one	{count} melodie
+ro	common_songs	few	{count} melodii
+ro	common_songs	other	{count} de melodii
+ro	common_albums	one	{count} album
+ro	common_albums	few	{count} albume
+ro	common_albums	other	{count} de albume
+ro	common_approved_count	one	{count} aprobată
+ro	common_approved_count	few	{count} aprobate
+ro	common_approved_count	other	{count} aprobate
+ro	menu_added_to_queue	one	Adăugată în coadă
+ro	menu_added_to_queue	few	{count} melodii adăugate în coadă
+ro	menu_added_to_queue	other	{count} de melodii adăugate în coadă
+ro	smart_days	one	{count} zi
+ro	smart_days	few	{count} zile
+ro	smart_days	other	{count} de zile
+ro	smart_rules_count	one	{count} regulă
+ro	smart_rules_count	few	{count} reguli
+ro	smart_rules_count	other	{count} de reguli
+ro	smart_saved	one	Reguli salvate: se potrivește {count} melodie
+ro	smart_saved	few	Reguli salvate: se potrivesc {count} melodii
+ro	smart_saved	other	Reguli salvate: se potrivesc {count} de melodii
+ro	wrapped_minutes	one	{count} minut
+ro	wrapped_minutes	few	{count} minute
+ro	wrapped_minutes	other	{count} de minute
+ro	wrapped_hours	one	Adică mai mult de {count} oră
+ro	wrapped_hours	few	Adică mai mult de {count} ore
+ro	wrapped_hours	other	Adică mai mult de {count} de ore
+ro	wrapped_plays	one	{count} redare
+ro	wrapped_plays	few	{count} redări
+ro	wrapped_plays	other	{count} de redări
+ro	wrapped_genres	one	Ai ascultat {count} gen
+ro	wrapped_genres	few	Ai ascultat {count} genuri
+ro	wrapped_genres	other	Ai ascultat {count} de genuri
+ru	notif_downloading	one	Скачивается {count} трек
+ru	notif_downloading	few	Скачиваются {count} трека
+ru	notif_downloading	many	Скачивается {count} треков
+ru	notif_downloading	other	Скачивается {count} трека
+ru	library_songs	one	{count} трек
+ru	library_songs	few	{count} трека
+ru	library_songs	many	{count} треков
+ru	library_songs	other	{count} трека
+ru	library_albums	one	{count} альбом
+ru	library_albums	few	{count} альбома
+ru	library_albums	many	{count} альбомов
+ru	library_albums	other	{count} альбома
+ru	library_downloading_left	one	Скачивание: остался {count} трек
+ru	library_downloading_left	few	Скачивание: осталось {count} трека
+ru	library_downloading_left	many	Скачивание: осталось {count} треков
+ru	library_downloading_left	other	Скачивание: осталось {count} трека
+ru	search_kind_playlist	one	Плейлист · {count} трек
+ru	search_kind_playlist	few	Плейлист · {count} трека
+ru	search_kind_playlist	many	Плейлист · {count} треков
+ru	search_kind_playlist	other	Плейлист · {count} трека
+ru	downloads_waiting	one	{count} трек ждёт
+ru	downloads_waiting	few	{count} трека ждут
+ru	downloads_waiting	many	{count} треков ждут
+ru	downloads_waiting	other	{count} трека ждут
+ru	downloads_failed	one	Ошибок: {count}
+ru	downloads_failed	few	Ошибок: {count}
+ru	downloads_failed	many	Ошибок: {count}
+ru	downloads_failed	other	Ошибок: {count}
+ru	downloads_edits_waiting	one	{count} правка плейлистов ждёт отправки
+ru	downloads_edits_waiting	few	{count} правки плейлистов ждут отправки
+ru	downloads_edits_waiting	many	{count} правок плейлистов ждут отправки
+ru	downloads_edits_waiting	other	{count} правки плейлистов ждут отправки
+ru	downloads_unchecked	one	Не удалось проверить: {count}; ничего не удалено
+ru	downloads_unchecked	few	Не удалось проверить: {count}; ничего не удалено
+ru	downloads_unchecked	many	Не удалось проверить: {count}; ничего не удалено
+ru	downloads_unchecked	other	Не удалось проверить: {count}; ничего не удалено
+ru	downloads_progress	one	{done} из {count} трека · {size}
+ru	downloads_progress	few	{done} из {count} треков · {size}
+ru	downloads_progress	many	{done} из {count} треков · {size}
+ru	downloads_progress	other	{done} из {count} трека · {size}
+ru	history_removed_since	one	С тех пор убрано: {count}
+ru	history_removed_since	few	С тех пор убрано: {count}
+ru	history_removed_since	many	С тех пор убрано: {count}
+ru	history_removed_since	other	С тех пор убрано: {count}
+ru	history_added_since	one	С тех пор добавлено: {count}
+ru	history_added_since	few	С тех пор добавлено: {count}
+ru	history_added_since	many	С тех пор добавлено: {count}
+ru	history_added_since	other	С тех пор добавлено: {count}
+ru	common_songs	one	{count} трек
+ru	common_songs	few	{count} трека
+ru	common_songs	many	{count} треков
+ru	common_songs	other	{count} трека
+ru	common_albums	one	{count} альбом
+ru	common_albums	few	{count} альбома
+ru	common_albums	many	{count} альбомов
+ru	common_albums	other	{count} альбома
+ru	common_approved_count	one	Одобрено: {count}
+ru	common_approved_count	few	Одобрено: {count}
+ru	common_approved_count	many	Одобрено: {count}
+ru	common_approved_count	other	Одобрено: {count}
+ru	menu_added_to_queue	one	В очередь добавлен {count} трек
+ru	menu_added_to_queue	few	В очередь добавлено {count} трека
+ru	menu_added_to_queue	many	В очередь добавлено {count} треков
+ru	menu_added_to_queue	other	В очередь добавлено {count} трека
+ru	smart_days	one	{count} день
+ru	smart_days	few	{count} дня
+ru	smart_days	many	{count} дней
+ru	smart_days	other	{count} дня
+ru	smart_rules_count	one	{count} правило
+ru	smart_rules_count	few	{count} правила
+ru	smart_rules_count	many	{count} правил
+ru	smart_rules_count	other	{count} правила
+ru	smart_saved	one	Правила сохранены: подходит {count} трек
+ru	smart_saved	few	Правила сохранены: подходят {count} трека
+ru	smart_saved	many	Правила сохранены: подходят {count} треков
+ru	smart_saved	other	Правила сохранены: подходят {count} трека
+ru	wrapped_minutes	one	{count} минута
+ru	wrapped_minutes	few	{count} минуты
+ru	wrapped_minutes	many	{count} минут
+ru	wrapped_minutes	other	{count} минуты
+ru	wrapped_hours	one	Это больше {count} часа
+ru	wrapped_hours	few	Это больше {count} часов
+ru	wrapped_hours	many	Это больше {count} часов
+ru	wrapped_hours	other	Это больше {count} часа
+ru	wrapped_plays	one	{count} прослушивание
+ru	wrapped_plays	few	{count} прослушивания
+ru	wrapped_plays	many	{count} прослушиваний
+ru	wrapped_plays	other	{count} прослушивания
+ru	wrapped_genres	one	Вы слушали {count} жанр
+ru	wrapped_genres	few	Вы слушали {count} жанра
+ru	wrapped_genres	many	Вы слушали {count} жанров
+ru	wrapped_genres	other	Вы слушали {count} жанра
+sv	notif_downloading	one	Laddar ned {count} låt
+sv	notif_downloading	other	Laddar ned {count} låtar
+sv	library_songs	one	{count} låt
+sv	library_songs	other	{count} låtar
+sv	library_albums	one	{count} album
+sv	library_albums	other	{count} album
+sv	library_downloading_left	one	Laddar ned: {count} låt kvar
+sv	library_downloading_left	other	Laddar ned: {count} låtar kvar
+sv	search_kind_playlist	one	Spellista · {count} låt
+sv	search_kind_playlist	other	Spellista · {count} låtar
+sv	downloads_waiting	one	{count} låt väntar
+sv	downloads_waiting	other	{count} låtar väntar
+sv	downloads_failed	one	{count} misslyckades
+sv	downloads_failed	other	{count} misslyckades
+sv	downloads_edits_waiting	one	{count} spellisteändring väntar
+sv	downloads_edits_waiting	other	{count} spellisteändringar väntar
+sv	downloads_unchecked	one	{count} kunde inte kontrolleras; inget togs bort
+sv	downloads_unchecked	other	{count} kunde inte kontrolleras; inget togs bort
+sv	downloads_progress	one	{done} av {count} låt · {size}
+sv	downloads_progress	other	{done} av {count} låtar · {size}
+sv	history_removed_since	one	{count} borttagna sedan dess
+sv	history_removed_since	other	{count} borttagna sedan dess
+sv	history_added_since	one	{count} tillagda sedan dess
+sv	history_added_since	other	{count} tillagda sedan dess
+sv	common_songs	one	{count} låt
+sv	common_songs	other	{count} låtar
+sv	common_albums	one	{count} album
+sv	common_albums	other	{count} album
+sv	common_approved_count	one	{count} godkänd
+sv	common_approved_count	other	{count} godkända
+sv	menu_added_to_queue	one	Tillagd i kön
+sv	menu_added_to_queue	other	{count} låtar tillagda i kön
+sv	smart_days	one	{count} dag
+sv	smart_days	other	{count} dagarna
+sv	smart_rules_count	one	{count} regel
+sv	smart_rules_count	other	{count} regler
+sv	smart_saved	one	Reglerna har sparats: {count} låt matchar
+sv	smart_saved	other	Reglerna har sparats: {count} låtar matchar
+sv	wrapped_minutes	one	{count} minut
+sv	wrapped_minutes	other	{count} minuter
+sv	wrapped_hours	one	Det är mer än {count} timme
+sv	wrapped_hours	other	Det är mer än {count} timmar
+sv	wrapped_plays	one	{count} spelning
+sv	wrapped_plays	other	{count} spelningar
+sv	wrapped_genres	one	Du lyssnade på {count} genre
+sv	wrapped_genres	other	Du lyssnade på {count} genrer
+tr	notif_downloading	one	{count} parça indiriliyor
+tr	notif_downloading	other	{count} parça indiriliyor
+tr	library_songs	one	{count} şarkı
+tr	library_songs	other	{count} şarkı
+tr	library_albums	one	{count} albüm
+tr	library_albums	other	{count} albüm
+tr	library_downloading_left	one	İndiriliyor: {count} şarkı kaldı
+tr	library_downloading_left	other	İndiriliyor: {count} şarkı kaldı
+tr	search_kind_playlist	one	Çalma listesi · {count} şarkı
+tr	search_kind_playlist	other	Çalma listesi · {count} şarkı
+tr	downloads_waiting	one	{count} şarkı bekliyor
+tr	downloads_waiting	other	{count} şarkı bekliyor
+tr	downloads_failed	one	{count} başarısız
+tr	downloads_failed	other	{count} başarısız
+tr	downloads_edits_waiting	one	{count} liste değişikliği bekliyor
+tr	downloads_edits_waiting	other	{count} liste değişikliği bekliyor
+tr	downloads_unchecked	one	{count} öğe kontrol edilemedi; hiçbir şey silinmedi
+tr	downloads_unchecked	other	{count} öğe kontrol edilemedi; hiçbir şey silinmedi
+tr	downloads_progress	one	{done} / {count} şarkı · {size}
+tr	downloads_progress	other	{done} / {count} şarkı · {size}
+tr	history_removed_since	one	O zamandan beri çıkarılan: {count}
+tr	history_removed_since	other	O zamandan beri çıkarılan: {count}
+tr	history_added_since	one	O zamandan beri eklenen: {count}
+tr	history_added_since	other	O zamandan beri eklenen: {count}
+tr	common_songs	one	{count} şarkı
+tr	common_songs	other	{count} şarkı
+tr	common_albums	one	{count} albüm
+tr	common_albums	other	{count} albüm
+tr	common_approved_count	one	{count} onaylı
+tr	common_approved_count	other	{count} onaylı
+tr	menu_added_to_queue	one	Sıraya eklendi
+tr	menu_added_to_queue	other	{count} şarkı sıraya eklendi
+tr	smart_days	one	{count} gün
+tr	smart_days	other	{count} gün
+tr	smart_rules_count	one	{count} kural
+tr	smart_rules_count	other	{count} kural
+tr	smart_saved	one	Kurallar kaydedildi: {count} şarkı eşleşiyor
+tr	smart_saved	other	Kurallar kaydedildi: {count} şarkı eşleşiyor
+tr	wrapped_minutes	one	{count} dakika
+tr	wrapped_minutes	other	{count} dakika
+tr	wrapped_hours	one	Bu, {count} saatten fazla
+tr	wrapped_hours	other	Bu, {count} saatten fazla
+tr	wrapped_plays	one	{count} dinlenme
+tr	wrapped_plays	other	{count} dinlenme
+tr	wrapped_genres	one	{count} tür dinledin
+tr	wrapped_genres	other	{count} tür dinledin
+uk	notif_downloading	one	Завантажується {count} пісня
+uk	notif_downloading	few	Завантажуються {count} пісні
+uk	notif_downloading	many	Завантажується {count} пісень
+uk	notif_downloading	other	Завантажується {count} пісні
+uk	library_songs	one	{count} пісня
+uk	library_songs	few	{count} пісні
+uk	library_songs	many	{count} пісень
+uk	library_songs	other	{count} пісні
+uk	library_albums	one	{count} альбом
+uk	library_albums	few	{count} альбоми
+uk	library_albums	many	{count} альбомів
+uk	library_albums	other	{count} альбому
+uk	library_downloading_left	one	Завантаження: лишилася {count} пісня
+uk	library_downloading_left	few	Завантаження: лишилися {count} пісні
+uk	library_downloading_left	many	Завантаження: лишилося {count} пісень
+uk	library_downloading_left	other	Завантаження: лишилося {count} пісні
+uk	search_kind_playlist	one	Плейлист · {count} пісня
+uk	search_kind_playlist	few	Плейлист · {count} пісні
+uk	search_kind_playlist	many	Плейлист · {count} пісень
+uk	search_kind_playlist	other	Плейлист · {count} пісні
+uk	downloads_waiting	one	{count} пісня чекає
+uk	downloads_waiting	few	{count} пісні чекають
+uk	downloads_waiting	many	{count} пісень чекають
+uk	downloads_waiting	other	{count} пісні чекають
+uk	downloads_failed	one	Не вдалося: {count}
+uk	downloads_failed	few	Не вдалося: {count}
+uk	downloads_failed	many	Не вдалося: {count}
+uk	downloads_failed	other	Не вдалося: {count}
+uk	downloads_edits_waiting	one	{count} зміна плейлистів чекає
+uk	downloads_edits_waiting	few	{count} зміни плейлистів чекають
+uk	downloads_edits_waiting	many	{count} змін плейлистів чекають
+uk	downloads_edits_waiting	other	{count} зміни плейлистів чекають
+uk	downloads_unchecked	one	Не вдалося перевірити: {count}; нічого не вилучено
+uk	downloads_unchecked	few	Не вдалося перевірити: {count}; нічого не вилучено
+uk	downloads_unchecked	many	Не вдалося перевірити: {count}; нічого не вилучено
+uk	downloads_unchecked	other	Не вдалося перевірити: {count}; нічого не вилучено
+uk	downloads_progress	one	{done} із {count} пісні · {size}
+uk	downloads_progress	few	{done} із {count} пісень · {size}
+uk	downloads_progress	many	{done} із {count} пісень · {size}
+uk	downloads_progress	other	{done} із {count} пісні · {size}
+uk	history_removed_since	one	Відтоді прибрано: {count}
+uk	history_removed_since	few	Відтоді прибрано: {count}
+uk	history_removed_since	many	Відтоді прибрано: {count}
+uk	history_removed_since	other	Відтоді прибрано: {count}
+uk	history_added_since	one	Відтоді додано: {count}
+uk	history_added_since	few	Відтоді додано: {count}
+uk	history_added_since	many	Відтоді додано: {count}
+uk	history_added_since	other	Відтоді додано: {count}
+uk	common_songs	one	{count} пісня
+uk	common_songs	few	{count} пісні
+uk	common_songs	many	{count} пісень
+uk	common_songs	other	{count} пісні
+uk	common_albums	one	{count} альбом
+uk	common_albums	few	{count} альбоми
+uk	common_albums	many	{count} альбомів
+uk	common_albums	other	{count} альбому
+uk	common_approved_count	one	Схвалено: {count}
+uk	common_approved_count	few	Схвалено: {count}
+uk	common_approved_count	many	Схвалено: {count}
+uk	common_approved_count	other	Схвалено: {count}
+uk	menu_added_to_queue	one	До черги додано {count} пісню
+uk	menu_added_to_queue	few	До черги додано {count} пісні
+uk	menu_added_to_queue	many	До черги додано {count} пісень
+uk	menu_added_to_queue	other	До черги додано {count} пісні
+uk	smart_days	one	{count} день
+uk	smart_days	few	{count} дні
+uk	smart_days	many	{count} днів
+uk	smart_days	other	{count} дня
+uk	smart_rules_count	one	{count} правило
+uk	smart_rules_count	few	{count} правила
+uk	smart_rules_count	many	{count} правил
+uk	smart_rules_count	other	{count} правила
+uk	smart_saved	one	Правила збережено: підходить {count} пісня
+uk	smart_saved	few	Правила збережено: підходять {count} пісні
+uk	smart_saved	many	Правила збережено: підходять {count} пісень
+uk	smart_saved	other	Правила збережено: підходять {count} пісні
+uk	wrapped_minutes	one	{count} хвилина
+uk	wrapped_minutes	few	{count} хвилини
+uk	wrapped_minutes	many	{count} хвилин
+uk	wrapped_minutes	other	{count} хвилини
+uk	wrapped_hours	one	Це понад {count} годину
+uk	wrapped_hours	few	Це понад {count} години
+uk	wrapped_hours	many	Це понад {count} годин
+uk	wrapped_hours	other	Це понад {count} години
+uk	wrapped_plays	one	{count} прослуховування
+uk	wrapped_plays	few	{count} прослуховування
+uk	wrapped_plays	many	{count} прослуховувань
+uk	wrapped_plays	other	{count} прослуховування
+uk	wrapped_genres	one	Ви слухали {count} жанр
+uk	wrapped_genres	few	Ви слухали {count} жанри
+uk	wrapped_genres	many	Ви слухали {count} жанрів
+uk	wrapped_genres	other	Ви слухали {count} жанру
+zh_CN	notif_downloading	other	正在下载 {count} 首歌曲
+zh_CN	library_songs	other	{count} 首歌曲
+zh_CN	library_albums	other	{count} 张专辑
+zh_CN	library_downloading_left	other	正在下载：还剩 {count} 首
+zh_CN	search_kind_playlist	other	歌单 · {count} 首歌曲
+zh_CN	downloads_waiting	other	{count} 首歌曲等待中
+zh_CN	downloads_failed	other	{count} 项失败
+zh_CN	downloads_edits_waiting	other	{count} 项歌单修改等待中
+zh_CN	downloads_unchecked	other	{count} 项无法检查，未移除任何内容
+zh_CN	downloads_progress	other	{done}/{count} 首歌曲 · {size}
+zh_CN	history_removed_since	other	此后移除 {count} 首
+zh_CN	history_added_since	other	此后添加 {count} 首
+zh_CN	common_songs	other	{count} 首歌曲
+zh_CN	common_albums	other	{count} 张专辑
+zh_CN	common_approved_count	other	已批准 {count} 首
+zh_CN	menu_added_to_queue	other	已将 {count} 首歌曲添加到播放队列
+zh_CN	smart_days	other	{count} 天内
+zh_CN	smart_rules_count	other	{count} 条规则
+zh_CN	smart_saved	other	规则已保存：{count} 首歌曲符合
+zh_CN	wrapped_minutes	other	{count} 分钟
+zh_CN	wrapped_hours	other	超过 {count} 小时
+zh_CN	wrapped_plays	other	播放 {count} 次
+zh_CN	wrapped_genres	other	你听了 {count} 种流派
+zh_TW	notif_downloading	other	正在下載 {count} 首歌曲
+zh_TW	library_songs	other	{count} 首歌曲
+zh_TW	library_albums	other	{count} 張專輯
+zh_TW	library_downloading_left	other	下載中：還剩 {count} 首
+zh_TW	search_kind_playlist	other	播放清單 · {count} 首歌曲
+zh_TW	downloads_waiting	other	{count} 首歌曲等待中
+zh_TW	downloads_failed	other	{count} 項失敗
+zh_TW	downloads_edits_waiting	other	{count} 項播放清單編輯等待中
+zh_TW	downloads_unchecked	other	{count} 項無法檢查，未移除任何內容
+zh_TW	downloads_progress	other	{done}/{count} 首歌曲 · {size}
+zh_TW	history_removed_since	other	之後移除 {count} 首
+zh_TW	history_added_since	other	之後新增 {count} 首
+zh_TW	common_songs	other	{count} 首歌曲
+zh_TW	common_albums	other	{count} 張專輯
+zh_TW	common_approved_count	other	已核准 {count} 首
+zh_TW	menu_added_to_queue	other	已將 {count} 首歌曲加入待播清單
+zh_TW	smart_days	other	{count} 天內
+zh_TW	smart_rules_count	other	{count} 條規則
+zh_TW	smart_saved	other	規則已儲存：{count} 首歌曲符合
+zh_TW	wrapped_minutes	other	{count} 分鐘
+zh_TW	wrapped_hours	other	超過 {count} 小時
+zh_TW	wrapped_plays	other	播放 {count} 次
+zh_TW	wrapped_genres	other	你聽了 {count} 種類型
