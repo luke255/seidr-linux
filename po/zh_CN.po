@@ -650,6 +650,92 @@ msgctxt "accounts_other_downloads"
 msgid "Other accounts"
 msgstr "其他账号"
 
+#. Playlist folders (FolderDialogs, the playlist page).
+#: android/strings_folders.xml
+msgctxt "folder_move"
+msgid "Move to folder"
+msgstr "移动到文件夹"
+
+#: android/strings_folders.xml
+msgctxt "folder_new"
+msgid "New folder"
+msgstr "新建文件夹"
+
+#: android/strings_folders.xml
+msgctxt "folder_none"
+msgid "Not in a folder"
+msgstr "不放入文件夹"
+
+#: android/strings_folders.xml
+msgctxt "folder_add"
+msgid "Add playlists"
+msgstr "添加歌单"
+
+#: android/strings_folders.xml
+msgctxt "folder_add_confirm"
+msgid "Add"
+msgstr "添加"
+
+#: android/strings_folders.xml
+msgctxt "folder_pick"
+msgid "Choose playlists"
+msgstr "选择歌单"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_moved"
+msgid "Moved to {folder}"
+msgstr "已移动到 {folder}"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_moved_out"
+msgid "Moved out of {folder}"
+msgstr "已移出 {folder}"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_empties"
+msgid "{folder} would be left empty, so it'll be deleted too."
+msgstr "{folder} 将变为空文件夹，因此也会被删除。"
+
+#: android/strings_folders.xml
+msgctxt "folder_create_choice"
+msgid "Folder: keeps playlists together"
+msgstr "文件夹：把歌单放在一起"
+
+#: android/strings_folders.xml
+msgctxt "folder_share"
+msgid "Share folder"
+msgstr "共享文件夹"
+
+#: android/strings_folders.xml
+msgctxt "folder_delete"
+msgid "Delete folder"
+msgstr "删除文件夹"
+
+#: android/strings_folders.xml
+msgctxt "folder_delete_body"
+msgid "The playlists in it are kept."
+msgstr "其中的歌单会保留。"
+
+#: android/strings_folders.xml
+msgctxt "folder_combine"
+msgid "Combine songs"
+msgstr "合并歌曲"
+
+#: android/strings_folders.xml
+msgctxt "folder_combine_choice"
+msgid "Combine songs: play the folder as one"
+msgstr "合并歌曲：将文件夹作为整体播放"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_playlists"
+msgid "{count} playlist"
+msgid_plural "{count} playlists"
+msgstr[0] "{count} 个歌单"
+
 #. Shared counts used by the library screens' subtitles. {count} is the number.
 #: android/strings_library.xml
 #, python-brace-format

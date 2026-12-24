@@ -651,6 +651,93 @@ msgctxt "accounts_other_downloads"
 msgid "Other accounts"
 msgstr "Άλλοι λογαριασμοί"
 
+#. Playlist folders (FolderDialogs, the playlist page).
+#: android/strings_folders.xml
+msgctxt "folder_move"
+msgid "Move to folder"
+msgstr "Μετακίνηση σε φάκελο"
+
+#: android/strings_folders.xml
+msgctxt "folder_new"
+msgid "New folder"
+msgstr "Νέος φάκελος"
+
+#: android/strings_folders.xml
+msgctxt "folder_none"
+msgid "Not in a folder"
+msgstr "Εκτός φακέλου"
+
+#: android/strings_folders.xml
+msgctxt "folder_add"
+msgid "Add playlists"
+msgstr "Προσθήκη playlist"
+
+#: android/strings_folders.xml
+msgctxt "folder_add_confirm"
+msgid "Add"
+msgstr "Προσθήκη"
+
+#: android/strings_folders.xml
+msgctxt "folder_pick"
+msgid "Choose playlists"
+msgstr "Επιλογή playlist"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_moved"
+msgid "Moved to {folder}"
+msgstr "Μετακινήθηκε σε: {folder}"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_moved_out"
+msgid "Moved out of {folder}"
+msgstr "Αφαιρέθηκε από: {folder}"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_empties"
+msgid "{folder} would be left empty, so it'll be deleted too."
+msgstr "Ο φάκελος {folder} θα έμενε άδειος, οπότε θα διαγραφεί κι αυτός."
+
+#: android/strings_folders.xml
+msgctxt "folder_create_choice"
+msgid "Folder: keeps playlists together"
+msgstr "Φάκελος: κρατά playlist μαζί"
+
+#: android/strings_folders.xml
+msgctxt "folder_share"
+msgid "Share folder"
+msgstr "Κοινοποίηση φακέλου"
+
+#: android/strings_folders.xml
+msgctxt "folder_delete"
+msgid "Delete folder"
+msgstr "Διαγραφή φακέλου"
+
+#: android/strings_folders.xml
+msgctxt "folder_delete_body"
+msgid "The playlists in it are kept."
+msgstr "Οι playlist που περιέχει διατηρούνται."
+
+#: android/strings_folders.xml
+msgctxt "folder_combine"
+msgid "Combine songs"
+msgstr "Συνδυασμός τραγουδιών"
+
+#: android/strings_folders.xml
+msgctxt "folder_combine_choice"
+msgid "Combine songs: play the folder as one"
+msgstr "Συνδυασμός τραγουδιών: αναπαραγωγή του φακέλου ως σύνολο"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_playlists"
+msgid "{count} playlist"
+msgid_plural "{count} playlists"
+msgstr[0] "{count} playlist"
+msgstr[1] "{count} playlist"
+
 #. Shared counts used by the library screens' subtitles. {count} is the number.
 #: android/strings_library.xml
 #, python-brace-format

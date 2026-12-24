@@ -651,6 +651,93 @@ msgctxt "accounts_other_downloads"
 msgid "Other accounts"
 msgstr "Andere accounts"
 
+#. Playlist folders (FolderDialogs, the playlist page).
+#: android/strings_folders.xml
+msgctxt "folder_move"
+msgid "Move to folder"
+msgstr "Verplaatsen naar map"
+
+#: android/strings_folders.xml
+msgctxt "folder_new"
+msgid "New folder"
+msgstr "Nieuwe map"
+
+#: android/strings_folders.xml
+msgctxt "folder_none"
+msgid "Not in a folder"
+msgstr "Niet in een map"
+
+#: android/strings_folders.xml
+msgctxt "folder_add"
+msgid "Add playlists"
+msgstr "Playlists toevoegen"
+
+#: android/strings_folders.xml
+msgctxt "folder_add_confirm"
+msgid "Add"
+msgstr "Toevoegen"
+
+#: android/strings_folders.xml
+msgctxt "folder_pick"
+msgid "Choose playlists"
+msgstr "Playlists kiezen"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_moved"
+msgid "Moved to {folder}"
+msgstr "Verplaatst naar {folder}"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_moved_out"
+msgid "Moved out of {folder}"
+msgstr "Uit {folder} gehaald"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_empties"
+msgid "{folder} would be left empty, so it'll be deleted too."
+msgstr "{folder} zou leeg zijn en wordt daarom ook verwijderd."
+
+#: android/strings_folders.xml
+msgctxt "folder_create_choice"
+msgid "Folder: keeps playlists together"
+msgstr "Map: houdt playlists bij elkaar"
+
+#: android/strings_folders.xml
+msgctxt "folder_share"
+msgid "Share folder"
+msgstr "Map delen"
+
+#: android/strings_folders.xml
+msgctxt "folder_delete"
+msgid "Delete folder"
+msgstr "Map verwijderen"
+
+#: android/strings_folders.xml
+msgctxt "folder_delete_body"
+msgid "The playlists in it are kept."
+msgstr "De playlists erin blijven bewaard."
+
+#: android/strings_folders.xml
+msgctxt "folder_combine"
+msgid "Combine songs"
+msgstr "Nummers samenvoegen"
+
+#: android/strings_folders.xml
+msgctxt "folder_combine_choice"
+msgid "Combine songs: play the folder as one"
+msgstr "Nummers samenvoegen: speel de map als één geheel"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_playlists"
+msgid "{count} playlist"
+msgid_plural "{count} playlists"
+msgstr[0] "{count} playlist"
+msgstr[1] "{count} playlists"
+
 #. Shared counts used by the library screens' subtitles. {count} is the number.
 #: android/strings_library.xml
 #, python-brace-format

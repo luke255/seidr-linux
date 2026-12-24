@@ -18,3 +18,7 @@ test/java/eu/bradshaw/seidr/data/PlaylistHistoryTest.kt	SMT-048,SMT-049,SMT-050,
 test/java/eu/bradshaw/seidr/data/SmartRulesTest.kt	SMT-007,SMT-009,SMT-010,SMT-013,SMT-015,SMT-016,SMT-017,SMT-019,SMT-020,SMT-021,SMT-022,SMT-023,SMT-024,SMT-025,SMT-026,SMT-027,SMT-028,SMT-030,SMT-032,SMT-033
 test/java/eu/bradshaw/seidr/data/StockRulesTest.kt	SMT-065,SMT-068,SMT-069,SMT-070,SMT-071,SMT-083,SMT-086
 test/java/eu/bradshaw/seidr/data/StockSourceTest.kt	SMT-068,SMT-070,SMT-071,SMT-072,SMT-073,SMT-074,SMT-075,SMT-090
+main/java/eu/bradshaw/seidr/data/FolderRules.kt	SMT-127,SMT-128,SMT-129,SMT-135,SMT-138,SMT-141
+main/java/eu/bradshaw/seidr/data/Folders.kt	SMT-129,SMT-130,SMT-139,SMT-140,SMT-141,SMT-142,SMT-143
+main/java/eu/bradshaw/seidr/ui/components/FolderDialogs.kt	SMT-131,SMT-132,SMT-133,SMT-134,SMT-145
+test/java/eu/bradshaw/seidr/data/FolderRulesTest.kt	SMT-128
