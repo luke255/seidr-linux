@@ -1,0 +1,12 @@
+main/java/eu/bradshaw/seidr/data/Wrapped.kt
+main/java/eu/bradshaw/seidr/data/WrappedMaker.kt
+main/java/eu/bradshaw/seidr/playback/StoryMusic.kt
+main/java/eu/bradshaw/seidr/ui/components/ShareCard.kt
+main/java/eu/bradshaw/seidr/ui/components/SharePicture.kt
+main/java/eu/bradshaw/seidr/ui/wrapped/WrappedArt.kt
+main/java/eu/bradshaw/seidr/ui/wrapped/WrappedBanner.kt
+main/java/eu/bradshaw/seidr/ui/wrapped/WrappedCard.kt
+main/java/eu/bradshaw/seidr/ui/wrapped/WrappedCover.kt
+main/java/eu/bradshaw/seidr/ui/wrapped/WrappedStory.kt
+test/java/eu/bradshaw/seidr/data/WrappedMakerTest.kt
+test/java/eu/bradshaw/seidr/data/WrappedRulesTest.kt

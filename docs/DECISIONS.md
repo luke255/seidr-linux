@@ -1,0 +1,35 @@
+# Decisions
+
+Settled: separate repo; Rust, GTK4/libadwaita, GStreamer. (Luke, 24 December 2026)
+
+## Going ahead with these picks
+
+Luke was asked about them on 24 December 2026 and said to go, without answering one by one. Build the picks, keep each
+easy to change, and show him the ones he'd notice at the end of the phase. **#1 is still open:** until he answers, no
+remote, no push, nothing published.
+
+| # | Question | Pick | Rows |
+| --- | --- | --- | --- |
+| 1 | Public or local-only? Where is it published? | None: needs an answer | SET-110 |
+| 2 | Closing the window | Keeps playing if music is on, otherwise quits. A "Run in background" switch, off at first, keeps syncing and stays in Play on, starting at login | PLY-020, SYN-082, CON-094 |
+| 3 | Light mode | Follow GNOME, with light versions of the 18 colours and the cover-colour rules | LIB-202, SET-015 |
+| 4 | Player controls | A bar along the bottom that opens Now Playing | LIB-084 |
+| 5 | Volume from a phone | Only Seiðr's own | CON-078 |
+| 6 | Where music is kept | The app's folder, or one the user chooses | SYN-116 |
+| 7 | What counts as looking at Seiðr | Its window is open: not closed, minimised or suspended. Focus doesn't matter | SHR-168, ACC-029 |
+| 8 | A locked account asks for its code again | After 5 minutes with the window closed or minimised | ACC-029 |
+| 9 | Another app starts playing | Mix, as Linux apps do; an option to pause | PLY-017 |
+| 10 | Music arrives from a phone | A notification; Now Playing if the window's already open | CON-087 |
+| 11 | "Play X" from GNOME's search, and `seidr --play` | Yes to both | PLY-088, SET-095 |
+| 12 | Love from outside the app | A heart and a shortcut in the app. No notification on every song | PLY-082 |
+| 13 | Recently played albums on Home | Leave out: Android doesn't show it either | LIB-069 |
+| 14 | Visualiser window | Fills the window; F11 for full screen | VIS-003 |
+| 15 | Double click in the visualiser | Full screen. N, or a double tap by touch, for the next preset | VIS-073 |
+| 16 | Visualiser's 30 fps fallback | Forgotten when the graphics card or driver changes | VIS-059 |
+| 17 | Smart playlist changed elsewhere while editing | Keep the draft, and offer Overwrite or Load theirs | SMT-037 |
+| 18 | Text rule with nothing in it | Refuse it, but leave existing ones alone | SMT-046 |
+| 19 | Restore a smart playlist's old name too | Yes | SMT-061 |
+| 20 | Signing out with unsent changes | Say how many are waiting, then delete them | SYN-189 |
+| 21 | Bluetooth adverts while playing | Ask once, then remember | SHR-159 |
+| 22 | Fixed port for firewalls | Optional, in Advanced settings | CON-005 |
+| 23 | Language | Follow the system | SET-130 |

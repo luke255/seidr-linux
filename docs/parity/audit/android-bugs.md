@@ -1,0 +1,178 @@
+# Suspected Android bugs, checked
+
+Every bug or disagreement listed in `areas/*.notes.md`, traced through the frozen Android copy (1.21.0 plus the
+uncommitted work it held). **All by reading: nothing was run, built or reproduced.** Paths are under
+`app/src/main/java/eu/bradshaw/seidr/`. An id such as SYN-n1 is item 1 of the bug list in `SYN.notes.md`; it isn't a feature row.
+
+Of 77 items: **48 confirmed by reading** (47 distinct: ACC-n7 and SET-n6 are the same), **24 ruled out** (by design, can't
+happen today, or only a comment or document), **5 uncertain**. Four more turned up on the way (at the end).
+
+"Confirmed" means the code does it. How often it happens is a judgement, given where it matters.
+
+## The first claim: a proxy's 502-504
+
+**True, and wider than the claim.** Retrofit 3.0.0's `HttpException` is a `RuntimeException` (checked in the cached jar), not an
+`IOException`. The strict client lets a 502-504 through (`data/api/SubsonicClient.kt:66-80`): it marks the server
+unreachable, but converts nothing. So everything that catches `IOException` to mean "out of reach" misses it. HTTP 500, 429, 403
+and a web page sent with a 200 (a captive portal over http) take the same path.
+
+- **Plays now: lost.** `playback/NowPlaying.kt:20-24` logs "rejected". See SYN-n1.
+- **Queued plays: lost, all of them in one pass.** `sync/Logins.kt:86-98` deletes each in turn. **Unless an edit is waiting too:**
+  the edit's replay throws first, the pass gives up, and the plays survive it.
+- **New playlist edits: neither saved nor reported, and probably an app crash.** See SYN-n2.
+- **Queued playlist edits: safe.** That part of the claim is wrong: `sync/PlaylistEditor.kt:193-215` lets the exception out before
+  its delete, so they wait for the next pass.
+- **Downloads and claims: safe.** `sync/SyncEngine.kt:130,149,173` catches every exception and keeps what it had.
+
+One fix covers all of it: have the strict client turn 502-504 into an `IOException`, and in `catchUp` delete a play only when
+the server itself answered with a refusal (a `SubsonicException` outside 40..50), never on an unknown exception.
+
+## Confirmed by reading
+
+### High
+
+**SYN-n1. A proxy's 502-504 loses plays, queued ones included** (data loss)
+- Where: `playback/NowPlaying.kt:17-25`, `sync/Logins.kt:86-98`; reached from `sync/SyncCoordinator.kt:68` (own account) and `:98` (others).
+  Cast (`cast/CastPlayer.kt:374`) and shared-queue plays (`share/ShareSession.kt:788`, already marked as logged) go the same way.
+- Seen: plays missing from the play log, so from Hot, Rediscover and Wrapped!. No message.
+- When: a sync while Navidrome restarts behind its proxy. Opening the app asks for one without waiting to see if the server is
+  there, as does the 45-minute worker. The sync that follows a successful ping is safe.
+- Fix: as above.
+
+**SYN-n2. The same answer to a playlist edit escapes to the screen** (edit lost)
+- Where: `sync/PlaylistEditor.kt:61-72, 81-90, 100-106`; callers `ui/AppActions.kt:127-146`, `ui/screens/PlaylistScreen.kt:322,346,422,444,467`,
+  `data/BadReports.kt:110`. No `CoroutineExceptionHandler` or uncaught-exception handler anywhere in the app.
+- Seen: the change isn't kept and there's no message; most likely the app closes. Adding one song throws even earlier, checking
+  whether it's already there (`AppActions.kt:132`). Create and Copy catch everything, so only say they failed.
+- Not proved: the crash itself. It follows from how coroutines treat an uncaught exception, but nobody has seen it.
+- Fix: the same `IOException` mapping; add a last-resort `catch` in `attempt`.
+
+**VIS-n2. A loved preset that's no longer in the pack crashes the visualiser** (no data loss)
+- Where: `vis/VisEngine.kt:200, 211-218` picks loved ones without checking the pack; `vis/PresetPack.kt:77` throws `IOException` on the GL thread.
+- Seen: the app closes at random while visualising, or on preview. Can't happen until a manifest update drops a preset someone loves.
+- Fix: choose loved presets only from the pack's list, and skip one that can't be read.
+
+### Medium
+
+**SYN-n3. A write that times out after the server did it is done again** (duplicate, or a wrong removal)
+- Where: `sync/PlaylistEditor.kt:67-70, 87-89, 193-215`; `sync/EditResolver.kt:15-20`.
+- Seen: a song twice in a playlist. For a song that was in it twice, removing one copy can remove both. Renames are safe.
+- Fix: keep the count seen before the edit, and compare it with a fresh fetch before replaying.
+
+**CON-n1. Casting with repeat one logs only the first play** (plays lost)
+- Where: `cast/CastPlayer.kt:358-364` stops at "same key", so `scrobbled` stays true. Local playback counts each (`playback/PlaybackService.kt:334-343`).
+- Seen: an hour of one song on a speaker counts once. The same with repeat all and a one-song queue.
+- Fix: treat a new item id or a jump back to the start as a new round.
+
+**SMT-n5. Undoing the delete of a smart playlist can bring it back as an ordinary one** (rules lost from it)
+- Where: `ui/screens/PlaylistScreen.kt:466-473`: a failed rules fetch becomes null and the delete goes ahead.
+- Seen: it stops updating itself, with no word why. Its rules are usually still in Recently deleted.
+- Fix: if the rules can't be fetched, use the last ones in history, or don't delete.
+
+**ACC-n6. The plain-http warning comes after the login has been sent** (security)
+- Where: `ui/screens/LoginScreen.kt:98-101`: the probe goes first, with a token and salt that can be used again.
+- Seen: "Go back" looks safe but isn't. Only for an http address on the internet.
+- Fix: check `PlainHttp.exposed` before the probe.
+
+**ACC-n1. The same username on two servers shares settings**
+- Where: `data/Settings.kt:66-69` keys by name alone; `data/SettingsSync.kt:122-127,140` sends them per account.
+- Seen: one account's colour, stars and playlist order appear in the other; one server is sent the other's playlist ids. Needs two
+  servers with the same name on both.
+- Fix: key by `Profile.id`, copying the old values across once.
+
+**SYN-n8. A song whose size never matches is downloaded for ever**
+- Where: `sync/Workers.kt:201-206` deletes the finished file; `sync/SyncEngine.kt:206` queues it again on every pass.
+- Seen: "Failed" in Downloads, and the whole file fetched every 45 minutes (battery, and data if Wi-Fi only is off). With Navidrome,
+  until a rescan puts the size right.
+- Fix: stop after a few tries at the same size, or believe `Content-Length`.
+
+**SHR-n2. A request to join isn't notified if the app is left after it arrives**
+- Where: `share/ShareSession.kt:614-622`; the comment at `ui/components/JoinRequests.kt:35` says otherwise.
+- Seen: the friend waits; the question is still there on coming back to the app.
+- Fix: notify for anything still waiting when the app goes to the background.
+
+### Low
+
+| Item | Where | What the user would see | Fix |
+| --- | --- | --- | --- |
+| WRP-n5 | `data/WrappedMaker.kt:164-169` | One 403 (say, from a proxy) or a web page in place of the login: no Wrapped! made on that device for that year, ever | Retry a few days running before writing `NEVER` |
+| ACC-n2 | `ui/accounts/WhoScreen.kt:252-263`, `data/Account.kt:26` | Forgot your code, with no signal: "wrong password", and a try used up | Tell a refusal from no answer |
+| ACC-n3 | `data/Account.kt:87` | A kid with a made-up password has none to type for a forgotten code. An admin can set a new one on the server, or remove and re-add them | Let the grown-up's password in too |
+| ACC-n8 | `ui/screens/KidAccounts.kt:203-212` | Check fails after the account is made: trying again says it exists. Taking it over resets the password, so it can be recovered | Keep the password for the retry |
+| ACC-n7, SET-n6 | `data/Settings.kt:624-629` | `HTTPS://host` can't connect (it becomes `http://HTTPS://host`) | Ignore case |
+| CON-n6 | `connect/ConnectProtocol.kt:648-659`, `connect/Connect.kt:389`, `connect/ConnectSession.kt:720` | A device that has since signed in or out: "couldn't reach" and retries, never the message written for it | Send a refusal before closing |
+| CON-n2 | `cast/CastPlayer.kt:124-126`, `connect/ConnectSession.kt:202,291,521` | Moving from Cast to another Seiðr: the shuffle button may be wrong | Send `shuffle` |
+| CON-n3 | `connect/Connect.kt:456,475-485,583` | A TV playing for a guest, with Let anyone play here off, vanishes from its owner's Play on list until it ends | Advertise something while there's a session |
+| VIS-n5 | `ui/screens/VisualiserSettingsScreen.kt:55`; the warning is only at `NowPlayingScreen.kt:427-438` | Preview flashes with no warning first. Needs loved or hidden presets on a device where the visualiser was never opened | Ask in the activity, whoever opens it |
+| VIS-n1 | `vis/VisEngine.kt:213-219` | A loved preset too heavy for the device keeps coming back and stuttering | Leave hidden ones out of `loved` |
+| VIS-n4 | `vis/VisEngine.kt:87,173-191` | Back stops at a preset that won't load | Drop it from the history |
+| SMT-n1 | `ui/screens/HistoryScreens.kt:57-59,193`, `data/SmartPlaylists.kt:80` | Restoring a version that differs by name only says "Rules restored" and changes nothing | Pass the name |
+| SMT-n2 | `data/SmartPlaylists.kt:126-128`, `ui/screens/SmartRulesScreen.kt:167,185`, `strings_library.xml:49` | Rules the server refuses: "Couldn't create the playlist (needs the server)" | Return the reason |
+| SMT-n4 | `ui/screens/SmartRulesScreen.kt:509`, `data/SmartRules.kt:296` | "1,000" is saved as 1; "NaN" fails with an unhelpful message | Stricter parsing |
+| SMT-n6 | `ui/components/PictureCrop.kt:100-120` | A see-through PNG gets black where it was clear | Always paint the background first |
+| SMT-n7 | `data/Library.kt:192-202`, `data/PlaylistHistory.kt:63-72` | A playlist may show in Recently deleted for a moment after an old listing is served; rights itself | Ignore cached listings |
+| LIB-n3 | `ui/screens/LibraryScreen.kt:256-261` against `:379,384` | An album whose songs are all here has no badge in Library, though its own page says downloaded | The playlists' rule |
+| LIB-n4 | `ui/screens/LibraryScreen.kt:368-369` | Downloaded artists include queued and failed ones, and miss album-only artists | Only `DONE`; go by album artist too |
+| LIB-n1 | `ui/screens/SearchScreen.kt:87-101` | Typing fast can flash "Search failed"; old results stay under a real error | Rethrow cancellation |
+| LIB-n2 | `data/Library.kt:496-506` | A heart can go back though the server took it. Narrow: its two callers outlive the screen (`AppActions.kt:83`, `PlaybackService.kt:695`) | Rethrow cancellation |
+| LIB-n7 | `ui/screens/HomeScreen.kt:123,129` | Home's Artists order can differ from Library's far down | Leave it |
+| LIB-n6 | `strings_library.xml:120` | "Removed from the phone" on tablets and TVs | "This device" |
+| SHR-n3 | `ui/screens/HomeScreen.kt:174`, `ui/player/TogetherDialog.kt:102-105` | A people button that opens on nobody to join | The same test in both |
+| SHR-n4 | `share/ShareSession.kt:940` | A kid's song that breaks the limit in a race disappears with no reason | Set `no` |
+| SHR-n5 | `strings_share.xml:27`, `share/ShareSession.kt:1066` | "'s phone has no signal" for a TV | "Device" |
+| SET-n1 | `update/Updater.kt:94,177` | A failed check, or one held back on mobile data, waits 30 minutes | Set `lastCheck` on success only |
+| SET-n2 | `update/Updater.kt:132-160`, `ui/screens/SettingsScreen.kt:327-329` | A failed install says "You have the latest version", and the offer goes for a while | A message of its own |
+| SET-n4 | `data/Settings.kt:93-151` | A new phone inherits the old one's Wi-Fi only, save data and updates choices | Move them to `device` |
+| SET-n5 | `data/Settings.kt:470-473` | Even out volume can't go back to automatic | A third choice |
+| SET-n8 | `data/LogExport.kt:59-68`, `strings_settings.xml:204-206` | The text lists what's taken out, and that isn't song or playlist names. It does say to read it first | One more sentence |
+| SYN-n6 | `sync/DownloadIndex.kt:61`, `ui/screens/DownloadsScreen.kt:128-168` | An empty Queue card while another account's songs download | Count only mine |
+| SYN-n7 | `sync/Workers.kt:59,97,121` | A row stuck on "downloading" until Wi-Fi's back | Reset on cancel |
+| WRP-n2 | `ui/wrapped/WrappedStory.kt:206-211`, `playback/StoryMusic.kt:152-172`, `ui/MainScreen.kt:661` | The story's music is cut at 300 ms of a 500 ms fade. The queue does still come back: `close()` runs before `hold(true)` | Fade in 300 ms |
+| WRP-n4 | `data/WrappedMaker.kt:90,111`, `data/Wrapped.kt:141` | No "biggest day" page if it works out at 0 or over 1440 minutes | Cap it when writing |
+| PLY-n3 | `playback/PlayerConnection.kt:182-191`, `ui/screens/SearchScreen.kt:253,262` | Offline, another song starts. Rows can't do it (`TrackRow.kt:114,130`), but Search's Top result isn't disabled | Disable that card too |
+| PLY-n2 | `playback/PlaybackService.kt:385-399` | One more failed song before skipping to a downloaded one; harmless | Read the new state directly |
+| PLY-n4 | `playback/PlaybackService.kt:351-364` | Up to a second of listening lost per pause | Count milliseconds |
+
+## Uncertain
+
+| Item | Where | Why it isn't settled | What would settle it |
+| --- | --- | --- | --- |
+| SYN-n4: deleting track `a` also deletes `a.b.flac` (data loss if so) | `sync/MusicFiles.kt:18,70-76` | True of the code, but needs ids with dots or odd characters; Navidrome's have none | List real song ids from gonic and LMS |
+| SYN-n5: a resume can join two versions of a file (medium: a corrupt download) | `sync/Workers.kt:151-159,177-206` | Needs a server that sends neither ETag nor Last-Modified. I believe Navidrome sends one, but that's from memory | `curl -I` on `stream.view?format=raw`, per server |
+| VIS-n3: a still picture on 176.4/192 kHz files (low) | `vis/VisAudio.kt:22` | The ring holds 0.34 s; Media3's buffer may hold 0.25 to 0.75 s, depending on the device | Play a 192 kHz file with the visualiser's stats on, and see if the audio delay passes about 340 ms |
+| SMT-n3: a limit of 0 blocks saving; odd limit or sort values overwrite the user's (low) | `data/SmartRules.kt:153-158,166-183,246` | True of the code, but Navidrome rewrites rules itself and may never send those | Create rules with `"limit":0` through its API and read them back |
+| LIB-n5: a heading reading "Disc null" (low) | `ui/screens/AlbumScreen.kt:87,118-122` | Only if the song with no disc number follows a numbered one. Navidrome probably sorts it first, which hides it | Open an album with one untagged song |
+
+## Ruled out
+
+**Can't happen today** (but don't copy them)
+- ACC-n4 (`data/SettingsSync.kt:199`), ACC-n5 (`:81`): need a newer format version, and there's only version 1. Fix both before a version 2.
+- SHR-n1 (`share/ShareRules.kt:168,183,198`, `share/OwnRules.kt:82,96,111`, `data/ListeningRules.kt:50,106`): `v` is left out, harmless while it's 1. Always write it on Linux.
+- PLY-n1, "Added N songs" for songs a kid can't have: both callers pass one song (`TrackMenu.kt:85`, `TrackRow.kt:173`), and a locked row has neither menu nor swipe (`TrackRow.kt:145-154,166`).
+- LIB-n8: nothing that covers the screen has an arrow to Library.
+
+**By design**
+- ACC-n9: Change and Remove a lock without the old code; whoever's there is already past it.
+- PLY-n5: replaying with Previous isn't a new play. A choice, not a slip.
+- VIS-n6: the 30 fps fallback is meant "for good" (`vis/VisPrefs.kt:166-192`), though a reset would be kind.
+- WRP-n3: a deleted Wrapped! made again by another device; the README says so.
+
+**Only a comment, a document or dead code:** ACC-n10, CON-n4, CON-n5, LIB-n9, LIB-n10, PLY-n6, PLY-n7, PLY-n8, SET-n3, SET-n7, SHR-n6, SMT-n8, WRP-n1, WRP-n6, WRP-n7.
+The code behaves; follow it, not the comment.
+
+## Found on the way (not in the notes)
+
+1. **Confirmed by reading, medium (edits lost):** `sync/PlaylistEditor.kt:205-210` keeps waiting edits only for error 40, while plays keep for 40 to 50
+   (`sync/Logins.kt:92`). If an LMS API key is refused with another code (44 is OpenSubsonic's "invalid API key"), every waiting edit is deleted. Fix: use 40..50 in both.
+   (50, "not allowed", may deserve dropping for edits.)
+2. **Confirmed by reading:** a captive portal's web page answering an http server's address loses plays just as a 502 does, even with no proxy (SYN-n1's path).
+3. **Uncertain:** after the Wi-Fi switch cancels a run, the old one may still be in a blocking read while the new one writes the same `.part`
+   (`sync/Workers.kt:177-206`). Settle by toggling Wi-Fi only mid-download on a slow link and comparing the file's hash.
+4. **Uncertain:** disc headings are keyed `disc:N` (`ui/screens/AlbumScreen.kt:122`). An album whose discs aren't sent in order would repeat a key, which a lazy list
+   treats as a crash. Settle with an album sorted that way.
+
+## What Linux should take from this
+
+- One error type for "out of reach" covering 502-504, web pages and timeouts; drop a play or an edit only on the server's own refusal.
+- Never replay an add blindly after a timeout.
+- Key everything per account by server and name, and always write `v`.

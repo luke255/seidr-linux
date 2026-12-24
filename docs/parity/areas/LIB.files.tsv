@@ -1,0 +1,55 @@
+main/cpp/milkdrop_jni.cpp	LIB-229
+main/cpp/xr_jni.cpp	LIB-230
+main/java/eu/bradshaw/seidr/data/AlbumPlays.kt	LIB-069
+main/java/eu/bradshaw/seidr/data/Library.kt	LIB-012, LIB-023, LIB-029, LIB-038, LIB-042, LIB-043, LIB-046, LIB-047, LIB-049, LIB-050, LIB-051, LIB-052, LIB-053, LIB-054, LIB-055, LIB-056, LIB-057, LIB-058, LIB-059, LIB-060, LIB-061, LIB-062, LIB-064, LIB-065, LIB-066, LIB-067
+main/java/eu/bradshaw/seidr/data/LibrarySort.kt	LIB-071, LIB-072, LIB-073, LIB-074
+main/java/eu/bradshaw/seidr/data/LiveEvents.kt	LIB-034, LIB-035, LIB-036, LIB-037, LIB-038, LIB-039, LIB-040, LIB-041, LIB-042, LIB-043, LIB-048
+main/java/eu/bradshaw/seidr/data/NameOrder.kt	LIB-070
+main/java/eu/bradshaw/seidr/data/NavidromeApi.kt	LIB-002, LIB-024, LIB-025, LIB-026, LIB-027, LIB-028, LIB-029, LIB-030, LIB-031, LIB-032, LIB-033
+main/java/eu/bradshaw/seidr/data/PlaylistPlays.kt	LIB-068
+main/java/eu/bradshaw/seidr/data/ServerStatus.kt	LIB-015, LIB-016, LIB-017
+main/java/eu/bradshaw/seidr/data/TrackSort.kt	LIB-075, LIB-076, LIB-077
+main/java/eu/bradshaw/seidr/data/api/Models.kt	LIB-005, LIB-006
+main/java/eu/bradshaw/seidr/data/api/NoDowngrade.kt	LIB-014
+main/java/eu/bradshaw/seidr/data/api/ResponseStore.kt	LIB-007, LIB-008, LIB-009
+main/java/eu/bradshaw/seidr/data/api/SubsonicApi.kt	LIB-003, LIB-004, LIB-066
+main/java/eu/bradshaw/seidr/data/api/SubsonicClient.kt	LIB-001, LIB-002, LIB-005, LIB-007, LIB-008, LIB-009, LIB-010, LIB-011, LIB-012, LIB-013, LIB-015, LIB-018, LIB-019, LIB-020, LIB-021, LIB-022
+main/java/eu/bradshaw/seidr/ui/AppActions.kt	LIB-060, LIB-090, LIB-091, LIB-103, LIB-104, LIB-105, LIB-175, LIB-191, LIB-192, LIB-194, LIB-195
+main/java/eu/bradshaw/seidr/ui/Device.kt	LIB-228
+main/java/eu/bradshaw/seidr/ui/Focus.kt	LIB-096, LIB-097, LIB-098, LIB-099, LIB-100, LIB-101, LIB-102
+main/java/eu/bradshaw/seidr/ui/HeldArrow.kt	LIB-100
+main/java/eu/bradshaw/seidr/ui/Highlight.kt	LIB-098, LIB-225
+main/java/eu/bradshaw/seidr/ui/MainScreen.kt	LIB-080, LIB-081, LIB-082, LIB-083, LIB-084, LIB-085, LIB-086, LIB-087, LIB-088, LIB-089, LIB-093, LIB-094, LIB-095, LIB-096, LIB-101, LIB-103, LIB-155
+main/java/eu/bradshaw/seidr/ui/Nav.kt	LIB-080, LIB-081, LIB-082, LIB-091, LIB-092, LIB-093
+main/java/eu/bradshaw/seidr/ui/Wash.kt	LIB-210, LIB-211, LIB-212
+main/java/eu/bradshaw/seidr/ui/components/Banner.kt	LIB-226
+main/java/eu/bradshaw/seidr/ui/components/Cards.kt	LIB-125, LIB-131
+main/java/eu/bradshaw/seidr/ui/components/Chrome.kt	LIB-085, LIB-087, LIB-108, LIB-127, LIB-132, LIB-139
+main/java/eu/bradshaw/seidr/ui/components/Collection.kt	LIB-096, LIB-099, LIB-109, LIB-147, LIB-148, LIB-149, LIB-150, LIB-151, LIB-153, LIB-154, LIB-155, LIB-169, LIB-181
+main/java/eu/bradshaw/seidr/ui/components/Common.kt	LIB-044, LIB-045, LIB-052, LIB-106, LIB-107, LIB-126, LIB-149, LIB-227
+main/java/eu/bradshaw/seidr/ui/components/Cover.kt	LIB-022, LIB-166, LIB-196, LIB-197, LIB-198, LIB-199, LIB-200
+main/java/eu/bradshaw/seidr/ui/components/FullArt.kt	LIB-022, LIB-155
+main/java/eu/bradshaw/seidr/ui/components/Reorder.kt	LIB-172, LIB-173, LIB-174
+main/java/eu/bradshaw/seidr/ui/components/SortButton.kt	LIB-076, LIB-078
+main/java/eu/bradshaw/seidr/ui/components/StarButton.kt	LIB-061, LIB-063, LIB-195
+main/java/eu/bradshaw/seidr/ui/components/TrackMenu.kt	LIB-151, LIB-153, LIB-189, LIB-190, LIB-192, LIB-193, LIB-194, LIB-195
+main/java/eu/bradshaw/seidr/ui/components/TrackRow.kt	LIB-183, LIB-184, LIB-185, LIB-186, LIB-187, LIB-188
+main/java/eu/bradshaw/seidr/ui/screens/AlbumScreen.kt	LIB-045, LIB-069, LIB-149, LIB-156, LIB-157, LIB-158, LIB-159, LIB-160
+main/java/eu/bradshaw/seidr/ui/screens/ArtistScreen.kt	LIB-045, LIB-153, LIB-161, LIB-162, LIB-163, LIB-164, LIB-165
+main/java/eu/bradshaw/seidr/ui/screens/HomeScreen.kt	LIB-044, LIB-099, LIB-107, LIB-110, LIB-111, LIB-112, LIB-113, LIB-114, LIB-115, LIB-116, LIB-117, LIB-118, LIB-119, LIB-120, LIB-121, LIB-122, LIB-123, LIB-124, LIB-126
+main/java/eu/bradshaw/seidr/ui/screens/LibraryScreen.kt	LIB-044, LIB-074, LIB-079, LIB-086, LIB-091, LIB-107, LIB-126, LIB-127, LIB-128, LIB-129, LIB-130, LIB-131, LIB-132, LIB-133, LIB-134, LIB-135, LIB-136, LIB-137, LIB-138
+main/java/eu/bradshaw/seidr/ui/screens/PlaylistScreen.kt	LIB-045, LIB-077, LIB-149, LIB-154, LIB-159, LIB-160, LIB-166, LIB-167, LIB-168, LIB-169, LIB-170, LIB-171, LIB-172, LIB-174, LIB-175, LIB-176, LIB-177, LIB-178, LIB-179, LIB-180, LIB-181, LIB-182
+main/java/eu/bradshaw/seidr/ui/screens/SearchScreen.kt	LIB-139, LIB-140, LIB-141, LIB-142, LIB-143, LIB-144, LIB-145, LIB-146
+main/java/eu/bradshaw/seidr/ui/theme/ArtPalette.kt	LIB-213, LIB-214, LIB-215, LIB-216, LIB-217, LIB-218, LIB-219, LIB-220, LIB-221, LIB-222, LIB-223, LIB-224
+main/java/eu/bradshaw/seidr/ui/theme/Palette.kt	LIB-207, LIB-208, LIB-209
+main/java/eu/bradshaw/seidr/ui/theme/Theme.kt	LIB-098, LIB-202, LIB-203, LIB-204, LIB-205, LIB-206, LIB-210
+test/java/eu/bradshaw/seidr/data/LibrarySortTest.kt	LIB-071, LIB-072, LIB-073, LIB-074
+test/java/eu/bradshaw/seidr/data/NameOrderTest.kt	LIB-070
+test/java/eu/bradshaw/seidr/data/PlaylistChangesTest.kt	LIB-046
+test/java/eu/bradshaw/seidr/data/ServerStatusTest.kt	LIB-016
+test/java/eu/bradshaw/seidr/data/StarTest.kt	LIB-062
+test/java/eu/bradshaw/seidr/data/TrackSortTest.kt	LIB-075, LIB-076, LIB-077
+test/java/eu/bradshaw/seidr/ui/ArtPagesTest.kt	LIB-201
+test/java/eu/bradshaw/seidr/ui/ArtPaletteTest.kt	LIB-208, LIB-214, LIB-215, LIB-216, LIB-217, LIB-218, LIB-219, LIB-220, LIB-221, LIB-222, LIB-223, LIB-224
+test/java/eu/bradshaw/seidr/ui/PaletteTest.kt	LIB-207, LIB-209
+test/java/eu/bradshaw/seidr/ui/TopSongsTest.kt	LIB-152

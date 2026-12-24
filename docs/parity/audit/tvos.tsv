@@ -1,0 +1,1615 @@
+ACC-001	yes	Accounts.swift AccountStore.profiles/activeId; passwords in Keychain
+ACC-002	yes	Subsonic.swift Login.id (server and lowercased username); AccountStore.signIn replaces in place
+ACC-003	yes	Models.swift Playlist.ownedBy; ShareRules.same
+ACC-004	partial	AccountStore.signIn takes getUser's spelling once; never refreshed later
+ACC-005	impossible	No downloads to share: tvOS has no lasting storage (CLAUDE.md, No offline)
+ACC-006	impossible	Pools only serve downloads, which tvOS can't keep
+ACC-007	impossible	Pools only serve downloads, which tvOS can't keep
+ACC-008	yes	SeidrApp.swift AppModel.switchTo, putAway, begin
+ACC-009	partial	AppModel.begin/bring restores queue, clean mode, events and listing; no lyrics offsets or smart-playlist state, as those features are absent
+ACC-010	yes	One Session with its own client per person; bring() checks session === s
+ACC-011	yes	switchTo resets the three NavigationPaths
+ACC-012	yes	Player.saveNow queue.<id>; AccountStore.signOut and OwnQueue.forget delete them
+ACC-013	partial	Theme, sharing, plays and reporting are per person; sorts, grid, recent searches, lyrics lookup and hide switches don't exist
+ACC-014	partial	WhoView shows faces and Add Someone; one HStack that neither wraps nor scrolls, plain black behind
+ACC-015	partial	WhoView lists people in the order added; the guest isn't put last
+ACC-016	partial	PersonButton has the ring and 108%; no default focus on the person in use
+ACC-017	yes	WhoView lock.fill before the name
+ACC-018	partial	switchTo asks for the code, even from the person already in use
+ACC-019	partial	UnlockView Back returns to the faces; WhoView opened from Settings offers no way back
+ACC-020	partial	Faces.heard refreshes pictures with any listing; opening the picker refreshes nothing, names never
+ACC-021	missing	WhoView has no Ready pill, device name or hint, though Connect.welcome does take guests then
+ACC-022	yes	AppModel.playFor and endGuest
+ACC-023	partial	SignInView fills in the server; the person in use isn't put away, and it's Cancel rather than the picker
+ACC-024	missing	No face button by Library or the tabs; only Settings, Who's Listening?
+ACC-025	partial	Settings People has picture, name and server; no reachable dot, no Guest account label
+ACC-026	partial	Who's Listening? row shows only with more than one person
+ACC-027	missing	AppModel.asks is always on with several people; no switch
+ACC-028	partial	cameBack waits 5 minutes; a locked person isn't asked for the code while music plays
+ACC-029	not-applicable	A question about desktop windows
+ACC-030	yes	AppModel.wentAway/cameBack with DeviceSettings.playsInBackground
+ACC-031	partial	Alert asks first; doesn't say playback stops or that a guest goes too
+ACC-032	missing	AppModel.signOut removes only that person; their guest stays, and the next person opens at once without the picker or their code
+ACC-033	partial	Password, queues, plays, picture and settings copy go; the lock, last-seen replies and clean-mode flag stay
+ACC-034	yes	SignInView
+ACC-035	yes	SignInView puts the form beside the heading, the one shape a TV has
+ACC-036	missing	SecureField only; no way to show the password
+ACC-037	yes	textContentType username and password
+ACC-038	yes	Login.normalise, tested
+ACC-039	yes	AccountStore.signIn pings before keeping it
+ACC-040	missing	No API-key hint; code 40 only says wrong username or password
+ACC-041	missing	http accepted silently, and added when no scheme is typed
+ACC-042	missing	SignInView never says a phone can sign it in, though Connect allows it
+ACC-043	partial	Server filled in from a remaining profile; username never
+ACC-044	missing	signIn without guestOf replaces the profile, so typing the guest's password makes it an ordinary unfiltered account
+ACC-045	yes	Session.noteBad turns reporting on until a choice is made
+ACC-046	yes	SignInView uses the brand red
+ACC-047	yes	Locks, Settings Lock <name>
+ACC-048	not-applicable	A TV uses the button lock, as Android TV does
+ACC-049	yes	Settings Change code / Remove lock
+ACC-050	yes	Locks.swift RemoteKeys: arrows and Play/Pause, all the remote gives an app
+ACC-051	not-applicable	Number pad; TVs use buttons
+ACC-052	partial	CodeDots draws a ring for every button left, giving the length away
+ACC-053	partial	UnlockView opens or shakes; no words say the code was wrong
+ACC-054	partial	LockRules.waitAfter has the same waits; the message doesn't count down, and Forgot counts too
+ACC-055	partial	Menu goes back to the faces; nothing on screen says so
+ACC-056	partial	UnlockView.checkPassword only knows the saved password, never asks the server, and leaves the lock on
+ACC-057	yes	LockRules: PBKDF2, 10,000 rounds, salted, constant time, in the Keychain
+ACC-058	missing	No reminder when a guest account is signed in from a phone
+ACC-059	yes	Theme.swift Avatar
+ACC-060	partial	Uses the person's theme, else six colours; for others PersonAvatar uses hashValue, which changes every launch
+ACC-061	yes	Faces.byUser, PersonAvatar
+ACC-062	yes	Faces keeps a copy per person in Caches
+ACC-063	yes	Faces.heard compares the cover id
+ACC-064	impossible	Choosing needs photos, which an Apple TV hasn't got (Faces.swift)
+ACC-065	impossible	No photo picker on tvOS
+ACC-066	missing	Removing the picture needs no photos, but isn't offered
+ACC-067	missing	A cover needs no photo library, and Android TV offers it; no menu has it
+ACC-068	missing	No framing, as Use as profile picture is absent
+ACC-069	missing	Nothing writes a picture
+ACC-070	yes	Keychain
+ACC-071	missing	A failed Keychain write is only logged
+ACC-072	partial	begin() shows sign-in when the password is gone; username not filled in
+ACC-073	missing	Keychain.get can't tell a passing failure from a lost password
+ACC-074	missing	No set-aside logins
+ACC-075	not-applicable	No app backups of this kind on tvOS
+ACC-076	missing	No client certificate support anywhere in URLSession use; not documented
+ACC-077	missing	No client certificate support
+ACC-078	not-applicable	Android's certificate picker
+ACC-079	impossible	tvOS has no file picker to import from
+ACC-080	impossible	tvOS has no file picker to import from
+ACC-081	missing	No certificate is ever kept, by any route
+ACC-082	missing	No certificate row
+ACC-083	missing	No client certificate support
+ACC-084	missing	A server asking for a certificate just fails
+ACC-085	impossible	No browser on tvOS to open such a link from
+ACC-086	impossible	No browser on tvOS to open such a link from
+ACC-087	impossible	Kids' logins and making a guest here ruled out in CLAUDE.md
+ACC-088	impossible	Kids' own logins can't be signed in (CLAUDE.md)
+ACC-089	impossible	Kids' own logins can't be signed in (CLAUDE.md)
+ACC-090	impossible	Kids' own logins can't be signed in (CLAUDE.md)
+ACC-091	impossible	CLAUDE.md: making one here would change its password
+ACC-092	partial	The guest can be signed out like anyone; no wording of its own
+ACC-093	impossible	Goes with adding kids, ruled out in CLAUDE.md
+ACC-094	impossible	Goes with adding kids, ruled out in CLAUDE.md
+ACC-095	partial	Session.isHidden always hides them; no switch
+ACC-096	partial	The guest account is on the picker; kids' logins are ruled out in CLAUDE.md
+ACC-097	impossible	Host only: the TV never dials (CLAUDE.md)
+ACC-098	impossible	Kids' own logins can't be signed in (CLAUDE.md)
+ACC-099	impossible	Kids' own logins can't be signed in (CLAUDE.md)
+ACC-100	yes	SubsonicClient starts with empty KidRules; tested (guest account)
+ACC-101	yes	filtered is fixed on the client from the start
+ACC-102	yes	KidRules.trusted, tested
+ACC-103	yes	Session.refreshKids
+ACC-104	yes	refreshKids is strict and checks songCount
+ACC-105	yes	SubsonicClient.streamURL refuses; Player.blocked
+ACC-106	partial	Player.playable passes over unapproved songs; they stay in the queue, dimmed
+ACC-107	yes	KidRules.coverAllowed, tested
+ACC-108	impossible	No downloads
+ACC-109	yes	ShareHost.approved with Session.approvedSongs(of:): nothing counts as approved until it's fetched
+ACC-110	impossible	No Cast, by choice (README)
+ACC-111	yes	SongRow locked: dimmed, padlock, disabled
+ACC-112	yes	KidRules albums and artists, tested
+ACC-113	partial	Play and Shuffle go off with nothing playable; no count of approved songs
+ACC-114	yes	KidRules.playlist
+ACC-115	missing	SubsonicClient.filter thins the usual page; nothing extra is asked for, so shelves and search look empty
+ACC-116	missing	No note when nothing's approved
+ACC-117	yes	Only approved songs can play, and lyrics show only for what's playing
+ACC-118	yes	KidRules.heard, tested
+ACC-119	missing	Session.refreshKids runs once, when the guest account arrives; nothing calls it again (LiveEvents never does)
+ACC-120	yes	KidLists.versions
+ACC-121	yes	NavidromeClient.playlistPictures in refreshKids
+ACC-122	impossible	No downloads
+ACC-123	yes	Profile.isGuestAccount, signed in from a phone (documented)
+ACC-124	yes	Session.readOnly guards every write
+ACC-125	yes	HomeView.builtIns and the readOnly cases
+ACC-126	yes	SettingsSync.active, sharesListening and share all exclude it
+ACC-127	partial	Player.clean passes songs over and dims them rather than taking them out
+ACC-128	partial	In Now Playing's menu, not a shield on the queue; no spinner
+ACC-129	partial	A pill on Now Playing; no banner, and the pill opens nothing
+ACC-130	yes	AppModel.setClean
+ACC-131	yes	clean.<id>
+ACC-132	partial	AppModel.loadClean fetches when the person arrives and setClean when it's switched on; LiveEvents never refreshes it
+ACC-133	yes	ShareHost.cleanUp and tick (cleanedForKids)
+ACC-134	missing	The approved list is fetched only when needed, not kept ready
+ACC-135	not-applicable	Android Auto
+ACC-136	not-applicable	Android Auto and voice
+ACC-137	yes	SettingsSync, SyncedList
+ACC-138	yes	SyncedRules.encodeDoc, tested
+ACC-139	yes	SyncedRules.merge
+ACC-140	yes	SyncedRules.note
+ACC-141	yes	note(firstTime:)
+ACC-142	yes	ours() leaves other names alone
+ACC-143	yes	SyncedRules.tooNew
+ACC-144	yes	SyncedRules.next, tested
+ACC-145	yes	SettingsSync.changed, 1.5 s
+ACC-146	partial	heardDirectly takes them; never sends, as the TV never dials
+ACC-147	yes	SettingsSync.heard, and a rating after writing
+ACC-148	yes	SettingsSync.sync joins doubles
+ACC-149	yes	JSONValue.bool/string give nothing for the wrong kind
+ACC-150	yes	theme in Seidr: Profile
+ACC-151	yes	Session.setThemeHere
+ACC-152	partial	SyncedRules.hasPicture read; never written
+ACC-153	missing	No list or grid choice; library_grid is only carried
+ACC-154	yes	Session.takeShare
+ACC-155	missing	No such choice; only carried
+ACC-156	missing	No such choice; only carried
+ACC-157	missing	No such choice; only carried
+ACC-158	missing	No online lyrics; only carried
+ACC-159	missing	No Advanced settings; only carried
+ACC-160	missing	Library ignores the order chosen on the phone
+ACC-161	missing	Albums are always A to Z
+ACC-162	missing	Artists are always in the server's order
+ACC-163	missing	Playlists always show in their own order
+ACC-164	missing	Per-playlist orders are ignored
+ACC-165	yes	Session.takeStockStar
+ACC-166	yes	Session.takeWrappedSeen
+ACC-167	yes	Session.takePlayed, SyncedRules.plays
+ACC-168	yes	SettingsSync.local sends only five kinds
+ACC-169	yes	SettingsSync.forget
+ACC-170	yes	Debug.swift LaunchFile, deleted once read
+CON-001	yes	Connect.deviceId
+CON-002	partial	Connect.name is the system's own; the setter for a chosen one is never used
+CON-003	partial	Connect.advertise sends k=tv; another device's kind is never shown by an icon
+CON-004	yes	Connect.listen and serve, while Seidr is open or playing
+CON-005	not-applicable	About desktop firewalls
+CON-006	yes	Connect.advertise
+CON-007	yes	Connect.accountChanged and welcome; nothing is advertised until the key's ready
+CON-008	not-applicable	It never holds discovery open
+CON-009	impossible	Host only: the TV never dials (CLAUDE.md)
+CON-010	not-applicable	Old Android's mDNS
+CON-011	impossible	Host only: no list of devices (CLAUDE.md)
+CON-012	impossible	Host only: no list of devices (CLAUDE.md)
+CON-013	impossible	Host only: the TV never dials (CLAUDE.md)
+CON-014	impossible	Only needed to join queues or dial, and it does neither (ShareHost, CLAUDE.md)
+CON-015	yes	ConnectKeys.account
+CON-016	missing	Connect.accountChanged derives the key again at every launch and switch, never keeping it
+CON-017	partial	Nothing's advertised meanwhile, but a connection that comes then is closed as not Seidr rather than kept waiting
+CON-018	yes	Identity.key, in the Keychain
+CON-019	yes	FrameCipher
+CON-020	partial	FrameCipher.maxFrame is 32 MB for everyone; no smaller limit for a stranger, and the unpacked size is checked only afterwards
+CON-021	yes	Connect.serve, SLC2
+CON-022	yes	Connect.guestHandshake
+CON-023	yes	Connect.serve
+CON-024	impossible	No Bluetooth: tvOS apps can't advertise over it (ShareHost: No Bluetooth)
+CON-025	impossible	The guest's half; the TV never joins. It does answer such lines (ShareHost.serve)
+CON-026	yes	ConnectJSON.hello, version 6; one without a version counts as 2
+CON-027	yes	ConnectJSON.decode; an unknown op is ignored rather than ending the line
+CON-028	partial	Connect.heardDirectly takes them; it never sends any, as the TV never dials
+CON-029	impossible	Host only: never sends music (CLAUDE.md)
+CON-030	yes	The On <name> label in NowPlayingView, for one queue on all devices; clicking does nothing
+CON-031	impossible	Host only (CLAUDE.md)
+CON-032	impossible	Host only, and never in someone's queue
+CON-033	impossible	Host only (CLAUDE.md)
+CON-034	impossible	Host only (CLAUDE.md)
+CON-035	impossible	Host only (CLAUDE.md)
+CON-036	impossible	Host only (CLAUDE.md)
+CON-037	not-applicable	Android permission
+CON-038	impossible	No Cast, by choice (README)
+CON-039	impossible	Host only: never sends music (CLAUDE.md)
+CON-040	impossible	The sender's half; as receiver Player.remoteSet keeps to what it's told
+CON-041	impossible	Host only (CLAUDE.md)
+CON-042	impossible	Host only (CLAUDE.md)
+CON-043	impossible	Host only; Play Here (OwnQueue.take) does it for the person's own queue
+CON-044	impossible	The sender's half (CLAUDE.md, host only)
+CON-045	impossible	The sender's half; what it does with the colour is CON-086
+CON-046	impossible	The sender's half (CLAUDE.md, host only)
+CON-047	impossible	The sender's half (CLAUDE.md, host only)
+CON-048	impossible	Host only; controlling the person's own other device is judged under SHR-171
+CON-049	impossible	The sender's half (CLAUDE.md, host only)
+CON-050	impossible	The sender's half (CLAUDE.md, host only)
+CON-051	impossible	The sender's half (CLAUDE.md, host only)
+CON-052	impossible	No volume for apps on tvOS, and host only (CLAUDE.md)
+CON-053	impossible	No volume for apps on tvOS (CLAUDE.md)
+CON-054	yes	Player.setShuffleFlag and State.shuffle, the receiver's half
+CON-055	yes	Connect.serve: their music plays on when the line goes
+CON-056	impossible	The sender's half; it lets them back in by session (Connect.arrive)
+CON-057	impossible	The sender's half (CLAUDE.md, host only)
+CON-058	impossible	The sender's half (CLAUDE.md, host only)
+CON-059	impossible	The sender's half; Connect.arrive answers a resume
+CON-060	impossible	The sender's half (CLAUDE.md, host only)
+CON-061	impossible	The sender's half (CLAUDE.md, host only)
+CON-062	impossible	Never joins anyone's queue (ShareHost)
+CON-063	yes	RemoteOp.privately and AppModel.setGuestPrivate, the receiver's half
+CON-064	yes	State.members and requests, RemoteOp.answer and letGo, the receiver's half
+CON-065	yes	ShareHost.moveTo and adopt
+CON-066	yes	PairingView whenever the phone asks to verify; remembering keys is the phone's half
+CON-067	impossible	The sender's half (CLAUDE.md, host only)
+CON-068	impossible	The sender's half (CLAUDE.md, host only)
+CON-069	yes	AppModel.playFor
+CON-070	yes	AppModel.playFor clears clean mode; reporting is off for a guest
+CON-071	yes	Connect.turnedDown, 3 s
+CON-072	yes	Connect.arrive
+CON-073	yes	AppModel.playFor through endGuest
+CON-074	yes	Connect.apply with Player.remote*
+CON-075	yes	RemoteOp.seek commands to Player.next and previous
+CON-076	yes	Connect.tick and broadcast
+CON-077	yes	Connect.Client
+CON-078	impossible	No volume for apps on tvOS (CLAUDE.md)
+CON-079	impossible	No volume for apps on tvOS (CLAUDE.md)
+CON-080	yes	Connect.watchEnd
+CON-081	yes	Connect.apply release, with moveTo
+CON-082	yes	AppModel.endGuest
+CON-083	yes	Player.saveNow and Session.scrobble leave guests out
+CON-084	partial	Menu ends it at once (GuestView.onExitCommand), so one press too many stops their music; no Disconnect button or word of it
+CON-085	yes	GuestView
+CON-086	partial	ThemeChoice.of knows the named colours, not hue:, which a phone on System sends
+CON-087	partial	GuestView takes the screen if Seidr's open; tvOS lets no app bring itself forward
+CON-088	not-applicable	No picking from outside the app here
+CON-089	yes	Listening with Session.visit; private also stops Session.nowPlaying
+CON-090	yes	ShareHost.visitApproved
+CON-091	yes	ShareHost.heard admits at once; OwnQueue.active leaves it out
+CON-092	missing	Whether the server can be reached is never tracked
+CON-093	partial	15 s for each step, but only 80 s to compare a code, where the phone allows 120; no keepalive set
+CON-094	impossible	tvOS suspends apps that aren't open or playing (Connect.swift, README)
+CON-095	yes	Background audio while it plays
+CON-096	yes	DeviceSettings.anyonePlays, Settings
+CON-097	yes	Connect.welcome
+CON-098	missing	WhoView says nothing of it, though it's true then
+CON-099	missing	Signed out, the TV is ready to play from any phone but shows only a sign-in form (SignInView)
+CON-100	missing	No such screen
+CON-101	missing	The sign-in form has the first focus
+CON-102	partial	A guest's Now Playing takes over from the form; there's no idle screen to come back to
+CON-103	missing	No Ready to play sign anywhere
+CON-104	yes	RootView's toast is over every screen
+CON-105	partial	Joining and leaving are said; that a guest's music ended isn't
+CON-106	yes	PairingView over every screen, though for 80 s
+CON-107	impossible	Host only: the TV never dials (CLAUDE.md)
+CON-108	impossible	Host only: the TV never dials (CLAUDE.md)
+CON-109	impossible	No Cast, by choice (README)
+CON-110	impossible	Host only: the TV never dials (CLAUDE.md)
+CON-111	impossible	Host only: the TV never dials (CLAUDE.md)
+CON-112	impossible	Host only: the TV never dials (CLAUDE.md)
+CON-113	impossible	The sender's half; here kids' logins are refused (Connect.signInAsked)
+CON-114	yes	RootView's Sign in on this Apple TV? alert
+CON-115	yes	Connect.signInAsked: 90 s, or 20 for older phones
+CON-116	yes	AppModel.signIn after Allow
+CON-117	yes	Connect.serve signIn
+CON-118	yes	Login.normalise; ConnectJSON.blank
+CON-119	yes	MainTabs' alert, OwnQueue.asksAbout and answered
+CON-120	impossible	No Cast, by choice (README)
+CON-121	impossible	No Cast, by choice (README)
+CON-122	impossible	No Cast, by choice (README)
+CON-123	impossible	No Cast, by choice (README)
+CON-124	impossible	No Cast, by choice (README)
+CON-125	impossible	No Cast, by choice (README)
+CON-126	impossible	No Cast, by choice (README)
+CON-127	impossible	No Cast, by choice (README)
+CON-128	impossible	No Cast, by choice (README)
+CON-129	impossible	No Cast, by choice (README)
+CON-130	impossible	No Cast, by choice (README)
+CON-131	impossible	No Cast, by choice (README)
+CON-132	impossible	No Cast, by choice (README)
+CON-133	impossible	No Cast, by choice (README)
+CON-134	impossible	No Cast, by choice (README)
+CON-135	impossible	No Cast, by choice (README)
+CON-136	impossible	No Cast, by choice (README)
+CON-137	impossible	No Cast, by choice (README)
+CON-138	impossible	No Cast, by choice (README)
+CON-139	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-140	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-141	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-142	impossible	No Cast, by choice (README)
+CON-143	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-144	impossible	No Cast, by choice (README)
+CON-145	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-146	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-147	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-148	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-149	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-150	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-151	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-152	impossible	No Cast (README: not here, by choice), so nothing to do this for
+CON-153	impossible	No Cast, by choice (README)
+CON-154	impossible	No Cast, by choice (README)
+CON-155	not-applicable	An Android emulator's addresses (the simulator has a fixed port of its own)
+CON-156	yes	GuestVisit.once, open and kidOf
+CON-157	yes	Player.sleep pauses whichever plays; End of This Song is left out while another device does
+CON-158	yes	NowPlayingView shows Play Here in its place
+CON-159	partial	AppModel.endGuest brings the queue back paused, but asks who it is only with several people or a lock
+CON-160	missing	No log to export
+CON-161	yes	Connect.apply play and prepare, Player.resume after the end
+CON-162	yes	OwnQueue answers for music sent here (Session.visit)
+CON-163	yes	Connect.serve closes on the wrong handshake
+LIB-001	partial	Same signing, but the client name is seidr-tvos, which other devices' ListeningRules don't know as Seiðr
+LIB-002	yes	SubsonicClient.url and Login.normalise
+LIB-003	yes	SubsonicClient.post
+LIB-004	partial	No getLyrics, bookmarks, getAlbumInfo2, extensions or reportPlayback
+LIB-005	yes	SubsonicFailure and optional fields in Models.swift
+LIB-006	yes	Song.artistLine, Playlist.ownedBy
+LIB-007	yes	The lenient flag; edits, stars and scrobbles are strict
+LIB-008	yes	ResponseStore, in Caches, which tvOS may empty
+LIB-009	partial	A folder each, but signOut doesn't delete it
+LIB-010	missing	No offline state, so every read waits out its timeout first
+LIB-011	yes	SubsonicClient.fetch
+LIB-012	yes	One client per Session
+LIB-013	partial	15 s for screens and 60 s strict; no separate connect time
+LIB-014	missing	Redirects from https to http aren't refused
+LIB-015	missing	Nothing keeps track of whether the server can be reached
+LIB-016	missing	No online state or came-back signal
+LIB-017	missing	No checking for the server's return
+LIB-018	yes	streamURL
+LIB-019	not-applicable	Save mobile data; an Apple TV isn't on a metered network
+LIB-020	not-applicable	Save mobile data
+LIB-021	impossible	No downloads
+LIB-022	yes	coverURL with a fixed salt
+LIB-023	partial	No getLyrics fallback; a failure shows as no lyrics
+LIB-024	partial	NavidromeClient.signIn: 404 only, an HTML answer isn't recognised, and several sign-ins may run at once
+LIB-025	yes	NavidromeClient.get
+LIB-026	yes	NavidromeClient.page
+LIB-027	yes	signIn sends plain application/json; no native writes
+LIB-028	partial	playlistPictures only; rules are never read
+LIB-029	yes	starredPlaylists
+LIB-030	partial	Plays and log for the built-in lists; nothing for a year's stats
+LIB-031	missing	No native playlist writes
+LIB-032	impossible	No photos to upload on an Apple TV
+LIB-033	impossible	Making accounts here is ruled out in CLAUDE.md
+LIB-034	yes	LiveEvents.run and NavidromeClient.events: 5 s doubling to 120 s, 60 s of silence ends it
+LIB-035	yes	Session.keepLive
+LIB-036	partial	LiveEvents.poll and AppModel.cameBack fetch the listing; the guest's and clean mode's lists aren't looked at
+LIB-037	yes	LiveEvents.checkMissedScan
+LIB-038	partial	LiveEvents.handle and Session.musicChanged reload Home and Library; open album and artist pages stay as they were, built-in lists wait up to 10 minutes
+LIB-039	yes	LiveEvents.refresh on "*"
+LIB-040	yes	Session.onNowPlaying
+LIB-041	yes	LiveEvents.refresh: only look(), after 500 ms
+LIB-042	partial	Session.playlistsChanged reloads open playlists and the listing; an edit to the kids' or clean mode's lists changes nothing here
+LIB-043	yes	LiveEvents.starsSoon, 1.5 s
+LIB-044	partial	Home reloads 1.5 s after any play or star (Android waits 20 s), pages at once
+LIB-045	partial	PlaylistView keeps what shows; album and artist pages don't reload live
+LIB-046	missing	Listings are never compared, so a change only a listing shows doesn't reload the page that's open
+LIB-047	missing	Opening a playlist never corrects the listing's counts
+LIB-048	yes	Session.shown(false) in putAway
+LIB-049	yes	HiddenLists.isOne hides everything named Seidr:
+LIB-050	partial	Always hidden; no switches to show them
+LIB-051	partial	On Home; Library's Playlists leaves this year's out
+LIB-052	partial	Home keeps them apart; Library mixes everyone's together and never names the owner
+LIB-053	yes	SubsonicClient.filter, for the guest account
+LIB-054	missing	Nothing extra is asked for when filtering
+LIB-055	yes	A new Session on every switch
+LIB-056	impossible	Keeping every playlist for offline needs lasting storage
+LIB-057	partial	Last-seen replies are used only once the network has failed
+LIB-058	partial	Albums come 120 at a time; nothing is kept between visits
+LIB-059	partial	LovedView shows the server's order though its comment says newest first; never sorted
+LIB-060	partial	Changes at once and goes back on failure; no Loved or Unloved message
+LIB-061	yes	Session.setStar and setStarred
+LIB-062	yes	HomeView.starredItems with HomeRules.ms
+LIB-063	yes	Star on album, artist, playlist and built-in pages
+LIB-064	partial	Session.loadStock every 10 minutes; not kept between runs
+LIB-065	missing	No playlist history
+LIB-066	yes	SubsonicClient.search (10, 20 and 30)
+LIB-067	yes	topSongs
+LIB-068	partial	Session.notePlayed on playing; making one isn't noted
+LIB-069	not-applicable	Only Android Auto shows it
+LIB-070	yes	localizedCaseInsensitiveCompare; albums in the server's order
+LIB-071	missing	Library's playlists are always A to Z
+LIB-072	partial	Home only, HomeRules.recent; Library doesn't list the built-in ones at all
+LIB-073	missing	Albums are always A to Z
+LIB-074	missing	No artist orders
+LIB-075	missing	No song orders in a playlist
+LIB-076	missing	No orders to turn round
+LIB-077	missing	No orders to keep
+LIB-078	missing	No sort button anywhere
+LIB-079	missing	No choices to remember
+LIB-080	yes	MainTabs
+LIB-081	yes	A NavigationPath per tab
+LIB-082	yes	The system's Menu button and onExitCommand
+LIB-083	not-applicable	Touch gesture
+LIB-084	yes	A Now Playing tab, shown when there's a queue
+LIB-085	yes	A gear tab
+LIB-086	missing	No account button outside Settings
+LIB-087	not-applicable	Phone layout
+LIB-088	not-applicable	Window layout; tvOS has a tab bar
+LIB-089	not-applicable	Window layout
+LIB-090	yes	AppModel.go
+LIB-091	partial	AppModel.openLibrary opens the section; no order to set
+LIB-092	yes	switchTo
+LIB-093	not-applicable	Android notifications
+LIB-094	not-applicable	Android drawing cost
+LIB-095	not-applicable	Touch gesture
+LIB-096	partial	Play/Pause in Now Playing only; pages leave it to the system
+LIB-097	not-applicable	Keyboard shortcuts
+LIB-098	yes	The system focus look, GlyphStyle and PersonButton
+LIB-099	yes	The focus engine
+LIB-100	not-applicable	Compose trouble
+LIB-101	not-applicable	Compose trouble
+LIB-102	not-applicable	Compose trouble
+LIB-103	yes	AppModel.say
+LIB-104	missing	No Undo anywhere; EditRules.undoRemove is there and tested but never used
+LIB-105	partial	Conflict and failure are said; nothing is queued (documented)
+LIB-106	partial	LoadView with Try Again on pages; Library's sections show only words, or nothing
+LIB-107	not-applicable	Not on TVs
+LIB-108	missing	No Offline sign anywhere
+LIB-109	not-applicable	A phone page header
+LIB-110	partial	All the rows in order; no offline note, kid note or Wrapped! banner
+LIB-111	yes	HomeRules.shelf and SeeAll
+LIB-112	yes	HomeRules.recent, tested
+LIB-113	yes	HomeView.starredItems
+LIB-114	yes	HomeView Shared
+LIB-115	yes	HomeView New
+LIB-116	yes	HomeView Albums
+LIB-117	yes	HomeRules.topArtists, tested
+LIB-118	partial	ListeningCard opens the playlist or album; no details, and nothing when neither is known
+LIB-119	impossible	Never joins anyone's queue (ShareHost, host only); no Bluetooth
+LIB-120	partial	Past years row; no banner for this year's
+LIB-121	missing	No offline note
+LIB-122	missing	No note when nothing's approved
+LIB-123	partial	Reloads quietly, but a row whose fetch fails is emptied
+LIB-124	yes	Lazy shelves stay put; not tried on a device
+LIB-125	yes	Card and ListeningCard keep one height
+LIB-126	partial	Home says whose it is; Library and Search don't
+LIB-127	partial	Four sections instead of pills; no Shared filter
+LIB-128	impossible	No downloads
+LIB-129	missing	No Shared filter in Library
+LIB-130	missing	Grid only
+LIB-131	partial	No owner on playlists, no year on albums
+LIB-132	missing	No search within Library
+LIB-133	missing	An empty Library section is blank
+LIB-134	missing	No orders to change
+LIB-135	partial	Reloads after a scan; albums start again from nothing, and failures have no Try Again
+LIB-136	yes	PlaylistGrid New Playlist
+LIB-137	missing	No smart playlists can be made
+LIB-138	impossible	No downloads
+LIB-139	yes	SearchView, 350 ms
+LIB-140	yes	SearchView matches names here
+LIB-141	partial	Shelves of each kind; no Top result
+LIB-142	missing	No search filters
+LIB-143	missing	No Top result
+LIB-144	yes	SearchView plays from the results
+LIB-145	missing	No recent searches
+LIB-146	partial	A failure shows its reason; nothing found is a blank page
+LIB-147	yes	CollectionPage
+LIB-148	partial	Play and Shuffle; neither opens Now Playing
+LIB-149	yes	Facts line in AlbumView and PlaylistView
+LIB-150	impossible	No downloads
+LIB-151	not-applicable	Android leaves it off TVs
+LIB-152	not-applicable	Part of the shared picture, off TVs
+LIB-153	missing	A cover as profile picture isn't offered; it needs no photo library
+LIB-154	yes	Menus always have something in them
+LIB-155	not-applicable	Android leaves it off TVs
+LIB-156	yes	AlbumView
+LIB-157	yes	AlbumView disc headings
+LIB-158	yes	PlayQueue.play keeps shuffle and queued songs
+LIB-159	impossible	No downloads
+LIB-160	partial	ListeningStrip and ListenerBadges; no details to open
+LIB-161	yes	ArtistView
+LIB-162	yes	ArtistView Top Songs, all ten
+LIB-163	partial	One Albums shelf; no Singles and EPs or Appears on
+LIB-164	partial	Shuffles every album's songs, starting with the first one
+LIB-165	impossible	No downloads
+LIB-166	partial	PlaylistView: no order button, no covers on rows, and no colours from its own picture (colourFrom isn't passed)
+LIB-167	yes	PlaylistView with its QueueContext
+LIB-168	partial	Your own smart playlists can't be renamed, shared or deleted (isEditable)
+LIB-169	partial	Play Next, Add to Queue, Add to Playlist, Rename, Reorder, Make Public, Delete; no rules, copy, picture or versions
+LIB-170	yes	Session.setPublic, with no message
+LIB-171	yes	Session.rename
+LIB-172	yes	Session.reorder with EditRules.reorder, tested
+LIB-173	yes	ReorderRow
+LIB-174	yes	EditRules.moved, songs only
+LIB-175	partial	Removes the right copy; no Undo
+LIB-176	partial	Asks first; no Undo
+LIB-177	partial	Only by Add to Playlist and typing a name; no Save a copy
+LIB-178	impossible	No photos to choose from on an Apple TV
+LIB-179	missing	No earlier versions
+LIB-180	missing	No rules editor
+LIB-181	partial	Story button, read-only; a still tile, no moving cover or ribbons
+LIB-182	yes	PlaylistView reloads on playlistsVersion
+LIB-183	yes	SongRow, without the album's name
+LIB-184	yes	SongRow accent
+LIB-185	impossible	No downloads
+LIB-186	missing	With the server gone, rows look playable and each fails in turn
+LIB-187	yes	SongRow locked
+LIB-188	not-applicable	Not on TVs
+LIB-189	partial	SongMenu lacks Use as profile picture; it adds Play Next and Start Radio
+LIB-190	yes	ReportMenu
+LIB-191	partial	Said for a song; adding an album or playlist says nothing
+LIB-192	partial	AddToPlaylistView; no Undo
+LIB-193	yes	AddToPlaylistView.create
+LIB-194	missing	Adds a second copy without asking
+LIB-195	yes	Session.readOnly
+LIB-196	yes	Cover and Placeholders
+LIB-197	missing	Cover clears itself whenever its address changes
+LIB-198	missing	A cover that failed isn't tried again until its row is rebuilt
+LIB-199	partial	A 400 MB URLCache in Caches; no saved covers
+LIB-200	partial	Shows the server's own mosaic
+LIB-201	not-applicable	Sliding covers
+LIB-202	yes	preferredColorScheme(.dark)
+LIB-203	yes	ThemeChoice, 18 choices
+LIB-204	impossible	tvOS has no system accent; System is Seiðr's own look
+LIB-205	yes	colourful is false under Neutral
+LIB-206	partial	Session shows the sender's colour, but ThemeChoice.of can't read hue:268.0, which is what a phone on System sends, so it falls back to Seidr's look
+LIB-207	partial	ThemeChoice.look gives the six colours a page needs, not a whole scheme
+LIB-208	yes	LabColour.vividTone
+LIB-209	yes	LabColour
+LIB-210	yes	ThemeWash and ArtGradient
+LIB-211	partial	Albums and Now Playing; playlists with their own picture aren't coloured, and no retry
+LIB-212	yes	ArtPage fades the gradient
+LIB-213	yes	ArtLooks.compute
+LIB-214	yes	ArtColours.swift dominant, tested
+LIB-215	yes	ArtColours.swift splash, tested
+LIB-216	yes	ArtColours.swift monoSplash, tested
+LIB-217	yes	ArtColours.swift accentSplash, tested
+LIB-218	yes	ArtColours.swift dominant (second), tested
+LIB-219	yes	ArtColours.swift dominant (edge rules), tested
+LIB-220	yes	ArtColours.swift dominant (foreground), tested
+LIB-221	yes	ArtColours.swift isSkin, tested
+LIB-222	yes	ArtColours.swift mutedPair, tested
+LIB-223	yes	ArtLook.of, tested
+LIB-224	yes	ArtLook.monochrome
+LIB-225	not-applicable	Material corner detail
+LIB-226	partial	The icon and name, not the yellow wordmark
+LIB-227	partial	Format.duration goes to hours past 60 minutes
+LIB-228	not-applicable	Describes Android TV
+LIB-229	yes	Visualiser.swift binds projectM
+LIB-230	not-applicable	Quest headset
+PLY-001	partial	Always streamed through AudioCache; refusals work, but there's no offline answer
+PLY-002	yes	streamURL; formats tvOS can't decode come as MP3
+PLY-003	yes	GaplessEngine, tested to the sample
+PLY-004	yes	Player.prefetch, two songs
+PLY-005	yes	AudioCache has its own URLSession
+PLY-006	yes	TrackDecoder.seek through Core Audio
+PLY-007	missing	Player.resume starts at full level
+PLY-008	missing	Player.pause stops dead
+PLY-009	missing	No fades
+PLY-010	missing	Skips cut straight across
+PLY-011	not-applicable	Nothing is held back without fades
+PLY-012	yes	Player.seek
+PLY-013	partial	Next starts playing; so does Previous, which should stay paused
+PLY-014	not-applicable	No fades to leave out
+PLY-015	partial	Only the sleep timer's 20 s fade
+PLY-016	yes	TrackDecoder.gain
+PLY-017	partial	Pauses when interrupted; never carries on afterwards
+PLY-018	missing	engineNeedsRestart carries on playing when headphones drop, now out of the TV
+PLY-019	yes	Background audio session
+PLY-020	yes	Player.saveNow on leaving
+PLY-021	partial	Moves on, and stops at a song that already failed; no count of five
+PLY-022	impossible	No downloads to skip to
+PLY-023	missing	A failed stream changes nothing for the rest of the app
+PLY-024	missing	No stall watch: a song can hang on buffering
+PLY-025	yes	AudioCache, up to 3 GB
+PLY-026	missing	AudioCache.path is the song id alone: not kept apart by server, never checked for a changed file
+PLY-027	yes	Player.item checks blocked first
+PLY-028	not-applicable	Metered networks
+PLY-029	not-applicable	Metered networks
+PLY-030	not-applicable	Metered networks
+PLY-031	not-applicable	Metered networks
+PLY-032	not-applicable	Metered networks
+PLY-033	partial	Player.gain only turns down; an untagged song gets nothing, so it jumps out
+PLY-034	partial	Chosen by hand, By Song or By Album; not worked out from the queue
+PLY-035	missing	No look at how much of the library is tagged; on from the start
+PLY-036	yes	PlayQueue
+PLY-037	yes	PlayQueue.play, tested
+PLY-038	partial	A chosen song leads, but every Shuffle button starts with the list's first song (play from: 0)
+PLY-039	impossible	No downloads to pick out
+PLY-040	yes	startCurrent moves to one that's allowed
+PLY-041	yes	Player.askWhere and AppModel.wherePlay
+PLY-042	partial	At the end of Next in Queue; an empty queue starts playing at once
+PLY-043	yes	Locked rows can't be added
+PLY-044	partial	Player.moveToNext only
+PLY-045	yes	PlayQueue.remove
+PLY-046	partial	Clear throws away the rest of the album or playlist too (clearUpNext)
+PLY-047	partial	Player.jump; earlier songs aren't shown to pick
+PLY-048	partial	Reorders what's to come; songs already played aren't dealt again
+PLY-049	yes	PlayQueue.setShuffle, tested
+PLY-050	missing	A new order each time
+PLY-051	missing	No reshuffle
+PLY-052	yes	PlayQueue.shuffled is saved
+PLY-053	yes	setShuffle sends ShareOp.shuffle
+PLY-054	yes	cycleRepeat and PlayQueue.next
+PLY-055	yes	Player.previous
+PLY-056	yes	Player.toggle and resume
+PLY-057	yes	seek on a restored queue
+PLY-058	partial	Player.saveNow keeps at most 600 songs
+PLY-059	yes	Player.attach, paused, doubles dropped
+PLY-060	yes	queue.<profile>
+PLY-061	partial	Skipped where they are, not taken out; up to the row's Reported or Not approved label
+PLY-062	yes	They never leave, so they're simply playable again
+PLY-063	not-applicable	An Android queue cost
+PLY-064	not-applicable	Nothing is taken out of a remote queue
+PLY-065	yes	AudioCache.evict(keep:)
+PLY-066	yes	ScrobbleRules, tested
+PLY-067	yes	Player.startedAt
+PLY-068	yes	Session.scrobble keeps 300 for later
+PLY-069	yes	Session.nowPlaying
+PLY-070	yes	ShareHost.counted
+PLY-071	yes	SleepMode and Player.stopIn
+PLY-072	yes	NowPlayingView.sleepLabel
+PLY-073	missing	Pressing play during the fade doesn't cancel it (sleepTask runs on)
+PLY-074	yes	engineDidFinish with endOfSong
+PLY-075	yes	pause goes to the other device
+PLY-076	yes	setUpRemoteCommands and MPNowPlayingInfoCenter
+PLY-077	not-applicable	Android's media session
+PLY-078	yes	updateNowPlaying follows elsewhere
+PLY-079	yes	updateNowPlaying artwork
+PLY-080	yes	Artwork is given as a picture, not an address
+PLY-081	yes	coverURL refuses it
+PLY-082	missing	No like command in setUpRemoteCommands
+PLY-083	not-applicable	Android notification
+PLY-084	not-applicable	Android's media tile
+PLY-085	not-applicable	Nothing outside the app shows a paused queue
+PLY-086	not-applicable	Widget
+PLY-087	not-applicable	Android Auto
+PLY-088	missing	No Siri or intents
+PLY-089	not-applicable	Car controls
+PLY-090	yes	Scrubber moves 10 s
+PLY-091	yes	NowPlayingView
+PLY-092	yes	Cover beside the controls, the one shape a TV has
+PLY-093	partial	Playing from <kind> and name; not the next context's while a queued song plays
+PLY-094	partial	With nothing queued the tab goes away
+PLY-095	partial	Love is a button; no Use as profile picture or Add to Queue
+PLY-096	not-applicable	Touch
+PLY-097	not-applicable	Touch
+PLY-098	missing	The cover changes with no slide
+PLY-099	not-applicable	Only for sliding covers
+PLY-100	yes	artPage in NowPlayingView
+PLY-101	yes	ArtPage, 1.2 s
+PLY-102	not-applicable	Android's catching up
+PLY-103	partial	ArtLooks keeps 300; a failed cover isn't tried again
+PLY-104	yes	Cover at 1200 px
+PLY-105	yes	Toast at the top, clear of the buttons
+PLY-106	partial	Next stays at the end of the queue and does nothing
+PLY-107	partial	Scrubber is a plain bar with no wave, moving four times a second
+PLY-108	yes	Scrubber times
+PLY-109	yes	Scrubber
+PLY-110	yes	SongClock, for the lyrics
+PLY-111	impossible	Host only: never sends music (CLAUDE.md)
+PLY-112	yes	GuestView; Menu ends the session, though nothing on screen says so
+PLY-113	partial	A pill of names; joining is ruled out, and it opens nothing
+PLY-114	yes	Visualiser button and Flashing lights alert
+PLY-115	not-applicable	Quest headset
+PLY-116	yes	GaplessEngine.tap
+PLY-117	yes	QueuePanel
+PLY-118	partial	The pill shows but opens nothing
+PLY-119	partial	The pill shows but opens nothing
+PLY-120	yes	Now Playing's menu, Session.setSharing
+PLY-121	yes	DeviceSettings.keepAwake
+PLY-122	missing	Lyrics keep the screen on only if that setting does
+PLY-123	yes	ScreenRest
+PLY-124	yes	ScreenRest.swap
+PLY-125	yes	ScreenRest with LyricsDoc.quiet
+PLY-126	yes	rests() overlay
+PLY-127	partial	LyricsPanel says No lyrics even when they couldn't be fetched; the button is never off
+PLY-128	partial	getLyricsBySongId only; no fallback for other servers
+PLY-129	yes	LyricsDoc.pick, tested
+PLY-130	yes	Only approved songs play
+PLY-131	yes	LyricsFlow
+PLY-132	yes	LyricsPath, tested
+PLY-133	yes	LyricsFlow Select on a line
+PLY-134	yes	LyricsMotion.hold, 3 s
+PLY-135	yes	LyricsDoc.withBreaks, tested
+PLY-136	yes	LyricsDoc.countdown, tested
+PLY-137	partial	Plain words stay at the top until lines are stepped through; blank lines become notes
+PLY-138	missing	No timing nudge
+PLY-139	missing	Nudges made on the phone are ignored here
+PLY-140	missing	No bookmarks used
+PLY-141	missing	No online lyrics
+PLY-142	missing	No online lyrics
+PLY-143	missing	No online lyrics
+PLY-144	missing	No online lyrics
+PLY-145	missing	No online lyrics
+PLY-146	missing	No online lyrics
+PLY-147	partial	Next in Queue and Next from; no Earlier or Now playing, first 200 only
+PLY-148	yes	Nothing after this song
+PLY-149	partial	Cover, title, artist, length; not who added it, though QueueEntry.by is there
+PLY-150	partial	Play Next, Remove, Go to Album only
+PLY-151	not-applicable	Touch
+PLY-152	missing	No reordering of the queue
+PLY-153	missing	No reordering of the queue
+PLY-154	yes	The focus engine finds the next row
+PLY-155	yes	Player.attach drops doubles
+PLY-156	partial	Turns shuffle on and off; no reshuffle
+PLY-157	yes	Repeat button
+PLY-158	partial	In Now Playing's menu, not on the queue
+PLY-159	missing	No banner on the queue
+PLY-160	missing	No banner on the queue
+PLY-161	yes	Play This Apple TV's Last Queue
+PLY-162	impossible	Never joins anyone's queue (ShareHost, host only)
+PLY-163	impossible	Never joins; as host ShareHost keeps the limits
+PLY-164	yes	GuestView and QueuePanel: jump, Play Next, Remove, no Go to Album
+PLY-165	partial	Now Playing starts on Play/Pause; the queue doesn't start on a chosen row
+PLY-166	yes	LyricsFlow(interactive: false)
+SET-001	partial	AccountViews.SettingsView: People, Colour, Playback and the TV's own toggles, Storage, Reporting, Visualiser, About; no Library or Advanced
+SET-002	yes	The system's own list rows and toggles
+SET-003	yes	A gear tab (MainTabs)
+SET-004	impossible	No self-update, by choice (README)
+SET-005	partial	People has picture, name and server; nothing says whether the server can be reached
+SET-006	missing	The guest account's row looks like anyone's
+SET-007	missing	A login the Keychain wouldn't take is only logged
+SET-008	partial	Sign Out; signing other devices in is ruled out (host only)
+SET-009	missing	No Advanced switch
+SET-010	missing	No Advanced settings; everything shows, and the synced choice is only carried
+SET-011	yes	Session.setTheme, synced
+SET-012	partial	A list of names, with no swatches to see
+SET-013	impossible	tvOS has no system accent to take; System is Seidr's own look
+SET-014	yes	preferredColorScheme(.dark)
+SET-015	yes	Session.setThemeHere
+SET-016	partial	Session.themeKey from the visit; a phone on System sends hue:, which ThemeChoice.of can't read
+SET-017	yes	A section of its own, always showing
+SET-018	yes	VisPrefs.showInfo
+SET-019	missing	No Favour quality (Core/Autotune says it was left out, not why)
+SET-020	missing	No Show performance
+SET-021	partial	VisPresetList: loved and hidden, but no too-heavy ones and no preview
+SET-022	impossible	The presets are part of the app here (CLAUDE.md)
+SET-023	yes	VisPrefs.warned
+SET-024	yes	Playback
+SET-025	partial	Off, By Song or By Album, on from the start whatever's tagged
+SET-026	missing	Never says how much of the library is tagged
+SET-027	missing	Never measured
+SET-028	yes	DeviceSettings.keepAwake
+SET-029	yes	DeviceSettings.playsInBackground, AppModel.wentAway
+SET-030	yes	DeviceSettings.oneQueue
+SET-031	yes	DeviceSettings.anyonePlays
+SET-032	not-applicable	Mobile data
+SET-033	not-applicable	Mobile data
+SET-034	not-applicable	Android's battery manager
+SET-035	not-applicable	Android's battery manager
+SET-036	not-applicable	Android's battery manager
+SET-037	impossible	No downloads (CLAUDE.md)
+SET-038	impossible	No downloads (CLAUDE.md)
+SET-039	missing	No client certificates
+SET-040	impossible	tvOS has no file picker
+SET-041	missing	No client certificates
+SET-042	missing	A server that asks for one just fails
+SET-043	impossible	No browser on tvOS to open a link from
+SET-044	missing	Always asks when there are several people; no switch
+SET-045	yes	Settings' Lock, Change Code and Remove Lock
+SET-046	missing	No picture row at all, though removing one or using a cover needs no photos
+SET-047	missing	Kids' playlists are always hidden; no switch
+SET-048	impossible	Kids' logins and making a guest here are ruled out (CLAUDE.md)
+SET-049	missing	Playlists always show in their own order
+SET-050	missing	No online lyrics
+SET-051	missing	No Recently deleted
+SET-052	missing	Other people's private playlists are always hidden, from an admin too
+SET-053	yes	Session.reporting, on by itself when the login owns the lists
+SET-054	yes	Settings, Reporting
+SET-055	missing	Bad: playlists are always hidden; no switch
+SET-056	yes	Session.setSharing, from Now Playing's menu
+SET-057	missing	Home goes by last played and Library by name, whatever's chosen on the phone
+SET-058	missing	Albums are always A to Z
+SET-059	missing	Artists are always in the server's order
+SET-060	missing	Grid only
+SET-061	missing	No Shared filter
+SET-062	missing	The orders chosen on the phone are carried but ignored
+SET-063	missing	No recent searches
+SET-064	yes	PlayQueue.shuffled and repeatMode, in the saved queue
+SET-065	yes	AppModel.setClean, clean.<id>
+SET-066	yes	SettingsSync star, wrapped and played
+SET-067	partial	All in UserDefaults; volume levelling and Let Anyone Play are per device, as on Android
+SET-068	not-applicable	No app backups to move settings with
+SET-069	partial	The server is filled in from someone still signed in; the username never, and nothing after the last one goes
+SET-070	yes	A new Session loads each person's own
+SET-071	yes	SettingsSync.take, JSONValue
+SET-072	missing	A password that can't be read just now looks signed out
+SET-073	yes	Login.normalise, tested
+SET-074	yes	AccountStore.coverSalt
+SET-075	not-applicable	Android's old versions
+SET-076	not-applicable	Android permissions
+SET-077	not-applicable	Android permissions
+SET-078	not-applicable	Android permission
+SET-079	not-applicable	Android permission
+SET-080	not-applicable	Android permission
+SET-081	not-applicable	Android permissions
+SET-082	not-applicable	Android permissions
+SET-083	not-applicable	One app at a time on tvOS anyway
+SET-084	missing	Nothing shows until the network answers or times out
+SET-085	partial	AppModel.cameBack fetches the listing and events start; stars, built-in lists and reports wait for Home
+SET-086	yes	Session.shown and keepLive
+SET-087	missing	Not handled in AppModel.wentAway; whether tvOS's screen saver counts as leaving wasn't tried
+SET-088	missing	The server is never checked
+SET-089	missing	Network changes aren't watched
+SET-090	missing	Nothing looks for the server's return
+SET-091	yes	AppModel.switchTo clears the paths
+SET-092	yes	RootView, though with a sign-in form for the signed-out screen
+SET-093	impossible	No downloads (CLAUDE.md)
+SET-094	yes	AppModel.tab
+SET-095	missing	No Siri or intents
+SET-096	partial	One set of URLSessions; nothing refuses a redirect from https to http
+SET-097	missing	An unencrypted address is taken without a word
+SET-098	partial	A URLCache in Caches; nothing saved for good
+SET-099	partial	A folder each; signing out leaves it behind
+SET-100	yes	Session.reporting and isHidden for the guest account
+SET-101	impossible	There's no sync here for the work to follow (CLAUDE.md)
+SET-102	impossible	No downloads to sync (CLAUDE.md)
+SET-103	partial	Session.musicChanged reloads Home and Library only
+SET-104	partial	SubsonicClient falls back to the last reply; the app never says it's offline
+SET-105	partial	Nothing of the guest's is synced, but it can't choose a colour either
+SET-106	impossible	Kids' logins can't be signed in (CLAUDE.md)
+SET-107	impossible	tvOS keeps no app running (README)
+SET-108	not-applicable	The system's focus engine
+SET-109	impossible	No self-update, by choice (README)
+SET-110	impossible	No self-update, by choice (README)
+SET-111	impossible	No self-update, by choice (README)
+SET-112	impossible	No self-update, by choice (README)
+SET-113	impossible	No self-update, by choice (README)
+SET-114	impossible	No self-update, by choice (README)
+SET-115	impossible	No self-update, by choice (README)
+SET-116	not-applicable	Android's version codes
+SET-117	missing	No What's new
+SET-118	not-applicable	A build rule for the page that isn't there
+SET-119	missing	No licences or credits in the app, though it ships libprojectM (LGPL)
+SET-120	missing	No licence texts in the app
+SET-121	yes	About, with the server's version too
+SET-122	not-applicable	About is part of Settings
+SET-123	missing	No log to share: DebugLog is for development
+SET-124	missing	No log to share
+SET-125	missing	No log to share
+SET-126	missing	No log to share
+SET-127	missing	No log to share
+SET-128	missing	English only, written into the code
+SET-129	not-applicable	About languages it hasn't got
+SET-130	missing	English only
+SET-131	not-applicable	Nothing's translated
+SET-132	missing	English one and many only (Format.songs)
+SET-133	not-applicable	Nothing's translated
+SET-134	not-applicable	Nothing's translated
+SET-135	not-applicable	Nothing's translated
+SET-136	not-applicable	No text outside the app's windows
+SET-137	yes	localizedCaseInsensitiveCompare
+SET-138	not-applicable	No right-to-left language on Android either
+SET-139	yes	Says Apple TV and Select
+SET-140	not-applicable	Old Android versions
+SET-141	partial	FrameCipher.maxFrame and Gzip's limit; a stranger's first frame may still be 32 MB
+SET-142	not-applicable	Never takes an address from outside
+SET-143	yes	Listening.output
+SET-144	not-applicable	Tests of Android's sync; tvOS has its own on scratch lists (Debug.swift)
+SET-145	not-applicable	Filming build
+SET-146	not-applicable	Android's debug id
+SET-147	not-applicable	Widget
+SHR-001	partial	HiddenLists.isOne hides every name starting Seidr:, so an ordinary playlist called that would vanish
+SHR-002	yes	SubsonicClient.rate(id, 0) in Listening.write, ShareBox.put and SettingsSync.write
+SHR-003	yes	LiveEvents.refresh and look
+SHR-004	yes	LiveEvents.handle nowPlayingCount to Listening.refreshSoon
+SHR-005	yes	Session.keepLive for share and own
+SHR-006	not-applicable	Metered networks and charging
+SHR-007	yes	Listening.write and find
+SHR-008	yes	DeviceStatus
+SHR-009	partial	Listening.snapshot: a queue that has ended is told of as paused, not stopped
+SHR-010	yes	ListeningRules.until, tested
+SHR-011	yes	Listening.report, 700 ms
+SHR-012	yes	Listening.unchanged, 5 s
+SHR-013	yes	Listening.publish, create only once something's played
+SHR-014	yes	Listening.write and ListeningRules.withDevice
+SHR-015	yes	Listening.find keeps the oldest
+SHR-016	yes	Listening.report tries again until the server has it
+SHR-017	missing	reportPlayback is never called; the server hears only the now-playing scrobble, never a pause or stop
+SHR-018	yes	Session.nowPlaying
+SHR-019	yes	Session.sharesListening
+SHR-020	yes	AppModel.bring: listening.playing is nil while another device plays
+SHR-021	yes	Listening.output: AirPlay by name, Bluetooth, headphones
+SHR-022	yes	DeviceStatus.join, ListeningRules.listeners
+SHR-023	partial	Nothing's sent when the app is closed; its entry runs out by itself
+SHR-024	yes	Listening.leave
+SHR-025	yes	Listening.withdraw
+SHR-026	yes	Listening.start, 30 s, and refreshSoon
+SHR-027	partial	With the server away the list empties only as entries run out
+SHR-028	yes	ListeningRules.listeners, tested
+SHR-029	yes	ListeningRules.listeners(here:)
+SHR-030	yes	ListeningRules.listeners, server entries
+SHR-031	yes	ListeningRules.listeners, tested
+SHR-032	yes	Listening.song, up to 200
+SHR-033	yes	KidRules.heard and ListenerSong, for the guest account
+SHR-034	yes	HomeView's Listening Now shelf
+SHR-035	impossible	It opens a page for joining, which a TV never does (ShareHost)
+SHR-036	impossible	No Bluetooth (ShareHost)
+SHR-037	yes	ListeningRules.cards, tested
+SHR-038	yes	ListeningRules.cards
+SHR-039	yes	ListeningCard
+SHR-040	yes	ListeningCard
+SHR-041	yes	ListeningText.line
+SHR-042	yes	ListeningBars
+SHR-043	partial	They do move on this TV (ListeningBars); Android keeps them still there
+SHR-044	partial	ListeningCard opens the playlist or album; with neither, a press does nothing
+SHR-045	missing	No details on a long press
+SHR-046	yes	ListeningText.names
+SHR-047	partial	ListeningStrip shows who and what, but can't be focused or opened
+SHR-048	partial	The same strip on AlbumView, which opens nothing
+SHR-049	yes	ListenerBadges in SongRow
+SHR-050	missing	No details page for who's listening
+SHR-051	missing	How far they've got is received (Listener.positionAt) and never shown
+SHR-052	missing	No details, so no links to the artist, album or playlist
+SHR-053	missing	The device and where its sound goes are received and never shown
+SHR-054	impossible	Never joins anyone's queue (ShareHost)
+SHR-055	impossible	Never joins anyone's queue (ShareHost)
+SHR-056	partial	PersonAvatar on cards and rows; none on requests, Now Playing or the queue
+SHR-057	yes	Now Playing's menu, Session.setSharing
+SHR-058	yes	Session.shareListening, synced
+SHR-059	partial	The pill shows in NowPlayingView; it opens nothing
+SHR-060	missing	No banner on the queue
+SHR-061	yes	Session.stoppedSharing and ShareHost.letEveryoneGo; heard ignores later ones
+SHR-062	impossible	The sender's half (host only); it does as it's told (RemoteOp.privately)
+SHR-063	not-applicable	Android Auto
+SHR-064	partial	No people button; a Shared Queue submenu in Now Playing's menu, only once someone's in
+SHR-065	impossible	Never joins anyone's queue (ShareHost)
+SHR-066	impossible	Never joins anyone's queue (ShareHost)
+SHR-067	impossible	Never joins; phones decide whether this TV is near
+SHR-068	yes	ShareHost.start leaves the guest account out
+SHR-069	impossible	Never joins anyone's queue (ShareHost)
+SHR-070	impossible	Never joins anyone's queue (ShareHost)
+SHR-071	impossible	The asker's half (ShareHost, host only)
+SHR-072	yes	ShareHost.answer tells them no, the host's half
+SHR-073	impossible	The asker's half (ShareHost, host only)
+SHR-074	impossible	The asker's half (ShareHost, host only)
+SHR-075	impossible	The asker's half (ShareHost, host only)
+SHR-076	partial	JoinRequests: one at a time, no picture, and Menu counts as Not Now
+SHR-077	impossible	tvOS shows no notifications to answer from
+SHR-078	not-applicable	No notifications to take away
+SHR-079	not-applicable	No notifications
+SHR-080	yes	ShareHost.heard
+SHR-081	yes	ShareHost.admit
+SHR-082	partial	A With <names> pill, with no pictures, that opens nothing
+SHR-083	partial	Remove and Stop Sharing are in a submenu, with no list of who's in beside it
+SHR-084	impossible	Never in someone's queue (ShareHost)
+SHR-085	impossible	Never in someone's queue (ShareHost)
+SHR-086	impossible	Never in someone's queue (ShareHost)
+SHR-087	impossible	Never in someone's queue (ShareHost)
+SHR-088	impossible	Never in someone's queue (ShareHost)
+SHR-089	impossible	Never in someone's queue (ShareHost)
+SHR-090	impossible	Never in someone's queue (ShareHost)
+SHR-091	impossible	The guest's half; ShareHost.gone says who left
+SHR-092	impossible	The guest's half (ShareHost, host only)
+SHR-093	impossible	The guest's half; ShareHost.remove does the taking out
+SHR-094	impossible	The guest's half (ShareHost, host only)
+SHR-095	yes	ShareHost.tick, 6 s, and ShareRules.memberQuietMs
+SHR-096	yes	ShareHost.tick, beat each minute
+SHR-097	yes	ShareHost.heard, visit.open
+SHR-098	not-applicable	Android Auto
+SHR-099	not-applicable	Android Auto
+SHR-100	yes	ShareBox and ShareRules.encode, tested
+SHR-101	yes	Ask, read as the host
+SHR-102	yes	Room, with no Bluetooth tag
+SHR-103	yes	ShareRules.window
+SHR-104	yes	SharedState(of:)
+SHR-105	yes	ShareHost.same
+SHR-106	partial	Written and rung every time; it doesn't hold back when everyone has a direct line
+SHR-107	yes	ShareHost.tick
+SHR-108	yes	ShareBox.close; anything left is swept at the next start
+SHR-109	yes	ShareHost.sweep
+SHR-110	yes	ShareBox.put, code 70
+SHR-111	yes	ShareHost.rev; ignoring older ones is the guest's half
+SHR-112	impossible	The guest's half (ShareHost, host only)
+SHR-113	yes	ShareHost.carryOut, by key, numbered
+SHR-114	yes	ShareHost.carryOut set
+SHR-115	yes	ShareHost.carryOut and ShareRules.placeAfter, tested
+SHR-116	yes	ShareHost.carryOut
+SHR-117	yes	ShareHost.carryOut shuffle
+SHR-118	impossible	No volume for apps on tvOS (CLAUDE.md)
+SHR-119	impossible	The guest's half (ShareHost, host only)
+SHR-120	partial	The name is kept (QueueEntry.by), but QueuePanel never shows who added a song
+SHR-121	impossible	Never in someone's queue (ShareHost)
+SHR-122	impossible	Nothing's downloaded here to fall back on
+SHR-123	yes	ShareHost.counted
+SHR-124	impossible	The guest's half (ShareHost, host only)
+SHR-125	impossible	The guest's half; ShareHost keeps the last 60 plays for it
+SHR-126	yes	ShareHost.applyKids, the host's half
+SHR-127	impossible	The kid's own device
+SHR-128	yes	ShareRules.kidMayAdd, tested
+SHR-129	yes	ShareRules.kidPlace, tested
+SHR-130	yes	ShareHost.approved
+SHR-131	impossible	The kid's own device
+SHR-132	yes	ShareHost.cleanUp
+SHR-133	partial	cleanedForKids is only in memory: closed with a kid in the queue, clean mode stays on for good
+SHR-134	yes	ShareHost.apply, visitApproved
+SHR-135	yes	ShareHost.moveTo and adopt
+SHR-136	impossible	The guest's half (ShareHost, host only)
+SHR-137	yes	ConnectJSON.State.members
+SHR-138	yes	RemoteOp.answer and letGo; the sender's screen is the phone's
+SHR-139	yes	Connect.shareHandshake and ShareHost.serve, the host's half
+SHR-140	yes	ShareHost.serve
+SHR-141	yes	ShareHost.hangUp, 1 s
+SHR-142	impossible	No Bluetooth (ShareHost): can't be advertised: tvOS has no Bluetooth peripheral role
+SHR-143	impossible	No Bluetooth (ShareHost): no advert to keep private
+SHR-144	impossible	No Bluetooth (ShareHost): no advert
+SHR-145	impossible	No Bluetooth (ShareHost): no L2CAP server on tvOS
+SHR-146	impossible	No Bluetooth (ShareHost): and it never looks for anyone to join
+SHR-147	impossible	No Bluetooth (ShareHost): and it never looks for anyone
+SHR-148	impossible	No Bluetooth (ShareHost): so servers needn't be recognised that way
+SHR-149	impossible	No Bluetooth (ShareHost): no strangers to answer
+SHR-150	impossible	No Bluetooth (ShareHost): requests come by the server only
+SHR-151	impossible	No Bluetooth (ShareHost): no names come that way
+SHR-152	impossible	No Bluetooth (ShareHost): no Bluetooth lines to time
+SHR-153	impossible	No Bluetooth (ShareHost): and it's never a guest
+SHR-154	impossible	No Bluetooth (ShareHost): everyone who joins comes by the server
+SHR-155	yes	ShareHost.write tries again every 2 s; leftovers go at the next start
+SHR-156	yes	Wi-Fi and server alone, and nothing said of Bluetooth
+SHR-157	not-applicable	No Bluetooth
+SHR-158	not-applicable	No Bluetooth
+SHR-159	not-applicable	No Bluetooth
+SHR-160	not-applicable	Flatpak
+SHR-161	yes	DeviceSettings.oneQueue, Settings
+SHR-162	yes	OwnQueue.note, OwnRules, tested
+SHR-163	yes	OwnQueue.write
+SHR-164	yes	OwnRules.decide and best, tested
+SHR-165	yes	OwnQueue.chose
+SHR-166	yes	OwnQueue.giveWay
+SHR-167	yes	OwnQueue.show and Player.elsewhere; the volume can't be set from here (CLAUDE.md)
+SHR-168	yes	OwnQueue.evaluate, away
+SHR-169	yes	OwnRules.decide copy
+SHR-170	yes	OwnQueue.catchUp
+SHR-171	yes	OwnQueue.op and Player's elsewhere branches
+SHR-172	yes	OwnQueue.op, 12 s
+SHR-173	yes	MainTabs' alert
+SHR-174	yes	Play Here, OwnQueue.take
+SHR-175	partial	Only in Now Playing's menu, and that tab goes when the queue's empty
+SHR-176	partial	Takes them (OwnQueue.heardDirectly); never sends, as the TV never dials
+SHR-177	yes	OwnQueue.changed and tick
+SHR-178	partial	Written when someone's put away, not when the app is closed; other devices wait for it to run out
+SHR-179	yes	OwnQueue.close
+SHR-180	yes	OwnQueue.active
+SHR-181	yes	OwnQueue answers for music sent here (Session.visit)
+SHR-182	yes	Hold.members, OwnRules.took
+SHR-183	not-applicable	The car
+SHR-184	impossible	No volume for apps on tvOS (CLAUDE.md)
+SHR-185	yes	ShareHost.player is nil while another device plays
+SHR-186	partial	ShareHost.close on a switch; closing the app says nothing
+SHR-187	yes	OwnQueue.evaluate, chosen just before theirs
+SHR-188	partial	Follows nothing while asking or away; an open question goes on a switch, not when it stops following
+SMT-001	missing	Never asks whether smart playlists can be made
+SMT-002	missing	New Playlist has no smart option (PlaylistGrid)
+SMT-003	missing	No Edit rules
+SMT-004	missing	Session.isEditable is false for them, so a smart playlist of your own can't even be renamed, shared or deleted
+SMT-005	partial	PlaylistView says Smart playlist by readonly and owner; other people's smart ones aren't told
+SMT-006	missing	No rules editor
+SMT-007	missing	No rules editor
+SMT-008	missing	No rules editor
+SMT-009	missing	No rules editor
+SMT-010	missing	No rules editor
+SMT-011	missing	No rules editor
+SMT-012	missing	No rules editor
+SMT-013	missing	No rules editor
+SMT-014	missing	Rules aren't shown anywhere, even to read
+SMT-015	missing	Rules are never read
+SMT-016	missing	Rules are never read or written
+SMT-017	missing	Rules are never read
+SMT-018	missing	No rules editor
+SMT-019	missing	No rules editor: no fields to choose
+SMT-020	missing	No rules editor: no tests to choose
+SMT-021	missing	No rules editor
+SMT-022	missing	No rules editor
+SMT-023	missing	No rules editor
+SMT-024	missing	No rules editor
+SMT-025	missing	No rules editor
+SMT-026	missing	No rules editor
+SMT-027	missing	No rules editor
+SMT-028	missing	No rules editor, so no order
+SMT-029	missing	No rules editor, so no order
+SMT-030	missing	No rules editor, so no order
+SMT-031	missing	No rules editor, so no order
+SMT-032	missing	No rules editor, so no limit
+SMT-033	missing	No rules editor
+SMT-034	missing	No rules editor
+SMT-035	missing	No rules editor
+SMT-036	missing	No rules editor
+SMT-037	missing	No rules editor
+SMT-038	missing	NavidromeClient writes nothing
+SMT-039	missing	No rules editor
+SMT-040	missing	No rules editor
+SMT-041	missing	No rules editor
+SMT-042	missing	No smart playlists can be made
+SMT-043	missing	isEditable is false for them, so there's no Rename
+SMT-044	missing	isEditable is false for them, so there's no Delete
+SMT-045	yes	Nothing of the kind is offered to the guest account
+SMT-046	missing	No rules editor
+SMT-047	missing	No rules editor
+SMT-048	missing	No playlist history: a song or playlist lost elsewhere can't be got back here
+SMT-049	missing	No playlist history
+SMT-050	missing	No playlist history
+SMT-051	missing	No playlist history
+SMT-052	missing	No playlist history: deletions aren't noticed
+SMT-053	missing	No playlist history
+SMT-054	missing	No playlist history
+SMT-055	missing	No Earlier versions
+SMT-056	missing	No Earlier versions
+SMT-057	missing	No Earlier versions
+SMT-058	missing	No Save a copy
+SMT-059	missing	No Earlier versions
+SMT-060	missing	No Earlier versions
+SMT-061	missing	No Earlier versions
+SMT-062	missing	No Recently deleted
+SMT-063	missing	No Recently deleted
+SMT-064	missing	No history pages
+SMT-065	yes	Core/Stock, the same keys
+SMT-066	partial	LovedView and LovedGrid show the server's order; an empty one is a blank page
+SMT-067	yes	LovedView reloads on starsVersion
+SMT-068	yes	StockRules, tested
+SMT-069	yes	StockRules, tested
+SMT-070	yes	StockRules, tested
+SMT-071	yes	StockSource, tested
+SMT-072	yes	StockSource, tested
+SMT-073	yes	StockSource, tested
+SMT-074	yes	StockFetch with getSong
+SMT-075	yes	Session.loadStock and stockUnavailable; one that failed stays off Home
+SMT-076	partial	On Home; Library's Playlists leaves all four out, and Loved is a section
+SMT-077	partial	HomeRules.recent on Home; not in Library
+SMT-078	partial	Session.loadStock, at most every 10 minutes; a scan or opening one doesn't hurry it
+SMT-079	missing	Not kept between runs, so they need the server
+SMT-080	partial	StockView: Play first and Shuffle second, no total length
+SMT-081	yes	StockView's words when empty (its own)
+SMT-082	partial	Loved's plays count under its key; StockView queues the others as playlists with their key for an id, so Listening Now tells others of a playlist that isn't there
+SMT-083	impossible	No downloads (CLAUDE.md)
+SMT-084	impossible	No downloads (CLAUDE.md)
+SMT-085	yes	StockStar, Session.setStarred(Stock)
+SMT-086	yes	SettingsSync star.<key>
+SMT-087	not-applicable	Android's old file
+SMT-088	yes	Card and CollectionPage with Stock.symbol on red
+SMT-089	not-applicable	Sharing pictures is off TVs
+SMT-090	impossible	Kids' own logins can't be signed in (CLAUDE.md)
+SMT-091	yes	HomeView.builtIns, Session.loadStock
+SMT-092	missing	An open built-in page never reloads (StockView loads once)
+SMT-093	yes	Session.reporting, per profile
+SMT-094	yes	Session.noteBad; it looks at every listing until a choice is made
+SMT-095	yes	BadKind.find
+SMT-096	yes	Session.refreshBad, two listings
+SMT-097	partial	Session.refreshBad with a listing, at most every 5 minutes, even when one's just been edited elsewhere
+SMT-098	yes	ReportMenu
+SMT-099	yes	ReportMenu and Session.report
+SMT-100	yes	ReportMenu, No Bad: … Playlist, off
+SMT-101	partial	Session.report says each; there's no offline one, as nothing waits
+SMT-102	partial	Counts at once and goes back on failure; offline it's lost (no queue of edits, CLAUDE.md)
+SMT-103	partial	Player.blocked passes them over; they stay in the queue, dimmed
+SMT-104	yes	They never left the queue, so they're playable again (Player.cleanChanged)
+SMT-105	yes	Session.reporting is off for a guest
+SMT-106	partial	Always hidden (HiddenLists.isOne), with no switch
+SMT-107	yes	Settings, Reporting
+SMT-108	yes	A new Session each time
+SMT-109	partial	Session.pictured from NavidromeClient.playlistPictures; not remembered
+SMT-110	not-applicable	Only decides whether to offer choosing a picture
+SMT-111	partial	The header shows the server's cover either way, but the page never takes its colours (PlaylistView passes no colourFrom)
+SMT-112	impossible	No photos to choose from on an Apple TV (Faces.swift)
+SMT-113	missing	Removing a picture needs no photos, but isn't offered
+SMT-114	impossible	No photos on an Apple TV
+SMT-115	impossible	No photos on an Apple TV
+SMT-116	impossible	No photos to frame on an Apple TV
+SMT-117	impossible	No photos to frame on an Apple TV
+SMT-118	impossible	No photos to frame on an Apple TV
+SMT-119	impossible	No photos to frame on an Apple TV
+SMT-120	impossible	No photos to upload from an Apple TV
+SMT-121	impossible	No photos to upload from an Apple TV
+SMT-122	missing	Framing a cover as a profile picture needs no photos; Android TV has it
+SMT-123	impossible	Nobody changes a picture here; the guest's rules read them (Session.refreshKids)
+SMT-124	partial	A new Session each time, with nothing remembered to show meanwhile
+SMT-125	not-applicable	Android's old data
+SMT-126	missing	English only
+SYN-001	impossible	No downloads, so nothing to claim (CLAUDE.md, No offline)
+SYN-002	impossible	No downloads, so no sources
+SYN-003	impossible	No download database; what's kept (queue, waiting plays, settings) is per person by name
+SYN-004	impossible	No downloads, so no states
+SYN-005	impossible	No downloads, so no sources to remove
+SYN-006	impossible	No downloads, so no passes to race
+SYN-007	impossible	No database
+SYN-008	impossible	No database
+SYN-009	impossible	No database, and only ever several accounts
+SYN-010	impossible	No claims to protect; edits and stars are strict all the same
+SYN-011	yes	SubsonicClient's lenient: false for edits, stars, scrobbles, clean mode and settings
+SYN-012	impossible	No files to delete; AudioCache is only a cache
+SYN-013	impossible	No claims or commits to lock
+SYN-014	impossible	No sync engines; each Session has its own login
+SYN-015	impossible	No sync, but the same check guards the kids' and clean lists (Session.refreshKids, approvedSongs)
+SYN-016	impossible	No sync to be fooled by an empty list
+SYN-017	impossible	No sync
+SYN-018	impossible	No claims to compare
+SYN-019	impossible	No files to plan for
+SYN-020	impossible	No downloads to compare
+SYN-021	impossible	No downloads queue
+SYN-022	impossible	No Download switch
+SYN-023	impossible	No downloads; the open playlist still follows the server
+SYN-024	impossible	No downloads to delete
+SYN-025	impossible	No claims
+SYN-026	impossible	No sync to skip a fetch in
+SYN-027	impossible	No sync to check again daily
+SYN-028	impossible	No sync to force
+SYN-029	impossible	No downloads; the cache not noticing a changed file is PLY-026
+SYN-030	impossible	No downloads
+SYN-031	impossible	No downloads whose details to keep
+SYN-032	impossible	No downloaded playlists
+SYN-033	impossible	No Download switch
+SYN-034	impossible	No claims
+SYN-035	impossible	No downloaded playlists to let go of
+SYN-036	impossible	No downloads
+SYN-037	impossible	No downloads; the playing song's cache is kept (AudioCache.evict)
+SYN-038	impossible	No downloads; the cache is meant to be evicted
+SYN-039	impossible	No downloads to protect
+SYN-040	impossible	No sync to be misled
+SYN-041	impossible	No sync to weigh up two answers
+SYN-042	impossible	No sync
+SYN-043	impossible	No downloads to mirror
+SYN-044	impossible	No downloaded albums
+SYN-045	impossible	No downloaded albums
+SYN-046	impossible	No downloaded albums
+SYN-047	impossible	No sync of albums
+SYN-048	impossible	No sources to judge one by one
+SYN-049	impossible	No sources
+SYN-050	impossible	No downloads, nor kids' own logins (CLAUDE.md)
+SYN-051	impossible	No downloads, nor kids' own logins (CLAUDE.md)
+SYN-052	impossible	No downloads, nor kids' own logins (CLAUDE.md)
+SYN-053	impossible	No downloads; the guest's lists keep the last known on failure (Session.refreshKids)
+SYN-054	impossible	No downloads, nor kids' own logins (CLAUDE.md)
+SYN-055	impossible	Loved isn't downloaded
+SYN-056	impossible	Loved isn't downloaded
+SYN-057	impossible	Loved isn't downloaded
+SYN-058	impossible	No claims
+SYN-059	impossible	Built-in lists aren't downloaded
+SYN-060	impossible	Built-in lists aren't downloaded
+SYN-061	impossible	Built-in lists aren't downloaded
+SYN-062	impossible	No claims
+SYN-063	impossible	No kids' own logins (CLAUDE.md)
+SYN-064	impossible	No downloads to share
+SYN-065	impossible	No claims to share
+SYN-066	impossible	No claims to share
+SYN-067	impossible	No claims to share
+SYN-068	impossible	No sync pass
+SYN-069	impossible	No sync; settings and stars go by themselves (SettingsSync, LiveEvents)
+SYN-070	impossible	No sync; coming back fetches the listing (AppModel.cameBack)
+SYN-071	impossible	No downloaded playlists
+SYN-072	impossible	No downloaded playlists
+SYN-073	impossible	Loved isn't downloaded
+SYN-074	impossible	No sync; a scan reloads the screens (Session.musicChanged)
+SYN-075	impossible	No kids' own logins; the guest's lists going stale is ACC-119
+SYN-076	partial	LiveEvents.poll fetches the listing every minute, but a playlist found changed that way doesn't reload if it's open
+SYN-077	missing	Nothing notices the server is back; waiting plays go with the next play or switch
+SYN-078	impossible	No sync; a new Session loads afresh
+SYN-079	missing	No client certificates
+SYN-080	not-applicable	No pull to refresh on a TV
+SYN-081	not-applicable	Android permission
+SYN-082	impossible	tvOS runs nothing while the app's closed, and there's nothing to download
+SYN-083	missing	Another person's waiting plays go only when they're next picked (Player.attach)
+SYN-084	impossible	No sync to try again
+SYN-085	impossible	No sync pass
+SYN-086	impossible	No sync work to stop
+SYN-087	impossible	No downloads to let go of
+SYN-088	impossible	No downloads at stake; the lost login itself is ACC-073
+SYN-089	impossible	Keeping playlists for offline needs lasting storage
+SYN-090	impossible	No downloads; streams are the originals (SubsonicClient.streamURL)
+SYN-091	impossible	No downloads queue
+SYN-092	impossible	No downloads queue
+SYN-093	impossible	No downloads queue
+SYN-094	impossible	No downloads queue
+SYN-095	impossible	No downloads queue
+SYN-096	impossible	No downloads queue
+SYN-097	impossible	No downloads to resume
+SYN-098	impossible	No downloads to resume
+SYN-099	impossible	No downloads; the cache leaves a refusal to the decoder
+SYN-100	impossible	No downloads to resume
+SYN-101	impossible	No downloads to fail
+SYN-102	impossible	No downloads to check
+SYN-103	impossible	No downloads to keep
+SYN-104	impossible	No downloads to replace
+SYN-105	impossible	No downloads to pause
+SYN-106	impossible	No downloads to make room for
+SYN-107	impossible	No downloads
+SYN-108	impossible	No downloads
+SYN-109	impossible	No downloads
+SYN-110	impossible	No downloads
+SYN-111	impossible	No downloads
+SYN-112	impossible	No downloads
+SYN-113	impossible	No downloads
+SYN-114	impossible	No downloads
+SYN-115	impossible	No downloads
+SYN-116	impossible	Nothing kept for good on tvOS; songs are cached in Caches
+SYN-117	impossible	No downloads to delete
+SYN-118	impossible	No downloads; the cache is used first (AudioCache)
+SYN-119	impossible	No downloads to skip to
+SYN-120	impossible	No covers kept for good on tvOS
+SYN-121	impossible	No covers kept for good on tvOS
+SYN-122	impossible	Matches saved covers, of which there are none
+SYN-123	impossible	Matches saved covers, of which there are none
+SYN-124	impossible	Matches saved covers, of which there are none
+SYN-125	impossible	No saved covers
+SYN-126	impossible	No saved covers
+SYN-127	impossible	No saved covers
+SYN-128	impossible	No downloads whose lyrics to keep; the last reply is kept while there's room
+SYN-129	impossible	No lyrics fetched ahead
+SYN-130	impossible	No covers or lyrics fetched ahead
+SYN-131	yes	Session's playlist functions, all strict, then a fresh fetch
+SYN-132	partial	Its own words for a conflict or failure; nothing waits offline (CLAUDE.md)
+SYN-133	missing	No Undo on any message
+SYN-134	partial	Session.add; it fails offline, as documented
+SYN-135	missing	Adds a second copy without asking
+SYN-136	missing	No Undo after adding
+SYN-137	missing	No Undo after adding
+SYN-138	yes	EditRules.removeIndex, tested
+SYN-139	yes	EditRules.removeIndex, tested
+SYN-140	yes	EditRules.removeIndex, tested
+SYN-141	yes	Session.remove sends nothing
+SYN-142	missing	EditRules.undoRemove is written and tested, but nothing calls it
+SYN-143	missing	EditRules.undoRemove is written and tested, but nothing calls it
+SYN-144	yes	Session.reorder with EditRules.reorder, tested
+SYN-145	yes	EditRules.moved within the reorder screen
+SYN-146	yes	Only Session.reorder replaces the list
+SYN-147	partial	Session.rename; not offline, as documented
+SYN-148	partial	Session.createPlaylist: never made private if the server made it public, and not counted as just played, so it isn't first on Home
+SYN-149	yes	Session.setPublic
+SYN-150	missing	No Save a copy
+SYN-151	yes	Session.delete
+SYN-152	missing	No Undo: a deleted playlist is gone
+SYN-153	yes	Session.listingChanged
+SYN-154	impossible	Edits need the server (CLAUDE.md)
+SYN-155	impossible	No waiting edits (CLAUDE.md)
+SYN-156	impossible	No waiting edits (CLAUDE.md)
+SYN-157	impossible	No waiting edits (CLAUDE.md)
+SYN-158	yes	Session.scrobble keeps 300
+SYN-159	partial	Everything that fails is kept, so one the server refuses is sent again for ever; each is tried even when the server's away
+SYN-160	partial	Kept per person; sent only once they're picked again
+SYN-161	impossible	No downloads to show
+SYN-162	impossible	No downloads to show
+SYN-163	impossible	No downloads to show
+SYN-164	impossible	No downloads to show
+SYN-165	impossible	No downloads to show
+SYN-166	impossible	No downloads to show
+SYN-167	impossible	No downloads to show
+SYN-168	impossible	No downloads to show
+SYN-169	impossible	No Download switch
+SYN-170	not-applicable	Android permission
+SYN-171	impossible	No Downloads page
+SYN-172	impossible	No Downloads page; Settings shows the cache's size
+SYN-173	impossible	No Downloads page
+SYN-174	impossible	No Downloads page
+SYN-175	impossible	No Downloads page
+SYN-176	impossible	No Downloads page
+SYN-177	impossible	No waiting edits (CLAUDE.md)
+SYN-178	impossible	No sync to time or start
+SYN-179	impossible	No sync
+SYN-180	impossible	No Downloads page
+SYN-181	impossible	No Downloads page
+SYN-182	impossible	No Downloads page
+SYN-183	impossible	No Downloads page
+SYN-184	impossible	No Downloads page
+SYN-185	impossible	No Downloads page, nor kids' logins
+SYN-186	impossible	tvOS shows no notifications to answer from; it's an alert in the app (JoinRequests)
+SYN-187	impossible	No self-update, by choice (README)
+SYN-188	impossible	tvOS keeps no app running (README)
+VIS-001	yes	NowPlayingView's sparkles button; no download step, as presets are in the bundle
+VIS-002	yes	Play Here takes its place while the music's elsewhere
+VIS-003	yes	fullScreenCover
+VIS-004	missing	keepsOn is false while the visualiser's open and nothing else holds the screen on, so the screen saver can start
+VIS-005	not-applicable	Pointers and headsets
+VIS-006	yes	onExitCommand
+VIS-007	not-applicable	The presets are always there
+VIS-008	yes	It goes with GuestView
+VIS-009	yes	Nothing closes it; the controls follow
+VIS-010	not-applicable	Android's service
+VIS-011	yes	The Flashing lights alert, VisPrefs.warned
+VIS-012	yes	The Flashing lights alert, VisPrefs.warned
+VIS-013	not-applicable	Headset
+VIS-014	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-015	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-016	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-017	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-018	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-019	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-020	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-021	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-022	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-023	impossible	The presets are in the app bundle, so nothing is downloaded or deleted (CLAUDE.md)
+VIS-024	yes	scripts/milkdrop-pack.py, from Android's manifest, at build time
+VIS-025	yes	scripts/milkdrop-pack.py, from Android's manifest, at build time
+VIS-026	not-applicable	The app bundle holds the pack
+VIS-027	not-applicable	The app bundle holds the pack
+VIS-028	not-applicable	The app bundle holds the pack
+VIS-029	not-applicable	The app bundle holds the pack
+VIS-030	partial	Picked at random, avoiding the last 50, rather than one shuffled run
+VIS-031	yes	VisPick, tested
+VIS-032	yes	projectm_set_preset_duration 30
+VIS-033	yes	Hard cuts on, at projectM's own defaults
+VIS-034	yes	VisController.next and load
+VIS-035	yes	VisController.next and load
+VIS-036	yes	VisController.next and load
+VIS-037	yes	VisController.previous and ahead
+VIS-038	yes	hideCurrent and its toast
+VIS-039	yes	pick returns nil and the preset stays
+VIS-040	yes	VisAudio.drain
+VIS-041	yes	Everything on the GLKView's thread
+VIS-042	yes	seidr_gl_set_default_framebuffer
+VIS-043	yes	VisController.viewDidLoad
+VIS-044	yes	Vendor/projectm as its own framework
+VIS-045	yes	String(decoding:)
+VIS-046	partial	Always aims at 60: on a 50 Hz TV every preset would look too slow
+VIS-047	not-applicable	GLKViewController paces the frames
+VIS-048	not-applicable	GLKViewController paces the frames
+VIS-049	yes	Autotune.levels, with 4K rungs above Android's
+VIS-050	yes	Autotune and VisTuneStore, tested
+VIS-051	yes	Autotune and VisTuneStore, tested
+VIS-052	yes	Autotune and VisTuneStore, tested
+VIS-053	yes	Autotune and VisTuneStore, tested
+VIS-054	yes	Autotune and VisTuneStore, tested
+VIS-055	yes	Autotune and VisTuneStore, tested
+VIS-056	yes	Autotune and VisTuneStore, tested
+VIS-057	yes	Autotune and VisTuneStore, tested
+VIS-058	missing	No 30 fps last resort
+VIS-059	not-applicable	Nothing to undo
+VIS-060	missing	No Favour quality
+VIS-061	not-applicable	Old Android data
+VIS-062	missing	No readout on screen
+VIS-063	yes	DebugLog
+VIS-064	yes	GaplessEngine.tap hears what's playing
+VIS-065	partial	Feeds nothing while paused, rather than silence
+VIS-066	yes	The tap is after the decoder, in one format
+VIS-067	yes	The tap is after the decoder, in one format
+VIS-068	yes	VisAudio, about a second
+VIS-069	yes	tap(nil) on leaving
+VIS-070	yes	Tapped before the volume
+VIS-071	not-applicable	Android audio offload
+VIS-072	yes	Select
+VIS-073	not-applicable	Touch
+VIS-074	yes	Holding Select
+VIS-075	not-applicable	Touch
+VIS-076	not-applicable	Touch
+VIS-077	yes	VisualiserScreen's commands
+VIS-078	yes	VisualiserScreen's commands
+VIS-079	yes	VisualiserScreen's commands
+VIS-080	yes	VisualiserScreen's commands
+VIS-081	yes	VisPulse
+VIS-082	yes	VisPulse
+VIS-083	yes	VisPage, tested
+VIS-084	yes	VisPage, tested
+VIS-085	yes	VisualiserScreen.picture and playlistPage
+VIS-086	yes	VisualiserScreen.picture and playlistPage
+VIS-087	yes	pageDots
+VIS-088	yes	presetPage
+VIS-089	partial	Saved at once and focused first, but yellow, not the cover's colour
+VIS-090	yes	trackPage
+VIS-091	yes	trackPage
+VIS-092	partial	VisLyrics follows; no timing nudge, and a failed fetch says No lyrics
+VIS-093	yes	Server lyrics only
+VIS-094	yes	queuePage, seven songs
+VIS-095	yes	queuePage, seven songs
+VIS-096	yes	VisLogo
+VIS-097	yes	VisLogo
+VIS-098	yes	VisLogo
+VIS-099	yes	VisLogo
+VIS-100	missing	luke255's circles are one still picture that swells on the bass
+VIS-101	missing	No drop
+VIS-102	partial	Drawn the same, but once, as a picture that never parts
+VIS-103	yes	VisTrackCard
+VIS-104	yes	VisTrackCard
+VIS-105	partial	The small cover fades rather than slides
+VIS-106	yes	Shadowed white text
+VIS-107	missing	Always yellow, whatever the cover
+VIS-108	yes	VisualiserScreen and Settings
+VIS-109	yes	VisualiserScreen and Settings
+VIS-110	yes	VisualiserScreen and Settings
+VIS-111	yes	VisualiserScreen and Settings
+VIS-112	missing	No Show performance
+VIS-113	yes	VisPresetList
+VIS-114	partial	Without the too-heavy ones
+VIS-115	partial	Only for ones hidden by hand; a too-heavy preset can never come back
+VIS-116	missing	No preview, though VisPresetList's comment says each is one
+VIS-117	not-applicable	Only for previews
+VIS-118	partial	Per person, but someone playing from their phone changes the signed-in person's
+VIS-119	yes	VisTuneStore and warned
+VIS-120	yes	VisPrefs.setHidden
+VIS-121	missing	Credits only in the README, not in the app
+VIS-122	not-applicable	Quest headset
+VIS-123	not-applicable	Quest headset
+VIS-124	not-applicable	Quest headset
+VIS-125	not-applicable	Quest headset
+VIS-126	yes	The player carries on
+VIS-127	not-applicable	Filming build
+WRP-001	yes	WrappedRules, tested
+WRP-002	yes	WrappedRules, tested
+WRP-003	yes	WrappedRules, tested
+WRP-004	yes	WrappedRules, tested
+WRP-005	yes	WrappedRules, tested
+WRP-006	yes	WrappedRules, tested
+WRP-007	yes	WrappedRules, tested
+WRP-008	yes	WrappedRules, tested
+WRP-009	yes	WrappedRules, tested
+WRP-010	yes	tellIfNew needs final
+WRP-011	yes	WrappedRules.statsFor
+WRP-012	impossible	Kids' own logins can't be signed in (CLAUDE.md)
+WRP-013	yes	WrappedRules.pages, tested
+WRP-014	yes	Wrapped.name
+WRP-015	partial	On Home; this year's is never in Library or search
+WRP-016	yes	Session.isHidden
+WRP-017	partial	Unfinished ones don't read, so stay hidden; two for one year would both show
+WRP-018	yes	Session.wrapped
+WRP-019	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-020	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-021	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-022	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-023	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-024	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-025	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-026	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-027	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-028	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-029	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-030	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-031	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-032	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-033	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-034	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-035	missing	No Wrapped! maker: without a phone or an outside tool there's no Wrapped!, and nothing says why
+WRP-036	missing	No card on Home; the story just opens by itself there
+WRP-037	missing	No card on Home; the story just opens by itself there
+WRP-038	missing	No card on Home; the story just opens by itself there
+WRP-039	partial	Past years, with a still tile
+WRP-040	partial	Opens once, but on Home rather than its own page
+WRP-041	yes	Session.wrappedSeen, synced
+WRP-042	yes	Play the Story
+WRP-043	missing	An ordinary page, without the Wrapped! look
+WRP-044	yes	Always the playlist's own order
+WRP-045	partial	Read-only; no Save a copy
+WRP-046	partial	WrappedTile on Home and its page; still, and the server's picture elsewhere
+WRP-047	missing	No moving cover; two blurred circles, the name and the year
+WRP-048	missing	No moving cover; two blurred circles, the name and the year
+WRP-049	not-applicable	Full-screen art isn't on TVs
+WRP-050	not-applicable	The cover doesn't move
+WRP-051	yes	WrappedColour
+WRP-052	missing	No ribbons, confetti or waveform: three blurred circles drift behind
+WRP-053	missing	No ribbons, confetti or waveform: three blurred circles drift behind
+WRP-054	missing	No ribbons, confetti or waveform: three blurred circles drift behind
+WRP-055	partial	Over everything; its clock doesn't wait when the app isn't in front
+WRP-056	yes	WrappedPage.seconds
+WRP-057	yes	top(t)
+WRP-058	not-applicable	Pointer
+WRP-059	yes	Play/Pause waits (and stops the music)
+WRP-060	yes	WrappedStoryView's commands
+WRP-061	yes	WrappedStoryView's commands
+WRP-062	not-applicable	The system puts focus back
+WRP-063	missing	Pages turn by themselves with VoiceOver on
+WRP-064	missing	Reduce Motion is ignored
+WRP-065	missing	Nothing keeps the screen on during the story
+WRP-066	partial	Name only; no sound or close button
+WRP-067	not-applicable	A TV is one size
+WRP-068	yes	WrappedStoryView
+WRP-069	yes	WrappedStoryView
+WRP-070	yes	WrappedStoryView
+WRP-071	partial	Counts up, but says "more than 1 hour" for exactly 60 minutes
+WRP-072	yes	WrappedStoryView's pages
+WRP-073	yes	WrappedStoryView's pages
+WRP-074	yes	WrappedStoryView's pages
+WRP-075	yes	WrappedStoryView's pages
+WRP-076	yes	WrappedStoryView's pages
+WRP-077	partial	Counts down, but shows number one's name, spoiling the next page
+WRP-078	yes	topSong
+WRP-079	partial	Play the Songs, Watch Again, See the Playlist, Done; no Share, as on TVs
+WRP-080	partial	By id only; without one, a placeholder
+WRP-081	partial	English words, system numbers
+WRP-082	partial	Its own card: no artist's picture or wordmark
+WRP-083	not-applicable	Sharing pictures is off on TVs
+WRP-084	yes	StoryMusic
+WRP-085	partial	Stops and starts the queue dead, without fades
+WRP-086	missing	No fades
+WRP-087	partial	Skips to it, starting it again if it's already playing
+WRP-088	partial	Watch Again goes to the first page; the music isn't started again
+WRP-089	partial	Leaves out what clean mode blocks, but not reported songs
+WRP-090	missing	A song that fails is ignored; nothing moves on or says so
+WRP-091	partial	No button; only Play/Pause, which stops the pages too
+WRP-092	missing	Nothing is done when the headphones go or something else plays
+WRP-093	missing	The story's music isn't paused off screen
+WRP-094	partial	Turned down by its tags; an untagged song isn't
+WRP-095	not-applicable	Sharing pictures is off on TVs
+WRP-096	not-applicable	Sharing pictures is off on TVs
+WRP-097	not-applicable	Sharing pictures is off on TVs
+WRP-098	not-applicable	Sharing pictures is off on TVs
+WRP-099	not-applicable	Sharing pictures is off on TVs
+WRP-100	not-applicable	Sharing pictures is off on TVs
+WRP-101	not-applicable	Sharing pictures is off on TVs
+WRP-102	not-applicable	Sharing pictures is off on TVs
+WRP-103	not-applicable	Sharing pictures is off on TVs
+WRP-104	not-applicable	Sharing pictures is off on TVs
+WRP-105	not-applicable	Sharing pictures is off on TVs
+WRP-106	not-applicable	Sharing pictures is off on TVs
+WRP-107	not-applicable	Sharing pictures is off on TVs
+WRP-108	not-applicable	Sharing pictures is off on TVs
+WRP-109	not-applicable	Sharing pictures is off on TVs
+WRP-110	not-applicable	Only for translated cards
