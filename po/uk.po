@@ -4434,3 +4434,69 @@ msgstr "Чого ми навчилися в інших, не використо�
 msgctxt "about_project_by"
 msgid "{project}, by {author} and contributors"
 msgstr "{project}, автори: {author} та учасники проєкту"
+
+#. In the main menu, and the title of the window that lists the keyboard shortcuts.
+#: linux
+msgctxt "shortcuts_title"
+msgid "Keyboard shortcuts"
+msgstr "Комбінації клавіш"
+
+#. Heading over the general keyboard shortcuts: search, settings, quit.
+#: linux
+msgctxt "shortcuts_general"
+msgid "General"
+msgstr "Загальні"
+
+#. Heading over the keyboard shortcuts that go to a part of the app: Home, Search, Library, back.
+#: linux
+msgctxt "shortcuts_go_to"
+msgid "Go to"
+msgstr "Перейти"
+
+#. Heading over the keyboard shortcuts for playing music.
+#: linux
+msgctxt "shortcuts_playback"
+msgid "Playback"
+msgstr "Відтворення"
+
+#. What the space bar does: pauses the music if it's playing, plays it if not.
+#: linux
+msgctxt "shortcuts_play_pause"
+msgid "Play or pause"
+msgstr "Відтворити або призупинити"
+
+#. In the list of keyboard shortcuts: opens the menu of the song, album or playlist that has the keyboard's focus.
+#: linux
+msgctxt "shortcuts_item_menu"
+msgid "Open the item's menu"
+msgstr "Відкрити меню елемента"
+
+#. In the list of keyboard shortcuts: closes the app altogether.
+#: linux
+msgctxt "shortcuts_quit"
+msgid "Quit"
+msgstr "Вийти"
+
+#. In the list of keyboard shortcuts.
+#: linux
+msgctxt "shortcuts_close_window"
+msgid "Close window"
+msgstr "Закрити вікно"
+
+#. In the main menu and the list of keyboard shortcuts: fetches what's on screen from the server again.
+#: linux
+msgctxt "common_refresh"
+msgid "Refresh"
+msgstr "Оновити"
+
+#. Tooltip of the arrow that moves a row of albums or playlists on Home back towards its start.
+#: linux
+msgctxt "shelf_previous"
+msgid "Scroll back"
+msgstr "Прокрутити назад"
+
+#. Tooltip of the arrow that moves a row of albums or playlists on Home on towards its end.
+#: linux
+msgctxt "shelf_next"
+msgid "Scroll forward"
+msgstr "Прокрутити вперед"
