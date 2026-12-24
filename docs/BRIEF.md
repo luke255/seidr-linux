@@ -12,8 +12,12 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 
 **Luke is using this laptop**
 - No windows on his desktop and no sound from his speakers. Run GTK in a headless compositor with its own D-Bus session
-  (`dbus-run-session -- mutter --headless --wayland --virtual-monitor 1280x800 …`, or what `docs/prototypes/driving.md` says).
+  (own `XDG_RUNTIME_DIR`, then `dbus-run-session -- mutter --headless --wayland --virtual-monitor 1280x800 …`, or what `docs/prototypes/driving.md` says).
   Send sound to a fake or file sink, or a null PipeWire sink you make and remove. Never change his default sink or volume.
+- **Never run `flatpak run` (so `tools/sdk.sh` too) inside a private D-Bus session that uses the real `XDG_RUNTIME_DIR`.** It
+  starts a second document portal on `/run/user/1000/doc` and unmounts the real one, which stops Luke's Flatpak apps from
+  starting. Give the private session its own runtime folder (mode 700) and link in only what it needs, such as `pipewire-0`.
+  Afterwards check that `/run/user/1000/doc` is still mounted (`grep /run/user/1000/doc /proc/self/mountinfo`).
 - Memory is tight (about 7 GB free) and others are building: `tools/sdk.sh` limits cargo to 4 jobs; leave it so.
 - Kill only processes you started, by pid. Leave nothing running.
 
