@@ -1,0 +1,6 @@
+{
+  "uuid": "seidr-drive@tests",
+  "name": "Seidr drive",
+  "description": "Lets tests/drive press, type and look around in its own headless shell. Never installed on a real desktop.",
+  "shell-version": ["50", "51", "52"]
+}
