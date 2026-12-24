@@ -5,7 +5,7 @@ use std::cmp::Ordering;
 
 use super::json;
 use super::keys::{self, AccountKey, Identity};
-use super::line::{Handshake, Line, LineError, Takes, With};
+use super::line::{Handshake, KeyOf, Line, LineError, Takes, With};
 use super::message::*;
 use super::proof::*;
 use super::text::{hex, unhex};
@@ -51,11 +51,11 @@ fn account(name: &str) -> AccountKey {
     AccountKey::from_bytes(&[name.as_bytes()[0]; 32]).unwrap()
 }
 
-fn nobody() -> Box<dyn Fn(&str) -> Option<Vec<u8>> + Send> {
+fn nobody() -> KeyOf {
     Box::new(|_| None)
 }
 
-fn on_visit(of: &Identity) -> Box<dyn Fn(&str) -> Option<Vec<u8>> + Send> {
+fn on_visit(of: &Identity) -> KeyOf {
     let key = of.public().to_vec();
     Box::new(move |s| (s == "visit").then(|| key.clone()))
 }

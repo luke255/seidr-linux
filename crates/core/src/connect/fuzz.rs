@@ -4,7 +4,7 @@
 //! itself, so nothing waits on a build):
 //!
 //! ```sh
-//! SEIDR_FUZZ_SECONDS=60 SEIDR_FUZZ_SEED=1 choom -n 900 -- target/debug/deps/seidr_core-… fuzz --nocapture
+//! SEIDR_FUZZ_SECONDS=60 SEIDR_FUZZ_SEED=1 choom -n 900 -- target/debug/build/seidr-core/…/out/seidr_core-… fuzz --nocapture
 //! ```
 //!
 //! It's built with overflow checks, so sums that don't fit are found as well.
@@ -261,7 +261,7 @@ fn try_settings(r: &mut Rng, text: &str) -> bool {
     assert_eq!(synced::Comment::parse(&c.write()), Some(kept));
     let both = synced::merge(&c.now.set, &theirs);
     let local: BTreeMap<_, _> = theirs.iter().map(|(k, s)| (k.clone(), s.value.clone())).collect();
-    let ours = |n: &str| n.len() % 2 == 0;
+    let ours = |n: &str| n.len().is_multiple_of(2);
     let noted = synced::note(&both, &local, ours, odd_long(r), r.below(2) == 0);
     synced::changes(&local, &noted, ours);
     synced::Comment::next(Some(&c), noted, odd_long(r));

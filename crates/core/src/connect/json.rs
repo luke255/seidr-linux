@@ -230,7 +230,7 @@ impl<'a> Reader<'a> {
         }
     }
 
-    fn expect(&mut self, b: u8) -> Result<(), Error> {
+    fn token(&mut self, b: u8) -> Result<(), Error> {
         self.space();
         if self.next() == Some(b) { Ok(()) } else { err("not JSON") }
     }
@@ -260,7 +260,7 @@ impl<'a> Reader<'a> {
     }
 
     fn list(&mut self, depth: usize) -> Result<Value<'a>, Error> {
-        self.expect(b'[')?;
+        self.token(b'[')?;
         let mut out = Vec::new();
         self.space();
         if self.peek() == Some(b']') {
@@ -279,7 +279,7 @@ impl<'a> Reader<'a> {
     }
 
     fn map(&mut self, depth: usize) -> Result<Value<'a>, Error> {
-        self.expect(b'{')?;
+        self.token(b'{')?;
         let mut out: Vec<(Cow<'a, str>, Value<'a>)> = Vec::new();
         // Only worth having once there are too many keys to look through.
         let mut places: HashMap<Cow<'a, str>, usize> = HashMap::new();
@@ -294,7 +294,7 @@ impl<'a> Reader<'a> {
                 return err("a key without quotes");
             }
             let key = self.string()?;
-            self.expect(b':')?;
+            self.token(b':')?;
             let v = self.value(depth.saturating_add(1))?;
             let was = if out.len() < 32 {
                 out.iter().position(|(k, _)| *k == key)
