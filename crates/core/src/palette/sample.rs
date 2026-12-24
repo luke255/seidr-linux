@@ -286,7 +286,7 @@ mod tests {
             let sample_at = |s: i64| if s <= edge as i64 { 1.0 } else { -1.0 };
             let smooth = |x: usize| {
                 let s = (x / 2) as i64;
-                (3.0 * sample_at(s) + sample_at(if x % 2 == 0 { s - 1 } else { s + 1 })) / 4.0
+                (3.0 * sample_at(s) + sample_at(if x.is_multiple_of(2) { s - 1 } else { s + 1 })) / 4.0
             };
             let rgba = picture(size, 224, |x, _| {
                 let red = 40.0 * smooth(x);
