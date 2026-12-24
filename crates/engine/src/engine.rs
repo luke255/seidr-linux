@@ -11,18 +11,21 @@ use tokio::time::Instant;
 
 use crate::accounts::Accounts;
 use crate::bus::{Bus, Edited, SyncAsk};
+use crate::cover_files::CoverFiles;
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
 use crate::http::{Http, Limits, system_tls};
-use crate::library::{self, Library, Plays};
+use crate::library::{self, Library, Plays, ToPlay};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
 use crate::lock;
 use crate::queue::Queue;
 use crate::reach::Reach;
+use crate::scrobbles::Scrobbles;
 use crate::secrets::{Keys, Secrets};
 use crate::server::{Client, Clients, private_dir};
 use crate::session::{InUse, Kind, Who};
+use crate::sleep::SleepTimer;
 use crate::sound::evenly::Evenly;
 use crate::sound::quality::Quality;
 use crate::sound::{Output, Sound};
@@ -183,6 +186,8 @@ pub struct Engine {
     /// Not for a kid's login: see [`Engine::client`].
     pub(crate) clients: Arc<Clients>,
     pub covers: Arc<Covers>,
+    /// Covers for other programs.
+    pub cover_files: CoverFiles,
     pub db: Db,
     /// Even out volume.
     pub evenly: Arc<Evenly>,
@@ -196,6 +201,9 @@ pub struct Engine {
     pub prefs: Prefs,
     /// What's playing and what comes next. Everything that plays music goes through it.
     pub queue: Arc<Queue>,
+    /// Plays, counted and sent.
+    pub scrobbles: Arc<Scrobbles>,
+    pub sleep: Arc<SleepTimer>,
     /// Plays music on this computer.
     pub sound: Arc<Sound>,
     pub status: Arc<ServerStatus>,
@@ -327,10 +335,16 @@ impl Engine {
         let accounts = Accounts::start(&db, machine.as_deref(), secrets, seat.clone(), work.clone())
             .map_err(|e| StartError::Db(e.into()))?;
         accounts.join(queue.clone());
+        let scrobbles = Scrobbles::new(db.clone(), prefs.clone(), clients.clone(), work.clone(), pace);
+        going.extend(scrobbles.start(&accounts, &sound, &queue, &bus));
+        let sleep = SleepTimer::new(pace);
+        going.push(sleep.start(&queue, &work));
+        let cover_files = CoverFiles::new(dirs.cache.join("outside"), library.clone());
         Ok(Engine {
             accounts,
             bus,
             clients,
+            cover_files,
             covers,
             plays,
             db,
@@ -341,6 +355,8 @@ impl Engine {
             live,
             prefs,
             queue,
+            scrobbles,
+            sleep,
             sound,
             status,
             seat,
@@ -422,6 +438,16 @@ impl Engine {
     }
 
     /// Moves each time the computer wakes.
+    /// Starts what [`Library::by_name`] and the like found. Not over what another device is playing here.
+    pub fn play(&self, it: &ToPlay) -> bool {
+        let visited = self.in_use().borrow().visitor.is_some();
+        let started = !visited && self.queue.start(&it.songs, None, &it.from, Some(it.shuffle));
+        if let Some(counts) = it.counts.as_ref().filter(|_| started) {
+            self.plays.record(counts);
+        }
+        started
+    }
+
     pub fn wakes(&self) -> watch::Receiver<u32> {
         self.wakes.subscribe()
     }

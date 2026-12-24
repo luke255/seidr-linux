@@ -5,7 +5,9 @@
 
 mod analyse;
 mod bench;
+mod plays;
 mod queue;
 mod quick;
 mod server;
 mod signal;
+mod sleep;

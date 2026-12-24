@@ -5,6 +5,7 @@
 //! Anything new that returns songs, albums, artists, playlists or pictures has to call [`Library::rules`].
 
 mod browse;
+mod by_name;
 mod plays;
 mod stars;
 mod stock;
@@ -26,6 +27,7 @@ use seidr_core::stock::Stock;
 use seidr_core::wrapped::Wrapped;
 use tokio::sync::watch;
 
+pub use by_name::ToPlay;
 pub use plays::Plays;
 pub use stars::Loved;
 pub use stock::{Making, StockMaker};

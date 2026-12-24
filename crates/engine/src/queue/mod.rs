@@ -19,7 +19,7 @@ use crate::accounts::Theirs;
 use crate::db::{Prefs, Store, own_by_id};
 use crate::server::{Client, Clients};
 use crate::session::Who;
-use crate::sound::{How, Item, Line, News, Now, Player, Sound, Spot};
+use crate::sound::{How, Item, Line, News, Now, Player, Repeat, Sound, Spot};
 use crate::status::ServerStatus;
 use crate::{Boxed, Pace, Task, Worker, lock};
 
@@ -179,6 +179,16 @@ impl Queue {
     /// What's playing it: this computer, unless the music's been sent somewhere.
     pub fn player(&self) -> Arc<dyn Player> {
         self.player.borrow().clone()
+    }
+
+    /// The same, as it changes.
+    pub(crate) fn players(&self) -> watch::Receiver<Arc<dyn Player>> {
+        self.player.subscribe()
+    }
+
+    /// Whose music it is.
+    pub(crate) fn client(&self) -> Option<Arc<Client>> {
+        lock(&self.inside).client.clone()
     }
 
     /// Where it is. For a bar that moves, ask at each frame.
@@ -350,6 +360,10 @@ impl Queue {
         });
     }
 
+    pub fn set_repeat(&self, to: Repeat) {
+        self.edit(|q| std::mem::replace(&mut q.repeat, to) != to);
+    }
+
     pub fn set_shuffle(&self, on: bool) {
         self.shuffle(on, false);
     }
@@ -371,6 +385,11 @@ impl Queue {
 
     /// Goes to `key` and plays it. What's passed over is earlier now.
     pub fn play_at(&self, key: &str) {
+        if self.shown.borrow().queue.current().is_some_and(|e| e.key == key) {
+            // Back to its start, which isn't another play of it.
+            self.seek(0.0);
+            return self.play();
+        }
         self.change(|i, _| {
             let there = i.queue.moved_to(key);
             ((), if there { Tell::Jump { play: Some(true) } } else { Tell::Nothing })
