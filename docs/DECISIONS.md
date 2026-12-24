@@ -1,16 +1,19 @@
 # Decisions
 
-Settled: separate repo; Rust, GTK4/libadwaita, GStreamer. (Luke, 24 December 2026)
+Settled (Luke, 24 December 2026):
+- Separate repo; Rust, GTK4/libadwaita, GStreamer.
+- #1: a public GitHub repo, and our own signed Flatpak repo on GitHub Pages, updated by each release. Betas are a second
+  branch with an install link of its own. No AppImage for now: we'd have to bundle GTK and GStreamer ourselves.
+  **Nothing is created, pushed or published until Luke says it's ready.**
 
 ## Going ahead with these picks
 
 Luke was asked about them on 24 December 2026 and said to go, without answering one by one. Build the picks, keep each
-easy to change, and show him the ones he'd notice at the end of the phase. **#1 is still open:** until he answers, no
-remote, no push, nothing published.
+easy to change, and show him the ones he'd notice at the end of the phase. #1 is settled above.
 
 | # | Question | Pick | Rows |
 | --- | --- | --- | --- |
-| 1 | Public or local-only? Where is it published? | None: needs an answer | SET-110 |
+| 1 | Public or local-only? Where is it published? | Settled: public on GitHub, with our own Flatpak repo | SET-110 |
 | 2 | Closing the window | Keeps playing if music is on, otherwise quits. A "Run in background" switch, off at first, keeps syncing and stays in Play on, starting at login | PLY-020, SYN-082, CON-094 |
 | 3 | Light mode | Follow GNOME, with light versions of the 18 colours and the cover-colour rules | LIB-202, SET-015 |
 | 4 | Player controls | A bar along the bottom that opens Now Playing | LIB-084 |
