@@ -652,6 +652,94 @@ msgctxt "accounts_other_downloads"
 msgid "Other accounts"
 msgstr "Autres comptes"
 
+#. Playlist folders (FolderDialogs, the playlist page).
+#: android/strings_folders.xml
+msgctxt "folder_move"
+msgid "Move to folder"
+msgstr "Déplacer vers un dossier"
+
+#: android/strings_folders.xml
+msgctxt "folder_new"
+msgid "New folder"
+msgstr "Nouveau dossier"
+
+#: android/strings_folders.xml
+msgctxt "folder_none"
+msgid "Not in a folder"
+msgstr "Hors dossier"
+
+#: android/strings_folders.xml
+msgctxt "folder_add"
+msgid "Add playlists"
+msgstr "Ajouter des playlists"
+
+#: android/strings_folders.xml
+msgctxt "folder_add_confirm"
+msgid "Add"
+msgstr "Ajouter"
+
+#: android/strings_folders.xml
+msgctxt "folder_pick"
+msgid "Choose playlists"
+msgstr "Choisir des playlists"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_moved"
+msgid "Moved to {folder}"
+msgstr "Déplacé vers {folder}"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_moved_out"
+msgid "Moved out of {folder}"
+msgstr "Retiré de {folder}"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_empties"
+msgid "{folder} would be left empty, so it'll be deleted too."
+msgstr "{folder} serait vide et sera donc aussi supprimé."
+
+#: android/strings_folders.xml
+msgctxt "folder_create_choice"
+msgid "Folder: keeps playlists together"
+msgstr "Dossier : regroupe des playlists"
+
+#: android/strings_folders.xml
+msgctxt "folder_share"
+msgid "Share folder"
+msgstr "Partager le dossier"
+
+#: android/strings_folders.xml
+msgctxt "folder_delete"
+msgid "Delete folder"
+msgstr "Supprimer le dossier"
+
+#: android/strings_folders.xml
+msgctxt "folder_delete_body"
+msgid "The playlists in it are kept."
+msgstr "Les playlists qu'il contient sont conservées."
+
+#: android/strings_folders.xml
+msgctxt "folder_combine"
+msgid "Combine songs"
+msgstr "Combiner les titres"
+
+#: android/strings_folders.xml
+msgctxt "folder_combine_choice"
+msgid "Combine songs: play the folder as one"
+msgstr "Combiner les titres : lire le dossier comme un tout"
+
+#: android/strings_folders.xml
+#, python-brace-format
+msgctxt "folder_playlists"
+msgid "{count} playlist"
+msgid_plural "{count} playlists"
+msgstr[0] "{count} playlist"
+msgstr[1] "{count} playlists"
+msgstr[2] "{count} playlists"
+
 #. Shared counts used by the library screens' subtitles. {count} is the number.
 #: android/strings_library.xml
 #, python-brace-format
@@ -4584,3 +4672,21 @@ msgid_plural "{count} changes haven't reached the server yet, and will be lost."
 msgstr[0] "{count} modification n'est pas encore arrivée au serveur et sera perdue."
 msgstr[1] "{count} modifications ne sont pas encore arrivées au serveur et seront perdues."
 msgstr[2] "{count} modifications ne sont pas encore arrivées au serveur et seront perdues."
+
+#. Settings: a switch. Off, Seiðr and whatever else makes sound are heard together.
+#: linux
+msgctxt "settings_pause_others"
+msgid "Pause when another app plays"
+msgstr "Mettre en pause quand une autre application émet du son"
+
+#. Under the switch that pauses the music when another app plays.
+#: linux
+msgctxt "settings_pause_others_hint"
+msgid "Off, you hear both at once."
+msgstr "Si c'est désactivé, vous entendez les deux en même temps."
+
+#. Why the computer doesn't suspend, shown by the system, for instance when logging out.
+#: linux
+msgctxt "playing_music_reason"
+msgid "Playing music"
+msgstr "Lecture de musique en cours"

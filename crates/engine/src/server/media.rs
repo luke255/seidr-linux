@@ -14,7 +14,8 @@ impl Client {
         self.line.sign(&Call::stream(song))
     }
 
-    /// An MP3 at `kbps`, from `offset` seconds on: for Save mobile data, on a server that [`Client::can_convert`].
+    /// An MP3 at `kbps`, from `offset` seconds on: for Save data, on a server that [`Client::can_convert`]. Navidrome sends
+    /// an MP3 that's no bigger than that as it is, from the beginning, and says `Accept-Ranges: bytes`.
     pub fn converted(&self, song: &str, kbps: u32, offset: u64) -> Result<Signed, Error> {
         self.line.sign(&Call::converted(song, kbps, offset))
     }
@@ -37,6 +38,16 @@ impl Client {
         let reply = self.line.heard(self.line.http.get(For::Media, what, headers).await, begun)?;
         self.line.answered();
         Ok(reply)
+    }
+
+    /// A stream broke or stalled, and asking again didn't help: the server's out of reach.
+    pub fn stream_broke(&self) {
+        self.line.failed(self.line.http.age());
+    }
+
+    /// A song's arriving at a good pace, whatever was thought of the server.
+    pub(crate) fn stream_flows(&self) {
+        self.line.answered();
     }
 
     /// A cover's file, however it's encoded. A picture that isn't one is an error, so nothing else is ever kept as one.

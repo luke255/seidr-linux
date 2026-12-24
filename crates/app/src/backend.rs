@@ -9,7 +9,9 @@ use std::time::{Duration, Instant};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use seidr_engine::secrets::Portal;
+use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
+use seidr_i18n::tr;
 
 use crate::{accounts, config, state::State, window::Window};
 
@@ -35,7 +37,8 @@ pub fn start() {
         Dirs { data: glib::user_data_dir().join(config::APP_ID), cache: glib::user_cache_dir().join(config::APP_ID) };
     // Let go of first, if this is another try.
     stop();
-    let started = Engine::start(Setup::new(dirs, config::VERSION, Arc::new(Portal))).map(Rc::new).map_err(Rc::new);
+    let setup = Setup { app_id: config::APP_ID.into(), ..Setup::new(dirs, config::VERSION, Arc::new(Portal)) };
+    let started = Engine::start(setup).map(Rc::new).map_err(Rc::new);
     match &started {
         Ok(engine) => watch_network(engine),
         Err(e) => glib::g_warning!("seidr", "can't start: {e}"),
@@ -130,6 +133,32 @@ fn follow_status(state: &State) {
             state.set_online(online);
             drop(state);
             if status.changed().await.is_err() {
+                return;
+            }
+        }
+    });
+}
+
+/// The computer doesn't suspend by itself while music plays here. Its screen may still go off.
+pub fn stay_awake(app: &adw::Application) {
+    let Ok(engine) = engine() else { return };
+    let mut now = engine.sound.now();
+    drop(engine);
+    let app = app.downgrade();
+    glib::spawn_future_local(async move {
+        let mut held = None;
+        loop {
+            let playing = now.borrow_and_update().playing;
+            let Some(app) = app.upgrade() else { return };
+            if playing && held.is_none() {
+                let window = app.active_window();
+                let why = tr!(playing_music_reason);
+                held = Some(app.inhibit(window.as_ref(), gtk::ApplicationInhibitFlags::SUSPEND, Some(why)));
+            } else if !playing && let Some(cookie) = held.take().filter(|c| *c != 0) {
+                app.uninhibit(cookie);
+            }
+            drop(app);
+            if now.changed().await.is_err() {
                 return;
             }
         }

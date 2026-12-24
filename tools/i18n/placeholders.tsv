@@ -55,6 +55,10 @@ downloads_last_synced	when
 downloads_progress	done count size
 downloads_unchecked	count
 downloads_waiting	count
+folder_empties	folder
+folder_moved	folder
+folder_moved_out	folder
+folder_playlists	count
 history_added_since	count
 history_copy_name	name
 history_removed_since	count

@@ -18,3 +18,7 @@ test/java/eu/bradshaw/seidr/data/PlaylistHistoryTest.kt
 test/java/eu/bradshaw/seidr/data/SmartRulesTest.kt
 test/java/eu/bradshaw/seidr/data/StockRulesTest.kt
 test/java/eu/bradshaw/seidr/data/StockSourceTest.kt
+main/java/eu/bradshaw/seidr/data/FolderRules.kt
+main/java/eu/bradshaw/seidr/data/Folders.kt
+main/java/eu/bradshaw/seidr/ui/components/FolderDialogs.kt
+test/java/eu/bradshaw/seidr/data/FolderRulesTest.kt

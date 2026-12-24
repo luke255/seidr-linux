@@ -5,8 +5,8 @@ desktop. Its own repo, no shared code. Rust, GTK4/libadwaita, GStreamer, SQLite,
 
 ## The feature list
 
-`docs/parity/areas/*.tsv` has 1,650 rows: what each feature does, how it's done here, and a check that proves it.
-1,619 are to build or hand to GNOME (27 of them wait on `DECISIONS.md`), 31 are dropped. It was made from Android commit
+`docs/parity/areas/*.tsv` has 1,670 rows: what each feature does, how it's done here, and a check that proves it.
+1,638 are to build or hand to GNOME (27 of them wait on `DECISIONS.md`), 31 are dropped. It was made from Android commit
 `docs/parity/android-commit` by ten agents, then corrected by five more working back from the source.
 
 Known limits: it comes from reading, not running. GTK, Flatpak and BlueZ advice in the `linux` column is untested.
@@ -74,7 +74,7 @@ Sizes are rows to build. A job over 60 rows is split between agents, by screen o
 | B2 | 74 | Downloads and their page | B1 |
 | B3 | 30 | Playlist editing, on and offline | B1, A5 |
 | B4 | 44 | Loved, Anthems, Hot, Rediscover, playlist pictures | A5, B1 |
-| B5 | 65 | Smart playlists, earlier versions, recently deleted | B3 |
+| B5 | 84 | Smart playlists, playlist folders, earlier versions, recently deleted | B3 |
 | B6 | 77 | Kids, guest account, clean mode, reports | A2, A3, B1 |
 | B7 | 55 | Settings sync and the rest of Preferences | A2 |
 

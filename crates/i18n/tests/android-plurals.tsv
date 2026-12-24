@@ -1,6 +1,8 @@
 # language, name, CLDR category, text. Made by `i18n.py android`: don't edit.
 en	notif_downloading	one	Downloading {count} track
 en	notif_downloading	other	Downloading {count} tracks
+en	folder_playlists	one	{count} playlist
+en	folder_playlists	other	{count} playlists
 en	library_songs	one	{count} song
 en	library_songs	other	{count} songs
 en	library_albums	one	{count} album
@@ -48,6 +50,9 @@ en	wrapped_genres	other	You listened to {count} genres
 ca	notif_downloading	one	S'està baixant {count} cançó
 ca	notif_downloading	many	S'estan baixant {count} cançons
 ca	notif_downloading	other	S'estan baixant {count} cançons
+ca	folder_playlists	one	{count} llista
+ca	folder_playlists	many	{count} llistes
+ca	folder_playlists	other	{count} llistes
 ca	library_songs	one	{count} cançó
 ca	library_songs	many	{count} cançons
 ca	library_songs	other	{count} cançons
@@ -118,6 +123,10 @@ cs	notif_downloading	one	Stahuje se {count} skladba
 cs	notif_downloading	few	Stahují se {count} skladby
 cs	notif_downloading	many	Stahuje se {count} skladby
 cs	notif_downloading	other	Stahuje se {count} skladeb
+cs	folder_playlists	one	{count} playlist
+cs	folder_playlists	few	{count} playlisty
+cs	folder_playlists	many	{count} playlistu
+cs	folder_playlists	other	{count} playlistů
 cs	library_songs	one	{count} skladba
 cs	library_songs	few	{count} skladby
 cs	library_songs	many	{count} skladby
@@ -208,6 +217,8 @@ cs	wrapped_genres	many	Počet poslouchaných žánrů: {count}
 cs	wrapped_genres	other	Počet poslouchaných žánrů: {count}
 da	notif_downloading	one	Downloader {count} sang
 da	notif_downloading	other	Downloader {count} sange
+da	folder_playlists	one	{count} playliste
+da	folder_playlists	other	{count} playlister
 da	library_songs	one	{count} sang
 da	library_songs	other	{count} sange
 da	library_albums	one	{count} album
@@ -254,6 +265,8 @@ da	wrapped_genres	one	Du lyttede til {count} genre
 da	wrapped_genres	other	Du lyttede til {count} genrer
 de	notif_downloading	one	{count} Song wird heruntergeladen
 de	notif_downloading	other	{count} Songs werden heruntergeladen
+de	folder_playlists	one	{count} Playlist
+de	folder_playlists	other	{count} Playlists
 de	library_songs	one	{count} Song
 de	library_songs	other	{count} Songs
 de	library_albums	one	{count} Album
@@ -300,6 +313,8 @@ de	wrapped_genres	one	Du hast {count} Genre gehört
 de	wrapped_genres	other	Du hast {count} Genres gehört
 el	notif_downloading	one	Γίνεται λήψη {count} κομματιού
 el	notif_downloading	other	Γίνεται λήψη {count} κομματιών
+el	folder_playlists	one	{count} playlist
+el	folder_playlists	other	{count} playlist
 el	library_songs	one	{count} τραγούδι
 el	library_songs	other	{count} τραγούδια
 el	library_albums	one	{count} άλμπουμ
@@ -347,6 +362,9 @@ el	wrapped_genres	other	Άκουσες {count} είδη
 es	notif_downloading	one	Descargando {count} canción
 es	notif_downloading	many	Descargando {count} canciones
 es	notif_downloading	other	Descargando {count} canciones
+es	folder_playlists	one	{count} playlist
+es	folder_playlists	many	{count} playlists
+es	folder_playlists	other	{count} playlists
 es	library_songs	one	{count} canción
 es	library_songs	many	{count} canciones
 es	library_songs	other	{count} canciones
@@ -416,6 +434,9 @@ es	wrapped_genres	other	Has escuchado {count} géneros
 es_419	notif_downloading	one	Descargando {count} canción
 es_419	notif_downloading	many	Descargando {count} canciones
 es_419	notif_downloading	other	Descargando {count} canciones
+es_419	folder_playlists	one	{count} playlist
+es_419	folder_playlists	many	{count} playlists
+es_419	folder_playlists	other	{count} playlists
 es_419	library_songs	one	{count} canción
 es_419	library_songs	many	{count} canciones
 es_419	library_songs	other	{count} canciones
@@ -484,6 +505,8 @@ es_419	wrapped_genres	many	Escuchaste {count} de géneros
 es_419	wrapped_genres	other	Escuchaste {count} géneros
 fi	notif_downloading	one	Ladataan {count} kappale
 fi	notif_downloading	other	Ladataan {count} kappaletta
+fi	folder_playlists	one	{count} soittolista
+fi	folder_playlists	other	{count} soittolistaa
 fi	library_songs	one	{count} kappale
 fi	library_songs	other	{count} kappaletta
 fi	library_albums	one	{count} albumi
@@ -531,6 +554,9 @@ fi	wrapped_genres	other	Kuuntelit {count} tyylilajia
 fr	notif_downloading	one	Téléchargement de {count} titre
 fr	notif_downloading	many	Téléchargement de {count} titres
 fr	notif_downloading	other	Téléchargement de {count} titres
+fr	folder_playlists	one	{count} playlist
+fr	folder_playlists	many	{count} playlists
+fr	folder_playlists	other	{count} playlists
 fr	library_songs	one	{count} titre
 fr	library_songs	many	{count} titres
 fr	library_songs	other	{count} titres
@@ -599,6 +625,8 @@ fr	wrapped_genres	many	Vous avez écouté {count} de genres
 fr	wrapped_genres	other	Vous avez écouté {count} genres
 hu	notif_downloading	one	{count} szám letöltése
 hu	notif_downloading	other	{count} szám letöltése
+hu	folder_playlists	one	{count} lejátszási lista
+hu	folder_playlists	other	{count} lejátszási lista
 hu	library_songs	one	{count} dal
 hu	library_songs	other	{count} dal
 hu	library_albums	one	{count} album
@@ -646,6 +674,9 @@ hu	wrapped_genres	other	{count} műfajt hallgattál
 it	notif_downloading	one	Download di {count} brano
 it	notif_downloading	many	Download di {count} brani
 it	notif_downloading	other	Download di {count} brani
+it	folder_playlists	one	{count} playlist
+it	folder_playlists	many	{count} playlist
+it	folder_playlists	other	{count} playlist
 it	library_songs	one	{count} brano
 it	library_songs	many	{count} brani
 it	library_songs	other	{count} brani
@@ -713,6 +744,7 @@ it	wrapped_genres	one	Hai ascoltato {count} genere
 it	wrapped_genres	many	Hai ascoltato {count} di generi
 it	wrapped_genres	other	Hai ascoltato {count} generi
 ja	notif_downloading	other	{count}曲をダウンロード中
+ja	folder_playlists	other	プレイリスト{count}件
 ja	library_songs	other	{count}曲
 ja	library_albums	other	アルバム{count}枚
 ja	library_downloading_left	other	ダウンロード中：残り{count}曲
@@ -736,6 +768,7 @@ ja	wrapped_hours	other	{count}時間以上になります
 ja	wrapped_plays	other	{count}回再生
 ja	wrapped_genres	other	{count}種類のジャンルを聴きました
 ko	notif_downloading	other	{count}곡 다운로드 중
+ko	folder_playlists	other	플레이리스트 {count}개
 ko	library_songs	other	{count}곡
 ko	library_albums	other	앨범 {count}개
 ko	library_downloading_left	other	다운로드 중: {count}곡 남음
@@ -760,6 +793,8 @@ ko	wrapped_plays	other	{count}회 재생
 ko	wrapped_genres	other	장르 {count}개를 들었어요
 nb	notif_downloading	one	Laster ned {count} låt
 nb	notif_downloading	other	Laster ned {count} låter
+nb	folder_playlists	one	{count} spilleliste
+nb	folder_playlists	other	{count} spillelister
 nb	library_songs	one	{count} låt
 nb	library_songs	other	{count} låter
 nb	library_albums	one	{count} album
@@ -806,6 +841,8 @@ nb	wrapped_genres	one	Du hørte på {count} sjanger
 nb	wrapped_genres	other	Du hørte på {count} sjangre
 nl	notif_downloading	one	{count} nummer downloaden
 nl	notif_downloading	other	{count} nummers downloaden
+nl	folder_playlists	one	{count} playlist
+nl	folder_playlists	other	{count} playlists
 nl	library_songs	one	{count} nummer
 nl	library_songs	other	{count} nummers
 nl	library_albums	one	{count} album
@@ -854,6 +891,10 @@ pl	notif_downloading	one	Pobieranie {count} utworu
 pl	notif_downloading	few	Pobieranie {count} utworów
 pl	notif_downloading	many	Pobieranie {count} utworów
 pl	notif_downloading	other	Pobieranie {count} utworu
+pl	folder_playlists	one	{count} playlista
+pl	folder_playlists	few	{count} playlisty
+pl	folder_playlists	many	{count} playlist
+pl	folder_playlists	other	{count} playlisty
 pl	library_songs	one	{count} utwór
 pl	library_songs	few	{count} utwory
 pl	library_songs	many	{count} utworów
@@ -945,6 +986,9 @@ pl	wrapped_genres	other	Słuchane gatunki: {count}
 pt_BR	notif_downloading	one	Baixando {count} música
 pt_BR	notif_downloading	many	Baixando {count} músicas
 pt_BR	notif_downloading	other	Baixando {count} músicas
+pt_BR	folder_playlists	one	{count} playlist
+pt_BR	folder_playlists	many	{count} playlists
+pt_BR	folder_playlists	other	{count} playlists
 pt_BR	library_songs	one	{count} música
 pt_BR	library_songs	many	{count} músicas
 pt_BR	library_songs	other	{count} músicas
@@ -1014,6 +1058,9 @@ pt_BR	wrapped_genres	other	Você ouviu {count} gêneros
 pt_PT	notif_downloading	one	A transferir {count} música
 pt_PT	notif_downloading	many	A transferir {count} músicas
 pt_PT	notif_downloading	other	A transferir {count} músicas
+pt_PT	folder_playlists	one	{count} playlist
+pt_PT	folder_playlists	many	{count} playlists
+pt_PT	folder_playlists	other	{count} playlists
 pt_PT	library_songs	one	{count} música
 pt_PT	library_songs	many	{count} músicas
 pt_PT	library_songs	other	{count} músicas
@@ -1083,6 +1130,9 @@ pt_PT	wrapped_genres	other	Ouviste {count} géneros
 ro	notif_downloading	one	Se descarcă {count} piesă
 ro	notif_downloading	few	Se descarcă {count} piese
 ro	notif_downloading	other	Se descarcă {count} de piese
+ro	folder_playlists	one	{count} playlist
+ro	folder_playlists	few	{count} playlisturi
+ro	folder_playlists	other	{count} de playlisturi
 ro	library_songs	one	{count} melodie
 ro	library_songs	few	{count} melodii
 ro	library_songs	other	{count} de melodii
@@ -1153,6 +1203,10 @@ ru	notif_downloading	one	Скачивается {count} трек
 ru	notif_downloading	few	Скачиваются {count} трека
 ru	notif_downloading	many	Скачивается {count} треков
 ru	notif_downloading	other	Скачивается {count} трека
+ru	folder_playlists	one	{count} плейлист
+ru	folder_playlists	few	{count} плейлиста
+ru	folder_playlists	many	{count} плейлистов
+ru	folder_playlists	other	{count} плейлиста
 ru	library_songs	one	{count} трек
 ru	library_songs	few	{count} трека
 ru	library_songs	many	{count} треков
@@ -1243,6 +1297,8 @@ ru	wrapped_genres	many	Вы слушали {count} жанров
 ru	wrapped_genres	other	Вы слушали {count} жанра
 sv	notif_downloading	one	Laddar ned {count} låt
 sv	notif_downloading	other	Laddar ned {count} låtar
+sv	folder_playlists	one	{count} spellista
+sv	folder_playlists	other	{count} spellistor
 sv	library_songs	one	{count} låt
 sv	library_songs	other	{count} låtar
 sv	library_albums	one	{count} album
@@ -1289,6 +1345,8 @@ sv	wrapped_genres	one	Du lyssnade på {count} genre
 sv	wrapped_genres	other	Du lyssnade på {count} genrer
 tr	notif_downloading	one	{count} parça indiriliyor
 tr	notif_downloading	other	{count} parça indiriliyor
+tr	folder_playlists	one	{count} çalma listesi
+tr	folder_playlists	other	{count} çalma listesi
 tr	library_songs	one	{count} şarkı
 tr	library_songs	other	{count} şarkı
 tr	library_albums	one	{count} albüm
@@ -1337,6 +1395,10 @@ uk	notif_downloading	one	Завантажується {count} пісня
 uk	notif_downloading	few	Завантажуються {count} пісні
 uk	notif_downloading	many	Завантажується {count} пісень
 uk	notif_downloading	other	Завантажується {count} пісні
+uk	folder_playlists	one	{count} плейлист
+uk	folder_playlists	few	{count} плейлисти
+uk	folder_playlists	many	{count} плейлистів
+uk	folder_playlists	other	{count} плейлиста
 uk	library_songs	one	{count} пісня
 uk	library_songs	few	{count} пісні
 uk	library_songs	many	{count} пісень
@@ -1426,6 +1488,7 @@ uk	wrapped_genres	few	Ви слухали {count} жанри
 uk	wrapped_genres	many	Ви слухали {count} жанрів
 uk	wrapped_genres	other	Ви слухали {count} жанру
 zh_CN	notif_downloading	other	正在下载 {count} 首歌曲
+zh_CN	folder_playlists	other	{count} 个歌单
 zh_CN	library_songs	other	{count} 首歌曲
 zh_CN	library_albums	other	{count} 张专辑
 zh_CN	library_downloading_left	other	正在下载：还剩 {count} 首
@@ -1449,6 +1512,7 @@ zh_CN	wrapped_hours	other	超过 {count} 小时
 zh_CN	wrapped_plays	other	播放 {count} 次
 zh_CN	wrapped_genres	other	你听了 {count} 种流派
 zh_TW	notif_downloading	other	正在下載 {count} 首歌曲
+zh_TW	folder_playlists	other	{count} 個播放清單
 zh_TW	library_songs	other	{count} 首歌曲
 zh_TW	library_albums	other	{count} 張專輯
 zh_TW	library_downloading_left	other	下載中：還剩 {count} 首
