@@ -381,6 +381,18 @@ fn a_stall_goes_on_to_a_downloaded_song_and_the_app_offline() {
     assert!(d.has(&News::Failed { key: "1".into(), song: "stall=100000:9000/s48_0.flac".into(), why: Why::Stalled }));
 }
 
+#[test]
+fn a_stream_that_breaks_for_good_turns_the_app_offline() {
+    let d = Desk::new();
+    d.play(&["drop=50000/s48_0.flac", "ok/s48_1.flac", S[3]]);
+    d.until("asked for", || !d.asked().is_empty());
+    d.down.store(true, SeqCst);
+    d.paper.run();
+    d.until("offline", || !d.engine.status.online());
+    d.end();
+    assert_eq!(d.started().last().map(String::as_str), Some("3"), "{:?}", d.told());
+}
+
 // PLY-002, 004, 005, 006.
 #[test]
 fn streams_join_whatever_the_server_does() {
