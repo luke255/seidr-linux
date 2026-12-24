@@ -17,7 +17,11 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 - **Never run `flatpak run` (so `tools/sdk.sh` too) inside a private D-Bus session that uses the real `XDG_RUNTIME_DIR`.** It
   starts a second document portal on `/run/user/1000/doc` and unmounts the real one, which stops Luke's Flatpak apps from
   starting. Give the private session its own runtime folder (mode 700) and link in only what it needs, such as `pipewire-0`.
-  Afterwards check that `/run/user/1000/doc` is still mounted (`grep /run/user/1000/doc /proc/self/mountinfo`).
+  Use `--config-file=` with a config that has no `servicedir` lines, so no portal can be activated.
+- **Never `rm -rf` (or `rmtree`) a private runtime folder.** A document portal can be mounted at `<runtime>/doc`, and it serves
+  Luke's real files: a recursive delete goes through it. Leave the folder. The only exception is a tool that first proves from
+  `/proc/self/mountinfo` that nothing is mounted below it, and never crosses filesystems.
+- Afterwards check that `/run/user/1000/doc` is still mounted (`grep /run/user/1000/doc /proc/self/mountinfo`).
 - Memory is tight (about 7 GB free) and others are building: `tools/sdk.sh` limits cargo to 4 jobs; leave it so.
 - Kill only processes you started, by pid. Leave nothing running.
 
