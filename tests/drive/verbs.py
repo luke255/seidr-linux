@@ -267,7 +267,7 @@ class Verbs:
         time.sleep(hold)
         self.s.ask("key", keyval=keyval, down=False)
 
-    def key(self, *keys, hold: float = 0.0):
+    def key(self, *keys, hold: float = 0.08):
         """Presses keys one after another: `Tab Tab space`, `ctrl+f`, `shift+F10`, `Escape`, `alt+Left`."""
         import gi
         gi.require_version("Gdk", "4.0")
