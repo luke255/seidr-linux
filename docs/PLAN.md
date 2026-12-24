@@ -100,6 +100,11 @@ Sizes are rows to build. A job over 60 rows is split between agents, by screen o
 **Phase E: finish.** Every row checked again in the installed Flatpak; animation, keyboard, screen reader and narrow-window
 passes; a fresh comparison with whatever Android is by then; a week of real use.
 
+**Last of all, asked for by Luke on 24 December 2026:** message the Claude session then working on Android (`../seidr`; find it with
+`ListAgents`) with the issues found here, and ask it to address them: `docs/parity/audit/android-bugs.md`, "To add on Android"
+included. First take out any that Android has fixed since, and say which were only read and which were seen happening. If no
+such session is running, tell Luke.
+
 ## How a job runs
 
 1. **Before:** run `android-drift.sh`, and update any rows it touches. Read the job's rows, its area's `notes.md`, the Android
