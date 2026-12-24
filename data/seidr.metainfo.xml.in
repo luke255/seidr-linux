@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@APP_ID@</id>
+  <name translate="no">@NAME@</name>
+  <summary>Play the music on your Navidrome server</summary>
+  <developer id="eu.bradshaw">
+    <name translate="no">Luke Bradshaw</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet.</p>
+    <p>It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:</p>
+    <ul>
+      <li>your server</li>
+      <li>GitHub, once, for the visualiser’s presets</li>
+      <li>lrclib.net, only when you ask it to look for lyrics: it gets the song’s title, artist, album and length</li>
+      <li>other devices running Seiðr, on your local network or nearby over Bluetooth</li>
+      <li>Google Cast speakers and TVs on your local network, which get the music and never your login</li>
+    </ul>
+    <p>Seiðr is written entirely by Claude, Anthropic’s AI model, and designed, directed and tested by Luke Bradshaw.</p>
+  </description>
+  <launchable type="desktop-id">@APP_ID@.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <branding>
+    <color type="primary" scheme_preference="light">#ff8a80</color>
+    <color type="primary" scheme_preference="dark">#8c140c</color>
+  </branding>
+  <!-- From CHANGELOG.md, by crates/xtask. -->
+  <releases>
+@RELEASES@  </releases>
+</component>

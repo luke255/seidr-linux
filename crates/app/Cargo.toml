@@ -1,0 +1,19 @@
+[package]
+name = "seidr"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+adw.workspace = true
+gtk.workspace = true
+seidr-core.workspace = true
+seidr-i18n.workspace = true
+
+[build-dependencies]
+glib-build-tools.workspace = true

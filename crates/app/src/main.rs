@@ -1,0 +1,33 @@
+//! Seiðr's window. GTK only: rules belong in `seidr-core`, work in `seidr-engine`.
+
+mod about;
+mod banner;
+mod config;
+mod whats_new;
+mod window;
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+
+fn main() -> glib::ExitCode {
+    seidr_i18n::init();
+    if let Err(e) = gio::resources_register_include!("seidr.gresource") {
+        eprintln!("seidr: its resources can't be read: {e}");
+        return glib::ExitCode::FAILURE;
+    }
+    glib::set_application_name(config::NAME);
+
+    // The same resource path for both ids: left alone it would follow the id.
+    let app = adw::Application::builder().application_id(config::APP_ID).resource_base_path(config::RESOURCES).build();
+    app.connect_startup(|app| {
+        app.add_action_entries([gio::ActionEntry::builder("quit")
+            .activate(|app: &adw::Application, _, _| app.quit())
+            .build()]);
+        app.set_accels_for_action("app.quit", &["<Control>q"]);
+        app.set_accels_for_action("window.close", &["<Control>w"]);
+    });
+    app.connect_activate(|app| {
+        app.active_window().unwrap_or_else(|| window::new(app).upcast()).present();
+    });
+    app.run()
+}

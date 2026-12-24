@@ -4385,3 +4385,29 @@ msgstr "ηχεία και τηλεοράσεις Google Cast στο τοπικό
 msgctxt "metainfo_credits"
 msgid "Seiðr is written entirely by Claude, Anthropic’s AI model, and designed, directed and tested by Luke Bradshaw."
 msgstr "Το Seiðr είναι γραμμένο εξ ολοκλήρου από το Claude, το μοντέλο τεχνητής νοημοσύνης της Anthropic, και σχεδιασμένο, καθοδηγούμενο και δοκιμασμένο από τον Luke Bradshaw."
+
+#. The button in the window's header bar that opens the menu, read out by screen readers and shown on hover
+#: linux
+msgctxt "common_main_menu"
+msgid "Main menu"
+msgstr "Κύριο μενού"
+
+#. Main menu: opens the About dialog. {app} is the app's name, never translated
+#: linux
+#, python-brace-format
+msgctxt "about_app"
+msgid "About {app}"
+msgstr "Σχετικά με το {app}"
+
+#. About dialog, Acknowledgements: heading above projects Seiðr learned from without using any of their code
+#: linux
+msgctxt "about_learned_from"
+msgid "Learned from, with none of their code used"
+msgstr "Μάθαμε από αυτά, χωρίς να χρησιμοποιήσουμε τον κώδικά τους"
+
+#. About dialog, Acknowledgements: a project and who made it. {project} is its name, {author} a person's name
+#: linux
+#, python-brace-format
+msgctxt "about_project_by"
+msgid "{project}, by {author} and contributors"
+msgstr "{project}, από {author} και συνεισφέροντες"

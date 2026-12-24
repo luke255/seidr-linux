@@ -4363,3 +4363,29 @@ msgstr "區域網路中的 Google Cast 喇叭和電視：它們只會收到音�
 msgctxt "metainfo_credits"
 msgid "Seiðr is written entirely by Claude, Anthropic’s AI model, and designed, directed and tested by Luke Bradshaw."
 msgstr "Seiðr 完全由 Anthropic 的 AI 模型 Claude 編寫，由 Luke Bradshaw 設計、指導和測試。"
+
+#. The button in the window's header bar that opens the menu, read out by screen readers and shown on hover
+#: linux
+msgctxt "common_main_menu"
+msgid "Main menu"
+msgstr "主選單"
+
+#. Main menu: opens the About dialog. {app} is the app's name, never translated
+#: linux
+#, python-brace-format
+msgctxt "about_app"
+msgid "About {app}"
+msgstr "關於 {app}"
+
+#. About dialog, Acknowledgements: heading above projects Seiðr learned from without using any of their code
+#: linux
+msgctxt "about_learned_from"
+msgid "Learned from, with none of their code used"
+msgstr "借鏡自以下專案，未使用其程式碼"
+
+#. About dialog, Acknowledgements: a project and who made it. {project} is its name, {author} a person's name
+#: linux
+#, python-brace-format
+msgctxt "about_project_by"
+msgid "{project}, by {author} and contributors"
+msgstr "{project}，作者 {author} 及貢獻者"
