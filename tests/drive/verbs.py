@@ -355,6 +355,10 @@ class Verbs:
 
     # -- outside the window
 
+    def clipboard(self, text: str = ""):
+        """What's been copied: its text, and the kinds it's offered as (a picture is `image/png`). With words, copies those."""
+        return self.s.ask("clipboard", **({"text": text} if text else {}))
+
     def notifications(self):
         """What's in GNOME's notification list, with each one's buttons."""
         return self.s.ask("notifications")

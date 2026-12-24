@@ -5,6 +5,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -99,6 +100,14 @@ const DO = {
             a.activate();
         } else
             n.activate();
+    },
+    clipboard: ({text}) => {
+        const c = St.Clipboard.get_default(), type = St.ClipboardType.CLIPBOARD;
+        if (text !== undefined) {
+            c.set_text(type, text);
+            return null;
+        }
+        return new Promise(done => c.get_text(type, (_, t) => done({types: c.get_mimetypes(type), text: t})));
     },
     quiet: () => Main.messageTray.getSources().forEach(s => s.destroy()),
     eval: async ({js}) => {

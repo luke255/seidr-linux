@@ -25,15 +25,15 @@ def mounts_in(path):
     return sorted(found)
 
 
-def delete(path):
-    """The whole of a session's home, or a refusal."""
+def delete(path, root=KEPT, leaf="home"):
+    """All of ROOT/<name>/LEAF, or a refusal. (tests/server clears its music with it too.)"""
     path = os.path.normpath(path)
-    parts = os.path.relpath(path, KEPT).split("/")
-    if len(parts) != 2 or parts[0].startswith("..") or parts[1] != "home":
-        raise RuntimeError(f"not a session's home, so not deleting it: {path}")
+    parts = os.path.relpath(path, root).split("/")
+    if len(parts) != 2 or parts[0].startswith("..") or parts[1] != leaf:
+        raise RuntimeError(f"not one of ours, so not deleting it: {path}")
     if not os.path.lexists(path):
         return
-    if os.path.realpath(path) != os.path.realpath(KEPT) + "/" + "/".join(parts):
+    if os.path.realpath(path) != os.path.realpath(root) + "/" + "/".join(parts):
         raise RuntimeError(f"reached through a link, so not deleting it: {path}")
     if there := mounts_in(os.path.realpath(path)) + mounts_in(path):
         raise RuntimeError(f"something is mounted in it, so not deleting it: {', '.join(there)}")

@@ -87,10 +87,10 @@ BUS = """<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration
 <policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy></busconfig>"""
 
 # Only these start by themselves on the session's bus: no file indexer, calendar, or anything else of the desktop's.
-# Never org.freedesktop.portal.Documents: it mounts a filesystem, and a second one has unmounted Luke's before.
+# (Nautilus is what the file chooser is.) Never org.freedesktop.portal.Documents: it mounts a filesystem, and a second one has unmounted Luke's before.
 SERVICES = ["ca.desrt.dconf", "org.freedesktop.portal.Desktop", "org.freedesktop.impl.portal.desktop.gnome",
             "org.freedesktop.impl.portal.desktop.gtk", "org.freedesktop.impl.portal.PermissionStore",
-            "org.freedesktop.portal.Flatpak", "org.gnome.Shell.Notifications"]
+            "org.freedesktop.portal.Flatpak", "org.gnome.Nautilus", "org.gnome.Shell.Notifications"]
 
 PIPEWIRE = """context.objects = [ { factory = adapter args = { factory.name = support.null-audio-sink node.name = "silent"
   node.description = "Silent speaker" media.class = Audio/Sink audio.position = [ FL FR ] monitor.channel-volumes = true

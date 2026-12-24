@@ -91,5 +91,10 @@ with d:
     bad += [] if ok else ["minimize"]
     d.window("show")
     check("maximise", lambda: d.window("maximize"), "", lambda: d.windows()[0]["maximized"])
+if not bad:
+    for f in os.listdir(f"{d.kept}/logs"):
+        os.unlink(f"{d.kept}/logs/{f}")
+    os.rmdir(f"{d.kept}/logs")
+    os.rmdir(d.kept)
 print(f"{len(bad)} failed: {bad}" if bad else "all passed", "- pictures in", out)
 sys.exit(bool(bad))
