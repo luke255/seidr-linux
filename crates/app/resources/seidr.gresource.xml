@@ -6,8 +6,11 @@
     <file compressed="true">style.css</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-cloud-off-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-downloaded-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-flame-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-heart-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-library-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-playing-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-queue-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-trophy-symbolic.svg</file>
   </gresource>
 </gresources>

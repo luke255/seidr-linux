@@ -1,0 +1,236 @@
+//! Home: rows of what the server has, and nothing it would recommend.
+
+use std::{cell::RefCell, rc::Rc, sync::Arc};
+
+use gtk::{gio, prelude::*};
+use seidr_core::{
+    load::Page as Which,
+    route::Tab,
+    server::model::{Album, Artist},
+    sort::{ArtistSort, Listed, PlaylistSort, artist_plays},
+    star::Starrable,
+};
+use seidr_i18n::{compare_names, tr};
+
+use super::{
+    Going, collection, follow,
+    line::{self, Line},
+    pictures::Size,
+};
+use crate::{
+    backend,
+    page::Page,
+    screens,
+    state::Kind,
+    widgets::{item::Item, shelf},
+    window::Window,
+};
+
+/// How many a row shows; See all has the rest.
+const MANY: usize = 15;
+/// Enough albums to rank everybody who's been played.
+const PLAYED: u32 = 500;
+
+struct Home {
+    page: gtk::glib::WeakRef<Page>,
+    window: gtk::glib::WeakRef<Window>,
+    rows: Rows,
+    going: Going,
+    shown: RefCell<Shown>,
+}
+
+struct Rows {
+    playlists: gio::ListStore,
+    starred: gio::ListStore,
+    shared: gio::ListStore,
+    new: gio::ListStore,
+    albums: gio::ListStore,
+    artists: gio::ListStore,
+    years: gio::ListStore,
+}
+
+/// What came last of each: one that fails keeps it.
+#[derive(Default)]
+struct Shown {
+    new: Vec<Album>,
+    played: Vec<Album>,
+    artists: Arc<Vec<Artist>>,
+    loaded: bool,
+}
+
+pub fn home(window: &Window) -> Page {
+    let page = Page::new(window, screens::title(Tab::Home));
+    let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["home"]).build();
+    let row = |title: &str, see_all: Option<&str>| {
+        let store = gio::ListStore::new::<Item>();
+        body.append(&shelf::new(title, &store, see_all, None));
+        store
+    };
+    let rows = Rows {
+        playlists: row(tr!(home_playlists), Some("win.library::playlists:recent")),
+        starred: row(tr!(home_starred), None),
+        shared: row(tr!(library_shared), Some("win.library::shared:recent")),
+        new: row(tr!(home_new), Some("win.library::albums:added")),
+        albums: row(tr!(library_tab_albums), Some("win.library::albums:plays")),
+        artists: row(tr!(library_tab_artists), Some("win.library::artists:plays")),
+        years: row(tr!(wrapped_past), None),
+    };
+    page.set_body(&body);
+    // Its rows appear as each arrives, so it never says it's loading, nor that it failed.
+    page.loader().ready();
+
+    let this = Rc::new(Home {
+        page: page.downgrade(),
+        window: window.downgrade(),
+        rows,
+        going: Going::default(),
+        shown: RefCell::default(),
+    });
+    let Ok(engine) = backend::engine() else { return page };
+    let library = &engine.library;
+    let again = |what: fn(&Home)| {
+        let this = Rc::downgrade(&this);
+        move || {
+            if let Some(this) = this.upgrade() {
+                what(&this);
+            }
+        }
+    };
+    let (a, b, c, d, e, f) = (
+        again(Home::playlists),
+        again(Home::playlists),
+        again(Home::playlists),
+        again(Home::playlists),
+        again(Home::starred),
+        again(Home::years),
+    );
+    let going = &this.going;
+    going.keep(follow(library.playlists(), move |_| a()));
+    going.keep(follow(engine.plays.watch(), move |_| b()));
+    going.keep(follow(library.stock(), move |_| c()));
+    going.keep(follow(library.loved(), move |_| d()));
+    going.keep(follow(library.stars(), move |_| e()));
+    going.keep(follow(library.wrapped(), move |_| f()));
+    collection::keep_fresh(&page, &this, |this| &this.going, Which::Home, None, load);
+    page
+}
+
+fn load(this: &Rc<Home>, quiet: bool) {
+    let (Ok(engine), Some(page)) = (backend::engine(), this.page.upgrade()) else { return };
+    page.set_refreshing(!quiet && this.shown.borrow().loaded);
+    let library = engine.library.clone();
+    // Each shows itself when it's in.
+    let lists = engine.spawn(async move {
+        library.refresh_playlists().await.ok();
+        library.refresh_stars().await;
+        library.refresh_stock().await;
+    });
+    let ask = |order: &'static str, size: u32| {
+        let library = engine.library.clone();
+        engine.spawn(async move { library.album_list(order, size).await.map(|seen| seen.into_inner()) })
+    };
+    let (new, played) = (ask("newest", MANY as u32), ask("frequent", PLAYED));
+    let library = engine.library.clone();
+    let artists = engine.spawn(async move { library.artists(false).await });
+    let weak = Rc::downgrade(this);
+    this.going.load(async move {
+        let tell = |f: &dyn Fn(&Home)| weak.upgrade().map(|this| f(&this));
+        if let Ok(new) = new.await {
+            tell(&|this| this.shown.borrow_mut().new.clone_from(&new));
+        }
+        tell(&Home::newest);
+        if let Ok(played) = played.await {
+            tell(&|this| this.shown.borrow_mut().played.clone_from(&played));
+        }
+        tell(&Home::albums);
+        if let Ok(artists) = artists.await {
+            tell(&|this| this.shown.borrow_mut().artists = artists.clone());
+        }
+        tell(&Home::artists);
+        lists.await;
+        tell(&|this| {
+            this.shown.borrow_mut().loaded = true;
+            if let Some(page) = this.page.upgrade() {
+                page.set_refreshing(false);
+            }
+        });
+    });
+}
+
+fn cards(albums: &[Album]) -> Vec<Line> {
+    albums.iter().take(MANY).map(|a| line::album(a, a.artist_line().to_owned())).collect()
+}
+
+impl Home {
+    fn newest(&self) {
+        line::refresh(&self.rows.new, &cards(&self.shown.borrow().new), Size::Card);
+    }
+
+    fn albums(&self) {
+        line::refresh(&self.rows.albums, &cards(&self.shown.borrow().played), Size::Card);
+    }
+
+    /// By the plays of their albums, as Library's Most played has them.
+    fn artists(&self) {
+        let shown = self.shown.borrow();
+        let plays = artist_plays(&shown.played);
+        let mut played: Vec<Artist> =
+            shown.artists.iter().filter(|a| plays.get(&a.id).is_some_and(|n| *n > 0)).cloned().collect();
+        ArtistSort::Plays.sort(&mut played, &plays, compare_names);
+        let lines: Vec<Line> = played.iter().take(MANY).map(|a| line::artist(a, line::albums(a))).collect();
+        line::refresh(&self.rows.artists, &lines, Size::Card);
+    }
+
+    /// Their own with the built-in ones among them, and everybody else's: always the last played first.
+    fn playlists(&self) {
+        let Ok(engine) = backend::engine() else { return };
+        let library = &engine.library;
+        let Some(all) = library.playlists().borrow().clone() else { return };
+        let (others, own): (Vec<_>, Vec<_>) = all.iter().cloned().partition(|p| library.is_others(p));
+        // The guest account has none of its own, so theirs are everybody else's.
+        let guest = self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Guest);
+        let (first, second) = if guest { (others, vec![]) } else { (own, others) };
+        let (stock, played) = (library.stock().borrow().clone(), engine.plays.watch().borrow().clone());
+        let loved = library.loved().borrow().newest.clone();
+        let mut built: Vec<_> = stock.keys().copied().collect();
+        if guest {
+            built.clear();
+        }
+        let lines = |playlists: &[_], built: &[_]| -> Vec<Line> {
+            let sorted = PlaylistSort::Recent.sort(playlists, &played, built, loved.as_deref(), compare_names);
+            let line = |l: &Listed| match l {
+                Listed::Server(p) => line::playlist(p, library.is_others(p)),
+                Listed::BuiltIn(s) => line::stock(*s, stock.get(s).map(|songs| songs.len())),
+            };
+            sorted.iter().take(MANY).map(line).collect()
+        };
+        line::refresh(&self.rows.playlists, &lines(&first, &built), Size::Card);
+        line::refresh(&self.rows.shared, &lines(&second, &[]), Size::Card);
+        self.starred();
+    }
+
+    /// Albums, artists and playlists together, the last starred first.
+    fn starred(&self) {
+        let Ok(engine) = backend::engine() else { return };
+        let library = &engine.library;
+        let playlists = library.playlists().borrow().clone().unwrap_or_default();
+        let (stock, stars) = (library.stock().borrow().clone(), library.stars().borrow().clone());
+        let line = |what: &Starrable| match what {
+            Starrable::Album(a) => Some(line::album(a, a.artist_line().to_owned())),
+            Starrable::Artist(a) => Some(line::artist(a, tr!(search_kind_artist).to_owned())),
+            // One that's hidden, or gone, isn't here either.
+            Starrable::Playlist(id) => {
+                playlists.iter().find(|p| p.id == *id).map(|p| line::playlist(p, library.is_others(p)))
+            }
+            Starrable::Stock(s) => stock.get(s).map(|songs| line::stock(*s, Some(songs.len()))),
+        };
+        let lines: Vec<Line> = stars.iter().filter_map(|star| line(&star.what)).collect();
+        line::refresh(&self.rows.starred, &lines, Size::Card);
+    }
+
+    fn years(&self) {
+        let Ok(engine) = backend::engine() else { return };
+        let lines: Vec<Line> = engine.library.past_years().iter().map(|w| line::playlist(&w.playlist, false)).collect();
+        line::refresh(&self.rows.years, &lines, Size::Card);
+    }
+}

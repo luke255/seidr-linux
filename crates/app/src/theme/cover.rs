@@ -47,7 +47,10 @@ fn keep(id: String, look: ArtLook) {
     });
 }
 
-/// From the cover's file, as the server sent it: ask for 900 px, the size the rules were tuned at. A failure isn't
+/// The size to ask for a cover in, to read it: what the rules were tuned at.
+pub const READ_AT: u32 = 900;
+
+/// From the cover's file, as the server sent it, at [`READ_AT`]. A failure isn't
 /// remembered, so try again when the server's back.
 pub async fn read_cover(id: &str, file: glib::Bytes) -> Result<ArtLook, glib::Error> {
     if let Some(look) = cached(id) {

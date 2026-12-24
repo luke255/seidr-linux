@@ -27,6 +27,9 @@ mod imp {
         pub subtitle: RefCell<String>,
         #[property(get, set, nullable)]
         pub cover: RefCell<Option<gdk::Paintable>>,
+        /// Which cover it is, to the server.
+        #[property(get, set)]
+        pub cover_id: RefCell<String>,
         /// Stands in for the cover.
         #[property(get, set)]
         pub icon: RefCell<String>,
@@ -53,7 +56,18 @@ mod imp {
         /// The page it opens (`album:123`), or nothing if the screen decides.
         #[property(get, set)]
         pub opens: RefCell<String>,
+        /// Not approved for a kid: a padlock where the menu would be.
+        #[property(get, set)]
+        pub locked: Cell<bool>,
+        /// It has no menu, in a list where others do.
+        #[property(get, set)]
+        pub menuless: Cell<bool>,
+        /// Over the first of a list's part, with `ListOptions::headings`.
+        #[property(get, set)]
+        pub heading: RefCell<String>,
         pub picture: RefCell<Option<Picture>>,
+        /// The picture on its way, for as long as somebody's looking.
+        pub fetching: RefCell<Option<Box<dyn std::any::Any>>>,
         pub on_screen: Cell<u32>,
     }
 
@@ -99,6 +113,24 @@ impl Item {
         self.imp().picture.replace(Some(picture.clone()));
     }
 
+    /// Another picture. What shows stays until it's here, if it's `newer`: the same one, changed.
+    pub fn change_picture(&self, picture: Option<&Picture>, newer: bool) {
+        let imp = self.imp();
+        imp.fetching.take();
+        if !newer {
+            self.set_cover(None::<gdk::Paintable>);
+        }
+        imp.picture.replace(picture.cloned());
+        if let Some(picture) = picture.filter(|_| self.is_shown()) {
+            picture(self);
+        }
+    }
+
+    /// Keeps `fetch` going until another's kept, or nothing shows this.
+    pub fn keep_fetching(&self, fetch: impl std::any::Any) {
+        self.imp().fetching.replace(Some(Box::new(fetch)));
+    }
+
     pub(super) fn shown(&self) {
         let imp = self.imp();
         imp.on_screen.set(imp.on_screen.get() + 1);
@@ -111,6 +143,9 @@ impl Item {
     pub(super) fn hidden(&self) {
         let imp = self.imp();
         imp.on_screen.set(imp.on_screen.get().saturating_sub(1));
+        if imp.on_screen.get() == 0 {
+            imp.fetching.take();
+        }
         if imp.on_screen.get() == 0 && imp.picture.borrow().is_some() {
             self.set_cover(None::<gdk::Paintable>);
         }

@@ -350,6 +350,7 @@ fn collection(window: &Window, title: &str, about: &str, art: usize, items: gio:
                     window.toasts().say(&format!("Playing {}", item.title()));
                 }
             })),
+            headings: false,
         },
     );
     page.set_body(&items);

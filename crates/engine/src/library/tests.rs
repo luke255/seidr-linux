@@ -64,8 +64,11 @@ impl World {
             "login" => return Answer::json(r#"{"token":"t"}"#),
             // Navidrome's own: the starred ones.
             "playlist" => {
-                return Answer::json(r#"[{"id":"One","starred":true,"starredAt":"2026-05-01T00:00:00.123456789Z"}]"#)
-                    .header("X-Total-Count", "1");
+                return Answer::json(
+                    r#"[{"id":"One","starred":true,"starredAt":"2026-05-01T00:00:00.123456789Z",
+                    "uploadedImage":"a.jpg","rules":{"all":[]}}]"#,
+                )
+                .header("X-Total-Count", "1");
             }
             "getPlaylists" => {
                 let bare = self.lists.iter().map(|l| {
@@ -323,6 +326,8 @@ async fn what_was_seen_is_there_at_once_with_no_server() {
     one.engine.library.playlist("One").await.expect("shows");
     one.engine.library.set_stock_maker(Arc::new(Maker::new(&["ok"])));
     one.engine.library.stock_songs(Stock::Anthems).await.expect("made");
+    let pictured = one.engine.library.pictures();
+    until("its picture", || pictured.borrow().own.contains("One")).await;
     a_moment().await;
     let Rig { engine, dir } = one;
     drop(engine);
@@ -336,6 +341,8 @@ async fn what_was_seen_is_there_at_once_with_no_server() {
     assert!(l.loved().borrow().songs.contains("ok"));
     assert_eq!(l.loved().borrow().newest.as_deref(), Some("2026-01-02T00:00:00.000Z"));
     assert_eq!(stock.borrow().get(&Stock::Anthems).map(|s| s.len()), Some(1));
+    let pictures = l.pictures().borrow().clone();
+    assert!(pictures.own.contains("One") && pictures.smart.contains("One"));
 }
 
 // LIB-056

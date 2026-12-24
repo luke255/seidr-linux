@@ -1,9 +1,12 @@
 //! Which screen a tab starts on and a route opens. A job that builds a screen puts it here.
 
-use seidr_core::route::{Route, Tab};
+use seidr_core::{
+    route::{Route, Tab},
+    stock::Stock,
+};
 use seidr_i18n::tr;
 
-use crate::{page::Page, window::Window};
+use crate::{browse, page::Page, window::Window};
 
 pub fn title(tab: Tab) -> &'static str {
     match tab {
@@ -27,7 +30,11 @@ pub fn first(window: &Window, tab: Tab) -> Page {
     if window.is_gallery() {
         return crate::gallery::first(window, tab);
     }
-    not_built(window, title(tab))
+    match tab {
+        Tab::Home => browse::home(window),
+        Tab::Search => browse::search(window),
+        Tab::Library => browse::library(window),
+    }
 }
 
 pub fn page(window: &Window, route: &Route) -> Page {
@@ -36,13 +43,17 @@ pub fn page(window: &Window, route: &Route) -> Page {
         return crate::gallery::page(window, route);
     }
     match route {
+        Route::Album(id) => browse::album(window, id),
+        Route::Artist(id) => browse::artist(window, id),
+        Route::Playlist(id) => browse::playlist(window, id),
+        Route::Stock(key) if Stock::of(key).is_some() => browse::stock(window, Stock::of(key).expect("just seen")),
         Route::Downloads => not_built(window, tr!(downloads_title)),
         Route::DeletedPlaylists => not_built(window, tr!(deleted_playlists)),
         _ => not_built(window, ""),
     }
 }
 
-/// Holds the place of a screen that isn't there yet. Nobody can sign in to see one.
+/// Holds the place of a screen that isn't there yet. Nothing opens one.
 fn not_built(window: &Window, title: &str) -> Page {
     let page = Page::new(window, title);
     page.loader().empty("audio-x-generic-symbolic", title, "", None);

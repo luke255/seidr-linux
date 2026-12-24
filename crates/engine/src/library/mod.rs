@@ -5,6 +5,7 @@
 //! Anything new that returns songs, albums, artists, playlists or pictures has to call [`Library::rules`].
 
 mod browse;
+mod pictures;
 mod plays;
 mod stars;
 mod stock;
@@ -23,9 +24,10 @@ use seidr_core::server::{Call, Error};
 use seidr_core::shelf::{self, Show, shelve};
 use seidr_core::star::Star;
 use seidr_core::stock::Stock;
-use seidr_core::wrapped::Wrapped;
+use seidr_core::wrapped::{Wrapped, is_current};
 use tokio::sync::watch;
 
+pub use pictures::Pictures;
 pub use plays::Plays;
 pub use stars::Loved;
 pub use stock::{Making, StockMaker};
@@ -62,6 +64,7 @@ pub struct Library {
     can_star_playlists: watch::Sender<bool>,
     songs: watch::Sender<Arc<SongIds>>,
     stock: watch::Sender<Arc<StockLists>>,
+    pictures: watch::Sender<Pictures>,
     maker: Mutex<Option<Arc<dyn StockMaker>>>,
 }
 
@@ -96,6 +99,7 @@ struct State {
     warmed: Option<Duration>,
     stock: StockLists,
     stocked: Option<Duration>,
+    pictures: Pictures,
 }
 
 impl State {
@@ -103,7 +107,8 @@ impl State {
         let on = |name: &str| who.and_then(|w| prefs.get(Store::Portable, &own(name, w))).as_deref() == Some("true");
         let show = Show { kids: on(KIDS), bad: on(BAD), others_private: on(OTHERS_PRIVATE) };
         let hearts = stars::Hearts::of(who, prefs);
-        State { who: who.cloned(), show, hearts, ..State::default() }
+        let pictures = Pictures::of(who, prefs);
+        State { who: who.cloned(), show, hearts, pictures, ..State::default() }
     }
 }
 
@@ -131,6 +136,7 @@ impl Library {
             can_star_playlists: watch::Sender::default(),
             songs: watch::Sender::default(),
             stock: watch::Sender::default(),
+            pictures: watch::Sender::default(),
             maker: Mutex::default(),
         });
         library.p.bus.hook(Arc::new(Follow(Arc::downgrade(&library))));
@@ -177,6 +183,7 @@ impl Library {
         self.publish_hearts(s);
         self.publish_songs(s);
         self.publish_stock(s);
+        self.publish_pictures(s);
     }
 
     fn publish_playlists(&self, s: &State) {
@@ -215,6 +222,12 @@ impl Library {
     /// The user's own Wrapped!s, newest year first.
     pub fn wrapped(&self) -> watch::Receiver<Arc<Vec<Wrapped>>> {
         self.wrapped.subscribe()
+    }
+
+    /// Those that have left the playlists for a row of their own.
+    pub fn past_years(&self) -> Vec<Wrapped> {
+        let today = jiff::ZonedDateTime::now().date();
+        self.wrapped.borrow().iter().filter(|w| !is_current(w.year, today)).cloned().collect()
     }
 
     /// Which songs each playlist has, so one whose songs are all downloaded some other way counts as downloaded.
@@ -358,7 +371,9 @@ impl Library {
         let mut returns = status.borrow().returns;
         let mut who = None;
         // Dropped, and so stopped, when somebody else takes over.
-        let mut _filling: Option<Task<()>> = None;
+        let (mut _filling, mut _looking): (Option<Task<()>>, Option<Task<()>>) = (None, None);
+        // A picture put on or taken off gives its playlist another cover.
+        let mut covers = vec![];
         loop {
             let now = in_use.borrow_and_update().now().cloned();
             if now != who {
@@ -368,7 +383,14 @@ impl Library {
             }
             tokio::select! {
                 gone = in_use.changed() => if gone.is_err() { return },
-                _ = listing.changed() => self.publish_playlists(&self.state()),
+                _ = listing.changed() => {
+                    self.publish_playlists(&self.state());
+                    let list = listing.borrow_and_update().as_ref().map(|l| l.playlists.clone()).unwrap_or_default();
+                    let now: Vec<_> = list.iter().map(|p| (p.id.clone(), p.cover_art.clone(), p.readonly)).collect();
+                    if std::mem::replace(&mut covers, now) != covers {
+                        _looking = Some(self.p.work.spawn(self.clone().look_at_pictures()));
+                    }
+                }
                 _ = status.changed() => {
                     let now = status.borrow_and_update().returns;
                     if std::mem::replace(&mut returns, now) != now && who.is_some() {
@@ -386,8 +408,15 @@ impl Library {
         self.catch_up().await;
     }
 
+    async fn look_at_pictures(self: Arc<Self>) {
+        if let Err(e) = self.refresh_pictures().await {
+            log::info!("playlists' pictures not fetched: {e}");
+        }
+    }
+
     async fn catch_up(self: Arc<Self>) {
         self.refresh_stars().await;
+        self.clone().look_at_pictures().await;
         self.refresh_stock().await;
     }
 }

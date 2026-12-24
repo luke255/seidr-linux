@@ -11,6 +11,9 @@ use super::cover::Cover;
 /// Narrower than this (its own pane, not the window; in `sp`), the picture goes on top.
 const NARROW: f64 = 460.0;
 const GAP: i32 = 24;
+/// The picture's size, in pixels.
+const SMALLEST: i32 = 120;
+const BIGGEST: i32 = 220;
 
 mod imp {
     use super::*;
@@ -20,6 +23,8 @@ mod imp {
     #[derive(Default)]
     pub struct Beside {
         pub cover: Cover,
+        /// Around the cover. Only a button once there's something for it to do.
+        pub place: gtk::Button,
         pub words: gtk::Box,
         pub narrow: Cell<Option<bool>>,
     }
@@ -38,12 +43,13 @@ mod imp {
     impl ObjectImpl for Beside {
         fn constructed(&self) {
             self.parent_constructed();
-            self.cover.set_parent(&*self.obj());
+            self.place.set_child(Some(&self.cover));
+            self.place.set_parent(&*self.obj());
             self.words.set_parent(&*self.obj());
         }
 
         fn dispose(&self) {
-            self.cover.unparent();
+            self.place.unparent();
             self.words.unparent();
         }
     }
@@ -54,11 +60,11 @@ mod imp {
         }
 
         fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
-            let cover = self.cover.size();
             if orientation == gtk::Orientation::Horizontal {
                 let (min, nat, ..) = self.words.measure(orientation, -1);
-                return (min.max(cover), nat + cover + GAP, -1, -1);
+                return (min.max(SMALLEST), nat + BIGGEST + GAP, -1, -1);
             }
+            let cover = self.cover_at(if for_size < 0 { i32::MAX } else { for_size });
             let words = |width: i32| self.words.measure(orientation, width).1;
             let height = if for_size < 0 || self.is_narrow(for_size) {
                 cover + GAP + words(for_size)
@@ -69,18 +75,18 @@ mod imp {
         }
 
         fn size_allocate(&self, width: i32, height: i32, _baseline: i32) {
-            let cover = self.cover.size();
+            let cover = self.cover_at(width);
             let narrow = self.is_narrow(width);
             let at = |widget: &gtk::Widget, x: i32, y: i32, w: i32, h: i32| {
                 widget.size_allocate(&gtk::Allocation::new(x, y, w, h), -1);
             };
             if narrow {
-                at(self.cover.upcast_ref(), (width - cover) / 2, 0, cover, cover);
+                at(self.place.upcast_ref(), (width - cover) / 2, 0, cover, cover);
                 at(self.words.upcast_ref(), 0, cover + GAP, width, height - cover - GAP);
             } else {
                 let rtl = self.obj().direction() == gtk::TextDirection::Rtl;
                 let (x, words) = if rtl { (width - cover, 0) } else { (0, cover + GAP) };
-                at(self.cover.upcast_ref(), x, (height - cover) / 2, cover, cover);
+                at(self.place.upcast_ref(), x, (height - cover) / 2, cover, cover);
                 at(self.words.upcast_ref(), words, 0, width - cover - GAP, height);
             }
             if self.narrow.replace(Some(narrow)) != Some(narrow) {
@@ -92,6 +98,12 @@ mod imp {
     }
 
     impl Beside {
+        /// How big the picture is when there's `width` for it all: small enough that songs start on the first screen.
+        fn cover_at(&self, width: i32) -> i32 {
+            let (part, most) = if self.is_narrow(width) { (0.6, BIGGEST) } else { (0.32, 200) };
+            ((f64::from(width) * part) as i32).clamp(SMALLEST, most)
+        }
+
         fn is_narrow(&self, width: i32) -> bool {
             f64::from(width) < adw::LengthUnit::Sp.to_px(NARROW, Some(&self.obj().settings()))
         }
@@ -103,6 +115,8 @@ mod imp {
             if let Some(label) = widget.downcast_ref::<gtk::Label>() {
                 label.set_xalign(if narrow { 0.5 } else { 0.0 });
                 label.set_justify(if narrow { gtk::Justification::Center } else { gtk::Justification::Left });
+            } else if widget.is::<gtk::Button>() {
+                widget.set_halign(if narrow { gtk::Align::Center } else { gtk::Align::Start });
             } else if let Some(buttons) = widget.downcast_ref::<adw::WrapBox>() {
                 buttons.set_align(if narrow { 0.5 } else { 0.0 });
             }
@@ -121,6 +135,8 @@ pub struct Hero {
     pub widget: Beside,
     pub cover: Cover,
     pub title: gtk::Label,
+    /// Whose album it is, which opens them.
+    pub by: gtk::Button,
     /// Whose it is, how many songs, how long.
     pub about: gtk::Label,
     /// Add buttons here. The first is what the page is for (Play, Shuffle): `suggested-action`, and the page's `set_main`.
@@ -131,7 +147,10 @@ impl Hero {
     pub fn new() -> Self {
         let widget: Beside = glib::Object::new();
         let cover = widget.imp().cover.clone();
-        cover.set_size(192);
+        let place = &widget.imp().place;
+        place.set_css_classes(&["flat", "hero-cover"]);
+        place.set_can_target(false);
+        place.set_focusable(false);
         cover.set_icon("audio-x-generic-symbolic");
         cover.add_css_class("big");
         let text = |class: &str| {
@@ -147,14 +166,25 @@ impl Hero {
         title.set_ellipsize(pango::EllipsizeMode::End);
         title.set_accessible_role(gtk::AccessibleRole::Heading);
         let about = text("dimmed");
+        let by = gtk::Button::builder().css_classes(["flat", "by"]).halign(gtk::Align::Start).visible(false).build();
         let buttons = adw::WrapBox::builder().child_spacing(12).line_spacing(12).margin_top(12).build();
         let words = &widget.imp().words;
         words.set_orientation(gtk::Orientation::Vertical);
         words.set_spacing(6);
         words.set_valign(gtk::Align::Center);
         words.append(&title);
+        words.append(&by);
         words.append(&about);
         words.append(&buttons);
-        Self { widget, cover, title, about, buttons }
+        Self { widget, cover, title, by, about, buttons }
+    }
+
+    /// Pressing the picture does something: `does` is what, for a tooltip.
+    pub fn on_cover(&self, does: &str, f: impl Fn() + 'static) {
+        let place = &self.widget.imp().place;
+        place.set_can_target(true);
+        place.set_focusable(true);
+        place.set_tooltip_text(Some(does));
+        place.connect_clicked(move |_| f());
     }
 }

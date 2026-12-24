@@ -21,6 +21,8 @@ pub struct ListOptions {
     pub menu: Option<MenuFor>,
     /// What pressing a row does. Without it, opens the page its item names.
     pub activate: Option<Activate>,
+    /// The items are lists of their own, each under the `heading` of its first, if it has one: an album's discs.
+    pub headings: bool,
 }
 
 fn pressed(view: &impl IsA<gtk::Widget>, item: &Item, activate: Option<&dyn Fn(&Item)>) {
@@ -66,7 +68,7 @@ fn parts(cell: &glib::Object) -> Option<(&gtk::ListItem, gtk::Box, Row)> {
 
 /// Rows, in a list as long as you like. Goes in a page with `set_body`.
 pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::ListView {
-    let ListOptions { header, menu, activate } = options;
+    let ListOptions { header, menu, activate, headings } = options;
     let factory = gtk::SignalListItemFactory::new();
     // A cell keeps the same child for good: GTK 4.24 crashes on End if one's swapped while it's being filled. So the header
     // goes into whichever cell shows it, over that cell's row.
@@ -105,16 +107,23 @@ pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::List
         }
     });
 
-    let model: gio::ListModel = if header.is_some() {
-        let top = gio::ListStore::new::<glib::Object>();
-        top.append(&glib::Object::new::<gtk::StringObject>());
-        let both = gio::ListStore::new::<gio::ListModel>();
-        both.append(&top);
-        both.append(items.upcast_ref::<gio::ListModel>());
-        gtk::FlattenListModel::new(Some(both)).upcast()
-    } else {
-        items.clone().upcast()
+    let one = |of: &glib::Object, kind: glib::Type| {
+        let list = gio::ListStore::with_type(kind);
+        list.append(of);
+        list.upcast::<gio::ListModel>()
     };
+    let lists = gio::ListModel::static_type();
+    let items = items.clone().upcast::<gio::ListModel>();
+    let mut parts = if headings { items.clone() } else { one(items.upcast_ref(), lists) };
+    if header.is_some() {
+        let top = one(glib::Object::new::<gtk::StringObject>().upcast_ref(), glib::Object::static_type());
+        let both = gio::ListStore::with_type(lists);
+        both.append(&one(top.upcast_ref(), lists));
+        both.append(&parts);
+        parts = gtk::FlattenListModel::new(Some(both)).upcast();
+    }
+    // Each list in it is a section, and its heading goes over it.
+    let model = gtk::FlattenListModel::new(Some(parts));
     let view = gtk::ListView::builder()
         .model(&gtk::NoSelection::new(Some(model)))
         .factory(&factory)
@@ -124,6 +133,9 @@ pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::List
         .vscroll_policy(gtk::ScrollablePolicy::Natural)
         .css_classes(["items"])
         .build();
+    if headings {
+        view.set_header_factory(Some(&heading_over_each()));
+    }
     view.connect_activate(move |view, position| {
         if let Some(item) = view.model().and_then(|m| m.item(position)).and_downcast::<Item>() {
             pressed(view, &item, activate.as_deref());
@@ -135,6 +147,30 @@ pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::List
         show_all_of(&header, &view);
     }
     view
+}
+
+fn heading_over_each() -> gtk::SignalListItemFactory {
+    let factory = gtk::SignalListItemFactory::new();
+    factory.connect_setup(|_, header| {
+        if let Some(header) = header.downcast_ref::<gtk::ListHeader>() {
+            let label = gtk::Label::builder()
+                .xalign(0.0)
+                .wrap(true)
+                .css_classes(["title-3", "part-heading"])
+                .accessible_role(gtk::AccessibleRole::Heading)
+                .build();
+            header.set_child(Some(&label));
+        }
+    });
+    factory.connect_bind(|_, header| {
+        let Some(header) = header.downcast_ref::<gtk::ListHeader>() else { return };
+        let words = header.item().and_downcast::<Item>().map(|first| first.heading()).unwrap_or_default();
+        if let Some(label) = header.child().and_downcast::<gtk::Label>() {
+            label.set_visible(!words.is_empty());
+            label.set_label(&words);
+        }
+    });
+    factory
 }
 
 /// The keyboard coming back up into a page's header shows the whole of it, not just the button it lands on.

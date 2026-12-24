@@ -1,0 +1,243 @@
+//! What an album's, a playlist's and a built-in playlist's page have in common: the picture, the facts, Play and Shuffle,
+//! and the songs. Also what keeps any page up to date.
+
+use std::{cell::RefCell, rc::Rc};
+
+use adw::prelude::*;
+use gtk::glib;
+use seidr_core::{load, route::Route, server::model::Song};
+use seidr_engine::bus::Edited;
+use seidr_i18n::tr;
+
+use super::{Going, Held, full_art, go, line, pictures, play, songs::Songs, star};
+use crate::{
+    backend,
+    page::Page,
+    state::Kind,
+    theme,
+    widgets::{
+        hero::Hero,
+        list::{self, ListOptions},
+    },
+    window::Window,
+};
+
+pub struct Collection {
+    pub page: glib::WeakRef<Page>,
+    pub window: glib::WeakRef<Window>,
+    pub hero: Hero,
+    pub songs: Rc<Songs>,
+    pub going: Going,
+    /// Play and Shuffle, if there's anything to play with.
+    buttons: Vec<gtk::Button>,
+    /// What the picture shows, and what's bringing it.
+    covers: RefCell<(Vec<String>, Option<Held>)>,
+    colour: RefCell<(Option<String>, Option<Held>)>,
+    starred: RefCell<Option<Held>>,
+}
+
+impl Collection {
+    /// `shuffle` first, or Play. `headings`: the songs come in parts.
+    pub fn new(window: &Window, shuffle: bool, headings: bool) -> (Page, Rc<Self>) {
+        let page = Page::new(window, "");
+        let hero = Hero::new();
+        let songs = Songs::new(window);
+        let mut buttons = vec![];
+        if play::can() {
+            for (shuffles, first) in [(shuffle, true), (!shuffle, false)] {
+                buttons.push(play_button(&songs, shuffles, first));
+            }
+        }
+        for button in &buttons {
+            hero.buttons.append(button);
+        }
+        let items: gtk::gio::ListModel = if headings { songs.parts.clone().upcast() } else { songs.first().upcast() };
+        let menu = songs.menu(&page);
+        let list = list::rows(
+            &items,
+            ListOptions {
+                header: Some(hero.widget.clone().upcast()),
+                menu: Some(menu),
+                activate: Some(songs.activate()),
+                headings,
+            },
+        );
+        page.set_body(&list);
+        page.title_is(&hero.title);
+        match buttons.first() {
+            Some(first) => page.set_main(first),
+            None => page.set_main(&list),
+        }
+        let this = Rc::new(Self {
+            page: page.downgrade(),
+            window: window.downgrade(),
+            hero,
+            songs,
+            going: Going::default(),
+            buttons,
+            covers: RefCell::default(),
+            colour: RefCell::default(),
+            starred: RefCell::default(),
+        });
+        let weak = Rc::downgrade(&this);
+        this.hero.on_cover(tr!(collection_show_art), move || {
+            let Some(this) = weak.upgrade() else { return };
+            let ids = this.covers.borrow().0.clone();
+            if let Some(window) = this.window.upgrade().filter(|_| !ids.is_empty()) {
+                let look = this.colour.borrow().0.as_deref().and_then(theme::cached);
+                full_art::open(&window, &ids, look);
+            }
+        });
+        (page, this)
+    }
+
+    /// The title and the facts, and whether anything here can be played.
+    pub fn say(&self, title: &str, facts: &str) {
+        if let Some(page) = self.page.upgrade() {
+            page.set_title(title);
+        }
+        self.hero.title.set_label(title);
+        self.hero.about.set_label(facts);
+        self.hero.about.set_visible(!facts.is_empty());
+    }
+
+    /// Whether a kid's looking.
+    pub fn kid(&self) -> bool {
+        self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Kid)
+    }
+
+    pub fn can_play(&self, songs: &[Song]) {
+        for button in &self.buttons {
+            button.set_sensitive(songs.iter().any(|s| !s.locked));
+        }
+    }
+
+    /// One picture, or a mosaic. The page takes the colours of `own`, a cover, and keeps the theme's without one.
+    pub fn picture(&self, ids: Vec<String>, own: Option<&str>) {
+        if self.covers.borrow().0 != ids {
+            let held = pictures::fill(&self.hero.cover, &ids, pictures::Size::Page);
+            self.covers.replace((ids, Some(held)));
+        }
+        if self.colour.borrow().0.as_deref() != own {
+            let Some(page) = self.page.upgrade() else { return };
+            let held = own.and_then(|id| pictures::colour(&page, id));
+            if own.is_none() {
+                page.tinted().show(None);
+            }
+            self.colour.replace((own.map(str::to_owned), held));
+        }
+    }
+
+    /// Puts the star in the header, once. Not for the guest account, which changes nothing.
+    pub fn star(&self, what: seidr_core::star::Starrable) {
+        let (Some(window), Some(page)) = (self.window.upgrade(), self.page.upgrade()) else { return };
+        if self.starred.borrow().is_some() || window.state().kind() == Some(Kind::Guest) {
+            return;
+        }
+        if let Some((button, held)) = star::button(&window, what) {
+            page.add_button(&button);
+            self.starred.replace(Some(held));
+        }
+    }
+}
+
+/// Play or Shuffle for all of `songs`: the page's main button says what it does, the other's just its picture.
+pub fn play_button(songs: &Rc<Songs>, shuffles: bool, first: bool) -> gtk::Button {
+    let (icon, words) = if shuffles {
+        ("media-playlist-shuffle-symbolic", tr!(common_shuffle_play))
+    } else {
+        ("media-playback-start-symbolic", if first { tr!(common_play) } else { tr!(common_play_in_order) })
+    };
+    let button = if first {
+        let content = adw::ButtonContent::builder().icon_name(icon).label(words).can_shrink(true).build();
+        gtk::Button::builder().child(&content).css_classes(["pill", "suggested-action"]).build()
+    } else {
+        gtk::Button::builder().icon_name(icon).tooltip_text(words).css_classes(["circular", "play-other"]).build()
+    };
+    button.set_valign(gtk::Align::Center);
+    let songs = Rc::downgrade(songs);
+    button.connect_clicked(move |_| {
+        if let Some(songs) = songs.upgrade() {
+            songs.play_all(shuffles);
+        }
+    });
+    button
+}
+
+/// `load(quiet)` when asked for (F5, Try again) and, quietly, whenever what's shown may have changed: the music, `edits`
+/// to a playlist, and the server coming back.
+pub fn keep_fresh<T: 'static>(
+    page: &Page,
+    this: &Rc<T>,
+    going: fn(&T) -> &Going,
+    which: load::Page,
+    edits: Option<String>,
+    load: fn(&Rc<T>, bool),
+) {
+    let Ok(engine) = backend::engine() else { return };
+    // The page holds `this`, which holds none of the page.
+    let ask = this.clone();
+    page.on_refresh(move || load(&ask, false));
+    let ask = Rc::downgrade(this);
+    page.loader().on_retry(move || {
+        if let Some(this) = ask.upgrade() {
+            load(&this, false);
+        }
+    });
+
+    let (weak, mut reloads) = (Rc::downgrade(this), engine.reloads(which));
+    going(this).keep(go(async move {
+        while reloads.next().await.is_some() {
+            let Some(this) = weak.upgrade() else { return };
+            load(&this, true);
+        }
+    }));
+    let (weak, mut status) = (Rc::downgrade(this), engine.status.watch());
+    going(this).keep(go(async move {
+        let mut returns = status.borrow_and_update().returns;
+        while status.changed().await.is_ok() {
+            let now = status.borrow_and_update().returns;
+            if std::mem::replace(&mut returns, now) != now {
+                let Some(this) = weak.upgrade() else { return };
+                load(&this, true);
+            }
+        }
+    }));
+    if let Some(id) = edits {
+        let (weak, mut edits) = (Rc::downgrade(this), engine.bus.edits());
+        going(this).keep(go(async move {
+            while let Some(edit) = edits.next().await {
+                if edit == Edited::Any || edit == Edited::One(id.clone()) {
+                    let Some(this) = weak.upgrade() else { return };
+                    load(&this, true);
+                }
+            }
+        }));
+    }
+    load(this, false);
+}
+
+/// "1 hr 5 min", "48 min".
+pub fn length(seconds: u32) -> String {
+    let (hours, minutes) = (seconds / 3600, seconds / 60 % 60);
+    if hours > 0 { tr!(common_duration_hr_min, hours, minutes) } else { tr!(common_duration_min, minutes) }
+}
+
+/// How many songs, for a kid how many of them are approved, and how long.
+pub fn facts(count: u32, songs: &[Song], seconds: u32, kid: bool) -> [String; 3] {
+    let approved = songs.iter().filter(|s| !s.locked).count();
+    let approved = if kid { tr!(common_approved_count, count = approved) } else { String::new() };
+    [line::songs(count as usize), approved, length(seconds)]
+}
+
+/// Makes the title a link to whoever's it is.
+pub fn by(hero: &Hero, name: &str, artist: Option<&str>) {
+    hero.by.set_visible(!name.is_empty());
+    let label = gtk::Label::builder().label(name).ellipsize(gtk::pango::EllipsizeMode::End).build();
+    hero.by.set_child(Some(&label));
+    hero.by.set_sensitive(artist.is_some());
+    if let Some(id) = artist {
+        hero.by.set_action_target_value(Some(&Route::Artist(id.to_owned()).to_string().to_variant()));
+        hero.by.set_action_name(Some("nav.open"));
+    }
+}

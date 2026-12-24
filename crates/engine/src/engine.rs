@@ -11,6 +11,7 @@ use tokio::time::Instant;
 
 use crate::accounts::Accounts;
 use crate::bus::{Bus, Edited, SyncAsk};
+use crate::choices::Choices;
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
 use crate::http::{Http, Limits, system_tls};
@@ -98,6 +99,7 @@ pub(crate) struct Seat {
     library: Arc<Library>,
     live: Live,
     plays: Arc<Plays>,
+    choices: Arc<Choices>,
     status: Arc<ServerStatus>,
     http: Arc<Http>,
     turn: Mutex<()>,
@@ -150,6 +152,7 @@ impl Seat {
             self.listing.clear();
             self.library.switched();
             self.plays.look();
+            self.choices.look();
             if self.in_use.borrow().now().is_none() {
                 // Hangs up.
                 self.http.renew();
@@ -173,6 +176,7 @@ pub struct Engine {
     pub(crate) listing: Arc<Listing>,
     pub live: Live,
     pub plays: Arc<Plays>,
+    pub choices: Arc<Choices>,
     pub prefs: Prefs,
     pub status: Arc<ServerStatus>,
     seat: Arc<Seat>,
@@ -261,6 +265,7 @@ impl Engine {
         ];
         going.extend(live.start(&in_use.subscribe(), &wakes.subscribe()));
         let plays = Arc::new(Plays::new(db.clone(), in_use.subscribe()));
+        let choices = Arc::new(Choices::new(prefs.clone(), in_use.subscribe()));
         let seat = Arc::new(Seat {
             in_use,
             clients: clients.clone(),
@@ -268,6 +273,7 @@ impl Engine {
             library: library.clone(),
             live: live.clone(),
             plays: plays.clone(),
+            choices: choices.clone(),
             status: status.clone(),
             http: http.clone(),
             turn: Mutex::default(),
@@ -283,6 +289,7 @@ impl Engine {
             clients,
             covers,
             plays,
+            choices,
             db,
             http,
             library,

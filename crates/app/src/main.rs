@@ -7,6 +7,7 @@ mod about;
 mod accounts;
 mod backend;
 mod banner;
+mod browse;
 mod config;
 #[cfg(feature = "gallery")]
 mod gallery;
@@ -80,7 +81,14 @@ fn show(app: &adw::Application) -> Window {
         let window = Window::new(app);
         backend::follow(&window);
         #[cfg(not(feature = "gallery"))]
-        backend::attend(&window);
+        {
+            // For looking at pages before there's a player.
+            #[cfg(debug_assertions)]
+            if std::env::var_os("SEIDR_PRETEND_PLAYER").is_some() {
+                browse::play::connect(std::rc::Rc::new(browse::play::Pretend(window.state())));
+            }
+            backend::attend(&window);
+        }
         #[cfg(feature = "gallery")]
         gallery::dress(&window);
         window

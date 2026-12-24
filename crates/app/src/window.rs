@@ -283,6 +283,7 @@ impl Window {
             // The same person with a new picture or name.
             return;
         }
+        crate::browse::pictures::forget();
         let signed_in = who.is_some();
         imp.who.replace(who);
         if signed_in && imp.shell.get().is_none() {
