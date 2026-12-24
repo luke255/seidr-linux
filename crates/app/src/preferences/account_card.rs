@@ -75,6 +75,7 @@ pub fn new(window: &Window) -> gtk::Box {
             sign_in.set_visible(account.as_ref().is_some_and(|a| a.kind != Kind::Guest));
             sign_out.set_hexpand(!sign_in.is_visible());
             sign_out.set_visible(account.is_some());
+            buttons.set_visible(account.is_some());
             let on = state.online() && account.is_some();
             dot.set_css_classes(&["dot", if on { "online" } else { "offline" }]);
             let said = if on { tr!(devices_connected) } else { tr!(settings_not_connected) };

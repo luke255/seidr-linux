@@ -217,9 +217,20 @@ pub fn dialog(window: &Window) -> adw::PreferencesDialog {
             to_the_end();
         }
     });
-    let handler = RefCell::new(Some(handler));
+    // They were somebody else's.
+    let whose = state.account().map(|a| a.id);
+    let left = state.connect_account_notify(glib::clone!(
+        #[weak]
+        dialog,
+        move |state| {
+            if state.account().map(|a| a.id) != whose {
+                dialog.force_close();
+            }
+        }
+    ));
+    let handlers = RefCell::new(Some([handler, left]));
     dialog.connect_closed(move |_| {
-        if let Some(handler) = handler.take() {
+        for handler in handlers.take().into_iter().flatten() {
             state.disconnect(handler);
         }
     });

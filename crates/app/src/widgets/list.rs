@@ -12,18 +12,15 @@ use crate::{nav, page::Page};
 /// The ⋮ menu for an item, made when it's asked for. `None`, or no entries, for no menu.
 pub type MenuFor = Rc<dyn Fn(&Item) -> Option<gio::Menu>>;
 
+pub type Activate = Box<dyn Fn(&Item)>;
+
+#[derive(Default)]
 pub struct ListOptions {
     /// Scrolls away with the rows: a playlist's picture and buttons, say.
     pub header: Option<gtk::Widget>,
     pub menu: Option<MenuFor>,
     /// What pressing a row does. Without it, opens the page its item names.
-    pub activate: Option<Box<dyn Fn(&Item)>>,
-}
-
-impl Default for ListOptions {
-    fn default() -> Self {
-        Self { header: None, menu: None, activate: None }
-    }
+    pub activate: Option<Activate>,
 }
 
 fn pressed(view: &impl IsA<gtk::Widget>, item: &Item, activate: Option<&dyn Fn(&Item)>) {

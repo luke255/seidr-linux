@@ -158,8 +158,10 @@ impl PlayerBar {
         });
         bar.add_controller(click);
 
-        let thin =
-            gtk::ProgressBar::builder().css_classes(["thin"]).accessible_role(gtk::AccessibleRole::Presentation).build();
+        let thin = gtk::ProgressBar::builder()
+            .css_classes(["thin"])
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build();
         let slip = glib::clone!(
             #[weak]
             thin,

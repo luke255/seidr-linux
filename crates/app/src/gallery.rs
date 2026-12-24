@@ -18,9 +18,10 @@ use crate::{
     nav,
     page::Page,
     preferences::{self, Part, Preferences, Shown},
-    screens, theme,
+    screens,
     sheets::Layer,
     state::{Account, Kind},
+    theme,
     toasts::Edit,
     widgets::{
         cover::Cover,
@@ -130,7 +131,7 @@ fn playlist(n: usize) -> Item {
     let (title, songs) = PLAYLISTS[n];
     let item = Item::opening(&Route::Playlist(n.to_string()), title, &tr!(library_songs, count = songs));
     item.set_cover(cover(n + 20));
-    if n % 3 == 0 {
+    if n.is_multiple_of(3) {
         item.set_badge("seidr-downloaded-symbolic");
         item.set_badge_label(tr!(common_downloaded));
     }

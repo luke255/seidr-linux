@@ -95,7 +95,8 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
 /// Keeps `state` told whether the server's there: the Offline pill, and rows that can't play without it.
 #[cfg_attr(feature = "gallery", allow(dead_code))]
 pub fn follow_status(state: &State) {
-    let mut status = ENGINE.with_borrow(|e| e.as_ref().expect("the engine is started before any window").status.watch());
+    let mut status =
+        ENGINE.with_borrow(|e| e.as_ref().expect("the engine is started before any window").status.watch());
     let state = state.downgrade();
     glib::spawn_future_local(async move {
         loop {

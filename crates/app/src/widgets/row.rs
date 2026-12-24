@@ -58,7 +58,8 @@ impl Row {
         row.add_css_class("item-row");
 
         let cover = Cover::new(COVER);
-        let number = gtk::Label::builder().width_chars(3).width_request(NUMBER).css_classes(["numeric", "dimmed"]).build();
+        let number =
+            gtk::Label::builder().width_chars(3).width_request(NUMBER).css_classes(["numeric", "dimmed"]).build();
         let playing = gtk::Image::builder()
             .icon_name("seidr-playing-symbolic")
             .css_classes(["accent"])
