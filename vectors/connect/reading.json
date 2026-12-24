@@ -1,0 +1,320 @@
+{
+ "about": "JSON a peer might send, as Android's host reads it: `means` with every field written, or `refused`, which ends the line. The oddities are kotlinx.serialization's, and every note and message goes through it.",
+ "from": ["connect/ConnectProtocol.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {
+   "name": "a hello up to 1.9.3 has no version",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\"}",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false}}
+  },
+  {
+   "name": "unknown fields",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":9,\"new\":{\"a\":[1,2]}}",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 9, "verify": false, "visit": false}}
+  },
+  {
+   "name": "type needn't come first",
+   "json": "{\"id\":\"tv\",\"type\":\"hello\",\"name\":\"TV\"}",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false}}
+  },
+  {"name": "an unknown message", "json": "{\"type\":\"dance\",\"id\":\"tv\"}", "out": {"refused": "IOException", "why": "Unreadable message"}},
+  {"name": "no type", "json": "{\"id\":\"tv\",\"name\":\"TV\"}", "out": {"refused": "IOException", "why": "Unreadable message"}},
+  {"name": "a type that isn't text", "json": "{\"type\":1}", "out": {"refused": "IOException", "why": "Unreadable message"}},
+  {
+   "name": "a field that must be there is missing",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\"}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "null where there must be something",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":null}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "null for a field with a default",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":null}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "null for one that may be",
+   "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"release\",\"to\":null}}",
+   "out": {"means": {"type": "op", "seq": 1, "op": {"type": "release", "to": null}}}
+  },
+  {
+   "name": "a number in quotes",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":\"6\"}",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 6, "verify": false, "visit": false}}
+  },
+  {
+   "name": "true in quotes",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"visit\":\"true\"}",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": true}}
+  },
+  {
+   "name": "a number for text",
+   "json": "{\"type\":\"hello\",\"id\":7,\"name\":\"TV\"}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "true for text",
+   "json": "{\"type\":\"hello\",\"id\":true,\"name\":\"TV\"}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "a whole number with a point",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":6.0}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "a whole number with an exponent",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":6e0}",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 6, "verify": false, "visit": false}}
+  },
+  {
+   "name": "a number too big",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":99999999999}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "the same key twice",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"name\":\"Telly\"}",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "Telly", "version": 2, "verify": false, "visit": false}}
+  },
+  {
+   "name": "a comma too many",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "text without quotes",
+   "json": "{\"type\":\"hello\",\"id\":tv,\"name\":\"TV\"}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "something after it",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\"} x",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "spaces round it",
+   "json": " \n{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\"}\n",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false}}
+  },
+  {"name": "a list", "json": "[]", "out": {"refused": "IOException", "why": "Unreadable message"}},
+  {"name": "nothing", "json": "", "out": {"refused": "IOException", "why": "Truncated message"}},
+  {"name": "null", "json": "null", "out": {"refused": "IOException", "why": "Unreadable message"}},
+  {
+   "name": "a raw line break in text",
+   "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"T\nV\"}",
+   "out": {"means": {"type": "hello", "id": "tv", "name": "T\nV", "version": 2, "verify": false, "visit": false}}
+  },
+  {
+   "name": "a sender that says no more than it needs",
+   "json": "{\"type\":\"guest\",\"url\":\"u\",\"username\":\"home\",\"password\":\"p\",\"session\":\"s\",\"kidOf\":\"robin\",\"once\":true,\"open\":true}",
+   "out": {
+    "means": {
+     "type": "guest",
+     "url": "u",
+     "username": "home",
+     "password": "p",
+     "session": "s",
+     "resume": false,
+     "theme": null,
+     "kidOf": "robin",
+     "private": false,
+     "once": true,
+     "open": true,
+     "members": []
+    }
+   }
+  },
+  {
+   "name": "an op",
+   "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"seek\",\"index\":0,\"positionMs\":9000}}",
+   "out": {"means": {"type": "op", "seq": 1, "op": {"type": "seek", "index": 0, "positionMs": 9000, "command": 0}}}
+  },
+  {
+   "name": "an unknown op",
+   "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"dance\"}}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "an op without its type",
+   "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"play\":true}}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "a volume from 1.16",
+   "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"volume\",\"volume\":5}}",
+   "out": {"means": {"type": "op", "seq": 1, "op": {"type": "volume", "volume": 5, "step": 0}}}
+  },
+  {
+   "name": "a song with no artist or album",
+   "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"add\",\"index\":0,\"entries\":[{\"key\":\"a|1\",\"songId\":\"a\",\"title\":\"A\"}]}}",
+   "out": {
+    "means": {
+     "type": "op",
+     "seq": 1,
+     "op": {
+      "type": "add",
+      "index": 0,
+      "entries": [
+       {
+        "key": "a|1",
+        "songId": "a",
+        "title": "A",
+        "artist": "",
+        "album": "",
+        "albumId": null,
+        "artistId": null,
+        "coverArt": null,
+        "duration": 0,
+        "user": false,
+        "ctxIndex": -1,
+        "ctxName": null,
+        "ctxPlaylist": null,
+        "ctxArt": null,
+        "trackGain": null,
+        "albumGain": null,
+        "by": null
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "a song with no title",
+   "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"add\",\"index\":0,\"entries\":[{\"key\":\"a|1\",\"songId\":\"a\"}]}}",
+   "out": {"refused": "IOException", "why": "Unreadable message"}
+  },
+  {
+   "name": "gains as whole numbers",
+   "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"add\",\"index\":0,\"entries\":[{\"key\":\"a|1\",\"songId\":\"a\",\"title\":\"A\",\"trackGain\":-7,\"albumGain\":1e-1}]}}",
+   "out": {
+    "means": {
+     "type": "op",
+     "seq": 1,
+     "op": {
+      "type": "add",
+      "index": 0,
+      "entries": [
+       {
+        "key": "a|1",
+        "songId": "a",
+        "title": "A",
+        "artist": "",
+        "album": "",
+        "albumId": null,
+        "artistId": null,
+        "coverArt": null,
+        "duration": 0,
+        "user": false,
+        "ctxIndex": -1,
+        "ctxName": null,
+        "ctxPlaylist": null,
+        "ctxArt": null,
+        "trackGain": -7.0,
+        "albumGain": 0.1,
+        "by": null
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "a state that says little",
+   "json": "{\"type\":\"state\",\"ack\":0,\"version\":1,\"index\":0,\"positionMs\":0,\"playWhenReady\":false,\"playbackState\":1,\"repeat\":0,\"shuffle\":false}",
+   "out": {
+    "means": {
+     "type": "state",
+     "ack": 0,
+     "version": 1,
+     "queue": null,
+     "index": 0,
+     "positionMs": 0,
+     "bufferedMs": 0,
+     "durationMs": 0,
+     "playWhenReady": false,
+     "playbackState": 1,
+     "repeat": 0,
+     "shuffle": false,
+     "volume": 0,
+     "maxVolume": 0,
+     "volumeSteps": false,
+     "session": null,
+     "members": null,
+     "requests": []
+    }
+   }
+  },
+  {
+   "name": "a state from 1.16, with no volumeSteps",
+   "json": "{\"type\":\"state\",\"ack\":0,\"version\":1,\"index\":0,\"positionMs\":0,\"playWhenReady\":false,\"playbackState\":1,\"repeat\":0,\"shuffle\":false,\"volume\":7,\"maxVolume\":15}",
+   "out": {
+    "means": {
+     "type": "state",
+     "ack": 0,
+     "version": 1,
+     "queue": null,
+     "index": 0,
+     "positionMs": 0,
+     "bufferedMs": 0,
+     "durationMs": 0,
+     "playWhenReady": false,
+     "playbackState": 1,
+     "repeat": 0,
+     "shuffle": false,
+     "volume": 7,
+     "maxVolume": 15,
+     "volumeSteps": false,
+     "session": null,
+     "members": null,
+     "requests": []
+    }
+   }
+  },
+  {
+   "name": "a field we don't know inside a member",
+   "json": "{\"type\":\"state\",\"ack\":0,\"version\":1,\"index\":0,\"positionMs\":0,\"playWhenReady\":false,\"playbackState\":1,\"repeat\":0,\"shuffle\":false,\"members\":[{\"session\":\"v\",\"user\":\"kit\",\"device\":\"d\",\"mood\":\"fine\"}]}",
+   "out": {
+    "means": {
+     "type": "state",
+     "ack": 0,
+     "version": 1,
+     "queue": null,
+     "index": 0,
+     "positionMs": 0,
+     "bufferedMs": 0,
+     "durationMs": 0,
+     "playWhenReady": false,
+     "playbackState": 1,
+     "repeat": 0,
+     "shuffle": false,
+     "volume": 0,
+     "maxVolume": 0,
+     "volumeSteps": false,
+     "session": null,
+     "members": [{"session": "v", "user": "kit", "device": "d", "kid": false, "ok": true, "ack": 0, "no": null, "since": 0}],
+     "requests": []
+    }
+   }
+  },
+  {
+   "name": "a share note of a later version is still a message",
+   "json": "{\"type\":\"shared\",\"note\":{\"v\":2,\"ask\":{\"session\":\"v\",\"device\":\"d\",\"toUser\":\"robin\",\"toDevice\":\"t\"}}}",
+   "out": {
+    "means": {
+     "type": "shared",
+     "note": {
+      "v": 2,
+      "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+      "room": null
+     }
+    }
+   }
+  }
+ ]
+}

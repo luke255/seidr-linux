@@ -4185,14 +4185,14 @@ msgstr "{size} wolnego miejsca na tym komputerze"
 #: linux
 msgctxt "downloads_wifi_only"
 msgid "Download on unmetered connections only"
-msgstr "Pobieraj tylko przez połączenia bez taryfy"
+msgstr "Pobieraj tylko przez połączenia nietaryfowe"
 
 #. Under "5 songs waiting" when a metered connection is what's holding them back.
 #. Android's English: Downloads on Wi-Fi only
 #: linux
 msgctxt "downloads_wifi_only_note"
 msgid "Downloads on unmetered connections only"
-msgstr "Pobieranie tylko przez połączenia bez taryfy"
+msgstr "Pobieranie tylko przez połączenia nietaryfowe"
 
 #. Under downloads_wifi_only. The phone is somebody's phone sharing its connection with this computer.
 #. Android's English: Turn off to also download on mobile data

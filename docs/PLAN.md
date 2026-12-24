@@ -53,17 +53,17 @@ Sizes are rows to build. A job over 60 rows is split between agents, by screen o
 | Job | Rows | What |
 | --- | --- | --- |
 | S0 | - | Prototypes, thrown away afterwards. (1) Gapless FLAC, with a seek just before the join and an audio tap: GStreamer's newer player has open bugs here. (2) projectM drawing inside GTK. (3) Bluetooth L2CAP and adverts from inside a Flatpak. (4) mDNS and a listening port in a Flatpak. (5) Closing the window with music on. (6) Driving the app from a test: click, type, screenshot. (7) Real Android messages recorded as `vectors/`. |
-| F1 | 26 | Project skeleton, translations (25 languages from Android's), Flatpak, tests and lint on every change, a throwaway Navidrome with made-up music |
+| F1 | 14 | Project skeleton, translations (25 languages from Android's), Flatpak, tests and lint on every change, a throwaway Navidrome with made-up music |
 
 **Phase A: a good online player**
 
 | Job | Rows | What | Needs |
 | --- | --- | --- | --- |
-| A1 | 85 | Server client, library, live events | F1 |
-| A2 | 107 | Accounts, picker, locks, keyring, certificates | A1 |
+| A1 | 86 | Server client, library, live events | F1 |
+| A2 | 108 | Accounts, picker, locks, keyring, certificates | A1 |
 | A3 | 99 | Playback, queue, fades, volume levelling, MPRIS | A1, S0 |
 | A4 | 71 | Window, navigation, colours | F1 |
-| A5 | 111 | Home, Library, Search, album, artist and playlist pages | A1, A4 |
+| A5 | 113 | Home, Library, Search, album, artist and playlist pages | A1, A4 |
 | A6 | 77 | Now Playing, lyrics, queue | A3, A4 |
 
 **Phase B: offline, editing and family**
@@ -71,30 +71,30 @@ Sizes are rows to build. A job over 60 rows is split between agents, by screen o
 | Job | Rows | What | Needs |
 | --- | --- | --- | --- |
 | B1 | 90 | Sync rules. Every Android sync test is ported before any file can be deleted | A1, A2 |
-| B2 | 72 | Downloads and their page | B1 |
+| B2 | 74 | Downloads and their page | B1 |
 | B3 | 30 | Playlist editing, on and offline | B1, A5 |
 | B4 | 44 | Loved, Anthems, Hot, Rediscover, playlist pictures | A5, B1 |
 | B5 | 65 | Smart playlists, earlier versions, recently deleted | B3 |
-| B6 | 76 | Kids, guest account, clean mode, reports | A2, A3, B1 |
+| B6 | 77 | Kids, guest account, clean mode, reports | A2, A3, B1 |
 | B7 | 55 | Settings sync and the rest of Preferences | A2 |
 
 **Phase C: other devices and people**
 
 | Job | Rows | What | Needs |
 | --- | --- | --- | --- |
-| C1 | 89 | Connect: be played on, sign in a device | A3, B6 |
+| C1 | 90 | Connect: be played on, sign in a device | A3, B6 |
 | C2 | 44 | Connect: play on another device | C1 |
 | C3 | 61 | Listening now, private listening | A5, B6 |
 | C4 | 30 | One queue per person | C2 |
-| C5 | 76 | Shared queues, over the server and Wi-Fi | C4 |
+| C5 | 78 | Shared queues, over the server and Wi-Fi | C4 |
 
 **Phase D: the rest**
 
 | Job | Rows | What | Needs |
 | --- | --- | --- | --- |
 | D1 | 34 | Google Cast | C2 |
-| D2 | 129 | Visualiser | A6, S0 |
-| D3 | 128 | Wrapped! and shared pictures | A5, A3 |
+| D2 | 130 | Visualiser | A6, S0 |
+| D3 | 129 | Wrapped! and shared pictures | A5, A3 |
 | D4 | 19 | Shared queues over Bluetooth | C5, S0 |
 
 **Phase E: finish.** Every row checked again in the installed Flatpak; animation, keyboard, screen reader and narrow-window

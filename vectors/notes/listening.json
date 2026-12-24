@@ -1,0 +1,86 @@
+{
+ "about": "The status list: ListeningRules.parse and encode. The comment is plain JSON.",
+ "from": ["data/ListeningRules.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {"fn": "encode", "name": "nobody", "means": {"v": 1, "devices": {}}, "comment": "{}"},
+  {
+   "fn": "encode",
+   "name": "two devices",
+   "means": {
+    "v": 1,
+    "devices": {
+     "77aa": {
+      "n": "Fold",
+      "k": "phone",
+      "o": {"k": "headphones", "n": null},
+      "s": "s1",
+      "p": "pl1",
+      "st": "play",
+      "pos": 61000,
+      "at": 1800000000000,
+      "u": 1800000200000,
+      "j": 1
+     },
+     "0b6f": {"n": "TV", "k": "tv", "o": null, "s": null, "p": null, "st": "stop", "pos": 0, "at": 0, "u": 0, "j": 0}
+    }
+   },
+   "comment": "{\"devices\":{\"77aa\":{\"n\":\"Fold\",\"k\":\"phone\",\"o\":{\"k\":\"headphones\"},\"s\":\"s1\",\"p\":\"pl1\",\"st\":\"play\",\"pos\":61000,\"at\":1800000000000,\"u\":1800000200000,\"j\":1},\"0b6f\":{\"n\":\"TV\",\"k\":\"tv\"}}}"
+  },
+  {
+   "fn": "encode",
+   "name": "on a speaker",
+   "means": {
+    "v": 1,
+    "devices": {
+     "77aa": {
+      "n": "Fold",
+      "k": "phone",
+      "o": {"k": "speaker", "n": "Kitchen"},
+      "s": "s1",
+      "p": null,
+      "st": "pause",
+      "pos": 0,
+      "at": 1800000000000,
+      "u": 1800000600000,
+      "j": 0
+     }
+    }
+   },
+   "comment": "{\"devices\":{\"77aa\":{\"n\":\"Fold\",\"k\":\"phone\",\"o\":{\"k\":\"speaker\",\"n\":\"Kitchen\"},\"s\":\"s1\",\"st\":\"pause\",\"at\":1800000000000,\"u\":1800000600000}}}"
+  },
+  {"fn": "parse", "name": "no comment", "comment": null, "out": null},
+  {"fn": "parse", "name": "blank", "comment": "  ", "out": null},
+  {"fn": "parse", "name": "someone's own words", "comment": "What I'm hearing", "out": null},
+  {"fn": "parse", "name": "empty", "comment": "{}", "out": {"v": 1, "devices": {}}},
+  {"fn": "parse", "name": "cut short", "comment": "{\"devices\":{\"77aa\":{\"n\":\"Fold\",\"k\":\"pho", "out": null},
+  {
+   "fn": "parse",
+   "name": "a later version is read all the same",
+   "comment": "{\"v\":2,\"devices\":{\"77aa\":{\"n\":\"Fold\",\"k\":\"phone\",\"st\":\"play\"}}}",
+   "out": {"v": 2, "devices": {"77aa": {"n": "Fold", "k": "phone", "o": null, "s": null, "p": null, "st": "play", "pos": 0, "at": 0, "u": 0, "j": 0}}}
+  },
+  {
+   "fn": "parse",
+   "name": "fields we don't know",
+   "comment": "{\"devices\":{\"77aa\":{\"n\":\"Fold\",\"k\":\"watch\",\"mood\":\"fine\",\"o\":{\"k\":\"hologram\"}}},\"x\":1}",
+   "out": {
+    "v": 1,
+    "devices": {"77aa": {"n": "Fold", "k": "watch", "o": {"k": "hologram", "n": null}, "s": null, "p": null, "st": "stop", "pos": 0, "at": 0, "u": 0, "j": 0}}
+   }
+  },
+  {
+   "fn": "parse",
+   "name": "one device without a name spoils the list",
+   "comment": "{\"devices\":{\"a\":{\"k\":\"phone\"},\"b\":{\"n\":\"TV\",\"k\":\"tv\"}}}",
+   "out": null
+  },
+  {
+   "fn": "parse",
+   "name": "a state we don't know",
+   "comment": "{\"devices\":{\"a\":{\"n\":\"TV\",\"k\":\"tv\",\"st\":\"dance\"}}}",
+   "out": {"v": 1, "devices": {"a": {"n": "TV", "k": "tv", "o": null, "s": null, "p": null, "st": "dance", "pos": 0, "at": 0, "u": 0, "j": 0}}}
+  },
+  {"fn": "parse", "name": "spaces round it", "comment": "\n {\"devices\":{}} ", "out": {"v": 1, "devices": {}}}
+ ]
+}

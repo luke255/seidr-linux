@@ -4162,21 +4162,21 @@ msgstr "{size} ledig på denne computer"
 #: linux
 msgctxt "downloads_wifi_only"
 msgid "Download on unmetered connections only"
-msgstr "Download kun via forbindelser uden dataforbrug"
+msgstr "Download kun via ikke-forbrugsafregnede forbindelser"
 
 #. Under "5 songs waiting" when a metered connection is what's holding them back.
 #. Android's English: Downloads on Wi-Fi only
 #: linux
 msgctxt "downloads_wifi_only_note"
 msgid "Downloads on unmetered connections only"
-msgstr "Downloader kun via forbindelser uden dataforbrug"
+msgstr "Downloader kun via ikke-forbrugsafregnede forbindelser"
 
 #. Under downloads_wifi_only. The phone is somebody's phone sharing its connection with this computer.
 #. Android's English: Turn off to also download on mobile data
 #: linux
 msgctxt "downloads_wifi_only_hint"
 msgid "Turn off to also download on metered ones, such as a phone's hotspot"
-msgstr "Slå fra for også at downloade via forbindelser med dataforbrug, f.eks. en telefons hotspot"
+msgstr "Slå fra for også at downloade via forbrugsafregnede forbindelser, f.eks. en telefons hotspot"
 
 #. Under "Nothing yet" on the Downloads page.
 #. Android's English: Switch on Download for a playlist or album to keep it on the phone.
@@ -4190,28 +4190,28 @@ msgstr "Slå Download til for en playliste eller et album for at have det liggen
 #: linux
 msgctxt "settings_downloads_storage_hint"
 msgid "Queue, storage per playlist, metered connections"
-msgstr "Kø, lagerplads pr. playliste, forbindelser med dataforbrug"
+msgstr "Kø, lagerplads pr. playliste, forbrugsafregnede forbindelser"
 
 #. In the offer to download the visualiser's presets, on a metered connection.
 #. Android's English: You're on mobile data.
 #: linux
 msgctxt "vis_pack_metered"
 msgid "You're on a metered connection."
-msgstr "Du er på en forbindelse med dataforbrug."
+msgstr "Du er på en forbrugsafregnet forbindelse."
 
 #. Switch in Settings, Playback and downloads.
 #. Android's English: Save mobile data
 #: linux
 msgctxt "settings_save_mobile_data"
 msgid "Save data on metered connections"
-msgstr "Spar data på forbindelser med dataforbrug"
+msgstr "Spar data på forbrugsafregnede forbindelser"
 
 #. Under settings_save_mobile_data.
 #. Android's English: On mobile data, songs that aren't downloaded stream at a lower bitrate, to suit the connection.
 #: linux
 msgctxt "settings_save_mobile_data_hint"
 msgid "On a metered connection, songs that aren't downloaded stream at a lower bitrate, to suit the connection."
-msgstr "På en forbindelse med dataforbrug streames sange, der ikke er downloadet, med lavere bitrate, der passer til forbindelsen."
+msgstr "På en forbrugsafregnet forbindelse streames sange, der ikke er downloadet, med lavere bitrate, der passer til forbindelsen."
 
 #. In Play on, with no other devices found yet.
 #. Android's English: Looking for devices. Open Seiðr on another device on the same Wi-Fi: one signed in as you, or one that isn't signed in.

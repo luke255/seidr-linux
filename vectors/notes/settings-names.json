@@ -1,0 +1,70 @@
+{
+ "about": "How the settings that follow someone are kept on a device (`prefs`: its preferences, name to value) and named in the synced list: Settings.chosen, choose and syncs. Every `choose` is robin's, on a device whose preferences are `here`; `changed` is what's different after, null for gone.",
+ "from": ["data/Settings.kt"],
+ "commit": "3714b632",
+ "here": {
+  "theme:robin": "teal",
+  "library_grid:robin": true,
+  "album_sort:robin": "recent",
+  "theme:kit": "red",
+  "wifi_only": true,
+  "recent_searches:robin": "[]",
+  "playlist_sorts:robin": "{\"pl1\":\"title:desc\",\"pl2\":\"custom\"}"
+ },
+ "cases": [
+  {"fn": "syncs", "in": "library_grid", "out": true},
+  {"fn": "syncs", "in": "share_listening", "out": true},
+  {"fn": "syncs", "in": "others_private_playlists", "out": true},
+  {"fn": "syncs", "in": "hide_kids_playlists", "out": true},
+  {"fn": "syncs", "in": "hide_bad_playlists", "out": true},
+  {"fn": "syncs", "in": "lyrics_lookup", "out": true},
+  {"fn": "syncs", "in": "advanced_settings", "out": true},
+  {"fn": "syncs", "in": "theme", "out": true},
+  {"fn": "syncs", "in": "playlists_sort", "out": true},
+  {"fn": "syncs", "in": "album_sort", "out": true},
+  {"fn": "syncs", "in": "artist_sort", "out": true},
+  {"fn": "syncs", "in": "playlist_sort_default", "out": true},
+  {"fn": "syncs", "in": "sort.pl1", "out": true},
+  {"fn": "syncs", "in": "sort.", "out": true},
+  {"fn": "syncs", "in": "library_shared", "out": false},
+  {"fn": "syncs", "in": "recent_searches", "out": false},
+  {"fn": "syncs", "in": "wifi_only", "out": false},
+  {"fn": "syncs", "in": "picture", "out": false},
+  {"fn": "syncs", "in": "played", "out": false},
+  {"fn": "syncs", "in": "", "out": false},
+  {
+   "fn": "chosen",
+   "name": "only theirs, and only what's synced",
+   "in": {"user": "robin", "prefs": "here"},
+   "out": {"album_sort": "recent", "library_grid": true, "sort.pl1": "title:desc", "sort.pl2": "custom", "theme": "teal"}
+  },
+  {"fn": "chosen", "name": "nothing yet", "in": {"user": "sam", "prefs": "here"}, "out": {}},
+  {"fn": "chosen", "name": "damaged orders", "in": {"user": "robin", "prefs": {"playlist_sorts:robin": "{nope"}}, "out": {}},
+  {
+   "fn": "choose",
+   "name": "a word and a switch",
+   "changes": {"theme": "red", "library_grid": false},
+   "changed": {"library_grid:robin": false, "theme:robin": "red"}
+  },
+  {
+   "fn": "choose",
+   "name": "back to the default",
+   "changes": {"theme": null, "library_grid": null, "album_sort": null},
+   "changed": {"theme:robin": null, "library_grid:robin": null, "album_sort:robin": null}
+  },
+  {
+   "fn": "choose",
+   "name": "the wrong kind is ignored",
+   "changes": {"theme": true, "library_grid": "false", "album_sort": 7, "sort.pl1": true},
+   "changed": {}
+  },
+  {"fn": "choose", "name": "names that aren't synced", "changes": {"wifi_only": false, "new": "x"}, "changed": {}},
+  {
+   "fn": "choose",
+   "name": "a playlist's order",
+   "changes": {"sort.pl1": "year:asc", "sort.pl3": "album:asc", "sort.pl2": null},
+   "changed": {"playlist_sorts:robin": "{\"pl1\":\"year:asc\",\"pl3\":\"album:asc\"}"}
+  },
+  {"fn": "choose", "name": "the same again", "changes": {"theme": "teal", "sort.pl1": "title:desc"}, "changed": {}}
+ ]
+}

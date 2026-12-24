@@ -1,0 +1,15 @@
+[package]
+name = "pmproto"
+version = "0.0.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.11", features = ["v4_24"] }
+glow = "0.16"
+libc = "0.2"
+png = "0.17"
+
+[profile.release]
+debug = 1

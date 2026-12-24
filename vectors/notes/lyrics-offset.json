@@ -1,0 +1,27 @@
+{
+ "about": "A song's lyrics offset, as the comment on a bookmark at position 0 (LyricsOffsets.format and parse). Milliseconds.",
+ "from": ["data/LyricsOffsets.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {"fn": "format", "in": 650, "out": "Seidr lyrics offset: +650ms"},
+  {"fn": "format", "in": -650, "out": "Seidr lyrics offset: -650ms"},
+  {"fn": "format", "in": 0, "out": "Seidr lyrics offset: +0ms"},
+  {"fn": "format", "in": 50, "out": "Seidr lyrics offset: +50ms"},
+  {"fn": "format", "in": -12000, "out": "Seidr lyrics offset: -12000ms"},
+  {"fn": "format", "in": 1234567, "out": "Seidr lyrics offset: +1234567ms"},
+  {"fn": "parse", "in": "Seidr lyrics offset: +650ms", "out": 650},
+  {"fn": "parse", "in": "Seidr lyrics offset: -650ms", "out": -650},
+  {"fn": "parse", "in": "Seidr lyrics offset: 650ms", "out": 650},
+  {"fn": "parse", "in": "  Seidr lyrics offset: +650ms\n", "out": 650},
+  {"fn": "parse", "in": "Seidr lyrics offset: +0ms", "out": 0},
+  {"fn": "parse", "in": "seidr lyrics offset: +650ms", "out": null},
+  {"fn": "parse", "in": "Seidr lyrics offset: +650 ms", "out": null},
+  {"fn": "parse", "in": "Seidr lyrics offset: +6.5ms", "out": null},
+  {"fn": "parse", "in": "Seidr lyrics offset: +650ms, about", "out": null},
+  {"fn": "parse", "in": "Seidr lyrics offset: --5ms", "out": null},
+  {"fn": "parse", "in": "Seidr lyrics offset: +99999999999999999999ms", "out": null},
+  {"fn": "parse", "in": "left off here", "out": null},
+  {"fn": "parse", "in": "", "out": null},
+  {"fn": "parse", "in": null, "out": null}
+ ]
+}

@@ -61,8 +61,8 @@ never deleting downloads on the strength of a bad response, are to be ported wit
 
 ## Building
 
-You need Flatpak, with the GNOME 51 SDK and its Rust extension (`org.gnome.Sdk//51` and
-`org.freedesktop.Sdk.Extension.rust-stable//26.08`, from Flathub). Nothing else is installed.
+You need `flatpak`, `flatpak-builder`, and from Flathub `org.gnome.Platform//51`, `org.gnome.Sdk//51` and
+`org.freedesktop.Sdk.Extension.rust-stable//26.08`. Nothing else is installed.
 
 ```sh
 # The development app, which installs beside the real one with its own data
