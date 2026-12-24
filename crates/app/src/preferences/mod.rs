@@ -13,6 +13,7 @@ use seidr_i18n::tr;
 
 use crate::{
     state::{Kind, State},
+    theme::ColourPicker,
     whats_new,
     window::Window,
 };
@@ -21,7 +22,7 @@ use crate::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Part {
     Accounts,
-    /// Job A4-colours puts the colour picker here, then "Only on this device" (advanced).
+    /// The colour picker, then "Only on this device" (advanced).
     Appearance,
     Visualiser,
     Playback,
@@ -121,6 +122,14 @@ pub fn switch(title: &str, hint: &str, icon: &str) -> adw::SwitchRow {
 
 /// Every job's rows.
 fn fill(preferences: &std::rc::Rc<Preferences>) {
+    let picker = ColourPicker::default();
+    for edge in ["margin-top", "margin-bottom", "margin-start", "margin-end"] {
+        picker.set_property(edge, 12);
+    }
+    let colour = adw::PreferencesRow::builder().title(tr!(settings_colour)).child(&picker).activatable(false).build();
+    // Tab goes to the colours themselves.
+    colour.set_focusable(false);
+    preferences.add(Part::Appearance, &colour, Shown::Always);
     let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
     news.connect_activated(glib::clone!(
         #[weak]

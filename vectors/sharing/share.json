@@ -1,0 +1,939 @@
+{
+ "about": "ShareRules. A queue is written as its entries' keys (the song's id is what's before the |); `*` marks one queued by hand, and @name who by.",
+ "from": ["share/ShareRules.kt"],
+ "commit": "3714b632",
+ "consts": {
+  "before": 10,
+  "after": 80,
+  "maxSet": 200,
+  "kidWaiting": 3,
+  "quietMs": 480000,
+  "memberQuietMs": 3600000,
+  "plays": 60,
+  "noSignal": "signal",
+  "noApproval": "approval"
+ },
+ "owedRoom": {
+  "device": "0b6f",
+  "members": [
+   {"session": "k", "user": "kit", "device": "d-k", "kid": false, "ok": true, "ack": 0, "no": null, "since": 200},
+   {"session": "k2", "user": " KIT ", "device": "d-k2", "kid": false, "ok": true, "ack": 0, "no": null, "since": 0},
+   {"session": "a", "user": "alex", "device": "d-a", "kid": false, "ok": true, "ack": 0, "no": null, "since": 0},
+   {"session": "x", "user": "sam", "device": "d-x", "kid": false, "ok": false, "ack": 0, "no": null, "since": 0}
+  ],
+  "state": {
+   "entries": [],
+   "index": 0,
+   "positionMs": 0,
+   "at": 0,
+   "durationMs": 0,
+   "play": false,
+   "playback": 1,
+   "repeat": 0,
+   "shuffle": false,
+   "volume": 0,
+   "maxVolume": 0,
+   "volumeSteps": false
+  },
+  "beat": 0,
+  "key": null,
+  "rev": 0,
+  "tag": null,
+  "played": [{"k": "s1|1", "s": 100, "c": 150}, {"k": "s2|1", "s": 200, "c": 250}, {"k": "s3|1", "s": 300, "c": 350}, {"k": "s4|1", "s": 400, "c": 450}],
+  "movedTo": null
+ },
+ "cases": [
+  {"fn": "window", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "index": 2, "before": 1, "after": 1}, "out": {"queue": "b|2 c|3 d|4", "index": 1}},
+  {"fn": "window", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "index": 0, "before": 1, "after": 1}, "out": {"queue": "a|1 b|2", "index": 0}},
+  {"fn": "window", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "index": 4, "before": 1, "after": 1}, "out": {"queue": "d|4 e|5", "index": 1}},
+  {"fn": "window", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "index": 9, "before": 1, "after": 1}, "out": {"queue": "d|4 e|5", "index": 1}},
+  {"fn": "window", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "index": -1, "before": 1, "after": 1}, "out": {"queue": "a|1 b|2", "index": 0}},
+  {"fn": "window", "in": {"queue": "", "index": 3, "before": 1, "after": 1}, "out": {"queue": "", "index": 0}},
+  {"fn": "window", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "index": 2, "before": 0, "after": 0}, "out": {"queue": "c|3", "index": 0}},
+  {"fn": "window", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "index": 2, "before": 10, "after": 80}, "out": {"queue": "a|1 b|2 c|3 d|4 e|5", "index": 2}},
+  {
+   "fn": "byKey",
+   "name": "set from the start",
+   "in": {
+    "op": {
+     "type": "set",
+     "entries": [
+      {
+       "key": "n|1",
+       "songId": "n",
+       "title": "Song n|1",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      },
+      {
+       "key": "n|2",
+       "songId": "n",
+       "title": "Song n|2",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      },
+      {
+       "key": "n|3",
+       "songId": "n",
+       "title": "Song n|3",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ],
+     "index": 0,
+     "positionMs": 500,
+     "play": null,
+     "shuffle": null,
+     "repeat": null
+    },
+    "queue": "a|1 b|2 c|3 d|4 e|5",
+    "current": 2,
+    "most": 2
+   },
+   "out": {
+    "type": "set",
+    "entries": [
+     {
+      "key": "n|1",
+      "songId": "n",
+      "title": "Song n|1",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     },
+     {
+      "key": "n|2",
+      "songId": "n",
+      "title": "Song n|2",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     }
+    ],
+    "positionMs": 500,
+    "shuffle": null
+   }
+  },
+  {
+   "fn": "byKey",
+   "name": "set from the second",
+   "in": {
+    "op": {
+     "type": "set",
+     "entries": [
+      {
+       "key": "n|1",
+       "songId": "n",
+       "title": "Song n|1",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      },
+      {
+       "key": "n|2",
+       "songId": "n",
+       "title": "Song n|2",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      },
+      {
+       "key": "n|3",
+       "songId": "n",
+       "title": "Song n|3",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ],
+     "index": 1,
+     "positionMs": 0,
+     "play": true,
+     "shuffle": true,
+     "repeat": 1
+    },
+    "queue": "a|1 b|2 c|3 d|4 e|5",
+    "current": 2,
+    "most": 2
+   },
+   "out": {
+    "type": "set",
+    "entries": [
+     {
+      "key": "n|2",
+      "songId": "n",
+      "title": "Song n|2",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     },
+     {
+      "key": "n|3",
+      "songId": "n",
+      "title": "Song n|3",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     }
+    ],
+    "positionMs": 0,
+    "shuffle": true
+   }
+  },
+  {
+   "fn": "byKey",
+   "name": "set past the end",
+   "in": {
+    "op": {
+     "type": "set",
+     "entries": [
+      {
+       "key": "n|1",
+       "songId": "n",
+       "title": "Song n|1",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      },
+      {
+       "key": "n|2",
+       "songId": "n",
+       "title": "Song n|2",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      },
+      {
+       "key": "n|3",
+       "songId": "n",
+       "title": "Song n|3",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ],
+     "index": 3,
+     "positionMs": 0,
+     "play": null,
+     "shuffle": null,
+     "repeat": null
+    },
+    "queue": "a|1 b|2 c|3 d|4 e|5",
+    "current": 2,
+    "most": 2
+   },
+   "out": null
+  },
+  {
+   "fn": "byKey",
+   "name": "add at the start",
+   "in": {
+    "op": {
+     "type": "add",
+     "index": 0,
+     "entries": [
+      {
+       "key": "n|1",
+       "songId": "n",
+       "title": "Song n|1",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      },
+      {
+       "key": "n|2",
+       "songId": "n",
+       "title": "Song n|2",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      },
+      {
+       "key": "n|3",
+       "songId": "n",
+       "title": "Song n|3",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ]
+    },
+    "queue": "a|1 b|2 c|3 d|4 e|5",
+    "current": 2,
+    "most": 2
+   },
+   "out": {
+    "type": "add",
+    "after": null,
+    "entries": [
+     {
+      "key": "n|1",
+      "songId": "n",
+      "title": "Song n|1",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     },
+     {
+      "key": "n|2",
+      "songId": "n",
+      "title": "Song n|2",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     }
+    ]
+   }
+  },
+  {
+   "fn": "byKey",
+   "name": "add in the middle",
+   "in": {
+    "op": {
+     "type": "add",
+     "index": 2,
+     "entries": [
+      {
+       "key": "n|1",
+       "songId": "n",
+       "title": "Song n|1",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ]
+    },
+    "queue": "a|1 b|2 c|3 d|4 e|5",
+    "current": 2,
+    "most": 2
+   },
+   "out": {
+    "type": "add",
+    "after": "b|2",
+    "entries": [
+     {
+      "key": "n|1",
+      "songId": "n",
+      "title": "Song n|1",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     }
+    ]
+   }
+  },
+  {
+   "fn": "byKey",
+   "name": "add past the end",
+   "in": {
+    "op": {
+     "type": "add",
+     "index": 99,
+     "entries": [
+      {
+       "key": "n|1",
+       "songId": "n",
+       "title": "Song n|1",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ]
+    },
+    "queue": "a|1 b|2 c|3 d|4 e|5",
+    "current": 2,
+    "most": 2
+   },
+   "out": {
+    "type": "add",
+    "after": "e|5",
+    "entries": [
+     {
+      "key": "n|1",
+      "songId": "n",
+      "title": "Song n|1",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     }
+    ]
+   }
+  },
+  {
+   "fn": "byKey",
+   "name": "add nothing",
+   "in": {"op": {"type": "add", "index": 1, "entries": []}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "add", "after": "a|1", "entries": []}
+  },
+  {
+   "fn": "byKey",
+   "name": "move down",
+   "in": {"op": {"type": "move", "from": 1, "to": 2, "newIndex": 3}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "move", "keys": ["b|2"], "after": "d|4"}
+  },
+  {
+   "fn": "byKey",
+   "name": "move up",
+   "in": {"op": {"type": "move", "from": 3, "to": 5, "newIndex": 0}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "move", "keys": ["d|4", "e|5"], "after": null}
+  },
+  {
+   "fn": "byKey",
+   "name": "move past the end",
+   "in": {"op": {"type": "move", "from": 0, "to": 1, "newIndex": 99}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "move", "keys": ["a|1"], "after": null}
+  },
+  {
+   "fn": "byKey",
+   "name": "move nothing",
+   "in": {"op": {"type": "move", "from": 9, "to": 10, "newIndex": 0}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": null
+  },
+  {
+   "fn": "byKey",
+   "name": "remove two",
+   "in": {"op": {"type": "remove", "from": 1, "to": 3}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "rm", "keys": ["b|2", "c|3"]}
+  },
+  {
+   "fn": "byKey",
+   "name": "remove past the end",
+   "in": {"op": {"type": "remove", "from": 4, "to": 9}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "rm", "keys": ["e|5"]}
+  },
+  {
+   "fn": "byKey",
+   "name": "remove nothing",
+   "in": {"op": {"type": "remove", "from": 9, "to": 10}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": null
+  },
+  {
+   "fn": "byKey",
+   "name": "seek in this song",
+   "in": {"op": {"type": "seek", "index": 2, "positionMs": 9000, "command": 0}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "go", "key": null, "positionMs": 9000}
+  },
+  {
+   "fn": "byKey",
+   "name": "seek to another",
+   "in": {"op": {"type": "seek", "index": 4, "positionMs": 0, "command": 0}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "go", "key": "e|5", "positionMs": 0}
+  },
+  {
+   "fn": "byKey",
+   "name": "seek past the end",
+   "in": {"op": {"type": "seek", "index": 9, "positionMs": 0, "command": 0}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "go", "key": null, "positionMs": 0}
+  },
+  {
+   "fn": "byKey",
+   "name": "previous item",
+   "in": {"op": {"type": "seek", "index": 1, "positionMs": 0, "command": 6}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "skip", "next": false, "from": "c|3"}
+  },
+  {
+   "fn": "byKey",
+   "name": "previous",
+   "in": {"op": {"type": "seek", "index": 1, "positionMs": 0, "command": 7}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "skip", "next": false, "from": "c|3"}
+  },
+  {
+   "fn": "byKey",
+   "name": "next item",
+   "in": {"op": {"type": "seek", "index": 3, "positionMs": 0, "command": 8}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "skip", "next": true, "from": "c|3"}
+  },
+  {
+   "fn": "byKey",
+   "name": "next",
+   "in": {"op": {"type": "seek", "index": 3, "positionMs": 0, "command": 9}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "skip", "next": true, "from": "c|3"}
+  },
+  {
+   "fn": "byKey",
+   "name": "seek by another command",
+   "in": {"op": {"type": "seek", "index": 4, "positionMs": 0, "command": 10}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "go", "key": "e|5", "positionMs": 0}
+  },
+  {
+   "fn": "byKey",
+   "name": "play",
+   "in": {"op": {"type": "play", "play": true}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "play", "play": true}
+  },
+  {
+   "fn": "byKey",
+   "name": "repeat",
+   "in": {"op": {"type": "repeat", "mode": 2}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "repeat", "mode": 2}
+  },
+  {
+   "fn": "byKey",
+   "name": "shuffle",
+   "in": {"op": {"type": "shuffle", "on": true}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "shuffle", "on": true}
+  },
+  {
+   "fn": "byKey",
+   "name": "volume",
+   "in": {"op": {"type": "volume", "volume": 5, "step": 1}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": {"type": "vol", "volume": 5, "step": 1}
+  },
+  {"fn": "byKey", "name": "prepare", "in": {"op": {"type": "prepare"}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2}, "out": null},
+  {"fn": "byKey", "name": "stop", "in": {"op": {"type": "stop"}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2}, "out": null},
+  {
+   "fn": "byKey",
+   "name": "release",
+   "in": {"op": {"type": "release", "to": null}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": null
+  },
+  {
+   "fn": "byKey",
+   "name": "private",
+   "in": {"op": {"type": "private", "on": true}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": null
+  },
+  {
+   "fn": "byKey",
+   "name": "answer",
+   "in": {"op": {"type": "answer", "session": "x", "letIn": true}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": null
+  },
+  {
+   "fn": "byKey",
+   "name": "let go",
+   "in": {"op": {"type": "letgo", "session": null}, "queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "most": 2},
+   "out": null
+  },
+  {"fn": "placeAfter", "name": "next", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "after": "c|3"}, "out": 3},
+  {"fn": "placeAfter", "name": "further on", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "after": "d|4"}, "out": 4},
+  {"fn": "placeAfter", "name": "last", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "after": "e|5"}, "out": 5},
+  {
+   "fn": "placeAfter",
+   "name": "one that's been: no further back than next",
+   "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "after": "a|1"},
+   "out": 3
+  },
+  {"fn": "placeAfter", "name": "one that's gone", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "after": "x|9"}, "out": 3},
+  {"fn": "placeAfter", "name": "the very start", "in": {"queue": "a|1 b|2 c|3 d|4 e|5", "current": 2, "after": null}, "out": 3},
+  {"fn": "placeAfter", "name": "an empty queue", "in": {"queue": "", "current": 0, "after": null}, "out": 0},
+  {"fn": "placeAfter", "name": "an empty queue, after something", "in": {"queue": "", "current": 0, "after": "a|1"}, "out": 0},
+  {"fn": "kidMayAdd", "name": "none waiting", "in": {"queue": "a|1 b|2 c|3", "current": 0, "user": "Kit", "songId": "x"}, "out": "OK"},
+  {"fn": "kidMayAdd", "name": "two waiting", "in": {"queue": "a|1 b|2*@kit c|3*@kit d|4", "current": 0, "user": "Kit", "songId": "x"}, "out": "OK"},
+  {
+   "fn": "kidMayAdd",
+   "name": "three waiting",
+   "in": {"queue": "a|1 b|2*@kit c|3*@KIT d|4*@kit", "current": 0, "user": "Kit", "songId": "x"},
+   "out": "TOO_MANY"
+  },
+  {
+   "fn": "kidMayAdd",
+   "name": "three, but one's been",
+   "in": {"queue": "b|2*@kit a|1 c|3*@kit d|4*@kit", "current": 1, "user": "Kit", "songId": "x"},
+   "out": "OK"
+  },
+  {
+   "fn": "kidMayAdd",
+   "name": "someone else's don't count",
+   "in": {"queue": "a|1 b|2*@alex c|3*@kit d|4*@kit", "current": 0, "user": "Kit", "songId": "x"},
+   "out": "OK"
+  },
+  {
+   "fn": "kidMayAdd",
+   "name": "there already, whoever by",
+   "in": {"queue": "a|1 b|2*@alex", "current": 0, "user": "Kit", "songId": "b"},
+   "out": "ALREADY_THERE"
+  },
+  {"fn": "kidMayAdd", "name": "only in the playlist", "in": {"queue": "a|1 b|2", "current": 0, "user": "Kit", "songId": "b"}, "out": "OK"},
+  {"fn": "kidMayAdd", "name": "the one playing", "in": {"queue": "a|1 b|2*", "current": 0, "user": "Kit", "songId": "a"}, "out": "OK"},
+  {
+   "fn": "kidMayAdd",
+   "name": "after a gap it isn't waiting",
+   "in": {"queue": "a|1 b|2*@kit c|3 d|4*@kit e|5*@kit", "current": 0, "user": "Kit", "songId": "d"},
+   "out": "OK"
+  },
+  {"fn": "kidPlace", "name": "nothing waiting", "in": {"queue": "a|1 z|9", "current": 0, "user": "kit", "kids": ["kit", "alex"]}, "out": 1},
+  {"fn": "kidPlace", "name": "after her own", "in": {"queue": "a|1 b|2*@kit z|9", "current": 0, "user": "kit", "kids": ["kit", "alex"]}, "out": 2},
+  {
+   "fn": "kidPlace",
+   "name": "in turn",
+   "in": {"queue": "a|1 b|2*@alex c|3*@alex d|4*@alex z|9", "current": 0, "user": "kit", "kids": ["kit", "alex"]},
+   "out": 2
+  },
+  {
+   "fn": "kidPlace",
+   "name": "second turn",
+   "in": {"queue": "a|1 b|2*@alex k|1*@kit c|3*@alex d|4*@alex z|9", "current": 0, "user": "kit", "kids": ["kit", "alex"]},
+   "out": 4
+  },
+  {
+   "fn": "kidPlace",
+   "name": "a grown-up's keep their place",
+   "in": {"queue": "a|1 g|1*@robin g|2*@robin b|2*@alex c|3*@alex z|9", "current": 0, "user": "kit", "kids": ["kit", "alex"]},
+   "out": 4
+  },
+  {
+   "fn": "kidPlace",
+   "name": "names in any case",
+   "in": {"queue": "a|1 b|2*@ALEX c|3*@Alex z|9", "current": 0, "user": "kit", "kids": ["kit", "alex"]},
+   "out": 2
+  },
+  {
+   "fn": "kidPlace",
+   "name": "queued by nobody we know",
+   "in": {"queue": "a|1 b|2* c|3* z|9", "current": 0, "user": "kit", "kids": ["kit", "alex"]},
+   "out": 3
+  },
+  {"fn": "kidPlace", "name": "an empty queue", "in": {"queue": "", "current": 0, "user": "kit", "kids": ["kit", "alex"]}, "out": 0},
+  {"fn": "kidPlace", "name": "turn 1: kit", "at": 1, "then": "a|0 kit|0 z|9"},
+  {"fn": "kidPlace", "name": "turn 2: kit", "at": 2, "then": "a|0 kit|0 kit|1 z|9"},
+  {"fn": "kidPlace", "name": "turn 3: alex", "at": 2, "then": "a|0 kit|0 alex|2 kit|1 z|9"},
+  {"fn": "kidPlace", "name": "turn 4: alex", "at": 4, "then": "a|0 kit|0 alex|2 kit|1 alex|3 z|9"},
+  {"fn": "kidPlace", "name": "turn 5: kit", "at": 5, "then": "a|0 kit|0 alex|2 kit|1 alex|3 kit|4 z|9"},
+  {"fn": "kidPlace", "name": "turn 6: alex", "at": 6, "then": "a|0 kit|0 alex|2 kit|1 alex|3 kit|4 alex|5 z|9"},
+  {"fn": "owed", "name": "since they were let in", "in": {"session": "k", "logged": []}, "out": ["s2|1@200", "s3|1@300", "s4|1@400"]},
+  {"fn": "owed", "name": "one logged already", "in": {"session": "k", "logged": ["s2|1@200"]}, "out": ["s3|1@300", "s4|1@400"]},
+  {"fn": "owed", "name": "their second device leaves it to the first", "in": {"session": "k2", "logged": []}, "out": []},
+  {"fn": "owed", "name": "from the start", "in": {"session": "a", "logged": []}, "out": ["s1|1@100", "s2|1@200", "s3|1@300", "s4|1@400"]},
+  {"fn": "owed", "name": "turned away", "in": {"session": "x", "logged": []}, "out": []},
+  {"fn": "owed", "name": "nobody we know", "in": {"session": "?", "logged": []}, "out": []},
+  {"fn": "people", "in": null, "out": ["kit", "alex"]},
+  {
+   "fn": "owed",
+   "name": "a first device that was turned away doesn't count",
+   "in": {
+    "members": [
+     {"session": "k0", "user": "kit", "ok": false, "since": 0},
+     {"session": "k", "user": "kit", "ok": true, "since": 200},
+     {"session": "k2", "user": " KIT ", "ok": true, "since": 0},
+     {"session": "a", "user": "alex", "ok": true, "since": 0},
+     {"session": "x", "user": "sam", "ok": false, "since": 0}
+    ],
+    "session": "k",
+    "logged": []
+   },
+   "out": ["s2|1@200", "s3|1@300", "s4|1@400"]
+  },
+  {
+   "fn": "rooms",
+   "now": 1800000000000,
+   "in": [
+    {
+     "what": "open",
+     "id": "1",
+     "name": "Seidr: Queue",
+     "owner": " Robin ",
+     "comment": "seidr1:H4sIAAAAAAAA/6tWKsrPz1WyqlZKSS3LTE5VslIySDJLU9JRSkpNLFGyMrQwQIDaWgDw+z5mLwAAAA=="
+    },
+    {
+     "what": "about to go quiet",
+     "id": "2",
+     "name": "Seidr: Queue",
+     "owner": "alex",
+     "comment": "seidr1:H4sIAAAAAAAA/6tWKsrPz1WyqlZKSS3LTE5VslIySDJLU9JRSkpNLFGyMjS3BAFTIwMDA8PaWgARqdDfLwAAAA=="
+    },
+    {
+     "what": "quiet",
+     "id": "3",
+     "name": "Seidr: Queue",
+     "owner": "sam",
+     "comment": "seidr1:H4sIAAAAAAAA/6tWKsrPz1WyqlZKSS3LTE5VslIySDJLU9JRSkpNLFGyMjS3BAFTIwMgqK0FACbDEt4vAAAA"
+    },
+    {
+     "what": "moved",
+     "id": "4",
+     "name": "Seidr: Queue",
+     "owner": "kit",
+     "comment": "seidr1:H4sIAAAAAAAA/6tWKsrPz1WyqlZKSS3LTE5VslIySDJLU9JRSkpNLFGyMrQwQAAdpdz8stSUkHygKnPzxESl2loAtWftL0AAAAA="
+    },
+    {
+     "what": "an ask",
+     "id": "5",
+     "name": "Seidr: Queue",
+     "owner": "kit",
+     "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACkzdIMktTqq0FAO+5B4FHAAAA"
+    },
+    {
+     "what": "nobody's",
+     "id": "6",
+     "name": "Seidr: Queue",
+     "owner": null,
+     "comment": "seidr1:H4sIAAAAAAAA/6tWKsrPz1WyqlZKSS3LTE5VslIySDJLU9JRSkpNLFGyMrQwQIDaWgDw+z5mLwAAAA=="
+    },
+    {"what": "not a note", "id": "7", "name": "Seidr: Queue", "owner": "kit", "comment": "x"},
+    {
+     "what": "another name",
+     "id": "8",
+     "name": "Road mix",
+     "owner": "kit",
+     "comment": "seidr1:H4sIAAAAAAAA/6tWKsrPz1WyqlZKSS3LTE5VslIySDJLU9JRSkpNLFGyMrQwQIDaWgDw+z5mLwAAAA=="
+    }
+   ],
+   "rooms": ["Robin", "alex"],
+   "posts": [
+    {"id": "1", "owner": "Robin"},
+    {"id": "2", "owner": "alex"},
+    {"id": "3", "owner": "sam"},
+    {"id": "4", "owner": "kit"},
+    {"id": "5", "owner": "kit"}
+   ]
+  },
+  {"fn": "same", "in": ["Kit", " kit "], "out": true},
+  {"fn": "same", "in": ["kit", "kitt"], "out": false},
+  {"fn": "same", "in": ["Zoë", "ZOË"], "out": true},
+  {"fn": "same", "in": ["zoë", "zoe"], "out": false},
+  {"fn": "same", "in": ["STRASSE", "straße"], "out": false},
+  {"fn": "same", "in": ["ẞ", "ß"], "out": true},
+  {"fn": "same", "in": ["İ", "i"], "out": true},
+  {"fn": "same", "in": ["ı", "I"], "out": true},
+  {"fn": "same", "in": ["Σ", "ς"], "out": true},
+  {"fn": "same", "in": ["", " "], "out": true},
+  {"fn": "same", "in": [null, null], "out": false},
+  {"fn": "same", "in": ["kit", null], "out": false}
+ ]
+}

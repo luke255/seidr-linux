@@ -5,5 +5,6 @@ pub mod art_pages;
 pub mod changelog;
 pub mod format;
 pub mod load;
+pub mod palette;
 pub mod route;
 pub mod version;

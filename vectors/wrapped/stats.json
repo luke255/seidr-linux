@@ -1,0 +1,750 @@
+{
+ "about": "WrappedRules: which playlists are a Wrapped!, and the stats in their comments. `today` is the date in every case. The comments are text, as they'd come.",
+ "from": ["data/Wrapped.kt"],
+ "commit": "3714b632",
+ "today": "2027-01-10",
+ "cases": [
+  {
+   "fn": "read",
+   "name": "robin's",
+   "in": {
+    "id": "w",
+    "name": "Seidr: Wrapped! 2026 (robin)",
+    "owner": "robin",
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": {"year": 2026, "name": "Wrapped! 2026"}
+  },
+  {
+   "fn": "read",
+   "name": "however it's spelled",
+   "in": {
+    "id": "w",
+    "name": " Seidr: Wrapped! 2026 ( Robin )",
+    "owner": " ROBIN ",
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": {"year": 2026, "name": "Wrapped! 2026"}
+  },
+  {
+   "fn": "read",
+   "name": "no owner given",
+   "in": {
+    "id": "w",
+    "name": "Seidr: Wrapped! 2026 (robin)",
+    "owner": null,
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": {"year": 2026, "name": "Wrapped! 2026"}
+  },
+  {
+   "fn": "read",
+   "name": "someone else's",
+   "in": {
+    "id": "w",
+    "name": "Seidr: Wrapped! 2026 (robin)",
+    "owner": "kit",
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": null
+  },
+  {
+   "fn": "read",
+   "name": "a year to come",
+   "in": {
+    "id": "w",
+    "name": "Seidr: Wrapped! 2028 (robin)",
+    "owner": "robin",
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": null
+  },
+  {
+   "fn": "read",
+   "name": "this year, begun",
+   "in": {
+    "id": "w",
+    "name": "Seidr: Wrapped! 2027 (robin)",
+    "owner": "robin",
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": {"year": 2027, "name": "Wrapped! 2027"}
+  },
+  {
+   "fn": "read",
+   "name": "before 1900",
+   "in": {
+    "id": "w",
+    "name": "Seidr: Wrapped! 1899 (robin)",
+    "owner": "robin",
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": null
+  },
+  {
+   "fn": "read",
+   "name": "no brackets",
+   "in": {
+    "id": "w",
+    "name": "Seidr: Wrapped! 2026",
+    "owner": "robin",
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": null
+  },
+  {
+   "fn": "read",
+   "name": "brackets in the name",
+   "in": {
+    "id": "w",
+    "name": "Seidr: Wrapped! 2026 (robin (kid))",
+    "owner": "robin (kid)",
+    "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+    "created": null
+   },
+   "out": {"year": 2026, "name": "Wrapped! 2026"}
+  },
+  {
+   "fn": "read",
+   "name": "no stats",
+   "in": {"id": "w", "name": "Seidr: Wrapped! 2026 (robin)", "owner": "robin", "comment": null, "created": null},
+   "out": null
+  },
+  {"fn": "displayName", "in": "Seidr: Wrapped! 2026 (robin)", "out": "Wrapped! 2026"},
+  {"fn": "displayName", "in": "Seidr: Wrapped! 0026 (x)", "out": "Wrapped! 26"},
+  {"fn": "displayName", "in": "Seidr: Wrapped! 2026", "out": "Seidr: Wrapped! 2026"},
+  {"fn": "displayName", "in": "Road mix", "out": "Road mix"},
+  {
+   "fn": "stats",
+   "name": "the lot",
+   "in": "{\"wrapped\":1,\"by\":\"seidr\",\"from\":\"2026-01-01\",\"to\":\"2026-11-30\",\"final\":true,\"minutes\":12345,\"genres\":7,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}],\"topArtists\":[{\"id\":\"a\",\"name\":\"The Made-Ups\",\"plays\":90}],\"topAlbums\":[{\"id\":\"al\",\"name\":\"Album One\",\"artist\":\"The Made-Ups\",\"plays\":50}],\"topGenres\":[{\"name\":\"Rock\",\"plays\":99}],\"months\":[1,2,3,4,5,6,7,8,9,10,11,0],\"topDay\":{\"date\":\"2026-05-05\",\"minutes\":300}}",
+   "out": {
+    "from": "2026-01-01",
+    "to": "2026-11-30",
+    "final": true,
+    "minutes": 12345,
+    "genres": 7,
+    "topSongs": [{"id": "s1", "name": "First Song", "artist": "The Made-Ups", "plays": 40}, {"id": "s2", "name": "Second Song", "artist": null, "plays": null}],
+    "topArtists": [{"id": "a", "name": "The Made-Ups", "artist": null, "plays": 90}],
+    "topAlbums": [{"id": "al", "name": "Album One", "artist": "The Made-Ups", "plays": 50}],
+    "topGenres": [{"id": null, "name": "Rock", "artist": null, "plays": 99}],
+    "months": [
+     ["2026-01", 1],
+     ["2026-02", 2],
+     ["2026-03", 3],
+     ["2026-04", 4],
+     ["2026-05", 5],
+     ["2026-06", 6],
+     ["2026-07", 7],
+     ["2026-08", 8],
+     ["2026-09", 9],
+     ["2026-10", 10],
+     ["2026-11", 11]
+    ],
+    "topDay": ["2026-05-05", 300],
+    "pages": ["INTRO", "MINUTES", "MONTHS", "GENRES", "ARTISTS", "ALBUM", "SONGS", "TOP_SONG", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "only what it must have",
+   "in": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [{"id": "s1", "name": "First Song", "artist": "The Made-Ups", "plays": 40}, {"id": "s2", "name": "Second Song", "artist": null, "plays": null}],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "SONGS", "TOP_SONG", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "no version",
+   "in": "{\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+   "out": null
+  },
+  {
+   "fn": "stats",
+   "name": "version 2",
+   "in": "{\"wrapped\":2,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+   "out": null
+  },
+  {
+   "fn": "stats",
+   "name": "the version as text, and with a point",
+   "in": "{\"wrapped\":\"1.0\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [{"id": "s1", "name": "First Song", "artist": "The Made-Ups", "plays": 40}, {"id": "s2", "name": "Second Song", "artist": null, "plays": null}],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "SONGS", "TOP_SONG", "SUMMARY"]
+   }
+  },
+  {"fn": "stats", "name": "nothing to show", "in": "{\"wrapped\":1,\"genres\":4}", "out": null},
+  {
+   "fn": "stats",
+   "name": "minutes alone",
+   "in": "{\"wrapped\":1,\"minutes\":5}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 5,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {"fn": "stats", "name": "not JSON", "in": "My year", "out": null},
+  {"fn": "stats", "name": "a list", "in": "[1]", "out": null},
+  {
+   "fn": "stats",
+   "name": "cut short",
+   "in": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]",
+   "out": null
+  },
+  {
+   "fn": "stats",
+   "name": "spaces round it",
+   "in": " {\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}\n",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [{"id": "s1", "name": "First Song", "artist": "The Made-Ups", "plays": 40}, {"id": "s2", "name": "Second Song", "artist": null, "plays": null}],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "SONGS", "TOP_SONG", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "numbers in quotes, with points, below nothing, too big",
+   "in": "{\"wrapped\":1,\"minutes\":\"90.9\",\"genres\":-1,\"topGenres\":[{\"name\":\"a\",\"plays\":0},{\"name\":\"b\",\"plays\":1000000001},{\"name\":\"c\",\"plays\":1000000000},{\"name\":\"d\",\"plays\":\"5d\"},{\"name\":\"e\",\"plays\":true}]}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 90,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [
+     {"id": null, "name": "a", "artist": null, "plays": null},
+     {"id": null, "name": "b", "artist": null, "plays": null},
+     {"id": null, "name": "c", "artist": null, "plays": 1000000000},
+     {"id": null, "name": "d", "artist": null, "plays": 5},
+     {"id": null, "name": "e", "artist": null, "plays": null}
+    ],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "GENRES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "dates: another year, not one, back to front",
+   "in": "{\"wrapped\":1,\"minutes\":1,\"from\":\"2025-01-01\",\"to\":\"2026-02-30\"}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 1,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "from after to",
+   "in": "{\"wrapped\":1,\"minutes\":1,\"from\":\"2026-06-01\",\"to\":\"2026-05-01\"}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 1,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "months of the time covered",
+   "in": "{\"wrapped\":1,\"from\":\"2026-03-05\",\"to\":\"2026-06-30\",\"months\":[9,9,1,2,3,4,9,9,9,9,9,9]}",
+   "out": {
+    "from": "2026-03-05",
+    "to": "2026-06-30",
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [["2026-03", 1], ["2026-04", 2], ["2026-05", 3], ["2026-06", 4]],
+    "topDay": null,
+    "pages": ["INTRO", "MONTHS", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "eleven months",
+   "in": "{\"wrapped\":1,\"minutes\":1,\"months\":[1,2,3,4,5,6,7,8,9,10,11]}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 1,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "one month with anything",
+   "in": "{\"wrapped\":1,\"minutes\":1,\"months\":[0,0,3,0,0,0,0,0,0,0,0,0]}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 1,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "a month that isn't a number",
+   "in": "{\"wrapped\":1,\"minutes\":1,\"months\":[1,2,\"x\",4,5,6,7,8,9,10,11,12]}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 1,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "a day of 25 hours, and one of none",
+   "in": "{\"wrapped\":1,\"minutes\":1,\"topDay\":{\"date\":\"2026-05-05\",\"minutes\":1500}}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 1,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "rows: six, and some with no name",
+   "in": "{\"wrapped\":1,\"topArtists\":[{\"id\":\"x\"},{\"name\":\" \"},5,{\"name\":\"a\"},{\"name\":\"b\"},{\"name\":\"c\"},{\"name\":\"d\"},{\"name\":\"e\"},{\"name\":\"f\"}]}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [
+     {"id": null, "name": "a", "artist": null, "plays": null},
+     {"id": null, "name": "b", "artist": null, "plays": null},
+     {"id": null, "name": "c", "artist": null, "plays": null},
+     {"id": null, "name": "d", "artist": null, "plays": null},
+     {"id": null, "name": "e", "artist": null, "plays": null}
+    ],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "ARTISTS", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "text: controls, spaces, numbers, over 200",
+   "in": "{\"wrapped\":1,\"topGenres\":[{\"name\":\" a\\n\\tb \"},{\"name\":7},{\"name\":null},{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}]}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [
+     {"id": null, "name": "a b", "artist": null, "plays": null},
+     {"id": null, "name": "7", "artist": null, "plays": null},
+     {
+      "id": null,
+      "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "artist": null,
+      "plays": null
+     }
+    ],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "GENRES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "final as text",
+   "in": "{\"wrapped\":1,\"minutes\":1,\"final\":\"false\"}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": false,
+    "minutes": 1,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "stats",
+   "name": "final as nonsense",
+   "in": "{\"wrapped\":1,\"minutes\":1,\"final\":0}",
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": 1,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "MINUTES", "SUMMARY"]
+   }
+  },
+  {"fn": "size", "name": "65536 letters", "comment": "{\"wrapped\":1,\"minutes\":1,\"x\":\"…\"}", "read": true},
+  {"fn": "size", "name": "65537 letters", "comment": "{\"wrapped\":1,\"minutes\":1,\"x\":\"…\"}", "read": false},
+  {
+   "fn": "extras",
+   "name": "two of ours: the older stays",
+   "in": {
+    "lists": [
+     {
+      "id": "a",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": "2026-12-03"
+     },
+     {
+      "id": "b",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": "2026-12-02"
+     }
+    ],
+    "user": "Robin"
+   },
+   "out": ["a"]
+  },
+  {
+   "fn": "extras",
+   "name": "made together: by id",
+   "in": {
+    "lists": [
+     {
+      "id": "b",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     },
+     {
+      "id": "a",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     }
+    ],
+    "user": "Robin"
+   },
+   "out": ["b"]
+  },
+  {
+   "fn": "extras",
+   "name": "a script's wins",
+   "in": {
+    "lists": [
+     {
+      "id": "a",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     },
+     {
+      "id": "b",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     }
+    ],
+    "user": "Robin"
+   },
+   "out": ["a"]
+  },
+  {
+   "fn": "extras",
+   "name": "a script's that doesn't read doesn't",
+   "in": {
+    "lists": [
+     {
+      "id": "a",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     },
+     {"id": "b", "name": "Seidr: Wrapped! 2026 (robin)", "owner": "robin", "comment": "{}", "created": null}
+    ],
+    "user": "Robin"
+   },
+   "out": []
+  },
+  {
+   "fn": "extras",
+   "name": "unfinished",
+   "in": {
+    "lists": [{"id": "a", "name": "Seidr: Wrapped! 2026 (robin)", "owner": "robin", "comment": "{\"by\":\"seidr\"}", "created": null}],
+    "user": "Robin"
+   },
+   "out": ["a"]
+  },
+  {
+   "fn": "extras",
+   "name": "someone else's, and other years",
+   "in": {
+    "lists": [
+     {
+      "id": "a",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "kit",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     },
+     {
+      "id": "b",
+      "name": "Seidr: Wrapped! 2025 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     },
+     {
+      "id": "c",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"by\":\"seidr\",\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     }
+    ],
+    "user": "Robin"
+   },
+   "out": []
+  },
+  {
+   "fn": "extras",
+   "name": "two of a script's",
+   "in": {
+    "lists": [
+     {
+      "id": "a",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     },
+     {
+      "id": "b",
+      "name": "Seidr: Wrapped! 2026 (robin)",
+      "owner": "robin",
+      "comment": "{\"wrapped\":1,\"topSongs\":[{\"id\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"plays\":40},{\"id\":\"s2\",\"title\":\"Second Song\"}]}",
+      "created": null
+     }
+    ],
+    "user": "Robin"
+   },
+   "out": []
+  },
+  {"fn": "isCurrent", "in": [2026, "2026-12-02"], "out": true},
+  {"fn": "isCurrent", "in": [2026, "2027-01-31"], "out": true},
+  {"fn": "isCurrent", "in": [2026, "2027-02-01"], "out": false},
+  {"fn": "isCurrent", "in": [2025, "2026-12-02"], "out": false},
+  {
+   "fn": "statsFor",
+   "name": "a kid's: s1 approved, s2 a safe title",
+   "in": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [
+     {"id": "s1", "name": "One", "artist": null, "plays": null},
+     {"id": "s2", "name": "Two", "artist": null, "plays": null},
+     {"id": null, "name": "Three", "artist": null, "plays": null}
+    ],
+    "topArtists": [{"id": "a", "name": "A", "artist": null, "plays": null}, {"id": "a2", "name": "B", "artist": null, "plays": null}],
+    "topAlbums": [
+     {"id": "al", "name": "C", "artist": null, "plays": null},
+     {"id": "al2", "name": "D", "artist": null, "plays": null},
+     {"id": "al3", "name": "E", "artist": null, "plays": null}
+    ],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "ARTISTS", "ALBUM", "SONGS", "TOP_SONG", "SUMMARY"]
+   },
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [{"id": "s1", "name": "One", "artist": null, "plays": null}],
+    "topArtists": [{"id": "a", "name": "A", "artist": null, "plays": null}],
+    "topAlbums": [{"id": "al", "name": "C", "artist": null, "plays": null}, {"id": "al2", "name": "D", "artist": null, "plays": null}],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "ARTISTS", "ALBUM", "TOP_SONG", "SUMMARY"]
+   }
+  },
+  {
+   "fn": "statsFor",
+   "name": "none given: the playlist's first five",
+   "in": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "SUMMARY"]
+   },
+   "songs": [
+    ["s1", "Song 1", "A1"],
+    ["s2", "Song 2", "A2"],
+    ["s3", "Song 3", "A3"],
+    ["s4", "Song 4", "A4"],
+    ["s5", "Song 5", "A5"],
+    ["s6", "Song 6", "A6"],
+    ["s7", "Song 7", "A7"]
+   ],
+   "out": {
+    "from": null,
+    "to": null,
+    "final": true,
+    "minutes": null,
+    "genres": null,
+    "topSongs": [
+     {"id": "s1", "name": "Song 1", "artist": "A1", "plays": null},
+     {"id": "s2", "name": "Song 2", "artist": "A2", "plays": null},
+     {"id": "s3", "name": "Song 3", "artist": "A3", "plays": null},
+     {"id": "s4", "name": "Song 4", "artist": "A4", "plays": null},
+     {"id": "s5", "name": "Song 5", "artist": "A5", "plays": null}
+    ],
+    "topArtists": [],
+    "topAlbums": [],
+    "topGenres": [],
+    "months": [],
+    "topDay": null,
+    "pages": ["INTRO", "SONGS", "TOP_SONG", "SUMMARY"]
+   }
+  }
+ ]
+}

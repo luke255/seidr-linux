@@ -1,0 +1,520 @@
+{
+ "about": "A shared queue's notes: ShareRules.encode and decode, `seidr1:` and the Base64 of the gzip of JSON. `comment` is one Android wrote; its gzip may be packed another way, so what must agree is that it reads as `means` and holds the JSON `json`. `means` has every field written.",
+ "from": ["share/ShareRules.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {
+   "fn": "encode",
+   "name": "an ask",
+   "means": {
+    "v": 1,
+    "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "room": null
+   },
+   "json": "{\"ask\":{\"session\":\"a-visit\",\"device\":\"77aa\",\"toUser\":\"robin\",\"toDevice\":\"0b6f\"}}",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslJK1C3LLM4sUdJRSkkty0xOBQqZmycmAvkl+aHFqUVAflF+UmYeWMAFpsQgySxNqbYWAMx9FrVQAAAA"
+  },
+  {
+   "fn": "encode",
+   "name": "a kid's ask, everything",
+   "means": {
+    "v": 1,
+    "ask": {
+     "session": "a-visit",
+     "device": "77aa",
+     "toUser": "robin",
+     "toDevice": "0b6f",
+     "kidOf": "sam",
+     "ops": [
+      {
+       "n": 1,
+       "o": {
+        "type": "add",
+        "after": "s1|k1",
+        "entries": [
+         {
+          "key": "s2|k2",
+          "songId": "s2",
+          "title": "Çà et là ♪",
+          "artist": "",
+          "album": "",
+          "albumId": null,
+          "artistId": null,
+          "coverArt": null,
+          "duration": 0,
+          "user": false,
+          "ctxIndex": -1,
+          "ctxName": null,
+          "ctxPlaylist": null,
+          "ctxArt": null,
+          "trackGain": null,
+          "albumGain": null,
+          "by": null
+         }
+        ]
+       }
+      }
+     ],
+     "beat": 1800000000000,
+     "key": "S0VZ"
+    },
+    "room": null
+   },
+   "json": "{\"ask\":{\"session\":\"a-visit\",\"device\":\"77aa\",\"toUser\":\"robin\",\"toDevice\":\"0b6f\",\"kidOf\":\"sam\",\"ops\":[{\"n\":1,\"o\":{\"type\":\"add\",\"after\":\"s1|k1\",\"entries\":[{\"key\":\"s2|k2\",\"songId\":\"s2\",\"title\":\"Çà et là ♪\",\"artist\":\"\",\"album\":\"\"}]}}],\"beat\":1800000000000,\"key\":\"S0VZ\"}}",
+   "comment": "seidr1:H4sIAAAAAAAA/0WNMQ7CMAxFr4I8F6llANSZhYkBwQBiSImLrJQG1QYJlcycgY2Za3ATToJTQGSJ3//2/y0YdpC3wMhMvoYcTP9ETAIJWDzRFlUajYxRFr9gbJQbX1DdCZPfSloMS1Uc2VmpyGav5A8M+boFjc2UYo+cD3HdWKu+KaXL4+ziMmWspSH83Dg8R2dwcQN12Ne7qe2E2EtSxZTn9XnvofQq/V63R0xshFjUinNVHPdxDJsQNgkUaNTJxun/Jd+aebpcQQhvKJBX2A4BAAA="
+  },
+  {
+   "fn": "encode",
+   "name": "every op",
+   "means": {
+    "v": 1,
+    "ask": {
+     "session": "a-visit",
+     "device": "77aa",
+     "toUser": "robin",
+     "toDevice": "0b6f",
+     "kidOf": null,
+     "ops": [
+      {
+       "n": 1,
+       "o": {
+        "type": "set",
+        "entries": [
+         {
+          "key": "s2|k2",
+          "songId": "s2",
+          "title": "Çà et là ♪",
+          "artist": "",
+          "album": "",
+          "albumId": null,
+          "artistId": null,
+          "coverArt": null,
+          "duration": 0,
+          "user": false,
+          "ctxIndex": -1,
+          "ctxName": null,
+          "ctxPlaylist": null,
+          "ctxArt": null,
+          "trackGain": null,
+          "albumGain": null,
+          "by": null
+         }
+        ],
+        "positionMs": 0,
+        "shuffle": null
+       }
+      },
+      {
+       "n": 2,
+       "o": {
+        "type": "set",
+        "entries": [
+         {
+          "key": "s2|k2",
+          "songId": "s2",
+          "title": "Çà et là ♪",
+          "artist": "",
+          "album": "",
+          "albumId": null,
+          "artistId": null,
+          "coverArt": null,
+          "duration": 0,
+          "user": false,
+          "ctxIndex": -1,
+          "ctxName": null,
+          "ctxPlaylist": null,
+          "ctxArt": null,
+          "trackGain": null,
+          "albumGain": null,
+          "by": null
+         }
+        ],
+        "positionMs": 5000,
+        "shuffle": false
+       }
+      },
+      {
+       "n": 3,
+       "o": {
+        "type": "add",
+        "after": null,
+        "entries": [
+         {
+          "key": "s2|k2",
+          "songId": "s2",
+          "title": "Çà et là ♪",
+          "artist": "",
+          "album": "",
+          "albumId": null,
+          "artistId": null,
+          "coverArt": null,
+          "duration": 0,
+          "user": false,
+          "ctxIndex": -1,
+          "ctxName": null,
+          "ctxPlaylist": null,
+          "ctxArt": null,
+          "trackGain": null,
+          "albumGain": null,
+          "by": null
+         }
+        ]
+       }
+      },
+      {"n": 4, "o": {"type": "move", "keys": ["s1|k1", "s2|k2"], "after": null}},
+      {"n": 5, "o": {"type": "move", "keys": ["s1|k1"], "after": "s2|k2"}},
+      {"n": 6, "o": {"type": "rm", "keys": ["s1|k1"]}},
+      {"n": 7, "o": {"type": "go", "key": null, "positionMs": 9000}},
+      {"n": 8, "o": {"type": "go", "key": "s1|k1", "positionMs": 0}},
+      {"n": 9, "o": {"type": "skip", "next": true, "from": "s1|k1"}},
+      {"n": 10, "o": {"type": "skip", "next": false, "from": null}},
+      {"n": 11, "o": {"type": "play", "play": false}},
+      {"n": 12, "o": {"type": "repeat", "mode": 1}},
+      {"n": 13, "o": {"type": "shuffle", "on": true}},
+      {"n": 14, "o": {"type": "vol", "volume": 5, "step": 0}},
+      {"n": 15, "o": {"type": "vol", "volume": 5, "step": -1}}
+     ],
+     "beat": 0,
+     "key": null
+    },
+    "room": null
+   },
+   "json": "{\"ask\":{\"session\":\"a-visit\",\"device\":\"77aa\",\"toUser\":\"robin\",\"toDevice\":\"0b6f\",\"ops\":[{\"n\":1,\"o\":{\"type\":\"set\",\"entries\":[{\"key\":\"s2|k2\",\"songId\":\"s2\",\"title\":\"Çà et là ♪\",\"artist\":\"\",\"album\":\"\"}]}},{\"n\":2,\"o\":{\"type\":\"set\",\"entries\":[{\"key\":\"s2|k2\",\"songId\":\"s2\",\"title\":\"Çà et là ♪\",\"artist\":\"\",\"album\":\"\"}],\"positionMs\":5000,\"shuffle\":false}},{\"n\":3,\"o\":{\"type\":\"add\",\"after\":null,\"entries\":[{\"key\":\"s2|k2\",\"songId\":\"s2\",\"title\":\"Çà et là ♪\",\"artist\":\"\",\"album\":\"\"}]}},{\"n\":4,\"o\":{\"type\":\"move\",\"keys\":[\"s1|k1\",\"s2|k2\"],\"after\":null}},{\"n\":5,\"o\":{\"type\":\"move\",\"keys\":[\"s1|k1\"],\"after\":\"s2|k2\"}},{\"n\":6,\"o\":{\"type\":\"rm\",\"keys\":[\"s1|k1\"]}},{\"n\":7,\"o\":{\"type\":\"go\",\"key\":null,\"positionMs\":9000}},{\"n\":8,\"o\":{\"type\":\"go\",\"key\":\"s1|k1\",\"positionMs\":0}},{\"n\":9,\"o\":{\"type\":\"skip\",\"next\":true,\"from\":\"s1|k1\"}},{\"n\":10,\"o\":{\"type\":\"skip\",\"next\":false,\"from\":null}},{\"n\":11,\"o\":{\"type\":\"play\",\"play\":false}},{\"n\":12,\"o\":{\"type\":\"repeat\",\"mode\":1}},{\"n\":13,\"o\":{\"type\":\"shuffle\",\"on\":true}},{\"n\":14,\"o\":{\"type\":\"vol\",\"volume\":5}},{\"n\":15,\"o\":{\"type\":\"vol\",\"volume\":5,\"step\":-1}}]}}",
+   "comment": "seidr1:H4sIAAAAAAAA/71TsU7DMBD9lcpzKsWFtDQzCwMjE+rgkkux4sSW7UREbWe+gY2Z3+if8CXcpTg0QVRMXWLf+b135+fLlglXsHTLHDgndcVSJqaNdNKziGXQyCfA1GIhBMZePziwGFu9llWXuA2QeD3PMaONY+njlqEQx4iUfWsI4IAkofJWwhFTQEv52a6Y4YnT1eYu6xKkLL0i1uH18D4BP1G4fL594ImwXjqPR7RX67qk7X6130dd1dlFq0bMaPQKjbtH9SSOY5R8rvOcZHKhHIS+roZ9iSwjpdyTn1Wt1AWsuR62UOoGEIilqCZzfFdwKtYVXQ2aCwrJPxR+mN9SgTwfkm35mxqgiyF0o4/Q4NSp50v0PNBu/qL1lztl9rTlaGQKaRBawQta6W0NEcutLnuVQOPxGV739oF4aiEf/RZGiZYao2U4MXw0yhYMCJrmUmcY8x43Gq0wf5itjhfokaMJaLRCFH7rEsOkhyVnYTgiHgxLp9gBvtgX9GOiokIEAAA="
+  },
+  {
+   "fn": "encode",
+   "name": "a room, nothing playing",
+   "means": {
+    "v": 1,
+    "ask": null,
+    "room": {
+     "device": "0b6f",
+     "members": [],
+     "state": {
+      "entries": [],
+      "index": 0,
+      "positionMs": 0,
+      "at": 0,
+      "durationMs": 0,
+      "play": false,
+      "playback": 1,
+      "repeat": 0,
+      "shuffle": false,
+      "volume": 0,
+      "maxVolume": 0,
+      "volumeSteps": false
+     },
+     "beat": 0,
+     "key": null,
+     "rev": 0,
+     "tag": null,
+     "played": [],
+     "movedTo": null
+    }
+   },
+   "json": "{\"room\":{\"device\":\"0b6f\"}}",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWKsrPz1WyqlZKSS3LTE5VslIySDJLU6qtBQBjhbalGgAAAA=="
+  },
+  {
+   "fn": "encode",
+   "name": "a room, everything",
+   "means": {
+    "v": 1,
+    "ask": null,
+    "room": {
+     "device": "0b6f",
+     "members": [
+      {
+       "session": "a-visit",
+       "user": "kit",
+       "device": "77aa",
+       "kid": true,
+       "ok": true,
+       "ack": 3,
+       "no": {"n": 2, "why": "signal"},
+       "since": 1800000000000
+      },
+      {"session": "b", "user": "alex", "device": "88bb", "kid": false, "ok": false, "ack": 0, "no": null, "since": 0}
+     ],
+     "state": {
+      "entries": [
+       {
+        "key": "s1|k1",
+        "songId": "s1",
+        "title": "First Song",
+        "artist": "The Made-Ups",
+        "album": "Album One",
+        "albumId": "al1",
+        "artistId": "ar1",
+        "coverArt": "mf-s1_0",
+        "duration": 201,
+        "user": true,
+        "ctxIndex": 4,
+        "ctxName": "Road mix",
+        "ctxPlaylist": "pl1",
+        "ctxArt": "pl-pl1_0",
+        "trackGain": -7.5,
+        "albumGain": -8.25,
+        "by": "kit"
+       },
+       {
+        "key": "s2|k2",
+        "songId": "s2",
+        "title": "Çà et là ♪",
+        "artist": "",
+        "album": "",
+        "albumId": null,
+        "artistId": null,
+        "coverArt": null,
+        "duration": 0,
+        "user": false,
+        "ctxIndex": -1,
+        "ctxName": null,
+        "ctxPlaylist": null,
+        "ctxArt": null,
+        "trackGain": null,
+        "albumGain": null,
+        "by": null
+       }
+      ],
+      "index": 1,
+      "positionMs": 61000,
+      "at": 1800000000000,
+      "durationMs": 201000,
+      "play": true,
+      "playback": 3,
+      "repeat": 2,
+      "shuffle": true,
+      "volume": 7,
+      "maxVolume": 15,
+      "volumeSteps": true
+     },
+     "beat": 1800000000000,
+     "key": "S0VZ",
+     "rev": 31,
+     "tag": "0011223344556677",
+     "played": [{"k": "s1|k1", "s": 1800000000000, "c": 1800000100500}],
+     "movedTo": "77aa"
+    }
+   },
+   "json": "{\"room\":{\"device\":\"0b6f\",\"members\":[{\"session\":\"a-visit\",\"user\":\"kit\",\"device\":\"77aa\",\"kid\":true,\"ack\":3,\"no\":{\"n\":2,\"why\":\"signal\"},\"since\":1800000000000},{\"session\":\"b\",\"user\":\"alex\",\"device\":\"88bb\",\"ok\":false}],\"state\":{\"entries\":[{\"key\":\"s1|k1\",\"songId\":\"s1\",\"title\":\"First Song\",\"artist\":\"The Made-Ups\",\"album\":\"Album One\",\"albumId\":\"al1\",\"artistId\":\"ar1\",\"coverArt\":\"mf-s1_0\",\"duration\":201,\"user\":true,\"ctxIndex\":4,\"ctxName\":\"Road mix\",\"ctxPlaylist\":\"pl1\",\"ctxArt\":\"pl-pl1_0\",\"trackGain\":-7.5,\"albumGain\":-8.25,\"by\":\"kit\"},{\"key\":\"s2|k2\",\"songId\":\"s2\",\"title\":\"Çà et là ♪\",\"artist\":\"\",\"album\":\"\"}],\"index\":1,\"positionMs\":61000,\"at\":1800000000000,\"durationMs\":201000,\"play\":true,\"playback\":3,\"repeat\":2,\"shuffle\":true,\"volume\":7,\"maxVolume\":15,\"volumeSteps\":true},\"beat\":1800000000000,\"key\":\"S0VZ\",\"rev\":31,\"tag\":\"0011223344556677\",\"played\":[{\"k\":\"s1|k1\",\"s\":1800000000000,\"c\":1800000100500}],\"movedTo\":\"77aa\"}}",
+   "comment": "seidr1:H4sIAAAAAAAA/21Ty46bQBD8FTRnvAL8wOK2l0R72CSKN3tIFEWDaa9HDAyaGRxbXp/zDbnlnN/YP8mXpBqMTR5cYKp7urqqm6OwxlQiO4qCdmpNIhNRvtiIUFRU5WSdyD4dhSPnlKkRlJOdcsoj3jqyAMrucLmcplLiXKpCZN62FAq5LkU2DUVtmAU1klB83R6Q69RTLbU4hfiq+Xa8jK7PKRzz5ldGqWk/plwuc44a0GykdnT6jIJeemI+qr1V1KsoqWONn8sY+c7UT3dFB+Dklddc7JWyzgcrxABK65XzQB+2FNzLgiYfGse4zlt4Jm75HbytacC6elLHl7s9YBlYmx3ZW8vlqs3ExV8iFtFa6TuFSRQPCnvf1n5/VxeQms26wxtZcYPvjSyCSrEDAN9pedB9j01HC6znaPQESEfiLWbwWiqwTNKb+bnXM7C8SYDkh/Mo2fWzT8lzmfzhUzLy6eXby4+AfKDx+vX959iskUGCZ6F6FZDXGKwO1N5jHosYM0am/2vsV084C650WAOdgzH8nQ9bZakhroGlctt2s+Hm+rSd0S07lmKV5f7xfIrnQ2TlCcPskrGBOf2nk96IVfT4UTDTDoxQ4eUT/yVRHCfJdDqbzeeLRZqKvjEq+lUbL9o/ddcXBOrmWHW4VGE9igcz/EKn02+b3/XVmgMAAA=="
+  },
+  {
+   "fn": "encode",
+   "name": "neither",
+   "means": {"v": 1, "ask": null, "room": null},
+   "json": "{}",
+   "comment": "seidr1:H4sIAAAAAAAA/6uuBQBDv6ajAgAAAA=="
+  },
+  {
+   "fn": "decode",
+   "name": "spaces round it",
+   "comment": "  seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAA\n",
+   "out": {
+    "v": 1,
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "room": null
+   }
+  },
+  {"fn": "decode", "name": "no comment", "comment": null, "out": null},
+  {"fn": "decode", "name": "an empty one", "comment": "", "out": null},
+  {"fn": "decode", "name": "someone's own words", "comment": "Songs for the car", "out": null},
+  {
+   "fn": "decode",
+   "name": "a space after the prefix",
+   "comment": "seidr1: H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAA",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "another prefix",
+   "comment": "seidr2:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAA",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "the prefix in capitals",
+   "comment": "SEIDR1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAA",
+   "out": null
+  },
+  {"fn": "decode", "name": "only the prefix", "comment": "seidr1:", "out": null},
+  {
+   "fn": "decode",
+   "name": "an own device's note",
+   "comment": "seidr-own1:H4sIAAAAAAAA/6tWSkkty0xOVbJSSlHSUcpLzAUx3fJzQLzszLwUIK8gIz8vFcgtSi1TsjKsBQCXa40BMwAAAA==",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "cut short",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0F",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "Base64's padding left off",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAA",
+   "out": {
+    "v": 1,
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "room": null
+   }
+  },
+  {
+   "fn": "decode",
+   "name": "broken over lines",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7Oz\nM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/K\nTMPLOACky9Rqq0FAKdJVVtEAAAA",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "URL-safe Base64",
+   "comment": "seidr1:H4sIAAAAAAAA_6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS_NDi1CIgpyg_KTMPLOACky9Rqq0FAKdJVVtEAAAA-_==",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "not gzip",
+   "comment": "seidr1:eyJhc2siOnsic2Vzc2lvbiI6InYiLCJkZXZpY2UiOiJkIiwidG9Vc2VyIjoicm9iaW4iLCJ0b0RldmljZSI6InQifX0=",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "a byte wrong in the check sum",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVltEAAAA",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "in two gzip members",
+   "comment": "seidr1:H4sIAAAAAAAA/6sGADlH1RUBAAAAH4sIAAAAAAAA/1NKLM5WsqpWKk4tLs7Mz1OyUipT0lFKSS3LTE4FclKAnJL80OLUIiCnKD8pMw8s4AKTL1GqrQUAuh0grkMAAAA=",
+   "out": {
+    "v": 1,
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "room": null
+   }
+  },
+  {
+   "fn": "decode",
+   "name": "junk after the gzip",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAAanVuaw==",
+   "out": {
+    "v": 1,
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "room": null
+   }
+  },
+  {
+   "fn": "decode",
+   "name": "v said",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWKlOyMtRRSizOVrKqVipOLS7OzM9TsgIK6yilpJZlJqcCOSlATkl+aHFqEZBTlJ+UmQcWcIHJlyjV1gIATAMkOkoAAAA=",
+   "out": {
+    "v": 1,
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "room": null
+   }
+  },
+  {
+   "fn": "decode",
+   "name": "a later version",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWKlOyMtJRSizOVrKqVipOLS7OzM9TsgIK6yilpJZlJqcCOSlATkl+aHFqEZBTlJ+UmQcWcIHJlyjV1gIAiYFankoAAAA=",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "version nought",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWKlOyMtBRSizOVrKqVipOLS7OzM9TsgIK6yilpJZlJqcCOSlATkl+aHFqEZBTlJ+UmQcWcIHJlyjV1gIAMH8h70oAAAA=",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "fields we don't know",
+   "comment": "seidr1:H4sIAAAAAAAA/1WMMQ6DMBAE/7K1hUSRxnW+wAMgvoQT2Id8Fxrkv+eIREG3s7PaA6MuiAeUVFkKInYEJNr5RQ7JwWRQqg5VJi7/4nl5QwvIIsnzmwu5rSL5fLx9rPyZTRGtfilAbTQ6N0Z5E8S+e7TWfk+a72aMAAAA",
+   "out": {
+    "v": 1,
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "room": {
+     "device": "d",
+     "members": [],
+     "state": {
+      "entries": [],
+      "index": 0,
+      "positionMs": 0,
+      "at": 0,
+      "durationMs": 0,
+      "play": false,
+      "playback": 1,
+      "repeat": 0,
+      "shuffle": false,
+      "volume": 0,
+      "maxVolume": 0,
+      "volumeSteps": false
+     },
+     "beat": 0,
+     "key": null,
+     "rev": 0,
+     "tag": null,
+     "played": [],
+     "movedTo": null
+    }
+   }
+  },
+  {
+   "fn": "decode",
+   "name": "an op we don't know spoils the note",
+   "comment": "seidr1:H4sIAAAAAAAA/1WMsQqAMAxE/+VmFx07+wtO4lBthqK0pamClPy7seDgFF7u3VVY3mEqmJh9DDC40MHR5TdScAolTkxZIcfVh/YYv7woxsQwc4WWe6V3rdzpTdNhbxXaMSWfJNI1b/h7zgZdE1lEHs+pXz2RAAAA",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "an op's null that must be said isn't",
+   "comment": "seidr1:H4sIAAAAAAAA/zXMMQqAMAwF0Lv82cW1s1dwEodqMxShKU0oSPHuJoKQ5eXnZyDKhTAgJJK5IKBjQqKeTzIkg/Iq1AyNj1y+xfLnauQqCNuAlWeTf9O7ehqT96loy+Q3+/PYvNq/2IV0AAAA",
+   "out": null
+  },
+  {
+   "fn": "decode",
+   "name": "and is",
+   "comment": "seidr1:H4sIAAAAAAAA/zWMMQqAMBAE/7K1jW1qv2AlFtGcEAyJ5E5Bgn/3ThC2mV1mGzzvcA1MzLFkOFzoEOiKKykEBSkjU1WoZYn5K4Z/F8VyMNzUoHKvZG9yH7b6YL7fxPR8ptSBstRIJszPo3kBWJj9HYEAAAA=",
+   "out": {
+    "v": 1,
+    "ask": {
+     "session": "v",
+     "device": "d",
+     "toUser": "robin",
+     "toDevice": "t",
+     "kidOf": null,
+     "ops": [{"n": 1, "o": {"type": "add", "after": null, "entries": []}}],
+     "beat": 0,
+     "key": null
+    },
+    "room": null
+   }
+  },
+  {
+   "fn": "decode",
+   "name": "a session missing",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVkpJLctMTlWyUkpR0lEqyQ8tTi0CcorykzLzwAIuMPkSpdpaAAzZ51k2AAAA",
+   "out": null
+  },
+  {"fn": "decode", "name": "not JSON", "comment": "seidr1:H4sIAAAAAAAA/6vOyy9IBQDPxrXCBQAAAA==", "out": null},
+  {"fn": "decode", "name": "a list", "comment": "seidr1:H4sIAAAAAAAA/4uOBQApu0wNAgAAAA==", "out": null},
+  {
+   "fn": "decode",
+   "name": "as big as may be: 2,000,000 bytes unpacked",
+   "comment": "seidr1:H4sIAAAAAAAA/+3JwQmDQBRF0Vbkr63AdVqwABNnMQQc8IsbsfcMgRQROGd337sGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgr8SS75iuyJJZ2xZTnDHGWs76Kj3WHkebs+w99vas23d4/P4j7vsDCE4nU4CEHgA=",
+   "out": {
+    "v": 1,
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "room": null
+   }
+  },
+  {
+   "fn": "decode",
+   "name": "one more",
+   "comment": "seidr1:H4sIAAAAAAAA/+3JwQmDQBRF0Vbkr63AdVqwABNnMQQc8IsbsfcMgRQROGd337sGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgv8SS75iuyJJZ2xZTnDHGWs76Kj3WHkebs+w99vas23d4/P4j7vsD0x2ziIGEHgA=",
+   "out": null
+  }
+ ]
+}

@@ -91,8 +91,6 @@ impl Row {
             .tooltip_text(tr!(common_more))
             .visible(menu_for.is_some())
             .build();
-        // Reached with the arrow keys' row and its Menu key, so Tab doesn't stop at every row's.
-        menu.set_focusable(false);
         menu.set_focus_on_click(false);
 
         for part in [cover.upcast_ref::<gtk::Widget>(), number.upcast_ref(), playing.upcast_ref()] {

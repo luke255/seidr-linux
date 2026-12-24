@@ -4371,7 +4371,7 @@ msgstr "Seiðr est un lecteur de musique pour votre propre serveur Navidrome. Ce
 #: linux
 msgctxt "metainfo_privacy"
 msgid "It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:"
-msgstr "Il n'a ni statistiques d'utilisation, ni pistage, ni publicité, ni comptes à lui. Une fois terminé, il ne communiquera qu'avec :"
+msgstr "Il n'a ni statistiques d'utilisation, ni pistage, ni publicité, ni compte qui lui soit propre. Une fois terminé, il ne communiquera qu'avec :"
 
 #. In the list under metainfo_privacy.
 #: linux

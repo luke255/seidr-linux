@@ -9,6 +9,7 @@ use seidr_core::route::Route;
 use seidr_i18n::tr;
 
 use crate::{
+    theme::{Ground, TintedPage},
     widgets::{loader::Loader, offline},
     window::Window,
 };
@@ -22,6 +23,7 @@ mod imp {
         pub view: adw::ToolbarView,
         pub window: glib::WeakRef<Window>,
         pub header: adw::HeaderBar,
+        pub tinted: OnceCell<TintedPage>,
         pub loader: OnceCell<Loader>,
         pub main: glib::WeakRef<gtk::Widget>,
         pub seen: Cell<bool>,
@@ -53,7 +55,7 @@ mod imp {
             self.parent_shown();
             // Coming back to a page, libadwaita returns the keyboard to where it was.
             if !self.seen.replace(true) {
-                self.obj().focus_main();
+                self.obj().focus_main(true);
             }
         }
     }
@@ -91,9 +93,21 @@ impl Page {
         imp.window.set(Some(window));
         imp.view.set_content(Some(loader.widget()));
         imp.view.add_top_bar(&imp.header);
-        page.set_child(Some(&imp.view));
+        let tinted = TintedPage::new(&imp.view);
+        page.set_child(Some(&tinted));
+        imp.tinted.set(tinted).ok();
+        loader.widget().connect_visible_child_notify(glib::clone!(
+            #[weak]
+            page,
+            move |_| page.settled()
+        ));
         imp.loader.set(loader).ok();
         page
+    }
+
+    /// The page's colours: `tinted().show(look)` for those of a cover. See `theme`.
+    pub fn tinted(&self) -> &TintedPage {
+        self.imp().tinted.get().expect("made with the page")
     }
 
     pub fn loader(&self) -> &Loader {
@@ -175,22 +189,40 @@ impl Page {
     /// What the keyboard lands on when the page opens: Play on an album, the first row of a list.
     pub fn set_main(&self, main: &impl IsA<gtk::Widget>) {
         self.imp().main.set(Some(main.upcast_ref()));
-        // It may have finished loading after the page came up.
+        self.settled();
+    }
+
+    /// It finished loading, or failed, after the page came up.
+    fn settled(&self) {
         if self.is_mapped() && self.imp().seen.get() {
-            self.focus_main();
+            self.focus_main(false);
         }
     }
 
-    fn focus_main(&self) {
-        let (Some(root), Some(main)) = (self.root(), self.imp().main.upgrade()) else { return };
-        // Only from the header, or nowhere: never away from something somebody has gone to themselves.
-        let busy = root.focus().is_some_and(|focus| {
-            focus.is_ancestor(self.upcast_ref::<gtk::Widget>())
-                && !focus.is_ancestor(self.imp().header.upcast_ref::<gtk::Widget>())
+    /// Puts the keyboard on the page's main button, or on what there is while that's not there. `take`s it from the list the
+    /// page was opened from; after that it's never taken from where somebody went themselves.
+    fn focus_main(&self, take: bool) {
+        let imp = self.imp();
+        let Some(root) = self.root() else { return };
+        let inside = |focus: &gtk::Widget, of: &gtk::Widget| focus == of || focus.is_ancestor(of);
+        let free = root.focus().is_none_or(|focus| {
+            inside(&focus, imp.header.upcast_ref()) || (take && !inside(&focus, self.upcast_ref()))
         });
-        if !busy {
-            main.grab_focus();
+        if !free {
+            return;
         }
+        if self.loader().is_loading() {
+            imp.header.child_focus(gtk::DirectionType::TabForward);
+        } else if !imp.main.upgrade().is_some_and(|main| main.is_mapped() && main.grab_focus())
+            && !self.loader().widget().child_focus(gtk::DirectionType::TabForward)
+        {
+            imp.header.child_focus(gtk::DirectionType::TabForward);
+        }
+    }
+
+    /// One of two beside each other.
+    pub(crate) fn set_pane(&self, pane: bool) {
+        self.tinted().set_ground(if pane { Ground::Pane } else { Ground::Page });
     }
 
     /// For a page beside its tab's list: it has nothing below it to go back to, so it gets a Back of its own.

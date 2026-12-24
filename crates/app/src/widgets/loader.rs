@@ -88,6 +88,10 @@ impl Loader {
         );
     }
 
+    pub fn is_loading(&self) -> bool {
+        matches!(self.stack.visible_child_name().as_deref(), Some("waiting" | "loading"))
+    }
+
     pub fn ready(&self) {
         self.stack.set_visible_child_name("content");
     }

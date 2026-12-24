@@ -13,7 +13,7 @@ die() { echo "release: $*" >&2; exit 1; }
 
 # Settled means its row's pick is no longer "None: …" and nothing below the table still calls it open.
 row=$(grep -E '^\| *1 *\|' docs/DECISIONS.md) || die "docs/DECISIONS.md has no decision #1: can't tell whether this may be published"
-if grep -qi 'none: needs an answer' <<<"$row" || grep -qiE '#1 is (still )?open' docs/DECISIONS.md CLAUDE.md docs/BRIEF.md; then
+if grep -qi 'none: needs an answer' <<<"$row" || grep -qiE '#1 (\([^)]*\) )?is (still )?open' docs/DECISIONS.md CLAUDE.md docs/BRIEF.md; then
     die "docs/DECISIONS.md #1 (public or local-only, and where) is still open: only Luke can answer it"
 fi
 

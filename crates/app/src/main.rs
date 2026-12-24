@@ -17,6 +17,7 @@ mod sheets;
 mod shortcuts;
 mod state;
 mod tab_pane;
+mod theme;
 mod toasts;
 mod welcome;
 mod whats_new;
@@ -54,6 +55,9 @@ fn main() -> glib::ExitCode {
                 .activate(|app: &adw::Application, _, _| show(app).open_in(Tab::Library, &Route::Downloads))
                 .build(),
         ]);
+        if let Some(display) = gtk::gdk::Display::default() {
+            theme::install(&display);
+        }
         shortcuts::set(app);
     });
     app.connect_activate(|app| {

@@ -8,6 +8,7 @@ use gtk::{gdk, gio, glib};
 use seidr_core::{
     art_pages::QueuedArt,
     format::duration,
+    palette::Format,
     route::{Route, Tab},
 };
 use seidr_i18n::tr;
@@ -16,7 +17,7 @@ use crate::{
     nav,
     page::Page,
     preferences::{self, Part, Preferences, Shown},
-    screens,
+    screens, theme,
     sheets::Layer,
     state::{Account, Kind},
     toasts::Edit,
@@ -305,6 +306,15 @@ fn collection(window: &Window, title: &str, about: &str, art: usize, items: gio:
     hero.title.set_label(title);
     hero.about.set_label(about);
     hero.cover.set_paintable(cover(art));
+    // Albums and playlists with a picture have its colours; those without have the theme's.
+    if let Some(texture) = cover(art).and_downcast::<gdk::Texture>() {
+        let tinted = page.tinted().clone();
+        glib::spawn_future_local(async move {
+            if let Ok(look) = theme::read_texture(&art.to_string(), texture, Format::Other).await {
+                tinted.show(Some(look));
+            }
+        });
+    }
     let content = adw::ButtonContent::builder()
         .icon_name("media-playlist-shuffle-symbolic")
         .label(tr!(common_shuffle_play))
@@ -656,7 +666,6 @@ pub fn fill_preferences(to: &Preferences) {
         |part, title: &str, hint: &str, icon, shown| to.add(part, &preferences::switch(title, hint, icon), shown);
     link(Accounts, tr!(accounts_switch), tr!(accounts_switch_hint), "system-switch-user-symbolic", Always);
     switch(Accounts, tr!(accounts_ask), tr!(accounts_ask_hint), "avatar-default-symbolic", Always);
-    switch(Appearance, tr!(settings_colour), "", "preferences-color-symbolic", Always);
     switch(Appearance, tr!(settings_theme_here), tr!(settings_theme_here_hint), "computer-symbolic", Advanced);
     link(Visualiser, tr!(settings_vis_item), tr!(settings_vis_item_hint), "seidr-playing-symbolic", Advanced);
     switch(Playback, tr!(settings_keep_awake), tr!(settings_keep_awake_hint), "display-brightness-symbolic", Advanced);

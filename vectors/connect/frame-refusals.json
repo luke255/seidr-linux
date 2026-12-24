@@ -1,0 +1,147 @@
+{
+ "about": "What Android's host does with a frame: the `first` on a line, or one after a good hello. EOFException: it took the length, and waits for the rest. A `length` counts the nonce, the message and the 16-byte tag. For an `unpacked` size the message is a synced one, its one list's text all x, that makes just that many bytes of JSON.",
+ "from": ["connect/ConnectProtocol.kt"],
+ "commit": "3714b632",
+ "key": "226a7f60ed6e6aabc4d635a0d7a406736885e33855283a5dd04aeb0f2c5d6a2e",
+ "cases": [
+  {
+   "name": "a good one, first",
+   "first": true,
+   "frame": "0000004d45248c0037985040d89e2892f249532f64ebfc6c43114076110d82c66860222f1cf0fb5b6dbd54299744ffa27d6303398e858637ec5b330b105ec0c8ea35a9c3cea1352572bb6ec68ddec73688",
+   "out": {"ok": {"type": "op", "seq": 1, "op": {"type": "play", "play": true}}}
+  },
+  {
+   "name": "a tag that's one bit out, first",
+   "first": true,
+   "frame": "0000004d45248c0037985040d89e2892f249532f64ebfc6c43114076110d82c66860222f1cf0fb5b6dbd54299744ffa27d6303398e858637ec5b330b105ec0c8ea35a9c3cea1352572bb6ec68ddec73689",
+   "out": {"refused": "WrongAccountException", "why": "not the same account"}
+  },
+  {
+   "name": "another key, first",
+   "first": true,
+   "frame": "0000004d45248c0037985040d89e289200ce1652c113f72dc4048427b4fde75ca3c8e58847ca2907627e1988b819106501df9a78c2aa1217dc88a9a82cfb8be68016a20a823ec4b9ce1e4405fdea56e73f",
+   "out": {"refused": "WrongAccountException", "why": "not the same account"}
+  },
+  {
+   "name": "a number too far on, first",
+   "first": true,
+   "frame": "0000004d64fe22758bb8944a4fbdd38e88201cbb5f64b976f91b9ae166b8a32abda5cb08388a2638699c1400d1f650da202872df1fd5d34185133f09c04216b28fed2538a252951c016d1dd48255f81186",
+   "out": {"refused": "WrongAccountException", "why": "not the same account"}
+  },
+  {
+   "name": "our own side's sent back, first",
+   "first": true,
+   "frame": "0000004d45248c0037985040d89e2892f249532f64ebfc6c43114076110d82c66860222f1cf0fb5b6dbd54299744ffa27d6303398e858637ec5b330b105ec0c8ea8bcfb6f7715854c24e49f26d1402577b",
+   "out": {"refused": "WrongAccountException", "why": "not the same account"}
+  },
+  {
+   "name": "a good one",
+   "first": false,
+   "frame": "0000004d64fe22758bb8944a4fbdd38e88201cbb5f64b976f91b9ae166b8a32abda5cb08388a2638699c1400d1f650da202872df1fd5d34185133f09c04216b28fed2538a252951c016d1dd48255f81186",
+   "out": {"ok": {"type": "op", "seq": 1, "op": {"type": "play", "play": true}}}
+  },
+  {
+   "name": "a tag that's one bit out",
+   "first": false,
+   "frame": "0000004d64fe22758bb8944a4fbdd38e88201cbb5f64b976f91b9ae166b8a32abda5cb08388a2638699c1400d1f650da202872df1fd5d34185133f09c04216b28fed2538a252951c016d1dd48255f81187",
+   "out": {"refused": "IOException", "why": "Frame didn't verify"}
+  },
+  {
+   "name": "another key",
+   "first": false,
+   "frame": "0000004d64fe22758bb8944a4fbdd38e9506c6449a25ae333c3a4044230f33990810769513bc481b546cba9b1cf5d3be88b38ed94e1191092052309c1c55b7a7630bcdaf9545794033c84eca24d09a2b5e",
+   "out": {"refused": "IOException", "why": "Frame didn't verify"}
+  },
+  {
+   "name": "a number too far on",
+   "first": false,
+   "frame": "0000004db5fe0110b793f3c23490e12df8d4b92acf0aa0faa57c4c34643c2edc716ade42fac82649e6b39bd731c61b19a82669040869bede83d6c3a2f786574f51ff339fc170499a3b67ae35d87fb33ae6",
+   "out": {"refused": "IOException", "why": "Frame didn't verify"}
+  },
+  {
+   "name": "our own side's sent back",
+   "first": false,
+   "frame": "0000004d64fe22758bb8944a4fbdd38e88201cbb5f64b976f91b9ae166b8a32abda5cb08388a2638699c1400d1f650da202872df1fd5d34185133f09c04216b28f53434d9b82f86db1983ae0629f3d7075",
+   "out": {"refused": "IOException", "why": "Frame didn't verify"}
+  },
+  {
+   "name": "the same frame again",
+   "first": false,
+   "frame": "0000004345248c0037985040d89e2892f249532f64ebfc6c431140767690995e15fc5eb1e2c35d709c9d428cf9d1be8eba0e3ac647da181c5cb04ac7ddee77ae484089ee25a62f",
+   "out": {"refused": "IOException", "why": "Frame didn't verify"}
+  },
+  {
+   "name": "not packed",
+   "first": false,
+   "frame": "0000003964fe22758bb8944a4fbdd38e8b03c39405a8b7048ecca64f2c8c5357b599833df9d79c1b2212c6439eed741e7aaf31d4aeef8dd54caef03d86",
+   "out": {"refused": "DataFormatException", "why": null}
+  },
+  {
+   "name": "packed without zlib's header",
+   "first": false,
+   "frame": "0000003a64fe22758bb8944a4fbdd38e5b779d445985c08cfee3056000a520a9c6c1ac11a6763d3a126496b4e1f3af2f268c04885c37e66bb42e842f5dec",
+   "out": {"refused": "DataFormatException", "why": null}
+  },
+  {
+   "name": "cut off inside the zlib stream",
+   "first": false,
+   "frame": "0000004564fe22758bb8944a4fbdd38e88201cbb5f64b976f91b9ae166b8a32abda5cb08388a2638699c1400d1f650da202872df1fd5d34185ccf9fdf84a303fbf003d18da2693653f",
+   "out": {"refused": "IOException", "why": "Truncated message"}
+  },
+  {
+   "name": "more after the zlib stream",
+   "first": false,
+   "frame": "0000005164fe22758bb8944a4fbdd38e88201cbb5f64b976f91b9ae166b8a32abda5cb08388a2638699c1400d1f650da202872df1fd5d34185133f09c04216b28ff56de7104857591435113c3d7285b318cab6f2b6",
+   "out": {"ok": {"type": "op", "seq": 1, "op": {"type": "play", "play": true}}}
+  },
+  {
+   "name": "an empty message",
+   "first": false,
+   "frame": "0000002464fe22758bb8944a4fbdd38e8820b4ed75cd953fc84aec2039b630ddbea8aee49e7d8ba2",
+   "out": {"refused": "IOException", "why": "Truncated message"}
+  },
+  {"name": "a length of -1, first", "first": true, "length": -1, "out": {"refused": "WrongAccountException", "why": "not the same account"}},
+  {"name": "a length of 0, first", "first": true, "length": 0, "out": {"refused": "WrongAccountException", "why": "not the same account"}},
+  {"name": "a length of 27, first", "first": true, "length": 27, "out": {"refused": "WrongAccountException", "why": "not the same account"}},
+  {"name": "a length of 28, first", "first": true, "length": 28, "out": {"refused": "EOFException", "why": null}},
+  {"name": "a length of 262144, first", "first": true, "length": 262144, "out": {"refused": "EOFException", "why": null}},
+  {"name": "a length of 262145, first", "first": true, "length": 262145, "out": {"refused": "WrongAccountException", "why": "not the same account"}},
+  {"name": "a length of 8388608, first", "first": true, "length": 8388608, "out": {"refused": "WrongAccountException", "why": "not the same account"}},
+  {"name": "a length of 8388609, first", "first": true, "length": 8388609, "out": {"refused": "WrongAccountException", "why": "not the same account"}},
+  {"name": "a length of -1", "first": false, "length": -1, "out": {"refused": "IOException", "why": "Bad frame"}},
+  {"name": "a length of 0", "first": false, "length": 0, "out": {"refused": "IOException", "why": "Bad frame"}},
+  {"name": "a length of 27", "first": false, "length": 27, "out": {"refused": "IOException", "why": "Bad frame"}},
+  {"name": "a length of 28", "first": false, "length": 28, "out": {"refused": "EOFException", "why": null}},
+  {"name": "a length of 262144", "first": false, "length": 262144, "out": {"refused": "EOFException", "why": null}},
+  {"name": "a length of 262145", "first": false, "length": 262145, "out": {"refused": "EOFException", "why": null}},
+  {"name": "a length of 8388608", "first": false, "length": 8388608, "out": {"refused": "EOFException", "why": null}},
+  {"name": "a length of 8388609", "first": false, "length": 8388609, "out": {"refused": "IOException", "why": "Bad frame"}},
+  {"name": "2097152 unpacked, first", "first": true, "unpacked": 2097152, "out": {"ok": "read"}},
+  {"name": "2097153 unpacked, first", "first": true, "unpacked": 2097153, "out": {"refused": "IOException", "why": "Message too large"}},
+  {"name": "2097153 unpacked", "first": false, "unpacked": 2097153, "out": {"ok": "read"}},
+  {"name": "33554432 unpacked", "first": false, "unpacked": 33554432, "out": {"ok": "read"}},
+  {"name": "33554433 unpacked", "first": false, "unpacked": 33554433, "out": {"refused": "IOException", "why": "Message too large"}},
+  {"name": "2097152 unpacked, from a guest", "first": false, "guest": {"trusted": false}, "unpacked": 2097152, "out": {"ok": "read"}},
+  {
+   "name": "2097153 unpacked, from a guest",
+   "first": false,
+   "guest": {"trusted": false},
+   "unpacked": 2097153,
+   "out": {"refused": "IOException", "why": "Message too large"}
+  },
+  {
+   "name": "2097152 unpacked, from a guest that's been let in",
+   "first": false,
+   "guest": {"trusted": true},
+   "unpacked": 2097152,
+   "out": {"ok": "read"}
+  },
+  {
+   "name": "2097153 unpacked, from a guest that's been let in",
+   "first": false,
+   "guest": {"trusted": true},
+   "unpacked": 2097153,
+   "out": {"ok": "read"}
+  }
+ ]
+}

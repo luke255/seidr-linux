@@ -1,0 +1,23 @@
+{
+ "about": "Which playlists carry Seidr's own messages, by name (HiddenLists.isOne), and which are the kids' lists (KidRules.isKidsList).",
+ "from": ["data/HiddenLists.kt", "data/KidRules.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {"in": "Seidr: Listening", "hidden": true, "kids": false},
+  {"in": "Seidr: Profile", "hidden": true, "kids": false},
+  {"in": "Seidr: Settings", "hidden": true, "kids": false},
+  {"in": "Seidr: Queue", "hidden": true, "kids": false},
+  {"in": "  Seidr: Queue ", "hidden": true, "kids": false},
+  {"in": "seidr: queue", "hidden": false, "kids": false},
+  {"in": "Seidr:Queue", "hidden": false, "kids": false},
+  {"in": "Seidr: Queue 2", "hidden": false, "kids": false},
+  {"in": "Seiðr: Queue", "hidden": false, "kids": false},
+  {"in": "Seidr: Wrapped! 2026 (robin)", "hidden": false, "kids": false},
+  {"in": "Seidr: Kids Approved", "hidden": false, "kids": true},
+  {"in": " Seidr: Kids Safe Titles", "hidden": false, "kids": true},
+  {"in": "Seidr: Kids Safe Art", "hidden": false, "kids": true},
+  {"in": "Seidr: Kids", "hidden": false, "kids": false},
+  {"in": "Bad: Songs", "hidden": false, "kids": false},
+  {"in": "", "hidden": false, "kids": false}
+ ]
+}
