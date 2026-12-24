@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android app in `../seidr` and the tvOS one in
-`../seidr-tvos`. Nothing is built yet. Read `docs/PLAN.md` first, then your job's rows (`docs/parity/jobs.tsv`).
+`../seidr-tvos`. Only the skeleton is built. Read `docs/PLAN.md` first, then your job's rows (`docs/parity/jobs.tsv`).
 
 - **Both sibling repos are read-only from here.** Server rules, names and protocols come from Android's `CLAUDE.md`.
 - Never drop, shrink or postpone a row yourself: mark it `blocked` in `docs/parity/status.tsv` and say why.
@@ -9,3 +9,21 @@ Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android ap
 - `docs/DECISIONS.md` has the choices to build. **#1 (public or local-only) is open: never add a remote, push or publish.**
 - Never test against the real server.
 - The design follows "classic streaming apps". Never name one, or borrow its name, logo, colours, icons or code.
+
+## Structure
+
+- `crates/core`: pure rules, with Android's tests ported beside them. `crates/engine`: does the work, no window.
+  `crates/app`: GTK only, built in Rust code (no Blueprint). core and engine may never depend on GTK (`scripts/check-deps.sh`).
+- `crates/xtask`: the desktop file, AppStream metainfo and icons from `data/`, and the release gates.
+- **One place each:** the version, `Cargo.toml`; the app id, `data/app-id` (`config::APP_ID` in code; `.Devel` unless
+  `SEIDR_PROFILE=release`); what's new, `CHANGELOG.md`.
+- Text the user sees goes through `tr!` (`po/README.md`), in 25 languages; `data/*.in` is translated by xtask.
+- Another part's own checks go in `scripts/checks/*.sh`, which `scripts/check.sh` runs.
+
+## Commands
+
+- `tools/sdk.sh cargo …` for anything in the SDK. `scripts/check.sh` before every commit.
+- Changed a dependency? `build-aux/cargo-sources.py`, or the offline Flatpak build fails.
+- `flatpak-builder --user --install --force-clean build/devel build-aux/eu.bradshaw.Seidr.Devel.yml`. A new Flatpak
+  permission goes in both manifests, with its reason.
+- A feature that shows in the README has a row in `docs/showcase.tsv`.
