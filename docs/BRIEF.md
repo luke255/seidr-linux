@@ -1,0 +1,27 @@
+# Brief for every agent
+
+Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
+
+**Off limits**
+- `../seidr` and `../seidr-tvos` are read-only, and other agents work there. Read Android's code from the frozen copy you're
+  given, not the live repo. Never run git, gradle or anything that writes there.
+- Never contact Luke's real server, phones, TV, speakers or Home Assistant. Don't read `~/.config/seidr`.
+- No remote, no push, nothing published. No `sudo`, `rpm-ostree` or host packages. Build with `tools/sdk.sh cargo …`.
+- Don't advertise `_seidr._tcp` or `_googlecast._tcp` on the network: real devices would list it. Use a test name.
+- Never name the streaming app the design follows; say "classic streaming apps".
+
+**Luke is using this laptop**
+- No windows on his desktop and no sound from his speakers. Run GTK in a headless compositor with its own D-Bus session
+  (`dbus-run-session -- mutter --headless --wayland --virtual-monitor 1280x800 …`, or what `docs/prototypes/driving.md` says).
+  Send sound to a fake or file sink, or a null PipeWire sink you make and remove. Never change his default sink or volume.
+- Memory is tight (about 7 GB free) and others are building: `tools/sdk.sh` limits cargo to 4 jobs; leave it so.
+- Kill only processes you started, by pid. Leave nothing running.
+
+**Working**
+- Touch only the files your job names. Commit only if told to, only your own paths (`git commit -- <paths>`), never `git add -A`.
+- End commit messages with these two lines:
+  `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`
+  `Claude-Session: https://claude.ai/code/session_015p4Bo5CWhVzdX7anocidcP`
+- Check library APIs in their source or docs (the cargo registry is on disk); don't trust memory.
+- Say what you ran and what you saw. "Should work" isn't a result. If something failed, or you didn't try it, say so plainly.
+- Final report: under 40 lines, result first.
