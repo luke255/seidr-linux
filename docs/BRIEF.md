@@ -33,6 +33,8 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
   `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`
   `Claude-Session: https://claude.ai/code/session_015p4Bo5CWhVzdX7anocidcP`
 - Check library APIs in their source or docs (the cargo registry is on disk); don't trust memory.
+- Keep commands short without dropping any test or check: run parts that don't depend on each other at the same time in one call
+  (two builds at once at most), and make a script that checks or measures finish in about a minute unless it needs longer to be right.
 - Say what you ran and what you saw. "Should work" isn't a result. If something failed, or you didn't try it, say so plainly.
 - Final report: under 40 lines, result first.
 
