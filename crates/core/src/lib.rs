@@ -17,6 +17,7 @@ pub mod palette;
 pub mod route;
 pub mod server;
 pub mod share;
+pub mod sound;
 pub mod status;
 pub mod synced;
 pub mod version;
