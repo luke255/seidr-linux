@@ -1,0 +1,9 @@
+# What's new in Seiðr for Linux
+
+Newest first. Each version's list is what the app shows under What's New, and what its release notes say. Write for
+people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
+released.
+
+## 0.1.0
+
+- The beginnings of Seiðr for Linux: a window, What's New and About. It can't sign in or play music yet.

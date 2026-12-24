@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["prototypes"]
+
+# The app's version is here and nowhere else: major.minor.patch, or major.minor.patch-beta.N (core's `version`).
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+seidr-core = { path = "crates/core" }
+seidr-i18n = { path = "crates/i18n" }
+# As new as the GNOME 51 SDK: GTK 4.24, libadwaita 1.10.
+adw = { package = "libadwaita", version = "0.9.2", features = ["v1_10", "gtk_v4_24"] }
+gtk = { package = "gtk4", version = "0.11.5", features = ["v4_24"] }
+glib-build-tools = "0.22.8"
+
+[workspace.lints.rust]
+# A crate that must have it (projectM, say) allows it in the one module that does, with a reason.
+unsafe_code = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"
+unwrap_used = "warn"
+
+[profile.release]
+lto = "thin"
+strip = true
