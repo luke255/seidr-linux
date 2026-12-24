@@ -451,6 +451,10 @@ impl Reply {
         if response.status == "ok" {
             return Ok(response);
         }
+        // Neither yes nor no isn't a refusal, which would throw a waiting play away.
+        if response.status != "failed" && response.error.is_none() {
+            return Err(Error::of(Why::Garbled));
+        }
         let refusal = response.error.unwrap_or_default();
         Err(Error::Refused { code: refusal.code, message: refusal.message.unwrap_or_else(|| "Server error".into()) })
     }

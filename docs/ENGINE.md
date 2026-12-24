@@ -19,8 +19,15 @@ Neither knows GTK. `Engine` (one per process) holds one of each part below; `app
   (with its `AccountId`), a `Visitor` (Connect's guest, in memory only) or `Trying` (not kept yet).
 - `engine.client()` gives the `Client` of whoever's in use, `engine.client_of(&who)` anybody's. Something made of several
   requests takes one and keeps it, so switching account half-way can't finish it as someone else.
-- `engine.sign_in_as(Option<Who>)` and `engine.visitor(Option<Login>)` are the only ways the login in use changes. They hang up live
-  events and forget what was in memory first. Accounts (A2) puts everything else away before calling them.
+
+## Accounts
+
+`engine.accounts` is the only thing that changes who's in use. `watch()` gives the list, who's in use, and the `Stage` the window is on. Its rules are
+in `core::accounts`. **Whatever keeps something of a person's joins** (`accounts.join(Arc<dyn Theirs>)`, playback first): it's told to `leave`
+before anybody else is in use, to `arrive`, and to `forget` when they sign out. A setting of one person's is named `db::own("theme", &who)`.
+
+**Listed means signed in**: `accounts.who(id)` is None while the keyring's shut, which never means anything of theirs may go. `accounts.secrets()`
+keeps passwords, codes (`lock:<account key>`) and keys by name, in a file only the desktop's keyring can open, or with none in a private plain one.
 
 ## Pages use the library
 
@@ -30,7 +37,7 @@ somebody else signs in. `set_loved` and `set_starred` show at once and go back i
 
 **A kid's or the guest's login fails closed.** `client()` and `client_of()` refuse it (`Error::Limited`), and nothing shows until
 `library.set_kid_rules` has their lists. Code inside the engine can reach the raw client, and must go by the rules itself. Until job B6 is
-checked, `sign_in_as` and `visitor` refuse such a login outright.
+checked, `Seat::may_sit` refuses such a login outright.
 
 ## Strict and lenient are different types
 
@@ -84,12 +91,13 @@ changed. `listed` and `seen` are for playlist history: only what the server itse
 | Where | What |
 | --- | --- |
 | data `/seidr.db` | SQLite through `Db`: numbered migrations, one writer. A newer version's file is refused, never wiped |
+| data `/secrets.keyring`, `/secrets.json` | `Secrets`: encrypted, or plain where there's no keyring |
 | data `/responses/<account key>/` | Last-seen replies, one file each, written beside and renamed |
 | cache `/visitors/` | The same for a visitor or a login being tried. Emptied at start, and when they go |
 | cache `/covers/` | 512 MB of pictures by server, id and size, never by address (`engine.covers`). B2 gives it the ones beside downloads |
 
-`engine.prefs` is a small table in the database: `Portable` (would suit another computer) and `Device` (wouldn't). Secrets go in neither: the
-keyring is A2's.
+`engine.prefs` is a small table in the database: `Portable` (would suit another computer) and `Device` (wouldn't). Secrets go in neither.
+Copied to another computer, `Device` and the accounts are dropped at the first start there.
 
 ## Clocks
 

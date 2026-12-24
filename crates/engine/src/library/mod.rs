@@ -33,7 +33,7 @@ pub use stock::{Making, StockMaker};
 use crate::bus::{Bus, Change, Hook};
 use crate::clock::boottime;
 use crate::covers::Covers;
-use crate::db::{Prefs, Store};
+use crate::db::{Prefs, Store, own};
 use crate::engine::Pace;
 use crate::listing::Listing;
 use crate::server::{Client, Clients, Seen};
@@ -110,15 +110,6 @@ impl State {
 const KIDS: &str = "show_kids_playlists";
 const BAD: &str = "show_bad_playlists";
 const OTHERS_PRIVATE: &str = "others_private_playlists";
-
-/// How a person's things are told from another's, on every device of theirs.
-pub(crate) fn user_key(who: &Who) -> String {
-    who.login.username.trim().to_lowercase()
-}
-
-fn own(name: &str, who: &Who) -> String {
-    format!("{name}:{}", user_key(who))
-}
 
 /// None: a grown-up's login, which sees everything. A kid's always has some, if only ones that allow nothing.
 fn rules_for(who: &Who, state: &State) -> Option<Arc<KidRules>> {

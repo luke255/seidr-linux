@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use seidr_core::server::{AccountId, Login};
 use seidr_engine::session::Who;
 use seidr_engine::sound::{How, Item, Line, Player, Repeat};
+use seidr_engine::testing::FakeKeys;
 use seidr_engine::{Dirs, Engine, Setup};
 
 /// Seconds of processor time so far, all threads.
@@ -41,8 +42,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let url = args.next().ok_or("which server?")?;
     let home = std::env::temp_dir().join(format!("seidr-play-{}", std::process::id()));
     let dirs = Dirs { data: home.join("data"), cache: home.join("cache") };
-    let engine = Engine::start(Setup { app_id: "eu.bradshaw.Seidr.Play".into(), ..Setup::new(dirs, "play") })?;
-    engine.sign_in_as(Some(Who::account(AccountId::new("main", "alice"), Login::new(url, "alice", "seidr"))))?;
+    let engine =
+        Engine::start(Setup { app_id: "eu.bradshaw.Seidr.Play".into(), ..Setup::new(dirs, "play", FakeKeys::open()) })?;
+    engine.sit(Who::account(AccountId::new("main", "alice"), Login::new(url, "alice", "seidr")));
     let client = engine.client()?;
     let sound = engine.sound.clone();
     let runtime = tokio::runtime::Runtime::new()?;

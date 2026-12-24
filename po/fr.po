@@ -4501,6 +4501,90 @@ msgctxt "shelf_next"
 msgid "Scroll forward"
 msgstr "Faire défiler en avant"
 
+#. The page shown when the desktop's keyring, where passwords are kept, is locked.
+#: linux
+msgctxt "keyring_title"
+msgid "Unlock your keyring"
+msgstr "Déverrouillez votre trousseau de clés"
+
+#. Under keyring_title, while the desktop may be showing its own box for the keyring's password.
+#: linux
+msgctxt "keyring_waiting"
+msgid "Your login is in this computer's keyring. If a box asks for its password, enter it there."
+msgstr "Vos identifiants sont dans le trousseau de clés de cet ordinateur. Si une fenêtre demande son mot de passe, saisissez-le là."
+
+#. Under keyring_title, once the keyring has said no: its box was put away, or it's broken. Log out: of the desktop, not of Seiðr.
+#: linux
+msgctxt "keyring_shut"
+msgid "Your login is in this computer's keyring, and it won't open. You're still signed in, and nothing is lost. If trying again doesn't help, log out of the computer and in again."
+msgstr "Vos identifiants sont dans le trousseau de clés de cet ordinateur, et il ne s'ouvre pas. Votre compte est toujours connecté et rien n'est perdu. Si un nouvel essai n'y change rien, fermez la session de l'ordinateur, puis rouvrez-la."
+
+#. Button under keyring_shut: a way in without the keyring, by typing the server password again.
+#: linux
+msgctxt "keyring_password"
+msgid "Enter password instead"
+msgstr "Saisir plutôt le mot de passe"
+
+#. Above the login form, when the desktop's keyring is a new one and the saved password went with the old one.
+#: linux
+msgctxt "keyring_replaced"
+msgid "This computer's keyring has been replaced, so enter your password once more. Nothing else is lost."
+msgstr "Le trousseau de clés de cet ordinateur a été remplacé : saisissez à nouveau votre mot de passe. Rien d'autre n'est perdu."
+
+#. Title of the page shown when the app's own files can't be used, so nothing works.
+#: linux
+msgctxt "start_failed"
+msgid "Seiðr can't start"
+msgstr "Seiðr ne peut pas démarrer"
+
+#. Under start_failed. {error} is the system's own words.
+#: linux
+#, python-brace-format
+msgctxt "start_failed_folder"
+msgid "Its folder can't be used: {error}"
+msgstr "Son dossier est inutilisable : {error}"
+
+#. Under start_failed.
+#: linux
+msgctxt "start_failed_newer"
+msgid "Its data was saved by a newer version. Update Seiðr to open it."
+msgstr "Ses données ont été enregistrées par une version plus récente. Mettez Seiðr à jour pour les ouvrir."
+
+#. Under start_failed. {error} is the database's own words, in English.
+#: linux
+#, python-brace-format
+msgctxt "start_failed_data"
+msgid "Its data can't be read, and has been left as it is: {error}"
+msgstr "Ses données sont illisibles et ont été laissées telles quelles : {error}"
+
+#. The {error} of account_connect_failed: "Couldn't connect to http://music.example.com: …"
+#: linux
+msgctxt "login_no_answer"
+msgid "nothing answered at that address"
+msgstr "rien ne répond à cette adresse"
+
+#. The {error} of account_connect_failed: what's at that address isn't a music server, or a public Wi-Fi's own page answered.
+#: linux
+msgctxt "login_web_page"
+msgid "a web page answered, not a music server"
+msgstr "une page web a répondu, pas un serveur de musique"
+
+#. The {error} of account_connect_failed, for something typed that can't be an address.
+#: linux
+msgctxt "login_bad_address"
+msgid "that isn't a web address"
+msgstr "ce n'est pas une adresse web"
+
+#. In the question before signing out: what was changed with no connection, and still waits to be sent.
+#: linux
+#, python-brace-format
+msgctxt "accounts_sign_out_unsent"
+msgid "{count} change hasn't reached the server yet, and will be lost."
+msgid_plural "{count} changes haven't reached the server yet, and will be lost."
+msgstr[0] "{count} modification n'est pas encore arrivée au serveur et sera perdue."
+msgstr[1] "{count} modifications ne sont pas encore arrivées au serveur et seront perdues."
+msgstr[2] "{count} modifications ne sont pas encore arrivées au serveur et seront perdues."
+
 #. Settings: a switch. Off, Seiðr and whatever else makes sound are heard together.
 #: linux
 msgctxt "settings_pause_others"

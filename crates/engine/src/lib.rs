@@ -2,7 +2,12 @@
 //! Never GTK or libadwaita (`scripts/check-deps.sh`), so all of it can be tested without a window.
 //! How it fits together: `docs/ENGINE.md`.
 
+pub mod accounts;
 pub mod bus;
+#[cfg(test)]
+mod check_a1;
+#[cfg(test)]
+mod check_a1_nd;
 pub mod clock;
 pub mod covers;
 pub mod db;
@@ -13,6 +18,7 @@ pub mod limits;
 pub(crate) mod listing;
 pub mod live;
 mod reach;
+pub mod secrets;
 pub mod server;
 pub mod session;
 pub mod sound;

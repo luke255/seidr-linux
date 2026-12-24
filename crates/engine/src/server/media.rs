@@ -34,14 +34,15 @@ impl Client {
     /// that isn't there turns the app offline, as for any request; a stream that breaks later is the caller's to report
     /// ([`crate::status::ServerStatus::failed`]).
     pub async fn fetch(&self, what: &Signed, headers: &[(&str, &str)]) -> Result<Reply, Error> {
-        let reply = self.line.heard(self.line.http.get(For::Media, what, headers).await)?;
+        let begun = self.line.http.age();
+        let reply = self.line.heard(self.line.http.get(For::Media, what, headers).await, begun)?;
         self.line.answered();
         Ok(reply)
     }
 
     /// A stream broke or stalled, and asking again didn't help: the server's out of reach.
     pub fn stream_broke(&self) {
-        self.line.failed();
+        self.line.failed(self.line.http.age());
     }
 
     /// A song's arriving at a good pace, whatever was thought of the server.
@@ -51,12 +52,13 @@ impl Client {
 
     /// A cover's file, however it's encoded. A picture that isn't one is an error, so nothing else is ever kept as one.
     pub(crate) async fn picture(&self, id: &str, size: u32) -> Result<Vec<u8>, Error> {
+        let begun = self.line.http.age();
         let reply = self.fetch(&self.cover(id, size)?, &[]).await?;
         if !reply.is_ok() {
             return Err(Error::Http(reply.status()));
         }
         let picture = reply.kind().starts_with("image/");
-        let body = reply.up_to(PICTURE + 1).await.inspect_err(|_| self.line.failed())?;
+        let body = reply.up_to(PICTURE + 1).await.inspect_err(|_| self.line.failed(begun))?;
         if picture && !body.is_empty() && body.len() <= PICTURE {
             return Ok(body);
         }

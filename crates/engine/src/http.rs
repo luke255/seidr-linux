@@ -3,6 +3,7 @@
 
 use std::error::Error as StdError;
 use std::fmt;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
@@ -10,7 +11,9 @@ use bytes::Bytes;
 use reqwest::header::{CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue, LOCATION};
 use reqwest::{Client, ClientBuilder, Method, Response, StatusCode, redirect};
 use rustls::ClientConfig;
+use rustls::client::{ResolvesClientCert, Resumption};
 use rustls::crypto::ring;
+use rustls::sign::CertifiedKey;
 use rustls_platform_verifier::BuilderVerifierExt;
 use seidr_core::server::{Error, Signed, Why};
 use url::Url;
@@ -54,6 +57,8 @@ struct Set {
     media: Client,
     /// As `truth`, for writes, whose redirects are followed by hand.
     writes: Client,
+    /// The same for Navidrome's own API, with a page's patience.
+    native: Client,
 }
 
 pub struct Http {
@@ -62,6 +67,7 @@ pub struct Http {
     /// What the user's server is shown, and trusted by.
     tls: Mutex<ClientConfig>,
     server: RwLock<Arc<Set>>,
+    age: AtomicU64,
     public: Client,
 }
 
@@ -79,6 +85,26 @@ impl StdError for Downgrade {}
 
 fn downgrades(from: &Url, to: &Url) -> bool {
     from.scheme() == "https" && to.scheme() != "https"
+}
+
+/// The same server still: its host, on the same port or gone from http to https.
+fn same_place(from: &Url, to: &Url) -> bool {
+    let port = from.port_or_known_default() == to.port_or_known_default();
+    from.host_str() == to.host_str() && (port || (from.scheme() == "http" && to.scheme() == "https"))
+}
+
+/// Has no certificate, whatever the rest of the settings came with.
+#[derive(Debug)]
+struct NoCertificate;
+
+impl ResolvesClientCert for NoCertificate {
+    fn resolve(&self, _: &[&[u8]], _: &[rustls::SignatureScheme]) -> Option<Arc<CertifiedKey>> {
+        None
+    }
+
+    fn has_certs(&self) -> bool {
+        false
+    }
 }
 
 fn follow(attempt: redirect::Attempt<'_>) -> redirect::Action {
@@ -130,10 +156,13 @@ pub async fn exposed(url: &str) -> bool {
 impl Http {
     /// `agent` is `Seidr/<version>`: some proxies turn away a client with no name.
     pub fn new(agent: String, limits: Limits, tls: ClientConfig) -> Http {
-        let public =
-            client(&agent, limits.connect, limits.screens, tls.clone()).redirect(redirect::Policy::custom(follow));
+        let mut bare = tls.clone();
+        bare.client_auth_cert_resolver = Arc::new(NoCertificate);
+        // Nor a session that was begun with one.
+        bare.resumption = Resumption::default();
+        let public = client(&agent, limits.connect, limits.screens, bare).redirect(redirect::Policy::custom(follow));
         let server = RwLock::new(Arc::new(Set::new(&agent, limits, &tls)));
-        Http { public: build(public), agent, limits, tls: Mutex::new(tls), server }
+        Http { public: build(public), agent, limits, tls: Mutex::new(tls), server, age: AtomicU64::default() }
     }
 
     /// Uses `tls` for the user's server from now on: a client certificate, say. Pass a fresh one, as a session resumed
@@ -144,10 +173,16 @@ impl Http {
     }
 
     /// Leaves the open connections behind. After a sleep or a change of network they may be dead without knowing it, and
-    /// each would cost a whole time limit. What's under way carries on.
+    /// each would cost a whole time limit. What's under way carries on, but [`Http::age`] says it's from before.
     pub fn renew(&self) {
+        self.age.fetch_add(1, Ordering::SeqCst);
         let set = Arc::new(Set::new(&self.agent, self.limits, &lock(&self.tls)));
         *self.server.write().unwrap_or_else(std::sync::PoisonError::into_inner) = set;
+    }
+
+    /// How many times it's been renewed. A request that fails after that says nothing of the server as it is now.
+    pub fn age(&self) -> u64 {
+        self.age.load(Ordering::SeqCst)
     }
 
     fn set(&self) -> Arc<Set> {
@@ -175,37 +210,63 @@ impl Http {
         headers: &[(&str, &str)],
         body: Option<(&str, Vec<u8>)>,
     ) -> Result<Reply, Error> {
+        by_hand(&self.set().writes, (method, to), headers, body, false).await
+    }
+
+    /// Asks Navidrome's own API. The password or the token goes with it, in the body or a header, so it's never
+    /// repeated to another address: a sign-in page in front of the server redirects there.
+    pub async fn native(
+        &self,
+        method: Method,
+        to: &Signed,
+        headers: &[(&str, &str)],
+        body: Option<(&str, Vec<u8>)>,
+    ) -> Result<Reply, Error> {
         let set = self.set();
-        let mut headers = header_map(headers);
-        let body = body.map(|(kind, body)| {
-            if let Ok(kind) = HeaderValue::from_str(kind) {
-                headers.insert(CONTENT_TYPE, kind);
-            }
-            Bytes::from(body)
-        });
-        let mut to = to.expose().clone();
-        for _ in 0..=MOST_REDIRECTS {
-            let mut request = set.writes.request(method.clone(), to.clone()).headers(headers.clone());
-            if let Some(body) = &body {
-                request = request.body(body.clone());
-            }
-            let reply = request.send().await.map_err(|e| trouble(e, true))?;
-            let next = (reply.status().is_redirection() && reply.status() != StatusCode::NOT_MODIFIED)
-                .then(|| reply.headers().get(LOCATION)?.to_str().ok().and_then(|l| to.join(l).ok()))
-                .flatten();
-            match next {
-                None => return Ok(Reply(reply)),
-                Some(next) if downgrades(&to, &next) => return Err(out_of_reach(Why::Downgrade, false)),
-                Some(next) => to = next,
-            }
-        }
-        Err(out_of_reach(Why::Broken("too many redirects".into()), false))
+        let client = if method == Method::GET { &set.native } else { &set.writes };
+        by_hand(client, (method, to), headers, body, true).await
     }
 
     /// Anywhere that isn't the user's server: it never shows a certificate, nor sends a login.
     pub async fn public(&self, from: &Url) -> Result<Reply, Error> {
         self.public.get(from.clone()).send().await.map(Reply).map_err(|e| trouble(e, true))
     }
+}
+
+/// `stay`: a redirect to somewhere else is an error.
+async fn by_hand(
+    client: &Client,
+    (method, to): (Method, &Signed),
+    headers: &[(&str, &str)],
+    body: Option<(&str, Vec<u8>)>,
+    stay: bool,
+) -> Result<Reply, Error> {
+    let mut headers = header_map(headers);
+    let body = body.map(|(kind, body)| {
+        if let Ok(kind) = HeaderValue::from_str(kind) {
+            headers.insert(CONTENT_TYPE, kind);
+        }
+        Bytes::from(body)
+    });
+    let mut to = to.expose().clone();
+    for _ in 0..=MOST_REDIRECTS {
+        let mut request = client.request(method.clone(), to.clone()).headers(headers.clone());
+        if let Some(body) = &body {
+            request = request.body(body.clone());
+        }
+        let reply = request.send().await.map_err(|e| trouble(e, true))?;
+        let next = (reply.status().is_redirection() && reply.status() != StatusCode::NOT_MODIFIED)
+            .then(|| reply.headers().get(LOCATION)?.to_str().ok().and_then(|l| to.join(l).ok()))
+            .flatten();
+        match next {
+            None => return Ok(Reply(reply)),
+            Some(next) if downgrades(&to, &next) => return Err(out_of_reach(Why::Downgrade, false)),
+            // What's there is a page to sign in on, or something else that isn't the server.
+            Some(next) if stay && !same_place(&to, &next) => return Err(out_of_reach(Why::WebPage, false)),
+            Some(next) => to = next,
+        }
+    }
+    Err(out_of_reach(Why::Broken("too many redirects".into()), false))
 }
 
 impl Set {
@@ -216,6 +277,7 @@ impl Set {
             truth: build(make(limits.truth)),
             media: build(make(limits.truth).no_gzip()),
             writes: build(make(limits.truth).redirect(redirect::Policy::none())),
+            native: build(make(limits.screens).redirect(redirect::Policy::none())),
         }
     }
 }

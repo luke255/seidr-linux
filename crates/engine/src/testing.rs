@@ -1,4 +1,4 @@
-//! A server that answers however a test likes. Only on this computer, and never a real one.
+//! A server that answers however a test likes, only on this computer, and a keyring that does the same.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -6,10 +6,11 @@ use std::time::Duration;
 
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::broadcast;
+use tokio::sync::{broadcast, watch};
 use tokio::task::{JoinHandle, JoinSet};
 
 use crate::lock;
+use crate::secrets::NoKey;
 
 /// A request, as it came.
 #[derive(Clone, Debug)]
@@ -286,4 +287,70 @@ pub async fn until(what: &str, mut is: impl FnMut() -> bool) {
         tokio::time::sleep(Duration::from_millis(10)).await;
     }
     panic!("never happened: {what}");
+}
+
+/// A keyring that does as it's told. Starts open.
+pub struct FakeKeys {
+    now: watch::Sender<Keys>,
+    asked: AtomicUsize,
+}
+
+#[derive(Clone, Copy)]
+enum Keys {
+    Key(u8),
+    /// Its password box is up.
+    Waiting,
+    Refused,
+    /// Not there for this many more asks.
+    Missing(usize),
+}
+
+impl FakeKeys {
+    pub fn open() -> Arc<FakeKeys> {
+        Arc::new(FakeKeys { now: watch::Sender::new(Keys::Key(1)), asked: AtomicUsize::new(0) })
+    }
+
+    /// Open, with this key: another number is another keyring.
+    pub fn give(&self, key: u8) {
+        self.now.send_replace(Keys::Key(key));
+    }
+
+    pub fn wait(&self) {
+        self.now.send_replace(Keys::Waiting);
+    }
+
+    pub fn refuse(&self) {
+        self.now.send_replace(Keys::Refused);
+    }
+
+    pub fn missing(&self) {
+        self.now.send_replace(Keys::Missing(usize::MAX));
+    }
+
+    pub fn missing_at_first(&self, times: usize) {
+        self.now.send_replace(Keys::Missing(times));
+    }
+
+    pub fn asked(&self) -> usize {
+        self.asked.load(Ordering::SeqCst)
+    }
+}
+
+impl crate::secrets::Keys for FakeKeys {
+    fn key(&self) -> crate::Boxed<'_, Result<Vec<u8>, NoKey>> {
+        self.asked.fetch_add(1, Ordering::SeqCst);
+        Box::pin(async {
+            let mut now = self.now.subscribe();
+            let now = *now.wait_for(|k| !matches!(k, Keys::Waiting)).await.expect("the keyring");
+            match now {
+                Keys::Key(n) => Ok(vec![n; 64]),
+                Keys::Refused | Keys::Waiting => Err(NoKey::Refused),
+                Keys::Missing(0) => Ok(vec![1; 64]),
+                Keys::Missing(n) => {
+                    self.now.send_replace(Keys::Missing(n - 1));
+                    Err(NoKey::NotThere)
+                }
+            }
+        })
+    }
 }

@@ -13,6 +13,7 @@ use gtk::glib;
 use seidr_i18n::tr;
 
 use crate::{
+    accounts,
     state::{Kind, State},
     theme::ColourPicker,
     whats_new,
@@ -123,7 +124,9 @@ pub fn switch(title: &str, hint: &str, icon: &str) -> adw::SwitchRow {
 
 /// Every job's rows.
 fn fill(preferences: &std::rc::Rc<Preferences>) {
+    accounts::fill(preferences, preferences.state.kind());
     let picker = ColourPicker::default();
+    picker.connect_chosen(accounts::keep_theme);
     for edge in ["margin-top", "margin-bottom", "margin-start", "margin-end"] {
         picker.set_property(edge, 12);
     }
@@ -215,6 +218,7 @@ pub fn dialog(window: &Window) -> adw::PreferencesDialog {
     all.add_controller(focus);
     let handler = state.connect_advanced_notify(move |state| {
         Preferences::arrange(&advanced, &groups, state.advanced());
+        accounts::keep_advanced(state.advanced());
         if state.advanced() {
             to_the_end();
         }

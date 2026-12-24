@@ -76,14 +76,12 @@ LIB-013	built	A1-client	engine server/tests.rs screens_wait_less_than_sync (8, 3
 LIB-014	built	A1-client	engine server/tests.rs never_follows_https_to_http: over real TLS a read, a write and a stream are refused and nothing reaches the http port; a_moved_write_keeps_its_fields
 LIB-015	built	A1-client	engine server/tests.rs a_cancelled_request_and_another_accounts_say_nothing, a_stream_counts_and_its_ranges_are_the_players_to_judge
 LIB-016	built	A1-client	core status.rs (ServerStatusTest ported); hidden session: drive offline/online moved returns by one
-LIB-017	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back, waking_asks_again_at_once_on_a_new_connection. Hidden session: refuse then ok, online and one sync within 32 s. Waking is told by the clocks and a real suspend hasn't been tried; drive.py wake doesn't trigger it
 LIB-018	built	A1-client	tests/navidrome.rs (real 0.66.0) songs_covers_and_lyrics: the bytes equal the file on disk, and a Range works
 LIB-019	built	A1-client	engine server/tests.rs media_addresses; tests/navidrome.rs (real 0.66.0) timeOffset gives a shorter MP3. When to use it is A3's
 LIB-020	built	A1-client	engine server/tests.rs whether_the_server_can_convert (ten replies); tests/navidrome.rs (real 0.66.0) yes
 LIB-021	built	A1-client	client.download, tied to its login; tests/navidrome.rs (real 0.66.0) same bytes as the file
 LIB-022	blocked	A1-client	Waiting for A5: no page asks for covers at the row's sizes yet. Done: addresses that stay the same across a restart, and Covers keeps them by server, id and size; engine server/tests.rs media_addresses, covers_are_kept_by_id_and_size_not_by_address
 LIB-023	built	A1-client	engine server/tests.rs lyrics_are_looked_for_twice_and_remembered; Android's vectors (core tests/vectors_server.rs); tests/navidrome.rs (real 0.66.0) timed and none. The caller says whether a kid may (B6)
-LIB-024	built	A1-client	engine server/tests.rs one_sign_in_however_many_ask, a_server_that_isnt_navidrome_says_so_quietly
 LIB-025	built	A1-client	engine server/tests.rs a_token_that_runs_out_is_replaced_once. Navidrome's own secret wasn't changed under it
 LIB-026	built	A1-client	engine server/tests.rs the_whole_play_log_or_nothing; core native.rs a_short_page_is_an_error_not_a_short_list
 LIB-027	built	A1-client	engine server/tests.rs native_writes checks the bare type; tests/navidrome.rs (real 0.66.0) a playlist made this way has its rules
@@ -107,14 +105,11 @@ LIB-044	blocked	A1-client	Waiting for A5's pages. Done: core load.rs Page::waits
 LIB-045	blocked	A1-client	Waiting for A5's pages. Done: core load.rs Load::reloaded, with tests; dropping a Task cancels the older load
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
-LIB-048	built	A1-client	engine tests.rs listens_only_while_somebody_wants_it: sign_in_as(None) closes the connection and drops token and keepers
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
 LIB-232	blocked	A1-client	Waiting for an LMS to try, and B7, C3, C4 and C5, which write the notes it drops. Done: its web page for an API means not Navidrome, and a missing comment is None, never empty; replies written by hand
 SET-074	built	A1-client	engine tests.rs a_restart_keeps_an_accounts_and_drops_a_visitors: same cover address after a restart
 SET-088	built	A1-client	engine tests.rs ten_asks_during_a_slow_ping_make_one_more
-SET-089	built	A1-client	engine tests.rs a_burst_of_network_changes_makes_one_ping; hidden session: offline then online gave one sync. A VPN wasn't tried
 SET-090	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back; hidden session: back within 32 s
-SET-096	built	A1-client	http.rs: set_tls reaches only the user's server's clients, never Http::public; downgrades as LIB-014. The certificate itself is A2's, so none has been offered yet
 SET-098	blocked	A1-client	Waiting for B2 (covers beside downloads, Covers::set_saved) and A5 (showing and fading). Done: 512 MB kept by server, id and size; covers.rs the_least_wanted_go_first, and engine server/tests.rs covers_are_kept_by_id_and_size_not_by_address
 SET-099	built	A1-client	As LIB-009
 SET-104	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
@@ -129,7 +124,6 @@ LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
 LIB-056	blocked	A1-library	Waiting for B1 to call library.warm() after each sync. Done: 15 minutes, unmetered, smart ones every time, ours skipped; library/tests.rs keeps_every_playlists_songs; real Navidrome, the_library
 LIB-057	blocked	A1-library	Waiting for A5's pages and B2's badges. Done: read off the main thread on signing in; library/tests.rs what_was_seen_is_there_at_once_with_no_server
-LIB-058	built	A1-library	library.artists and albums; library/tests.rs artists_and_albums_are_remembered_until_the_music_changes (1,200 albums, three pages, asked once); real Navidrome, the_library. A5 puts them in its lists
 LIB-059	blocked	A1-library	Waiting for A5's hearts and B4's Loved page. Done: library.loved() and loved_songs(); library/tests.rs a_heart_changes_at_once_and_goes_back_if_it_fails; real Navidrome, the_library
 LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
 LIB-061	blocked	A1-library	Waiting for A5's star button. Done: library.set_starred; library/tests.rs stars (put back offline; Loved's stays, and survives a restart); each kind on a real Navidrome, the_library
@@ -259,3 +253,127 @@ SET-091	blocked	A4-shell	Waiting for A2: as LIB-092
 SET-095	blocked	A4-shell	Waiting for A3 and A5: the search provider and `seidr --play` need playback and search. Nothing of it is in the window
 SET-101	blocked	A4-shell	Waiting for B1: nothing syncs yet. Nothing of it is in the window
 SET-108	built	A4-shell	Every long list is a GtkListView or GtkGridView (docs/UI.md); see LIB-100
+LIB-001	checked	check-A1	tests/check_a1.rs every_request_is_signed_under_the_path: 6 login fields and a new 16-digit salt each time, a login with spaces, + and &; nobody signed in asks nothing
+LIB-002	checked	check-A1	Same test under /music, /music/ and /a/b%20c/: every request, stream, /api and /auth/login under it
+LIB-003	checked	check-A1	Same test: 2,000 songs in one POST body, six fields in its address
+LIB-004	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0 every_call_there_is: each method answered by a real Navidrome, reportPlayback included. gonic not tried
+LIB-005	checked	check-A1	tests/check_a1.rs odd_replies_and_addresses: nulls, wrong types and extras parse; 70 is not found. A reply with no status at all counts as a refusal for good (see the ignored test)
+LIB-006	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: signed in as ALICE, her lists are hers and Björn's aren't
+LIB-007	checked	check-A1	tests/check_a1.rs half_a_reply_is_never_an_answer: cut at every byte, both ways, never an answer, a refusal or kept; tests/check_a1_nd.rs, real 0.66.0 a_restart_with_no_server
+LIB-008	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0 a_restart_with_no_server: a playlist never opened opens after a restart with no server; half a reply claiming to be whole isn't kept
+LIB-009	checked	check-A1	tests/check_a1.rs nobody_sees_or_does_anothers, tests/check_a1_nd.rs, real 0.66.0: offline, each sees only their own; signed out, the folder (0700) goes. With 13 other logins used since, a late answer brings it back (ignored test)
+LIB-010	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: under 100 ms with the server refusing
+LIB-011	checked	check-A1	tests/check_a1.rs a_proxy_never_refuses_for_the_server: 9 codes on 8 calls; only 502-504 are out of reach, none is a refusal; tests/check_a1_nd.rs, real 0.66.0: 500 shows the error
+LIB-012	checked	check-A1	tests/check_a1.rs nobody_sees_or_does_anothers: 60 switches on a slow server, and a native request finished with its own token; tests/check_a1_nd.rs, real 0.66.0: a download goes on as who began it
+LIB-013	checked	check-A1	tests/check_a1.rs the_real_waits, not shortened: 30, 60 and 60 s, and 8 s for an address that never answers
+LIB-014	checked	check-A1	tests/check_a1.rs https_never_becomes_http: ping, write, stream, cover and native sign-in refused at the second hop, nothing on the http port; http to https is followed
+LIB-015	checked	check-A1	tests/check_a1.rs flicking_between_albums_never_flashes_offline: 60 loads cancelled, never offline
+LIB-016	checked	check-A1	tests/check_a1.rs networks_and_pings: five changes of network, returns up by one
+LIB-017	built	A2-accounts	check_a1 waking_never_looks_like_the_server_went: Http::renew before anybody hears of the wake
+LIB-018	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: a FLAC's bytes equal the file, Range gives 206 and the right 1,000 bytes
+LIB-019	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: smaller than the FLAC, and shorter with timeOffset
+LIB-020	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: yes. tests/check_a1.rs whether_it_converts: the original back, a refusal or no extension is no; 503 or cut short, couldn't tell
+LIB-021	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: account switched during a slow download, bytes equal the file
+LIB-023	checked	check-A1	tests/check_a1.rs lyrics_and_the_salt: 404 falls to getLyrics, none is remembered, 503 is an error and not none
+LIB-024	built	A2-accounts	check_a1 the_password_stays_with_the_server: Http::native never repeats a password or token to another address
+LIB-025	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0 smart_lists_and_pictures: one 401, one sign-in, the delete is done; always 401: two tries, then an error
+LIB-026	checked	check-A1	tests/check_a1.rs nine_rows_of_ten: an error. Songs looked up by id don't compare the total (nor does Android)
+LIB-027	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: a smart playlist made this way has its rules and five songs
+LIB-028	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: rules, pictures and takes_pictures; tests/check_a1.rs: no uploadedImage, no pictures
+LIB-029	checked	check-A1	tests/check_a1.rs: a server that ignores the filter stars nothing; tests/check_a1_nd.rs, real 0.66.0 hearts_and_stars
+LIB-030	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0 plays_while_the_log_is_read: 1,100 plays read 8 times while 40 more land, none twice or missing; 404 is an error
+LIB-031	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: only the name changed, rules and sharing the same
+LIB-032	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: set, seen, removed, by the server's own list; its web page not opened
+LIB-033	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0 a_new_password_changes_nothing_else: the whole user compared before and after, only updatedAt moved; old password refused, an admin's refused
+LIB-034	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0 stopped_for_a_while_and_started: back 3 s after the server; an edit shows in 2 s
+LIB-035	checked	check-A1	tests/check_a1.rs news_from_the_server: one stream from kept to seen, ends with the last who wants it
+LIB-036	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0 what_happens_elsewhere: a list made elsewhere showed in 5 s (a minute at most)
+LIB-037	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: scanned with nobody looking, music reloads on looking again
+LIB-038	checked	check-A1	tests/check_a1.rs a_scan_ends: one sync, one reload
+LIB-039	checked	check-A1	tests/check_a1.rs news_from_the_server: '*' split over two data lines: a sync, a reload and one listing
+LIB-046	checked	check-A1	tests/check_a1.rs small_rules, my own cases
+LIB-047	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: events blocked, opening the list put its count right
+LIB-048	built	A2-accounts	check_a1 signing_out_hangs_up
+SET-074	checked	check-A1	tests/check_a1.rs lyrics_and_the_salt: same cover address after a restart, another in another install
+SET-088	checked	check-A1	tests/check_a1.rs networks_and_pings: ten asks during a 400 ms ping, one more
+SET-089	built	A2-accounts	check_a1 what_was_under_way_on_the_last_network…: a failure from before a renew (Http::age) says nothing
+SET-090	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: down 40 s, back within 20 s, one sync, with the real waits
+SET-096	built	A2-accounts	check_a1 only_the_users_server_is_shown_the_certificate: public has its own settings
+SET-099	checked	check-A1	As LIB-009
+SET-104	checked	check-A1	As LIB-007
+SET-141	checked	check-A1	tests/check_a1.rs an_endless_reply_ends: stops at 256 MB, an error. Certificate files are A2's
+SET-142	checked	check-A1	tests/check_a1.rs small_rules: twelve bad ones of my own refused, zones and mapped addresses read
+LIB-055	checked	check-A1	As LIB-012: over 60 quick switches, nothing of the last person's shows once sign_in_as returns, and no album or artist list lands for the wrong one. For an instant inside that call the old hearts still show
+LIB-058	built	A2-accounts	check_a1 a_failed_page_isnt_the_end_of_the_albums: missing is Incomplete
+LIB-062	checked	check-A1	tests/check_a1.rs small_rules: offsets, nanoseconds, rubbish last; tests/check_a1_nd.rs, real 0.66.0: the newest of twelve heads Loved
+LIB-066	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: at most 5, 10 and 20
+LIB-067	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: an unknown artist gives none, no error
+LIB-069	checked	check-A1	DECISIONS #13, and nothing in the code
+LIB-065	built	A2-accounts	check_a1 an_ok_with_nothing_in_it_isnt_an_empty_library: Incomplete, and never kept
+ACC-001	built	A2-accounts	accounts/tests.rs; driver: two people, restart, the one in use remembered
+ACC-002	built	A2-accounts	core accounts.rs tests (ProfilesTest)
+ACC-003	built	A2-accounts	core accounts.rs tests, owned_by; accounts/tests.rs signs in as " kit" and "Guest"
+ACC-004	blocked	A2-accounts	Waiting for B1 to refresh after a pass. Done: on arrival and when the picker opens, tested
+ACC-005	blocked	A2-accounts	Waiting for B2 (claims and files). Done: pools by address, tested
+ACC-006	blocked	A2-accounts	Waiting for B2, which gives the downloads to compare. Done: the rule by downloads and playlists, tested with a stand-in
+ACC-007	blocked	A2-accounts	Waiting for B2 (folders). Done: naming, tested
+ACC-008	blocked	A2-accounts	Waiting for A3, C1 and C4 to join the Theirs hook. Done: order, live events, token and caches, tested
+ACC-009	blocked	A2-accounts	Waiting for A3, B1 and B7. Done: the hook, live events, lists
+ACC-010	blocked	A2-accounts	Waiting for B1 and B4 (edits). Done: a client per login, late pages thrown away, tested
+ACC-011	blocked	A2-accounts	Waiting for A5 (pages to leave open). Done: a different account resets the tabs
+ACC-012	blocked	A2-accounts	Waiting for A3 (queue)
+ACC-013	blocked	A2-accounts	Waiting for B7 and A5 for the rest. Done: colour and Advanced are each person's own (driver)
+ACC-014	built	A2-accounts	driver: picker at 1280 and 360, light and dark, German at 200%
+ACC-015	built	A2-accounts	core accounts.rs tests: shown
+ACC-016	built	A2-accounts	driver: focus on whoever is in use, ring and 108%
+ACC-017	blocked	A2-accounts	Waiting for the locks half of A2. Done: the padlock is drawn for a locked account
+ACC-018	blocked	A2-accounts	Waiting for the locks half (code page). Done: engine, tested
+ACC-019	blocked	A2-accounts	Waiting for the locks half (Back from a code). Done: faces, driver
+ACC-020	blocked	A2-accounts	Waiting for B7 and pictures. Done: names
+ACC-021	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
+ACC-022	blocked	A2-accounts	Waiting for C1. Done: make_way and visitor_left, tested
+ACC-023	built	A2-accounts	driver: address filled in, name empty, Escape back to the picker, nobody signed out
+ACC-024	built	A2-accounts	driver: foot of the sidebar when wide, header when narrow
+ACC-025	blocked	A2-accounts	Waiting for B6 (kid and guest) and C1 (Sign in a device). Done: the card
+ACC-026	built	A2-accounts	driver: Settings, Switch account
+ACC-027	built	A2-accounts	driver: switched on with two accounts, relaunch asks
+ACC-028	blocked	A2-accounts	Waiting for the locks half. Done: opens(), every order tested
+ACC-029	blocked	A2-accounts	Waiting for the locks half. Done: DECISIONS #8 in the engine; Wayland says suspended, not minimised, so wholly covered or another workspace counts too
+ACC-030	blocked	A2-accounts	Waiting for A3
+ACC-031	blocked	A2-accounts	Waiting for B6 to add a kid to name. Done: dialog; with() tested
+ACC-032	built	A2-accounts	accounts/tests.rs; driver: picker after, not dismissable, and again after a restart
+ACC-033	blocked	A2-accounts	Waiting for A3, B1, B2, B7. Done: login, lock, replies and per-person settings, tested
+ACC-034	built	A2-accounts	driver: Return moves on and logs in; the example address is under the fields, as a placeholder is drawn over an entry row's title
+ACC-035	built	A2-accounts	driver: half an address, resized both ways across the breakpoint, typing carries on
+ACC-036	built	A2-accounts	AdwPasswordEntryRow; driver lists Show Password
+ACC-037	built	A2-accounts	Stock entry rows with names and purposes; nothing blocks paste
+ACC-038	built	A2-accounts	core accounts.rs tests: normalise_url, HTTP:// too
+ACC-039	built	A2-accounts	accounts/tests.rs; driver: wrong password and dead address say why, nothing saved
+ACC-040	built	A2-accounts	accounts/tests.rs; driver: the hint shows (Navidrome lists the extension too)
+ACC-041	built	A2-accounts	accounts/tests.rs; driver: http://8.8.8.8 asks before anything is sent
+ACC-042	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
+ACC-043	built	A2-accounts	accounts/tests.rs; driver: keyring replaced, only the password missing
+ACC-044	blocked	A2-accounts	Waiting for B6 (rules); such logins are refused till then. Done: tests a_guests_password_never_gives_an_unfiltered_account. One this computer was never told of can't be told from anyone else's, as on Android
+ACC-045	blocked	A2-accounts	Waiting for B6 (Reporting). Done: set at sign-in, tested
+ACC-046	built	A2-accounts	driver: red signed out, Björn purple, alice her own
+ACC-070	built	A2-accounts	secrets.rs tests; driver with oo7's portal: password not in the folder
+ACC-071	built	A2-accounts	secrets.rs tests; driver with no portal: 0600 file and the red line, moved in and deleted once there was one
+ACC-072	built	A2-accounts	secrets.rs a_new_keyring…; driver: keyring replaced, Log in shows with both filled in
+ACC-073	built	A2-accounts	accounts/tests.rs, secrets.rs; driver: locked, cancelled and missing each show Unlock your keyring, account still listed
+ACC-074	built	A2-accounts	accounts/tests.rs: accounts are listed apart from passwords, so none is set aside
+ACC-075	built	A2-accounts	accounts/tests.rs: a folder copied to another machine comes up signed out, both filled in
+ACC-170	blocked	A2-accounts	Waiting for B6: add-kid is refused till then. Done: seidr --account < file, devel builds only; signin run in the driver
+LIB-226	built	A2-accounts	driver: on Log in, light, dark and 200%
+SET-007	built	A2-accounts	driver: red line on the account card without a keyring, gone with one
+SET-044	built	A2-accounts	As ACC-027
+SET-067	blocked	A2-accounts	Waiting for B7 for wifi_only, replay_gain, save_mobile_data and auto_update. Done: two stores, tested
+SET-068	built	A2-accounts	As ACC-075
+SET-069	built	A2-accounts	accounts/tests.rs; driver
+SET-070	built	A2-accounts	accounts/tests.rs; accounts/mod.rs wear: colour and Advanced before the name; nothing kept with nobody in use
+SET-071	blocked	A2-accounts	Waiting for B7
+SET-072	built	A2-accounts	As ACC-073
+SET-073	built	A2-accounts	As ACC-038
+SET-075	built	A2-accounts	Dropped: no migration code
+SET-082	blocked	A2-accounts	Waiting for C1 (Bluetooth) and G1. Done: wayland, fallback-x11, ipc, dri, network; keyring by its portal
+SET-083	built	A2-accounts	driver: a second launch exits 0, the first stays
+SET-092	blocked	A2-accounts	Waiting for certificates and C1 (what appears over). Done: one of picker, Log in, keyring or app, nothing behind (driver)

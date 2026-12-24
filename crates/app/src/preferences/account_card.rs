@@ -58,6 +58,14 @@ pub fn new(window: &Window) -> gtk::Box {
         .css_classes(["card", "account-card"])
         .build();
     card.append(&top);
+    let unprotected = gtk::Label::builder()
+        .label(tr!(settings_secrets_unprotected))
+        .xalign(0.0)
+        .wrap(true)
+        .css_classes(["error"])
+        .build();
+    state.bind_property("unprotected", &unprotected, "visible").sync_create().build();
+    card.append(&unprotected);
     card.append(&buttons);
 
     let show = glib::clone!(
