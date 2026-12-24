@@ -1,0 +1,162 @@
+{
+ "about": "Lyrics: which set is shown, where a music note (a blank line) goes, and which line is lit. A line is [start in ms, text].",
+ "from": ["data/Lyrics.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {"fn": "from", "name": "none", "in": [], "out": null},
+  {
+   "fn": "from",
+   "name": "timed ones before plain",
+   "in": [
+    {"synced": false, "offset": 0, "lines": [[null, "Plain  "], [null, "words"]]},
+    {"synced": true, "offset": 0, "lines": [[9000, "second "], [5000, "first"], [5000, "again"]]}
+   ],
+   "out": {"synced": true, "lines": [[5000, "first"], [5000, "again"], [9000, "second"]]}
+  },
+  {
+   "fn": "from",
+   "name": "plain only",
+   "in": [{"synced": false, "offset": 0, "lines": [[null, "Plain  "], [null, "words"]]}],
+   "out": {"synced": false, "lines": [[null, "Plain"], [null, "words"]]}
+  },
+  {"fn": "from", "name": "nothing but blanks", "in": [{"synced": true, "offset": 0, "lines": [[1, " "], [2, ""]]}], "out": null},
+  {
+   "fn": "from",
+   "name": "a line without its time: not timed",
+   "in": [{"synced": true, "offset": 0, "lines": [[1, "a"], [null, "b"]]}],
+   "out": {"synced": false, "lines": [[null, "a"], [null, "b"]]}
+  },
+  {
+   "fn": "from",
+   "name": "the offset makes them sooner",
+   "in": [{"synced": true, "offset": 500, "lines": [[1000, "a"], [100, "b"]]}],
+   "out": {"synced": true, "lines": [[-400, "b"], [500, "a"]]}
+  },
+  {
+   "fn": "from",
+   "name": "said to be plain, with times",
+   "in": [{"synced": false, "offset": 0, "lines": [[1, "a"]]}],
+   "out": {"synced": false, "lines": [[null, "a"]]}
+  },
+  {"fn": "fromPlain", "in": null, "out": null},
+  {"fn": "fromPlain", "in": " ", "out": null},
+  {"fn": "fromPlain", "in": "\n One \r\n\n two\t\n", "out": {"synced": false, "lines": [[null, "One"], [null, ""], [null, " two"]]}},
+  {"fn": "fromPlain", "in": "a", "out": {"synced": false, "lines": [[null, "a"]]}},
+  {
+   "fn": "withBreaks",
+   "name": "a long intro",
+   "in": {"lyrics": {"synced": true, "lines": [[5000, "a"], [8000, "b"]]}, "durationMs": 0},
+   "out": {"synced": true, "lines": [[0, ""], [5000, "a"], [8000, "b"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "a shorter one",
+   "in": {"lyrics": {"synced": true, "lines": [[4999, "a"], [8000, "b"]]}, "durationMs": 0},
+   "out": {"synced": true, "lines": [[4999, "a"], [8000, "b"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "a gap just long enough",
+   "in": {"lyrics": {"synced": true, "lines": [[0, "abc"], [9300, "b"]]}, "durationMs": 0},
+   "out": {"synced": true, "lines": [[0, "abc"], [3300, ""], [9300, "b"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "and one that isn't",
+   "in": {"lyrics": {"synced": true, "lines": [[0, "abc"], [9299, "b"]]}, "durationMs": 0},
+   "out": {"synced": true, "lines": [[0, "abc"], [9299, "b"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "the file's own blank, long and short",
+   "in": {"lyrics": {"synced": true, "lines": [[0, "a"], [3000, ""], [7000, "b"], [9000, " "], [12999, "c"]]}, "durationMs": 0},
+   "out": {"synced": true, "lines": [[0, "a"], [3000, ""], [7000, "b"], [12999, "c"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "blanks in a row",
+   "in": {"lyrics": {"synced": true, "lines": [[0, "a"], [3000, ""], [5000, ""], [9000, "b"]]}, "durationMs": 0},
+   "out": {"synced": true, "lines": [[0, "a"], [3000, ""], [9000, "b"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "a blank first",
+   "in": {"lyrics": {"synced": true, "lines": [[0, ""], [9000, "a"]]}, "durationMs": 0},
+   "out": {"synced": true, "lines": [[0, ""], [9000, "a"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "a long ending",
+   "in": {"lyrics": {"synced": true, "lines": [[0, "a"]]}, "durationMs": 60000},
+   "out": {"synced": true, "lines": [[0, "a"], [3100, ""]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "an ending nobody knows the length of",
+   "in": {"lyrics": {"synced": true, "lines": [[0, "a"]]}, "durationMs": 0},
+   "out": {"synced": true, "lines": [[0, "a"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "a blank at the end, briefly",
+   "in": {"lyrics": {"synced": true, "lines": [[0, "a"], [3000, ""]]}, "durationMs": 6000},
+   "out": {"synced": true, "lines": [[0, "a"]]}
+  },
+  {
+   "fn": "withBreaks",
+   "name": "a very long line is sung for nine seconds",
+   "in": {
+    "lyrics": {
+     "synced": true,
+     "lines": [
+      [
+       0,
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      [15000, "b"]
+     ]
+    },
+    "durationMs": 0
+   },
+   "out": {
+    "synced": true,
+    "lines": [
+     [
+      0,
+      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     ],
+     [9000, ""],
+     [15000, "b"]
+    ]
+   }
+  },
+  {
+   "fn": "withBreaks",
+   "name": "not timed",
+   "in": {"lyrics": {"synced": false, "lines": [[null, "a"]]}, "durationMs": 60000},
+   "out": {"synced": false, "lines": [[null, "a"]]}
+  },
+  {"fn": "sungMs", "in": "", "out": 3000},
+  {"fn": "sungMs", "in": "abc", "out": 3300},
+  {"fn": "sungMs", "in": " abc ", "out": 3300},
+  {"fn": "sungMs", "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "out": 9000},
+  {"fn": "sungMs", "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "out": 9000},
+  {"fn": "sungMs", "in": "♪🎵", "out": 3300},
+  {
+   "fn": "at",
+   "name": "starts with words",
+   "lyrics": {"synced": true, "lines": [[5000, "a"], [8000, ""], [20000, "b"]]},
+   "positions": [-500, 0, 4999, 5000, 7999, 8000, 15000, 19999, 20000, 90000],
+   "lineAt": [-1, -1, -1, 0, 0, 1, 1, 1, 2, 2],
+   "quietFor5s": [true, true, false, false, false, true, true, false, false, false]
+  },
+  {
+   "fn": "at",
+   "name": "starts with a blank",
+   "lyrics": {"synced": true, "lines": [[5000, ""], [8000, "a"], [8000, "a2"]]},
+   "positions": [-500, 0, 4999, 5000, 7999, 8000, 15000, 19999, 20000, 90000],
+   "lineAt": [0, 0, 0, 0, 0, 2, 2, 2, 2, 2],
+   "quietFor5s": [true, true, false, false, false, false, false, false, false, false]
+  }
+ ]
+}

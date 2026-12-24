@@ -1,0 +1,1011 @@
+{
+ "about": "Autotune, fed made-up frames. Each case starts one with `start`, `target` and `qualityFirst`, its first onFrame at 1 s. `steps` in order: {frames, dt} calls onFrame that many times, each dt ns after the last; {said} is what the last of them returned, if not NONE, and where that left it; {preset} is presetChanged and {retarget} is retarget, both at the last frame's time.",
+ "from": ["vis/Autotune.kt"],
+ "commit": "3714b632",
+ "levels": [
+  [{"f32": "3f800000", "is": 1.0}, 64, 48, true],
+  [{"f32": "3f800000", "is": 1.0}, 48, 36, true],
+  [{"f32": "3f800000", "is": 1.0}, 32, 24, true],
+  [{"f32": "3f800000", "is": 1.0}, 32, 24, false],
+  [{"f32": "3f59999a", "is": 0.85}, 32, 24, false],
+  [{"f32": "3f3851ec", "is": 0.72}, 32, 24, false],
+  [{"f32": "3f19999a", "is": 0.6}, 32, 24, false],
+  [{"f32": "3f000000", "is": 0.5}, 32, 24, false],
+  [{"f32": "3ed70a3d", "is": 0.42}, 24, 18, false],
+  [{"f32": "3eb33333", "is": 0.35}, 24, 18, false],
+  [{"f32": "3e99999a", "is": 0.3}, 16, 12, false],
+  [{"f32": "3e800000", "is": 0.25}, 16, 12, false]
+ ],
+ "cases": [
+  {
+   "name": "plenty of room: up to the best",
+   "start": 4,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 120, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 3,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 4
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 2,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 4
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 1,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 4
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 0,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 1
+    },
+    {"frames": 648, "dt": 16666667},
+    {
+     "end": true,
+     "level": 0,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 0
+    }
+   ]
+  },
+  {
+   "name": "too many pixels: down, then feeling for the top",
+   "start": 2,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 31, "dt": 66666668},
+    {
+     "said": "LEVEL",
+     "level": 8,
+     "fps": {"f32": "41700000", "is": 15.0},
+     "basis": {"f32": "41700000", "is": 15.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 114, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 7,
+     "fps": {"f32": "426fee4f", "is": 59.983},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 27, "dt": 33333334},
+    {
+     "said": "LEVEL",
+     "level": 8,
+     "fps": {"f32": "41f508de", "is": 30.629},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 1208, "dt": 16666667},
+    {
+     "end": true,
+     "level": 8,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    }
+   ]
+  },
+  {
+   "name": "a step up that costs frames is the limit",
+   "start": 5,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 120, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 4,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 27, "dt": 33333334},
+    {
+     "said": "LEVEL",
+     "level": 5,
+     "fps": {"f32": "41f5099a", "is": 30.63},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 1326, "dt": 16666667},
+    {
+     "end": true,
+     "level": 5,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    }
+   ]
+  },
+  {
+   "name": "it isn't the pixels: the quality comes back",
+   "start": 2,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 40, "dt": 50000001},
+    {
+     "said": "LEVEL",
+     "level": 7,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 18, "dt": 50000001},
+    {
+     "said": "LEVEL",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 98, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 10, "dt": 50000001},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 4, "dt": 50000001},
+    {
+     "end": true,
+     "level": 2,
+     "fps": {"f32": "41a00000", "is": 20.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    }
+   ]
+  },
+  {
+   "name": "too heavy",
+   "start": 2,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 20, "dt": 100000002},
+    {
+     "said": "LEVEL",
+     "level": 9,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 9, "dt": 100000002},
+    {
+     "said": "LEVEL",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 49, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 5, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 2, "dt": 100000002},
+    {
+     "end": true,
+     "level": 2,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    }
+   ]
+  },
+  {
+   "name": "quality first: half the frames before anything else",
+   "start": 2,
+   "target": 60,
+   "qualityFirst": true,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 31, "dt": 66666668},
+    {
+     "said": "LEVEL",
+     "level": 7,
+     "fps": {"f32": "41700000", "is": 15.0},
+     "basis": {"f32": "41700000", "is": 15.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 2
+    },
+    {"frames": 57, "dt": 33333334},
+    {
+     "said": "LEVEL",
+     "level": 6,
+     "fps": {"f32": "41eff730", "is": 29.996},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 2
+    },
+    {"frames": 18, "dt": 50000001},
+    {
+     "said": "LEVEL",
+     "level": 7,
+     "fps": {"f32": "41a170c6", "is": 20.18},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 2
+    },
+    {"frames": 454, "dt": 33333334},
+    {
+     "end": true,
+     "level": 7,
+     "fps": {"f32": "41effffd", "is": 30.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 7
+    }
+   ]
+  },
+  {
+   "name": "quality first at 30: nothing to halve",
+   "start": 2,
+   "target": 30,
+   "qualityFirst": true,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 31, "dt": 66666668},
+    {
+     "said": "LEVEL",
+     "level": 6,
+     "fps": {"f32": "41700000", "is": 15.0},
+     "basis": {"f32": "41700000", "is": 15.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 2
+    },
+    {"frames": 57, "dt": 33333334},
+    {
+     "said": "LEVEL",
+     "level": 5,
+     "fps": {"f32": "41eff730", "is": 29.996},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 2
+    },
+    {"frames": 18, "dt": 50000001},
+    {
+     "said": "LEVEL",
+     "level": 6,
+     "fps": {"f32": "41a170c6", "is": 20.18},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 2
+    },
+    {"frames": 154, "dt": 33333334},
+    {
+     "end": true,
+     "level": 6,
+     "fps": {"f32": "41effffd", "is": 30.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 6
+    }
+   ]
+  },
+  {
+   "name": "30 as a last resort",
+   "start": 3,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 20, "dt": 100000002},
+    {
+     "said": "LEVEL",
+     "level": 9,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 3
+    },
+    {"frames": 9, "dt": 100000002},
+    {
+     "said": "LEVEL",
+     "level": 3,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 3
+    },
+    {"frames": 49, "dt": 100000002},
+    {
+     "said": "TOO_HEAVY",
+     "level": 3,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 3
+    },
+    {"frames": 2, "dt": 100000002},
+    {
+     "retarget": 30,
+     "level": 0,
+     "fps": {"f32": "41200000", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 0
+    },
+    {"frames": 14, "dt": 66666668},
+    {
+     "said": "LEVEL",
+     "level": 6,
+     "fps": {"f32": "416ef597", "is": 14.935},
+     "basis": {"f32": "41700000", "is": 15.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 0
+    },
+    {"frames": 57, "dt": 33333334},
+    {
+     "said": "LEVEL",
+     "level": 5,
+     "fps": {"f32": "41eff727", "is": 29.996},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 0
+    },
+    {"frames": 18, "dt": 50000001},
+    {
+     "said": "LEVEL",
+     "level": 6,
+     "fps": {"f32": "41a170c6", "is": 20.18},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 0
+    },
+    {"frames": 248, "dt": 33333334},
+    {
+     "end": true,
+     "level": 6,
+     "fps": {"f32": "41effffd", "is": 30.0},
+     "basis": {"f32": "41a00000", "is": 20.0},
+     "pace": {"f32": "41f00000", "is": 30.0},
+     "typical": 0
+    }
+   ]
+  },
+  {
+   "name": "presets, one after another",
+   "start": 3,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 31, "dt": 66666668},
+    {
+     "said": "LEVEL",
+     "level": 8,
+     "fps": {"f32": "41700000", "is": 15.0},
+     "basis": {"f32": "41700000", "is": 15.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 3
+    },
+    {"frames": 114, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 7,
+     "fps": {"f32": "426fee4f", "is": 59.983},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 3
+    },
+    {"frames": 27, "dt": 33333334},
+    {
+     "said": "LEVEL",
+     "level": 8,
+     "fps": {"f32": "41f508de", "is": 30.629},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 3
+    },
+    {"frames": 608, "dt": 16666667},
+    {
+     "preset": null,
+     "changed": false,
+     "level": 8,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "41f00000", "is": 30.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 114, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 7,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 6,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 5,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 4,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 3,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 2,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 6, "dt": 16666667},
+    {
+     "preset": 9,
+     "changed": true,
+     "level": 9,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 114, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 8,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 7,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 6,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 5,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 8
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 4,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 15, "dt": 33333334},
+    {
+     "preset": null,
+     "changed": true,
+     "level": 5,
+     "fps": {"f32": "420606e4", "is": 33.507},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 9, "dt": 100000002},
+    {
+     "said": "LEVEL",
+     "level": 11,
+     "fps": {"f32": "4123ca51", "is": 10.237},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 9, "dt": 100000002},
+    {
+     "said": "LEVEL",
+     "level": 5,
+     "fps": {"f32": "412009c7", "is": 10.002},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 12, "dt": 100000002},
+    {
+     "preset": 99,
+     "changed": true,
+     "level": 11,
+     "fps": {"f32": "41200005", "is": 10.0},
+     "basis": {"f32": "41200000", "is": 10.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 114, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 10,
+     "fps": {"f32": "426fec59", "is": 59.981},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 144, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 9,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    },
+    {"frames": 42, "dt": 16666667},
+    {
+     "end": true,
+     "level": 9,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 5
+    }
+   ]
+  },
+  {
+   "name": "a hitch is let go, twice in a row isn't",
+   "start": 2,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 120, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 1,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 60, "dt": 16666667},
+    {"frames": 3, "dt": 50000000},
+    {"frames": 15, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 2,
+     "fps": {"f32": "425442cd", "is": 53.065},
+     "basis": {"f32": "42400000", "is": 48.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 165, "dt": 16666667},
+    {"frames": 65, "dt": 18500000},
+    {
+     "said": "LEVEL",
+     "level": 4,
+     "fps": {"f32": "4258607c", "is": 54.094},
+     "basis": {"f32": "4258375a", "is": 54.054},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 15, "dt": 18500000},
+    {"frames": 98, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 3,
+     "fps": {"f32": "426ff8f8", "is": 59.993},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 4
+    },
+    {"frames": 82, "dt": 16666667},
+    {
+     "end": true,
+     "level": 3,
+     "fps": {"f32": "426ffff9", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 4
+    }
+   ]
+  },
+  {
+   "name": "a long gap",
+   "start": 2,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 120, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 1,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 60, "dt": 16666667},
+    {"frames": 1, "dt": 5000000000},
+    {
+     "said": "LEVEL",
+     "level": 2,
+     "fps": {"f32": "40000000", "is": 2.0},
+     "basis": {"f32": "3fafafb0", "is": 1.3725},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    },
+    {"frames": 180, "dt": 16666667},
+    {
+     "end": true,
+     "level": 2,
+     "fps": {"f32": "426fffc1", "is": 60.0},
+     "basis": {"f32": "3fafafb0", "is": 1.3725},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 2
+    }
+   ]
+  },
+  {
+   "name": "a start off the ladder",
+   "start": 99,
+   "target": 60,
+   "qualityFirst": false,
+   "steps": [
+    {"frames": 1, "dt": 0},
+    {"frames": 120, "dt": 16666667},
+    {
+     "said": "LEVEL",
+     "level": 10,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 99
+    },
+    {"frames": 120, "dt": 16666667},
+    {
+     "end": true,
+     "level": 10,
+     "fps": {"f32": "42700000", "is": 60.0},
+     "basis": {"f32": "42700000", "is": 60.0},
+     "pace": {"f32": "42700000", "is": 60.0},
+     "typical": 99
+    }
+   ]
+  }
+ ]
+}

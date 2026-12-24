@@ -1,0 +1,306 @@
+{
+ "about": "CastProtocol: every message sent to a speaker, and its replies read. Seconds are 64-bit, and only their value matters (0.5, 5e-1).",
+ "from": ["cast/CastProtocol.kt"],
+ "commit": "3714b632",
+ "items": {
+  "song": {
+   "key": "s1|k1",
+   "url": "http://192.0.2.7:4000/x/s1",
+   "contentType": "audio/flac",
+   "title": "First Song",
+   "artist": "The Made-Ups",
+   "album": "Album One",
+   "art": "http://192.0.2.7:4000/x/art/1",
+   "durationS": 201
+  },
+  "bare": {
+   "key": "s2|k2",
+   "url": "http://192.0.2.7:4000/x/s2",
+   "contentType": "audio/mpeg",
+   "title": "Second",
+   "artist": "",
+   "album": "",
+   "art": null,
+   "durationS": 0
+  }
+ },
+ "cases": [
+  {
+   "fn": "build",
+   "name": "item(song)",
+   "out": {
+    "media": {
+     "contentId": "s1|k1",
+     "contentUrl": "http://192.0.2.7:4000/x/s1",
+     "streamType": "BUFFERED",
+     "contentType": "audio/flac",
+     "duration": 201,
+     "metadata": {
+      "metadataType": 3,
+      "title": "First Song",
+      "artist": "The Made-Ups",
+      "albumName": "Album One",
+      "images": [{"url": "http://192.0.2.7:4000/x/art/1"}]
+     }
+    },
+    "autoplay": true,
+    "preloadTime": 20
+   }
+  },
+  {
+   "fn": "build",
+   "name": "item(bare)",
+   "out": {
+    "media": {
+     "contentId": "s2|k2",
+     "contentUrl": "http://192.0.2.7:4000/x/s2",
+     "streamType": "BUFFERED",
+     "contentType": "audio/mpeg",
+     "metadata": {"metadataType": 3, "title": "Second", "artist": "", "albumName": ""}
+    },
+    "autoplay": true,
+    "preloadTime": 20
+   }
+  },
+  {
+   "fn": "build",
+   "name": "item(song, autoplay false, from 61.5 s)",
+   "out": {
+    "media": {
+     "contentId": "s1|k1",
+     "contentUrl": "http://192.0.2.7:4000/x/s1",
+     "streamType": "BUFFERED",
+     "contentType": "audio/flac",
+     "duration": 201,
+     "metadata": {
+      "metadataType": 3,
+      "title": "First Song",
+      "artist": "The Made-Ups",
+      "albumName": "Album One",
+      "images": [{"url": "http://192.0.2.7:4000/x/art/1"}]
+     }
+    },
+    "autoplay": false,
+    "preloadTime": 20,
+    "startTime": 61.5
+   }
+  },
+  {
+   "fn": "build",
+   "name": "queueLoad(1, [song, bare], paused, from 61.5 s)",
+   "out": {
+    "type": "QUEUE_LOAD",
+    "requestId": 1,
+    "items": [
+     {
+      "media": {
+       "contentId": "s1|k1",
+       "contentUrl": "http://192.0.2.7:4000/x/s1",
+       "streamType": "BUFFERED",
+       "contentType": "audio/flac",
+       "duration": 201,
+       "metadata": {
+        "metadataType": 3,
+        "title": "First Song",
+        "artist": "The Made-Ups",
+        "albumName": "Album One",
+        "images": [{"url": "http://192.0.2.7:4000/x/art/1"}]
+       }
+      },
+      "autoplay": false,
+      "preloadTime": 20,
+      "startTime": 61.5
+     },
+     {
+      "media": {
+       "contentId": "s2|k2",
+       "contentUrl": "http://192.0.2.7:4000/x/s2",
+       "streamType": "BUFFERED",
+       "contentType": "audio/mpeg",
+       "metadata": {"metadataType": 3, "title": "Second", "artist": "", "albumName": ""}
+      },
+      "autoplay": true,
+      "preloadTime": 20
+     }
+    ],
+    "startIndex": 0,
+    "repeatMode": "REPEAT_OFF"
+   }
+  },
+  {
+   "fn": "build",
+   "name": "queueLoad(2, [bare], playing, from 0, repeat one)",
+   "out": {
+    "type": "QUEUE_LOAD",
+    "requestId": 2,
+    "items": [
+     {
+      "media": {
+       "contentId": "s2|k2",
+       "contentUrl": "http://192.0.2.7:4000/x/s2",
+       "streamType": "BUFFERED",
+       "contentType": "audio/mpeg",
+       "metadata": {"metadataType": 3, "title": "Second", "artist": "", "albumName": ""}
+      },
+      "autoplay": true,
+      "preloadTime": 20
+     }
+    ],
+    "startIndex": 0,
+    "repeatMode": "REPEAT_SINGLE"
+   }
+  },
+  {
+   "fn": "build",
+   "name": "queueInsert(3, 7, [bare])",
+   "out": {
+    "type": "QUEUE_INSERT",
+    "requestId": 3,
+    "mediaSessionId": 7,
+    "items": [
+     {
+      "media": {
+       "contentId": "s2|k2",
+       "contentUrl": "http://192.0.2.7:4000/x/s2",
+       "streamType": "BUFFERED",
+       "contentType": "audio/mpeg",
+       "metadata": {"metadataType": 3, "title": "Second", "artist": "", "albumName": ""}
+      },
+      "autoplay": true,
+      "preloadTime": 20
+     }
+    ]
+   }
+  },
+  {"fn": "build", "name": "queueRemove(4, 7, [1, 2])", "out": {"type": "QUEUE_REMOVE", "requestId": 4, "mediaSessionId": 7, "itemIds": [1, 2]}},
+  {
+   "fn": "build",
+   "name": "queueRepeat(5, 7, one)",
+   "out": {"type": "QUEUE_UPDATE", "requestId": 5, "mediaSessionId": 7, "repeatMode": "REPEAT_SINGLE"}
+  },
+  {"fn": "build", "name": "queueRepeat(5, 7, off)", "out": {"type": "QUEUE_UPDATE", "requestId": 5, "mediaSessionId": 7, "repeatMode": "REPEAT_OFF"}},
+  {"fn": "build", "name": "queueJump(6, 7, item 2, 0 s)", "out": {"type": "QUEUE_UPDATE", "requestId": 6, "mediaSessionId": 7, "currentItemId": 2}},
+  {
+   "fn": "build",
+   "name": "queueJump(6, 7, item 2, 9.25 s)",
+   "out": {"type": "QUEUE_UPDATE", "requestId": 6, "mediaSessionId": 7, "currentItemId": 2, "currentTime": 9.25}
+  },
+  {"fn": "build", "name": "queueItemIds(8, 7)", "out": {"type": "QUEUE_GET_ITEM_IDS", "requestId": 8, "mediaSessionId": 7}},
+  {"fn": "build", "name": "queueItems(9, 7, [1])", "out": {"type": "QUEUE_GET_ITEMS", "requestId": 9, "mediaSessionId": 7, "itemIds": [1]}},
+  {"fn": "build", "name": "mediaCommand(PAUSE, 10, 7)", "out": {"type": "PAUSE", "requestId": 10, "mediaSessionId": 7}},
+  {"fn": "build", "name": "seek(11, 7, 30 s)", "out": {"type": "SEEK", "requestId": 11, "mediaSessionId": 7, "currentTime": 30.0}},
+  {"fn": "build", "name": "setVolume(12, 0.4)", "out": {"type": "SET_VOLUME", "requestId": 12, "volume": {"level": 0.4}}},
+  {"fn": "build", "name": "setVolume(12, 1.5)", "out": {"type": "SET_VOLUME", "requestId": 12, "volume": {"level": 1.0}}},
+  {"fn": "build", "name": "launch(13)", "out": {"type": "LAUNCH", "requestId": 13, "appId": "CC1AD845"}},
+  {"fn": "build", "name": "stop(14, app-1)", "out": {"type": "STOP", "requestId": 14, "sessionId": "app-1"}},
+  {"fn": "build", "name": "type(CONNECT)", "out": {"type": "CONNECT"}},
+  {
+   "fn": "receiverStatus",
+   "name": "an app running",
+   "in": {
+    "status": {
+     "applications": [{"appId": "CC1AD845", "sessionId": "s", "transportId": "t", "x": 1}, {"appId": "E8C28D3C", "sessionId": "s2"}],
+     "volume": {"level": 0.4, "muted": false, "stepInterval": 0.05}
+    }
+   },
+   "out": {
+    "ok": {
+     "apps": [{"appId": "CC1AD845", "sessionId": "s", "transportId": "t"}],
+     "volume": {"f64": "3fd999999999999a", "is": 0.4},
+     "muted": false,
+     "step": {"f64": "3fa999999999999a", "is": 0.05}
+    }
+   }
+  },
+  {
+   "fn": "receiverStatus",
+   "name": "nothing running",
+   "in": {"status": {"volume": {"level": 1, "muted": true}}},
+   "out": {"ok": {"apps": [], "volume": {"f64": "3ff0000000000000", "is": 1.0}, "muted": true, "step": null}}
+  },
+  {"fn": "receiverStatus", "name": "no volume", "in": {"status": {}}, "out": {"ok": {"apps": [], "volume": null, "muted": false, "step": null}}},
+  {"fn": "receiverStatus", "name": "no status", "in": {}, "out": {"ok": null}},
+  {
+   "fn": "mediaStatus",
+   "name": "playing",
+   "in": {
+    "status": [{"mediaSessionId": 7, "playerState": "PLAYING", "currentTime": 12.5, "currentItemId": 2, "media": {"contentId": "s1|k1", "duration": 201.3}}]
+   },
+   "out": {
+    "ok": {
+     "mediaSessionId": 7,
+     "playerState": "PLAYING",
+     "idleReason": null,
+     "currentTimeS": {"f64": "4029000000000000", "is": 12.5},
+     "currentItemId": 2,
+     "contentId": "s1|k1",
+     "durationS": {"f64": "406929999999999a", "is": 201.3}
+    }
+   }
+  },
+  {
+   "fn": "mediaStatus",
+   "name": "finished, with no media",
+   "in": {"status": [{"mediaSessionId": 7, "playerState": "IDLE", "idleReason": "FINISHED"}]},
+   "out": {
+    "ok": {
+     "mediaSessionId": 7,
+     "playerState": "IDLE",
+     "idleReason": "FINISHED",
+     "currentTimeS": {"f64": "0000000000000000", "is": 0.0},
+     "currentItemId": null,
+     "contentId": null,
+     "durationS": null
+    }
+   }
+  },
+  {
+   "fn": "mediaStatus",
+   "name": "says little",
+   "in": {"status": [{"mediaSessionId": 7}]},
+   "out": {
+    "ok": {
+     "mediaSessionId": 7,
+     "playerState": "IDLE",
+     "idleReason": null,
+     "currentTimeS": {"f64": "0000000000000000", "is": 0.0},
+     "currentItemId": null,
+     "contentId": null,
+     "durationS": null
+    }
+   }
+  },
+  {"fn": "mediaStatus", "name": "no session number", "in": {"status": [{"playerState": "PLAYING"}]}, "out": {"ok": null}},
+  {"fn": "mediaStatus", "name": "none", "in": {"status": []}, "out": {"ok": null}},
+  {
+   "fn": "mediaStatus",
+   "name": "nulls",
+   "in": {"status": [{"mediaSessionId": 7, "playerState": null, "currentTime": null, "currentItemId": null, "media": null}]},
+   "out": {
+    "ok": {
+     "mediaSessionId": 7,
+     "playerState": "IDLE",
+     "idleReason": null,
+     "currentTimeS": {"f64": "0000000000000000", "is": 0.0},
+     "currentItemId": null,
+     "contentId": null,
+     "durationS": null
+    }
+   }
+  },
+  {
+   "fn": "mediaStatus",
+   "name": "a list where a number goes",
+   "in": {"status": [{"mediaSessionId": 7, "currentTime": []}]},
+   "out": {"refused": "IllegalArgumentException", "why": null}
+  },
+  {"fn": "itemIds", "name": "some", "in": {"itemIds": [1, 2, "x", 3]}, "out": {"ok": [1, 2, 3]}},
+  {"fn": "itemIds", "name": "none", "in": {}, "out": {"ok": []}},
+  {
+   "fn": "itemKeys",
+   "name": "some",
+   "in": {"items": [{"itemId": 1, "media": {"contentId": "a"}}, {"itemId": 2}, {"media": {"contentId": "c"}}, 5]},
+   "out": {"ok": {"1": "a"}}
+  }
+ ]
+}
