@@ -13,7 +13,7 @@ use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
-use crate::{accounts, config, state::State, window::Window};
+use crate::{accounts, config, player, state::State, window::Window};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -113,6 +113,7 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
 pub fn attend(window: &Window) {
     follow_status(&window.state());
     accounts::follow(window);
+    player::attend(window);
     if let Ok(engine) = engine() {
         engine.live.look(window.is_mapped() && !window.is_suspended());
     }

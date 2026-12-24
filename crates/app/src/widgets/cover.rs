@@ -2,7 +2,11 @@
 
 use std::cell::{Cell, OnceCell, RefCell};
 
-use gtk::{gdk, glib, graphene, prelude::*, subclass::prelude::*};
+use adw::prelude::*;
+use gtk::{gdk, glib, graphene, subclass::prelude::*};
+
+/// How long a picture takes to come in, in ms.
+const FADE: u32 = 200;
 
 mod imp {
     use super::*;
@@ -21,6 +25,9 @@ mod imp {
         #[property(get, set = Self::set_icon)]
         pub icon: RefCell<String>,
         pub image: OnceCell<gtk::Image>,
+        /// Fading in, and how far that's got.
+        pub fade: RefCell<Option<adw::TimedAnimation>>,
+        pub seen: Cell<f64>,
     }
 
     #[glib::object_subclass]
@@ -91,7 +98,14 @@ mod imp {
             };
             let (w, h) = if ratio > width / height { (height * ratio, height) } else { (width, width / ratio) };
             snapshot.translate(&graphene::Point::new(((width - w) / 2.0) as f32, ((height - h) / 2.0) as f32));
+            let fading = self.seen.get() < 1.0;
+            if fading {
+                snapshot.push_opacity(self.seen.get());
+            }
             paintable.snapshot(snapshot, w, h);
+            if fading {
+                snapshot.pop();
+            }
         }
     }
 
@@ -100,8 +114,27 @@ mod imp {
             if *self.paintable.borrow() == paintable {
                 return;
             }
-            self.paintable.replace(paintable);
             let obj = self.obj();
+            let came = paintable.is_some();
+            // One that took a while fades in. One that was here already, or takes another's place, is just there.
+            let late = self.paintable.replace(paintable).is_none() && came && obj.is_mapped();
+            if let Some(fade) = self.fade.take() {
+                fade.pause();
+            }
+            self.seen.set(1.0);
+            if late {
+                let target = adw::CallbackAnimationTarget::new(glib::clone!(
+                    #[weak]
+                    obj,
+                    move |seen| {
+                        obj.imp().seen.set(seen);
+                        obj.queue_draw();
+                    }
+                ));
+                let fade = adw::TimedAnimation::new(&*obj, 0.0, 1.0, FADE, target);
+                fade.play();
+                self.fade.replace(Some(fade));
+            }
             obj.queue_allocate();
             obj.queue_draw();
             obj.notify_paintable();

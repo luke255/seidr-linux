@@ -32,6 +32,9 @@ mod imp {
         pub second: gtk::Box,
         pub badge: gtk::Image,
         pub trailing: gtk::Label,
+        pub menu: gtk::MenuButton,
+        pub locked: gtk::Image,
+        pub has_menu: bool,
     }
 
     #[glib::object_subclass]
@@ -93,6 +96,13 @@ impl Row {
             .visible(menu_for.is_some())
             .build();
         menu.set_focus_on_click(false);
+        let locked = gtk::Image::builder()
+            .icon_name("system-lock-screen-symbolic")
+            .tooltip_text(tr!(common_not_approved_yet))
+            .css_classes(["row-lock"])
+            .visible(false)
+            .build();
+        let has_menu = menu_for.is_some();
 
         for part in [cover.upcast_ref::<gtk::Widget>(), number.upcast_ref(), playing.upcast_ref()] {
             row.append(part);
@@ -100,10 +110,12 @@ impl Row {
         row.append(&words);
         row.append(&trailing);
         row.append(&menu);
+        row.append(&locked);
         if let Some(menu_for) = menu_for {
             super::list::add_menu(&row, &menu, menu_for, |row| row.item());
         }
-        let parts = imp::Parts { cover, number, playing, title, subtitle, second, badge, trailing };
+        let parts =
+            imp::Parts { cover, number, playing, title, subtitle, second, badge, trailing, menu, locked, has_menu };
         row.imp().parts.set(parts).ok();
         super::list::mark_opened(&row, Self::item);
         row
@@ -158,7 +170,8 @@ impl Row {
         imp.handlers.replace(vec![
             item.connect_playing_notify(update.clone()),
             item.connect_number_notify(update.clone()),
-            item.connect_available_notify(update),
+            item.connect_available_notify(update.clone()),
+            item.connect_locked_notify(update),
         ]);
     }
 
@@ -166,9 +179,11 @@ impl Row {
         let Some(parts) = self.imp().parts.get() else { return };
         let (number, playing) = (item.number(), item.playing());
         parts.number.set_label(&number.to_string());
-        parts.cover.set_visible(number == 0);
+        parts.cover.set_visible(number == 0 || !item.cover_id().is_empty());
         parts.number.set_visible(number != 0 && !playing);
         parts.playing.set_visible(number != 0 && playing);
+        parts.locked.set_visible(item.locked());
+        parts.menu.set_visible(parts.has_menu && !item.locked() && !item.menuless());
         for (class, on) in [("playing", playing), ("unavailable", !item.available())] {
             if on {
                 self.add_css_class(class);

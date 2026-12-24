@@ -11,6 +11,7 @@ use tokio::time::Instant;
 
 use crate::accounts::Accounts;
 use crate::bus::{Bus, Edited, SyncAsk};
+use crate::choices::Choices;
 use crate::cover_files::CoverFiles;
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
@@ -119,6 +120,7 @@ pub(crate) struct Seat {
     library: Arc<Library>,
     live: Live,
     plays: Arc<Plays>,
+    choices: Arc<Choices>,
     status: Arc<ServerStatus>,
     http: Arc<Http>,
     turn: Mutex<()>,
@@ -171,6 +173,7 @@ impl Seat {
             self.listing.clear();
             self.library.switched();
             self.plays.look();
+            self.choices.look();
             if self.in_use.borrow().now().is_none() {
                 // Hangs up.
                 self.http.renew();
@@ -187,7 +190,7 @@ pub struct Engine {
     pub(crate) clients: Arc<Clients>,
     pub covers: Arc<Covers>,
     /// Covers for other programs.
-    pub cover_files: CoverFiles,
+    pub cover_files: Arc<CoverFiles>,
     pub db: Db,
     /// Even out volume.
     pub evenly: Arc<Evenly>,
@@ -198,6 +201,7 @@ pub struct Engine {
     pub(crate) listing: Arc<Listing>,
     pub live: Live,
     pub plays: Arc<Plays>,
+    pub choices: Arc<Choices>,
     pub prefs: Prefs,
     /// What's playing and what comes next. Everything that plays music goes through it.
     pub queue: Arc<Queue>,
@@ -318,6 +322,7 @@ impl Engine {
         ];
         going.extend(live.start(&in_use.subscribe(), &wakes.subscribe()));
         let plays = Arc::new(Plays::new(db.clone(), in_use.subscribe()));
+        let choices = Arc::new(Choices::new(prefs.clone(), in_use.subscribe()));
         let seat = Arc::new(Seat {
             in_use,
             clients: clients.clone(),
@@ -325,6 +330,7 @@ impl Engine {
             library: library.clone(),
             live: live.clone(),
             plays: plays.clone(),
+            choices: choices.clone(),
             status: status.clone(),
             http: http.clone(),
             turn: Mutex::default(),
@@ -339,7 +345,7 @@ impl Engine {
         going.extend(scrobbles.start(&accounts, &sound, &queue, &bus));
         let sleep = SleepTimer::new(pace);
         going.push(sleep.start(&queue, &work));
-        let cover_files = CoverFiles::new(dirs.cache.join("outside"), library.clone());
+        let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
         Ok(Engine {
             accounts,
             bus,
@@ -347,6 +353,7 @@ impl Engine {
             cover_files,
             covers,
             plays,
+            choices,
             db,
             evenly,
             http,

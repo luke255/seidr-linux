@@ -7,11 +7,14 @@ mod about;
 mod accounts;
 mod backend;
 mod banner;
+mod browse;
 mod config;
 #[cfg(feature = "gallery")]
 mod gallery;
 mod nav;
 mod page;
+#[cfg_attr(feature = "gallery", allow(dead_code))]
+mod player;
 mod player_bar;
 mod preferences;
 mod screens;
@@ -81,7 +84,9 @@ fn show(app: &adw::Application) -> Window {
         let window = Window::new(app);
         backend::follow(&window);
         #[cfg(not(feature = "gallery"))]
-        backend::attend(&window);
+        {
+            backend::attend(&window);
+        }
         #[cfg(feature = "gallery")]
         gallery::dress(&window);
         window

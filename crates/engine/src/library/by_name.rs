@@ -36,7 +36,10 @@ impl Library {
     /// The best match for `words`, or with none the playlist played last. `stock`: the built-in ones that show, by what
     /// they're called here.
     pub async fn by_name(&self, words: &str, stock: &[(Stock, &str)], played: &LastPlayed) -> Option<ToPlay> {
-        let playlists = self.playlists().borrow().clone().unwrap_or_default();
+        // Just started, the last-seen ones take a moment.
+        let mut all = self.playlists();
+        let there = tokio::time::timeout(self.p.pace.of(WAIT), all.wait_for(Option::is_some)).await;
+        let playlists = there.ok().and_then(Result::ok).and_then(|p| p.clone()).unwrap_or_default();
         if let Some(it) = listed(words, &playlists, stock, played) {
             if let Some(p) = self.listed_songs(&it, stock).await {
                 return Some(p);
@@ -61,8 +64,10 @@ impl Library {
         self.soon(self.search(words)).await.unwrap_or_default()
     }
 
-    /// A playlist or a built-in one, shuffled.
+    /// A playlist or a built-in one, shuffled. Its songs are as the server has them: the order the user chose is for
+    /// whoever starts it to give them, for when shuffle is switched off.
     pub async fn listed_songs(&self, it: &Listed, stock: &[(Stock, &str)]) -> Option<ToPlay> {
+        let mut art = None;
         let (songs, name, playlist) = match it {
             Listed::Playlist(id) => {
                 let asked = self.soon(self.playlist(id)).await.map(|p| p.into_inner());
@@ -75,6 +80,7 @@ impl Library {
                         })?
                     }
                 };
+                art = p.cover_art.filter(|_| self.pictures().borrow().own.contains(&p.id));
                 (p.entry, p.name, Some(p.id))
             }
             Listed::Stock(which) => {
@@ -82,7 +88,7 @@ impl Library {
                 (self.stock_soon(*which).await?, title, None)
             }
         };
-        let from = Context { name, playlist, art: None };
+        let from = Context { name, playlist, art };
         Some(ToPlay { songs, from, shuffle: true, counts: Some(it.key().to_owned()) }).filter(|p| !p.songs.is_empty())
     }
 

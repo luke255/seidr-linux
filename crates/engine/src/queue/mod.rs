@@ -182,7 +182,7 @@ impl Queue {
     }
 
     /// The same, as it changes.
-    pub(crate) fn players(&self) -> watch::Receiver<Arc<dyn Player>> {
+    pub fn players(&self) -> watch::Receiver<Arc<dyn Player>> {
         self.player.subscribe()
     }
 

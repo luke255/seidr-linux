@@ -330,8 +330,9 @@ async fn a_server_without_events_is_asked_once() {
         rig.engine.live.look(true);
         // The listing's looked at all the same, every minute.
         until("three looks", || server.count("getPlaylists") >= 3).await;
-        // For events and for starred playlists, which share an answer if they ask together. Not again at each look.
-        assert!((1..=2).contains(&server.count("login")));
+        // For events, starred playlists and playlists' pictures, which share an answer if they ask together. Not again at
+        // each look.
+        assert!((1..=4).contains(&server.count("login")));
         assert_eq!(server.count("events"), 0);
         assert!(rig.engine.status.online());
     }

@@ -125,7 +125,7 @@ impl Loader {
     /// Nothing to show, which isn't a failure. `action` is the way out of it, if there is one: New playlist, say.
     pub fn empty(&self, icon: &str, title: &str, body: &str, action: Option<&gtk::Button>) {
         self.empty.set_icon_name(Some(icon));
-        self.empty.set_title(&glib::markup_escape_text(title));
+        self.empty.set_title(title);
         self.empty.set_description((!body.is_empty()).then(|| glib::markup_escape_text(body)).as_deref());
         if let Some(action) = action {
             action.set_halign(gtk::Align::Center);

@@ -101,6 +101,24 @@ pub fn new(title: &str, items: &impl IsA<gio::ListModel>, see_all: Option<&str>,
     shelf.append(&top);
     shelf.append(&scroller);
 
+    // At its start, it stays there when something new comes first; further along, what's being looked at stays put.
+    items.connect_items_changed(glib::clone!(
+        #[weak]
+        view,
+        #[weak]
+        adjustment,
+        move |_, at, _, came| {
+            let from = if view.direction() == gtk::TextDirection::Rtl {
+                adjustment.upper() - adjustment.page_size() - adjustment.value()
+            } else {
+                adjustment.value()
+            };
+            if at == 0 && came > 0 && from < 1.0 {
+                view.scroll_to(0, gtk::ListScrollFlags::NONE, None);
+            }
+        }
+    ));
+
     let hide = glib::clone!(
         #[weak]
         shelf,

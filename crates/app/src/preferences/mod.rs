@@ -13,7 +13,7 @@ use gtk::glib;
 use seidr_i18n::tr;
 
 use crate::{
-    accounts,
+    accounts, browse,
     state::{Kind, State},
     theme::ColourPicker,
     whats_new,
@@ -134,6 +134,7 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
     // Tab goes to the colours themselves.
     colour.set_focusable(false);
     preferences.add(Part::Appearance, &colour, Shown::Always);
+    preferences.add(Part::Library, &browse::usual_order_row(), Shown::Advanced);
     playback::fill(preferences);
     let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
     news.connect_activated(glib::clone!(

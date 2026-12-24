@@ -85,6 +85,9 @@ mod imp_playing {
         pub queued: Cell<bool>,
         #[property(get, set)]
         pub playing: Cell<bool>,
+        /// The song's id: lists mark it.
+        #[property(get, set)]
+        pub song: RefCell<String>,
         #[property(get, set)]
         pub title: RefCell<String>,
         #[property(get, set)]

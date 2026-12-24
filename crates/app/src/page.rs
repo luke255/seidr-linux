@@ -4,7 +4,7 @@
 use std::cell::{Cell, OnceCell, RefCell};
 
 use adw::{prelude::*, subclass::prelude::*};
-use gtk::{gio, glib, pango};
+use gtk::{gio, glib, graphene, pango};
 use seidr_core::route::Route;
 use seidr_i18n::tr;
 
@@ -35,6 +35,8 @@ mod imp {
         pub last: adw::Bin,
         pub spinner: adw::Spinner,
         pub heading: gtk::Label,
+        /// The same in the body, if it's there.
+        pub title: glib::WeakRef<gtk::Label>,
         pub route: RefCell<Option<Route>>,
         /// The page open beside this one (`album:123`), which its row or card shows; empty for none.
         #[property(get, set)]
@@ -127,7 +129,42 @@ impl Page {
         } else {
             scroller.set_child(Some(body));
         }
+        let look = glib::clone!(
+            #[weak(rename_to = page)]
+            self,
+            move |_: &gtk::Adjustment| page.look_at_title()
+        );
+        scroller.vadjustment().connect_value_changed(look.clone());
+        scroller.vadjustment().connect_changed(look);
         self.loader().set_content(&scroller);
+    }
+
+    /// `title` is in the body, in big: the header bar's comes once that has scrolled away.
+    pub fn title_is(&self, title: &gtk::Label) {
+        self.imp().title.set(Some(title));
+        let look = glib::clone!(
+            #[weak(rename_to = page)]
+            self,
+            move |_: &gtk::Label| page.look_at_title()
+        );
+        title.connect_map(look.clone());
+        title.connect_unmap(look);
+    }
+
+    /// Once whatever moved has been laid out.
+    fn look_at_title(&self) {
+        glib::idle_add_local_once(glib::clone!(
+            #[weak(rename_to = page)]
+            self,
+            move || {
+                let imp = page.imp();
+                let Some(title) = imp.title.upgrade() else { return };
+                let foot = graphene::Point::new(0.0, title.height() as f32);
+                let foot = title.is_mapped().then(|| title.compute_point(&imp.header, &foot)).flatten();
+                let there = foot.is_some_and(|foot| foot.y() > imp.header.height() as f32);
+                imp.heading.set_opacity(if there { 0.0 } else { 1.0 });
+            }
+        ));
     }
 
     /// Buttons at the end of the header bar, from the edge inwards.
