@@ -24,7 +24,7 @@ struct AlbumPage {
 }
 
 pub fn album(window: &Window, id: &str) -> Page {
-    let (page, base) = Collection::new(window, false, true);
+    let (page, base) = Collection::new(window, tr!(search_kind_album), false, true);
     let this = Rc::new(AlbumPage { id: id.to_owned(), base, shown: RefCell::new(Load::Loading) });
     if let Ok(engine) = backend::engine() {
         // One that's downloaded is looked at again; one that isn't, isn't.

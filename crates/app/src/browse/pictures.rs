@@ -135,6 +135,18 @@ pub fn of(id: &str, size: Size) -> Picture {
     })
 }
 
+/// Tells `f` when it's here: at once, if it was drawn lately.
+pub fn get(id: &str, size: Size, f: impl FnOnce(Option<gdk::Texture>) + 'static) -> Held {
+    let there = drawn(id, size.px());
+    let id = id.to_owned();
+    go(async move {
+        f(match there {
+            Some(texture) => Some(texture),
+            None => persist(|| fetch(&id, size.px())).await,
+        });
+    })
+}
+
 /// Shows these in `cover`: one, or four in a square. What was there stays until they're in.
 pub fn fill(cover: &Cover, ids: &[String], size: Size) -> Held {
     let (cover, ids) = (cover.downgrade(), ids.to_vec());

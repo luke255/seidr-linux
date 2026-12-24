@@ -118,7 +118,7 @@ impl Songs {
         let Some(state) = self.window.upgrade().map(|w| w.state()) else { return };
         let (now, online) = (state.playing().song(), state.online());
         let (songs, places) = (self.songs.borrow(), self.places.borrow());
-        for part in self.parts.iter::<gio::ListStore>().flatten() {
+        for part in self.parts.iter::<glib::Object>().flatten().filter_map(|p| p.downcast::<gio::ListStore>().ok()) {
             for item in part.iter::<Item>().flatten() {
                 let Some(song) = places.get(&item.key()).and_then(|i| songs.get(*i)) else { continue };
                 let playing = !now.is_empty() && song.id == now;
@@ -195,9 +195,7 @@ impl Songs {
                 let label = if is_loved(&song.id) { tr!(menu_unlove) } else { tr!(menu_love) };
                 add(label, "song.love", &item.key());
             }
-            if play::can() {
-                add(tr!(menu_add_to_queue), "song.queue", &item.key());
-            }
+            add(tr!(menu_add_to_queue), "song.queue", &item.key());
             if let Some(id) = &song.album_id {
                 add(tr!(menu_go_to_album), "nav.open", &Route::Album(id.clone()).to_string());
             }

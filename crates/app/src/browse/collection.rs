@@ -9,7 +9,7 @@ use seidr_core::{load, route::Route, server::model::Song};
 use seidr_engine::bus::Edited;
 use seidr_i18n::tr;
 
-use super::{Going, Held, full_art, go, line, pictures, play, songs::Songs, star};
+use super::{Going, Held, full_art, go, line, pictures, songs::Songs, star};
 use crate::{
     backend,
     page::Page,
@@ -38,15 +38,13 @@ pub struct Collection {
 
 impl Collection {
     /// `shuffle` first, or Play. `headings`: the songs come in parts.
-    pub fn new(window: &Window, shuffle: bool, headings: bool) -> (Page, Rc<Self>) {
-        let page = Page::new(window, "");
+    pub fn new(window: &Window, kind: &str, shuffle: bool, headings: bool) -> (Page, Rc<Self>) {
+        let page = Page::new(window, kind);
         let hero = Hero::new();
         let songs = Songs::new(window);
         let mut buttons = vec![];
-        if play::can() {
-            for (shuffles, first) in [(shuffle, true), (!shuffle, false)] {
-                buttons.push(play_button(&songs, shuffles, first));
-            }
+        for (shuffles, first) in [(shuffle, true), (!shuffle, false)] {
+            buttons.push(play_button(&songs, shuffles, first));
         }
         for button in &buttons {
             hero.buttons.append(button);

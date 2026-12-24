@@ -67,7 +67,7 @@ struct ArtistPage {
 }
 
 pub fn artist(window: &Window, id: &str) -> Page {
-    let page = Page::new(window, "");
+    let page = Page::new(window, tr!(search_kind_artist));
     let hero = Hero::new();
     hero.cover.set_round(true);
     hero.cover.set_icon("avatar-default-symbolic");
@@ -115,20 +115,18 @@ pub fn artist(window: &Window, id: &str) -> Page {
         starred: RefCell::default(),
         shuffling: RefCell::default(),
     });
-    if play::can() {
-        let button = play_button(&this.popular, true, true);
-        // Their own: with no best known songs, everything they made has to be fetched first.
-        let shuffle = gtk::Button::builder().child(&button.child().expect("it says what it does")).build();
-        shuffle.set_css_classes(&["pill", "suggested-action"]);
-        let weak = Rc::downgrade(&this);
-        shuffle.connect_clicked(move |_| {
-            if let Some(this) = weak.upgrade() {
-                this.shuffle();
-            }
-        });
-        this.hero.buttons.append(&shuffle);
-        page.set_main(&shuffle);
-    }
+    let button = play_button(&this.popular, true, true);
+    // Their own: with no best known songs, everything they made has to be fetched first.
+    let shuffle = gtk::Button::builder().child(&button.child().expect("it says what it does")).build();
+    shuffle.set_css_classes(&["pill", "suggested-action"]);
+    let weak = Rc::downgrade(&this);
+    shuffle.connect_clicked(move |_| {
+        if let Some(this) = weak.upgrade() {
+            this.shuffle();
+        }
+    });
+    this.hero.buttons.append(&shuffle);
+    page.set_main(&shuffle);
     let weak = Rc::downgrade(&this);
     this.more.connect_clicked(move |_| {
         if let Some(this) = weak.upgrade() {

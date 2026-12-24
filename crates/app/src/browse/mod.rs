@@ -31,6 +31,13 @@ pub use search::search;
 /// Something under way on this thread, for as long as it's kept.
 pub struct Held(glib::JoinHandle<()>);
 
+impl Held {
+    /// Until it ends by itself.
+    pub fn for_good(self) {
+        std::mem::forget(self);
+    }
+}
+
 impl Drop for Held {
     fn drop(&mut self) {
         self.0.abort();

@@ -13,6 +13,8 @@ mod config;
 mod gallery;
 mod nav;
 mod page;
+#[cfg_attr(feature = "gallery", allow(dead_code))]
+mod player;
 mod player_bar;
 mod preferences;
 mod screens;
@@ -83,11 +85,6 @@ fn show(app: &adw::Application) -> Window {
         backend::follow(&window);
         #[cfg(not(feature = "gallery"))]
         {
-            // For looking at pages before there's a player.
-            #[cfg(debug_assertions)]
-            if std::env::var_os("SEIDR_PRETEND_PLAYER").is_some() {
-                browse::play::connect(std::rc::Rc::new(browse::play::Pretend(window.state())));
-            }
             backend::attend(&window);
         }
         #[cfg(feature = "gallery")]

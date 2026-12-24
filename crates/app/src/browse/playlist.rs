@@ -34,7 +34,7 @@ struct PlaylistPage {
 }
 
 pub fn playlist(window: &Window, id: &str) -> Page {
-    let (page, base) = Collection::new(window, true, false);
+    let (page, base) = Collection::new(window, tr!(library_playlist), true, false);
     let Ok(engine) = backend::engine() else { return page };
     engine.bus.sync_source(&format!("playlist:{id}"));
     let this = Rc::new_cyclic(|weak: &std::rc::Weak<PlaylistPage>| {
@@ -184,7 +184,7 @@ struct StockPage {
 
 /// Loved, and those made from what's been played.
 pub fn stock(window: &Window, which: Stock) -> Page {
-    let (page, base) = Collection::new(window, true, false);
+    let (page, base) = Collection::new(window, tr!(library_playlist), true, false);
     let Ok(engine) = backend::engine() else { return page };
     engine.bus.sync_source(which.source_id());
     base.hero.cover.set_icon(line::stock_icon(which));
