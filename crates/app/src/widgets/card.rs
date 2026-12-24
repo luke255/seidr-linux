@@ -92,6 +92,7 @@ impl Card {
             super::list::add_pointer_menu(&card, menu_for, |card| card.item());
         }
         card.imp().parts.set((cover, title, subtitle)).ok();
+        super::list::mark_opened(&card, Self::item);
         card
     }
 

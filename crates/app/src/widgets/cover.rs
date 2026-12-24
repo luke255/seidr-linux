@@ -137,3 +137,10 @@ impl Cover {
         glib::Object::builder().property("size", size).property("icon", "audio-x-generic-symbolic").build()
     }
 }
+
+impl Default for Cover {
+    /// Fills the width it's given.
+    fn default() -> Self {
+        Self::new(0)
+    }
+}

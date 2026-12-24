@@ -140,9 +140,10 @@ impl PlayerBar {
         let end = gtk::Box::builder().spacing(6).halign(gtk::Align::End).valign(gtk::Align::Center).build();
 
         // The controls stay in the middle of the window, however long the song's name is.
+        let controls = adw::Clamp::builder().maximum_size(560).child(&middle).build();
         let bar = gtk::CenterBox::builder()
             .start_widget(&open)
-            .center_widget(&adw::Clamp::builder().maximum_size(560).child(&middle).build())
+            .center_widget(&controls)
             .end_widget(&end)
             .shrink_center_last(true)
             .css_classes(["player-bar"])
@@ -158,7 +159,7 @@ impl PlayerBar {
         bar.add_controller(click);
 
         let thin =
-            gtk::ProgressBar::builder().css_classes(["osd"]).accessible_role(gtk::AccessibleRole::Presentation).build();
+            gtk::ProgressBar::builder().css_classes(["thin"]).accessible_role(gtk::AccessibleRole::Presentation).build();
         let slip = glib::clone!(
             #[weak]
             thin,
@@ -173,33 +174,24 @@ impl PlayerBar {
         // Narrow: the song, Play and Next, over a thin line for how far it's got.
         let arrange = glib::clone!(
             #[weak]
-            middle,
-            #[weak]
-            buttons,
-            #[weak]
-            progress,
-            #[weak]
-            previous,
-            #[weak]
-            end,
-            #[weak]
-            thin,
-            #[weak]
             bar,
             #[weak]
-            open,
+            thin,
+            #[strong]
+            end,
             move |window: &Window| {
                 let narrow = window.narrow();
                 progress.set_visible(!narrow);
                 previous.set_visible(!narrow);
-                end.set_visible(!narrow);
                 thin.set_visible(narrow);
-                open.set_hexpand(narrow);
-                buttons.set_halign(if narrow { gtk::Align::End } else { gtk::Align::Center });
-                middle.set_hexpand(!narrow);
+                bar.set_center_widget(None::<&gtk::Widget>);
+                bar.set_end_widget(None::<&gtk::Widget>);
                 if narrow {
+                    bar.set_end_widget(Some(&controls));
                     bar.add_css_class("narrow");
                 } else {
+                    bar.set_center_widget(Some(&controls));
+                    bar.set_end_widget(Some(&end));
                     bar.remove_css_class("narrow");
                 }
             }

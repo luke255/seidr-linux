@@ -191,9 +191,16 @@ impl TabPane {
     }
 
     fn arrange(&self) {
+        if let (Some(holder), Some(page)) = (self.split.content(), self.beside.visible_page()) {
+            holder.set_title(&page.title());
+        }
         let two = self.wide.get() && self.opened.get();
         if self.split.is_collapsed() == two {
             self.split.set_collapsed(!two);
+        }
+        if let Some(first) = &*self.first.borrow() {
+            let page = self.beside.navigation_stack().item(0).and_downcast::<Page>().and_then(|page| page.route());
+            first.set_opened(page.filter(|_| two).map(|route| route.to_string()).unwrap_or_default());
         }
         for (i, page) in self.beside.navigation_stack().iter::<glib::Object>().flatten().enumerate() {
             if let Some(page) = page.downcast_ref::<Page>() {

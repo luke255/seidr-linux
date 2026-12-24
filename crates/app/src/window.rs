@@ -54,6 +54,7 @@ mod imp {
         /// The tab that was already on before the press being handled.
         pub settled: Cell<Option<Tab>>,
         pub who: RefCell<Option<String>>,
+        pub ends: RefCell<Vec<adw::Bin>>,
         pub gallery: Cell<bool>,
     }
 
@@ -252,7 +253,13 @@ impl Window {
         let tabs = adw::ViewStack::builder().enable_transitions(false).build();
         let panes = Tab::ALL.map(|tab| TabPane::new(self, tab));
         for (tab, pane) in Tab::ALL.into_iter().zip(&panes) {
-            tabs.add_titled_with_icon(pane.widget(), Some(tab.name()), screens::title(tab), screens::icon(tab));
+            let page =
+                tabs.add_titled_with_icon(pane.widget(), Some(tab.name()), screens::title(tab), screens::icon(tab));
+            // libadwaita leaves out what comes after a tab's widget, and GTK then gives a screen reader the other tabs as
+            // well: everything up to three times over. Nothing comes after it.
+            let nothing = adw::Bin::builder().visible(false).build();
+            pane.widget().set_accessible_parent(Some(&page), Some(&nothing));
+            imp.ends.borrow_mut().push(nothing);
         }
 
         let split = adw::OverlaySplitView::builder()
@@ -398,8 +405,7 @@ impl Window {
         for widget in [who.upcast_ref::<gtk::Widget>(), menu.upcast_ref()] {
             self.bind_property("narrow", widget, "visible").sync_create().build();
         }
-        first.add_start(&who);
-        first.add_button(&menu);
+        first.set_ends(&who, &menu);
     }
 
     fn pressed_tab(&self) {

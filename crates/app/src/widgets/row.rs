@@ -101,6 +101,7 @@ impl Row {
         }
         let parts = imp::Parts { cover, number, playing, title, subtitle, second, badge, trailing };
         row.imp().parts.set(parts).ok();
+        super::list::mark_opened(&row, Self::item);
         row
     }
 

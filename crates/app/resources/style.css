@@ -18,6 +18,11 @@ cover.round { border-radius: 9999px; }
   border-radius: 12px;
   padding: 0;
 }
+/* Open in the page beside it. */
+.items .opened {
+  border-radius: 12px;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
 .item-row {
   padding: 8px;
   min-height: 48px;
@@ -41,8 +46,7 @@ listview.items:not(.shelf) { padding: 6px 12px 12px; }
 .shelf-whole { margin-top: 18px; }
 .shelf-top { padding: 0 18px 6px; }
 
-.hero { padding: 18px 12px 24px; }
-.hero > cover { border-radius: 12px; }
+hero { padding: 18px 8px 24px; }
 
 .offline-pill {
   margin: 6px;
@@ -53,6 +57,10 @@ listview.items:not(.shelf) { padding: 6px 12px 12px; }
 
 .side-foot { padding: 6px; }
 button.who { padding: 5px 8px; border-radius: 9999px; font-weight: normal; }
+
+/* How far the song's got, along the top of a narrow window's bar. */
+progressbar.thin > trough,
+progressbar.thin > trough > progress { min-height: 3px; border-radius: 0; }
 
 .player-bar { padding: 6px 12px; }
 .player-bar.narrow { padding: 3px 6px; }

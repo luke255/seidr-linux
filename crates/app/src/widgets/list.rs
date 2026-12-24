@@ -1,13 +1,13 @@
 //! Lists and grids of [`Item`]s. GTK makes only the rows on screen, so a playlist of thousands costs the same as one of ten:
 //! never build rows by hand for something the server decides the length of.
 
-use std::rc::Rc;
+use std::{cell::RefCell, rc::Rc};
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
 use super::{card::Card, item::Item, row::Row};
-use crate::nav;
+use crate::{nav, page::Page};
 
 /// The ⋮ menu for an item, made when it's asked for. `None`, or no entries, for no menu.
 pub type MenuFor = Rc<dyn Fn(&Item) -> Option<gio::Menu>>;
@@ -193,6 +193,41 @@ pub(super) fn cards(menu: Option<MenuFor>, fixed: bool) -> gtk::SignalListItemFa
 
 pub(super) fn activate(view: &impl IsA<gtk::Widget>, item: &Item, activate: Option<&dyn Fn(&Item)>) {
     pressed(view, item, activate);
+}
+
+/// Shows which row or card is open in the page beside the list. `item` is asked each time: rows are used again.
+pub(super) fn mark_opened<W: IsA<gtk::Widget>>(widget: &W, item: fn(&W) -> Option<Item>) {
+    let mark = move |widget: &W, page: &Page| {
+        let open = item(widget).is_some_and(|item| !item.opens().is_empty() && item.opens() == page.opened());
+        if open {
+            widget.add_css_class("opened");
+        } else {
+            widget.remove_css_class("opened");
+        }
+    };
+    let following = Rc::new(RefCell::new(None::<(glib::WeakRef<Page>, glib::SignalHandlerId)>));
+    widget.connect_map(glib::clone!(
+        #[strong]
+        following,
+        move |widget| {
+            let Some(page) = widget.ancestor(Page::static_type()).and_downcast::<Page>() else { return };
+            mark(widget, &page);
+            let weak = widget.downgrade();
+            let handler = page.connect_opened_notify(move |page| {
+                if let Some(widget) = weak.upgrade() {
+                    mark(&widget, page);
+                }
+            });
+            following.replace(Some((page.downgrade(), handler)));
+        }
+    ));
+    widget.connect_unmap(move |_| {
+        if let Some((page, handler)) = following.take()
+            && let Some(page) = page.upgrade()
+        {
+            page.disconnect(handler);
+        }
+    });
 }
 
 /// The menu on a ⋮ button, and wherever [`add_pointer_menu`] puts it.

@@ -16,7 +16,8 @@ use crate::{
 mod imp {
     use super::*;
 
-    #[derive(Default)]
+    #[derive(Default, glib::Properties)]
+    #[properties(wrapper_type = super::Page)]
     pub struct Page {
         pub header: adw::HeaderBar,
         pub loader: OnceCell<Loader>,
@@ -24,9 +25,14 @@ mod imp {
         pub seen: Cell<bool>,
         pub actions: gio::SimpleActionGroup,
         pub close: gtk::Button,
+        /// The main menu's place, past every page's own buttons.
+        pub last: adw::Bin,
         pub spinner: adw::Spinner,
         pub heading: gtk::Label,
         pub route: RefCell<Option<Route>>,
+        /// The page open beside this one (`album:123`), which its row or card shows; empty for none.
+        #[property(get, set)]
+        pub opened: RefCell<String>,
     }
 
     #[glib::object_subclass]
@@ -36,6 +42,7 @@ mod imp {
         type ParentType = adw::NavigationPage;
     }
 
+    #[glib::derived_properties]
     impl ObjectImpl for Page {}
     impl WidgetImpl for Page {}
 
@@ -74,6 +81,7 @@ impl Page {
         imp.close.set_action_name(Some("win.back"));
         imp.close.set_visible(false);
         imp.header.pack_start(&imp.close);
+        imp.header.pack_end(&imp.last);
         imp.spinner.set_visible(false);
         imp.header.pack_end(&imp.spinner);
 
@@ -189,7 +197,9 @@ impl Page {
         self.imp().route.replace(Some(route.clone()));
     }
 
-    pub(crate) fn add_start(&self, widget: &impl IsA<gtk::Widget>) {
-        self.imp().header.pack_start(widget);
+    /// What's at the two ends of a tab's first page.
+    pub(crate) fn set_ends(&self, start: &impl IsA<gtk::Widget>, end: &impl IsA<gtk::Widget>) {
+        self.imp().header.pack_start(start);
+        self.imp().last.set_child(Some(end));
     }
 }
