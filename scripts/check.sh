@@ -40,6 +40,8 @@ step "every Android feature has a row" scripts/check-parity.py docs/parity/sourc
 step "what the README shows" scripts/showcase-check.py
 # Anything another part adds plugs in here: an executable scripts/checks/*.sh, run in the SDK.
 for extra in scripts/checks/*.sh; do
-    [[ -x $extra ]] && step "$extra" "$extra"
+    [[ -e $extra ]] || continue
+    [[ -x $extra ]] || { echo "check: $extra isn't executable, so it would never run" >&2; exit 1; }
+    step "$extra" "$extra"
 done
 echo "check: all passed" >&2

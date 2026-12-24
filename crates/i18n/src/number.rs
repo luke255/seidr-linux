@@ -22,7 +22,11 @@ pub fn decimal(n: f64, places: u8) -> String {
 fn write(n: Decimal, grouping: GroupingStrategy) -> String {
     let mut options = DecimalFormatterOptions::default();
     options.grouping_strategy = Some(grouping);
-    match DecimalFormatter::try_new(DecimalFormatterPreferences::from(&current().locale), options) {
+    let language = current();
+    // A reader whose language isn't translated reads English text, so its numbers are English too.
+    let untranslated = language.name == "en" && language.locale.id.language.as_str() != "en";
+    let locale = if untranslated { &icu_locale_core::locale!("en-GB") } else { &language.locale };
+    match DecimalFormatter::try_new(DecimalFormatterPreferences::from(locale), options) {
         Ok(f) => f.format(&n).to_string(),
         Err(_) => n.to_string(),
     }
@@ -43,6 +47,7 @@ mod tests {
             ("ja", "1,234,567", "1.3"),
             ("es_MX", "1,234,567", "1.3"),
             ("es_ES", "1.234.567", "1,3"),
+            ("ar_EG", "1,234,567", "1.3"),
             ("C", "1,234,567", "1.3"),
         ] {
             assert_eq!(
