@@ -1,0 +1,475 @@
+//! The engine against a real Navidrome: a throwaway one with made-up music (`docs/TESTING.md`). Skipped unless
+//! `SEIDR_TEST_ND` names its folder; `scripts/test-server.sh` sees to that.
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::Duration;
+
+use seidr_core::server::{AccountId, Error, Login, PlaylistChange, Secret, Starred};
+use seidr_engine::bus::{Change, Edited, Hook, SyncAsk};
+use seidr_engine::http::{Http, Limits};
+use seidr_engine::server::Client;
+use seidr_engine::session::Who;
+use seidr_engine::{Boxed, Dirs, Engine, Pace, Setup};
+use serde_json::{Value, json};
+use tokio::sync::{Mutex, MutexGuard};
+
+/// One at a time: they share a server, and what's wrong with it.
+static TURN: Mutex<()> = Mutex::const_new(());
+
+struct Server {
+    dir: PathBuf,
+    info: Value,
+    _turn: MutexGuard<'static, ()>,
+}
+
+impl Server {
+    async fn get() -> Option<Server> {
+        let Some(dir) = std::env::var_os("SEIDR_TEST_ND").map(PathBuf::from) else {
+            eprintln!("skipped: SEIDR_TEST_ND isn't set (scripts/test-server.sh)");
+            return None;
+        };
+        let turn = TURN.lock().await;
+        let info = serde_json::from_slice(&std::fs::read(dir.join("info.json")).unwrap()).unwrap();
+        let s = Server { dir, info, _turn: turn };
+        s.fault(json!([])).await;
+        Some(s)
+    }
+
+    fn url(&self) -> &str {
+        self.info["url"].as_str().unwrap()
+    }
+
+    fn playlist(&self, name: &str) -> &str {
+        self.info["playlists"][name].as_str().unwrap()
+    }
+
+    /// As `nd.py NAME fault` writes it.
+    async fn fault(&self, what: Value) {
+        std::fs::write(self.dir.join("faults.json.new"), what.to_string()).unwrap();
+        std::fs::rename(self.dir.join("faults.json.new"), self.dir.join("faults.json")).unwrap();
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+
+    fn asked(&self, what: &str) -> usize {
+        let log = std::fs::read_to_string(self.dir.join("requests.log")).unwrap_or_default();
+        log.lines().filter(|l| l.contains(what)).count()
+    }
+
+    /// A song as it was made, by title: its path and length.
+    fn song(&self, title: &str) -> Value {
+        let all: Vec<Value> = serde_json::from_slice(&std::fs::read(self.dir.join("songs.json")).unwrap()).unwrap();
+        all.into_iter().find(|s| s["title"] == title).unwrap()
+    }
+
+    async fn scan(&self, http: &Http) {
+        let of = |m: &str| {
+            format!("{}/rest/{m}.view?u=admin&p=seidr&v=1.16.1&c=test&f=json", self.info["behind"].as_str().unwrap())
+        };
+        http.public(&(of("startScan") + "&fullScan=true").parse().unwrap()).await.unwrap();
+        loop {
+            tokio::time::sleep(Duration::from_millis(300)).await;
+            let body = http.public(&of("getScanStatus").parse().unwrap()).await.unwrap().body().await.unwrap();
+            let now: Value = serde_json::from_slice(&body).unwrap();
+            if now["subsonic-response"]["scanStatus"]["scanning"] == false {
+                return;
+            }
+        }
+    }
+}
+
+struct App {
+    engine: Engine,
+    dir: tempfile::TempDir,
+}
+
+impl App {
+    /// Signed in, with waits ten times shorter.
+    fn new(server: &Server, name: &str) -> App {
+        App::start(server, name, tempfile::tempdir().unwrap())
+    }
+
+    fn start(server: &Server, name: &str, dir: tempfile::TempDir) -> App {
+        let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
+        let limits = Limits { screens: Duration::from_secs(3), truth: Duration::from_secs(5), ..Limits::default() };
+        let engine = Engine::start(Setup { limits, pace: Pace(10), ..Setup::new(dirs, "test") }).unwrap();
+        engine.sign_in_as(Some(who(server.url(), name)));
+        App { engine, dir }
+    }
+
+    fn client(&self) -> Arc<Client> {
+        self.engine.client().unwrap()
+    }
+}
+
+fn who(url: &str, name: &str) -> Who {
+    Who::account(AccountId::new("main", name), Login::new(url, name, "seidr"))
+}
+
+async fn until(what: &str, mut is: impl FnMut() -> bool) {
+    for _ in 0..1000 {
+        if is() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("never happened: {what}");
+}
+
+/// The next that fits, within 10 s.
+async fn hear<T: Clone + std::fmt::Debug + seidr_engine::bus::Everything>(
+    from: &mut seidr_engine::bus::Heard<T>,
+    fits: impl Fn(&T) -> bool,
+) {
+    let wait = async {
+        while let Some(t) = from.next().await {
+            if fits(&t) {
+                return;
+            }
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(10), wait).await.expect("never heard");
+}
+
+fn read(path: &Path) -> Vec<u8> {
+    std::fs::read(path).unwrap()
+}
+
+// LIB-001, LIB-004, LIB-006, LIB-047
+#[tokio::test]
+async fn browses() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "björn");
+    let c = app.client();
+    let lists = c.strict.playlists().await.unwrap();
+    let mine = |name: &str| lists.iter().find(|p| p.name == name).unwrap().owned_by("björn");
+    assert!(mine("Björn's Party") && !mine("Morning Mix"));
+
+    let app = App::new(&s, "alice");
+    let c = app.client();
+    let pong = c.strict.ping().await.unwrap();
+    assert_eq!((pong.kind.as_deref(), pong.open_subsonic), (Some("navidrome"), true));
+    let all = c.strict.playlist(s.playlist("Everything")).await.unwrap();
+    assert_eq!((all.song_count, all.entry.len()), (200, 200));
+    assert!(c.strict.playlist(s.playlist("Empty")).await.unwrap().entry.is_empty());
+    let twice = c.strict.playlist(s.playlist("Twice Over")).await.unwrap();
+    assert_eq!(twice.entry.len(), twice.song_count as usize);
+    assert!(c.strict.playlist("no-such-list").await.unwrap_err().not_found());
+    assert!(c.screens.album("no-such-album").await.unwrap_err().gone());
+
+    let albums = c.screens.album_list("alphabeticalByName", 500, 0).await.unwrap();
+    assert_eq!(albums.len(), 28);
+    let album = c.screens.album(&albums[0].id).await.unwrap();
+    assert_eq!(album.song.len(), album.song_count as usize);
+    let artists = c.screens.artists().await.unwrap();
+    assert!(artists.iter().any(|a| a.name == "1999"));
+    assert!(!c.screens.artist(&artists[0].id).await.unwrap().album.is_empty());
+    let found = c.screens.search("Dimma", (5, 10, 20)).await.unwrap();
+    assert!(found.song.iter().any(|x| x.title == "Dimma"));
+    assert!(!c.screens.starred().await.unwrap().song.is_empty());
+    assert!(!c.strict.album_info(&album.id).await.is_err_and(|e| !e.not_found()));
+    assert!(!c.strict.user("alice").await.unwrap().admin_role);
+    c.strict.bookmarks().await.unwrap();
+    c.strict.now_playing().await.unwrap();
+    let e = App::new(&s, "nobody").client().strict.playlists().await.unwrap_err();
+    assert!(e.login_refused() && !e.refused_for_good());
+}
+
+// LIB-003, LIB-004
+#[tokio::test]
+async fn edits_a_playlist() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "alice");
+    let c = app.client();
+    let songs: Vec<_> =
+        c.strict.playlist(s.playlist("Everything")).await.unwrap().entry.iter().map(|e| e.id.clone()).collect();
+    let made = c.strict.create_playlist("Ny lista & så", &songs[..3]).await.unwrap().expect("says which");
+    let now = async || c.strict.playlist(&made.id).await.unwrap().into_inner();
+    let ids = |p: &seidr_core::server::model::Playlist| p.entry.iter().map(|e| e.id.clone()).collect::<Vec<_>>();
+    assert_eq!((now().await.name.as_str(), ids(&now().await)), ("Ny lista & så", songs[..3].to_vec()));
+    let change = PlaylistChange {
+        name: Some("Döpt om".into()),
+        add: vec![songs[5].clone()],
+        remove: vec![0],
+        ..Default::default()
+    };
+    c.strict.update_playlist(&made.id, &change).await.unwrap();
+    let p = now().await;
+    assert_eq!((p.name.as_str(), ids(&p)), ("Döpt om", vec![songs[1].clone(), songs[2].clone(), songs[5].clone()]));
+    // Ten times over: 2,000 songs, in one go.
+    let many: Vec<_> = songs.iter().rev().cycle().take(2000).cloned().collect();
+    c.strict.replace_songs(&made.id, &many).await.unwrap();
+    assert_eq!(ids(&now().await), many);
+    c.strict.delete_playlist(&made.id).await.unwrap();
+    assert!(c.strict.playlist(&made.id).await.unwrap_err().not_found());
+}
+
+// LIB-018 to LIB-023, SET-098
+#[tokio::test]
+async fn songs_covers_and_lyrics() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "alice");
+    let c = app.client();
+    let all = c.strict.playlist(s.playlist("Everything")).await.unwrap();
+    let song = |title: &str| all.entry.iter().find(|e| e.title == title).unwrap_or_else(|| panic!("{title}")).clone();
+    let first = all.entry.iter().find(|e| e.suffix.as_deref() == Some("flac")).unwrap();
+    let file = s.dir.join("music").join(s.song(&first.title)["path"].as_str().unwrap());
+    let original = read(&file);
+    for address in [c.stream(&first.id), c.download(&first.id)] {
+        assert!(c.fetch(&address.unwrap(), &[]).await.unwrap().body().await.unwrap() == original, "not the original");
+    }
+    let part = c.fetch(&c.stream(&first.id).unwrap(), &[("range", "bytes=1000-1999")]).await.unwrap();
+    assert_eq!((part.status(), part.body().await.unwrap()), (206, original[1000..2000].to_vec()));
+
+    assert_eq!(c.can_convert().await, Some(true));
+    let long = song(s.song(&first.title)["title"].as_str().unwrap());
+    let size = async |offset| {
+        c.fetch(&c.converted(&long.id, 128, offset).unwrap(), &[]).await.unwrap().body().await.unwrap().len()
+    };
+    let (whole, rest) = (size(0).await, size(u64::from(long.duration / 2)).await);
+    assert!(rest > 0 && rest < whole * 3 / 4, "{rest} of {whole}");
+
+    let art = first.cover_art.clone().unwrap();
+    let covers = &app.engine.covers;
+    let picture = covers.get(&c, &art, 300).await.unwrap();
+    assert!(picture.len() > 500);
+    let before = s.asked("getCoverArt");
+    assert_eq!(covers.get(&c, &art, 300).await.unwrap(), picture);
+    assert_eq!(s.asked("getCoverArt"), before);
+
+    let timed = all.entry.iter().find(|e| e.album.as_deref() == Some("Första ljuset")).unwrap();
+    let found = c.lyrics(&timed.id, "", &timed.title, true).await.unwrap().expect("has lyrics");
+    assert!(found.lines.len() > 1 && found.lines[1].start.is_some());
+    let none = all.entry.iter().find(|e| e.album.as_deref() == Some("Tin Roof")).unwrap();
+    assert_eq!(c.lyrics(&none.id, "", &none.title, true).await.unwrap(), None);
+}
+
+// LIB-024 to LIB-033
+#[tokio::test]
+async fn navidromes_own_api() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "alice");
+    let c = app.client();
+    let nd = c.native().unwrap();
+    let logins = s.asked("/auth/login");
+    let (lists, starred, songs) = tokio::join!(nd.playlists(), nd.starred_playlists(), nd.songs_by_plays(0, 50));
+    let (lists, songs) = (lists.unwrap(), songs.unwrap());
+    assert_eq!(s.asked("/auth/login"), logins + 1);
+    assert!(lists.takes_pictures);
+    let one = |name: &str| lists.list.iter().find(|p| p.name == name).unwrap();
+    assert!(one("Morning Mix").has_picture && !one("Gapless").has_picture);
+    assert!(one("Smart: Most Played").rules.is_some() && one("Gapless").rules.is_none());
+    assert_eq!((songs.rows.len(), songs.total), (50, 200));
+    assert!(songs.rows.is_sorted_by(|a, b| a.plays >= b.plays));
+
+    // A love for a playlist, which Subsonic takes but never shows.
+    let id = s.playlist("Gapless");
+    let before: Vec<_> = starred.unwrap().into_iter().map(|(id, _)| id).collect();
+    assert!(!before.iter().any(|x| x == id) && before.len() < lists.list.len());
+    c.strict.star(Starred::Id(id), true).await.unwrap();
+    assert!(nd.starred_playlists().await.unwrap().iter().any(|(x, at)| x == id && at.is_some()));
+    c.strict.star(Starred::Id(id), false).await.unwrap();
+
+    // Its name alone.
+    let smart = one("Smart: Loved Lately");
+    let name = |n: &str| json!({"name": n}).as_object().unwrap().clone();
+    nd.update_playlist(&smart.id, name("Renamed")).await.unwrap();
+    let after = nd.playlist(&smart.id).await.unwrap();
+    assert_eq!((after.name.as_str(), &after.rules, after.public), ("Renamed", &smart.rules, smart.public));
+    nd.update_playlist(&smart.id, name(&smart.name)).await.unwrap();
+    let rules = json!({"name": "Made here", "rules": {"all": [{"is": {"loved": true}}], "sort": "title", "limit": 5}});
+    let made = nd.create_playlist(rules.as_object().unwrap().clone()).await.unwrap();
+    assert_eq!(Value::Object(nd.playlist(&made).await.unwrap().rules.unwrap())["limit"], 5);
+    nd.delete_playlist(&made).await.unwrap();
+    assert_eq!(nd.playlist(&made).await.unwrap_err(), Error::NativeRefused(404));
+
+    let art = c.strict.album_list("newest", 1, 0).await.unwrap()[0].cover_art.clone().unwrap();
+    let jpeg = app.engine.covers.get(&c, &art, 300).await.unwrap();
+    nd.set_picture(id, &jpeg).await.unwrap();
+    assert!(nd.playlist(id).await.unwrap().has_picture);
+    nd.remove_picture(id).await.unwrap();
+    assert!(!nd.playlist(id).await.unwrap().has_picture);
+}
+
+// LIB-004, LIB-030
+#[tokio::test]
+async fn plays() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "alice");
+    let c = app.client();
+    let nd = c.native().unwrap();
+    let before = nd.plays_since(0).await.unwrap();
+    assert!(before.len() >= s.info["plays"]["alice"].as_u64().unwrap() as usize);
+    assert_eq!(nd.first_play().await.unwrap().unwrap().id, before.last().unwrap().id);
+    let at = seidr_engine::clock::now_ms() / 1000 * 1000;
+    let song = before[0].song.clone();
+    c.strict.scrobble(&song, at, true).await.unwrap();
+    let after = nd.plays_since(at - 1).await.unwrap();
+    assert!(after.iter().any(|p| p.song == song && p.at == at), "in milliseconds, both ways");
+    assert_eq!(nd.plays_since(0).await.unwrap().len(), before.len() + 1);
+    let ids: Vec<_> =
+        c.strict.playlist(s.playlist("Everything")).await.unwrap().entry.iter().map(|e| e.id.clone()).collect();
+    assert_eq!(nd.tracks(&ids).await.unwrap().len(), 200, "in twos of a hundred");
+    assert!(nd.missing_songs(&ids).await.unwrap().is_empty());
+    // Björn's own, not hers.
+    let his = App::new(&s, "Björn");
+    assert_eq!(his.client().native().unwrap().plays_since(0).await.unwrap().len() as u64, s.info["plays"]["Björn"]);
+}
+
+// LIB-033
+#[tokio::test]
+async fn an_admin_sets_a_password() {
+    let Some(s) = Server::get().await else { return };
+    let (root, alice) = (App::new(&s, "admin"), App::new(&s, "alice"));
+    assert_eq!(
+        alice.client().native().unwrap().user("guest").await.map(|_| ()).unwrap_err(),
+        Error::NativeRefused(403)
+    );
+    let c = root.client();
+    let nd = c.native().unwrap();
+    let name = format!("made-{}", seidr_engine::clock::now_ms());
+    nd.create_user(&name, &Secret::new("one")).await.unwrap();
+    let user = nd.user(&name.to_uppercase()).await.unwrap().expect("made");
+    assert!(!user.is_admin);
+    nd.set_password(&user, &Secret::new("two")).await.unwrap();
+    let ping = async |password: &str| {
+        let who = Who::trying(Login::new(s.url(), &name, password));
+        root.engine.clients.of(&who).strict.ping().await.map(|_| ())
+    };
+    assert!(ping("two").await.is_ok());
+    assert!(ping("one").await.unwrap_err().login_refused());
+    let me = nd.user("admin").await.unwrap().unwrap();
+    assert_eq!(nd.set_password(&me, &Secret::new("x")).await.unwrap_err(), Error::NativeRefused(403));
+}
+
+// LIB-007, LIB-010, LIB-011, LIB-015, LIB-017, SET-090, SET-104
+#[tokio::test]
+async fn the_server_misbehaves() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "alice");
+    let (e, c, id) = (&app.engine, app.client(), s.playlist("Gapless"));
+    let mut syncs = e.bus.syncs();
+    let whole = c.screens.playlist(id).await.unwrap().into_inner();
+    let half = json!([{"what": "truncate", "part": 0.5, "match": "getPlaylist"}]);
+    let bad = [json!([{"what": "status", "code": 503}]), json!([{"what": "refuse"}]), half, json!([{"what": "hang"}])];
+    for fault in bad {
+        until("online", || e.status.online()).await;
+        s.fault(fault.clone()).await;
+        assert!(c.strict.playlist(id).await.unwrap_err().out_of_reach(), "{fault}");
+        let seen = c.screens.playlist(id).await.unwrap();
+        assert!(seen.kept && *seen == whole, "{fault}");
+        s.fault(json!([])).await;
+    }
+    until("online", || e.status.online()).await;
+    hear(&mut syncs, |s| *s == SyncAsk::All).await;
+    s.fault(json!([{"what": "status", "code": 500}])).await;
+    assert_eq!(c.screens.playlist(id).await.unwrap_err(), Error::Http(500));
+
+    // Started again with no server at all.
+    s.fault(json!([{"what": "refuse"}])).await;
+    let App { engine, dir } = app;
+    drop(engine);
+    let app = App::start(&s, "alice", dir);
+    assert!(app.client().screens.playlist(id).await.unwrap().kept);
+    s.fault(json!([])).await;
+    until("it finds it by itself", || app.engine.status.online() && app.engine.status.now().returns == 1).await;
+}
+
+#[derive(Default)]
+struct Ear {
+    ours: AtomicUsize,
+    stars: AtomicUsize,
+}
+
+impl Hook for Ear {
+    fn listening(&self) -> bool {
+        self.ours.fetch_add(1, Ordering::SeqCst);
+        false
+    }
+    fn stars(&self) -> Boxed<'_, bool> {
+        self.stars.fetch_add(1, Ordering::SeqCst);
+        Box::pin(async { true })
+    }
+}
+
+// LIB-034 to LIB-043, LIB-048
+#[tokio::test]
+async fn hears_what_others_do() {
+    let Some(s) = Server::get().await else { return };
+    let (app, phone, bjorn) = (App::new(&s, "alice"), App::new(&s, "alice"), App::new(&s, "Björn"));
+    let (e, elsewhere, ear) = (&app.engine, phone.client(), Arc::new(Ear::default()));
+    e.bus.hook(ear.clone());
+    let (mut edits, mut changes, mut syncs) = (e.bus.edits(), e.bus.changes(), e.bus.syncs());
+    e.live.look(true);
+    let connected = e.live.connected();
+    until("live", || *connected.borrow() && e.listing.now().is_some()).await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+
+    // From the phone, to a list she has open here.
+    let id = s.playlist("Gapless").to_owned();
+    let songs = elsewhere.strict.playlist(&id).await.unwrap().entry.clone();
+    let add = PlaylistChange { add: vec![songs[0].id.clone()], ..Default::default() };
+    elsewhere.strict.update_playlist(&id, &add).await.unwrap();
+    hear(&mut edits, |x| *x == Edited::One(id.clone())).await;
+    let source = format!("playlist:{id}");
+    hear(&mut syncs, |x| matches!(x, SyncAsk::These(t) if t.contains(&source))).await;
+    let count = || e.listing.now().and_then(|l| l.playlists.iter().find(|p| p.id == id).map(|p| p.song_count as usize));
+    until("the count moves", || count() == Some(songs.len() + 1)).await;
+    let undo = PlaylistChange { remove: vec![songs.len()], ..Default::default() };
+    elsewhere.strict.update_playlist(&id, &undo).await.unwrap();
+
+    // A new one, which Navidrome says nothing of.
+    let made = elsewhere.strict.create_playlist("From the phone", &[]).await.unwrap().unwrap().id;
+    until("it's listed", || e.listing.name(&made).is_some()).await;
+    elsewhere.strict.delete_playlist(&made).await.unwrap();
+    until("it's gone", || e.listing.name(&made).is_none()).await;
+
+    // Loves.
+    let stars = ear.stars.load(Ordering::SeqCst);
+    for song in &songs {
+        elsewhere.strict.star(Starred::Id(&song.id), true).await.unwrap();
+    }
+    hear(&mut changes, |c| *c == Change::Annotations).await;
+    assert!(ear.stars.load(Ordering::SeqCst) - stars <= 2, "not one for each");
+    hear(&mut syncs, |x| matches!(x, SyncAsk::These(t) if t.contains(seidr_engine::bus::LOVED))).await;
+    for song in &songs {
+        elsewhere.strict.star(Starred::Id(&song.id), false).await.unwrap();
+    }
+
+    // One of our own lists, rung by somebody else.
+    let theirs = bjorn.client();
+    let made = theirs.strict.create_playlist(seidr_core::names::LISTENING, &[]).await.unwrap().unwrap().id;
+    let share = PlaylistChange { public: Some(true), comment: Some("{}".into()), ..Default::default() };
+    theirs.strict.update_playlist(&made, &share).await.unwrap();
+    until("she has it", || e.listing.name(&made).is_some()).await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    let ours = ear.ours.load(Ordering::SeqCst);
+    theirs.strict.ring(&made).await;
+    until("rung", || ear.ours.load(Ordering::SeqCst) > ours).await;
+    theirs.strict.delete_playlist(&made).await.unwrap();
+
+    // A song goes, and a scan notices.
+    let gone = s.song("Dimma")["path"].as_str().unwrap().to_owned();
+    let (here, away) = (s.dir.join("music").join(&gone), s.dir.join("away/song"));
+    std::fs::create_dir_all(away.parent().unwrap()).unwrap();
+    std::fs::rename(&here, &away).unwrap();
+    s.scan(&e.http).await;
+    hear(&mut changes, |c| *c == Change::Music).await;
+    // It's put back while nobody's looking.
+    e.live.look(false);
+    until("hung up", || !*connected.borrow()).await;
+    std::fs::rename(&away, &here).unwrap();
+    s.scan(&e.http).await;
+    let mut changes = e.bus.changes();
+    e.live.look(true);
+    hear(&mut changes, |c| *c == Change::Music).await;
+
+    // The server goes, and comes back.
+    s.fault(json!([{"what": "refuse"}])).await;
+    until("noticed", || !*connected.borrow() && !e.status.online()).await;
+    s.fault(json!([])).await;
+    until("back", || *connected.borrow() && e.status.online()).await;
+    e.sign_in_as(None);
+    until("closed", || !*connected.borrow()).await;
+}
