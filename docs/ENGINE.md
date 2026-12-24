@@ -63,6 +63,19 @@ The rules are `core::sync` (read its top first); nothing starts a pass yet. For 
   out a built-in playlist needs a way to make its whole, strict answer a `Fresh`.
 - Changed the rules? `scripts/sync-mutants.py` breaks them on purpose and checks the made-up histories notice.
 
+## The queue
+
+`engine.queue` is whoever's in use's queue, and what buttons, media keys and pages call. `start`, `add` and the edits show at once
+(`watch()`), tell the player and are kept in `queues/`, one an account. The list and its rules are `core::queue`, with nothing else in it.
+
+- The player says which song it's at, and the queue follows. After a click it's told where to go, and older news is ignored until
+  it's there.
+- Songs kept out (reported, not approved) leave the list and come back to their place: `set_blocked`, and `rules_changed` whenever a
+  kids' or clean mode list changes. `core::queue::hidden::edits` gives the ranges for a list on screen or another device.
+- For what counts plays: `spot().played` is seconds really heard, and `News::Started` comes once for each playing.
+- For sync: `current_song()`'s file must stay. When `watch()` shows another, sweep.
+- `set_player` puts another player (Connect, Cast) in this computer's place.
+
 ## Playing
 
 `engine.sound` plays on this computer, behind the `Player` trait (Connect and Cast put a remote one in its place). It's given a `Line`

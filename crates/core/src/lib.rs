@@ -16,6 +16,7 @@ pub mod load;
 pub mod lyrics;
 pub mod names;
 pub mod palette;
+pub mod queue;
 pub mod route;
 pub mod server;
 pub mod share;

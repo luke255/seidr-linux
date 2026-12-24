@@ -312,6 +312,10 @@ impl Sound {
         sound
     }
 
+    pub(crate) fn songs(&self) -> Arc<dyn Songs> {
+        self.around.songs()
+    }
+
     fn order(&self, order: Cmd) {
         let _ = self.orders.send(order);
     }

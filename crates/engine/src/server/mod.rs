@@ -85,6 +85,10 @@ impl Clients {
         made
     }
 
+    pub(crate) fn who_now(&self) -> Option<Who> {
+        self.in_use.borrow().now().cloned()
+    }
+
     /// Whoever's in use. Something made of several requests asks once and keeps it.
     pub fn now(&self) -> Result<Arc<Client>, Error> {
         let who = self.in_use.borrow().now().cloned().ok_or(Error::NotSignedIn)?;

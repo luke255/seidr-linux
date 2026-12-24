@@ -18,6 +18,7 @@ use crate::library::{self, Library, Plays};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
 use crate::lock;
+use crate::queue::Queue;
 use crate::reach::Reach;
 use crate::secrets::{Keys, Secrets};
 use crate::server::{Client, Clients, private_dir};
@@ -193,6 +194,8 @@ pub struct Engine {
     pub live: Live,
     pub plays: Arc<Plays>,
     pub prefs: Prefs,
+    /// What's playing and what comes next. Everything that plays music goes through it.
+    pub queue: Arc<Queue>,
     /// Plays music on this computer.
     pub sound: Arc<Sound>,
     pub status: Arc<ServerStatus>,
@@ -208,6 +211,7 @@ pub struct Engine {
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        self.queue.finish();
         if let Some(r) = self.runtime.take() {
             r.shutdown_background();
         }
@@ -288,7 +292,16 @@ impl Engine {
             output,
         });
         let evenly = Evenly::new(prefs.clone(), clients.clone(), in_use.subscribe(), &sound);
+        let queue = Queue::new(crate::queue::Parts {
+            sound: sound.clone(),
+            status: status.clone(),
+            clients: clients.clone(),
+            prefs: prefs.clone(),
+            folder: dirs.data.join("queues"),
+            work: work.clone(),
+        });
         let mut going = vec![
+            queue.follow(pace),
             evenly.start(&work, &bus, pace),
             work.spawn(reach.run()),
             work.spawn(crate::clock::watch_wakes(wakes.clone(), http.clone())),
@@ -313,6 +326,7 @@ impl Engine {
         let secrets = |wanted| Secrets::new(&dirs.data, keys, pace, &work, wanted);
         let accounts = Accounts::start(&db, machine.as_deref(), secrets, seat.clone(), work.clone())
             .map_err(|e| StartError::Db(e.into()))?;
+        accounts.join(queue.clone());
         Ok(Engine {
             accounts,
             bus,
@@ -326,6 +340,7 @@ impl Engine {
             listing,
             live,
             prefs,
+            queue,
             sound,
             status,
             seat,

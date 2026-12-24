@@ -415,3 +415,34 @@ SET-025	built	A3-sound	Drive: shows what's in effect; once pressed it stays
 SET-026	built	A3-sound	Drive: three sentences with 21%
 SET-032	built	A3-sound	Drive: off at first, kept, and does what PLY-028 says
 SET-033	built	A3-sound	Drive: switching it on asks the server; the other sentence when it says no
+PLY-036	built	A3-sound	core queue tests; sound/queue.rs: added songs play after the current one, then the album goes on
+PLY-037	built	A3-sound	core and sound/queue.rs: starts at the chosen song, what's added stays next
+PLY-038	built	A3-sound	core queue tests: the chosen one first, or a random one; a click leaves shuffle as it was
+PLY-039	built	A3-sound	sound/queue.rs: offline only downloaded songs are queued, the first of them if the chosen one isn't; none, nothing changes
+PLY-040	built	A3-sound	sound/queue.rs: locked and unapproved songs are left out
+PLY-043	built	A3-sound	sound/queue.rs: Queue::add says how many really were
+PLY-048	built	A3-sound	core queue tests; sound/queue.rs: not a sample of the current song lost
+PLY-049	built	A3-sound	core queue tests, one added by hand playing included
+PLY-050	built	A3-sound	core queue tests: same order again, a new one if a song's gone
+PLY-051	built	A3-sound	core queue tests
+PLY-052	built	A3-sound	sound/queue.rs: kept with each account's queue, and without one in its own setting
+PLY-054	built	A3-sound	core queue tests; quick.rs for the joins; kept with the queue
+PLY-055	built	A3-sound	core and sound/queue.rs: over 3 s it restarts, and it's the same play
+PLY-057	built	A3-sound	sound/queue.rs: a restored queue, moved, then played, starts there
+PLY-058	built	A3-sound	sound/queue.rs: quit and started again; the place written every 10 s while playing
+PLY-059	built	A3-sound	sound/queue.rs: paused at its place, no request until Play; core tests for a place that doesn't match and doubled entries
+PLY-060	built	A3-sound	sound/queue.rs: A to B to A; signing out takes theirs away
+PLY-062	built	A3-sound	core queue tests (Android's HiddenQueueTest, and hide then restore of 80 random queues)
+PLY-063	built	A3-sound	core: three edits at most; sound/queue.rs: 5,000 songs, 500 hidden and back in under a second, unoptimised
+PLY-020	blocked	A3-sound	Waiting for the window (A6): closing it. Done: Now.playing says whether to stay
+PLY-041	blocked	A3-sound	Waiting for one queue per person (own devices). Queue::start is where it asks
+PLY-042	blocked	A3-sound	Waiting for the pages: toast, dragging. Done: Queue::add (sound/queue.rs)
+PLY-044	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::shift, tested
+PLY-045	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::remove, tested
+PLY-046	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::clear_added, tested
+PLY-047	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::play_at, tested
+PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
+PLY-056	blocked	A3-sound	Waiting for the player bar (A6). Done: Shown.playing, and Play at the end of the queue
+PLY-061	blocked	A3-sound	Waiting for reports and kids (B6), Connect and Cast. Done: Queue::set_blocked, rules_changed, tested on this computer
+PLY-064	blocked	A3-sound	Waiting for Connect
+PLY-065	blocked	A3-sound	Waiting for the pass that deletes (B1). Done: Queue::current_song

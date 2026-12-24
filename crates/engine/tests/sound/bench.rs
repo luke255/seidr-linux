@@ -67,15 +67,16 @@ pub struct Bench {
     pub down: Arc<AtomicBool>,
     pub told: Told,
     pub line: Mutex<Line>,
-    _home: tempfile::TempDir,
+    pub home: Arc<tempfile::TempDir>,
+    pub who: Who,
 }
 
 impl Bench {
     pub fn new(output: Option<Box<dyn Output>>, dir: PathBuf, pace: u32) -> Bench {
-        Bench::at(output, dir, pace, tempfile::tempdir().unwrap())
+        Bench::at(output, dir, pace, Arc::new(tempfile::tempdir().unwrap()))
     }
 
-    pub fn at(output: Option<Box<dyn Output>>, dir: PathBuf, pace: u32, home: tempfile::TempDir) -> Bench {
+    pub fn at(output: Option<Box<dyn Output>>, dir: PathBuf, pace: u32, home: Arc<tempfile::TempDir>) -> Bench {
         gst::init().unwrap();
         let (port, log, down) = server::start(dir.clone());
         let dirs = Dirs { data: home.path().join("data"), cache: home.path().join("cache") };
@@ -84,7 +85,8 @@ impl Bench {
             Engine::start(Setup { output, limits, pace: Pace(pace), ..Setup::new(dirs, "test", FakeKeys::open()) })
                 .unwrap();
         let login = Login::new(format!("http://127.0.0.1:{port}"), "alice", "seidr");
-        engine.sit(Who::account(AccountId::new("main", "alice"), login));
+        let who = Who::account(AccountId::new("main", "alice"), login);
+        engine.sit(who.clone());
         let sound = engine.sound.clone();
         sound.set_songs(Arc::new(Files(dir.clone())));
         let told = Told::default();
@@ -94,7 +96,7 @@ impl Bench {
                 put.lock().unwrap().push((Instant::now(), n));
             }
         });
-        Bench { engine, sound, log, down, told, line: Mutex::default(), _home: home }
+        Bench { engine, sound, log, down, told, line: Mutex::default(), home, who }
     }
 
     /// Each song's key is its place in this list, counting from 1.
@@ -198,6 +200,11 @@ impl Desk {
         self.until("the end", || self.has(&News::Ended));
         // It's said while the last of it is still being written.
         self.quiet()
+    }
+
+    /// Quits, and gives back its folder for another to start in.
+    pub fn close(self) -> Arc<tempfile::TempDir> {
+        self.home.clone()
     }
 
     /// Runs until it's paused and asleep.
