@@ -268,6 +268,10 @@ pub(super) fn add_pointer_menu<W: IsA<gtk::Widget>>(
             cell.grab_focus();
         });
         popover.popup();
+        // A key let go of at once: the desktop won't have it.
+        if !popover.is_mapped() {
+            popover.unparent();
+        }
     });
     let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
     let shown = show.clone();

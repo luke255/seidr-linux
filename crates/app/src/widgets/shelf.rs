@@ -50,6 +50,8 @@ pub fn new(title: &str, items: &impl IsA<gio::ListModel>, see_all: Option<&str>,
     if let Some(action) = see_all {
         let all = gtk::Button::builder().label(tr!(home_see_all)).css_classes(["flat"]).build();
         all.set_detailed_action_name(action);
+        // Its own word would win over a label given to it.
+        all.reset_relation(gtk::AccessibleRelation::LabelledBy);
         all.update_property(&[gtk::accessible::Property::Label(&format!("{title}: {}", tr!(home_see_all)))]);
         end.append(&all);
     }

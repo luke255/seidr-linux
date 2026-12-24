@@ -28,9 +28,22 @@ fn make(window: &Window, route: &Route) -> Page {
     page
 }
 
+/// Lets a finger's swipe through to the split view around it. libadwaita 1.10's back-button gesture resets itself on any touch,
+/// which GTK takes for handled, so a view inside another swallows every touch. Button 8 is all it's needed for.
+fn let_touch_through(view: &adw::NavigationView) {
+    for gesture in view.observe_controllers().iter::<glib::Object>().flatten() {
+        if let Ok(gesture) = gesture.downcast::<gtk::GestureClick>()
+            && gesture.button() == 0
+        {
+            gesture.set_button(8);
+        }
+    }
+}
+
 impl TabPane {
     pub fn new(window: &Window, tab: Tab) -> Rc<Self> {
         let beside = adw::NavigationView::new();
+        let_touch_through(&beside);
         let holder = adw::NavigationPage::builder().title(screens::title(tab)).child(&beside).build();
         let split = adw::NavigationSplitView::builder()
             .collapsed(true)
@@ -71,7 +84,11 @@ impl TabPane {
         holder.connect_hidden(glib::clone!(
             #[weak]
             pane,
-            move |_| pane.sweep()
+            move |_| {
+                pane.sweep();
+                // The split view puts the keyboard somewhere first.
+                glib::idle_add_local_once(move || pane.refocus());
+            }
         ));
         for signal in ["pushed", "replaced"] {
             pane.beside.connect_local(
@@ -154,8 +171,10 @@ impl TabPane {
             return;
         }
         let Some(window) = self.window.upgrade() else { return };
-        if !self.opened.get() {
-            self.before.set(gtk::prelude::GtkWindowExt::focus(&window).as_ref());
+        if let (Some(focus), Some(first)) = (gtk::prelude::GtkWindowExt::focus(&window), &*self.first.borrow())
+            && focus.is_ancestor(first)
+        {
+            self.before.set(Some(&focus));
         }
         self.beside.replace(&[make(&window, route).upcast()]);
         self.opened.set(true);
@@ -177,11 +196,18 @@ impl TabPane {
         self.split.set_show_content(false);
         if two {
             self.sweep();
-            if let Some(before) = self.before.upgrade() {
-                before.grab_focus();
-            }
+            self.refocus();
         }
         true
+    }
+
+    /// The keyboard back on what opened the page that's gone.
+    fn refocus(&self) {
+        if !self.opened.get()
+            && let Some(before) = self.before.upgrade().filter(|before| before.is_mapped())
+        {
+            before.grab_focus();
+        }
     }
 
     fn sweep(&self) {
