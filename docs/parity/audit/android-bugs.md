@@ -27,11 +27,14 @@ and a web page sent with a 200 (a captive portal over http) take the same path.
 One fix covers all of it: have the strict client turn 502-504 into an `IOException`, and in `catchUp` delete a play only when
 the server itself answered with a refusal (a `SubsonicException` outside 40..50), never on an unknown exception.
 
+**For Linux, from the Android session:** LMS answers calls it doesn't have with its web page and a 200, and `Listening.announce`
+relies on that to stop calling `reportPlayback`. So "not Subsonic" needs an error of its own there, told apart from "out of reach".
+
 ## Confirmed by reading
 
 ### High
 
-**SYN-n1. A proxy's 502-504 loses plays, queued ones included** (data loss)
+**[Fixed on Android 24 December 2026, uncommitted then] SYN-n1. A proxy's 502-504 loses plays, queued ones included** (data loss)
 - Where: `playback/NowPlaying.kt:17-25`, `sync/Logins.kt:86-98`; reached from `sync/SyncCoordinator.kt:68` (own account) and `:98` (others).
   Cast (`cast/CastPlayer.kt:374`) and shared-queue plays (`share/ShareSession.kt:788`, already marked as logged) go the same way.
 - Seen: plays missing from the play log, so from Hot, Rediscover and Wrapped!. No message.
@@ -39,7 +42,7 @@ the server itself answered with a refusal (a `SubsonicException` outside 40..50)
   there, as does the 45-minute worker. The sync that follows a successful ping is safe.
 - Fix: as above.
 
-**SYN-n2. The same answer to a playlist edit escapes to the screen** (edit lost)
+**[Fixed on Android 24 December 2026, uncommitted then] SYN-n2. The same answer to a playlist edit escapes to the screen** (edit lost)
 - Where: `sync/PlaylistEditor.kt:61-72, 81-90, 100-106`; callers `ui/AppActions.kt:127-146`, `ui/screens/PlaylistScreen.kt:322,346,422,444,467`,
   `data/BadReports.kt:110`. No `CoroutineExceptionHandler` or uncaught-exception handler anywhere in the app.
 - Seen: the change isn't kept and there's no message; most likely the app closes. Adding one song throws even earlier, checking
