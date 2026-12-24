@@ -10,9 +10,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-
-[dev-dependencies]
+jiff.workspace = true
+md-5 = "0.11"
+serde.workspace = true
 serde_json.workspace = true
+url.workspace = true
 
 [features]
 # The made-up server and histories for sync (`sync::testing`), for engine's tests.

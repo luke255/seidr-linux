@@ -148,9 +148,7 @@ impl Shelf {
     pub fn truth(&self, who: &str, source: &Source) -> Option<Vec<ServerTrack>> {
         let id = &source.server_id;
         match source.kind {
-            SourceType::Playlist => {
-                self.playlists.get(id).filter(|p| Self::seen_by(p, who)).map(|p| p.tracks.clone())
-            }
+            SourceType::Playlist => self.playlists.get(id).filter(|p| Self::seen_by(p, who)).map(|p| p.tracks.clone()),
             SourceType::Album => self.albums.get(id).cloned(),
             SourceType::Starred => Some(self.starred.get(who).cloned().unwrap_or_default()),
             SourceType::Stock => self.stock.get(&(who.into(), id.clone())).cloned(),

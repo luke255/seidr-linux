@@ -10,3 +10,26 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+bytes = "1"
+getrandom = "0.4"
+log = "0.4"
+# No default TLS provider: ours is ring, set in http.rs, so nothing needs cmake or a second crypto library.
+reqwest = { version = "0.13.5", default-features = false, features = ["gzip", "http2", "rustls-no-provider"] }
+rusqlite = "0.44"
+rustix = { version = "1.1", features = ["fs", "time"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-platform-verifier = "0.7"
+seidr-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1 = "0.11"
+tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+url.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+
+[features]
+# The fake server (`testing`), for other crates' tests.
+testing = []
