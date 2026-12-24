@@ -11,26 +11,26 @@ use tokio::sync::broadcast;
 use crate::bus::{Change, Edited, Hook, LOVED, SyncAsk};
 use crate::server::tests::{LISTS, account, alice, quick};
 use crate::testing::{Answer, Asked, Server, until};
-use crate::{Boxed, Dirs, Engine, Pace, Setup, lock};
+use crate::{Boxed, Dirs, Engine, Pace, Setup, StartError, lock};
 
 const PACE: u32 = 50;
 
-struct Rig {
-    engine: Engine,
-    dir: tempfile::TempDir,
+pub(crate) struct Rig {
+    pub engine: Engine,
+    pub dir: tempfile::TempDir,
 }
 
-fn start(dir: tempfile::TempDir) -> Rig {
+pub(crate) fn start(dir: tempfile::TempDir) -> Rig {
     let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
     let setup = Setup { limits: quick(), pace: Pace(PACE), ..Setup::new(dirs, "test") };
     Rig { engine: Engine::start(setup).expect("starts"), dir }
 }
 
-fn rig() -> Rig {
+pub(crate) fn rig() -> Rig {
     start(tempfile::tempdir().expect("folder"))
 }
 
-async fn a_moment() {
+pub(crate) async fn a_moment() {
     tokio::time::sleep(Duration::from_millis(150)).await;
 }
 
@@ -123,7 +123,7 @@ impl Hook for Ear {
 }
 
 /// Everything heard so far, and nothing more to come for a while.
-async fn all<T: Clone + crate::bus::Everything>(from: &mut crate::bus::Heard<T>) -> Vec<T> {
+pub(crate) async fn all<T: Clone + crate::bus::Everything>(from: &mut crate::bus::Heard<T>) -> Vec<T> {
     let mut out = vec![];
     while let Ok(Some(t)) = tokio::time::timeout(Duration::from_millis(150), from.next()).await {
         out.push(t);
@@ -134,7 +134,7 @@ async fn all<T: Clone + crate::bus::Everything>(from: &mut crate::bus::Heard<T>)
 async fn listening() -> (Rig, Fake, Arc<Ear>) {
     let (rig, fake, ear) = (rig(), Fake::start().await, Arc::new(Ear::default()));
     rig.engine.bus.hook(ear.clone());
-    rig.engine.sign_in_as(Some(alice(&fake.server.url())));
+    rig.engine.sign_in_as(Some(alice(&fake.server.url()))).expect("in");
     rig.engine.live.look(true);
     let connected = rig.engine.live.connected();
     until("live", || *connected.borrow() && rig.engine.listing.now().is_some()).await;
@@ -150,7 +150,7 @@ async fn notices_the_server_going_and_coming_back() {
     let (rig, mut server) = (rig(), Server::start(|_| Answer::ok("")).await);
     let e = &rig.engine;
     let mut syncs = e.bus.syncs();
-    e.sign_in_as(Some(alice(&server.url())));
+    e.sign_in_as(Some(alice(&server.url()))).expect("in");
     until("a ping on signing in", || server.count("ping") == 1).await;
     server.down().await;
     assert!(e.client().expect("in").strict.playlists().await.is_err());
@@ -170,7 +170,7 @@ async fn notices_the_server_going_and_coming_back() {
 #[tokio::test]
 async fn ten_asks_during_a_slow_ping_make_one_more() {
     let (rig, server) = (rig(), Server::start(|_| Answer::ok("").after(Duration::from_millis(200))).await);
-    rig.engine.sign_in_as(Some(alice(&server.url())));
+    rig.engine.sign_in_as(Some(alice(&server.url()))).expect("in");
     until("the first", || server.count("ping") == 1).await;
     (0..10).for_each(|_| rig.engine.status.doubt());
     tokio::time::sleep(Duration::from_millis(900)).await;
@@ -182,7 +182,7 @@ async fn ten_asks_during_a_slow_ping_make_one_more() {
 async fn a_burst_of_network_changes_makes_one_ping() {
     let (rig, server) = (rig(), Server::start(|_| Answer::ok("")).await);
     let e = &rig.engine;
-    e.sign_in_as(Some(alice(&server.url())));
+    e.sign_in_as(Some(alice(&server.url()))).expect("in");
     until("the first", || server.count("ping") == 1).await;
     let mut syncs = e.bus.syncs();
     for n in 0..6 {
@@ -201,7 +201,7 @@ async fn a_burst_of_network_changes_makes_one_ping() {
 #[tokio::test]
 async fn waking_asks_again_at_once_on_a_new_connection() {
     let (rig, server) = (rig(), Server::start(|_| Answer::ok("")).await);
-    rig.engine.sign_in_as(Some(alice(&server.url())));
+    rig.engine.sign_in_as(Some(alice(&server.url()))).expect("in");
     until("the first", || server.count("ping") == 1).await;
     a_moment().await;
     let before = server.connections();
@@ -326,11 +326,13 @@ async fn a_server_without_events_is_asked_once() {
     for sign_in in [|| Answer::status(404), || Answer::new(200, "text/html", "<!DOCTYPE html>")] {
         let answers = move |a: &Asked| if a.what() == "login" { sign_in() } else { Answer::ok(LISTS) };
         let (rig, server) = (rig(), Server::start(answers).await);
-        rig.engine.sign_in_as(Some(alice(&server.url())));
+        rig.engine.sign_in_as(Some(alice(&server.url()))).expect("in");
         rig.engine.live.look(true);
         // The listing's looked at all the same, every minute.
         until("three looks", || server.count("getPlaylists") >= 3).await;
-        assert_eq!((server.count("login"), server.count("events")), (1, 0));
+        // For events and for starred playlists, which share an answer if they ask together. Not again at each look.
+        assert!((1..=2).contains(&server.count("login")));
+        assert_eq!(server.count("events"), 0);
         assert!(rig.engine.status.online());
     }
 }
@@ -357,10 +359,10 @@ async fn listens_only_while_somebody_wants_it() {
 
     let old = e.live.keep();
     until("on", on).await;
-    e.sign_in_as(None);
+    e.sign_in_as(None).expect("in");
     until("hung up", || !on() && fake.feed.receiver_count() == 0).await;
     // What kept it open was the last person's.
-    e.sign_in_as(Some(alice(&fake.server.url())));
+    e.sign_in_as(Some(alice(&fake.server.url()))).expect("in");
     a_moment().await;
     assert!(!on());
     drop(old);
@@ -413,19 +415,19 @@ async fn a_fresh_page_corrects_the_listing() {
         });
     };
     let e = &rig.engine;
-    e.sign_in_as(Some(alice(&server.url())));
+    e.sign_in_as(Some(alice(&server.url()))).expect("in");
     answer(list("a", false), list("a", false));
     e.listing.refresh().await.expect("listed");
-    e.listing.open("p1").await.expect("open");
+    e.library.playlist("p1").await.expect("open");
     a_moment().await;
     assert_eq!(server.count("getPlaylists"), 1);
     answer(list("b", false), list("b", false));
-    assert_eq!(e.listing.open("p1").await.expect("open").name, "One");
+    assert_eq!(e.library.playlist("p1").await.expect("open").name, "One");
     until("listed again", || server.count("getPlaylists") == 2).await;
     a_moment().await;
     // A smart one changes on every read.
     answer(list("b", true), list("c", true));
-    e.listing.open("p1").await.expect("open");
+    e.library.playlist("p1").await.expect("open");
     a_moment().await;
     assert_eq!(server.count("getPlaylists"), 2);
 }
@@ -436,7 +438,7 @@ async fn the_listing_is_whoever_is_in_use_and_never_goes_back() {
     let (rig, mut server) = (rig(), Server::start(|_| Answer::ok(LISTS)).await);
     let e = &rig.engine;
     let mut edits = e.bus.edits();
-    e.sign_in_as(Some(alice(&server.url())));
+    e.sign_in_as(Some(alice(&server.url()))).expect("in");
     e.listing.refresh().await.expect("listed");
     assert_eq!(all(&mut edits).await, [], "the first says nothing");
     // The first asked for is the last to arrive.
@@ -456,7 +458,7 @@ async fn the_listing_is_whoever_is_in_use_and_never_goes_back() {
     let kept = e.listing.refresh().await.expect("kept");
     assert!(kept.kept && !e.listing.now().expect("listed").kept);
 
-    e.sign_in_as(Some(account(&server.url(), "bob")));
+    e.sign_in_as(Some(account(&server.url(), "bob"))).expect("in");
     assert!(e.listing.now().is_none());
     assert_eq!(all(&mut edits).await, []);
 }
@@ -466,12 +468,12 @@ async fn the_listing_is_whoever_is_in_use_and_never_goes_back() {
 async fn a_restart_keeps_an_accounts_and_drops_a_visitors() {
     let (rig, mut server) = (rig(), Server::start(|_| Answer::ok(LISTS)).await);
     let who = alice(&server.url());
-    rig.engine.sign_in_as(Some(who.clone()));
+    rig.engine.sign_in_as(Some(who.clone())).expect("in");
     rig.engine.client().expect("in").screens.playlists().await.expect("answers");
     let cover = rig.engine.client().expect("in").cover("al", 300).expect("address").expose().clone();
-    rig.engine.sign_in_as(None);
+    rig.engine.sign_in_as(None).expect("in");
     assert_eq!(rig.engine.client().err(), Some(Error::NotSignedIn));
-    rig.engine.visitor(Some(Login::new(server.url(), "carol", "x")));
+    rig.engine.visitor(Some(Login::new(server.url(), "carol", "x"))).expect("in");
     rig.engine.client().expect("a visitor").screens.playlists().await.expect("answers");
     let Rig { engine, dir } = rig;
     let visitors = dir.path().join("cache/visitors");
@@ -482,8 +484,44 @@ async fn a_restart_keeps_an_accounts_and_drops_a_visitors() {
     server.down().await;
     let rig = start(dir);
     assert!(!visitors.exists());
-    rig.engine.sign_in_as(Some(who));
+    rig.engine.sign_in_as(Some(who)).expect("in");
     let client = rig.engine.client().expect("in");
     assert!(client.screens.playlists().await.expect("kept").kept);
     assert_eq!(client.cover("al", 300).expect("address").expose(), &cover);
+}
+
+// SET-097
+#[tokio::test]
+async fn only_plain_http_over_the_internet_is_exposed() {
+    for url in ["http://8.8.8.8:4533", "http://[2001:4860:4860::8888]/music", "HTTP://8.8.8.8"] {
+        assert!(crate::http::exposed(url).await, "{url}");
+    }
+    let fine =
+        ["https://8.8.8.8", "http://192.168.1.20:4533", "http://100.101.2.3", "http://localhost:4533", "nonsense"];
+    for url in fine.into_iter().chain(["http://no-such-place.invalid", "http://[::ffff:10.0.0.1]"]) {
+        assert!(!crate::http::exposed(url).await, "{url}");
+    }
+}
+
+#[test]
+fn why_it_cant_start_is_an_answer() {
+    let dir = tempfile::tempdir().expect("folder");
+    let begin = || {
+        let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
+        Engine::start(Setup::new(dirs, "test")).map(drop)
+    };
+    let file = dir.path().join("data");
+    std::fs::write(&file, "in the way").expect("written");
+    assert!(matches!(begin(), Err(StartError::Files(_))));
+    std::fs::remove_file(&file).expect("gone");
+    assert!(begin().is_ok(), "and another try can work");
+    let newer = rusqlite::Connection::open(file.join("seidr.db")).expect("opens");
+    newer.pragma_update(None, "user_version", 9999).expect("set");
+    assert!(matches!(begin(), Err(StartError::Db(crate::db::DbError::Newer(9999)))));
+    drop(newer);
+    std::fs::remove_dir_all(&file).expect("gone");
+    std::fs::create_dir(&file).expect("made");
+    std::fs::write(file.join("seidr.db"), "nonsense, and more than a header's worth of it ".repeat(20))
+        .expect("written");
+    assert!(matches!(begin(), Err(StartError::Db(crate::db::DbError::Sql(_)))));
 }

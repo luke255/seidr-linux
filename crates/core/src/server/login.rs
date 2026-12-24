@@ -43,6 +43,11 @@ impl Login {
     pub fn is_kid(&self) -> bool {
         self.kid_of.is_some()
     }
+
+    /// A kid's or the guest account: sees only what a grown-up's lists allow.
+    pub fn is_limited(&self) -> bool {
+        self.is_kid() || self.guest
+    }
 }
 
 /// Nothing at all: the address and username are private too.

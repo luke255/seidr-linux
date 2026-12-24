@@ -80,7 +80,7 @@ impl Bench {
         let limits = Limits { connect: Duration::from_secs(2), ..Limits::default() };
         let engine = Engine::start(Setup { output, limits, pace: Pace(pace), ..Setup::new(dirs, "test") }).unwrap();
         let login = Login::new(format!("http://127.0.0.1:{port}"), "alice", "seidr");
-        engine.sign_in_as(Some(Who::account(AccountId::new("main", "alice"), login)));
+        engine.sign_in_as(Some(Who::account(AccountId::new("main", "alice"), login))).unwrap();
         let sound = engine.sound.clone();
         sound.set_songs(Arc::new(Files(dir.clone())));
         let told = Told::default();

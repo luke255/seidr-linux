@@ -15,22 +15,33 @@ use crate::{config, state::State};
 const DOUBTFUL: Duration = Duration::from_secs(3);
 
 thread_local! {
-    static ENGINE: RefCell<Option<Rc<Engine>>> = const { RefCell::new(None) };
+    static ENGINE: RefCell<Option<Started>> = const { RefCell::new(None) };
 }
 
-/// The one engine. Only from GTK's thread, between [`start`] and [`stop`].
-#[allow(dead_code, reason = "the first page that loads anything is job A2's")]
-pub fn engine() -> Rc<Engine> {
+/// The engine, or why there isn't one: its folder can't be used, or its database is damaged or from a newer Seiðr.
+/// What's in them is left as it was then, and [`start`] can be tried again.
+pub type Started = Result<Rc<Engine>, Rc<StartError>>;
+
+/// The one engine. Only from GTK's thread, between [`start`] and [`stop`]. The window opens either way: it's where
+/// the reason shows.
+#[allow(dead_code, reason = "job A2's: signing in, and the page that says why it can't start")]
+pub fn engine() -> Started {
     ENGINE.with_borrow(|e| e.clone().expect("the engine is started before any window"))
 }
 
-pub fn start() -> Result<(), StartError> {
+pub fn start() {
     let dirs =
         Dirs { data: glib::user_data_dir().join(config::APP_ID), cache: glib::user_cache_dir().join(config::APP_ID) };
-    let engine = Rc::new(Engine::start(Setup { app_id: config::APP_ID.into(), ..Setup::new(dirs, config::VERSION) })?);
-    watch_network(&engine);
-    ENGINE.set(Some(engine));
-    Ok(())
+    // Let go of first, if this is another try.
+    stop();
+    let started = Engine::start(Setup { app_id: config::APP_ID.into(), ..Setup::new(dirs, config::VERSION) })
+        .map(Rc::new)
+        .map_err(Rc::new);
+    match &started {
+        Ok(engine) => watch_network(engine),
+        Err(e) => glib::g_warning!("seidr", "can't start: {e}"),
+    }
+    ENGINE.set(Some(started));
 }
 
 pub fn stop() {
@@ -81,7 +92,7 @@ fn watch_network(engine: &Rc<Engine>) {
 pub fn follow(window: &impl IsA<gtk::Window>) {
     let look = |w: &gtk::Window| {
         ENGINE.with_borrow(|e| {
-            if let Some(e) = e {
+            if let Some(Ok(e)) = e {
                 e.live.look(w.is_mapped() && !w.is_suspended());
             }
         });
@@ -95,8 +106,10 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
 /// Keeps `state` told whether the server's there: the Offline pill, and rows that can't play without it.
 #[cfg_attr(feature = "gallery", allow(dead_code))]
 pub fn follow_status(state: &State) {
-    let mut status =
-        ENGINE.with_borrow(|e| e.as_ref().expect("the engine is started before any window").status.watch());
+    let Ok(engine) = engine() else { return };
+    let mut status = engine.status.watch();
+    // It's nobody's to hold: it stops when the app does.
+    drop(engine);
     let state = state.downgrade();
     glib::spawn_future_local(async move {
         loop {

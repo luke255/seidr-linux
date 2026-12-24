@@ -26,6 +26,12 @@ impl<T> Seen<T> {
     pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Seen<U> {
         Seen { value: f(self.value), kept: self.kept }
     }
+
+    /// Through a kid's rules: what doesn't pass isn't there.
+    pub(crate) fn keep(self, f: impl FnOnce(T) -> Option<T>) -> Result<Seen<T>, Error> {
+        let kept = self.kept;
+        f(self.value).map(|value| Seen { value, kept }).ok_or(Error::Hidden)
+    }
 }
 
 impl<T> Deref for Seen<T> {

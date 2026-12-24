@@ -109,6 +109,24 @@ pub fn system_tls() -> ClientConfig {
     }
 }
 
+/// `url` is plain http to somewhere on the open internet, where anyone on the way could read the password. A name that
+/// can't be found is no reason to worry: signing in will say so.
+pub async fn exposed(url: &str) -> bool {
+    let Some(url) = Url::parse(url).ok().filter(|u| u.scheme() == "http") else { return false };
+    let port = url.port_or_known_default().unwrap_or(80);
+    let mut found = match url.host() {
+        Some(url::Host::Domain(name)) => match tokio::net::lookup_host((name, port)).await {
+            Ok(found) => found.map(|a| a.ip()).collect::<Vec<_>>(),
+            Err(_) => return false,
+        },
+        Some(url::Host::Ipv4(ip)) => vec![ip.into()],
+        Some(url::Host::Ipv6(ip)) => vec![ip.into()],
+        None => return false,
+    }
+    .into_iter();
+    found.any(|ip| !seidr_core::address::is_private(ip))
+}
+
 impl Http {
     /// `agent` is `Seidr/<version>`: some proxies turn away a client with no name.
     pub fn new(agent: String, limits: Limits, tls: ClientConfig) -> Http {

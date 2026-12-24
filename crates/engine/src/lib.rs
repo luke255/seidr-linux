@@ -8,14 +8,17 @@ pub mod covers;
 pub mod db;
 mod engine;
 pub mod http;
+pub mod library;
 pub mod limits;
-pub mod listing;
+pub(crate) mod listing;
 pub mod live;
 mod reach;
 pub mod server;
 pub mod session;
 pub mod sound;
 pub mod status;
+pub mod sync_server;
+pub mod sync_store;
 mod task;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;

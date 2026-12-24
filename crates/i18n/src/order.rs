@@ -71,6 +71,33 @@ mod tests {
         }
     }
 
+    /// Android's own answers, in English (`docs/VECTORS.md`). The rest of that file is the track lists' sorting.
+    #[test]
+    fn sorts_as_android_does() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vectors/library/sorting.json");
+        let file: serde_json::Value = serde_json::from_slice(&std::fs::read(path).expect("there")).expect("json");
+        let words = |v: &serde_json::Value| -> Vec<String> { serde_json::from_value(v.clone()).expect("names") };
+        let mut checked = 0;
+        for case in file["cases"].as_array().expect("cases") {
+            let given = || words(&case["in"]);
+            match case["fn"].as_str() {
+                Some("nameOrder") => {
+                    let mut names = given();
+                    in_language("en_GB", || sort_by_name(&mut names, |n| n));
+                    assert_eq!(names, words(&case["out"]));
+                }
+                Some("nameCompare") => {
+                    let order = in_language("en_GB", || compare_names(&given()[0], &given()[1]));
+                    assert_eq!(Some(order as i64), case["out"].as_i64(), "{case}");
+                }
+                Some("sort" | "orderOf" | "pick") => continue,
+                other => panic!("{other:?}: a new kind of case"),
+            }
+            checked += 1;
+        }
+        assert_eq!(checked, 7);
+    }
+
     #[test]
     fn each_language_has_its_own_order() {
         assert_eq!(sorted("sv", "Åsa Zara Anna Örjan Ärlig", " "), ["Anna", "Zara", "Åsa", "Ärlig", "Örjan"]);

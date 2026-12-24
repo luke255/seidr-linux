@@ -1,0 +1,451 @@
+//! What pages show: everything the server has to say, through the rules of whoever's looking.
+//!
+//! **The only way out for a kid's or the guest's login.** [`crate::Engine::client`] refuses those, and here each answer
+//! goes through [`KidRules`] first; until somebody has given them ([`Library::set_kid_rules`]) nothing shows at all.
+//! Anything new that returns songs, albums, artists, playlists or pictures has to call [`Library::rules`].
+
+mod browse;
+mod plays;
+mod stars;
+mod stock;
+#[cfg(test)]
+mod tests;
+
+use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
+use std::time::Duration;
+
+use seidr_core::kids::KidRules;
+use seidr_core::names::is_hidden;
+use seidr_core::server::model::{Album, Artist, Playlist, Song};
+use seidr_core::server::{Call, Error};
+use seidr_core::shelf::{self, Show, shelve};
+use seidr_core::star::Star;
+use seidr_core::stock::Stock;
+use seidr_core::wrapped::Wrapped;
+use tokio::sync::watch;
+
+pub use plays::Plays;
+pub use stars::Loved;
+pub use stock::{Making, StockMaker};
+
+use crate::bus::{Bus, Change, Hook};
+use crate::clock::boottime;
+use crate::covers::Covers;
+use crate::db::{Prefs, Store};
+use crate::engine::Pace;
+use crate::listing::Listing;
+use crate::server::{Client, Clients, Seen};
+use crate::session::{InUse, Who};
+use crate::status::ServerStatus;
+use crate::task::{Task, Worker};
+use crate::{Boxed, lock};
+
+const WARM_EVERY: Duration = Duration::from_secs(15 * 60);
+
+/// Song ids by playlist, as last seen.
+pub type SongIds = HashMap<String, Arc<[String]>>;
+/// The built-in playlists there's anything in.
+pub type StockLists = HashMap<Stock, Arc<Vec<Song>>>;
+
+pub struct Library {
+    p: Parts,
+    state: Mutex<State>,
+    /// Loves and stars go to the server one at a time, in the order they were given.
+    writing: tokio::sync::Mutex<()>,
+    asks: AtomicU64,
+    playlists: watch::Sender<Option<Arc<Vec<Playlist>>>>,
+    wrapped: watch::Sender<Arc<Vec<Wrapped>>>,
+    loved: watch::Sender<Loved>,
+    stars: watch::Sender<Arc<Vec<Star>>>,
+    can_star_playlists: watch::Sender<bool>,
+    songs: watch::Sender<Arc<SongIds>>,
+    stock: watch::Sender<Arc<StockLists>>,
+    maker: Mutex<Option<Arc<dyn StockMaker>>>,
+}
+
+/// What it's made of.
+pub(crate) struct Parts {
+    pub clients: Arc<Clients>,
+    pub in_use: watch::Receiver<InUse>,
+    pub listing: Arc<Listing>,
+    pub covers: Arc<Covers>,
+    pub status: Arc<ServerStatus>,
+    pub bus: Arc<Bus>,
+    pub prefs: Prefs,
+    pub work: Worker,
+    pub pace: Pace,
+}
+
+/// One person's, as the server gave it. What's shown is worked out from it.
+#[derive(Default)]
+struct State {
+    who: Option<Who>,
+    /// A kid's. None until they're known, which counts as nothing allowed.
+    rules: Option<Arc<KidRules>>,
+    show: Show,
+    artists: Option<Arc<Vec<Artist>>>,
+    albums: Option<Arc<Vec<Album>>>,
+    /// Moves when the music changes, so a list fetched across that isn't kept.
+    music: u32,
+    hearts: stars::Hearts,
+    /// Each playlist's `changed` when its songs were last seen.
+    seen: HashMap<String, Option<String>>,
+    songs: SongIds,
+    warmed: Option<Duration>,
+    stock: StockLists,
+    stocked: Option<Duration>,
+}
+
+impl State {
+    fn of(who: Option<&Who>, prefs: &Prefs) -> State {
+        let on = |name: &str| who.and_then(|w| prefs.get(Store::Portable, &own(name, w))).as_deref() == Some("true");
+        let show = Show { kids: on(KIDS), bad: on(BAD), others_private: on(OTHERS_PRIVATE) };
+        let hearts = stars::Hearts::of(who, prefs);
+        State { who: who.cloned(), show, hearts, ..State::default() }
+    }
+}
+
+const KIDS: &str = "show_kids_playlists";
+const BAD: &str = "show_bad_playlists";
+const OTHERS_PRIVATE: &str = "others_private_playlists";
+
+/// How a person's things are told from another's, on every device of theirs.
+pub(crate) fn user_key(who: &Who) -> String {
+    who.login.username.trim().to_lowercase()
+}
+
+fn own(name: &str, who: &Who) -> String {
+    format!("{name}:{}", user_key(who))
+}
+
+/// None: a grown-up's login, which sees everything. A kid's always has some, if only ones that allow nothing.
+fn rules_for(who: &Who, state: &State) -> Option<Arc<KidRules>> {
+    let theirs = || state.rules.clone().filter(|_| state.who.as_ref() == Some(who));
+    who.login.is_limited().then(|| theirs().unwrap_or_default())
+}
+
+impl Library {
+    pub(crate) fn new(parts: Parts) -> Arc<Library> {
+        let library = Arc::new(Library {
+            p: parts,
+            state: Mutex::default(),
+            writing: tokio::sync::Mutex::default(),
+            asks: AtomicU64::new(1),
+            playlists: watch::Sender::default(),
+            wrapped: watch::Sender::default(),
+            loved: watch::Sender::default(),
+            stars: watch::Sender::default(),
+            can_star_playlists: watch::Sender::default(),
+            songs: watch::Sender::default(),
+            stock: watch::Sender::default(),
+            maker: Mutex::default(),
+        });
+        library.p.bus.hook(Arc::new(Follow(Arc::downgrade(&library))));
+        library
+    }
+
+    /// The state, always of whoever's in use: the last one's is dropped here, before anybody can see or add to it.
+    fn state(&self) -> MutexGuard<'_, State> {
+        let mut s = lock(&self.state);
+        let now = self.p.in_use.borrow().now().cloned();
+        if s.who != now {
+            *s = State::of(now.as_ref(), &self.p.prefs);
+            self.publish(&s);
+        }
+        s
+    }
+
+    /// Does `f` if `who` is still in use: an answer that lands after a switch is nobody's.
+    fn land<T>(&self, who: &Who, f: impl FnOnce(&mut State) -> T) -> Option<T> {
+        let mut s = self.state();
+        (s.who.as_ref() == Some(who)).then(|| f(&mut s))
+    }
+
+    /// What `who` may see: None is everything.
+    fn rules(&self, who: &Who) -> Option<Arc<KidRules>> {
+        rules_for(who, &self.state())
+    }
+
+    fn client(&self) -> Result<Arc<Client>, Error> {
+        self.p.clients.now()
+    }
+
+    fn next_ask(&self) -> u64 {
+        self.asks.fetch_add(1, Ordering::SeqCst)
+    }
+
+    /// Somebody else is in use, or nobody.
+    pub(crate) fn switched(&self) {
+        drop(self.state());
+    }
+
+    fn publish(&self, s: &State) {
+        self.publish_playlists(s);
+        self.publish_hearts(s);
+        self.publish_songs(s);
+        self.publish_stock(s);
+    }
+
+    fn publish_playlists(&self, s: &State) {
+        let listed = self.p.listing.now().filter(|l| s.who.as_ref() == Some(&l.who));
+        let shelf = listed.map(|l| {
+            let today = jiff::ZonedDateTime::now().date();
+            shelve(&l.playlists, &l.who.login.username, s.show, rules_for(&l.who, s).as_deref(), today)
+        });
+        let (playlists, wrapped) = match shelf {
+            Some(shelf) => (Some(shelf.playlists), shelf.wrapped),
+            None => (None, vec![]),
+        };
+        set(&self.wrapped, Arc::new(wrapped));
+        set(&self.playlists, playlists.map(Arc::new));
+    }
+
+    fn publish_songs(&self, s: &State) {
+        let rules = s.who.as_ref().and_then(|w| rules_for(w, s));
+        let shown = match rules {
+            None => s.songs.clone(),
+            // Only what a kid may play is ever downloaded, so that's what makes a playlist of theirs whole.
+            Some(rules) => {
+                let playable = |ids: &Arc<[String]>| ids.iter().filter(|id| rules.playable(id)).cloned().collect();
+                s.songs.iter().map(|(p, ids)| (p.clone(), playable(ids))).collect()
+            }
+        };
+        set(&self.songs, Arc::new(shown));
+    }
+
+    /// The playlists to show, in the server's order; None until there's been a listing. Ours, unfinished Wrapped!s and
+    /// whatever Settings hides are left out.
+    pub fn playlists(&self) -> watch::Receiver<Option<Arc<Vec<Playlist>>>> {
+        self.playlists.subscribe()
+    }
+
+    /// The user's own Wrapped!s, newest year first.
+    pub fn wrapped(&self) -> watch::Receiver<Arc<Vec<Wrapped>>> {
+        self.wrapped.subscribe()
+    }
+
+    /// Which songs each playlist has, so one whose songs are all downloaded some other way counts as downloaded.
+    /// To show, and nothing else.
+    pub fn playlist_songs(&self) -> watch::Receiver<Arc<SongIds>> {
+        self.songs.subscribe()
+    }
+
+    /// Somebody else's playlist, shared or private.
+    pub fn is_others(&self, p: &Playlist) -> bool {
+        self.state().who.as_ref().is_some_and(|w| shelf::is_others(p, &w.login.username))
+    }
+
+    pub fn show(&self) -> Show {
+        self.state().show
+    }
+
+    /// Settings' switches, for whoever's in use.
+    pub fn set_show(&self, show: Show) {
+        let mut s = self.state();
+        let Some(who) = &s.who else { return };
+        for (name, on) in [(KIDS, show.kids), (BAD, show.bad), (OTHERS_PRIVATE, show.others_private)] {
+            self.p.prefs.set(Store::Portable, &own(name, who), on.then_some("true"));
+        }
+        s.show = show;
+        self.publish_playlists(&s);
+    }
+
+    /// What `who`, a kid or the guest, may see and play. The same rules again change nothing; new ones apply to what
+    /// shows at once, and pages load again. Nothing for anybody else, or once they've gone.
+    pub fn set_kid_rules(&self, who: &Who, rules: Arc<KidRules>) {
+        let changed = who.login.is_limited().then(|| {
+            self.land(who, |s| {
+                if s.rules.as_ref().is_some_and(|old| old.same_as(&rules)) {
+                    return false;
+                }
+                s.rules = Some(rules);
+                // A kid's built-in lists are filled from further down, so they're made again.
+                s.stocked = None;
+                self.publish(s);
+                true
+            })
+        });
+        if changed.flatten() == Some(true) {
+            self.p.bus.changed(Change::Kids);
+        }
+    }
+
+    /// Fetches the listing and gives what shows of it.
+    pub async fn refresh_playlists(&self) -> Result<Arc<Vec<Playlist>>, Error> {
+        let who = self.p.listing.refresh().await?.who;
+        let shown = self.land(&who, |s| {
+            self.publish_playlists(s);
+            self.playlists.borrow().clone().unwrap_or_default()
+        });
+        shown.ok_or(Error::AccountChanged)
+    }
+
+    /// A playlist's page. [`Error::gone`] if it isn't there, or not for them.
+    pub async fn playlist(&self, id: &str) -> Result<Seen<Playlist>, Error> {
+        let client = self.client()?;
+        let who = client.who();
+        let mut p = self.p.listing.open_as(&client, id).await?;
+        self.land(who, |s| {
+            s.remember(&p);
+            self.publish_songs(s);
+        });
+        // A Wrapped! goes by its short name here too.
+        let short = self.wrapped.borrow().iter().find(|w| w.playlist.id == id).map(|w| w.playlist.name.clone());
+        if let Some(name) = short {
+            p = p.map(|p| Playlist { name, ..p });
+        }
+        match self.rules(who) {
+            None => Ok(p),
+            Some(rules) => p.keep(|p| rules.playlist(p)),
+        }
+    }
+
+    /// Keeps every playlist's songs, so any of them opens offline. For after a sync: at most every 15 minutes, and never
+    /// on a network that's paid for by the byte. Ones that haven't changed are skipped, but smart ones always look new.
+    pub async fn warm(&self) {
+        let (now, every) = (boottime(), self.p.pace.of(WARM_EVERY));
+        let free = || self.p.status.online() && !self.p.status.now().metered;
+        let due = free() && {
+            let mut s = self.state();
+            let due = s.who.is_some() && s.warmed.is_none_or(|at| now.saturating_sub(at) >= every);
+            if due {
+                s.warmed = Some(now);
+            }
+            due
+        };
+        if !due {
+            return;
+        }
+        let Ok(listed) = self.p.listing.refresh().await else { return };
+        for p in listed.playlists.iter().filter(|p| !listed.kept && !is_hidden(&p.name)) {
+            let old =
+                self.land(&listed.who, |s| !p.readonly && p.changed.is_some() && s.seen.get(&p.id) == Some(&p.changed));
+            match old {
+                Some(true) => continue,
+                Some(false) if free() => {}
+                _ => return,
+            }
+            if let Err(e) = self.playlist(&p.id).await {
+                log::info!("a playlist not kept: {e}");
+            }
+        }
+    }
+
+    /// Shows what was last seen, until something newer comes. Reads the disk.
+    fn load_kept(&self, client: &Client) {
+        let who = client.who();
+        if let Some(starred) = client.kept(&Call::starred()) {
+            self.land(who, |s| {
+                s.hearts.start_with(starred.starred2.unwrap_or_default());
+                self.publish_hearts(s);
+            });
+        }
+        self.load_kept_stock(client);
+        let Some(list) = client.kept(&Call::playlists()).and_then(|r| r.playlists) else { return };
+        self.p.listing.start_with(who, list.playlist.clone());
+        self.land(who, |s| self.publish_playlists(s));
+        for p in list.playlist.iter().filter(|p| !is_hidden(&p.name)) {
+            let Some(p) = client.kept(&Call::playlist(&p.id)).and_then(|r| r.playlist) else { continue };
+            let still = self.land(who, |s| {
+                if !s.seen.contains_key(&p.id) {
+                    s.remember(&p);
+                }
+            });
+            if still.is_none() {
+                return;
+            }
+        }
+        self.land(who, |s| self.publish_songs(s));
+    }
+
+    /// Fills itself for whoever signs in, and follows the listing. For as long as the engine lives.
+    pub(crate) async fn run(self: Arc<Self>) {
+        let mut in_use = self.p.in_use.clone();
+        let (mut listing, mut status) = (self.p.listing.watch(), self.p.status.watch());
+        let mut returns = status.borrow().returns;
+        let mut who = None;
+        // Dropped, and so stopped, when somebody else takes over.
+        let mut _filling: Option<Task<()>> = None;
+        loop {
+            let now = in_use.borrow_and_update().now().cloned();
+            if now != who {
+                who = now;
+                let this = self.clone();
+                _filling = who.is_some().then(|| self.p.work.spawn(this.fill()));
+            }
+            tokio::select! {
+                gone = in_use.changed() => if gone.is_err() { return },
+                _ = listing.changed() => self.publish_playlists(&self.state()),
+                _ = status.changed() => {
+                    let now = status.borrow_and_update().returns;
+                    if std::mem::replace(&mut returns, now) != now && who.is_some() {
+                        _filling = Some(self.p.work.spawn(self.clone().catch_up()));
+                    }
+                }
+            }
+        }
+    }
+
+    async fn fill(self: Arc<Self>) {
+        let Ok(client) = self.client() else { return };
+        let this = self.clone();
+        self.p.work.blocking(move || this.load_kept(&client)).await;
+        self.catch_up().await;
+    }
+
+    async fn catch_up(self: Arc<Self>) {
+        self.refresh_stars().await;
+        self.refresh_stock().await;
+    }
+}
+
+impl State {
+    fn remember(&mut self, p: &Playlist) {
+        self.seen.insert(p.id.clone(), p.changed.clone());
+        self.songs.insert(p.id.clone(), p.entry.iter().map(|s| s.id.clone()).collect());
+    }
+}
+
+/// Tells nobody when it's the same.
+fn set<T: PartialEq>(to: &watch::Sender<T>, new: T) {
+    to.send_if_modified(|now| {
+        let changed = *now != new;
+        *now = new;
+        changed
+    });
+}
+
+/// The ids of `T`s seen, for lists that may repeat.
+fn ids<'a, T>(all: &'a [T], id: fn(&'a T) -> &'a str) -> HashSet<&'a str> {
+    all.iter().map(id).collect()
+}
+
+/// The library's ear on the news. Weak, as the library has the bus.
+struct Follow(Weak<Library>);
+
+impl Hook for Follow {
+    fn music(&self) {
+        if let Some(l) = self.0.upgrade() {
+            let mut s = l.state();
+            (s.artists, s.albums, s.stocked) = (None, None, None);
+            s.music = s.music.wrapping_add(1);
+        }
+    }
+
+    fn stars(&self) -> Boxed<'_, bool> {
+        Box::pin(async {
+            let Some(l) = self.0.upgrade() else { return false };
+            l.refresh_stars().await
+        })
+    }
+
+    fn every_minute(&self) -> Boxed<'_, ()> {
+        Box::pin(async {
+            if let Some(l) = self.0.upgrade() {
+                l.refresh_stock().await;
+            }
+        })
+    }
+}

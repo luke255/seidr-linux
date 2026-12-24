@@ -4,8 +4,10 @@ use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 
 pub use seidr_core::load::Change;
+use seidr_core::server::model::Playlist;
 use tokio::sync::broadcast::{self, error::RecvError};
 
+use crate::session::Who;
 use crate::{Boxed, lock};
 
 /// A playlist somebody edited, here or elsewhere: open pages load it again, and downloads follow.
@@ -64,6 +66,12 @@ pub trait Hook: Send + Sync {
     fn stars(&self) -> Boxed<'_, bool> {
         Box::pin(async { false })
     }
+
+    /// The server listed `who`'s playlists: all they can see.
+    fn listed(&self, _who: &Who, _all: &[Playlist]) {}
+
+    /// The server gave one of `who`'s own playlists, whole.
+    fn seen(&self, _who: &Who, _playlist: &Playlist) {}
 
     /// These playlists changed: they may be a kid's lists, or clean mode's.
     fn playlists(&self, _ids: &[String]) {}
