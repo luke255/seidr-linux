@@ -310,3 +310,70 @@ LIB-066	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: at most 5, 10 and 20
 LIB-067	checked	check-A1	tests/check_a1_nd.rs, real 0.66.0: an unknown artist gives none, no error
 LIB-069	checked	check-A1	DECISIONS #13, and nothing in the code
 LIB-065	built	A2-accounts	check_a1 an_ok_with_nothing_in_it_isnt_an_empty_library: Incomplete, and never kept
+ACC-001	built	A2-accounts	accounts/tests.rs; driver: two people, restart, the one in use remembered
+ACC-002	built	A2-accounts	core accounts.rs tests (ProfilesTest)
+ACC-003	built	A2-accounts	core accounts.rs tests, owned_by; accounts/tests.rs signs in as " kit" and "Guest"
+ACC-004	blocked	A2-accounts	Waiting for B1 to refresh after a pass. Done: on arrival and when the picker opens, tested
+ACC-005	blocked	A2-accounts	Waiting for B2 (claims and files). Done: pools by address, tested
+ACC-006	blocked	A2-accounts	Waiting for B2, which gives the downloads to compare. Done: the rule by downloads and playlists, tested with a stand-in
+ACC-007	blocked	A2-accounts	Waiting for B2 (folders). Done: naming, tested
+ACC-008	blocked	A2-accounts	Waiting for A3, C1 and C4 to join the Theirs hook. Done: order, live events, token and caches, tested
+ACC-009	blocked	A2-accounts	Waiting for A3, B1 and B7. Done: the hook, live events, lists
+ACC-010	blocked	A2-accounts	Waiting for B1 and B4 (edits). Done: a client per login, late pages thrown away, tested
+ACC-011	blocked	A2-accounts	Waiting for A5 (pages to leave open). Done: a different account resets the tabs
+ACC-012	blocked	A2-accounts	Waiting for A3 (queue)
+ACC-013	blocked	A2-accounts	Waiting for B7 and A5 for the rest. Done: colour and Advanced are each person's own (driver)
+ACC-014	built	A2-accounts	driver: picker at 1280 and 360, light and dark, German at 200%
+ACC-015	built	A2-accounts	core accounts.rs tests: shown
+ACC-016	built	A2-accounts	driver: focus on whoever is in use, ring and 108%
+ACC-017	blocked	A2-accounts	Waiting for the locks half of A2. Done: the padlock is drawn for a locked account
+ACC-018	blocked	A2-accounts	Waiting for the locks half (code page). Done: engine, tested
+ACC-019	blocked	A2-accounts	Waiting for the locks half (Back from a code). Done: faces, driver
+ACC-020	blocked	A2-accounts	Waiting for B7 and pictures. Done: names
+ACC-021	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
+ACC-022	blocked	A2-accounts	Waiting for C1. Done: make_way and visitor_left, tested
+ACC-023	built	A2-accounts	driver: address filled in, name empty, Escape back to the picker, nobody signed out
+ACC-024	built	A2-accounts	driver: foot of the sidebar when wide, header when narrow
+ACC-025	blocked	A2-accounts	Waiting for B6 (kid and guest) and C1 (Sign in a device). Done: the card
+ACC-026	built	A2-accounts	driver: Settings, Switch account
+ACC-027	built	A2-accounts	driver: switched on with two accounts, relaunch asks
+ACC-028	blocked	A2-accounts	Waiting for the locks half. Done: opens(), every order tested
+ACC-029	blocked	A2-accounts	Waiting for the locks half. Done: DECISIONS #8 in the engine; Wayland says suspended, not minimised, so wholly covered or another workspace counts too
+ACC-030	blocked	A2-accounts	Waiting for A3
+ACC-031	blocked	A2-accounts	Waiting for B6 to add a kid to name. Done: dialog; with() tested
+ACC-032	built	A2-accounts	accounts/tests.rs; driver: picker after, not dismissable, and again after a restart
+ACC-033	blocked	A2-accounts	Waiting for A3, B1, B2, B7. Done: login, lock, replies and per-person settings, tested
+ACC-034	built	A2-accounts	driver: Return moves on and logs in; the example address is under the fields, as a placeholder is drawn over an entry row's title
+ACC-035	built	A2-accounts	driver: half an address, resized both ways across the breakpoint, typing carries on
+ACC-036	built	A2-accounts	AdwPasswordEntryRow; driver lists Show Password
+ACC-037	built	A2-accounts	Stock entry rows with names and purposes; nothing blocks paste
+ACC-038	built	A2-accounts	core accounts.rs tests: normalise_url, HTTP:// too
+ACC-039	built	A2-accounts	accounts/tests.rs; driver: wrong password and dead address say why, nothing saved
+ACC-040	built	A2-accounts	accounts/tests.rs; driver: the hint shows (Navidrome lists the extension too)
+ACC-041	built	A2-accounts	accounts/tests.rs; driver: http://8.8.8.8 asks before anything is sent
+ACC-042	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
+ACC-043	built	A2-accounts	accounts/tests.rs; driver: keyring replaced, only the password missing
+ACC-044	blocked	A2-accounts	Waiting for B6 (rules); such logins are refused till then. Done: tests a_guests_password_never_gives_an_unfiltered_account. One this computer was never told of can't be told from anyone else's, as on Android
+ACC-045	blocked	A2-accounts	Waiting for B6 (Reporting). Done: set at sign-in, tested
+ACC-046	built	A2-accounts	driver: red signed out, Björn purple, alice her own
+ACC-070	built	A2-accounts	secrets.rs tests; driver with oo7's portal: password not in the folder
+ACC-071	built	A2-accounts	secrets.rs tests; driver with no portal: 0600 file and the red line, moved in and deleted once there was one
+ACC-072	built	A2-accounts	secrets.rs a_new_keyring…; driver: keyring replaced, Log in shows with both filled in
+ACC-073	built	A2-accounts	accounts/tests.rs, secrets.rs; driver: locked, cancelled and missing each show Unlock your keyring, account still listed
+ACC-074	built	A2-accounts	accounts/tests.rs: accounts are listed apart from passwords, so none is set aside
+ACC-075	built	A2-accounts	accounts/tests.rs: a folder copied to another machine comes up signed out, both filled in
+ACC-170	blocked	A2-accounts	Waiting for B6: add-kid is refused till then. Done: seidr --account < file, devel builds only; signin run in the driver
+LIB-226	built	A2-accounts	driver: on Log in, light, dark and 200%
+SET-007	built	A2-accounts	driver: red line on the account card without a keyring, gone with one
+SET-044	built	A2-accounts	As ACC-027
+SET-067	blocked	A2-accounts	Waiting for B7 for wifi_only, replay_gain, save_mobile_data and auto_update. Done: two stores, tested
+SET-068	built	A2-accounts	As ACC-075
+SET-069	built	A2-accounts	accounts/tests.rs; driver
+SET-070	built	A2-accounts	accounts/tests.rs; accounts/mod.rs wear: colour and Advanced before the name; nothing kept with nobody in use
+SET-071	blocked	A2-accounts	Waiting for B7
+SET-072	built	A2-accounts	As ACC-073
+SET-073	built	A2-accounts	As ACC-038
+SET-075	built	A2-accounts	Dropped: no migration code
+SET-082	blocked	A2-accounts	Waiting for C1 (Bluetooth) and G1. Done: wayland, fallback-x11, ipc, dri, network; keyring by its portal
+SET-083	built	A2-accounts	driver: a second launch exits 0, the first stays
+SET-092	blocked	A2-accounts	Waiting for certificates and C1 (what appears over). Done: one of picker, Log in, keyring or app, nothing behind (driver)

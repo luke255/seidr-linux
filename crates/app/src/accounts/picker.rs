@@ -70,7 +70,15 @@ fn face(name: &str, avatar: &adw::Avatar, locked: bool) -> gtk::Button {
         lock.update_property(&[gtk::accessible::Property::Label(tr!(accounts_locked))]);
         words.append(&lock);
     }
-    let label = gtk::Label::builder().label(name).ellipsize(gtk::pango::EllipsizeMode::End).max_width_chars(12).build();
+    let label = gtk::Label::builder()
+        .label(name)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .max_width_chars(12)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .lines(2)
+        .justify(gtk::Justification::Center)
+        .build();
     words.append(&label);
     avatar.set_halign(gtk::Align::Center);
     avatar.add_css_class("face-picture");

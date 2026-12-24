@@ -23,6 +23,11 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
 - Actions other jobs add to the window: `play-pause`, `next`, `previous`, `seek` (f64), `who`, `new-playlist`, `sign-in-device`,
   `sign-out`. Their buttons and shortcuts are there, and off until the action exists.
 
+**Before the app** (`accounts/`): the picker, Log in, the keyring's page and "can't start" take the app's place, never cover it.
+`engine.accounts` says which (`Stage`); `accounts::follow` draws it with `Window::show_start`. Still to come there: the code's page
+(`Stage::Code` shows the picker), a visitor's (`Stage::Visitor`), pictures (`accounts::picture`), and Ready to play, which shows once
+`State::welcomes_as` has this computer's name. Whatever is one person's own is put up in `wear`, before their name.
+
 ## A page
 
 ```rust

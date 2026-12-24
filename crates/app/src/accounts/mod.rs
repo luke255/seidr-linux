@@ -50,6 +50,7 @@ pub fn follow(window: &Window) {
     let engine = match backend::engine() {
         Ok(engine) => engine,
         Err(why) => {
+            Theme::get().set_key(NOBODYS_THEME);
             window.show_start(&trouble::page(window, &why));
             return;
         }

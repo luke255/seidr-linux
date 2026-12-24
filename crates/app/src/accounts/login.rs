@@ -1,6 +1,11 @@
 //! Server, username and password, tried before they're kept.
 
-use std::{cell::RefCell, rc::Rc, sync::Arc};
+use std::{
+    cell::RefCell,
+    rc::Rc,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use adw::prelude::*;
 use gtk::glib;
@@ -118,6 +123,27 @@ impl LogIn {
     }
 }
 
+/// Changing the layout hides the page for a frame, and an entry that gets the keyboard back selects all it has: the next
+/// key would replace what's been typed. So the cursor goes back where it was.
+fn keep_cursor(entry: &impl IsA<gtk::Editable>) {
+    let Some(text) = entry.delegate().and_downcast::<gtk::Text>() else { return };
+    let left = Rc::new(std::cell::Cell::new(None::<(Instant, i32)>));
+    text.connect_has_focus_notify(move |text| {
+        if !text.has_focus() {
+            left.set(Some((Instant::now(), text.position())));
+        } else if let Some((_, at)) = left.take().filter(|(when, _)| when.elapsed() < Duration::from_millis(300)) {
+            // It selects just after saying so.
+            let text = text.downgrade();
+            glib::idle_add_local_full(glib::Priority::HIGH, move || {
+                if let Some(text) = text.upgrade() {
+                    text.set_position(at);
+                }
+                glib::ControlFlow::Break
+            });
+        }
+    });
+}
+
 /// Which goes where: heading and help on the left and the form on the right, or one under the other. The same widgets
 /// either way, so what's being typed stays.
 fn lay_out(grid: &gtk::Grid, [heading, form, help]: [&gtk::Widget; 3], wide: bool) {
@@ -149,9 +175,6 @@ pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
         .input_purpose(gtk::InputPurpose::Url)
         .input_hints(gtk::InputHints::NO_SPELLCHECK | gtk::InputHints::LOWERCASE)
         .build();
-    if let Some(text) = url.delegate().and_downcast::<gtk::Text>() {
-        text.set_placeholder_text(Some(EXAMPLE));
-    }
     let name = adw::EntryRow::builder()
         .title(tr!(login_username))
         .text(&form.username)
@@ -183,6 +206,19 @@ pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
     let boxed = upright(18);
     boxed.set_valign(gtk::Align::Center);
     boxed.append(&fields);
+    // Not a placeholder, which an entry row draws over its title.
+    let example = gtk::Label::builder()
+        .label(EXAMPLE)
+        .xalign(0.0)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .css_classes(["caption", "dimmed"])
+        .build();
+    url.bind_property("text", &example, "visible")
+        .transform_to(|_, t: String| Some(t.is_empty()))
+        .sync_create()
+        .build();
+    boxed.append(&example);
     boxed.append(&error);
     boxed.append(&button);
 
@@ -229,6 +265,7 @@ pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
     for entry in [url.upcast_ref::<gtk::Editable>(), name.upcast_ref(), password.upcast_ref()] {
         let changed = changed.clone();
         entry.connect_changed(move |_| changed());
+        keep_cursor(entry);
     }
     // Return goes to the next one, and logs in from the last.
     for (from, to) in [(&url, name.upcast_ref::<gtk::Widget>()), (&name, password.upcast_ref())] {
