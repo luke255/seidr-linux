@@ -1,0 +1,351 @@
+{
+ "about": "SyncedRules: how settings from several places are put together. A setting is written `v` (its value; null: taken back) and `t` (when it was chosen). `ours` is the names this device speaks for.",
+ "from": ["data/SyncedRules.kt"],
+ "commit": "3714b632",
+ "consts": {"version": 1, "keep": 2, "apartMs": 3600000, "inherited": 1},
+ "cases": [
+  {
+   "fn": "merge",
+   "name": "the newer of each",
+   "in": {"first": {"theme": {"v": "teal", "t": 5}, "grid": {"v": true, "t": 9}}, "second": {"theme": {"v": "red", "t": 6}, "grid": {"v": false, "t": 8}}},
+   "out": {"grid": {"v": true, "t": 9}, "theme": {"v": "red", "t": 6}}
+  },
+  {
+   "fn": "merge",
+   "name": "from the same moment: the first's",
+   "in": {"first": {"theme": {"v": "teal", "t": 5}}, "second": {"theme": {"v": "red", "t": 5}}},
+   "out": {"theme": {"v": "teal", "t": 5}}
+  },
+  {
+   "fn": "merge",
+   "name": "only one has it",
+   "in": {"first": {"a": {"v": 1, "t": 5}}, "second": {"b": {"v": 2, "t": 1}}},
+   "out": {"a": {"v": 1, "t": 5}, "b": {"v": 2, "t": 1}}
+  },
+  {
+   "fn": "merge",
+   "name": "taking something back is a choice",
+   "in": {"first": {"theme": {"v": "teal", "t": 5}}, "second": {"theme": {"v": null, "t": 6}}},
+   "out": {"theme": {"v": null, "t": 6}}
+  },
+  {
+   "fn": "merge",
+   "name": "plays are put together one by one",
+   "in": {"first": {"played": {"v": {"p1": 10, "p2": 20}, "t": 20}}, "second": {"played": {"v": {"p1": 15, "p3": 5}, "t": 15}}},
+   "out": {"played": {"v": {"p2": 20, "p1": 15, "p3": 5}, "t": 20}}
+  },
+  {
+   "fn": "merge",
+   "name": "plays in one of them",
+   "in": {"first": {"played": {"v": {"p1": 10}, "t": 20}}, "second": {}},
+   "out": {"played": {"v": {"p1": 10}, "t": 20}}
+  },
+  {
+   "fn": "merge",
+   "name": "plays, some of them unreadable",
+   "in": {"first": {"played": {"v": {"p1": 10, "p2": "x", "p3": "7", "p4": 1.5}, "t": 2}}, "second": {"played": {"v": "nonsense", "t": 9}}},
+   "out": {"played": {"v": {"p1": 10, "p3": 7}, "t": 9}}
+  },
+  {
+   "fn": "plays",
+   "name": "forty at most, the latest; between equals, by id",
+   "in": {
+    "p01": 7,
+    "p02": 14,
+    "p03": 21,
+    "p04": 28,
+    "p05": 5,
+    "p06": 12,
+    "p07": 19,
+    "p08": 26,
+    "p09": 3,
+    "p10": 10,
+    "p11": 17,
+    "p12": 24,
+    "p13": 1,
+    "p14": 8,
+    "p15": 15,
+    "p16": 22,
+    "p17": 29,
+    "p18": 6,
+    "p19": 13,
+    "p20": 20,
+    "p21": 27,
+    "p22": 4,
+    "p23": 11,
+    "p24": 18,
+    "p25": 25,
+    "p26": 2,
+    "p27": 9,
+    "p28": 16,
+    "p29": 23,
+    "p30": 0,
+    "p31": 7,
+    "p32": 14,
+    "p33": 21,
+    "p34": 28,
+    "p35": 5,
+    "p36": 12,
+    "p37": 19,
+    "p38": 26,
+    "p39": 3,
+    "p40": 10,
+    "p41": 17,
+    "p42": 24,
+    "p43": 1,
+    "p44": 8,
+    "p45": 15
+   },
+   "out": {
+    "p17": 29,
+    "p04": 28,
+    "p34": 28,
+    "p21": 27,
+    "p08": 26,
+    "p38": 26,
+    "p25": 25,
+    "p12": 24,
+    "p42": 24,
+    "p29": 23,
+    "p16": 22,
+    "p03": 21,
+    "p33": 21,
+    "p20": 20,
+    "p07": 19,
+    "p37": 19,
+    "p24": 18,
+    "p11": 17,
+    "p41": 17,
+    "p28": 16,
+    "p15": 15,
+    "p45": 15,
+    "p02": 14,
+    "p32": 14,
+    "p19": 13,
+    "p06": 12,
+    "p36": 12,
+    "p23": 11,
+    "p10": 10,
+    "p40": 10,
+    "p27": 9,
+    "p14": 8,
+    "p44": 8,
+    "p01": 7,
+    "p31": 7,
+    "p18": 6,
+    "p05": 5,
+    "p35": 5,
+    "p22": 4,
+    "p09": 3
+   }
+  },
+  {
+   "fn": "next",
+   "name": "the first",
+   "in": {"was": null, "next": {"theme": {"v": "red", "t": 1800000000000}}, "now": 1800000000000},
+   "out": {"now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}}, "before": []}
+  },
+  {
+   "fn": "next",
+   "name": "a change: what was there is put aside",
+   "in": {
+    "was": {"now": {"v": 1, "at": 1799982000000, "set": {"theme": {"v": "teal", "t": 1799982000000}}}, "before": []},
+    "next": {"theme": {"v": "red", "t": 1800000000000}},
+    "now": 1800000000000
+   },
+   "out": {
+    "now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}},
+    "before": [{"v": 1, "at": 1800000000000, "set": {"theme": {"v": "teal", "t": 1799982000000}}}]
+   }
+  },
+  {
+   "fn": "next",
+   "name": "within the hour of the last one put aside",
+   "in": {
+    "was": {
+     "now": {"v": 1, "at": 1799999999995, "set": {"theme": {"v": "teal", "t": 1799999999995}}},
+     "before": [{"v": 1, "at": 1799996400001, "set": {"theme": {"v": "blue", "t": 1799996400001}}}]
+    },
+    "next": {"theme": {"v": "red", "t": 1800000000000}},
+    "now": 1800000000000
+   },
+   "out": {
+    "now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}},
+    "before": [{"v": 1, "at": 1799996400001, "set": {"theme": {"v": "blue", "t": 1799996400001}}}]
+   }
+  },
+  {
+   "fn": "next",
+   "name": "an hour after",
+   "in": {
+    "was": {
+     "now": {"v": 1, "at": 1799999999995, "set": {"theme": {"v": "teal", "t": 1799999999995}}},
+     "before": [{"v": 1, "at": 1799996400000, "set": {"theme": {"v": "blue", "t": 1799996400000}}}]
+    },
+    "next": {"theme": {"v": "red", "t": 1800000000000}},
+    "now": 1800000000000
+   },
+   "out": {
+    "now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}},
+    "before": [
+     {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "teal", "t": 1799999999995}}},
+     {"v": 1, "at": 1799996400000, "set": {"theme": {"v": "blue", "t": 1799996400000}}}
+    ]
+   }
+  },
+  {
+   "fn": "next",
+   "name": "one put aside in the future",
+   "in": {
+    "was": {
+     "now": {"v": 1, "at": 1799999999995, "set": {"theme": {"v": "teal", "t": 1799999999995}}},
+     "before": [{"v": 1, "at": 1800000000001, "set": {"theme": {"v": "blue", "t": 1800000000001}}}]
+    },
+    "next": {"theme": {"v": "red", "t": 1800000000000}},
+    "now": 1800000000000
+   },
+   "out": {
+    "now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}},
+    "before": [
+     {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "teal", "t": 1799999999995}}},
+     {"v": 1, "at": 1800000000001, "set": {"theme": {"v": "blue", "t": 1800000000001}}}
+    ]
+   }
+  },
+  {
+   "fn": "next",
+   "name": "no more than two are kept",
+   "in": {
+    "was": {
+     "now": {"v": 1, "at": 1799999999995, "set": {"theme": {"v": "teal", "t": 1799999999995}}},
+     "before": [{"v": 1, "at": 3, "set": {"theme": {"v": "blue", "t": 3}}}, {"v": 1, "at": 2, "set": {"theme": {"v": "pink", "t": 2}}}]
+    },
+    "next": {"theme": {"v": "red", "t": 1800000000000}},
+    "now": 1800000000000
+   },
+   "out": {
+    "now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}},
+    "before": [{"v": 1, "at": 1800000000000, "set": {"theme": {"v": "teal", "t": 1799999999995}}}, {"v": 1, "at": 3, "set": {"theme": {"v": "blue", "t": 3}}}]
+   }
+  },
+  {
+   "fn": "next",
+   "name": "the same choices",
+   "in": {
+    "was": {"now": {"v": 1, "at": 1, "set": {"theme": {"v": "red", "t": 1800000000000}}}, "before": []},
+    "next": {"theme": {"v": "red", "t": 1800000000000}},
+    "now": 1800000000000
+   },
+   "out": {"now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}}, "before": []}
+  },
+  {
+   "fn": "next",
+   "name": "only plays before",
+   "in": {
+    "was": {"now": {"v": 1, "at": 1, "set": {"played": {"v": {"p": 1}, "t": 1800000000000}}}, "before": []},
+    "next": {"theme": {"v": "red", "t": 1800000000000}},
+    "now": 1800000000000
+   },
+   "out": {"now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}}, "before": []}
+  },
+  {
+   "fn": "next",
+   "name": "plays aren't put aside",
+   "in": {
+    "was": {"now": {"v": 1, "at": 1, "set": {"theme": {"v": "teal", "t": 1}, "played": {"v": {"p": 1}, "t": 1800000000000}}}, "before": []},
+    "next": {"theme": {"v": "red", "t": 1800000000000}},
+    "now": 1800000000000
+   },
+   "out": {
+    "now": {"v": 1, "at": 1800000000000, "set": {"theme": {"v": "red", "t": 1800000000000}}},
+    "before": [{"v": 1, "at": 1800000000000, "set": {"theme": {"v": "teal", "t": 1}}}]
+   }
+  },
+  {
+   "fn": "note",
+   "name": "nothing's changed",
+   "in": {
+    "known": {"theme": {"v": "teal", "t": 500}, "grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}},
+    "local": {"theme": "teal", "grid": true},
+    "ours": ["theme", "grid", "sort"],
+    "now": 1000,
+    "firstTime": false
+   },
+   "out": {"grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}, "theme": {"v": "teal", "t": 500}}
+  },
+  {
+   "fn": "note",
+   "name": "one chosen, one taken back",
+   "in": {
+    "known": {"theme": {"v": "teal", "t": 500}, "grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}},
+    "local": {"theme": "red"},
+    "ours": ["theme", "grid", "sort"],
+    "now": 1000,
+    "firstTime": false
+   },
+   "out": {"grid": {"v": null, "t": 1000}, "new": {"v": 1, "t": 5}, "theme": {"v": "red", "t": 1000}}
+  },
+  {
+   "fn": "note",
+   "name": "a new one, and one that isn't ours",
+   "in": {
+    "known": {"theme": {"v": "teal", "t": 500}, "grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}},
+    "local": {"theme": "teal", "grid": true, "sort": "name", "wifi": true},
+    "ours": ["theme", "grid", "sort"],
+    "now": 1000,
+    "firstTime": false
+   },
+   "out": {"grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}, "sort": {"v": "name", "t": 1000}, "theme": {"v": "teal", "t": 500}}
+  },
+  {
+   "fn": "note",
+   "name": "this clock's behind: just past what it replaces",
+   "in": {
+    "known": {"theme": {"v": "teal", "t": 500}, "grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}},
+    "local": {"theme": "red", "grid": true},
+    "ours": ["theme", "grid", "sort"],
+    "now": 100,
+    "firstTime": false
+   },
+   "out": {"grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}, "theme": {"v": "red", "t": 501}}
+  },
+  {
+   "fn": "note",
+   "name": "the first time, what's here is old",
+   "in": {
+    "known": {"theme": {"v": "teal", "t": 500}, "grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}},
+    "local": {"theme": "red", "sort": "name"},
+    "ours": ["theme", "grid", "sort"],
+    "now": 1000,
+    "firstTime": true
+   },
+   "out": {"grid": {"v": null, "t": 1}, "new": {"v": 1, "t": 5}, "sort": {"v": "name", "t": 1}, "theme": {"v": "red", "t": 1}}
+  },
+  {
+   "fn": "note",
+   "name": "taken back already",
+   "in": {"known": {"theme": {"v": null, "t": 5}}, "local": {}, "ours": ["theme", "grid", "sort"], "now": 1000, "firstTime": false},
+   "out": {"theme": {"v": null, "t": 5}}
+  },
+  {
+   "fn": "changes",
+   "name": "nothing",
+   "in": {
+    "local": {"theme": "teal", "grid": true},
+    "target": {"theme": {"v": "teal", "t": 500}, "grid": {"v": true, "t": 5}, "new": {"v": 1, "t": 5}},
+    "ours": ["theme", "grid", "sort"]
+   },
+   "out": {}
+  },
+  {
+   "fn": "changes",
+   "name": "a new value, and back to the default",
+   "in": {
+    "local": {"theme": "teal", "grid": true},
+    "target": {"theme": {"v": "red", "t": 1}, "grid": {"v": null, "t": 1}, "new": {"v": 1, "t": 1}, "sort": {"v": null, "t": 1}},
+    "ours": ["theme", "grid", "sort"]
+   },
+   "out": {"theme": "red", "grid": null}
+  }
+ ]
+}

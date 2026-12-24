@@ -1,0 +1,80 @@
+{
+ "about": "CastWire: a Cast v2 message as bytes, and back.",
+ "from": ["cast/CastWire.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {
+   "fn": "frame",
+   "name": "a heartbeat",
+   "message": ["sender-0", "receiver-0", "urn:x-cast:com.google.cast.tp.heartbeat", "{\"type\":\"PING\"}"],
+   "out": "000000540800120873656e6465722d301a0a72656365697665722d30222775726e3a782d636173743a636f6d2e676f6f676c652e636173742e74702e6865617274626561742800320f7b2274797065223a2250494e47227d",
+   "back": ["sender-0", "receiver-0", "urn:x-cast:com.google.cast.tp.heartbeat", "{\"type\":\"PING\"}"]
+  },
+  {"fn": "frame", "name": "nothing in it", "message": ["", "", "", ""], "out": "0000000c080012001a00220028003200", "back": ["", "", "", ""]},
+  {
+   "fn": "frame",
+   "name": "no payload is sent as an empty one",
+   "message": ["a", "b", "c", null],
+   "out": "0000000f08001201611a016222016328003200",
+   "back": ["a", "b", "c", ""]
+  },
+  {
+   "fn": "frame",
+   "name": "UTF-8",
+   "message": ["a", "b", "c", "Ça ira ♪ 🎵"],
+   "out": "0000001f08001201611a016222016328003210c387612069726120e299aa20f09f8eb5",
+   "back": ["a", "b", "c", "Ça ira ♪ 🎵"]
+  },
+  {
+   "fn": "frame",
+   "name": "over 127 bytes: a longer length",
+   "message": [
+    "a",
+    "b",
+    "c",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "out": "0000009208001201611a0162220163280032820178787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878",
+   "back": [
+    "a",
+    "b",
+    "c",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ]
+  },
+  {"fn": "size", "name": "65536 bytes in all", "payload": 65522, "out": {"ok": 65540}},
+  {"fn": "size", "name": "65537 bytes in all", "payload": 65523, "out": {"refused": "IOException", "why": "Cast message too large (65537 bytes)"}},
+  {
+   "fn": "decode",
+   "name": "cut short",
+   "bytes": "08001201731a016422016e280032027b",
+   "out": {"refused": "IOException", "why": "Truncated Cast message"}
+  },
+  {"fn": "decode", "name": "cut inside a length", "bytes": "0800120180", "out": {"ok": ["�", "", "", null]}},
+  {"fn": "decode", "name": "nothing", "bytes": "", "out": {"ok": ["", "", "", null]}},
+  {
+   "fn": "decode",
+   "name": "a field we don't know, of every kind",
+   "bytes": "08001201731a016422016e280032027b7d38054101020304050607084d010203045203414243",
+   "out": {"ok": ["s", "d", "n", "{}"]}
+  },
+  {
+   "fn": "decode",
+   "name": "a kind there isn't",
+   "bytes": "08001201731a016422016e280032027b7d3b",
+   "out": {"refused": "IOException", "why": "Bad wire type in Cast message"}
+  },
+  {"fn": "decode", "name": "a length past the end", "bytes": "12ff01", "out": {"refused": "IOException", "why": "Truncated Cast message"}},
+  {"fn": "decode", "name": "a negative length", "bytes": "12ffffffffffffffffff01", "out": {"refused": "IOException", "why": "Truncated Cast message"}},
+  {
+   "fn": "decode",
+   "name": "a varint too long",
+   "bytes": "08ffffffffffffffffffffff01",
+   "out": {"refused": "IOException", "why": "Bad varint in Cast message"}
+  },
+  {"fn": "decode", "name": "eight bytes, cut short", "bytes": "410102", "out": {"refused": "IOException", "why": "Truncated Cast message"}},
+  {"fn": "decode", "name": "the same field twice: the last", "bytes": "120161120162", "out": {"ok": ["b", "", "", null]}},
+  {"fn": "decode", "name": "binary payload", "bytes": "28013a0201ff", "out": {"ok": ["", "", "", null]}},
+  {"fn": "decode", "name": "text that isn't UTF-8", "bytes": "1202c328", "out": {"ok": ["�(", "", "", null]}}
+ ]
+}

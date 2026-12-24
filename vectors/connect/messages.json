@@ -1,0 +1,911 @@
+{
+ "about": "Every message and op. `sent` is the JSON Android puts on the wire (what's at its default is left out); `means` is the same with every field written. Reading either must give the same value, and what's written for it must have everything `sent` has.",
+ "from": ["connect/ConnectProtocol.kt", "share/ShareRules.kt", "share/OwnRules.kt", "playback/MediaItems.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {
+   "name": "hello",
+   "sent": {"type": "hello", "id": "77aa", "name": "Fold", "version": 6},
+   "means": {"type": "hello", "id": "77aa", "name": "Fold", "version": 6, "verify": false, "visit": false}
+  },
+  {
+   "name": "hello, everything",
+   "sent": {"type": "hello", "id": "77aa", "name": "Fold", "version": 6, "verify": true, "visit": true},
+   "means": {"type": "hello", "id": "77aa", "name": "Fold", "version": 6, "verify": true, "visit": true}
+  },
+  {
+   "name": "synced",
+   "sent": {"type": "synced", "lists": {"Seidr: Profile": "{}", "Seidr: Settings": ""}},
+   "means": {"type": "synced", "lists": {"Seidr: Profile": "{}", "Seidr: Settings": ""}}
+  },
+  {
+   "name": "own, holding",
+   "sent": {
+    "type": "own",
+    "note": {
+     "device": "77aa",
+     "name": "Fold",
+     "kind": "phone",
+     "rev": 12,
+     "hold": {
+      "chosen": 1800000000000,
+      "state": {
+       "entries": [
+        {
+         "key": "s1|k1",
+         "songId": "s1",
+         "title": "First Song",
+         "artist": "The Made-Ups",
+         "album": "Album One",
+         "albumId": "al1",
+         "artistId": "ar1",
+         "coverArt": "mf-s1_0",
+         "duration": 201,
+         "user": true,
+         "ctxIndex": 4,
+         "ctxName": "Road mix",
+         "ctxPlaylist": "pl1",
+         "ctxArt": "pl-pl1_0",
+         "trackGain": -7.5,
+         "albumGain": -8.25,
+         "by": "kit"
+        },
+        {"key": "s2|k2", "songId": "s2", "title": "Second Song", "artist": "", "album": ""}
+       ],
+       "index": 1,
+       "positionMs": 61000,
+       "at": 1800000000000,
+       "durationMs": 201000,
+       "play": true,
+       "playback": 3,
+       "repeat": 2,
+       "shuffle": true,
+       "volume": 7,
+       "maxVolume": 15,
+       "volumeSteps": true
+      },
+      "until": 1800000200000,
+      "through": {"id": "cast1", "name": "Kitchen speaker", "hosts": ["192.0.2.7"], "port": 8009, "kind": "speaker", "cast": true},
+      "members": [{"session": "a-visit", "user": "kit", "device": "77aa", "kid": true, "ack": 3, "no": {"n": 2, "why": "approval"}, "since": 1800000000000}],
+      "acks": {"v1": 4}
+     }
+    }
+   },
+   "means": {
+    "type": "own",
+    "note": {
+     "device": "77aa",
+     "name": "Fold",
+     "kind": "phone",
+     "rev": 12,
+     "hold": {
+      "chosen": 1800000000000,
+      "state": {
+       "entries": [
+        {
+         "key": "s1|k1",
+         "songId": "s1",
+         "title": "First Song",
+         "artist": "The Made-Ups",
+         "album": "Album One",
+         "albumId": "al1",
+         "artistId": "ar1",
+         "coverArt": "mf-s1_0",
+         "duration": 201,
+         "user": true,
+         "ctxIndex": 4,
+         "ctxName": "Road mix",
+         "ctxPlaylist": "pl1",
+         "ctxArt": "pl-pl1_0",
+         "trackGain": -7.5,
+         "albumGain": -8.25,
+         "by": "kit"
+        },
+        {
+         "key": "s2|k2",
+         "songId": "s2",
+         "title": "Second Song",
+         "artist": "",
+         "album": "",
+         "albumId": null,
+         "artistId": null,
+         "coverArt": null,
+         "duration": 0,
+         "user": false,
+         "ctxIndex": -1,
+         "ctxName": null,
+         "ctxPlaylist": null,
+         "ctxArt": null,
+         "trackGain": null,
+         "albumGain": null,
+         "by": null
+        }
+       ],
+       "index": 1,
+       "positionMs": 61000,
+       "at": 1800000000000,
+       "durationMs": 201000,
+       "play": true,
+       "playback": 3,
+       "repeat": 2,
+       "shuffle": true,
+       "volume": 7,
+       "maxVolume": 15,
+       "volumeSteps": true
+      },
+      "until": 1800000200000,
+      "through": {
+       "id": "cast1",
+       "name": "Kitchen speaker",
+       "hosts": ["192.0.2.7"],
+       "port": 8009,
+       "kind": "speaker",
+       "guest": false,
+       "cast": true,
+       "inUse": false
+      },
+      "members": [
+       {
+        "session": "a-visit",
+        "user": "kit",
+        "device": "77aa",
+        "kid": true,
+        "ok": true,
+        "ack": 3,
+        "no": {"n": 2, "why": "approval"},
+        "since": 1800000000000
+       }
+      ],
+      "acks": {"v1": 4}
+     },
+     "ask": null,
+     "v": 1
+    }
+   }
+  },
+  {
+   "name": "own, asking",
+   "sent": {
+    "type": "own",
+    "note": {
+     "device": "77aa",
+     "name": "Fold",
+     "kind": "phone",
+     "rev": 13,
+     "ask": {"to": "0b6f", "session": "v2", "ops": [{"n": 1, "o": {"type": "play", "play": true}}], "beat": 5}
+    }
+   },
+   "means": {
+    "type": "own",
+    "note": {
+     "device": "77aa",
+     "name": "Fold",
+     "kind": "phone",
+     "rev": 13,
+     "hold": null,
+     "ask": {"to": "0b6f", "session": "v2", "ops": [{"n": 1, "o": {"type": "play", "play": true}}], "beat": 5},
+     "v": 1
+    }
+   }
+  },
+  {
+   "name": "shared, asking",
+   "sent": {"type": "shared", "note": {"ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f"}}},
+   "means": {
+    "type": "shared",
+    "note": {
+     "v": 1,
+     "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": null, "ops": [], "beat": 0, "key": null},
+     "room": null
+    }
+   }
+  },
+  {
+   "name": "shared, a room",
+   "sent": {
+    "type": "shared",
+    "note": {
+     "room": {
+      "device": "0b6f",
+      "members": [{"session": "a-visit", "user": "kit", "device": "77aa", "kid": true, "ack": 3, "no": {"n": 2, "why": "approval"}, "since": 1800000000000}],
+      "state": {
+       "entries": [
+        {
+         "key": "s1|k1",
+         "songId": "s1",
+         "title": "First Song",
+         "artist": "The Made-Ups",
+         "album": "Album One",
+         "albumId": "al1",
+         "artistId": "ar1",
+         "coverArt": "mf-s1_0",
+         "duration": 201,
+         "user": true,
+         "ctxIndex": 4,
+         "ctxName": "Road mix",
+         "ctxPlaylist": "pl1",
+         "ctxArt": "pl-pl1_0",
+         "trackGain": -7.5,
+         "albumGain": -8.25,
+         "by": "kit"
+        },
+        {"key": "s2|k2", "songId": "s2", "title": "Second Song", "artist": "", "album": ""}
+       ],
+       "index": 1,
+       "positionMs": 61000,
+       "at": 1800000000000,
+       "durationMs": 201000,
+       "play": true,
+       "playback": 3,
+       "repeat": 2,
+       "shuffle": true,
+       "volume": 7,
+       "maxVolume": 15,
+       "volumeSteps": true
+      },
+      "beat": 9,
+      "key": "S0VZ",
+      "rev": 31,
+      "tag": "0011223344556677",
+      "played": [{"k": "s1|k1", "s": 1, "c": 2}],
+      "movedTo": "77aa"
+     }
+    }
+   },
+   "means": {
+    "type": "shared",
+    "note": {
+     "v": 1,
+     "ask": null,
+     "room": {
+      "device": "0b6f",
+      "members": [
+       {
+        "session": "a-visit",
+        "user": "kit",
+        "device": "77aa",
+        "kid": true,
+        "ok": true,
+        "ack": 3,
+        "no": {"n": 2, "why": "approval"},
+        "since": 1800000000000
+       }
+      ],
+      "state": {
+       "entries": [
+        {
+         "key": "s1|k1",
+         "songId": "s1",
+         "title": "First Song",
+         "artist": "The Made-Ups",
+         "album": "Album One",
+         "albumId": "al1",
+         "artistId": "ar1",
+         "coverArt": "mf-s1_0",
+         "duration": 201,
+         "user": true,
+         "ctxIndex": 4,
+         "ctxName": "Road mix",
+         "ctxPlaylist": "pl1",
+         "ctxArt": "pl-pl1_0",
+         "trackGain": -7.5,
+         "albumGain": -8.25,
+         "by": "kit"
+        },
+        {
+         "key": "s2|k2",
+         "songId": "s2",
+         "title": "Second Song",
+         "artist": "",
+         "album": "",
+         "albumId": null,
+         "artistId": null,
+         "coverArt": null,
+         "duration": 0,
+         "user": false,
+         "ctxIndex": -1,
+         "ctxName": null,
+         "ctxPlaylist": null,
+         "ctxArt": null,
+         "trackGain": null,
+         "albumGain": null,
+         "by": null
+        }
+       ],
+       "index": 1,
+       "positionMs": 61000,
+       "at": 1800000000000,
+       "durationMs": 201000,
+       "play": true,
+       "playback": 3,
+       "repeat": 2,
+       "shuffle": true,
+       "volume": 7,
+       "maxVolume": 15,
+       "volumeSteps": true
+      },
+      "beat": 9,
+      "key": "S0VZ",
+      "rev": 31,
+      "tag": "0011223344556677",
+      "played": [{"k": "s1|k1", "s": 1, "c": 2}],
+      "movedTo": "77aa"
+     }
+    }
+   }
+  },
+  {
+   "name": "knock",
+   "sent": {"type": "knock", "user": "kit", "places": ["00112233445566aa"]},
+   "means": {"type": "knock", "user": "kit", "places": ["00112233445566aa"], "ask": null}
+  },
+  {
+   "name": "knock, wanting in",
+   "sent": {
+    "type": "knock",
+    "user": "kit",
+    "places": ["00112233445566aa"],
+    "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": "sam", "key": "S0VZ"}
+   },
+   "means": {
+    "type": "knock",
+    "user": "kit",
+    "places": ["00112233445566aa"],
+    "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": "sam", "ops": [], "beat": 0, "key": "S0VZ"}
+   }
+  },
+  {
+   "name": "here",
+   "sent": {"type": "here", "user": "robin", "id": "0b6f", "name": "Car phone", "kind": "phone", "places": ["00112233445566aa"]},
+   "means": {"type": "here", "user": "robin", "id": "0b6f", "name": "Car phone", "kind": "phone", "places": ["00112233445566aa"]}
+  },
+  {
+   "name": "guest",
+   "sent": {"type": "guest", "url": "https://music.example", "username": "robin", "password": "not a real password", "session": "visit-1"},
+   "means": {
+    "type": "guest",
+    "url": "https://music.example",
+    "username": "robin",
+    "password": "not a real password",
+    "session": "visit-1",
+    "resume": false,
+    "theme": null,
+    "kidOf": null,
+    "private": false,
+    "once": false,
+    "open": false,
+    "members": []
+   }
+  },
+  {
+   "name": "guest, everything",
+   "sent": {
+    "type": "guest",
+    "url": "https://music.example",
+    "username": "kit",
+    "password": "pw",
+    "session": "visit-1",
+    "resume": true,
+    "theme": "teal",
+    "kidOf": "robin",
+    "private": true,
+    "once": true,
+    "open": true,
+    "members": [{"session": "a-visit", "user": "kit", "device": "77aa", "kid": true, "ack": 3, "no": {"n": 2, "why": "approval"}, "since": 1800000000000}]
+   },
+   "means": {
+    "type": "guest",
+    "url": "https://music.example",
+    "username": "kit",
+    "password": "pw",
+    "session": "visit-1",
+    "resume": true,
+    "theme": "teal",
+    "kidOf": "robin",
+    "private": true,
+    "once": true,
+    "open": true,
+    "members": [
+     {
+      "session": "a-visit",
+      "user": "kit",
+      "device": "77aa",
+      "kid": true,
+      "ok": true,
+      "ack": 3,
+      "no": {"n": 2, "why": "approval"},
+      "since": 1800000000000
+     }
+    ]
+   }
+  },
+  {
+   "name": "signin",
+   "sent": {"type": "signin", "url": "https://music.example", "username": "robin", "password": "pw"},
+   "means": {"type": "signin", "url": "https://music.example", "username": "robin", "password": "pw", "kidOf": null, "guestAccount": false}
+  },
+  {
+   "name": "signin, a kid",
+   "sent": {"type": "signin", "url": "https://music.example", "username": "kit", "password": "pw", "kidOf": "robin"},
+   "means": {"type": "signin", "url": "https://music.example", "username": "kit", "password": "pw", "kidOf": "robin", "guestAccount": false}
+  },
+  {
+   "name": "signin, the guest account",
+   "sent": {"type": "signin", "url": "https://music.example", "username": "visitor", "password": "pw", "kidOf": "robin", "guestAccount": true},
+   "means": {"type": "signin", "url": "https://music.example", "username": "visitor", "password": "pw", "kidOf": "robin", "guestAccount": true}
+  },
+  {"name": "signedin", "sent": {"type": "signedin"}, "means": {"type": "signedin", "error": null}},
+  {
+   "name": "signedin, it didn't work",
+   "sent": {"type": "signedin", "error": "Wrong password"},
+   "means": {"type": "signedin", "error": "Wrong password"}
+  },
+  {
+   "name": "ended",
+   "sent": {"type": "ended", "reason": "Someone else is playing here"},
+   "means": {"type": "ended", "reason": "Someone else is playing here"}
+  },
+  {
+   "name": "state",
+   "sent": {"type": "state", "ack": 0, "version": 1, "index": 0, "positionMs": 0, "playWhenReady": false, "playbackState": 1, "repeat": 0, "shuffle": false},
+   "means": {
+    "type": "state",
+    "ack": 0,
+    "version": 1,
+    "queue": null,
+    "index": 0,
+    "positionMs": 0,
+    "bufferedMs": 0,
+    "durationMs": 0,
+    "playWhenReady": false,
+    "playbackState": 1,
+    "repeat": 0,
+    "shuffle": false,
+    "volume": 0,
+    "maxVolume": 0,
+    "volumeSteps": false,
+    "session": null,
+    "members": null,
+    "requests": []
+   }
+  },
+  {
+   "name": "state, everything",
+   "sent": {
+    "type": "state",
+    "ack": 9,
+    "version": 4,
+    "queue": [
+     {
+      "key": "s1|k1",
+      "songId": "s1",
+      "title": "First Song",
+      "artist": "The Made-Ups",
+      "album": "Album One",
+      "albumId": "al1",
+      "artistId": "ar1",
+      "coverArt": "mf-s1_0",
+      "duration": 201,
+      "user": true,
+      "ctxIndex": 4,
+      "ctxName": "Road mix",
+      "ctxPlaylist": "pl1",
+      "ctxArt": "pl-pl1_0",
+      "trackGain": -7.5,
+      "albumGain": -8.25,
+      "by": "kit"
+     },
+     {"key": "s2|k2", "songId": "s2", "title": "Second Song", "artist": "", "album": ""}
+    ],
+    "index": 1,
+    "positionMs": 61000,
+    "bufferedMs": 90000,
+    "durationMs": 201000,
+    "playWhenReady": true,
+    "playbackState": 3,
+    "repeat": 2,
+    "shuffle": true,
+    "volume": 7,
+    "maxVolume": 15,
+    "volumeSteps": true,
+    "session": "visit-1",
+    "members": [{"session": "a-visit", "user": "kit", "device": "77aa", "kid": true, "ack": 3, "no": {"n": 2, "why": "approval"}, "since": 1800000000000}],
+    "requests": [{"session": "r1", "user": "alex", "kid": false}]
+   },
+   "means": {
+    "type": "state",
+    "ack": 9,
+    "version": 4,
+    "queue": [
+     {
+      "key": "s1|k1",
+      "songId": "s1",
+      "title": "First Song",
+      "artist": "The Made-Ups",
+      "album": "Album One",
+      "albumId": "al1",
+      "artistId": "ar1",
+      "coverArt": "mf-s1_0",
+      "duration": 201,
+      "user": true,
+      "ctxIndex": 4,
+      "ctxName": "Road mix",
+      "ctxPlaylist": "pl1",
+      "ctxArt": "pl-pl1_0",
+      "trackGain": -7.5,
+      "albumGain": -8.25,
+      "by": "kit"
+     },
+     {
+      "key": "s2|k2",
+      "songId": "s2",
+      "title": "Second Song",
+      "artist": "",
+      "album": "",
+      "albumId": null,
+      "artistId": null,
+      "coverArt": null,
+      "duration": 0,
+      "user": false,
+      "ctxIndex": -1,
+      "ctxName": null,
+      "ctxPlaylist": null,
+      "ctxArt": null,
+      "trackGain": null,
+      "albumGain": null,
+      "by": null
+     }
+    ],
+    "index": 1,
+    "positionMs": 61000,
+    "bufferedMs": 90000,
+    "durationMs": 201000,
+    "playWhenReady": true,
+    "playbackState": 3,
+    "repeat": 2,
+    "shuffle": true,
+    "volume": 7,
+    "maxVolume": 15,
+    "volumeSteps": true,
+    "session": "visit-1",
+    "members": [
+     {
+      "session": "a-visit",
+      "user": "kit",
+      "device": "77aa",
+      "kid": true,
+      "ok": true,
+      "ack": 3,
+      "no": {"n": 2, "why": "approval"},
+      "since": 1800000000000
+     }
+    ],
+    "requests": [{"session": "r1", "user": "alex", "kid": false}]
+   }
+  },
+  {
+   "name": "state, can be joined and nobody has",
+   "sent": {
+    "type": "state",
+    "ack": 0,
+    "version": 1,
+    "index": 0,
+    "positionMs": 0,
+    "playWhenReady": false,
+    "playbackState": 1,
+    "repeat": 0,
+    "shuffle": false,
+    "members": []
+   },
+   "means": {
+    "type": "state",
+    "ack": 0,
+    "version": 1,
+    "queue": null,
+    "index": 0,
+    "positionMs": 0,
+    "bufferedMs": 0,
+    "durationMs": 0,
+    "playWhenReady": false,
+    "playbackState": 1,
+    "repeat": 0,
+    "shuffle": false,
+    "volume": 0,
+    "maxVolume": 0,
+    "volumeSteps": false,
+    "session": null,
+    "members": [],
+    "requests": []
+   }
+  },
+  {
+   "name": "state, an empty queue isn't an unchanged one",
+   "sent": {
+    "type": "state",
+    "ack": 0,
+    "version": 1,
+    "queue": [],
+    "index": 0,
+    "positionMs": 0,
+    "playWhenReady": false,
+    "playbackState": 1,
+    "repeat": 0,
+    "shuffle": false
+   },
+   "means": {
+    "type": "state",
+    "ack": 0,
+    "version": 1,
+    "queue": [],
+    "index": 0,
+    "positionMs": 0,
+    "bufferedMs": 0,
+    "durationMs": 0,
+    "playWhenReady": false,
+    "playbackState": 1,
+    "repeat": 0,
+    "shuffle": false,
+    "volume": 0,
+    "maxVolume": 0,
+    "volumeSteps": false,
+    "session": null,
+    "members": null,
+    "requests": []
+   }
+  },
+  {
+   "name": "op: set",
+   "sent": {
+    "type": "op",
+    "seq": 7,
+    "op": {
+     "type": "set",
+     "entries": [
+      {
+       "key": "s1|k1",
+       "songId": "s1",
+       "title": "First Song",
+       "artist": "The Made-Ups",
+       "album": "Album One",
+       "albumId": "al1",
+       "artistId": "ar1",
+       "coverArt": "mf-s1_0",
+       "duration": 201,
+       "user": true,
+       "ctxIndex": 4,
+       "ctxName": "Road mix",
+       "ctxPlaylist": "pl1",
+       "ctxArt": "pl-pl1_0",
+       "trackGain": -7.5,
+       "albumGain": -8.25,
+       "by": "kit"
+      },
+      {"key": "s2|k2", "songId": "s2", "title": "Second Song", "artist": "", "album": ""}
+     ],
+     "index": 1,
+     "positionMs": 0
+    }
+   },
+   "means": {
+    "type": "op",
+    "seq": 7,
+    "op": {
+     "type": "set",
+     "entries": [
+      {
+       "key": "s1|k1",
+       "songId": "s1",
+       "title": "First Song",
+       "artist": "The Made-Ups",
+       "album": "Album One",
+       "albumId": "al1",
+       "artistId": "ar1",
+       "coverArt": "mf-s1_0",
+       "duration": 201,
+       "user": true,
+       "ctxIndex": 4,
+       "ctxName": "Road mix",
+       "ctxPlaylist": "pl1",
+       "ctxArt": "pl-pl1_0",
+       "trackGain": -7.5,
+       "albumGain": -8.25,
+       "by": "kit"
+      },
+      {
+       "key": "s2|k2",
+       "songId": "s2",
+       "title": "Second Song",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ],
+     "index": 1,
+     "positionMs": 0,
+     "play": null,
+     "shuffle": null,
+     "repeat": null
+    }
+   }
+  },
+  {
+   "name": "op: set, everything",
+   "sent": {
+    "type": "op",
+    "seq": 7,
+    "op": {
+     "type": "set",
+     "entries": [{"key": "s2|k2", "songId": "s2", "title": "Second Song", "artist": "", "album": ""}],
+     "index": 0,
+     "positionMs": 5000,
+     "play": false,
+     "shuffle": true,
+     "repeat": 1
+    }
+   },
+   "means": {
+    "type": "op",
+    "seq": 7,
+    "op": {
+     "type": "set",
+     "entries": [
+      {
+       "key": "s2|k2",
+       "songId": "s2",
+       "title": "Second Song",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ],
+     "index": 0,
+     "positionMs": 5000,
+     "play": false,
+     "shuffle": true,
+     "repeat": 1
+    }
+   }
+  },
+  {
+   "name": "op: add",
+   "sent": {
+    "type": "op",
+    "seq": 7,
+    "op": {"type": "add", "index": 2, "entries": [{"key": "s2|k2", "songId": "s2", "title": "Second Song", "artist": "", "album": ""}]}
+   },
+   "means": {
+    "type": "op",
+    "seq": 7,
+    "op": {
+     "type": "add",
+     "index": 2,
+     "entries": [
+      {
+       "key": "s2|k2",
+       "songId": "s2",
+       "title": "Second Song",
+       "artist": "",
+       "album": "",
+       "albumId": null,
+       "artistId": null,
+       "coverArt": null,
+       "duration": 0,
+       "user": false,
+       "ctxIndex": -1,
+       "ctxName": null,
+       "ctxPlaylist": null,
+       "ctxArt": null,
+       "trackGain": null,
+       "albumGain": null,
+       "by": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "op: move",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "move", "from": 1, "to": 3, "newIndex": 0}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "move", "from": 1, "to": 3, "newIndex": 0}}
+  },
+  {
+   "name": "op: remove",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "remove", "from": 1, "to": 3}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "remove", "from": 1, "to": 3}}
+  },
+  {
+   "name": "op: seek",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "seek", "index": 0, "positionMs": 9000}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "seek", "index": 0, "positionMs": 9000, "command": 0}}
+  },
+  {
+   "name": "op: seek, next",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "seek", "index": 2, "positionMs": 0, "command": 9}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "seek", "index": 2, "positionMs": 0, "command": 9}}
+  },
+  {
+   "name": "op: play",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "play", "play": true}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "play", "play": true}}
+  },
+  {
+   "name": "op: pause",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "play", "play": false}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "play", "play": false}}
+  },
+  {"name": "op: prepare", "sent": {"type": "op", "seq": 7, "op": {"type": "prepare"}}, "means": {"type": "op", "seq": 7, "op": {"type": "prepare"}}},
+  {"name": "op: stop", "sent": {"type": "op", "seq": 7, "op": {"type": "stop"}}, "means": {"type": "op", "seq": 7, "op": {"type": "stop"}}},
+  {
+   "name": "op: repeat",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "repeat", "mode": 2}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "repeat", "mode": 2}}
+  },
+  {
+   "name": "op: shuffle",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "shuffle", "on": true}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "shuffle", "on": true}}
+  },
+  {
+   "name": "op: volume",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "volume", "volume": 5}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "volume", "volume": 5, "step": 0}}
+  },
+  {
+   "name": "op: volume, a press",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "volume", "volume": 5, "step": -1}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "volume", "volume": 5, "step": -1}}
+  },
+  {
+   "name": "op: release",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "release"}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "release", "to": null}}
+  },
+  {
+   "name": "op: release, going on elsewhere",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "release", "to": "0b6f"}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "release", "to": "0b6f"}}
+  },
+  {
+   "name": "op: private",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "private", "on": true}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "private", "on": true}}
+  },
+  {
+   "name": "op: answer",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "answer", "session": "r1", "letIn": true}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "answer", "session": "r1", "letIn": true}}
+  },
+  {
+   "name": "op: letgo",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "letgo", "session": "a-visit"}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "letgo", "session": "a-visit"}}
+  },
+  {
+   "name": "op: letgo, everyone",
+   "sent": {"type": "op", "seq": 7, "op": {"type": "letgo"}},
+   "means": {"type": "op", "seq": 7, "op": {"type": "letgo", "session": null}}
+  }
+ ]
+}

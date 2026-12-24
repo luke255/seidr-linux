@@ -1,0 +1,1016 @@
+{
+ "about": "ListeningRules: who's listening now, and Home's cards. `now` is the time in every case.",
+ "from": ["data/ListeningRules.kt", "share/ShareRules.kt"],
+ "commit": "3714b632",
+ "now": 1800000000000,
+ "consts": {"pausedMs": 600000, "graceMs": 60000, "keepMs": 86400000, "client": "seidr"},
+ "cases": [
+  {"fn": "until", "in": {"state": "play", "positionMs": 30000, "durationMs": 200000}, "out": 1800000230000},
+  {"fn": "until", "in": {"state": "play", "positionMs": 210000, "durationMs": 200000}, "out": 1800000060000},
+  {"fn": "until", "in": {"state": "play", "positionMs": 30000, "durationMs": 0}, "out": 1800000660000},
+  {"fn": "until", "in": {"state": "pause", "positionMs": 30000, "durationMs": 200000}, "out": 1800000600000},
+  {"fn": "until", "in": {"state": "stop", "positionMs": 0, "durationMs": 0}, "out": 1800000000000},
+  {"fn": "until", "in": {"state": "dance", "positionMs": 0, "durationMs": 9}, "out": 1800000000000},
+  {
+   "fn": "withDevice",
+   "name": "its own put in place, long-gone ones dropped",
+   "in": {
+    "list": {
+     "v": 1,
+     "devices": {
+      "a": {"n": "Fold", "k": "phone", "o": null, "s": "s1", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1},
+      "b": {"n": "TV", "k": "phone", "o": null, "s": "s2", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600000, "j": 1},
+      "c": {"n": "Tab", "k": "phone", "o": null, "s": "s3", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600001, "j": 1}
+     }
+    },
+    "device": "a",
+    "status": {"n": "Fold", "k": "phone", "o": null, "s": "s9", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1}
+   },
+   "out": {
+    "v": 1,
+    "devices": {
+     "c": {"n": "Tab", "k": "phone", "o": null, "s": "s3", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600001, "j": 1},
+     "a": {"n": "Fold", "k": "phone", "o": null, "s": "s9", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1}
+    }
+   }
+  },
+  {
+   "fn": "withDevice",
+   "name": "a new one",
+   "in": {
+    "list": {
+     "v": 1,
+     "devices": {
+      "a": {"n": "Fold", "k": "phone", "o": null, "s": "s1", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1},
+      "b": {"n": "TV", "k": "phone", "o": null, "s": "s2", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600000, "j": 1},
+      "c": {"n": "Tab", "k": "phone", "o": null, "s": "s3", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600001, "j": 1}
+     }
+    },
+    "device": "z",
+    "status": {"n": "Car", "k": "phone", "o": null, "s": "s4", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1}
+   },
+   "out": {
+    "v": 1,
+    "devices": {
+     "a": {"n": "Fold", "k": "phone", "o": null, "s": "s1", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1},
+     "c": {"n": "Tab", "k": "phone", "o": null, "s": "s3", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600001, "j": 1},
+     "z": {"n": "Car", "k": "phone", "o": null, "s": "s4", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1}
+    }
+   }
+  },
+  {
+   "fn": "withDevice",
+   "name": "taken out",
+   "in": {
+    "list": {
+     "v": 1,
+     "devices": {
+      "a": {"n": "Fold", "k": "phone", "o": null, "s": "s1", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1},
+      "b": {"n": "TV", "k": "phone", "o": null, "s": "s2", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600000, "j": 1},
+      "c": {"n": "Tab", "k": "phone", "o": null, "s": "s3", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600001, "j": 1}
+     }
+    },
+    "device": "a",
+    "status": null
+   },
+   "out": {
+    "v": 1,
+    "devices": {"c": {"n": "Tab", "k": "phone", "o": null, "s": "s3", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1799913600001, "j": 1}}
+   }
+  },
+  {
+   "fn": "withDevice",
+   "name": "the first there is",
+   "in": {
+    "list": null,
+    "device": "a",
+    "status": {"n": "Fold", "k": "phone", "o": null, "s": "s1", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1}
+   },
+   "out": {
+    "v": 1,
+    "devices": {"a": {"n": "Fold", "k": "phone", "o": null, "s": "s1", "p": null, "st": "play", "pos": 5000, "at": 1799999990000, "u": 1800000060000, "j": 1}}
+   }
+  },
+  {"fn": "listeners", "name": "nobody", "me": "Robin", "here": null, "lists": [], "server": [], "out": [], "cards": []},
+  {
+   "fn": "listeners",
+   "name": "a person's devices, playing first and newest first",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"Fold\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"pause\",\"pos\":5000,\"at\":1799999999000,\"u\":1800000060000,\"j\":1},\"b\":{\"n\":\"TV\",\"k\":\"tv\",\"s\":\"s2\",\"p\":\"p1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999991000,\"u\":1800000060000},\"c\":{\"n\":\"Tab\",\"k\":\"phone\",\"o\":{\"k\":\"speaker\",\"n\":\"Kitchen\"},\"s\":\"s3\",\"st\":\"play\",\"pos\":5000,\"at\":1799999998000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s3",
+     "device": "Tab",
+     "deviceKind": "phone",
+     "deviceId": "c",
+     "output": {"k": "speaker", "n": "Kitchen"},
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 7000,
+     "at": 1799999998000,
+     "with": [],
+     "joinable": true
+    },
+    {
+     "user": "alex",
+     "songId": "s2",
+     "device": "TV",
+     "deviceKind": "tv",
+     "deviceId": "b",
+     "output": null,
+     "playlistId": "p1",
+     "paused": false,
+     "position": 5000,
+     "positionNow": 14000,
+     "at": 1799999991000,
+     "with": [],
+     "joinable": false
+    },
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "Fold",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": true,
+     "position": 5000,
+     "positionNow": 5000,
+     "at": 1799999999000,
+     "with": [],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["alex"], "shows": ["alex: s3", "alex: s2", "alex: s1"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "stopped, over, without a song, and this device",
+   "me": "Robin",
+   "here": "here",
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1},\"b\":{\"n\":\"B\",\"k\":\"phone\",\"s\":\"s2\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000000000,\"j\":1},\"c\":{\"n\":\"C\",\"k\":\"phone\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1},\"here\":{\"n\":\"D\",\"k\":\"phone\",\"s\":\"s4\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [],
+   "out": [],
+   "cards": []
+  },
+  {
+   "fn": "listeners",
+   "name": "me, however I'm spelled, and a list that's nobody's",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": " ROBIN",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    },
+    {
+     "name": "Seidr: Listening",
+     "owner": null,
+     "comment": "{\"devices\":{\"a\":{\"n\":\"B\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [
+    {
+     "id": "s9",
+     "title": "Song s9",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "robin ",
+     "minutesAgo": 0,
+     "playerName": "Web player"
+    },
+    {
+     "id": "s8",
+     "title": "Song s8",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "",
+     "minutesAgo": 0,
+     "playerName": "Web player"
+    }
+   ],
+   "out": [],
+   "cards": []
+  },
+  {
+   "fn": "listeners",
+   "name": "nobody signed in",
+   "me": null,
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "robin",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [],
+   "out": [
+    {
+     "user": "robin",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": [],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["robin"], "shows": ["robin: s1"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "two lists of one person, spelled two ways",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "Alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    },
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"b\":{\"n\":\"B\",\"k\":\"phone\",\"s\":\"s2\",\"st\":\"play\",\"pos\":5000,\"at\":1800000000000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [],
+   "out": [
+    {
+     "user": "Alex",
+     "songId": "s2",
+     "device": "B",
+     "deviceKind": "phone",
+     "deviceId": "b",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 5000,
+     "at": 1800000000000,
+     "with": [],
+     "joinable": true
+    },
+    {
+     "user": "Alex",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": [],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["Alex"], "shows": ["Alex: s2", "Alex: s1"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "another version's queue can't be joined",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":2}}}"
+    }
+   ],
+   "server": [],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": [],
+     "joinable": false
+    }
+   ],
+   "cards": [{"people": ["alex"], "shows": ["alex: s1"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "a state we don't know counts as playing",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"dance\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": [],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["alex"], "shows": ["alex: s1"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "other apps",
+   "me": "Robin",
+   "here": null,
+   "lists": [],
+   "server": [
+    {
+     "id": "s1",
+     "title": "Song s1",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "alex",
+     "minutesAgo": 0,
+     "playerName": "Web player"
+    },
+    {
+     "id": "s2",
+     "title": "Song s2",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "kit",
+     "minutesAgo": 2,
+     "playerName": "Web player"
+    },
+    {
+     "id": "s3",
+     "title": "Song s3",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "sam",
+     "minutesAgo": 0,
+     "playerName": null
+    },
+    {
+     "id": "s4",
+     "title": "Song s4",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "lee",
+     "minutesAgo": 0,
+     "playerName": " "
+    }
+   ],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "Web player",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1800000000000,
+     "with": [],
+     "joinable": false
+    },
+    {
+     "user": "sam",
+     "songId": "s3",
+     "device": "seidr",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1800000000000,
+     "with": [],
+     "joinable": false
+    },
+    {
+     "user": "lee",
+     "songId": "s4",
+     "device": "seidr",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1800000000000,
+     "with": [],
+     "joinable": false
+    },
+    {
+     "user": "kit",
+     "songId": "s2",
+     "device": "Web player",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1799999880000,
+     "with": [],
+     "joinable": false
+    }
+   ],
+   "cards": [
+    {"people": ["alex"], "shows": ["alex: s1"]},
+    {"people": ["sam"], "shows": ["sam: s3"]},
+    {"people": ["lee"], "shows": ["lee: s4"]},
+    {"people": ["kit"], "shows": ["kit: s2"]}
+   ]
+  },
+  {
+   "fn": "listeners",
+   "name": "the server's entry outlives the song by two minutes, in whole ones",
+   "me": "Robin",
+   "here": null,
+   "lists": [],
+   "server": [
+    {
+     "id": "s1",
+     "title": "Song s1",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 180,
+     "username": "alex",
+     "minutesAgo": 5,
+     "playerName": "Web player"
+    },
+    {
+     "id": "s2",
+     "title": "Song s2",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 180,
+     "username": "kit",
+     "minutesAgo": 6,
+     "playerName": "Web player"
+    },
+    {
+     "id": "s3",
+     "title": "Song s3",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 0,
+     "username": "sam",
+     "minutesAgo": 12,
+     "playerName": "Web player"
+    },
+    {
+     "id": "s4",
+     "title": "Song s4",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 0,
+     "username": "lee",
+     "minutesAgo": 13,
+     "playerName": "Web player"
+    }
+   ],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "Web player",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1799999700000,
+     "with": [],
+     "joinable": false
+    },
+    {
+     "user": "sam",
+     "songId": "s3",
+     "device": "Web player",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1799999280000,
+     "with": [],
+     "joinable": false
+    }
+   ],
+   "cards": [{"people": ["alex"], "shows": ["alex: s1"]}, {"people": ["sam"], "shows": ["sam: s3"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "Seidr's own report is left out when the list is as new",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"pos\":5000,\"at\":1799999970000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [
+    {
+     "id": "s1",
+     "title": "Song s1",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "Alex",
+     "minutesAgo": 0,
+     "playerName": "Seidr"
+    }
+   ],
+   "out": [],
+   "cards": []
+  },
+  {
+   "fn": "listeners",
+   "name": "and kept when the list is older by over a minute",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"pos\":5000,\"at\":1799999939999,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [
+    {
+     "id": "s1",
+     "title": "Song s1",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "alex",
+     "minutesAgo": 0,
+     "playerName": "seidr"
+    }
+   ],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "seidr",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1800000000000,
+     "with": [],
+     "joinable": false
+    }
+   ],
+   "cards": [{"people": ["alex"], "shows": ["alex: s1"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "another app of theirs as well",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [
+    {
+     "id": "s7",
+     "title": "Song s7",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "alex",
+     "minutesAgo": 0,
+     "playerName": "Web player"
+    }
+   ],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s7",
+     "device": "Web player",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1800000000000,
+     "with": [],
+     "joinable": false
+    },
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": [],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["alex"], "shows": ["alex: s1", "alex: s7"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "a shared queue: whoever joined is on that card",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    },
+    {
+     "name": "Seidr: Queue",
+     "owner": "alex",
+     "comment": "seidr1:H4sIAAAAAAAA/1WLQQqAIBRE7zJrg9qFV4kWmn8h8RP85ka8e4KQNbvHe1MQQ2DoAkfZHwQNAwUmthQFeisQEvHhaiZPp0/N3kKxYYf351DVvxbDo+7wrXcFSyZBL+s8VusDYhbGz5QAAAA="
+    },
+    {
+     "name": "Seidr: Listening",
+     "owner": "kit",
+     "comment": "{\"devices\":{\"k\":{\"n\":\"K\",\"k\":\"phone\",\"s\":\"s5\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    },
+    {
+     "name": "Seidr: Listening",
+     "owner": "lee",
+     "comment": "{\"devices\":{\"l\":{\"n\":\"L\",\"k\":\"phone\",\"s\":\"s6\",\"st\":\"play\",\"pos\":5000,\"at\":1800000000000,\"u\":1800000060000,\"j\":1}}}"
+    }
+   ],
+   "server": [],
+   "out": [
+    {
+     "user": "lee",
+     "songId": "s6",
+     "device": "L",
+     "deviceKind": "phone",
+     "deviceId": "l",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 5000,
+     "at": 1800000000000,
+     "with": [],
+     "joinable": true
+    },
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": ["kit", "sam"],
+     "joinable": true
+    },
+    {
+     "user": "kit",
+     "songId": "s5",
+     "device": "K",
+     "deviceKind": "phone",
+     "deviceId": "k",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": [],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["lee"], "shows": ["lee: s6"]}, {"people": ["alex", "kit", "sam"], "shows": ["alex: s1"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "a room at a device that isn't listed",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    },
+    {
+     "name": "Seidr: Queue",
+     "owner": "alex",
+     "comment": "seidr1:H4sIAAAAAAAA/0WLQQqAMAwE/7LnCnqTfEU8WBuwSA00tZfQv1sQdG7L7BiySAIZAte4MwhSDs5wSJw8ZwUtBmXVKFe3dThj6fbWfiK842sD2urgeSugaR5/WnsApi2rhWoAAAA="
+    }
+   ],
+   "server": [],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": [],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["alex"], "shows": ["alex: s1"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "two who are in each other's",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    },
+    {
+     "name": "Seidr: Queue",
+     "owner": "alex",
+     "comment": "seidr1:H4sIAAAAAAAA/0WLQQqAIBQF7/LWBrWLf5VoofkWEib4zY1494SgZjcM05BTipAGzxoOQmBhEBkds0K2BqVqSNcodTpDGfVW5qGvfJ9H3w0cbYEs6/zT+wNsVgQuZgAAAA=="
+    },
+    {
+     "name": "Seidr: Listening",
+     "owner": "kit",
+     "comment": "{\"devices\":{\"k\":{\"n\":\"K\",\"k\":\"phone\",\"s\":\"s5\",\"st\":\"play\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1}}}"
+    },
+    {
+     "name": "Seidr: Queue",
+     "owner": "kit",
+     "comment": "seidr1:H4sIAAAAAAAA/0WLQQqAIBQF7/LWBrWLf5VoofkWUSb4SwLx7rmImt0wTEGKMUAKPPO6EIINBoHBMSlkKlCqrvFoJXd2593ypUzNX/tOjzobONoTMoz9T60PuaLBdWgAAAA="
+    }
+   ],
+   "server": [],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": ["kit"],
+     "joinable": true
+    },
+    {
+     "user": "kit",
+     "songId": "s5",
+     "device": "K",
+     "deviceKind": "phone",
+     "deviceId": "k",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 15000,
+     "at": 1799999990000,
+     "with": ["alex"],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["alex", "kit"], "shows": ["alex: s1"]}, {"people": ["kit", "alex"], "shows": ["kit: s5"]}]
+  },
+  {
+   "fn": "listeners",
+   "name": "a card shows the shared queue, then what plays, then Seidr",
+   "me": "Robin",
+   "here": null,
+   "lists": [
+    {
+     "name": "Seidr: Listening",
+     "owner": "alex",
+     "comment": "{\"devices\":{\"a\":{\"n\":\"A\",\"k\":\"phone\",\"s\":\"s1\",\"st\":\"pause\",\"pos\":5000,\"at\":1799999990000,\"u\":1800000060000,\"j\":1},\"b\":{\"n\":\"B\",\"k\":\"phone\",\"s\":\"s2\",\"st\":\"play\",\"pos\":5000,\"at\":1799999950000,\"u\":1800000060000,\"j\":1},\"c\":{\"n\":\"C\",\"k\":\"phone\",\"s\":\"s3\",\"st\":\"pause\",\"pos\":5000,\"at\":1799999940000,\"u\":1800000060000,\"j\":1}}}"
+    },
+    {
+     "name": "Seidr: Queue",
+     "owner": "alex",
+     "comment": "seidr1:H4sIAAAAAAAA/0WLQQqAIBQF7/LWBrWLf5VokfoWEib4zY1494SgZjcM05BTipAGzxocIXAwiIyWWSFbg1I1pGuUOp2hjHor89BXvs+j7waWR4Es6/zT+wOQ//siZgAAAA=="
+    }
+   ],
+   "server": [
+    {
+     "id": "s7",
+     "title": "Song s7",
+     "album": "Album",
+     "artist": "Artist",
+     "displayArtist": null,
+     "albumId": null,
+     "artistId": null,
+     "coverArt": null,
+     "duration": 200,
+     "username": "alex",
+     "minutesAgo": 0,
+     "playerName": "Web player"
+    }
+   ],
+   "out": [
+    {
+     "user": "alex",
+     "songId": "s7",
+     "device": "Web player",
+     "deviceKind": null,
+     "deviceId": null,
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": null,
+     "positionNow": null,
+     "at": 1800000000000,
+     "with": [],
+     "joinable": false
+    },
+    {
+     "user": "alex",
+     "songId": "s2",
+     "device": "B",
+     "deviceKind": "phone",
+     "deviceId": "b",
+     "output": null,
+     "playlistId": null,
+     "paused": false,
+     "position": 5000,
+     "positionNow": 55000,
+     "at": 1799999950000,
+     "with": [],
+     "joinable": true
+    },
+    {
+     "user": "alex",
+     "songId": "s1",
+     "device": "A",
+     "deviceKind": "phone",
+     "deviceId": "a",
+     "output": null,
+     "playlistId": null,
+     "paused": true,
+     "position": 5000,
+     "positionNow": 5000,
+     "at": 1799999990000,
+     "with": [],
+     "joinable": true
+    },
+    {
+     "user": "alex",
+     "songId": "s3",
+     "device": "C",
+     "deviceKind": "phone",
+     "deviceId": "c",
+     "output": null,
+     "playlistId": null,
+     "paused": true,
+     "position": 5000,
+     "positionNow": 5000,
+     "at": 1799999940000,
+     "with": ["kit"],
+     "joinable": true
+    }
+   ],
+   "cards": [{"people": ["alex", "kit"], "shows": ["alex: s3", "alex: s2", "alex: s7", "alex: s1"]}]
+  }
+ ]
+}
