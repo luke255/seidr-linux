@@ -23,6 +23,10 @@ pub enum Error {
     Incomplete(&'static str),
     /// Not there for this login (a kid's rules), though the server may have it.
     Hidden,
+    /// The guest account changes nothing on the server.
+    ReadOnly,
+    /// A kid's or guest's login: what the server says to it has to go through their rules first.
+    Limited,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -108,6 +112,8 @@ impl fmt::Display for Error {
             Error::NotNavidrome => f.write_str("not a Navidrome server"),
             Error::Incomplete(what) => write!(f, "incomplete reply: {what}"),
             Error::Hidden => f.write_str("not available"),
+            Error::ReadOnly => f.write_str("the guest account is read-only"),
+            Error::Limited => f.write_str("not for a kid's or guest's login"),
         }
     }
 }

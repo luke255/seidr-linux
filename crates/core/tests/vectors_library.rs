@@ -1,0 +1,179 @@
+//! What Android's own code gave (`docs/VECTORS.md`): what a kid sees, and which playlists are a Wrapped!.
+
+#![allow(clippy::unwrap_used, reason = "a test: where it stops is what's wrong")]
+
+use jiff::civil::Date;
+use seidr_core::kids::{KidRules, KidSong, trusted};
+use seidr_core::server::model::{Album, Artist, Playlist, Song};
+use seidr_core::wrapped::{self, Stats, Top, Wrapped};
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+
+fn file(name: &str) -> Value {
+    let path = format!("{}/../../vectors/{name}", env!("CARGO_MANIFEST_DIR"));
+    serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
+}
+
+fn of<T: DeserializeOwned>(v: &Value) -> T {
+    serde_json::from_value(v.clone()).unwrap()
+}
+
+fn text(v: &Value) -> &str {
+    v.as_str().unwrap()
+}
+
+/// `locked` is never read from a reply, so it's put back by hand, songs in lists included.
+fn lock(songs: &mut [Song], from: &Value) {
+    for (s, v) in songs.iter_mut().zip(from.as_array().into_iter().flatten()) {
+        s.locked = v["locked"] == true;
+    }
+}
+
+fn song(v: &Value) -> Option<Song> {
+    let mut s = (!v.is_null()).then(|| of::<Song>(v))?;
+    lock(std::slice::from_mut(&mut s), &json!([v]));
+    Some(s)
+}
+
+#[test]
+fn what_a_kid_sees() {
+    let all = file("library/kids.json");
+    let r = KidRules::new(of(&all["lists"]));
+    for c in all["cases"].as_array().unwrap() {
+        let (given, out) = (&c["in"], &c["out"]);
+        match text(&c["fn"]) {
+            "song" => {
+                assert_eq!(r.song(of(given)), song(out), "{c}");
+                assert_eq!(Some(r.heard(&of(given))), song(&c["heard"]), "{c}");
+                assert_eq!(r.playable(text(&given["id"])), c["playable"] == true, "{c}");
+            }
+            "album" => {
+                let mut want = (!out.is_null()).then(|| of::<Album>(out));
+                want.iter_mut().for_each(|a| lock(&mut a.song, &out["song"]));
+                assert_eq!(r.album(of(given)), want, "{c}");
+            }
+            "artist" => assert_eq!(r.artist(of(given)), (!out.is_null()).then(|| of::<Artist>(out)), "{c}"),
+            "playlist" => {
+                let mut want = (!out.is_null()).then(|| of::<Playlist>(out));
+                want.iter_mut().for_each(|p| lock(&mut p.entry, &out["entry"]));
+                assert_eq!(r.playlist(of(given)), want, "{c}");
+            }
+            "artistPlayable" => assert_eq!(json!(r.artist_playable(text(given))), *out, "{c}"),
+            "albumArtShows" => assert_eq!(json!(r.album_art_shows(text(given))), *out, "{c}"),
+            "coverAllowed" => assert_eq!(json!(r.cover_allowed(text(given))), *out, "{c}"),
+            "trusted" => {
+                let (p, name, owner) = (of(&given["playlist"]), text(&given["name"]), text(&given["owner"]));
+                assert_eq!(json!(trusted(&p, name, owner)), *out, "{c}");
+            }
+            "kidSong" => assert_eq!(KidSong::from(&of::<Song>(given)), of(out), "{c}"),
+            "nothing approved" => {
+                let none = KidRules::default();
+                let ids: Vec<String> = of(given);
+                let shown = ids.iter().filter(|id| none.song(Song { id: (*id).clone(), ..Song::default() }).is_some());
+                assert_eq!(json!(shown.count()), c["songs"]);
+                assert_eq!(json!(none.cover_allowed("mf-ok")), c["cover"]);
+            }
+            other => panic!("{other}: a new kind of case"),
+        }
+    }
+}
+
+fn tops(v: &[Top]) -> Value {
+    v.iter().map(|t| json!({"id": t.id, "name": t.name, "artist": t.artist, "plays": t.plays})).collect()
+}
+
+fn stats(s: Option<Stats>, year: i16) -> Value {
+    let Some(s) = s else { return Value::Null };
+    let pages = |p: &wrapped::Page| match p {
+        wrapped::Page::TopSong => "TOP_SONG".into(),
+        p => format!("{p:?}").to_uppercase(),
+    };
+    json!({
+        "from": s.from.map(|d| d.to_string()), "to": s.to.map(|d| d.to_string()), "final": s.finished,
+        "minutes": s.minutes, "genres": s.genres,
+        "topSongs": tops(&s.top_songs), "topArtists": tops(&s.top_artists),
+        "topAlbums": tops(&s.top_albums), "topGenres": tops(&s.top_genres),
+        "months": s.months.iter().map(|(m, n)| json!([format!("{year}-{m:02}"), n])).collect::<Vec<_>>(),
+        "topDay": s.top_day.map(|(d, n)| json!([d.to_string(), n])),
+        "pages": s.pages().iter().map(pages).collect::<Vec<_>>(),
+    })
+}
+
+fn rows(v: &Value) -> Vec<Top> {
+    let words = |v: &Value| v.as_str().map(str::to_owned);
+    let row = |t: &Value| Top {
+        id: words(&t["id"]),
+        name: text(&t["name"]).into(),
+        artist: words(&t["artist"]),
+        plays: t["plays"].as_i64(),
+    };
+    v.as_array().unwrap().iter().map(row).collect()
+}
+
+#[test]
+fn which_playlists_are_a_wrapped() {
+    let all = file("wrapped/stats.json");
+    let today: Date = text(&all["today"]).parse().unwrap();
+    for c in all["cases"].as_array().unwrap() {
+        let (given, out) = (&c["in"], &c["out"]);
+        match text(&c["fn"]) {
+            "read" => {
+                let got = wrapped::read(&of(given), today).map(|w| json!({"year": w.year, "name": w.playlist.name}));
+                assert_eq!(got.unwrap_or_default(), *out, "{c}");
+            }
+            "displayName" => assert_eq!(wrapped::display_name(text(given)), text(out), "{c}"),
+            "stats" => assert_eq!(stats(wrapped::stats(given.as_str(), 2026), 2026), *out, "{c}"),
+            "size" => {
+                let size: usize = text(&c["name"]).split(' ').next().unwrap().parse().unwrap();
+                let around = text(&c["comment"]);
+                let comment = around.replace('…', &"x".repeat(size - (around.chars().count() - 1)));
+                assert_eq!(comment.len(), size);
+                assert_eq!(json!(wrapped::stats(Some(&comment), 2026).is_some()), c["read"], "{size}");
+            }
+            "extras" => {
+                let mut got: Vec<_> =
+                    wrapped::extras(&of::<Vec<_>>(&given["lists"]), text(&given["user"])).into_iter().collect();
+                got.sort();
+                let mut want: Vec<String> = of(out);
+                want.sort();
+                assert_eq!(got, want, "{c}");
+            }
+            "isCurrent" => {
+                let year = i16::try_from(given[0].as_i64().unwrap()).unwrap();
+                assert_eq!(json!(wrapped::is_current(year, text(&given[1]).parse().unwrap())), *out, "{c}");
+            }
+            "statsFor" => {
+                let year = Wrapped { year: 2026, playlist: Playlist::default(), stats: given_stats(given) };
+                let kid = text(&c["name"]).starts_with("a kid's").then(|| {
+                    KidRules::new(of(&json!({
+                        "approved": [{"id": "s1", "albumId": "al", "artistIds": ["a"]}],
+                        "titles": [{"id": "s2", "albumId": "al2", "artistIds": ["a2"]}],
+                    })))
+                });
+                let songs = c.get("songs").map(of::<Vec<[String; 3]>>).unwrap_or_default();
+                let songs: Vec<_> = songs
+                    .into_iter()
+                    .map(|[id, title, artist]| Song { id, title, artist: Some(artist), ..Song::default() })
+                    .collect();
+                assert_eq!(stats(Some(year.stats_for(&songs, kid.as_ref())), 2026), *out, "{c}");
+            }
+            other => panic!("{other}: a new kind of case"),
+        }
+    }
+}
+
+fn given_stats(v: &Value) -> Stats {
+    Stats {
+        from: None,
+        to: None,
+        finished: true,
+        minutes: None,
+        genres: None,
+        top_songs: rows(&v["topSongs"]),
+        top_artists: rows(&v["topArtists"]),
+        top_albums: rows(&v["topAlbums"]),
+        top_genres: rows(&v["topGenres"]),
+        months: vec![],
+        top_day: None,
+    }
+}

@@ -1587,6 +1587,7 @@ dependencies = [
  "icu_decimal",
  "icu_locale_core",
  "icu_plurals",
+ "serde_json",
 ]
 
 [[package]]
