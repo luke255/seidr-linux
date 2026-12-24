@@ -648,4 +648,16 @@ impl Sealer {
     pub(crate) fn seal_bytes(&mut self, packed: &[u8], nonce: FrameNonce) -> Vec<u8> {
         self.seal_packed(packed, nonce).unwrap()
     }
+
+    pub(crate) fn skip_to(&mut self, seq: u64) {
+        self.sent = seq;
+    }
+}
+
+#[cfg(test)]
+impl Opener {
+    pub(crate) fn skip_to(&mut self, seq: u64) {
+        self.received = seq;
+        self.greeted = seq > 0;
+    }
 }

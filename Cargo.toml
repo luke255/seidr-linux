@@ -48,6 +48,12 @@ todo = "warn"
 undocumented_unsafe_blocks = "warn"
 unwrap_used = "warn"
 
+# A login's key takes 600,000 rounds: half a second unoptimised, for each test and each start of a debug build.
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.hmac]
+opt-level = 3
+
 [profile.release]
 lto = "thin"
 strip = true

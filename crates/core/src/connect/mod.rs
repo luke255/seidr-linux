@@ -28,7 +28,7 @@
 //! while let Some(message) = line.receive.next()? { … }
 //! ```
 //!
-//! Everything that comes in is hostile until shown otherwise. Nothing here panics on any input (fuzzed in `tests/shared.rs`
+//! Everything that comes in is hostile until shown otherwise. Nothing here panics on any input (fuzzed in `fuzz.rs`
 //! and held to by the lints below), and nothing secret is in a `Debug` or an error.
 
 #![cfg_attr(
@@ -58,5 +58,9 @@ pub use line::{Handshake, Line, LineError, Opener, Sealer, Takes, With};
 pub use message::{Message, Peer, QueueEntry, RemoteOp, Secret, State};
 pub use volume::{StepPacer, VolumeRules};
 
+#[cfg(test)]
+mod fuzz;
+#[cfg(test)]
+pub(crate) mod proof;
 #[cfg(test)]
 mod tests;
