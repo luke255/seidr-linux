@@ -1,10 +1,16 @@
 //! What a row or a card says. Screens make these from what the server sent and keep them up to date: rows follow by
 //! themselves, so a changed badge or a new song playing needs no rebuilding.
 
-use std::cell::{Cell, RefCell};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 use gtk::{gdk, glib, glib::prelude::*, glib::subclass::prelude::*};
 use seidr_core::route::Route;
+
+/// Finds an item's cover and sets it, now or later.
+pub type Picture = Rc<dyn Fn(&Item)>;
 
 mod imp {
     use super::*;
@@ -47,6 +53,8 @@ mod imp {
         /// The page it opens (`album:123`), or nothing if the screen decides.
         #[property(get, set)]
         pub opens: RefCell<String>,
+        pub picture: RefCell<Option<Picture>>,
+        pub on_screen: Cell<u32>,
     }
 
     #[glib::object_subclass]
@@ -83,5 +91,33 @@ impl Item {
         let item = Self::new(&name, title, subtitle);
         item.set_opens(name);
         item
+    }
+
+    /// Asked for the cover each time a row or card shows this, and it's let go of when none does: a decoded picture is a
+    /// hundred times the size of the rest. Setting `cover` straight away is only for a handful of items.
+    pub fn set_picture(&self, picture: &Picture) {
+        self.imp().picture.replace(Some(picture.clone()));
+    }
+
+    pub(super) fn shown(&self) {
+        let imp = self.imp();
+        imp.on_screen.set(imp.on_screen.get() + 1);
+        let picture = imp.picture.borrow().clone();
+        if let Some(picture) = picture.filter(|_| imp.on_screen.get() == 1) {
+            picture(self);
+        }
+    }
+
+    pub(super) fn hidden(&self) {
+        let imp = self.imp();
+        imp.on_screen.set(imp.on_screen.get().saturating_sub(1));
+        if imp.on_screen.get() == 0 && imp.picture.borrow().is_some() {
+            self.set_cover(None::<gdk::Paintable>);
+        }
+    }
+
+    /// Whether it's worth setting a cover that took a while.
+    pub fn is_shown(&self) -> bool {
+        self.imp().on_screen.get() > 0
     }
 }

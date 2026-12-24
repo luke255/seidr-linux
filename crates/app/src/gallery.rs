@@ -1,7 +1,7 @@
 //! Made-up music, with every shared piece in every state, so they can be looked at and pressed before there's a server to ask:
 //! `cargo run --package seidr --features gallery`. Its own text isn't translated; nobody else ever sees it.
 
-use std::{cell::RefCell, rc::Rc, time::Duration};
+use std::{cell::RefCell, collections::HashMap, rc::Rc, time::Duration};
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
@@ -25,7 +25,7 @@ use crate::{
         cover::Cover,
         cover_pager::CoverPager,
         hero::Hero,
-        item::Item,
+        item::{Item, Picture},
         list::{self, ListOptions, MenuFor},
         shelf, switcher,
     },
@@ -78,9 +78,12 @@ const PLAYLISTS: [(&str, u32); 9] = [
 
 /// Two colours and a shape, so covers can be told apart. One in seven has none, as in real life.
 fn cover(n: usize) -> Option<gdk::Paintable> {
-    if n % 7 == 6 {
-        return None;
-    }
+    thread_local!(static MADE: RefCell<HashMap<usize, gdk::Paintable>> = RefCell::default());
+    let n = n % 56;
+    (n % 7 != 6).then(|| MADE.with_borrow_mut(|made| made.entry(n).or_insert_with(|| paint(n)).clone()))
+}
+
+fn paint(n: usize) -> gdk::Paintable {
     const SIZE: usize = 160;
     let turn = (n as f64 * 137.5) % 360.0;
     let mut data = Vec::with_capacity(SIZE * SIZE * 3);
@@ -104,7 +107,7 @@ fn cover(n: usize) -> Option<gdk::Paintable> {
         }
     }
     let bytes = glib::Bytes::from_owned(data);
-    Some(gdk::MemoryTexture::new(SIZE as i32, SIZE as i32, gdk::MemoryFormat::R8g8b8, &bytes, SIZE * 3).upcast())
+    gdk::MemoryTexture::new(SIZE as i32, SIZE as i32, gdk::MemoryFormat::R8g8b8, &bytes, SIZE * 3).upcast()
 }
 
 fn album(n: usize) -> Item {
@@ -135,7 +138,10 @@ fn playlist(n: usize) -> Item {
 
 fn song(n: usize) -> Item {
     let item = Item::new(&n.to_string(), SONGS[n % SONGS.len()], ALBUMS[n % ALBUMS.len()].1);
-    item.set_cover(cover(n % ALBUMS.len()));
+    thread_local!(static PICTURE: Picture = Rc::new(|item: &Item| {
+        item.set_cover(item.key().parse::<usize>().ok().and_then(|n| cover(n % ALBUMS.len())));
+    }));
+    PICTURE.with(|picture| item.set_picture(picture));
     item.set_trailing(duration(150 + (n as i64 * 37) % 200));
     item
 }

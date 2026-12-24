@@ -60,45 +60,51 @@ fn on_a_row(focus: &gtk::Widget) -> bool {
     focus.parent().is_some_and(|parent| parent.is::<gtk::ListView>() || parent.is::<gtk::GridView>())
 }
 
+fn parts(cell: &glib::Object) -> Option<(&gtk::ListItem, gtk::Box, Row)> {
+    let cell = cell.downcast_ref::<gtk::ListItem>()?;
+    let place = cell.child().and_downcast::<gtk::Box>()?;
+    let row = place.first_child().and_downcast::<Row>()?;
+    Some((cell, place, row))
+}
+
 /// Rows, in a list as long as you like. Goes in a page with `set_body`.
 pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::ListView {
     let ListOptions { header, menu, activate } = options;
     let factory = gtk::SignalListItemFactory::new();
-    factory.connect_setup(|_, cell| {
-        // Rows are made in bind: until then nobody knows if it's the header.
+    // A cell keeps the same child for good: GTK 4.24 crashes on End if one's swapped while it's being filled. So the header
+    // goes into whichever cell shows it, over that cell's row.
+    factory.connect_setup(move |_, cell| {
         if let Some(cell) = cell.downcast_ref::<gtk::ListItem>() {
+            let place = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            place.append(&Row::new(menu.clone()));
             cell.set_selectable(false);
+            cell.set_child(Some(&place));
         }
     });
     let top = header.clone();
     factory.connect_bind(move |_, cell| {
-        let Some(cell) = cell.downcast_ref::<gtk::ListItem>() else { return };
-        let Some(item) = cell.item().and_downcast::<Item>() else {
-            cell.set_activatable(false);
-            cell.set_focusable(false);
-            cell.set_child(top.as_ref());
-            return;
-        };
-        let row = match cell.child().and_downcast::<Row>() {
-            Some(row) => row,
-            None => {
-                let row = Row::new(menu.clone());
-                cell.set_child(Some(&row));
-                row
+        let Some((cell, place, row)) = parts(cell) else { return };
+        let item = cell.item().and_downcast::<Item>();
+        cell.set_activatable(item.is_some());
+        cell.set_focusable(item.is_some());
+        row.set_visible(item.is_some());
+        row.set_item(item.as_ref());
+        if let Some(item) = item {
+            cell.set_accessible_label(&item.title());
+            cell.set_accessible_description(&item.subtitle());
+        } else if let Some(top) = &top {
+            if let Some(old) = top.parent().and_downcast::<gtk::Box>() {
+                old.remove(top);
             }
-        };
-        cell.set_activatable(true);
-        cell.set_focusable(true);
-        cell.set_accessible_label(&item.title());
-        cell.set_accessible_description(&item.subtitle());
-        row.set_item(Some(&item));
+            place.append(top);
+        }
     });
-    factory.connect_unbind(|_, cell| {
-        let Some(cell) = cell.downcast_ref::<gtk::ListItem>() else { return };
-        match cell.child().and_downcast::<Row>() {
-            Some(row) => row.set_item(None),
-            // The header goes back on its shelf, for whichever cell shows it next.
-            None => cell.set_child(None::<&gtk::Widget>),
+    let top = header.clone();
+    factory.connect_unbind(move |_, cell| {
+        let Some((_, place, row)) = parts(cell) else { return };
+        row.set_item(None);
+        if let Some(top) = top.as_ref().filter(|top| top.parent().as_ref() == Some(place.upcast_ref())) {
+            place.remove(top);
         }
     });
 
@@ -127,6 +133,7 @@ pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::List
         }
     });
     space_plays(&view, on_a_row);
+    menu_keys(&view);
     if let Some(header) = header {
         show_all_of(&header, &view);
     }
@@ -164,6 +171,7 @@ pub fn grid(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::Grid
         }
     });
     space_plays(&view, on_a_row);
+    menu_keys(&view);
     view
 }
 
@@ -259,13 +267,15 @@ pub(super) fn add_pointer_menu<W: IsA<gtk::Widget>>(
         let popover = gtk::PopoverMenu::builder().menu_model(&menu).has_arrow(false).halign(gtk::Align::Start).build();
         let (x, y) = at.unwrap_or((24.0, f64::from(widget.height()) / 2.0));
         popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-        let Some(cell) = widget.parent() else { return };
+        let cell = cell_of(&widget);
         popover.set_parent(&widget);
         popover.connect_closed(move |popover| {
             // The action it chose runs just after it closes, and needs to find its way up from here.
             let popover = popover.clone();
             glib::idle_add_local_once(move || popover.unparent());
-            cell.grab_focus();
+            if let Some(cell) = &cell {
+                cell.grab_focus();
+            }
         });
         popover.popup();
         // A key let go of at once: the desktop won't have it.
@@ -288,18 +298,35 @@ pub(super) fn add_pointer_menu<W: IsA<gtk::Widget>>(
     });
     widget.add_controller(hold);
 
-    // The keys go to the cell around the row, which has the focus.
-    let shown = show;
-    widget.connect_parent_notify(move |widget| {
-        let Some(cell) = widget.parent() else { return };
-        let keys = gtk::ShortcutController::new();
-        let trigger = gtk::ShortcutTrigger::parse_string("Menu|<Shift>F10");
-        let show = shown.clone();
-        let action = gtk::CallbackAction::new(move |_, _| {
-            show(None);
-            glib::Propagation::Stop
-        });
-        keys.add_shortcut(gtk::Shortcut::new(trigger, Some(action)));
-        cell.add_controller(keys);
+    let actions = gio::SimpleActionGroup::new();
+    let menu = gio::SimpleAction::new("menu", None);
+    menu.connect_activate(move |_, _| show(None));
+    actions.add_action(&menu);
+    widget.insert_action_group("item", Some(&actions));
+}
+
+/// The cell around a row or card, which is what has the keyboard.
+fn cell_of(widget: &impl IsA<gtk::Widget>) -> Option<gtk::Widget> {
+    let mut cell = widget.clone().upcast::<gtk::Widget>();
+    while !on_a_row(&cell) {
+        cell = cell.parent()?;
+    }
+    Some(cell)
+}
+
+/// Menu and Shift+F10, for the row or card with the keyboard.
+pub(super) fn menu_keys(view: &impl IsA<gtk::Widget>) {
+    let keys = gtk::ShortcutController::new();
+    let action = gtk::CallbackAction::new(|view, _| {
+        let mut within = view.root().and_then(|root| root.focus()).filter(on_a_row);
+        while let Some(widget) = within {
+            if widget.activate_action("item.menu", None).is_ok() {
+                return glib::Propagation::Stop;
+            }
+            within = widget.first_child();
+        }
+        glib::Propagation::Proceed
     });
+    keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string("Menu|<Shift>F10"), Some(action)));
+    view.add_controller(keys);
 }

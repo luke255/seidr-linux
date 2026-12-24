@@ -107,9 +107,11 @@ impl Card {
         }
         if let (Some(old), Some(handler)) = (imp.item.take(), imp.handler.take()) {
             old.disconnect(handler);
+            old.hidden();
         }
         let (Some(item), Some((cover, title, subtitle))) = (item, imp.parts.get()) else { return };
         imp.item.replace(Some(item.clone()));
+        item.shown();
         let bind = |from, to: &gtk::Widget, prop| item.bind_property(from, to, prop).sync_create().build();
         imp.bindings.replace(vec![
             bind("title", title.upcast_ref(), "label"),

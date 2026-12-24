@@ -27,6 +27,8 @@ mod imp {
         pub loader: OnceCell<Loader>,
         pub main: glib::WeakRef<gtk::Widget>,
         pub seen: Cell<bool>,
+        /// What had the keyboard when the page came up, still loading.
+        pub from: glib::WeakRef<gtk::Widget>,
         pub actions: gio::SimpleActionGroup,
         pub close: gtk::Button,
         /// The main menu's place, past every page's own buttons.
@@ -205,15 +207,24 @@ impl Page {
         let imp = self.imp();
         let Some(root) = self.root() else { return };
         let inside = |focus: &gtk::Widget, of: &gtk::Widget| focus == of || focus.is_ancestor(of);
-        let free = root.focus().is_none_or(|focus| {
-            inside(&focus, imp.header.upcast_ref()) || (take && !inside(&focus, self.upcast_ref()))
+        let focus = root.focus();
+        let free = focus.as_ref().is_none_or(|focus| {
+            inside(focus, imp.header.upcast_ref())
+                || (take && !inside(focus, self.upcast_ref()))
+                || imp.from.upgrade().as_ref() == Some(focus)
         });
         if !free {
             return;
         }
         if self.loader().is_loading() {
-            imp.header.child_focus(gtk::DirectionType::TabForward);
-        } else if !imp.main.upgrade().is_some_and(|main| main.is_mapped() && main.grab_focus())
+            imp.from.set(focus.as_ref());
+            if focus.is_none() {
+                imp.header.child_focus(gtk::DirectionType::TabForward);
+            }
+            return;
+        }
+        imp.from.set(None);
+        if !imp.main.upgrade().is_some_and(|main| main.is_mapped() && main.grab_focus())
             && !self.loader().widget().child_focus(gtk::DirectionType::TabForward)
         {
             imp.header.child_focus(gtk::DirectionType::TabForward);

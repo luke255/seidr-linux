@@ -20,6 +20,7 @@ pub fn new(title: &str, items: &impl IsA<gio::ListModel>, see_all: Option<&str>,
         .css_classes(["items", "cards", "shelf"])
         .build();
     view.update_property(&[gtk::accessible::Property::Label(title)]);
+    list::menu_keys(&view);
     view.connect_activate(|view, position| {
         if let Some(item) = view.model().and_then(|m| m.item(position)).and_downcast::<Item>() {
             list::activate(view, &item, None);

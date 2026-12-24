@@ -122,9 +122,11 @@ impl Row {
             for handler in imp.handlers.take() {
                 old.disconnect(handler);
             }
+            old.hidden();
         }
         let (Some(item), Some(parts)) = (item, imp.parts.get()) else { return };
         imp.item.replace(Some(item.clone()));
+        item.shown();
 
         let bind = |from, to: &gtk::Widget, prop| item.bind_property(from, to, prop).sync_create().build();
         let there = |from, to: &gtk::Widget| {
