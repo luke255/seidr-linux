@@ -9,6 +9,7 @@ pub mod listing;
 pub mod load;
 pub mod lyrics;
 pub mod names;
+pub mod palette;
 pub mod server;
 pub mod status;
 pub mod version;

@@ -22,7 +22,9 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
   Luke's real files: a recursive delete goes through it. Leave the folder. The only exception is a tool that first proves from
   `/proc/self/mountinfo` that nothing is mounted below it, and never crosses filesystems.
 - Afterwards check that `/run/user/1000/doc` is still mounted (`grep /run/user/1000/doc /proc/self/mountinfo`).
-- Memory is tight (about 7 GB free) and others are building: `tools/sdk.sh` limits cargo to 4 jobs; leave it so.
+- **Memory is very tight: on 24 December it ran out and Luke's browser tabs were killed.** `tools/sdk.sh` lets two builds run at once
+  and makes the others wait, so never hold a slot with something long that isn't a build or a test. Check `free -m` before starting
+  anything big; under 3000 MB available, wait. One driver session and one server each, stopped as soon as you've finished.
 - Kill only processes you started, by pid. Leave nothing running.
 
 **Working**

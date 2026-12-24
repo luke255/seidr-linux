@@ -35,3 +35,90 @@ LIB-229	blocked	check-F1	Had no line in this file. No projectM binding in crates
 SET-144	blocked	check-F1	Had no line in this file. There's no live server test in crates/ and no server client yet (A1) for one to use
 SET-145	blocked	check-F1	Had no line in this file. No `demo` cargo feature or id exists; what it would fix in place (position, devices, shuffle) isn't built yet
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
+LIB-202	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Decided: follow GNOME (DECISIONS #3). Done: light and dark versions of all 18, Neutral and cover pages; the gallery follows a live switch both ways
+LIB-203	blocked	A4-colours	Waiting for accounts and settings sync (A2, B7), for the phone following and Red when signed out. Done: all 18 choices, their dark colours equal to Android's own code in every role (vectors/palette/palette.txt), seen in the gallery
+LIB-204	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Done: in the gallery, changing GNOME's accent blue, green, slate, purple changed the app each time without a restart; slate stays grey; no accent gives Red
+LIB-205	blocked	A4-colours	Waiting for Home and album pages (A5). Done: in the gallery Neutral is plain #121212 beside a page in its cover's colours
+LIB-207	built	A4-colours	core palette tests every_choice_can_be_read and the_choices_are_androids_to_the_bit: 16 choices x 36 roles equal to Android's own Palette.kt run on a JVM
+LIB-208	built	A4-colours	core palette tests red_art_gets_red_not_salmon, the_choices_are_androids_to_the_bit
+LIB-209	built	A4-colours	core palette tests extremes_are_black_and_white, lighter_tones_are_brighter, lch_round_trips, the_maths_is_androids (vectors recorded from Android's code)
+LIB-210	blocked	A4-colours	Waiting for Home and album pages (A5) to put beside a phone. Done: the wash and the cover gradient, drawn in snapshot(), seen in the gallery
+LIB-211	blocked	A4-colours	Waiting for album and playlist pages (A5) and the server-is-back signal. Done: TintedPage fades over 1.2 s, at once when the cover's colours are already known; failures aren't remembered
+LIB-212	blocked	A4-colours	Waiting for album pages and the bar over them (A5, A4-shell), and Sysprof on them. Done: 12 steps with the wash drawn every frame; 6 late frames of 916 in ten fades of a 30-row page in the gallery, hidden session, amdgpu
+LIB-213	built	A4-colours	72 covers through GTK's decoder against an emulation of Android's (libjpeg quarter size, then bilinear), not a phone: both hues within 5 degrees on 67 of 71 coloured ones; 04 is 11 off, 15's background 16, 43 swaps its two colours, 68 picks another. Same pixels in give the same colours (20,000 pictures)
+LIB-214	built	A4-colours	core palette tests dominant_hue_wins, vivid_colour_beats_slightly_larger_muted_one, monochrome_art_keeps_app_theme, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-215	built	A4-colours	core palette tests one_vivid_colour_on_neutral_art_is_a_splash, not_splashes, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-216	built	A4-colours	core palette tests fine_colour_on_black_and_white_is_a_splash, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-217	built	A4-colours	core palette tests small_vivid_colour_on_one_colour_art_becomes_the_accent, vivid_title_near_in_hue_is_the_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-218	built	A4-colours	core palette tests two_colour_art_uses_both, small_vivid_second_colour_is_the_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-219	built	A4-colours	core palette tests ground_round_the_subject_is_the_background, big_muted_colour_is_the_background, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-220	built	A4-colours	core palette tests vivid_foreground_is_the_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-221	built	A4-colours	core palette tests faces_dont_take_both_colours, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-222	built	A4-colours	core palette tests two_muted_colours_use_both, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-223	built	A4-colours	core palette tests dark_art_gives_darker_wash, art_schemes_stay_readable, muted_art_gets_muted_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
+LIB-224	blocked	A4-colours	Waiting for an album page (A5) to open. Done: core test monochrome_scheme_is_grey_and_readable; grey pages seen in the gallery, dark and light
+SET-011	blocked	A4-colours	Waiting for accounts, stored settings and sync (A2, B7). Done: the 18 keys, an unknown one read as system
+SET-012	blocked	A4-colours	Waiting for Preferences (B7) to hold it. Done: theme::ColourPicker, in the gallery: Tab in, arrows move the choice, the name and the app follow; dark and light
+SET-013	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Also the stored and synced value (B7). Done: follows the accent live; with no accent System is hidden and Red ticked, seen in the gallery
+SET-014	blocked	A4-colours	Waiting for Preferences and settings sync (B7)
+SET-015	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Decided: follow GNOME (DECISIONS #3), as LIB-202
+LIB-001	built	A1-client	engine server/tests.rs signs_every_request_afresh_under_a_path, with_nobody_signed_in_nothing_is_asked
+LIB-002	built	A1-client	The same test under /music/; core call.rs; native addresses in native_writes
+LIB-003	built	A1-client	engine server/tests.rs writes_are_forms_and_as_long_as_they_like; tests/navidrome.rs (real 0.66.0) edits_a_playlist reorders 2,000 songs in one POST
+LIB-004	built	A1-client	core call.rs has them all; tests/navidrome.rs (real 0.66.0) browses, edits_a_playlist, plays. reportPlayback is only unit-tested
+LIB-005	built	A1-client	core model.rs tests; engine server/tests.rs the_servers_no_is_passed_on_and_isnt_kept, an_ok_without_what_was_asked_for_isnt_none
+LIB-006	built	A1-client	core model.rs (owned_by, artist_line); tests/navidrome.rs (real 0.66.0) browses signs in as 'björn', and Björn's list is his
+LIB-007	built	A1-client	Strict gives Fresh<T>, which only it can make, Screens gives Seen<T>; engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
+LIB-008	built	A1-client	store.rs tests (half and empty files, Android's file name); tests/navidrome.rs (real 0.66.0) the_server_misbehaves restarts with the server down and the playlist opens
+LIB-009	built	A1-client	engine server/tests.rs what_one_person_saw_is_never_anothers; engine tests.rs a_restart_keeps_an_accounts_and_drops_a_visitors
+LIB-010	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does: no request while known to be offline
+LIB-011	built	A1-client	engine server/tests.rs a_proxy_with_no_server_is_out_of_reach_never_a_refusal, what_isnt_the_servers_reply_is_neither_kept_nor_believed; tests/navidrome.rs (real 0.66.0) 503 falls back, 500 shows
+LIB-012	built	A1-client	engine server/tests.rs a_page_that_arrives_after_a_switch_is_thrown_away, twelve_logins_are_kept
+LIB-013	built	A1-client	engine server/tests.rs screens_wait_less_than_sync (8, 30, 60 s are the defaults; the test shortens them), gives_up_soon_on_an_address_that_never_answers
+LIB-014	built	A1-client	engine server/tests.rs never_follows_https_to_http: over real TLS a read, a write and a stream are refused and nothing reaches the http port; a_moved_write_keeps_its_fields
+LIB-015	built	A1-client	engine server/tests.rs a_cancelled_request_and_another_accounts_say_nothing, a_stream_counts_and_its_ranges_are_the_players_to_judge
+LIB-016	built	A1-client	core status.rs (ServerStatusTest ported); hidden session: drive offline/online moved returns by one
+LIB-017	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back, waking_asks_again_at_once_on_a_new_connection. Hidden session: refuse then ok, online and one sync within 32 s. Waking is told by the clocks and a real suspend hasn't been tried; drive.py wake doesn't trigger it
+LIB-018	built	A1-client	tests/navidrome.rs (real 0.66.0) songs_covers_and_lyrics: the bytes equal the file on disk, and a Range works
+LIB-019	built	A1-client	engine server/tests.rs media_addresses; tests/navidrome.rs (real 0.66.0) timeOffset gives a shorter MP3. When to use it is A3's
+LIB-020	built	A1-client	engine server/tests.rs whether_the_server_can_convert (ten replies); tests/navidrome.rs (real 0.66.0) yes
+LIB-021	built	A1-client	client.download, tied to its login; tests/navidrome.rs (real 0.66.0) same bytes as the file
+LIB-022	blocked	A1-client	Waiting for A5: no page asks for covers at the row's sizes yet. Done: addresses that stay the same across a restart, and Covers keeps them by server, id and size; engine server/tests.rs media_addresses, covers_are_kept_by_id_and_size_not_by_address
+LIB-023	built	A1-client	engine server/tests.rs lyrics_are_looked_for_twice_and_remembered; Android's vectors (core tests/vectors_server.rs); tests/navidrome.rs (real 0.66.0) timed and none. The caller says whether a kid may (B6)
+LIB-024	built	A1-client	engine server/tests.rs one_sign_in_however_many_ask, a_server_that_isnt_navidrome_says_so_quietly
+LIB-025	built	A1-client	engine server/tests.rs a_token_that_runs_out_is_replaced_once. Navidrome's own secret wasn't changed under it
+LIB-026	built	A1-client	engine server/tests.rs the_whole_play_log_or_nothing; core native.rs a_short_page_is_an_error_not_a_short_list
+LIB-027	built	A1-client	engine server/tests.rs native_writes checks the bare type; tests/navidrome.rs (real 0.66.0) a playlist made this way has its rules
+LIB-028	built	A1-client	tests/navidrome.rs (real 0.66.0) navidromes_own_api: rules, pictures, takes_pictures; core native.rs
+LIB-029	built	A1-client	tests/navidrome.rs (real 0.66.0) star, see it, unstar; core native.rs for a server that ignores the filter. The button is LIB-063
+LIB-030	built	A1-client	tests/navidrome.rs (real 0.66.0) plays; engine server/tests.rs the_whole_play_log_or_nothing: plays between pages aren't counted twice, 404 is an error and not none
+LIB-031	built	A1-client	tests/navidrome.rs (real 0.66.0) navidromes_own_api: a new name leaves rules and sharing alone
+LIB-032	built	A1-client	tests/navidrome.rs (real 0.66.0) navidromes_own_api: set, seen, removed
+LIB-033	built	A1-client	tests/navidrome.rs (real 0.66.0) an_admin_sets_a_password; engine server/tests.rs a_password_is_set_with_everything_else_as_it_was
+LIB-034	built	A1-client	engine tests.rs a_dropped_stream_comes_back_by_itself, a_server_without_events_is_asked_once. Hidden session: closed when minimised, back when shown, back after the server refused
+LIB-035	built	A1-client	engine tests.rs listens_only_while_somebody_wants_it. Nothing holds a Keeper until A3, C1 and C5
+LIB-036	built	A1-client	engine tests.rs the same test; tests/navidrome.rs (real 0.66.0) a playlist made and deleted elsewhere shows by itself. Kids' and clean lists hang on Hook::every_minute (B6)
+LIB-037	built	A1-client	engine tests.rs a_scan_that_was_missed; tests/navidrome.rs (real 0.66.0) hears_what_others_do scans while hung up
+LIB-038	built	A1-client	engine tests.rs a_scan_that_ends; tests/navidrome.rs (real 0.66.0) a song taken away. Lists in memory and loudness hang on Hook::music
+LIB-039	built	A1-client	engine tests.rs everything_changed: one sync, one reload, one listing
+LIB-040	blocked	A1-client	Waiting for C3's Listening now to add a Hook. Done: the event calls Hook::listening; engine tests.rs our_own_lists
+LIB-041	blocked	A1-client	Waiting for C3, C5 and C4 to add their Hooks. Done: the order, and one listing after 500 ms if nobody wants it; engine tests.rs our_own_lists; tests/navidrome.rs (real 0.66.0) a list rung by Björn reaches alice
+LIB-042	blocked	A1-client	Waiting for A5's pages, B1's sync and B6's lists to listen. Done: edits announced, syncs batched for 1 s, listing fetched; engine tests.rs a_playlist_and_loves_changed_elsewhere
+LIB-043	blocked	A1-client	Waiting for the Library (A1, LIB-049 on) to hold loves and add Hook::stars, and A5's Home. Done: twelve loves make one fetch, Loved syncs only if they changed; same test, and heard from a real Navidrome
+LIB-044	blocked	A1-client	Waiting for A5's pages. Done: core load.rs Page::waits and engine.reloads(page); engine tests.rs pages_reload_once_a_burst_is_over
+LIB-045	blocked	A1-client	Waiting for A5's pages. Done: core load.rs Load::reloaded, with tests; dropping a Task cancels the older load
+LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
+LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
+LIB-048	built	A1-client	engine tests.rs listens_only_while_somebody_wants_it: sign_in_as(None) closes the connection and drops token and keepers
+LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
+LIB-232	blocked	A1-client	Waiting for an LMS to try, and B7, C3, C4 and C5, which write the notes it drops. Done: its web page for an API means not Navidrome, and a missing comment is None, never empty; replies written by hand
+SET-074	built	A1-client	engine tests.rs a_restart_keeps_an_accounts_and_drops_a_visitors: same cover address after a restart
+SET-088	built	A1-client	engine tests.rs ten_asks_during_a_slow_ping_make_one_more
+SET-089	built	A1-client	engine tests.rs a_burst_of_network_changes_makes_one_ping; hidden session: offline then online gave one sync. A VPN wasn't tried
+SET-090	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back; hidden session: back within 32 s
+SET-096	built	A1-client	http.rs: set_tls reaches only the user's server's clients, never Http::public; downgrades as LIB-014. The certificate itself is A2's, so none has been offered yet
+SET-098	blocked	A1-client	Waiting for B2 (covers beside downloads, Covers::set_saved) and A5 (showing and fading). Done: 512 MB kept by server, id and size; covers.rs the_least_wanted_go_first, and engine server/tests.rs covers_are_kept_by_id_and_size_not_by_address
+SET-099	built	A1-client	As LIB-009
+SET-104	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
+SET-141	built	A1-client	limits.rs (OlderAndroidTest ported) and http Reply::up_to. The certificate file itself is A2's
+SET-142	built	A1-client	core address.rs, with OlderAndroidTest's ten cases
