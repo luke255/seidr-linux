@@ -63,6 +63,37 @@ The rules are `core::sync` (read its top first); nothing starts a pass yet. For 
   out a built-in playlist needs a way to make its whole, strict answer a `Fresh`.
 - Changed the rules? `scripts/sync-mutants.py` breaks them on purpose and checks the made-up histories notice.
 
+## The queue
+
+`engine.queue` is whoever's in use's queue, and what buttons, media keys and pages call. `start`, `add` and the edits show at once
+(`watch()`), tell the player and are kept in `queues/`, one an account. The list and its rules are `core::queue`, with nothing else in it.
+
+- The player says which song it's at, and the queue follows. After a click it's told where to go, and older news is ignored until
+  it's there.
+- Songs kept out (reported, not approved) leave the list and come back to their place: `set_blocked`, and `rules_changed` whenever a
+  kids' or clean mode list changes. `core::queue::hidden::edits` gives the ranges for a list on screen or another device.
+- For what counts plays: `spot().played` is seconds really heard, and `News::Started` comes once for each playing.
+- For sync: `current_song()`'s file must stay. When `watch()` shows another, sweep.
+- `set_player` puts another player (Connect, Cast) in this computer's place.
+
+## Playing
+
+`engine.sound` plays on this computer, behind the `Player` trait (Connect and Cast put a remote one in its place). It's given a `Line`
+(the queue as keys and song ids) and never changes it; whoever has the queue does. `Now` is what to show, `News` what happened,
+`spot()` where it is to the sample.
+
+- One thread (`mixer.rs`) owns everything and does all the mixing: fades, levelling, joins. A `Deck` decodes one song ahead with
+  GStreamer and trims its padding; an `Output` is one long stream to the system. Every setting a person hears is applied to samples, so
+  the system's volume is only ever the user's.
+- A song comes from `Songs::file` (downloads), else the server. `Songs::allowed` is asked before any file or request: kids' rules and
+  clean mode go there, whatever's in the queue.
+- Something new shows at once and is heard after a fade. `How::Fade` is a person's, `How::Now` the engine's own.
+- Surround sound is mixed down to stereo.
+- MP3s made by the server have about 11 ms of padding left at the end: the length isn't known, so it can't be cut.
+- Tested to the sample in `crates/engine/tests/sound`, on an output with no clock. That can't show being late: try changes to
+  timing with `examples/play.rs` against the throwaway server too. An hour of joins: `cargo test --release -- --ignored an_hour`.
+- Don't ask GStreamer 1.28 how long an appsink's queue is, or limit it by time: both go wrong, and the second waits for ever.
+
 ## Errors
 
 One `Error` (in core), used by what to do: `out_of_reach()` (no connection, a time limit, a proxy's 502-504, a web page, a reply cut

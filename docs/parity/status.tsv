@@ -377,3 +377,72 @@ SET-075	built	A2-accounts	Dropped: no migration code
 SET-082	blocked	A2-accounts	Waiting for C1 (Bluetooth) and G1. Done: wayland, fallback-x11, ipc, dri, network; keyring by its portal
 SET-083	built	A2-accounts	driver: a second launch exits 0, the first stays
 SET-092	blocked	A2-accounts	Waiting for certificates and C1 (what appears over). Done: one of picker, Log in, keyring or app, nothing behind (driver)
+PLY-001	built	A3-sound	quick.rs: a downloaded song plays from disk, an unapproved one is never asked for, offline fails at once
+PLY-002	built	A3-sound	Drive: the throwaway server was asked for format=raw; FLAC, MP3, Opus, M4A and Vorbis play
+PLY-003	built	A3-sound	quick.rs, to the sample: 48/44.1/96 kHz, five formats, shuffled lines, repeat one and all, edits; an hour of joins
+PLY-004	built	A3-sound	Drive: the next song's request goes out with the first's; Next started in 0.3 s
+PLY-005	built	A3-sound	Streams go through our own client as For::Media, which has a limit of its own (http.rs)
+PLY-006	built	A3-sound	quick.rs: an MP3 with no index, streamed, lands within 0.1 s of where it was sent
+PLY-007	built	A3-sound	quick.rs: 250 ms from silence, level squared, once there's enough to play
+PLY-008	built	A3-sound	quick.rs: shows paused at once, sound gone after 250 ms, nothing lost
+PLY-009	built	A3-sound	quick.rs: never silent, comes back up from where it was
+PLY-010	built	A3-sound	quick.rs: 150 ms out, 200 ms in, the new song shows at once. Drive: also to a song at another rate
+PLY-011	built	A3-sound	quick.rs: five Nexts are five songs
+PLY-012	built	A3-sound	quick.rs: lands on the frame, back at full level in 5 ms
+PLY-013	built	A3-sound	quick.rs: Next while paused plays, Previous stays paused
+PLY-014	built	A3-sound	Drive: unplugged, paused with no fade; core fade tests. How::Now for the engine's own
+PLY-015	built	A3-sound	quick.rs: a one-second fade carries on into the next song. How::Over
+PLY-016	built	A3-sound	Fades and levelling are in the samples; set_volume is the stream's own, as the system's mixer shows it
+PLY-017	built	A3-sound	Drive: with the switch on, pw-cat starting paused it (DECISIONS #9). media.role is music
+PLY-018	built	A3-sound	Drive: the default output removed while playing: paused at once, stayed paused. Headphone socket: rule tests only, no hardware
+PLY-019	built	A3-sound	backend.rs: suspend inhibited while Now.playing; idle and blanking left alone
+PLY-021	built	A3-sound	quick.rs: broken, 404, refused and unapproved songs are skipped; five in a row stop it; one good song starts the count again
+PLY-022	built	A3-sound	quick.rs: to the next downloaded song; none, and it stays where it is
+PLY-023	built	A3-sound	quick.rs: a stream that breaks and can't be had again turns the app offline
+PLY-024	built	A3-sound	quick.rs, ten times faster: 10 s of nothing goes on to a downloaded song
+PLY-025	built	A3-sound	quick.rs: played again without a request; kept.rs: least recently used goes first, limits
+PLY-026	built	A3-sound	kept.rs: per server, size asked again after 10 min, a different one drops it
+PLY-027	built	A3-sound	quick.rs: refused before any file is opened
+PLY-028	built	A3-sound	Drive: metered with the switch on asked for format=mp3; quick.rs. Without estimateContentLength, which cuts the end off
+PLY-029	built	A3-sound	core sound tests (Android's)
+PLY-030	built	A3-sound	quick.rs: the network changes and a seek still gives MP3
+PLY-031	built	A3-sound	quick.rs: timeOffset from the second asked for, position right to 1 frame
+PLY-032	built	A3-sound	Drive: asked for extensions, ten songs, then 128 kbps of one; the answer's kept per server
+PLY-033	built	A3-sound	quick.rs: each song's own level from its first sample; core tests (Android's, and the vectors)
+PLY-034	built	A3-sound	quick.rs: album level beside its album, track level alone
+PLY-035	built	A3-sound	Drive: 21% measured at sign-in, so it stayed off; core tests
+SET-025	built	A3-sound	Drive: shows what's in effect; once pressed it stays
+SET-026	built	A3-sound	Drive: three sentences with 21%
+SET-032	built	A3-sound	Drive: off at first, kept, and does what PLY-028 says
+SET-033	built	A3-sound	Drive: switching it on asks the server; the other sentence when it says no
+PLY-036	built	A3-sound	core queue tests; sound/queue.rs: added songs play after the current one, then the album goes on
+PLY-037	built	A3-sound	core and sound/queue.rs: starts at the chosen song, what's added stays next
+PLY-038	built	A3-sound	core queue tests: the chosen one first, or a random one; a click leaves shuffle as it was
+PLY-039	built	A3-sound	sound/queue.rs: offline only downloaded songs are queued, the first of them if the chosen one isn't; none, nothing changes
+PLY-040	built	A3-sound	sound/queue.rs: locked and unapproved songs are left out
+PLY-043	built	A3-sound	sound/queue.rs: Queue::add says how many really were
+PLY-048	built	A3-sound	core queue tests; sound/queue.rs: not a sample of the current song lost
+PLY-049	built	A3-sound	core queue tests, one added by hand playing included
+PLY-050	built	A3-sound	core queue tests: same order again, a new one if a song's gone
+PLY-051	built	A3-sound	core queue tests
+PLY-052	built	A3-sound	sound/queue.rs: kept with each account's queue, and without one in its own setting
+PLY-054	built	A3-sound	core queue tests; quick.rs for the joins; kept with the queue
+PLY-055	built	A3-sound	core and sound/queue.rs: over 3 s it restarts, and it's the same play
+PLY-057	built	A3-sound	sound/queue.rs: a restored queue, moved, then played, starts there
+PLY-058	built	A3-sound	sound/queue.rs: quit and started again; the place written every 10 s while playing
+PLY-059	built	A3-sound	sound/queue.rs: paused at its place, no request until Play; core tests for a place that doesn't match and doubled entries
+PLY-060	built	A3-sound	sound/queue.rs: A to B to A; signing out takes theirs away
+PLY-062	built	A3-sound	core queue tests (Android's HiddenQueueTest, and hide then restore of 80 random queues)
+PLY-063	built	A3-sound	core: three edits at most; sound/queue.rs: 5,000 songs, 500 hidden and back in under a second, unoptimised
+PLY-020	blocked	A3-sound	Waiting for the window (A6): closing it. Done: Now.playing says whether to stay
+PLY-041	blocked	A3-sound	Waiting for one queue per person (own devices). Queue::start is where it asks
+PLY-042	blocked	A3-sound	Waiting for the pages: toast, dragging. Done: Queue::add (sound/queue.rs)
+PLY-044	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::shift, tested
+PLY-045	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::remove, tested
+PLY-046	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::clear_added, tested
+PLY-047	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::play_at, tested
+PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
+PLY-056	blocked	A3-sound	Waiting for the player bar (A6). Done: Shown.playing, and Play at the end of the queue
+PLY-061	blocked	A3-sound	Waiting for reports and kids (B6), Connect and Cast. Done: Queue::set_blocked, rules_changed, tested on this computer
+PLY-064	blocked	A3-sound	Waiting for Connect
+PLY-065	blocked	A3-sound	Waiting for the pass that deletes (B1). Done: Queue::current_song

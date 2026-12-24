@@ -18,10 +18,14 @@ use crate::library::{self, Library, Plays};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
 use crate::lock;
+use crate::queue::Queue;
 use crate::reach::Reach;
 use crate::secrets::{Keys, Secrets};
 use crate::server::{Client, Clients, private_dir};
 use crate::session::{InUse, Kind, Who};
+use crate::sound::evenly::Evenly;
+use crate::sound::quality::Quality;
+use crate::sound::{Output, Sound};
 use crate::status::ServerStatus;
 use crate::task::{Task, Worker};
 
@@ -53,6 +57,10 @@ pub struct Setup {
     pub tls: ClientConfig,
     pub limits: Limits,
     pub pace: Pace,
+    /// What the system calls the app, for its sound settings.
+    pub app_id: String,
+    /// What music's played into instead of the system, in tests.
+    pub output: Option<Box<dyn Output>>,
     /// The desktop's keyring: `secrets::Portal`. A test brings its own, or it would ask this computer's.
     pub keys: Arc<dyn Keys>,
     /// Which computer this is. None if it can't be told.
@@ -63,7 +71,17 @@ impl Setup {
     pub fn new(dirs: Dirs, version: &str, keys: Arc<dyn Keys>) -> Setup {
         let agent = format!("Seidr/{version}");
         let machine = std::fs::read_to_string("/etc/machine-id").ok();
-        Setup { dirs, agent, tls: system_tls(), limits: Limits::default(), pace: Pace(1), keys, machine }
+        Setup {
+            dirs,
+            agent,
+            tls: system_tls(),
+            limits: Limits::default(),
+            pace: Pace(1),
+            app_id: "eu.bradshaw.Seidr".into(),
+            output: None,
+            keys,
+            machine,
+        }
     }
 }
 
@@ -166,6 +184,8 @@ pub struct Engine {
     pub(crate) clients: Arc<Clients>,
     pub covers: Arc<Covers>,
     pub db: Db,
+    /// Even out volume.
+    pub evenly: Arc<Evenly>,
     pub http: Arc<Http>,
     pub library: Arc<Library>,
     /// Everything, unfiltered. Pages have `library`.
@@ -174,6 +194,10 @@ pub struct Engine {
     pub live: Live,
     pub plays: Arc<Plays>,
     pub prefs: Prefs,
+    /// What's playing and what comes next. Everything that plays music goes through it.
+    pub queue: Arc<Queue>,
+    /// Plays music on this computer.
+    pub sound: Arc<Sound>,
     pub status: Arc<ServerStatus>,
     seat: Arc<Seat>,
     networks: watch::Sender<u32>,
@@ -187,6 +211,7 @@ pub struct Engine {
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        self.queue.finish();
         if let Some(r) = self.runtime.take() {
             r.shutdown_background();
         }
@@ -195,7 +220,7 @@ impl Drop for Engine {
 
 impl Engine {
     pub fn start(setup: Setup) -> Result<Engine, StartError> {
-        let Setup { dirs, agent, tls, limits, pace, keys, machine } = setup;
+        let Setup { dirs, agent, tls, limits, pace, app_id, output, keys, machine } = setup;
         private_dir(&dirs.data)?;
         private_dir(&dirs.cache)?;
         // Left by a visitor when Seiðr was killed.
@@ -253,7 +278,31 @@ impl Engine {
             wakes: wakes.subscribe(),
             networks: networks.subscribe(),
         };
+        let speed = Arc::default();
+        let quality = Quality::new(prefs.clone(), status.clone(), work.clone(), Arc::clone(&speed));
+        let sound = Sound::start(crate::sound::Start {
+            worker: work.clone(),
+            status: status.clone(),
+            quality,
+            prefs: prefs.clone(),
+            speed,
+            streams: dirs.cache.join("streams"),
+            pace,
+            app_id,
+            output,
+        });
+        let evenly = Evenly::new(prefs.clone(), clients.clone(), in_use.subscribe(), &sound);
+        let queue = Queue::new(crate::queue::Parts {
+            sound: sound.clone(),
+            status: status.clone(),
+            clients: clients.clone(),
+            prefs: prefs.clone(),
+            folder: dirs.data.join("queues"),
+            work: work.clone(),
+        });
         let mut going = vec![
+            queue.follow(pace),
+            evenly.start(&work, &bus, pace),
             work.spawn(reach.run()),
             work.spawn(crate::clock::watch_wakes(wakes.clone(), http.clone())),
             work.spawn(sync_edits(bus.clone(), pace)),
@@ -277,6 +326,7 @@ impl Engine {
         let secrets = |wanted| Secrets::new(&dirs.data, keys, pace, &work, wanted);
         let accounts = Accounts::start(&db, machine.as_deref(), secrets, seat.clone(), work.clone())
             .map_err(|e| StartError::Db(e.into()))?;
+        accounts.join(queue.clone());
         Ok(Engine {
             accounts,
             bus,
@@ -284,11 +334,14 @@ impl Engine {
             covers,
             plays,
             db,
+            evenly,
             http,
             library,
             listing,
             live,
             prefs,
+            queue,
+            sound,
             status,
             seat,
             networks,
@@ -320,6 +373,12 @@ impl Engine {
     /// the same way.
     pub fn client_of(&self, who: &Who) -> Result<Arc<Client>, Error> {
         unlimited(self.clients.of(who))
+    }
+
+    /// In use at once, with nothing asked of the server or the keyring.
+    #[cfg(feature = "testing")]
+    pub fn sit(&self, who: Who) {
+        self.seat.sit(Some(who));
     }
 
     pub fn in_use(&self) -> watch::Receiver<InUse> {

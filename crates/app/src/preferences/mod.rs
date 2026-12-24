@@ -4,6 +4,7 @@
 //! them, and never resets what they set. Every new one has to be put on one side or the other.
 
 mod account_card;
+mod playback;
 
 use std::cell::RefCell;
 
@@ -133,6 +134,7 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
     // Tab goes to the colours themselves.
     colour.set_focusable(false);
     preferences.add(Part::Appearance, &colour, Shown::Always);
+    playback::fill(preferences);
     let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
     news.connect_activated(glib::clone!(
         #[weak]

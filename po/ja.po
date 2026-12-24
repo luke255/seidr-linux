@@ -4622,3 +4622,21 @@ msgctxt "accounts_sign_out_unsent"
 msgid "{count} change hasn't reached the server yet, and will be lost."
 msgid_plural "{count} changes haven't reached the server yet, and will be lost."
 msgstr[0] "{count}件の変更がまだサーバーに届いておらず、失われます。"
+
+#. Settings: a switch. Off, Seiðr and whatever else makes sound are heard together.
+#: linux
+msgctxt "settings_pause_others"
+msgid "Pause when another app plays"
+msgstr "ほかのアプリの再生中は一時停止"
+
+#. Under the switch that pauses the music when another app plays.
+#: linux
+msgctxt "settings_pause_others_hint"
+msgid "Off, you hear both at once."
+msgstr "オフの場合は、両方の音が同時に聞こえます。"
+
+#. Why the computer doesn't suspend, shown by the system, for instance when logging out.
+#: linux
+msgctxt "playing_music_reason"
+msgid "Playing music"
+msgstr "音楽を再生中"

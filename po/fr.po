@@ -4672,3 +4672,21 @@ msgid_plural "{count} changes haven't reached the server yet, and will be lost."
 msgstr[0] "{count} modification n'est pas encore arrivée au serveur et sera perdue."
 msgstr[1] "{count} modifications ne sont pas encore arrivées au serveur et seront perdues."
 msgstr[2] "{count} modifications ne sont pas encore arrivées au serveur et seront perdues."
+
+#. Settings: a switch. Off, Seiðr and whatever else makes sound are heard together.
+#: linux
+msgctxt "settings_pause_others"
+msgid "Pause when another app plays"
+msgstr "Mettre en pause quand une autre application émet du son"
+
+#. Under the switch that pauses the music when another app plays.
+#: linux
+msgctxt "settings_pause_others_hint"
+msgid "Off, you hear both at once."
+msgstr "Si c'est désactivé, vous entendez les deux en même temps."
+
+#. Why the computer doesn't suspend, shown by the system, for instance when logging out.
+#: linux
+msgctxt "playing_music_reason"
+msgid "Playing music"
+msgstr "Lecture de musique en cours"

@@ -18,6 +18,8 @@ finish-args:
   - --share=ipc
   # Drawing with the graphics card.
   - --device=dri
+  # Playing music. Also how it knows the headphones were unplugged; there's no narrower permission for sound.
+  - --socket=pulseaudio
   # The music server, and later the devices on the same network.
   - --share=network
 
