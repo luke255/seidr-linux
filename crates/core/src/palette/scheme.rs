@@ -62,11 +62,11 @@ impl Seed {
         }
     }
 
-    /// The accent at any tone. Yellow dark enough to read on a pale page is olive, so in the light it leans up to 12
+    /// The accent at any tone. Yellow dark enough to read on a pale page is olive, so in the light it leans up to 6
     /// degrees towards orange and becomes ochre.
     pub fn accent(&self, dark: bool) -> TonalPalette {
         let from_yellow = (((self.hue - 98.0) % 360.0 + 540.0) % 360.0 - 180.0) / 14.0;
-        let lean = if dark { 0.0 } else { 12.0 * (-from_yellow * from_yellow).exp() };
+        let lean = if dark { 0.0 } else { 6.0 * (-from_yellow * from_yellow).exp() };
         TonalPalette::new(self.hue - lean, self.chroma)
     }
 }

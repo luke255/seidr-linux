@@ -11,7 +11,7 @@ use super::css;
 const LAYOUT: &str = "
 .colour-swatch { padding: 0; border-radius: 9999px; }
 .colour-swatch > check, .colour-swatch > radio {
-  min-width: 42px; min-height: 42px; margin: 3px; padding: 0; border: none; border-radius: 9999px; box-shadow: none;
+  min-width: 20px; min-height: 20px; margin: 3px; padding: 11px; border: none; border-radius: 9999px; box-shadow: none;
   -gtk-icon-size: 20px; transition: none; }
 .colour-swatch > radio:checked { outline: 2px solid var(--window-fg-color); outline-offset: 2px; }
 .colour-swatch.neutral > radio { box-shadow: inset 0 0 0 1px var(--outline-color); }

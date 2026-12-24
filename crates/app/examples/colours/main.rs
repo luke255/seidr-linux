@@ -4,7 +4,7 @@
 //!     cargo run --example colours -- covers FOLDER [FIRST]  15 covers' pages, from the FIRST (covers.py makes some)
 //!     cargo run --example colours -- live FOLDER            the picker, the app's theme and one page that fades
 //!     cargo run --example colours -- fade FOLDER [30 [30]]  times ten fades of a page of 30 rows beside one that stays
-//!     cargo run --example colours -- read FOLDER            what's read from each cover, as text, and how long it took
+//!     cargo run --example colours -- read FOLDER            what's read from each cover and how long it took, then the lowest contrasts
 
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
@@ -298,6 +298,7 @@ fn report(what: &str, frames: &[(f64, f64)], asking: &[f64], seconds: f64) {
 fn read(app: &adw::Application, folder: &str) {
     let (hold, folder) = (app.hold(), folder.to_owned());
     glib::spawn_future_local(async move {
+        let mut lowest = Mode::ALL.map(|m| (m, [21.0f64; 5]));
         for path in files(&folder) {
             let began = Instant::now();
             let look = look_of(&path).await;
@@ -312,6 +313,24 @@ fn read(app: &adw::Application, folder: &str) {
                 dark.accent_text,
                 light.top(),
                 light.scheme.primary
+            );
+            for (mode, worst) in &mut lowest {
+                let l = look.look(*mode);
+                let s = &l.scheme;
+                let mut is = |i: usize, c: f64| worst[i] = worst[i].min(c);
+                for g in l.grounds() {
+                    is(0, s.on_surface.contrast(g));
+                    is(1, s.on_surface.over(l.dim, g).contrast(g));
+                    is(2, l.accent_text.contrast(g));
+                }
+                is(3, s.primary.contrast(l.top()).min(s.primary.contrast(s.background)));
+                is(4, s.on_primary.contrast(s.primary));
+            }
+        }
+        for (mode, w) in lowest {
+            println!(
+                "{mode:?}: text {:.2}, dim {:.2}, accented {:.2}, button {:.2}, on button {:.2}",
+                w[0], w[1], w[2], w[3], w[4]
             );
         }
         drop(hold);
