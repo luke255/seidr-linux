@@ -2,27 +2,35 @@
 
 `crates/engine` does everything that needs a network, a disk or a clock. `crates/core` has the rules it goes by.
 Neither knows GTK. `Engine` (one per process) holds one of each part below; `app`'s
-`backend.rs` starts it, tells it about the network and the window, and gives it to pages (`backend::engine()`).
+`backend.rs` starts it, tells it about the network and the window, and gives it to pages (`backend::engine()`, or why it couldn't start).
 
 ## Work and the window
 
 - The engine has its own tokio runtime. GTK's main loop never runs its futures directly: anything that touches the network, a file or
-  a timer needs that runtime. `engine.spawn(future)` gives a `Task`, which can be awaited from GTK's loop
-  (`glib::spawn_future_local`). **Dropping a `Task` cancels it**; `detach()` lets it finish by itself. So a page keeps its load
-  in a field, and a newer load replaces the older.
+  a timer needs that runtime. `engine.spawn(future)` gives a `Task`, which can be awaited from GTK's loop (`glib::spawn_future_local`).
+  **Dropping a `Task` cancels it**; `detach()` lets it finish. So a page keeps its load in a field, and a newer load replaces the older.
 - State is a tokio `watch` (status, who's signed in, the listing), which can be awaited anywhere. One-off news is `Bus`:
-  `engine.bus.changes()`, `edits()`, `syncs()`. A listener that falls behind is told
-  "everything" rather than losing one.
+  `engine.bus.changes()`, `edits()`, `syncs()`. A listener that falls behind is told "everything" rather than losing one.
 - `engine.reloads(Page::Home)` says when a page should load again (the waits are in `core::load`).
 
 ## One client per login
 
 - `Login` is an address, a name and a `Secret`; none of them prints. `Who` is a login and what it is here: an `Account`
   (with its `AccountId`), a `Visitor` (Connect's guest, in memory only) or `Trying` (not kept yet).
-- `engine.client()` gives the `Client` of whoever's in use, `engine.clients.of(&who)` anybody's. Something made of several
+- `engine.client()` gives the `Client` of whoever's in use, `engine.client_of(&who)` anybody's. Something made of several
   requests takes one and keeps it, so switching account half-way can't finish it as someone else.
 - `engine.sign_in_as(Option<Who>)` and `engine.visitor(Option<Login>)` are the only ways the login in use changes. They hang up live
   events and forget what was in memory first. Accounts (A2) puts everything else away before calling them.
+
+## Pages use the library
+
+`engine.library` is what the server has, through the rules of whoever's looking (`core::shelf`, `core::kids`), pictures and lyrics too.
+Playlists, loves, stars, built-in lists and playlists' song ids are `watch`es: there from the last-seen copy at once, and emptied the moment
+somebody else signs in. `set_loved` and `set_starred` show at once and go back if the server says no. `engine.plays`: when each playlist was last played.
+
+**A kid's or the guest's login fails closed.** `client()` and `client_of()` refuse it (`Error::Limited`), and nothing shows until
+`library.set_kid_rules` has their lists. Code inside the engine can reach the raw client, and must go by the rules itself. Until job B6 is
+checked, `sign_in_as` and `visitor` refuse such a login outright.
 
 ## Strict and lenient are different types
 
@@ -55,7 +63,7 @@ A server on this computer is there whatever the network says. The player reports
 `Live` listens while `engine.look(true)` (the window's being looked at) or while anything holds a `Keeper`. It turns each event into
 `core::events::News`. What acts on them is a `Hook`, added with `engine.bus.hook(…)`: the library, kids, Listening now, sharing and one
 queue each fill in the methods they care about. While the window's seen, `Listing` is also fetched every minute, and says what
-changed. `engine.listing.open(id)` is how a page gets a playlist.
+changed. `listed` and `seen` are for playlist history: only what the server itself said, and never a visitor's.
 
 ## Files
 

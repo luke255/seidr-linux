@@ -122,3 +122,30 @@ SET-099	built	A1-client	As LIB-009
 SET-104	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
 SET-141	built	A1-client	limits.rs (OlderAndroidTest ported) and http Reply::up_to. The certificate file itself is A2's
 SET-142	built	A1-client	core address.rs, with OlderAndroidTest's ten cases
+LIB-049	blocked	A1-library	Waiting for A5's lists and search and B3's picker. Done: core shelf.rs, the one filter library.playlists() gives; our_own_messages_never_show, one_still_being_made_or_made_twice_doesnt_show; Wrapped! rules in core wrapped.rs against vectors/wrapped/stats.json
+LIB-050	blocked	A1-library	Waiting for the switches (B7), pages (A5) and kids' lists (B6). Done: library.set_show, kept per person, and set_kid_rules, both at once; switches_apply_at_once_and_are_each_persons_own, kids_bad_and_others_private_lists_each_have_a_switch
+LIB-051	blocked	A1-library	Waiting for A5 and D3 (Past years). Done: library.playlists(), wrapped() and the short name on its page; shelf.rs this_years_wrapped_shows_until_february
+LIB-052	blocked	A1-library	Waiting for A5's shelves and subtitles. Done: shelf::is_others, library.is_others
+LIB-053	blocked	A1-library	Waiting for B6 to load the lists and be checked; till then such logins are refused. Done: core kids.rs with KidRulesTest and vectors/library/kids.json; every Library answer goes through it, and Engine::client refuses; library/tests.rs without_rules_a_kid_sees_nothing, a_kid_sees_what_the_rules_allow, a_kids_or_guests_login_is_refused_everywhere_else
+LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_kids_lists_are_as_long_as_anybodys, and the numbers asked for in a_kid_sees_what_the_rules_allow
+LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
+LIB-056	blocked	A1-library	Waiting for B1 to call library.warm() after each sync. Done: 15 minutes, unmetered, smart ones every time, ours skipped; library/tests.rs keeps_every_playlists_songs; real Navidrome, the_library
+LIB-057	blocked	A1-library	Waiting for A5's pages and B2's badges. Done: read off the main thread on signing in; library/tests.rs what_was_seen_is_there_at_once_with_no_server
+LIB-058	built	A1-library	library.artists and albums; library/tests.rs artists_and_albums_are_remembered_until_the_music_changes (1,200 albums, three pages, asked once); real Navidrome, the_library. A5 puts them in its lists
+LIB-059	blocked	A1-library	Waiting for A5's hearts and B4's Loved page. Done: library.loved() and loved_songs(); library/tests.rs a_heart_changes_at_once_and_goes_back_if_it_fails; real Navidrome, the_library
+LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
+LIB-061	blocked	A1-library	Waiting for A5's star button. Done: library.set_starred; library/tests.rs stars (put back offline; Loved's stays, and survives a restart); each kind on a real Navidrome, the_library
+LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
+LIB-063	blocked	A1-library	The button is A5's. Done: library.can_star_playlists; library/tests.rs a_server_that_isnt_navidrome_cant_star_playlists
+LIB-064	blocked	A1-library	Waiting for B4 to say what goes in them (library.set_stock_maker). Done: when they're made, kept, dropped and hidden; library/tests.rs built_in_playlists
+LIB-065	blocked	A1-library	Waiting for B5's history to add its Hook. Done: Hook::listed and seen, only for what the server itself said; library/tests.rs history_hears_of_what_the_server_says_and_nothing_else
+LIB-066	built	A1-library	library.search, never kept (server/screens.rs); library/tests.rs searches_and_an_artists_best_known and a_kids_lists_are_as_long_as_anybodys; real Navidrome, the_library
+LIB-067	built	A1-library	library.top_songs; library/tests.rs searches_and_an_artists_best_known: ten by name, and a failure gives none
+LIB-068	blocked	A1-library	Waiting for A3 and A5 to call engine.plays.record, A5's order, and B7 to bring devices together with take. Done: library/tests.rs when_playlists_were_played
+LIB-069	built	A1-library	Left out on purpose: DECISIONS #13
+LIB-070	blocked	A1-library	Waiting for A5's lists to call i18n order.rs, as SET-137. Done: NameOrderTest, and vectors/library/sorting.json's names in sorts_as_android_does
+SET-097	blocked	A1-library	The warning is A2's login page. Done: core address::is_private with PlainHttpTest's addresses, and engine http::exposed(url), which looks the name up off the main thread; tests.rs only_plain_http_over_the_internet_is_exposed
+SET-102	blocked	A1-library	Waiting for B1 to sync what's asked for. Done: a burst within 1 s makes one ask; engine tests.rs everything_changed and a_playlist_and_loves_changed_elsewhere
+SET-103	blocked	A1-library	Waiting for A5's pages (engine.reloads) and A3 (Hook::music, for ReplayGain every 10 minutes). Done: albums and artists forgotten, and new kid rules announced only if they differ; library/tests.rs
+SET-144	blocked	A1-library	Waiting for B1 (sync dry run, replay), B3 (conflicts, offline edits) and B4 (built-in playlists). Done: tests/navidrome.rs, nine tests on a throwaway Navidrome that scripts/test-server.sh starts, skipped without it; it never uses anyone's own server or ~/.config/seidr
+LIB-043	blocked	A1-library	Now waiting only for A5's Home. The library holds loves and answers Hook::stars; library/tests.rs hears_of_loves_from_elsewhere, a_list_that_was_on_its_way_doesnt_undo_a_love
