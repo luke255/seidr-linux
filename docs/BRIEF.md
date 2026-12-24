@@ -3,8 +3,8 @@
 Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 
 **Off limits**
-- `../seidr` and `../seidr-tvos` are read-only, and other agents work there. Read Android's code from the frozen copy you're
-  given, not the live repo. Never run git, gradle or anything that writes there.
+- `../seidr` and `../seidr-tvos` are read-only, and other agents work there. Read Android's code from the frozen copy,
+  `~/.cache/seidr-linux/android`, not the live repo. Never run git, gradle or anything that writes there.
 - Never contact Luke's real server, phones, TV, speakers or Home Assistant. Don't read `~/.config/seidr`.
 - No remote, no push, nothing published. No `sudo`, `rpm-ostree` or host packages. Build with `tools/sdk.sh cargo …`.
 - Don't advertise `_seidr._tcp` or `_googlecast._tcp` on the network: real devices would list it. Use a test name.
@@ -29,9 +29,7 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 
 **Working**
 - Touch only the files your job names. Commit only if told to, only your own paths (`git commit -- <paths>`), never `git add -A`.
-- End commit messages with these two lines:
-  `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`
-  `Claude-Session: https://claude.ai/code/session_015p4Bo5CWhVzdX7anocidcP`
+- End commit messages with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Check library APIs in their source or docs (the cargo registry is on disk); don't trust memory.
 - Keep commands short without dropping any test or check: run parts that don't depend on each other at the same time in one call
   (two builds at once at most), and make a script that checks or measures finish in about a minute unless it needs longer to be right.
@@ -39,10 +37,13 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 - Final report: under 40 lines, result first.
 
 **Spend effort where it counts** (Luke, 24 December 2026: carry on, but don't throw tokens away)
-- Go deep where a mistake hurts: deleting files, losing plays or edits, logins, kids and guests, playback, protocols. There, tests
-  that try to break it, and an independent check of every row.
+- Do what Android does and no more: no extra safeguards, options or tools. The row says what; don't redo what's already built, so
+  search `crates/` (and `docs/parity/areas/CORE-DONE.md` for Connect, sharing and Cast) before writing a rule.
+- Go deep only where a mistake hurts: deleting files, losing plays or edits, logins, kids and guests, protocols. Those rows get an
+  independent check, once, when the phase is finished.
 - Everywhere else, build whole screens in one go, port Android's tests, drive the main path once, look at one contact sheet, move on. No
-  mutation tests, no hundred-run loops, no measuring what nobody will notice. One checker goes over each phase, in the finished app.
+  mutation tests, no hundred-run loops, no measuring what nobody will notice.
+- Get your job's rows with one `grep`, not whole area files. When a row waited only for what you've built, turn its `blocked` line into `built`.
 - Evidence in `status.tsv` is one short line. Don't reread files you've read, or print long outputs: filter them.
 
 **Building a job's rows**
