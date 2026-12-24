@@ -268,7 +268,7 @@ impl Search {
         let heading = gtk::Label::builder()
             .label(tr!(search_recent))
             .xalign(0.0)
-            .hexpand(true)
+            .wrap(true)
             .css_classes(["title-3"])
             .accessible_role(gtk::AccessibleRole::Heading)
             .build();
@@ -278,7 +278,12 @@ impl Search {
                 engine.choices.forget_searches();
             }
         });
-        let title = gtk::Box::builder().spacing(12).css_classes(["part-heading", "outside"]).build();
+        let title = adw::WrapBox::builder()
+            .child_spacing(12)
+            .justify(adw::JustifyMode::Spread)
+            .justify_last_line(true)
+            .css_classes(["part-heading", "outside"])
+            .build();
         title.append(&heading);
         title.append(&clear);
         let title = adw::Clamp::builder().maximum_size(1000).tightening_threshold(1000).child(&title).build();

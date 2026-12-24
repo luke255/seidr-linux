@@ -140,7 +140,7 @@ impl Collection {
 }
 
 /// Play or Shuffle for all of `songs`: the page's main button says what it does, the other's just its picture.
-pub fn play_button(songs: &Rc<Songs>, shuffles: bool, first: bool) -> gtk::Button {
+pub fn play_button_like(shuffles: bool, first: bool) -> gtk::Button {
     let (icon, words) = if shuffles {
         ("media-playlist-shuffle-symbolic", tr!(common_shuffle_play))
     } else {
@@ -153,6 +153,11 @@ pub fn play_button(songs: &Rc<Songs>, shuffles: bool, first: bool) -> gtk::Butto
         gtk::Button::builder().icon_name(icon).tooltip_text(words).css_classes(["circular", "play-other"]).build()
     };
     button.set_valign(gtk::Align::Center);
+    button
+}
+
+fn play_button(songs: &Rc<Songs>, shuffles: bool, first: bool) -> gtk::Button {
+    let button = play_button_like(shuffles, first);
     let songs = Rc::downgrade(songs);
     button.connect_clicked(move |_| {
         if let Some(songs) = songs.upgrade() {

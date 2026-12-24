@@ -106,6 +106,8 @@ struct Library {
     shelves: [Shelf; 3],
     shared: gtk::ToggleButton,
     grid: gtk::Button,
+    /// Around the controls: as wide as what's under them.
+    across: adw::Clamp,
     search: gtk::SearchBar,
     entry: gtk::SearchEntry,
     going: Going,
@@ -150,6 +152,7 @@ pub fn library(window: &Window) -> Page {
                 .visible(false)
                 .build(),
             grid: gtk::Button::new(),
+            across: adw::Clamp::new(),
             search: gtk::SearchBar::builder()
                 .child(&adw::Clamp::builder().maximum_size(500).child(&entry).build())
                 .build(),
@@ -241,10 +244,11 @@ fn load(this: &Rc<Library>, quiet: bool) {
 
 impl Library {
     fn build(self: &Rc<Self>, page: &Page) {
-        let controls = gtk::Box::builder().spacing(12).css_classes(["controls"]).build();
+        // On two lines if large text needs it.
+        let left = adw::WrapBox::builder().child_spacing(12).line_spacing(6).hexpand(true).build();
         for (part, shelf) in Part::ALL.into_iter().zip(&self.shelves) {
             self.stack.add_titled(shelf.loader.widget(), Some(part.name()), part.title());
-            controls.append(&shelf.orders.button);
+            left.append(&shelf.orders.button);
             shelf.loader.on_retry({
                 let weak = Rc::downgrade(self);
                 move || {
@@ -254,18 +258,19 @@ impl Library {
                 }
             });
         }
-        controls.append(&self.shared);
-        self.grid.set_hexpand(true);
-        self.grid.set_halign(gtk::Align::End);
+        left.append(&self.shared);
+        let controls = gtk::Box::builder().spacing(12).css_classes(["controls"]).build();
+        controls.append(&left);
+        self.grid.set_valign(gtk::Align::Start);
         self.grid.add_css_class("flat");
         controls.append(&self.grid);
-        let clamp = adw::Clamp::builder().maximum_size(1000).tightening_threshold(1000).child(&controls).build();
+        self.across.set_child(Some(&controls));
         self.search.connect_entry(&self.entry);
         self.search.set_key_capture_widget(Some(page));
         let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         body.append(&self.search);
         body.append(&switcher::new(&self.stack));
-        body.append(&clamp);
+        body.append(&self.across);
         body.append(&self.stack);
         page.loader().set_content(&body);
         page.loader().ready();
@@ -404,6 +409,9 @@ impl Library {
     fn lay_out(&self, grid: bool) {
         self.grid.set_icon_name(if grid { "view-list-symbolic" } else { "view-grid-symbolic" });
         self.grid.set_tooltip_text(Some(if grid { tr!(library_show_list) } else { tr!(library_show_grid) }));
+        let wide = if grid { 1600 } else { 1000 };
+        self.across.set_maximum_size(wide);
+        self.across.set_tightening_threshold(wide);
         for shelf in &self.shelves {
             shelf.store.remove_all();
             let clamp = adw::ClampScrollable::new();
@@ -411,7 +419,6 @@ impl Library {
                 // It gives its child its own: see `list::grid`.
                 clamp.set_vscroll_policy(gtk::ScrollablePolicy::Natural);
             }
-            let wide = if grid { 1600 } else { 1000 };
             clamp.set_maximum_size(wide);
             clamp.set_tightening_threshold(wide);
             if grid {

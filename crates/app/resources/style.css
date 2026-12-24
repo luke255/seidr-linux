@@ -53,6 +53,9 @@ hero .by.beside:dir(rtl) { margin-right: -12px; }
 .controls { padding: 0 18px; }
 .part-heading { margin: 12px 8px 6px; }
 .part-heading.outside { margin: 12px 20px 0; }
+.more { margin: 0 8px; }
+.filter:not(:checked):not(:hover) { background: none; }
+.full-art { padding: 24px; }
 .pills { padding: 0 0 6px; }
 .pills .kinds { margin: 0 12px; }
 

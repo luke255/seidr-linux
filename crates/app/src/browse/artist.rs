@@ -19,7 +19,7 @@ use seidr_i18n::tr;
 
 use super::{
     Going, Held,
-    collection::{self, play_button},
+    collection::{self, play_button_like},
     go,
     line::{self, Line},
     pictures::{self, Size},
@@ -78,10 +78,10 @@ pub fn artist(window: &Window, id: &str) -> Page {
     let title = gtk::Label::builder()
         .label(tr!(artist_popular))
         .xalign(0.0)
-        .css_classes(["title-3", "part-heading"])
+        .css_classes(["title-3", "part-heading", "outside"])
         .accessible_role(gtk::AccessibleRole::Heading)
         .build();
-    let more = gtk::Button::builder().css_classes(["flat"]).halign(gtk::Align::Start).build();
+    let more = gtk::Button::builder().css_classes(["flat", "more"]).halign(gtk::Align::Start).build();
     let around = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
     around.append(&title);
     around.append(&list);
@@ -115,10 +115,8 @@ pub fn artist(window: &Window, id: &str) -> Page {
         starred: RefCell::default(),
         shuffling: RefCell::default(),
     });
-    let button = play_button(&this.popular, true, true);
     // Their own: with no best known songs, everything they made has to be fetched first.
-    let shuffle = gtk::Button::builder().child(&button.child().expect("it says what it does")).build();
-    shuffle.set_css_classes(&["pill", "suggested-action"]);
+    let shuffle = play_button_like(true, true);
     let weak = Rc::downgrade(&this);
     shuffle.connect_clicked(move |_| {
         if let Some(this) = weak.upgrade() {
