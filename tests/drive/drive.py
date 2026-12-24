@@ -59,7 +59,7 @@ class Drive:
             json.dump(cfg, f)
         # A unit of its own, so systemd ends every process and clears up even if this, or all of it, is killed.
         subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={self.unit}", "-p", "KillMode=control-group",
-                        "-p", "TimeoutStopSec=3", "-p", "MemoryMax=4G", "-p", "OOMPolicy=kill",
+                        "-p", "TimeoutStopSec=3", "-p", "MemoryMax=4G", "-p", "OOMPolicy=kill", "-p", "OOMScoreAdjust=900",
                         "-p", f"StandardOutput=append:{self.kept}/logs/driver.log", "-p", f"StandardError=append:{self.kept}/logs/driver.log",
                         "-p", f"ExecStopPost=/usr/bin/python3 {HERE}/clean.py {self.name}", "--setenv=PATH=" + os.environ["PATH"],
                         sys.executable if sys.executable == "/usr/bin/python3" else "/usr/bin/python3",
