@@ -38,6 +38,13 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 - Say what you ran and what you saw. "Should work" isn't a result. If something failed, or you didn't try it, say so plainly.
 - Final report: under 40 lines, result first.
 
+**Spend effort where it counts** (Luke, 24 December 2026: carry on, but don't throw tokens away)
+- Go deep where a mistake hurts: deleting files, losing plays or edits, logins, kids and guests, playback, protocols. There, tests
+  that try to break it, and an independent check of every row.
+- Everywhere else, build whole screens in one go, port Android's tests, drive the main path once, look at one contact sheet, move on. No
+  mutation tests, no hundred-run loops, no measuring what nobody will notice. One checker goes over each phase, in the finished app.
+- Evidence in `status.tsv` is one short line. Don't reread files you've read, or print long outputs: filter them.
+
 **Building a job's rows**
 - You work in your own git worktree, on your own branch: commit there as often as you like, never on `main`. Whoever started you merges.
 - Rules and their tests first (port Android's tests; read `vectors/` where it covers the rule), then what uses them.

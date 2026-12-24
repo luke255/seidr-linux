@@ -116,7 +116,8 @@ such session is running, tell Luke.
 4. **Review:** another reads the code for bugs, then the job is merged once `check-done.py JOB` passes.
 5. **Luke:** at the end of each phase, a build to try and a short list of what needs human eyes or ears.
 
-Two or three jobs run at once at most, on parts that don't touch. Work is committed and `status.tsv` updated row by row, so a
+Two jobs run at once at most, on parts that don't touch. Risky rows are checked job by job, the rest once at the end of each
+phase (docs/BRIEF.md, "Spend effort where it counts"). Next: whatever gets a usable app soonest (A2, A3, A5, A6). Work is committed and `status.tsv` updated row by row, so a
 usage limit costs minutes, not a job.
 
 **Never test against Luke's real server.** Tests that write use the throwaway one. Real phones, speakers and the TV are only
