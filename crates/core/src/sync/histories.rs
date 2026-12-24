@@ -288,7 +288,7 @@ fn change(dice: &mut Dice, s: &mut Shelf, pool: &str) -> String {
     let song = *dice.pick(&SONGS);
     let who = dice.pick(&ACCOUNTS).0;
     let songs = some_songs(dice);
-    match dice.below(16) {
+    match dice.below(19) {
         0..=2 => {
             let shelf_has = s.playlists.contains_key(playlist);
             if shelf_has {
@@ -339,9 +339,14 @@ fn change(dice: &mut Dice, s: &mut Shelf, pool: &str) -> String {
             s.stock.insert(key, tracks(&songs));
             format!("{pool}: {who}'s Hot = {songs}")
         }
-        13 => {
-            let mia: HashSet<String> = SONGS.iter().filter(|_| dice.below(3) > 0).map(|s| s.to_string()).collect();
-            let mia = if dice.one_in(6) { HashSet::new() } else { mia };
+        13 | 16..=18 => {
+            // Often back to what it was a moment ago.
+            let mia = match dice.below(8) {
+                0..=2 => set("a b c d e f"),
+                3..=5 => set("a c e g"),
+                6 => HashSet::new(),
+                _ => SONGS.iter().filter(|_| dice.one_in(2)).map(|s| s.to_string()).collect(),
+            };
             let said = format!("{pool}: mia may have {:?}", mia.iter().collect::<BTreeSet<_>>());
             s.approved.insert("mia".into(), mia);
             said
@@ -352,7 +357,8 @@ fn change(dice: &mut Dice, s: &mut Shelf, pool: &str) -> String {
         }
         _ => {
             let (size, suffix) = (1000 + dice.below(3) as i64, *dice.pick(&["flac", "FLAC", "opus"]));
-            s.library.insert(song.into(), (size, suffix.into()));
+            let title = format!("Song {song}, take {}", dice.below(3));
+            s.library.insert(song.into(), (size, suffix.into(), title));
             format!("{pool}: {song} is now {size} bytes of {suffix}")
         }
     }
@@ -510,15 +516,24 @@ impl<H: Home> World<H> {
             let one = self.dice.below(2);
             let lie = match id.split(':').next().expect("a kind") {
                 "playlist" => {
-                    let lies =
-                        [Lie::Error, cut, Lie::NoSongs, Lie::Empty, Lie::NotFound, Lie::Unlisted, Lie::ListedEmpty];
+                    let lies = [
+                        Lie::Error,
+                        cut,
+                        Lie::NoSongs,
+                        Lie::Empty,
+                        Lie::NotFound,
+                        Lie::Unlisted,
+                        Lie::UnlistedError,
+                        Lie::ListedEmpty,
+                    ];
                     (*self.dice.pick(&lies), always)
                 }
-                "album" => match self.dice.below(5) {
+                "album" => match self.dice.below(6) {
                     0 => (Lie::NotFound, once(one)),
                     1 => (Lie::Empty, always),
                     2 => (Lie::NoSongs, always),
                     3 => (cut, always),
+                    4 => (Lie::NotFoundThenError, always),
                     _ => (Lie::Error, once(one)),
                 },
                 "starred" | "approved" if self.dice.one_in(2) => (Lie::Empty, once(one)),
@@ -555,7 +570,8 @@ impl<H: Home> World<H> {
         let server = self.servers[a.1].clone();
         let mut moments = vec![moment(&server, a.0)];
         let (mut waits, mut changes) = (0, 0);
-        let (dice, log, around) = (&mut self.dice, &mut self.log, &self.around);
+        let mut off = HashSet::new();
+        let (dice, log, around, home) = (&mut self.dice, &mut self.log, &self.around, &self.home);
         let out = drive(engine.sync(&mut self.files, &force), || {
             waits += 1;
             if waits > ends_at {
@@ -566,6 +582,13 @@ impl<H: Home> World<H> {
                 let said = change_server(dice, &mut server.now(), a.1);
                 log.push(format!("  meanwhile, {said}"));
                 moments.push(moment(&server, a.0));
+            }
+            // Holding the files, [`switch_off`] can't come in the middle. The store has to cope all the same.
+            if dice.one_in(25) {
+                let id = *dice.pick(&SOURCES);
+                log.push(format!("  meanwhile, {id} is switched off"));
+                home.account(a.0, a.1).remove_source(id).expect("removed");
+                off.insert(id.to_string());
             }
             if dice.one_in(12) {
                 let song = *dice.pick(&SONGS);
@@ -606,7 +629,7 @@ impl<H: Home> World<H> {
 
         // Every claim lost was rightly lost at some moment of the pass, and every one gained rightly gained.
         let after = claims_of(&*self.home);
-        for ((who, id), had) in before.iter().filter(|(k, _)| k.0 == a) {
+        for ((who, id), had) in before.iter().filter(|(k, _)| k.0 == a && !off.contains(&k.1)) {
             let has = after.get(&(*who, id.clone())).cloned().unwrap_or_default();
             for song in had.difference(&has) {
                 self.tally.claims_lost += 1;

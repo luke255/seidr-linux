@@ -86,8 +86,12 @@ pub enum Lie {
     NotFound,
     /// Left out of the listing.
     Unlisted,
+    /// The same, and asking for it fails, which isn't the same as "not found".
+    UnlistedError,
     /// Listed with 0 songs.
     ListedEmpty,
+    /// "Not found" the first time, and no answer after that.
+    NotFoundThenError,
 }
 
 /// What the server has. Tests change it as somebody using its web page would, and can have it lie.
@@ -100,8 +104,8 @@ pub struct Shelf {
     pub stock: BTreeMap<(String, String), Vec<ServerTrack>>,
     /// What each kid may have. Somebody who isn't here is no kid.
     pub approved: BTreeMap<String, HashSet<String>>,
-    /// The size and suffix of songs that aren't as [`track`] has them: see [`Shelf::same_everywhere`].
-    pub library: BTreeMap<String, (i64, String)>,
+    /// The size, suffix and title of songs that aren't as [`track`] has them: see [`Shelf::same_everywhere`].
+    pub library: BTreeMap<String, (i64, String, String)>,
     pub offline: bool,
     /// By source id (`listing` and `approved` too): the lie, and which answers it's told in, counted from 0.
     pub lies: HashMap<String, (Lie, std::ops::Range<usize>)>,
@@ -133,9 +137,10 @@ impl Shelf {
     pub fn same_everywhere(&mut self) {
         let lists = self.playlists.values_mut().map(|p| &mut p.tracks).chain(self.albums.values_mut());
         for t in lists.chain(self.starred.values_mut()).chain(self.stock.values_mut()).flatten() {
-            if let Some((size, suffix)) = self.library.get(&t.id) {
+            if let Some((size, suffix, title)) = self.library.get(&t.id) {
                 t.size = *size;
                 t.suffix = suffix.clone();
+                t.title = title.clone();
             }
         }
     }
@@ -176,7 +181,10 @@ impl Shelf {
         let lie = self.lies.get(what).filter(|(_, when)| when.contains(&n)).map(|(l, _)| *l);
         match lie {
             _ if self.offline => Err(FetchError::Failed("unreachable".into())),
-            Some(Lie::Error) => Err(FetchError::Failed("HTTP 500".into())),
+            Some(Lie::NotFoundThenError) if n == 0 => Err(FetchError::NotFound),
+            Some(Lie::Error | Lie::UnlistedError | Lie::NotFoundThenError) => {
+                Err(FetchError::Failed("HTTP 500".into()))
+            }
             Some(Lie::NotFound) => Err(FetchError::NotFound),
             lie => Ok(lie),
         }
@@ -225,7 +233,9 @@ impl SyncServer for Login {
         let mut s = self.server.now();
         s.ask("listing")?;
         let lie = |id: &str| s.lies.get(&format!("playlist:{id}")).map(|(l, _)| *l);
-        let seen = s.playlists.iter().filter(|(id, p)| Shelf::seen_by(p, &self.who) && lie(id) != Some(Lie::Unlisted));
+        let seen = s.playlists.iter().filter(|(id, p)| {
+            Shelf::seen_by(p, &self.who) && !matches!(lie(id), Some(Lie::Unlisted | Lie::UnlistedError))
+        });
         let listed = seen.map(|(id, p)| PlaylistInfo {
             id: id.clone(),
             changed: Some(format!("v{}", p.changed)),
