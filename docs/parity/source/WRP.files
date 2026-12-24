@@ -8,5 +8,7 @@ main/java/eu/bradshaw/seidr/ui/wrapped/WrappedBanner.kt
 main/java/eu/bradshaw/seidr/ui/wrapped/WrappedCard.kt
 main/java/eu/bradshaw/seidr/ui/wrapped/WrappedCover.kt
 main/java/eu/bradshaw/seidr/ui/wrapped/WrappedStory.kt
+main/java/eu/bradshaw/seidr/ui/wrapped/WrappedYear.kt
 test/java/eu/bradshaw/seidr/data/WrappedMakerTest.kt
 test/java/eu/bradshaw/seidr/data/WrappedRulesTest.kt
+test/java/eu/bradshaw/seidr/ui/wrapped/WrappedYearTest.kt

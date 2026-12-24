@@ -171,6 +171,20 @@ The code behaves; follow it, not the comment.
 4. **Uncertain:** disc headings are keyed `disc:N` (`ui/screens/AlbumScreen.kt:122`). An album whose discs aren't sent in order would repeat a key, which a lazy list
    treats as a crash. Settle with an album sorted that way.
 
+## Found in 3714b632 (1.22.0-beta.1: a look for every year's Wrapped!, covers uploaded)
+
+By reading the change against 4fd3204b, except W5 and W6, for which `WrappedYear.kt` itself was run on a desktop JVM. Nothing was run on a phone or a server.
+
+| Item | Where | What the user would see | Fix |
+| --- | --- | --- | --- |
+| W1, confirmed, low | `Graph.kt:175-176` | If uploading a cover fails, the exception skips the refresh, so a Wrapped! made a moment before (or a cover already given) doesn't show until something else reloads the lists | Refresh for `made` whatever `picture` does |
+| W2, confirmed, low | `data/WrappedMaker.kt:204-212` | One upload that keeps failing stops every one after it, and is drawn and sent again each hour for ever: a 4xx isn't told from no answer | Catch per playlist; remember a refusal |
+| W3, confirmed, low | `data/WrappedMaker.kt:185-187`, `Graph.kt:165-167` | "One taken off stays off" holds per device: take the picture off, and the next phone, or a reinstall, puts it back | Say so, or note it where all devices can see |
+| W4, confirmed, low (narrow) | `data/WrappedMaker.kt:195-209` | A picture chosen between the listing and the upload is replaced by the drawn cover. The gap grows with each earlier upload | Ask again about that playlist just before |
+| W5, uncertain, low | `ui/wrapped/WrappedYear.kt:167, 242-255` | The third ribbon of a fan year (it matters in 2000, 2014, 2021, 2035, 2056, 2063, 2091, 2098, and others outside the century) is 440 long, a multiple of the step of 4, to within a rounding error. If a phone's sin, cos or hypot rounds the last bit differently, its tip is 4 units of 600 shorter there. glibc's hypot does so for 2105 and 2147 | `s <= length + 0.001`, checking no year moves. To settle: run `WrappedYearTest` on a phone |
+| W6, confirmed, no effect today | `app/src/test/resources/wrapped-years.txt`, `WrappedYearTest.kt` | The file is 1 off the code in two colours (2009's fifth accent, 2028's third), which the test lets through. It doesn't cover card, ink, words, notches, ribbons' accents or the 28 pieces, so a change to those would pass | Record it again from the code, with those added |
+| W7, confirmed, cost only | `data/WrappedMaker.kt:193` | Each account signs in to Navidrome afresh and lists every playlist once an hour, all year, even with nothing to do | Use the shared client |
+
 ## What Linux should take from this
 
 - One error type for "out of reach" covering 502-504, web pages and timeouts; drop a play or an edit only on the server's own refusal.

@@ -5,12 +5,13 @@ desktop. Its own repo, no shared code. Rust, GTK4/libadwaita, GStreamer, SQLite,
 
 ## The feature list
 
-`docs/parity/areas/*.tsv` has 1,631 rows: what each feature does, how it's done here, and a check that proves it.
-1,600 are to build or hand to GNOME (27 of them wait on `DECISIONS.md`), 31 are dropped. It was made from Android commit
+`docs/parity/areas/*.tsv` has 1,649 rows: what each feature does, how it's done here, and a check that proves it.
+1,618 are to build or hand to GNOME (27 of them wait on `DECISIONS.md`), 31 are dropped. It was made from Android commit
 `docs/parity/android-commit` by ten agents, then corrected by five more working back from the source.
 
 Known limits: it comes from reading, not running. GTK, Flatpak and BlueZ advice in the `linux` column is untested.
-Android's uncommitted Wrapped! work (a fixed look for each year, covers uploaded as pictures) isn't in it yet.
+Each year's Wrapped! look was checked by running Android's code on a desktop, not on a phone; the numbers can match exactly,
+letters and edges can't (WRP-124). The tvOS comparison in `audit/` doesn't cover rows from WRP-111 on, or later changes.
 
 | Script | What it does |
 | --- | --- |
@@ -93,7 +94,7 @@ Sizes are rows to build. A job over 60 rows is split between agents, by screen o
 | --- | --- | --- | --- |
 | D1 | 34 | Google Cast | C2 |
 | D2 | 129 | Visualiser | A6, S0 |
-| D3 | 110 | Wrapped! and shared pictures | A5, A3 |
+| D3 | 128 | Wrapped! and shared pictures | A5, A3 |
 | D4 | 19 | Shared queues over Bluetooth | C5, S0 |
 
 **Phase E: finish.** Every row checked again in the installed Flatpak; animation, keyboard, screen reader and narrow-window
