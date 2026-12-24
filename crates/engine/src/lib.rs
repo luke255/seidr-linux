@@ -14,6 +14,7 @@ pub mod live;
 mod reach;
 pub mod server;
 pub mod session;
+pub mod sound;
 pub mod status;
 mod task;
 #[cfg(any(test, feature = "testing"))]

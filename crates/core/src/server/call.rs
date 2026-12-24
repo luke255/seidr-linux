@@ -211,13 +211,13 @@ impl Call {
         get("stream").with("id", id).with("format", "raw")
     }
 
-    /// An MP3 at a constant `kbps`, from `offset` seconds on, with an estimated length so it can be seeked by bytes.
+    /// An MP3 at a constant `kbps`, from `offset` seconds on. Android asks for an estimated length too, to seek by bytes.
+    /// We don't seek that way, and Navidrome cuts the end off to fit the estimate (80 ms of a 45 s song).
     pub fn converted(id: &str, kbps: u32, offset: u64) -> Call {
         get("stream")
             .with("id", id)
             .with("format", "mp3")
             .with("maxBitRate", kbps)
-            .with("estimateContentLength", true)
             .maybe("timeOffset", (offset > 0).then_some(offset))
     }
 
@@ -442,11 +442,8 @@ mod tests {
                 "POST reportPlayback mediaId=s&positionMs=1500&state=playing&mediaType=song&ignoreScrobble=true",
             ),
             (Call::stream("s"), "GET stream id=s&format=raw"),
-            (Call::converted("s", 192, 0), "GET stream id=s&format=mp3&maxBitRate=192&estimateContentLength=true"),
-            (
-                Call::converted("s", 192, 31),
-                "GET stream id=s&format=mp3&maxBitRate=192&estimateContentLength=true&timeOffset=31",
-            ),
+            (Call::converted("s", 192, 0), "GET stream id=s&format=mp3&maxBitRate=192"),
+            (Call::converted("s", 192, 31), "GET stream id=s&format=mp3&maxBitRate=192&timeOffset=31"),
             (Call::download("s"), "GET download id=s"),
             (Call::cover("c", 300), "GET getCoverArt id=c&size=300"),
         ];

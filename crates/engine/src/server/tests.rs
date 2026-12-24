@@ -436,7 +436,7 @@ async fn media_addresses() {
         format!("{}?{}", url.path(), own.join("&"))
     };
     assert_eq!(fields(client.stream("s")), "/nd/rest/stream.view?format=raw&id=s");
-    let low = "/nd/rest/stream.view?estimateContentLength=true&format=mp3&id=s&maxBitRate=192";
+    let low = "/nd/rest/stream.view?format=mp3&id=s&maxBitRate=192";
     assert_eq!(fields(client.converted("s", 192, 0)), low);
     assert_eq!(fields(client.converted("s", 192, 61)), format!("{low}&timeOffset=61"));
     assert_eq!(fields(client.download("s")), "/nd/rest/download.view?id=s");

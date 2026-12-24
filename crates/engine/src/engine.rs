@@ -18,6 +18,9 @@ use crate::live::{Live, Parts};
 use crate::reach::Reach;
 use crate::server::{Client, Clients, private_dir};
 use crate::session::{InUse, Kind, Who};
+use crate::sound::evenly::Evenly;
+use crate::sound::quality::Quality;
+use crate::sound::{Output, Sound};
 use crate::status::ServerStatus;
 use crate::task::{Task, Worker};
 
@@ -49,12 +52,24 @@ pub struct Setup {
     pub tls: ClientConfig,
     pub limits: Limits,
     pub pace: Pace,
+    /// What the system calls the app, for its sound settings.
+    pub app_id: String,
+    /// What music's played into instead of the system, in tests.
+    pub output: Option<Box<dyn Output>>,
 }
 
 impl Setup {
     pub fn new(dirs: Dirs, version: &str) -> Setup {
         let agent = format!("Seidr/{version}");
-        Setup { dirs, agent, tls: system_tls(), limits: Limits::default(), pace: Pace(1) }
+        Setup {
+            dirs,
+            agent,
+            tls: system_tls(),
+            limits: Limits::default(),
+            pace: Pace(1),
+            app_id: "eu.bradshaw.Seidr".into(),
+            output: None,
+        }
     }
 }
 
@@ -87,10 +102,14 @@ pub struct Engine {
     pub clients: Arc<Clients>,
     pub covers: Arc<Covers>,
     pub db: Db,
+    /// Even out volume.
+    pub evenly: Arc<Evenly>,
     pub http: Arc<Http>,
     pub listing: Arc<Listing>,
     pub live: Live,
     pub prefs: Prefs,
+    /// Plays music on this computer.
+    pub sound: Arc<Sound>,
     pub status: Arc<ServerStatus>,
     in_use: watch::Sender<InUse>,
     networks: watch::Sender<u32>,
@@ -112,7 +131,7 @@ impl Drop for Engine {
 
 impl Engine {
     pub fn start(setup: Setup) -> Result<Engine, StartError> {
-        let Setup { dirs, agent, tls, limits, pace } = setup;
+        let Setup { dirs, agent, tls, limits, pace, app_id, output } = setup;
         private_dir(&dirs.data)?;
         private_dir(&dirs.cache)?;
         // Left by a visitor when Seiðr was killed.
@@ -157,7 +176,22 @@ impl Engine {
             wakes: wakes.subscribe(),
             networks: networks.subscribe(),
         };
+        let speed = Arc::default();
+        let quality = Quality::new(prefs.clone(), status.clone(), work.clone(), Arc::clone(&speed));
+        let sound = Sound::start(crate::sound::Start {
+            worker: work.clone(),
+            status: status.clone(),
+            quality,
+            prefs: prefs.clone(),
+            speed,
+            streams: dirs.cache.join("streams"),
+            pace,
+            app_id,
+            output,
+        });
+        let evenly = Evenly::new(prefs.clone(), clients.clone(), in_use.subscribe(), &sound);
         let mut going = vec![
+            evenly.start(&work, &bus, pace),
             work.spawn(reach.run()),
             work.spawn(crate::clock::watch_wakes(wakes.clone())),
             work.spawn(sync_edits(bus.clone(), pace)),
@@ -168,10 +202,12 @@ impl Engine {
             clients,
             covers: Arc::new(Covers::new(dirs.cache.join("covers"))),
             db,
+            evenly,
             http,
             listing,
             live,
             prefs,
+            sound,
             status,
             in_use,
             networks,

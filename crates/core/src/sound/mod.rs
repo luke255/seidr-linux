@@ -4,6 +4,7 @@
 pub mod fade;
 pub mod loudness;
 pub mod next;
+pub mod outputs;
 pub mod quality;
 pub mod source;
 

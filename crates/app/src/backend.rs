@@ -27,7 +27,7 @@ pub fn engine() -> Rc<Engine> {
 pub fn start() -> Result<(), StartError> {
     let dirs =
         Dirs { data: glib::user_data_dir().join(config::APP_ID), cache: glib::user_cache_dir().join(config::APP_ID) };
-    let engine = Rc::new(Engine::start(Setup::new(dirs, config::VERSION))?);
+    let engine = Rc::new(Engine::start(Setup { app_id: config::APP_ID.into(), ..Setup::new(dirs, config::VERSION) })?);
     watch_network(&engine);
     ENGINE.set(Some(engine));
     Ok(())
