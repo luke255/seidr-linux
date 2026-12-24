@@ -13,7 +13,13 @@ use crate::{lock, random_hex};
 const MIGRATIONS: &[&str] = &[
     // 1: small settings (`Prefs`).
     "CREATE TABLE pref (store TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (store, key)) WITHOUT ROWID;",
+    // 2: offline sync.
+    crate::sync_store::SCHEMA_1,
 ];
+
+/// The versions that changed sync's tables: its tests open a full database of each.
+#[cfg(test)]
+pub(crate) const SYNC_VERSIONS: [usize; 1] = [2];
 
 #[derive(Debug)]
 pub enum DbError {
@@ -134,8 +140,13 @@ impl Prefs {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    /// As a Seiðr of that version would have left it.
+    pub(crate) fn open_at(file: &Path, version: usize) -> Db {
+        Db::ready(Connection::open(file).expect("file"), &MIGRATIONS[..version]).expect("opens")
+    }
 
     #[test]
     fn what_is_set_survives_a_restart() {
