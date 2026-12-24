@@ -5,7 +5,7 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 CACHE="$HOME/.cache/seidr-linux"; mkdir -p "$CACHE/cargo"
-exec flatpak run --share=network --filesystem="$REPO" --filesystem="$CACHE" \
+exec flatpak run --no-documents-portal --share=network --filesystem="$REPO" --filesystem="$CACHE" \
   --env=CARGO_HOME="$CACHE/cargo" --env=CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}" \
   ${SDK_ARGS:-} --devel --command=bash org.gnome.Sdk//51 -c \
   '. /usr/lib/sdk/rust-stable/enable.sh && cd "$0" && exec "$@"' "$PWD" "$@"
