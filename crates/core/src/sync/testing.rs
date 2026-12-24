@@ -100,6 +100,8 @@ pub struct Shelf {
     pub stock: BTreeMap<(String, String), Vec<ServerTrack>>,
     /// What each kid may have. Somebody who isn't here is no kid.
     pub approved: BTreeMap<String, HashSet<String>>,
+    /// The size and suffix of songs that aren't as [`track`] has them: see [`Shelf::same_everywhere`].
+    pub library: BTreeMap<String, (i64, String)>,
     pub offline: bool,
     /// By source id (`listing` and `approved` too): the lie, and which answers it's told in, counted from 0.
     pub lies: HashMap<String, (Lie, std::ops::Range<usize>)>,
@@ -125,6 +127,17 @@ impl Shelf {
             p.changed += u32::from(p.tracks.len() != had);
         }
         self.albums.values_mut().chain(self.starred.values_mut()).for_each(|l| l.retain(|t| t.id != song));
+    }
+
+    /// A server has one of each song, whatever list it's in.
+    pub fn same_everywhere(&mut self) {
+        let lists = self.playlists.values_mut().map(|p| &mut p.tracks).chain(self.albums.values_mut());
+        for t in lists.chain(self.starred.values_mut()).chain(self.stock.values_mut()).flatten() {
+            if let Some((size, suffix)) = self.library.get(&t.id) {
+                t.size = *size;
+                t.suffix = suffix.clone();
+            }
+        }
     }
 
     pub fn lie(&mut self, about: &str, lie: Lie) {
@@ -271,7 +284,7 @@ impl SyncServer for Login {
 }
 
 /// Where every account's sources and claims are kept, and every server's downloads.
-pub trait Home {
+pub trait Home: Send + Sync + 'static {
     type Store: SyncStore + Send + Sync + 'static;
     fn account(&self, owner: &str, pool: &str) -> Self::Store;
     /// Takes an account off this computer, with what it claimed. Its files wait for a sweep.

@@ -197,8 +197,11 @@ impl Trusted {
             let (n, of, listed) = (got.tracks.len(), got.song_count, info.song_count);
             return Err(format!("incomplete playlist response ({n} of {of}, listing {listed})"));
         }
+        // Empty with nothing to lose is allowed, but if the listing says otherwise, its timestamp isn't kept: the next pass
+        // asks again, rather than in a day.
+        let odd = got.tracks.is_empty() && !empty;
         let mut t = Trusted::new(source, got.tracks, now);
-        t.record.changed = got.changed.or_else(|| info.changed.clone());
+        t.record.changed = got.changed.or_else(|| info.changed.clone()).filter(|_| !odd);
         t.record.name = got.name;
         Ok(t)
     }

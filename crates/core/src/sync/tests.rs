@@ -944,6 +944,17 @@ fn an_empty_playlist_can_be_switched_on() {
 }
 
 #[test]
+fn a_new_playlist_that_only_looks_empty_is_asked_for_again() {
+    let mut d = Desk::new();
+    d.playlist("p", "a");
+    d.enable("playlist:p");
+    d.server.now().lie("playlist:p", Lie::Empty);
+    assert_eq!(d.sync().ok, ["playlist:p"]);
+    d.server.now().lies.clear();
+    assert_eq!(d.sync().queued, 1);
+}
+
+#[test]
 fn an_album_with_a_song_missing_is_not_trusted() {
     let mut d = desk("album:al", |d| d.album("al", "a b"));
     d.server.now().lie("album:al", Lie::Cut(1));
@@ -1101,4 +1112,17 @@ fn songs_download_in_the_order_they_came() {
 fn a_list_with_songs_missing_edits_nothing() {
     let cut = PlaylistFetch { name: "p".into(), changed: None, song_count: 3, tracks: tracks("a b") };
     assert_eq!(Whole::of(Pretend(cut)), None);
+}
+
+/// `SEIDR_HISTORIES=200000` for more; `SEIDR_SEED=42` for that one alone, with everything that happened in it.
+#[test]
+fn made_up_histories_never_lose_a_wanted_file() {
+    let var = |name: &str| std::env::var(name).ok().and_then(|v| v.parse::<u64>().ok());
+    if let Some(seed) = var("SEIDR_SEED") {
+        histories::histories(seed..seed + 1, 80, FakeHome::default);
+        return;
+    }
+    let tally = histories::histories(0..var("SEIDR_HISTORIES").unwrap_or(2000), 80, FakeHome::default);
+    println!("{tally:?}");
+    assert!(tally.is_varied(), "{tally:?}");
 }
