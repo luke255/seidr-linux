@@ -33,3 +33,12 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 - Check library APIs in their source or docs (the cargo registry is on disk); don't trust memory.
 - Say what you ran and what you saw. "Should work" isn't a result. If something failed, or you didn't try it, say so plainly.
 - Final report: under 40 lines, result first.
+
+**Building a job's rows**
+- You work in your own git worktree, on your own branch: commit there as often as you like, never on `main`. Whoever started you merges.
+- Rules and their tests first (port Android's tests; read `vectors/` where it covers the rule), then what uses them.
+- Each row gets a line in `docs/parity/status.tsv` when it's really done: `ID<TAB>built<TAB>your name<TAB>evidence`. Commit row by
+  row or in small groups, so a cut-off loses little. If it can't be done, `blocked` and why. Never drop one or call it "later".
+- Read `docs/parity/audit/android-bugs.md` for your area first and don't copy those bugs.
+- `scripts/check.sh` passes before you finish, with `CARGO_TARGET_DIR` your worktree's own.
+- New visible text: `tr!`, translated into all 25 languages. New crates: say why, then `build-aux/cargo-sources.py`.
