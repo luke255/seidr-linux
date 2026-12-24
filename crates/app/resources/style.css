@@ -98,7 +98,8 @@ button.face .face-picture {
 button.face:focus-visible { outline: none; }
 button.face:focus-visible .face-picture { outline-color: var(--window-fg-color); transform: scale(1.08); }
 button.face:hover .face-picture { transform: scale(1.04); }
-button.face .plus {
+button.face avatar.plus {
+  background-image: none;
   background: color-mix(in srgb, currentColor 10%, transparent);
   color: color-mix(in srgb, currentColor 65%, transparent);
 }
