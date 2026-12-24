@@ -7,8 +7,8 @@ Settled (Luke, 24 December 2026):
   **Nothing is created, pushed or published until Luke says it's ready.**
 - Ask before one sync deletes more than half of someone's downloads, and at least 50 (SYN-190). Android is to have it too.
 - Don't ask "Is this a kid's login?" when an account is added. A kid is never told their password: only a grown-up signs them in, as a kid
-  (Settings, Kids and guests, or over Connect), and their profile keeps the kid flag. So that flag must survive everything: restarts,
-  switching, a changed address, a replaced keyring, signing in again. A login nobody marked is an ordinary one, as on Android.
+  (Settings, Kids and guests, or over Connect), and their profile keeps the kid flag. That's all there is to it: the app remembers the
+  signed-in profile is a kid's, as on Android. Build and check no more than that.
 - He's seen the window and likes it. Playlists stay in Library, not the side bar. Now Playing covers the whole window. The player
   bar hides when nothing's queued: "a good call on a bigger screen", so show him the narrow one again when there's music in it.
 
