@@ -8,7 +8,10 @@ overcomplicated things and used too many tokens. When unsure, do what Android do
 **Where it is:** 225 of 1,638 rows built, 61 of them independently checked (`docs/parity/status.tsv`). On `main`, checks passing: the
 window and colours, the server client, signing in, sync rules, and the rules for Connect, sharing and Cast. No downloads yet.
 - `job/a3` (worktree `~/.cache/seidr-linux/worktrees/a3`): the player. Not merged.
-- `job/a5` (worktree `.../a5`): Home, Library, Search and pages. Just started, not merged.
+- `job/a5` (worktree `.../a5`, f514ee1): Home, Library, Search, album, artist and playlist pages, written but **never seen on screen**. It
+  builds and its unit tests pass; `scripts/check.sh` hasn't been run, main isn't merged in, and it has no lines in `status.tsv`.
+  Playing plugs in at one place, `crates/app/src/browse/play.rs` (`play::connect`). Not started: editing, downloads, Listening now, the Wrapped!
+  banner, share and profile pictures, Home's offline and kid notes. Next: run it against `tests/server/nd.py` and fix what shows.
 
 **Next, for something he can use:** finish and merge both, then the queue, then Now Playing (A6). `docs/PLAN.md` has the rest.
 Not independently checked: signing in, the fixes to the server client, the window and colours, the Connect rules.
