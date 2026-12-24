@@ -152,7 +152,7 @@ pub fn grid(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::Grid
         .factory(&cards(menu, false))
         .single_click_activate(true)
         .tab_behavior(gtk::ListTabBehavior::Item)
-        .min_columns(2)
+        .min_columns(1)
         .max_columns(12)
         // A card's least height is without its picture.
         .vscroll_policy(gtk::ScrollablePolicy::Natural)

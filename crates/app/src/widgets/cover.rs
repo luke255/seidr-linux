@@ -134,7 +134,14 @@ glib::wrapper! {
 impl Cover {
     /// `size` pixels across, or 0 to fill the width it's given.
     pub fn new(size: i32) -> Self {
-        glib::Object::builder().property("size", size).property("icon", "audio-x-generic-symbolic").build()
+        let cover: Self =
+            glib::Object::builder().property("size", size).property("icon", "audio-x-generic-symbolic").build();
+        if size > 0 {
+            // Square beside large text too, which makes a row taller.
+            cover.set_valign(gtk::Align::Center);
+            cover.set_halign(gtk::Align::Center);
+        }
+        cover
     }
 }
 

@@ -26,7 +26,7 @@ use crate::{
         hero::Hero,
         item::Item,
         list::{self, ListOptions, MenuFor},
-        shelf,
+        shelf, switcher,
     },
     window::Window,
 };
@@ -221,13 +221,7 @@ fn library(window: &Window) -> Page {
     parts.add_titled(&scrolled(artists.upcast_ref()), Some("artists"), tr!(library_tab_artists));
     let albums = list::grid(&store((0..400).map(album)), ListOptions { menu: Some(song_menu()), ..Default::default() });
     parts.add_titled(&scrolled(albums.upcast_ref()), Some("albums"), tr!(library_tab_albums));
-    let switcher = adw::InlineViewSwitcher::builder()
-        .stack(&parts)
-        .css_classes(["round"])
-        .halign(gtk::Align::Center)
-        .margin_top(6)
-        .margin_bottom(6)
-        .build();
+    let switcher = switcher::new(&parts);
     let find = gtk::SearchBar::builder().child(&gtk::SearchEntry::builder().hexpand(true).build()).build();
     let whole = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
     whole.append(&find);

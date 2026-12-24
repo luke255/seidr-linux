@@ -34,18 +34,24 @@ pub fn new(title: &str, items: &impl IsA<gio::ListModel>, see_all: Option<&str>,
     let heading = gtk::Label::builder()
         .label(title)
         .xalign(0.0)
-        .hexpand(true)
         .ellipsize(gtk::pango::EllipsizeMode::End)
         .css_classes(["title-3"])
         .accessible_role(gtk::AccessibleRole::Heading)
         .build();
-    let top = gtk::Box::builder().spacing(6).css_classes(["shelf-top"]).build();
+    // Large text in a small window puts the buttons on a line of their own, rather than cutting the title to nothing.
+    let top = adw::WrapBox::builder()
+        .child_spacing(6)
+        .justify(adw::JustifyMode::Spread)
+        .justify_last_line(true)
+        .css_classes(["shelf-top"])
+        .build();
     top.append(&heading);
+    let end = gtk::Box::builder().spacing(6).build();
     if let Some(action) = see_all {
         let all = gtk::Button::builder().label(tr!(home_see_all)).css_classes(["flat"]).build();
         all.set_detailed_action_name(action);
         all.update_property(&[gtk::accessible::Property::Label(&format!("{title}: {}", tr!(home_see_all)))]);
-        top.append(&all);
+        end.append(&all);
     }
     let adjustment = scroller.hadjustment();
     let arrows = gtk::Box::builder().spacing(6).valign(gtk::Align::Center).build();
@@ -85,7 +91,8 @@ pub fn new(title: &str, items: &impl IsA<gio::ListModel>, see_all: Option<&str>,
         arrows,
         move |a| arrows.set_visible(a.upper() > a.page_size() + 0.5)
     ));
-    top.append(&arrows);
+    end.append(&arrows);
+    top.append(&end);
 
     let shelf = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["shelf-whole"]).build();
     shelf.append(&top);
