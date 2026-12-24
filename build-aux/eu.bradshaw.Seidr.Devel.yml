@@ -1,0 +1,28 @@
+# The development Flatpak, installed beside the real one with its own id, name, icon and data.
+# Otherwise the same as build-aux/eu.bradshaw.Seidr.yml, which scripts/check.sh enforces.
+id: eu.bradshaw.Seidr.Devel
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: seidr
+
+# Only what the app uses today. A job that needs another adds it here with its reason (network, sound,
+# Bluetooth and the rest come with the features that use them).
+finish-args:
+  # Its window.
+  - --socket=wayland
+  # The same where there's no Wayland; ipc is shared memory for drawing, which X11 needs to be usable.
+  - --socket=fallback-x11
+  - --share=ipc
+  # Drawing with the graphics card.
+  - --device=dri
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    SEIDR_PROFILE: devel
+
+modules:
+  - seidr-module.yml

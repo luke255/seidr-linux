@@ -1,0 +1,23 @@
+# Seiðr itself, shared by both manifests.
+name: seidr
+buildsystem: simple
+build-options:
+  env:
+    CARGO_HOME: /run/build/seidr/cargo
+    CARGO_NET_OFFLINE: 'true'
+build-commands:
+  - cargo build --release --locked --package seidr
+  - cargo run --release --locked --package xtask -- install /app
+sources:
+  # Only what the build reads, so nothing else in the folder is copied or triggers a rebuild.
+  - type: dir
+    path: ..
+    skip:
+      - .flatpak-builder
+      - .git
+      - build
+      - docs
+      - prototypes
+      - target
+      - tests
+  - cargo-sources.json
