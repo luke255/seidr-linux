@@ -80,3 +80,40 @@ progressbar.thin > trough > progress { min-height: 3px; border-radius: 0; }
 .account-card { padding: 18px; }
 .dot { min-width: 8px; min-height: 8px; border-radius: 9999px; background-color: color-mix(in srgb, currentColor 35%, transparent); }
 .dot.online { background-color: var(--success-color); }
+
+/* Before the app: choosing who it is, and logging in. */
+.start-page { padding: 24px; }
+.start-ground {
+  background-image: linear-gradient(color-mix(in srgb, var(--container-bg-color) 55%, transparent), var(--window-bg-color));
+}
+button.face { padding: 6px; background: none; font-weight: normal; }
+button.face label { min-width: 0; }
+button.face .face-picture {
+  margin: 8px;
+  border-radius: 9999px;
+  outline: 4px solid transparent;
+  outline-offset: 4px;
+  transition: transform 150ms ease-out, outline-color 150ms ease-out;
+}
+button.face:focus-visible { outline: none; }
+button.face:focus-visible .face-picture { outline-color: var(--window-fg-color); transform: scale(1.08); }
+button.face:hover .face-picture { transform: scale(1.04); }
+button.face .plus {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.ready-pill {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  color: var(--accent-color);
+  background-color: color-mix(in srgb, var(--accent-bg-color) 16%, transparent);
+}
+/* Nothing moves for ever: it's for whoever has just looked. */
+.ready-dot {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 9999px;
+  background-color: var(--accent-color);
+  animation: breathe 2.2s ease-in-out 12;
+}
+@keyframes breathe { 50% { opacity: 0.3; } }

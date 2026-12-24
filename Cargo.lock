@@ -2096,6 +2096,8 @@ dependencies = [
  "seidr-core",
  "seidr-engine",
  "seidr-i18n",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

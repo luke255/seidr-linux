@@ -12,7 +12,9 @@ use seidr_core::route::{Route, Tab};
 use seidr_i18n::tr;
 
 use crate::{
-    about, config, nav,
+    about,
+    accounts::{self, Start},
+    config, nav,
     page::Page,
     player_bar::PlayerBar,
     preferences, screens,
@@ -21,7 +23,7 @@ use crate::{
     state::State,
     tab_pane::TabPane,
     toasts::Toasts,
-    welcome, whats_new,
+    whats_new,
     widgets::{list, offline},
 };
 
@@ -49,7 +51,10 @@ mod imp {
         #[property(get, set)]
         pub narrow: Cell<bool>,
         pub toasts: Toasts,
+        /// A page on the way in (`start`), or the app (`shell`). One of them at a time, and nothing behind it.
         pub outer: gtk::Stack,
+        pub start: adw::Bin,
+        pub start_back: RefCell<Option<Rc<dyn Fn()>>>,
         pub shell: OnceCell<Shell>,
         /// The tab that was already on before the press being handled.
         pub settled: Cell<Option<Tab>>,
@@ -70,9 +75,7 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             let window = self.obj();
-            let start = adw::NavigationView::new();
-            start.add(&welcome::page());
-            self.outer.add_named(&start, Some("welcome"));
+            self.outer.add_named(&self.start, Some("start"));
             window.set_content(Some(&self.outer));
             window.add_actions();
             window.listen();
@@ -203,6 +206,10 @@ impl Window {
 
     /// What covers the pages, then the page, then the tab. At Home's first page there's nowhere to go back to.
     pub fn back(&self) -> bool {
+        if !self.is_open() {
+            let back = self.imp().start_back.borrow().clone();
+            return back.inspect(|back| back()).is_some();
+        }
         let Some(shell) = self.imp().shell.get() else { return false };
         if shell.sheets.close_top() || self.pane(self.tab()).is_some_and(|pane| pane.back()) {
             return true;
@@ -224,6 +231,51 @@ impl Window {
         shell.tabs.set_visible_child_name(Tab::Home.name());
     }
 
+    // -- before the app
+
+    /// Whether the app itself is what shows.
+    fn is_open(&self) -> bool {
+        self.imp().outer.visible_child_name().as_deref() == Some("shell")
+    }
+
+    /// In place of the app: choosing who it is, logging in, or something in the way.
+    pub fn show_start(&self, start: &Start) {
+        let imp = self.imp();
+        // They could be somebody's, and they'd be on top.
+        for dialog in self.dialogs().iter::<adw::Dialog>().flatten().collect::<Vec<_>>() {
+            dialog.force_close();
+        }
+        imp.start_back.replace(start.back.clone());
+        imp.start.set_child(Some(&start.page));
+        imp.outer.set_visible_child_name("start");
+        self.look_open();
+        if let Some(focus) = &start.focus {
+            focus.grab_focus();
+        }
+    }
+
+    /// The app, for whoever's in use.
+    pub fn show_app(&self) {
+        let imp = self.imp();
+        if self.is_open() || imp.shell.get().is_none() {
+            return;
+        }
+        imp.outer.set_visible_child_name("shell");
+        imp.start.set_child(None::<&gtk::Widget>);
+        imp.start_back.take();
+        self.look_open();
+    }
+
+    /// What's only for somebody who's in.
+    fn look_open(&self) {
+        let open = self.is_open();
+        for name in ["tab", "search", "refresh", "settings", "library", "who", "sign-out"] {
+            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                action.set_enabled(open);
+            }
+        }
+    }
+
     fn account_changed(&self) {
         let imp = self.imp();
         let who = self.state().account().map(|account| account.id);
@@ -233,17 +285,14 @@ impl Window {
         }
         let signed_in = who.is_some();
         imp.who.replace(who);
-        for name in ["tab", "search", "refresh", "settings", "library"] {
-            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
-                action.set_enabled(signed_in);
-            }
-        }
         if signed_in && imp.shell.get().is_none() {
             self.build();
         } else {
             self.reset();
         }
-        imp.outer.set_visible_child_name(if signed_in { "shell" } else { "welcome" });
+        if self.is_gallery() {
+            self.show_app();
+        }
     }
 
     // -- making it
@@ -376,7 +425,7 @@ impl Window {
         let button = gtk::Button::builder()
             .child(&inside)
             .action_name("win.who")
-            .tooltip_text(tr!(accounts_who))
+            .tooltip_text(tr!(accounts_switch))
             .valign(gtk::Align::Center)
             .css_classes(["flat", "who"])
             .build();
@@ -389,7 +438,7 @@ impl Window {
                 name.set_label(&text);
                 avatar.set_text(Some(&text));
                 avatar.set_custom_image(account.and_then(|a| a.picture).as_ref());
-                let said = format!("{} {text}", tr!(accounts_who));
+                let said = format!("{}, {text}", tr!(accounts_switch));
                 button.update_property(&[gtk::accessible::Property::Label(&said)]);
             }
         );
@@ -477,13 +526,11 @@ impl Window {
             simple("settings", |window| preferences::dialog(window).present(Some(window))),
             simple("shortcuts", |window| shortcuts::dialog(window).present(Some(window))),
             simple("whats-new", |window| whats_new::dialog().present(Some(window))),
+            simple("who", |_| accounts::ask_who()),
+            simple("sign-out", accounts::ask_to_sign_out),
             simple("about", |window| about::dialog().present(Some(window))),
         ]);
-        for name in ["tab", "search", "refresh", "settings", "library"] {
-            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
-                action.set_enabled(false);
-            }
-        }
+        self.look_open();
         // Nothing in the queue, nothing to open.
         for name in ["now-playing", "queue"] {
             if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
@@ -523,7 +570,8 @@ impl Window {
         let keys = gtk::ShortcutController::new();
         for (trigger, does) in [
             ("Escape|<Alt>Left|Back", (|w| w.back()) as fn(&Self) -> bool),
-            ("space", |w| WidgetExt::activate_action(w, "win.play-pause", None).is_ok()),
+            // The music may be somebody else's, behind the picker.
+            ("space", |w| w.is_open() && WidgetExt::activate_action(w, "win.play-pause", None).is_ok()),
         ] {
             let action = gtk::CallbackAction::new(move |window, _| {
                 let done = window

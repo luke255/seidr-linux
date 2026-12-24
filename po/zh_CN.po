@@ -4455,3 +4455,85 @@ msgstr "向后滚动"
 msgctxt "shelf_next"
 msgid "Scroll forward"
 msgstr "向前滚动"
+
+#. The page shown when the desktop's keyring, where passwords are kept, is locked.
+#: linux
+msgctxt "keyring_title"
+msgid "Unlock your keyring"
+msgstr "解锁你的密钥环"
+
+#. Under keyring_title, while the desktop may be showing its own box for the keyring's password.
+#: linux
+msgctxt "keyring_waiting"
+msgid "Your login is in this computer's keyring. If a box asks for its password, enter it there."
+msgstr "你的登录信息保存在此电脑的密钥环中。如果出现询问密钥环密码的窗口，请在那里输入。"
+
+#. Under keyring_title, once the keyring has said no: its box was put away, or it's broken. Log out: of the desktop, not of Seiðr.
+#: linux
+msgctxt "keyring_shut"
+msgid "Your login is in this computer's keyring, and it won't open. You're still signed in, and nothing is lost. If trying again doesn't help, log out of the computer and in again."
+msgstr "你的登录信息保存在此电脑的密钥环中，但密钥环无法打开。你仍处于登录状态，没有丢失任何内容。如果重试无效，请注销电脑后重新登录。"
+
+#. Button under keyring_shut: a way in without the keyring, by typing the server password again.
+#: linux
+msgctxt "keyring_password"
+msgid "Enter password instead"
+msgstr "改为输入密码"
+
+#. Above the login form, when the desktop's keyring is a new one and the saved password went with the old one.
+#: linux
+msgctxt "keyring_replaced"
+msgid "This computer's keyring has been replaced, so enter your password once more. Nothing else is lost."
+msgstr "此电脑的密钥环已被替换，请再输入一次密码。其他内容都没有丢失。"
+
+#. Title of the page shown when the app's own files can't be used, so nothing works.
+#: linux
+msgctxt "start_failed"
+msgid "Seiðr can't start"
+msgstr "Seiðr 无法启动"
+
+#. Under start_failed. {error} is the system's own words.
+#: linux
+#, python-brace-format
+msgctxt "start_failed_folder"
+msgid "Its folder can't be used: {error}"
+msgstr "无法使用应用的文件夹：{error}"
+
+#. Under start_failed.
+#: linux
+msgctxt "start_failed_newer"
+msgid "Its data was saved by a newer version. Update Seiðr to open it."
+msgstr "数据由更新的版本保存。请更新 Seiðr 后再打开。"
+
+#. Under start_failed. {error} is the database's own words, in English.
+#: linux
+#, python-brace-format
+msgctxt "start_failed_data"
+msgid "Its data can't be read, and has been left as it is: {error}"
+msgstr "无法读取数据，已保持原样：{error}"
+
+#. The {error} of account_connect_failed: "Couldn't connect to http://music.example.com: …"
+#: linux
+msgctxt "login_no_answer"
+msgid "nothing answered at that address"
+msgstr "该地址没有响应"
+
+#. The {error} of account_connect_failed: what's at that address isn't a music server, or a public Wi-Fi's own page answered.
+#: linux
+msgctxt "login_web_page"
+msgid "a web page answered, not a music server"
+msgstr "响应的是网页，而不是音乐服务器"
+
+#. The {error} of account_connect_failed, for something typed that can't be an address.
+#: linux
+msgctxt "login_bad_address"
+msgid "that isn't a web address"
+msgstr "这不是网址"
+
+#. In the question before signing out: what was changed with no connection, and still waits to be sent.
+#: linux
+#, python-brace-format
+msgctxt "accounts_sign_out_unsent"
+msgid "{count} change hasn't reached the server yet, and will be lost."
+msgid_plural "{count} changes haven't reached the server yet, and will be lost."
+msgstr[0] "有 {count} 项更改尚未送达服务器，将会丢失。"

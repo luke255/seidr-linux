@@ -11,7 +11,7 @@ use gtk::{gio, glib};
 use seidr_engine::secrets::Portal;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 
-use crate::{config, state::State};
+use crate::{accounts, config, state::State, window::Window};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -26,7 +26,6 @@ pub type Started = Result<Rc<Engine>, Rc<StartError>>;
 
 /// The one engine. Only from GTK's thread, between [`start`] and [`stop`]. The window opens either way: it's where
 /// the reason shows.
-#[allow(dead_code, reason = "job A2's: signing in, and the page that says why it can't start")]
 pub fn engine() -> Started {
     ENGINE.with_borrow(|e| e.clone().expect("the engine is started before any window"))
 }
@@ -93,7 +92,10 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
     let look = |w: &gtk::Window| {
         ENGINE.with_borrow(|e| {
             if let Some(Ok(e)) = e {
-                e.live.look(w.is_mapped() && !w.is_suspended());
+                let looking = w.is_mapped() && !w.is_suspended();
+                e.live.look(looking);
+                // On Wayland nobody says a window's minimised, only that it's out of sight.
+                if looking { e.accounts.came() } else { e.accounts.went() }
             }
         });
     };
@@ -103,9 +105,19 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
     window.connect_unmap(look);
 }
 
+/// Whatever `window` shows of the engine, from when there is one: after another try at starting it too.
+#[cfg_attr(feature = "gallery", allow(dead_code))]
+pub fn attend(window: &Window) {
+    follow_status(&window.state());
+    accounts::follow(window);
+    if let Ok(engine) = engine() {
+        engine.live.look(window.is_mapped() && !window.is_suspended());
+    }
+}
+
 /// Keeps `state` told whether the server's there: the Offline pill, and rows that can't play without it.
 #[cfg_attr(feature = "gallery", allow(dead_code))]
-pub fn follow_status(state: &State) {
+fn follow_status(state: &State) {
     let Ok(engine) = engine() else { return };
     let mut status = engine.status.watch();
     // It's nobody's to hold: it stops when the app does.

@@ -4,6 +4,7 @@
 #![cfg_attr(not(feature = "gallery"), allow(dead_code))]
 
 mod about;
+mod accounts;
 mod backend;
 mod banner;
 mod config;
@@ -20,7 +21,6 @@ mod state;
 mod tab_pane;
 mod theme;
 mod toasts;
-mod welcome;
 mod whats_new;
 mod widgets;
 mod window;
@@ -66,6 +66,11 @@ fn main() -> glib::ExitCode {
     app.connect_activate(|app| {
         show(app);
     });
+    #[cfg(devel)]
+    if std::env::args().nth(1).as_deref() == Some(accounts::stdin::OPTION) {
+        app.connect_startup(|_| accounts::stdin::read());
+        return app.run_with_args::<&str>(&[]);
+    }
     app.run()
 }
 
@@ -75,7 +80,7 @@ fn show(app: &adw::Application) -> Window {
         let window = Window::new(app);
         backend::follow(&window);
         #[cfg(not(feature = "gallery"))]
-        backend::follow_status(&window.state());
+        backend::attend(&window);
         #[cfg(feature = "gallery")]
         gallery::dress(&window);
         window

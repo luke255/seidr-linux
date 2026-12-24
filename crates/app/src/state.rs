@@ -41,6 +41,12 @@ mod imp {
         /// Settings → Advanced settings: shows more to change, and changes nothing.
         #[property(get, set)]
         pub advanced: Cell<bool>,
+        /// The keyring isn't working, so a login had to be kept without encryption.
+        #[property(get, set)]
+        pub unprotected: Cell<bool>,
+        /// What other devices call this one, while they can play here or sign it in (job C1). None while they can't.
+        #[property(get, set, nullable)]
+        pub welcomes_as: RefCell<Option<String>>,
         #[property(get)]
         pub playing: super::Playing,
     }
@@ -51,6 +57,8 @@ mod imp {
                 account: RefCell::default(),
                 online: Cell::new(true),
                 advanced: Cell::default(),
+                unprotected: Cell::default(),
+                welcomes_as: RefCell::default(),
                 playing: glib::Object::new(),
             }
         }

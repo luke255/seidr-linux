@@ -4477,3 +4477,86 @@ msgstr "Görgetés vissza"
 msgctxt "shelf_next"
 msgid "Scroll forward"
 msgstr "Görgetés előre"
+
+#. The page shown when the desktop's keyring, where passwords are kept, is locked.
+#: linux
+msgctxt "keyring_title"
+msgid "Unlock your keyring"
+msgstr "Oldd fel a kulcstartódat"
+
+#. Under keyring_title, while the desktop may be showing its own box for the keyring's password.
+#: linux
+msgctxt "keyring_waiting"
+msgid "Your login is in this computer's keyring. If a box asks for its password, enter it there."
+msgstr "A bejelentkezési adataid ennek a számítógépnek a kulcstartójában vannak. Ha egy ablak a jelszavát kéri, ott add meg."
+
+#. Under keyring_title, once the keyring has said no: its box was put away, or it's broken. Log out: of the desktop, not of Seiðr.
+#: linux
+msgctxt "keyring_shut"
+msgid "Your login is in this computer's keyring, and it won't open. You're still signed in, and nothing is lost. If trying again doesn't help, log out of the computer and in again."
+msgstr "A bejelentkezési adataid ennek a számítógépnek a kulcstartójában vannak, de az nem nyílik ki. Továbbra is be vagy jelentkezve, és semmi sem veszett el. Ha az újrapróbálás nem segít, jelentkezz ki a számítógépről, majd vissza."
+
+#. Button under keyring_shut: a way in without the keyring, by typing the server password again.
+#: linux
+msgctxt "keyring_password"
+msgid "Enter password instead"
+msgstr "Jelszó megadása inkább"
+
+#. Above the login form, when the desktop's keyring is a new one and the saved password went with the old one.
+#: linux
+msgctxt "keyring_replaced"
+msgid "This computer's keyring has been replaced, so enter your password once more. Nothing else is lost."
+msgstr "Ennek a számítógépnek a kulcstartóját lecserélték, ezért add meg újra a jelszavad. Semmi más nem veszett el."
+
+#. Title of the page shown when the app's own files can't be used, so nothing works.
+#: linux
+msgctxt "start_failed"
+msgid "Seiðr can't start"
+msgstr "A Seiðr nem tud elindulni"
+
+#. Under start_failed. {error} is the system's own words.
+#: linux
+#, python-brace-format
+msgctxt "start_failed_folder"
+msgid "Its folder can't be used: {error}"
+msgstr "Az alkalmazás mappája nem használható: {error}"
+
+#. Under start_failed.
+#: linux
+msgctxt "start_failed_newer"
+msgid "Its data was saved by a newer version. Update Seiðr to open it."
+msgstr "Az adatokat egy újabb verzió mentette. A megnyitásukhoz frissítsd a Seiðrt."
+
+#. Under start_failed. {error} is the database's own words, in English.
+#: linux
+#, python-brace-format
+msgctxt "start_failed_data"
+msgid "Its data can't be read, and has been left as it is: {error}"
+msgstr "Az adatok nem olvashatók, és változatlanul maradtak: {error}"
+
+#. The {error} of account_connect_failed: "Couldn't connect to http://music.example.com: …"
+#: linux
+msgctxt "login_no_answer"
+msgid "nothing answered at that address"
+msgstr "ezen a címen semmi sem válaszolt"
+
+#. The {error} of account_connect_failed: what's at that address isn't a music server, or a public Wi-Fi's own page answered.
+#: linux
+msgctxt "login_web_page"
+msgid "a web page answered, not a music server"
+msgstr "egy weboldal válaszolt, nem egy zeneszerver"
+
+#. The {error} of account_connect_failed, for something typed that can't be an address.
+#: linux
+msgctxt "login_bad_address"
+msgid "that isn't a web address"
+msgstr "ez nem webcím"
+
+#. In the question before signing out: what was changed with no connection, and still waits to be sent.
+#: linux
+#, python-brace-format
+msgctxt "accounts_sign_out_unsent"
+msgid "{count} change hasn't reached the server yet, and will be lost."
+msgid_plural "{count} changes haven't reached the server yet, and will be lost."
+msgstr[0] "{count} módosítás még nem jutott el a szerverre, és elvész."
+msgstr[1] "{count} módosítás még nem jutott el a szerverre, és elvész."

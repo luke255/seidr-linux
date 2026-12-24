@@ -58,6 +58,7 @@ pub fn variables(look: &Look) -> String {
     // Material's, for what libadwaita has no word for.
     set(&["tonal-bg-color"], s.secondary_container, 1.0);
     set(&["tonal-fg-color"], s.on_secondary_container, 1.0);
+    set(&["container-bg-color"], s.primary_container, 1.0);
     set(&["outline-color"], s.outline, 1.0);
     let _ = write!(css, "--dim-opacity:{:.0}%;", look.dim * 100.0);
     css

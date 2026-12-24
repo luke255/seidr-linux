@@ -4500,3 +4500,87 @@ msgstr "Deslocar para trás"
 msgctxt "shelf_next"
 msgid "Scroll forward"
 msgstr "Deslocar para a frente"
+
+#. The page shown when the desktop's keyring, where passwords are kept, is locked.
+#: linux
+msgctxt "keyring_title"
+msgid "Unlock your keyring"
+msgstr "Desbloqueia o teu chaveiro"
+
+#. Under keyring_title, while the desktop may be showing its own box for the keyring's password.
+#: linux
+msgctxt "keyring_waiting"
+msgid "Your login is in this computer's keyring. If a box asks for its password, enter it there."
+msgstr "Os teus dados de acesso estão no chaveiro deste computador. Se uma janela pedir a palavra-passe dele, escreve-a aí."
+
+#. Under keyring_title, once the keyring has said no: its box was put away, or it's broken. Log out: of the desktop, not of Seiðr.
+#: linux
+msgctxt "keyring_shut"
+msgid "Your login is in this computer's keyring, and it won't open. You're still signed in, and nothing is lost. If trying again doesn't help, log out of the computer and in again."
+msgstr "Os teus dados de acesso estão no chaveiro deste computador, e ele não abre. A tua sessão continua iniciada e nada se perdeu. Se tentar de novo não resolver, termina a sessão do computador e volta a iniciá-la."
+
+#. Button under keyring_shut: a way in without the keyring, by typing the server password again.
+#: linux
+msgctxt "keyring_password"
+msgid "Enter password instead"
+msgstr "Escrever a palavra-passe"
+
+#. Above the login form, when the desktop's keyring is a new one and the saved password went with the old one.
+#: linux
+msgctxt "keyring_replaced"
+msgid "This computer's keyring has been replaced, so enter your password once more. Nothing else is lost."
+msgstr "O chaveiro deste computador foi substituído, por isso escreve a tua palavra-passe mais uma vez. Nada mais se perdeu."
+
+#. Title of the page shown when the app's own files can't be used, so nothing works.
+#: linux
+msgctxt "start_failed"
+msgid "Seiðr can't start"
+msgstr "O Seiðr não consegue iniciar"
+
+#. Under start_failed. {error} is the system's own words.
+#: linux
+#, python-brace-format
+msgctxt "start_failed_folder"
+msgid "Its folder can't be used: {error}"
+msgstr "A pasta da app não pode ser usada: {error}"
+
+#. Under start_failed.
+#: linux
+msgctxt "start_failed_newer"
+msgid "Its data was saved by a newer version. Update Seiðr to open it."
+msgstr "Os dados foram guardados por uma versão mais recente. Atualiza o Seiðr para os abrir."
+
+#. Under start_failed. {error} is the database's own words, in English.
+#: linux
+#, python-brace-format
+msgctxt "start_failed_data"
+msgid "Its data can't be read, and has been left as it is: {error}"
+msgstr "Os dados não podem ser lidos e foram deixados como estão: {error}"
+
+#. The {error} of account_connect_failed: "Couldn't connect to http://music.example.com: …"
+#: linux
+msgctxt "login_no_answer"
+msgid "nothing answered at that address"
+msgstr "nada respondeu nesse endereço"
+
+#. The {error} of account_connect_failed: what's at that address isn't a music server, or a public Wi-Fi's own page answered.
+#: linux
+msgctxt "login_web_page"
+msgid "a web page answered, not a music server"
+msgstr "respondeu uma página web, não um servidor de música"
+
+#. The {error} of account_connect_failed, for something typed that can't be an address.
+#: linux
+msgctxt "login_bad_address"
+msgid "that isn't a web address"
+msgstr "isso não é um endereço web"
+
+#. In the question before signing out: what was changed with no connection, and still waits to be sent.
+#: linux
+#, python-brace-format
+msgctxt "accounts_sign_out_unsent"
+msgid "{count} change hasn't reached the server yet, and will be lost."
+msgid_plural "{count} changes haven't reached the server yet, and will be lost."
+msgstr[0] "{count} alteração ainda não chegou ao servidor e vai perder-se."
+msgstr[1] "{count} alterações ainda não chegaram ao servidor e vão perder-se."
+msgstr[2] "{count} alterações ainda não chegaram ao servidor e vão perder-se."
