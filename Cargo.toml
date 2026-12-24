@@ -18,6 +18,8 @@ seidr-i18n = { path = "crates/i18n" }
 adw = { package = "libadwaita", version = "0.9.2", features = ["v1_10", "gtk_v4_24"] }
 gtk = { package = "gtk4", version = "0.11.5", features = ["v4_24"] }
 glib-build-tools = "0.22.8"
+# In the order it came, so a smart playlist's rules go back as they were.
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [workspace.lints.rust]
 # A crate that must have it (projectM, say) allows it in the one module that does, with a reason.

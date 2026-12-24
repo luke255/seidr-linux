@@ -10,3 +10,10 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[features]
+# The made-up server and histories for sync (`sync::testing`), for engine's tests.
+testing = []

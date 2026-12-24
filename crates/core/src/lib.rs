@@ -3,4 +3,5 @@
 
 pub mod changelog;
 pub mod format;
+pub mod sync;
 pub mod version;
