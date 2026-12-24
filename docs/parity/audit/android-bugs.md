@@ -185,6 +185,13 @@ By reading the change against 4fd3204b, except W5 and W6, for which `WrappedYear
 | W6, confirmed, no effect today | `app/src/test/resources/wrapped-years.txt`, `WrappedYearTest.kt` | The file is 1 off the code in two colours (2009's fifth accent, 2028's third), which the test lets through. It doesn't cover card, ink, words, notches, ribbons' accents or the 28 pieces, so a change to those would pass | Record it again from the code, with those added |
 | W7, confirmed, cost only | `data/WrappedMaker.kt:193` | Each account signs in to Navidrome afresh and lists every playlist once an hour, all year, even with nothing to do | Use the shared client |
 
+### Found while recording `vectors/` (run on a desktop JVM, not a phone)
+
+| Bug | Where | What | Linux |
+| --- | --- | --- | --- |
+| V1, confirmed on a JVM, low | `connect/ConnectKeys.code`, `data/LyricsOffsets.format` | Both format with the phone's locale: in Arabic (Egypt) or Persian the six-digit code and the lyrics comment come out in those digits. A JVM can't read that comment back; a phone's might | Always write ASCII digits; accept the others when reading |
+| V2, confirmed on a JVM, uncertain it matters | `stableCoverId` | `dc-4gH2:12_65a1b2c3` gives `dc-4gH2:12`, not the album's `al-4gH2`. Only matters if Navidrome puts a stamp on disc cover ids | Check what Navidrome sends |
+
 ## What Linux should take from this
 
 - One error type for "out of reach" covering 502-504, web pages and timeouts; drop a play or an edit only on the server's own refusal.
