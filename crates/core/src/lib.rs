@@ -2,19 +2,26 @@
 //! clock of its own; whoever calls passes those in. Android's unit tests are ported beside each rule.
 
 pub mod address;
+pub mod art_pages;
+pub mod cast;
 pub mod changelog;
+pub mod connect;
 pub mod events;
 pub mod format;
 pub mod kids;
+pub mod listening;
 pub mod listing;
 pub mod load;
 pub mod lyrics;
 pub mod names;
 pub mod palette;
+pub mod route;
 pub mod server;
+pub mod share;
 pub mod shelf;
 pub mod star;
 pub mod status;
 pub mod stock;
+pub mod synced;
 pub mod version;
 pub mod wrapped;

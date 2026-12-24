@@ -9,6 +9,10 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Opens on made-up music, with every shared piece in every state: `cargo run --features gallery` (docs/UI.md).
+gallery = []
+
 [dependencies]
 adw.workspace = true
 gtk.workspace = true

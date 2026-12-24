@@ -35,7 +35,6 @@ LIB-229	blocked	check-F1	Had no line in this file. No projectM binding in crates
 SET-144	blocked	check-F1	Had no line in this file. There's no live server test in crates/ and no server client yet (A1) for one to use
 SET-145	blocked	check-F1	Had no line in this file. No `demo` cargo feature or id exists; what it would fix in place (position, devices, shuffle) isn't built yet
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
-LIB-202	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Decided: follow GNOME (DECISIONS #3). Done: light and dark versions of all 18, Neutral and cover pages; the gallery follows a live switch both ways
 LIB-203	blocked	A4-colours	Waiting for accounts and settings sync (A2, B7), for the phone following and Red when signed out. Done: all 18 choices, their dark colours equal to Android's own code in every role (vectors/palette/palette.txt), seen in the gallery
 LIB-204	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Done: in the gallery, changing GNOME's accent blue, green, slate, purple changed the app each time without a restart; slate stays grey; no accent gives Red
 LIB-205	blocked	A4-colours	Waiting for Home and album pages (A5). Done: in the gallery Neutral is plain #121212 beside a page in its cover's colours
@@ -61,7 +60,6 @@ SET-011	blocked	A4-colours	Waiting for accounts, stored settings and sync (A2, B
 SET-012	blocked	A4-colours	Waiting for Preferences (B7) to hold it. Done: theme::ColourPicker, in the gallery: Tab in, arrows move the choice, the name and the app follow; dark and light
 SET-013	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Also the stored and synced value (B7). Done: follows the accent live; with no accent System is hidden and Red ticked, seen in the gallery
 SET-014	blocked	A4-colours	Waiting for Preferences and settings sync (B7)
-SET-015	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Decided: follow GNOME (DECISIONS #3), as LIB-202
 LIB-001	built	A1-client	engine server/tests.rs signs_every_request_afresh_under_a_path, with_nobody_signed_in_nothing_is_asked
 LIB-002	built	A1-client	The same test under /music/; core call.rs; native addresses in native_writes
 LIB-003	built	A1-client	engine server/tests.rs writes_are_forms_and_as_long_as_they_like; tests/navidrome.rs (real 0.66.0) edits_a_playlist reorders 2,000 songs in one POST
@@ -149,3 +147,49 @@ SET-102	blocked	A1-library	Waiting for B1 to sync what's asked for. Done: a burs
 SET-103	blocked	A1-library	Waiting for A5's pages (engine.reloads) and A3 (Hook::music, for ReplayGain every 10 minutes). Done: albums and artists forgotten, and new kid rules announced only if they differ; library/tests.rs
 SET-144	blocked	A1-library	Waiting for B1 (sync dry run, replay), B3 (conflicts, offline edits) and B4 (built-in playlists). Done: tests/navidrome.rs, nine tests on a throwaway Navidrome that scripts/test-server.sh starts, skipped without it; it never uses anyone's own server or ~/.config/seidr
 LIB-043	blocked	A1-library	Now waiting only for A5's Home. The library holds loves and answers Hook::stars; library/tests.rs hears_of_loves_from_elsewhere, a_list_that_was_on_its_way_doesnt_undo_a_love
+LIB-080	built	A4-shell	gallery in the driver: tabs by click and Alt+1/2/3 at 360, 800, 1280, 1920
+LIB-081	built	A4-shell	gallery in the driver: Artists scrolled 15 notches, off to Home and back: same place; an open page stays open too
+LIB-082	built	A4-shell	gallery in the driver: Escape and Alt+Left step back, focus returns to the row; Escape on Library goes Home, on Home does nothing. The mouse's back button is wired but the driver can't press it
+LIB-083	built	A4-shell	gallery in the driver: one-finger swipe goes back from a first page and from a stacked one. Touchpad swipe not tried
+LIB-084	built	A4-shell	DECISIONS #4: a bar along the bottom that opens Now Playing; hidden with an empty queue; narrow keeps song, play, next and a thin line
+LIB-085	built	A4-shell	gallery in the driver: cog at the side bar's foot, menu, Ctrl+comma
+LIB-086	blocked	A4-shell	Waiting for A2 (accounts): the picker, as the window's `who` action. Built: the avatar button in the side bar's foot and, narrow, the header
+LIB-087	built	A4-shell	gallery in the driver: under 600sp the tabs go to the bottom; 360 px at 200% text fits
+LIB-088	built	A4-shell	gallery in the driver: side bar with labels at 800 and up
+LIB-089	built	A4-shell	gallery in the driver: from 920sp the list stays beside the page, its row marked; a second click replaces; resizing with a page open keeps it
+LIB-090	built	A4-shell	gallery in the driver: Go to album from the queue closes the queue and Now Playing
+LIB-091	blocked	A4-shell	Waiting for A5: the real Library page. Built: win.library::albums from See all, tried in the gallery
+LIB-092	blocked	A4-shell	Waiting for A2: real accounts. Built: another account id throws every page away, starts at Home and closes Settings; tried in the gallery
+LIB-093	blocked	A4-shell	Waiting for B2 (Downloads page) and A3 (MPRIS Raise, the notifications). Built: app.now-playing and app.open-downloads, which make the window if it's closed; not pressed yet
+LIB-094	built	A4-shell	A covered window is child-invisible; Now Playing open and paused uses 0.4% CPU
+LIB-095	built	A4-shell	gallery in the driver: pulled down by touch, Escape, and the arrow
+LIB-096	built	A4-shell	gallery in the driver: opening a page lands on Shuffle, first load or replaced; back returns to the row; a sheet keeps Tab inside. Orca not run
+LIB-097	built	A4-shell	gallery in the driver: each shortcut pressed except Ctrl+W, Ctrl+N and Ctrl+R; Space types in the search box and plays from a row; the shortcuts window lists them
+LIB-098	built	A4-shell	gallery in the driver: rings seen on rows, cards, the coloured Shuffle button and coloured pages
+LIB-099	built	A4-shell	header and shelf title scroll into view with focus (widgets/list.rs, shelf.rs); End and Home in 5000 songs
+LIB-100	built	A4-shell	gallery in the driver: 250 Downs in a row through 5000 songs, focus on the row it should be. The driver can't make a key repeat by itself
+LIB-101	built	A4-shell	Opening a sheet moves the keyboard into it, out of any text box; fields are GTK's own
+LIB-102	built	A4-shell	gallery in the driver: long press by touch opens the menu, nothing chosen on release
+LIB-103	built	A4-shell	gallery in the driver: two quick messages: only the second shows; one from Now Playing shows over it
+LIB-104	built	A4-shell	gallery in the driver: Undo pressed, and undone; 5 s, high priority
+LIB-105	blocked	A4-shell	Waiting for B1 and B3: real edits. Built: Toasts::edited with Android's words for applied, queued, conflict and failed; each shown in the gallery but queued and conflict
+LIB-106	built	A4-shell	gallery in the driver: spinner, failure, Try again, nothing there; waits 300 ms before a spinner
+LIB-107	blocked	A4-shell	Waiting for A5: pages that load. Built: F5, Ctrl+R and Refresh reach the page that's showing, with a small spinner in its header. No pull by touch (optional in the row)
+LIB-108	blocked	A4-shell	Waiting for A2: nobody can sign in yet, so it's not been seen with a real server. Built: titles, and Offline in the side bar, or under the title when narrow, after a second; follows the engine's status
+LIB-201	built	A4-shell	core/art_pages.rs with Android's ArtPagesTest ported; swiping the cover changes the song. The screen it sits in is A6's
+LIB-202	built	A4-shell	theme::install at startup and every page in a TintedPage; gallery looked at light and dark, coloured page beside a plain one, switched live
+LIB-225	built	A4-shell	12px on highlights, art inside 12 less the padding (style.css)
+SET-001	built	A4-shell	gallery in the driver: order as Android's, by preferences::Part; parts with no rows yet don't show. The rows come with their own jobs
+SET-002	built	A4-shell	AdwActionRow and AdwSwitchRow; German and 360 px looked at
+SET-003	built	A4-shell	gallery in the driver: menu, Ctrl+comma and the cog
+SET-004	built	A4-shell	Nothing to build: GNOME Software announces updates
+SET-005	blocked	A4-shell	Waiting for A2: the real account. Built: the card, its picture, server and status dot with a name for screen readers
+SET-006	blocked	A4-shell	Waiting for A2: kid and guest accounts. Built: a kid's Settings leave out Kids and Reporting; a guest's card has no Sign in a device. The wording waits for the logins
+SET-008	blocked	A4-shell	Waiting for C1 (Sign in a device) and A2 (Sign out and its question). Built: both buttons, as window actions
+SET-009	built	A4-shell	gallery in the driver: switched on with everything above growing: it stays in view with the keyboard on it
+SET-010	blocked	A4-shell	Waiting for B7: kept and synced with the person's settings. Built: the switch, in memory only
+SET-015	built	A4-shell	as LIB-202; the picker is in Settings, Appearance
+SET-091	blocked	A4-shell	Waiting for A2: as LIB-092
+SET-095	blocked	A4-shell	Waiting for A3 and A5: the search provider and `seidr --play` need playback and search. Nothing of it is in the window
+SET-101	blocked	A4-shell	Waiting for B1: nothing syncs yet. Nothing of it is in the window
+SET-108	built	A4-shell	Every long list is a GtkListView or GtkGridView (docs/UI.md); see LIB-100

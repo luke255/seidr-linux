@@ -2,5 +2,12 @@
 <gresources>
   <gresource prefix="/eu/bradshaw/Seidr">
     <file compressed="true" preprocess="xml-stripblanks">banner.svg</file>
+    <!-- AdwApplication loads this, and finds the icons, by itself. -->
+    <file compressed="true">style.css</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-cloud-off-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-downloaded-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-library-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-playing-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-queue-symbolic.svg</file>
   </gresource>
 </gresources>
