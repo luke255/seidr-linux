@@ -56,7 +56,7 @@ impl Reach {
                     () = ping => false,
                     // A dead connection could hold it for a minute, so these start it over.
                     _ = self.in_use.changed() => true,
-                    _ = self.wakes.changed() => { self.http.renew(); true }
+                    _ = self.wakes.changed() => true,
                     _ = self.networks.changed() => { self.settle().await; true }
                 };
                 continue;
@@ -69,7 +69,7 @@ impl Reach {
                     look = true;
                 }
                 _ = doubts.changed() => look = true,
-                _ = self.wakes.changed() => { self.http.renew(); look = true }
+                _ = self.wakes.changed() => look = true,
                 _ = self.networks.changed() => { self.settle().await; look = true }
                 _ = status.changed() => {}
                 () = tokio::time::sleep(self.pace.of(AGAIN)), if trying => look = true,

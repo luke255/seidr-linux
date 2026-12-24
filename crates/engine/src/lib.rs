@@ -4,6 +4,10 @@
 
 pub mod accounts;
 pub mod bus;
+#[cfg(test)]
+mod check_a1;
+#[cfg(test)]
+mod check_a1_nd;
 pub mod clock;
 pub mod covers;
 pub mod db;
@@ -18,6 +22,8 @@ pub mod secrets;
 pub mod server;
 pub mod session;
 pub mod status;
+pub mod sync_server;
+pub mod sync_store;
 mod task;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;

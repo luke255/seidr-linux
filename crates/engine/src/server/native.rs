@@ -82,7 +82,7 @@ impl Native {
         let login = &self.line.who.login;
         let to = native_address(&login.url, &["auth", "login"], &[])?;
         let body = nd::sign_in(&login.username, &login.password);
-        let reply = self.line.http.send(Method::POST, &to, &[], Some((JSON, body))).await?;
+        let reply = self.line.http.native(Method::POST, &to, &[], Some((JSON, body))).await?;
         match reply.status() {
             404 => return Err(Error::NotNavidrome),
             code if UNAVAILABLE.contains(&code) => return Err(proxy(code)),
@@ -117,12 +117,7 @@ impl Native {
             let token = self.token().await?;
             let bearer = format!("Bearer {}", token.expose());
             let headers = [("x-nd-authorization", bearer.as_str())];
-            let http = &self.line.http;
-            let reply = if ask.method == Method::GET {
-                http.get(For::Screens, &to, &headers).await?
-            } else {
-                http.send(ask.method.clone(), &to, &headers, ask.body.clone()).await?
-            };
+            let reply = self.line.http.native(ask.method.clone(), &to, &headers, ask.body.clone()).await?;
             match reply.status() {
                 401 if !again => {
                     self.forget(&token);

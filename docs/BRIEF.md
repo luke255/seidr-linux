@@ -33,8 +33,17 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
   `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`
   `Claude-Session: https://claude.ai/code/session_015p4Bo5CWhVzdX7anocidcP`
 - Check library APIs in their source or docs (the cargo registry is on disk); don't trust memory.
+- Keep commands short without dropping any test or check: run parts that don't depend on each other at the same time in one call
+  (two builds at once at most), and make a script that checks or measures finish in about a minute unless it needs longer to be right.
 - Say what you ran and what you saw. "Should work" isn't a result. If something failed, or you didn't try it, say so plainly.
 - Final report: under 40 lines, result first.
+
+**Spend effort where it counts** (Luke, 24 December 2026: carry on, but don't throw tokens away)
+- Go deep where a mistake hurts: deleting files, losing plays or edits, logins, kids and guests, playback, protocols. There, tests
+  that try to break it, and an independent check of every row.
+- Everywhere else, build whole screens in one go, port Android's tests, drive the main path once, look at one contact sheet, move on. No
+  mutation tests, no hundred-run loops, no measuring what nobody will notice. One checker goes over each phase, in the finished app.
+- Evidence in `status.tsv` is one short line. Don't reread files you've read, or print long outputs: filter them.
 
 **Building a job's rows**
 - You work in your own git worktree, on your own branch: commit there as often as you like, never on `main`. Whoever started you merges.

@@ -295,7 +295,7 @@ async fn nothing_of_the_last_persons_is_left() {
     let world = World::new();
     server.answer(move |a| {
         let name = a.field("u").unwrap_or_default();
-        if name == "alice" { world.answer(a).after(Duration::from_millis(200)) } else { Answer::ok("") }
+        if name == "alice" { world.answer(a).after(Duration::from_millis(200)) } else { Answer::ok(r#""artists":{}"#) }
     });
     let (page, loves, artists) = (l.playlist("One"), l.loved_songs(), l.artists(true));
     let switch = async {

@@ -220,7 +220,7 @@ async fn an_ok_without_what_was_asked_for_isnt_none() {
     let (_server, set, client) = alone(|_| Answer::ok("")).await;
     assert_eq!(client.strict.playlists().await.err(), Some(Error::Incomplete("getPlaylists")));
     assert_eq!(client.strict.playlist("p").await.err(), Some(Error::Incomplete("getPlaylist")));
-    assert!(client.screens.playlists().await.expect("nothing to show").is_empty());
+    assert_eq!(client.screens.playlists().await.map(|_| ()), Err(Error::Incomplete("getPlaylists")));
     assert!(set.status.online());
 }
 

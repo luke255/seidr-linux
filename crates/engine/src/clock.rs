@@ -2,6 +2,7 @@
 
 use std::io;
 use std::os::fd::OwnedFd;
+use std::sync::Arc;
 use std::time::Duration;
 
 use rustix::time::{
@@ -10,6 +11,8 @@ use rustix::time::{
 };
 use tokio::io::unix::AsyncFd;
 use tokio::sync::watch;
+
+use crate::http::Http;
 
 fn read(id: ClockId) -> Duration {
     let t = clock_gettime(id);
@@ -80,7 +83,7 @@ pub async fn until(deadline: Duration) {
 
 /// Counts wakes on `tx` until nobody listens. Waking moves the wall clock against the running one, and a timer on the
 /// wall clock can ask to be told of that. It's told of the clock being set as well, so what counts is time slept.
-pub(crate) async fn watch_wakes(tx: watch::Sender<u32>) {
+pub(crate) async fn watch_wakes(tx: watch::Sender<u32>, http: Arc<Http>) {
     let mut before = asleep();
     loop {
         let changed = async {
@@ -99,6 +102,8 @@ pub(crate) async fn watch_wakes(tx: watch::Sender<u32>) {
         let now = asleep();
         if slept(before, now) {
             log::info!("awake after {} s", now.saturating_sub(before).as_secs());
+            // Before anybody asks for anything on a connection that died in the night.
+            http.renew();
             tx.send_modify(|n| *n = n.wrapping_add(1));
         }
         before = now;

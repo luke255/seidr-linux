@@ -5,8 +5,8 @@ desktop. Its own repo, no shared code. Rust, GTK4/libadwaita, GStreamer, SQLite,
 
 ## The feature list
 
-`docs/parity/areas/*.tsv` has 1,649 rows: what each feature does, how it's done here, and a check that proves it.
-1,618 are to build or hand to GNOME (27 of them wait on `DECISIONS.md`), 31 are dropped. It was made from Android commit
+`docs/parity/areas/*.tsv` has 1,650 rows: what each feature does, how it's done here, and a check that proves it.
+1,619 are to build or hand to GNOME (27 of them wait on `DECISIONS.md`), 31 are dropped. It was made from Android commit
 `docs/parity/android-commit` by ten agents, then corrected by five more working back from the source.
 
 Known limits: it comes from reading, not running. GTK, Flatpak and BlueZ advice in the `linux` column is untested.
@@ -70,7 +70,7 @@ Sizes are rows to build. A job over 60 rows is split between agents, by screen o
 
 | Job | Rows | What | Needs |
 | --- | --- | --- | --- |
-| B1 | 90 | Sync rules. Every Android sync test is ported before any file can be deleted | A1, A2 |
+| B1 | 91 | Sync rules. Every Android sync test is ported before any file can be deleted | A1, A2 |
 | B2 | 74 | Downloads and their page | B1 |
 | B3 | 30 | Playlist editing, on and offline | B1, A5 |
 | B4 | 44 | Loved, Anthems, Hot, Rediscover, playlist pictures | A5, B1 |
@@ -100,6 +100,11 @@ Sizes are rows to build. A job over 60 rows is split between agents, by screen o
 **Phase E: finish.** Every row checked again in the installed Flatpak; animation, keyboard, screen reader and narrow-window
 passes; a fresh comparison with whatever Android is by then; a week of real use.
 
+**Last of all, asked for by Luke on 24 December 2026:** message the Claude session then working on Android (`../seidr`; find it with
+`ListAgents`) with the issues found here, and ask it to address them: `docs/parity/audit/android-bugs.md`, "To add on Android"
+included. First take out any that Android has fixed since, and say which were only read and which were seen happening. If no
+such session is running, tell Luke.
+
 ## How a job runs
 
 1. **Before:** run `android-drift.sh`, and update any rows it touches. Read the job's rows, its area's `notes.md`, the Android
@@ -111,7 +116,8 @@ passes; a fresh comparison with whatever Android is by then; a week of real use.
 4. **Review:** another reads the code for bugs, then the job is merged once `check-done.py JOB` passes.
 5. **Luke:** at the end of each phase, a build to try and a short list of what needs human eyes or ears.
 
-Two or three jobs run at once at most, on parts that don't touch. Work is committed and `status.tsv` updated row by row, so a
+Two jobs run at once at most, on parts that don't touch. Risky rows are checked job by job, the rest once at the end of each
+phase (docs/BRIEF.md, "Spend effort where it counts"). Next: whatever gets a usable app soonest (A2, A3, A5, A6). Work is committed and `status.tsv` updated row by row, so a
 usage limit costs minutes, not a job.
 
 **Never test against Luke's real server.** Tests that write use the throwaway one. Real phones, speakers and the TV are only

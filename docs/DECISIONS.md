@@ -5,6 +5,7 @@ Settled (Luke, 24 December 2026):
 - #1: a public GitHub repo, and our own signed Flatpak repo on GitHub Pages, updated by each release. Betas are a second
   branch with an install link of its own. No AppImage for now: we'd have to bundle GTK and GStreamer ourselves.
   **Nothing is created, pushed or published until Luke says it's ready.**
+- Ask before one sync deletes more than half of someone's downloads, and at least 50 (SYN-190). Android is to have it too.
 - He's seen the window and likes it. Playlists stay in Library, not the side bar. Now Playing covers the whole window. The player
   bar hides when nothing's queued: "a good call on a bigger screen", so show him the narrow one again when there's music in it.
 

@@ -18,12 +18,18 @@ const MIGRATIONS: &[&str] = &[
     "CREATE TABLE pref (store TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (store, key)) WITHOUT ROWID;",
     // 2: when each playlist was last played (`library::Plays`).
     "CREATE TABLE playlist_play (user TEXT NOT NULL, playlist TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user, playlist)) WITHOUT ROWID;",
-    // 3: who's signed in, in the order they were added, without their passwords; and which server each address is.
+    // 3: offline sync.
+    crate::sync_store::SCHEMA_1,
+    // 4: who's signed in, in the order they were added, without their passwords; and which server each address is.
     "CREATE TABLE account (place INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, pool TEXT NOT NULL, url TEXT NOT NULL,
         username TEXT NOT NULL, kid_of TEXT, guest INTEGER NOT NULL, locked INTEGER NOT NULL,
         last_used INTEGER NOT NULL, spelling TEXT);
      CREATE TABLE server_address (url TEXT PRIMARY KEY, pool TEXT NOT NULL) WITHOUT ROWID;",
 ];
+
+/// The versions that changed sync's tables: its tests open a full database of each.
+#[cfg(test)]
+pub(crate) const SYNC_VERSIONS: [usize; 1] = [3];
 
 #[derive(Debug)]
 pub enum DbError {
@@ -156,8 +162,13 @@ impl Prefs {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    /// As a Seiðr of that version would have left it.
+    pub(crate) fn open_at(file: &Path, version: usize) -> Db {
+        Db::ready(Connection::open(file).expect("file"), &MIGRATIONS[..version]).expect("opens")
+    }
 
     #[test]
     fn what_is_set_survives_a_restart() {

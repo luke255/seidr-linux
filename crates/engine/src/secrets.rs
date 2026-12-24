@@ -434,6 +434,8 @@ mod tests {
         assert!(*s.unprotected().borrow());
         assert_eq!(s.get("login:a").await, some("hunter2"));
 
+        // It's done with the file: two at once would get in each other's way, and the app only ever has one.
+        s.settled().await;
         rig.keys.give(1);
         let s = rig.start();
         s.unprotected().wait_for(|u| !*u).await.expect("said");

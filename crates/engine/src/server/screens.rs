@@ -69,79 +69,73 @@ impl Screens {
         self.on_disk(move |s| Reply::read(&s.get(&key)?).ok()).await.flatten()
     }
 
-    async fn ask(&self, call: &Call) -> Result<Seen<Reply>, Error> {
+    /// `pick` takes what was asked for out of a reply. An "ok" without it isn't an answer, and is never kept over one.
+    async fn ask<T>(&self, call: Call, pick: fn(Reply) -> Option<T>) -> Result<Seen<T>, Error> {
         self.still_theirs()?;
         let key = call.key();
-        let seen = |value, kept| Ok(Seen { value, kept });
         // Known to be offline: at once, rather than wait to find out again. Something else notices when it's back.
         if let Some(key) = &key
             && !self.line.status.online()
-            && let Some(kept) = self.kept(key).await
+            && let Some(value) = self.kept(key).await.and_then(pick)
         {
-            return seen(kept, true);
+            return Ok(Seen { value, kept: true });
         }
-        let asked = self.line.ask(call, For::Screens).await;
-        if let (Ok((_, body)), Some(key)) = (&asked, &key) {
-            let (body, key) = (body.clone(), key.clone());
-            if let Some(Err(e)) = self.on_disk(move |s| s.put(&key, &body)).await {
-                log::warn!("a reply not kept: {e}");
+        let asked = self.line.ask(&call, For::Screens).await;
+        let asked = asked.and_then(|(reply, body)| Ok((pick(reply).ok_or(Error::Incomplete(call.endpoint))?, body)));
+        let asked = match (asked, &key) {
+            (Ok((value, body)), Some(key)) => {
+                let key = key.clone();
+                if let Some(Err(e)) = self.on_disk(move |s| s.put(&key, &body)).await {
+                    log::warn!("a reply not kept: {e}");
+                }
+                Ok(value)
             }
-        }
+            (asked, _) => asked.map(|(value, _)| value),
+        };
         self.still_theirs()?;
         match (asked, key) {
-            (Ok((reply, _)), _) => seen(reply, false),
-            (Err(e), Some(key)) if e.out_of_reach() => match self.kept(&key).await {
-                Some(kept) => seen(kept, true),
+            (Ok(value), _) => Ok(Seen { value, kept: false }),
+            (Err(e), Some(key)) if e.out_of_reach() => match self.kept(&key).await.and_then(pick) {
+                Some(value) => Ok(Seen { value, kept: true }),
                 None => Err(e),
             },
             (Err(e), _) => Err(e),
         }
     }
 
-    /// One thing: none in the reply is an error.
-    async fn one<T>(&self, call: Call, pick: fn(Reply) -> Option<T>) -> Result<Seen<T>, Error> {
-        let Seen { value, kept } = self.ask(&call).await?;
-        pick(value).map(|value| Seen { value, kept }).ok_or(Error::Incomplete(call.endpoint))
-    }
-
-    /// A list: none in the reply is an empty one, as there's nothing to show either way.
-    async fn all<T: Default>(&self, call: Call, pick: fn(Reply) -> Option<T>) -> Result<Seen<T>, Error> {
-        Ok(self.ask(&call).await?.map(|r| pick(r).unwrap_or_default()))
-    }
-
     pub async fn playlists(&self) -> Result<Seen<Vec<Playlist>>, Error> {
-        self.all(Call::playlists(), |r| r.playlists.map(|p| p.playlist)).await
+        self.ask(Call::playlists(), |r| r.playlists.map(|p| p.playlist)).await
     }
 
     pub async fn playlist(&self, id: &str) -> Result<Seen<Playlist>, Error> {
-        self.one(Call::playlist(id), |r| r.playlist).await
+        self.ask(Call::playlist(id), |r| r.playlist).await
     }
 
     pub async fn album(&self, id: &str) -> Result<Seen<Album>, Error> {
-        self.one(Call::album(id), |r| r.album).await
+        self.ask(Call::album(id), |r| r.album).await
     }
 
     pub async fn artist(&self, id: &str) -> Result<Seen<Artist>, Error> {
-        self.one(Call::artist(id), |r| r.artist).await
+        self.ask(Call::artist(id), |r| r.artist).await
     }
 
     /// Every artist, whatever letter they're under.
     pub async fn artists(&self) -> Result<Seen<Vec<Artist>>, Error> {
-        self.all(Call::artists(), |r| r.artists.map(|a| a.index.into_iter().flat_map(|i| i.artist).collect())).await
+        self.ask(Call::artists(), |r| r.artists.map(|a| a.index.into_iter().flat_map(|i| i.artist).collect())).await
     }
 
     /// `order` is Subsonic's: `newest`, `frequent`, `alphabeticalByName`…
     pub async fn album_list(&self, order: &str, size: u32, offset: u32) -> Result<Seen<Vec<Album>>, Error> {
-        self.all(Call::album_list(order, size, offset), |r| r.album_list2.map(|a| a.album)).await
+        self.ask(Call::album_list(order, size, offset), |r| r.album_list2.map(|a| a.album)).await
     }
 
     pub async fn starred(&self) -> Result<Seen<Starred>, Error> {
-        self.all(Call::starred(), |r| r.starred2).await
+        self.ask(Call::starred(), |r| r.starred2).await
     }
 
     /// By name, not id. The server needs its Last.fm agent for this.
     pub async fn top_songs(&self, artist: &str, count: u32) -> Result<Seen<Vec<Song>>, Error> {
-        self.all(Call::top_songs(artist, count), |r| r.top_songs.map(|s| s.song)).await
+        self.ask(Call::top_songs(artist, count), |r| Some(r.top_songs.map(|s| s.song).unwrap_or_default())).await
     }
 
     /// Never from a copy.
@@ -150,24 +144,24 @@ impl Screens {
         query: &str,
         (artists, albums, songs): (u32, u32, u32),
     ) -> Result<Seen<SearchResult>, Error> {
-        self.all(Call::search(query, artists, albums, songs), |r| r.search_result3).await
+        self.ask(Call::search(query, artists, albums, songs), |r| r.search_result3).await
     }
 
     /// Never from a copy.
     pub async fn song(&self, id: &str) -> Result<Seen<Song>, Error> {
-        self.one(Call::song(id), |r| r.song).await
+        self.ask(Call::song(id), |r| r.song).await
     }
 
     /// Never from a copy.
     pub async fn now_playing(&self) -> Result<Seen<Vec<NowPlaying>>, Error> {
-        self.all(Call::now_playing(), |r| r.now_playing.map(|n| n.entry)).await
+        self.ask(Call::now_playing(), |r| Some(r.now_playing.map(|n| n.entry).unwrap_or_default())).await
     }
 
     pub(super) async fn lyrics_by_song(&self, id: &str) -> Result<Seen<LyricsList>, Error> {
-        self.all(Call::lyrics_by_song(id), |r| r.lyrics_list).await
+        self.ask(Call::lyrics_by_song(id), |r| Some(r.lyrics_list.unwrap_or_default())).await
     }
 
     pub(super) async fn plain_lyrics(&self, artist: &str, title: &str) -> Result<Seen<Option<PlainLyrics>>, Error> {
-        self.all(Call::lyrics(artist, title), |r| Some(r.lyrics)).await
+        self.ask(Call::lyrics(artist, title), |r| Some(r.lyrics)).await
     }
 }

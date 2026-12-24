@@ -1,6 +1,6 @@
 use std::fmt;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use rustls::ClientConfig;
@@ -17,6 +17,7 @@ use crate::http::{Http, Limits, system_tls};
 use crate::library::{self, Library, Plays};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
+use crate::lock;
 use crate::reach::Reach;
 use crate::secrets::{Keys, Secrets};
 use crate::server::{Client, Clients, private_dir};
@@ -98,6 +99,8 @@ pub(crate) struct Seat {
     live: Live,
     plays: Arc<Plays>,
     status: Arc<ServerStatus>,
+    http: Arc<Http>,
+    turn: Mutex<()>,
     /// Kids' and the guest's logins may be used.
     #[cfg(test)]
     pub limited: std::sync::atomic::AtomicBool,
@@ -128,7 +131,9 @@ impl Seat {
         }
     }
 
+    /// One at a time: two at once would each put back what the other took away.
     fn change(&self, f: impl FnOnce(&mut InUse)) {
+        let _turn = lock(&self.turn);
         let before = self.in_use.borrow().clone();
         let mut after = before.clone();
         f(&mut after);
@@ -145,6 +150,10 @@ impl Seat {
             self.listing.clear();
             self.library.switched();
             self.plays.look();
+            if self.in_use.borrow().now().is_none() {
+                // Hangs up.
+                self.http.renew();
+            }
         }
     }
 }
@@ -246,7 +255,7 @@ impl Engine {
         };
         let mut going = vec![
             work.spawn(reach.run()),
-            work.spawn(crate::clock::watch_wakes(wakes.clone())),
+            work.spawn(crate::clock::watch_wakes(wakes.clone(), http.clone())),
             work.spawn(sync_edits(bus.clone(), pace)),
             work.spawn(library.clone().run()),
         ];
@@ -260,6 +269,8 @@ impl Engine {
             live: live.clone(),
             plays: plays.clone(),
             status: status.clone(),
+            http: http.clone(),
+            turn: Mutex::default(),
             #[cfg(test)]
             limited: false.into(),
         });
@@ -326,6 +337,12 @@ impl Engine {
         Ok(())
     }
 
+    /// What signing out does with what they last saw.
+    #[cfg(test)]
+    pub(crate) fn forget(&self, who: &Who) {
+        self.clients.forget(who);
+    }
+
     #[cfg(test)]
     pub(crate) fn sign_in_a_kid(&self, who: Who) {
         self.seat.sit(Some(who));
@@ -341,6 +358,7 @@ impl Engine {
     /// What the system says of the network, each time it says anything: the same answer can be another network.
     pub fn set_network(&self, there: bool, metered: bool) {
         self.status.set_network(there, metered);
+        self.http.renew();
         self.networks.send_modify(|n| *n = n.wrapping_add(1));
     }
 
@@ -351,6 +369,7 @@ impl Engine {
 
     /// The computer has woken, if something knows before the clock does.
     pub fn woke(&self) {
+        self.http.renew();
         self.wakes.send_modify(|n| *n = n.wrapping_add(1));
     }
 
