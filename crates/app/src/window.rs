@@ -1,79 +1,598 @@
-use adw::prelude::*;
-use gtk::gio;
+//! The window: a side bar (or tabs at the bottom, narrow), a tab's pages, the player bar, and what covers them all.
+//! Anything a screen needs from it is a method here or a `win.` action.
+
+use std::{
+    cell::{Cell, OnceCell, RefCell},
+    rc::Rc,
+};
+
+use adw::{prelude::*, subclass::prelude::*};
+use gtk::{gio, glib};
+use seidr_core::route::{Route, Tab};
 use seidr_i18n::tr;
 
-use crate::{about, banner, config, whats_new};
+use crate::{
+    about, config, nav,
+    page::Page,
+    player_bar::PlayerBar,
+    preferences, screens,
+    sheets::{Layer, Sheets},
+    shortcuts,
+    state::State,
+    tab_pane::TabPane,
+    toasts::Toasts,
+    welcome, whats_new,
+    widgets::{list, offline},
+};
 
-pub fn new(app: &adw::Application) -> adw::ApplicationWindow {
-    let pages = adw::NavigationView::new();
-    pages.add(&empty_page());
+/// Under this wide, a phone's layout: tabs at the bottom, one page at a time. In `sp`, so large text counts as less room.
+const NARROW: f64 = 600.0;
+/// From this wide, a page opens beside its tab's first one: 720 for the two, and the side bar.
+const TWO_PANES: f64 = 920.0;
 
-    let window = adw::ApplicationWindow::builder()
-        .application(app)
-        .title(config::NAME)
-        .icon_name(config::APP_ID)
-        .default_width(1000)
-        .default_height(700)
-        .width_request(360)
-        .height_request(294)
-        .content(&pages)
-        .build();
-    if config::DEVEL {
-        window.add_css_class("devel");
+mod imp {
+    use super::*;
+
+    pub struct Shell {
+        pub sheets: Sheets,
+        pub tabs: adw::ViewStack,
+        pub panes: [Rc<TabPane>; 3],
+        pub bar: PlayerBar,
     }
-    window.add_action_entries([
-        gio::ActionEntry::builder("whats-new")
-            .activate(move |_: &adw::ApplicationWindow, _, _| {
-                // Already there: don't stack another.
-                if pages.visible_page_tag().as_deref() != Some(whats_new::TAG) {
-                    pages.push(&whats_new::page());
+
+    #[derive(Default, glib::Properties)]
+    #[properties(wrapper_type = super::Window)]
+    pub struct Window {
+        #[property(get)]
+        pub state: State,
+        /// Whether it's laid out for a phone's width.
+        #[property(get, set)]
+        pub narrow: Cell<bool>,
+        pub toasts: Toasts,
+        pub outer: gtk::Stack,
+        pub shell: OnceCell<Shell>,
+        /// The tab that was already on before the press being handled.
+        pub settled: Cell<Option<Tab>>,
+        pub who: RefCell<Option<String>>,
+        pub ends: RefCell<Vec<adw::Bin>>,
+        pub gallery: Cell<bool>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Window {
+        const NAME: &'static str = "SeidrWindow";
+        type Type = super::Window;
+        type ParentType = adw::ApplicationWindow;
+    }
+
+    #[glib::derived_properties]
+    impl ObjectImpl for Window {
+        fn constructed(&self) {
+            self.parent_constructed();
+            let window = self.obj();
+            let start = adw::NavigationView::new();
+            start.add(&welcome::page());
+            self.outer.add_named(&start, Some("welcome"));
+            window.set_content(Some(&self.outer));
+            window.add_actions();
+            window.listen();
+            self.state.connect_account_notify(glib::clone!(
+                #[weak]
+                window,
+                move |_| window.account_changed()
+            ));
+        }
+    }
+    impl WidgetImpl for Window {}
+    impl WindowImpl for Window {}
+    impl ApplicationWindowImpl for Window {}
+    impl AdwApplicationWindowImpl for Window {}
+}
+
+glib::wrapper! {
+    pub struct Window(ObjectSubclass<imp::Window>)
+        @extends adw::ApplicationWindow, gtk::ApplicationWindow, gtk::Window, gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget, gtk::Native, gtk::Root, gtk::ShortcutManager,
+            gio::ActionGroup, gio::ActionMap;
+}
+
+impl Window {
+    pub fn new(app: &adw::Application) -> Self {
+        let window: Self = glib::Object::builder()
+            .property("application", app)
+            .property("title", config::NAME)
+            .property("icon-name", config::APP_ID)
+            .property("default-width", 1200)
+            .property("default-height", 780)
+            .property("width-request", 360)
+            .property("height-request", 294)
+            .build();
+        if config::DEVEL {
+            window.add_css_class("devel");
+        }
+        window
+    }
+
+    pub fn toasts(&self) -> &Toasts {
+        &self.imp().toasts
+    }
+
+    /// The end of the player bar, for Love, the queue, Play on and the volume.
+    pub fn bar_end(&self) -> Option<gtk::Box> {
+        self.imp().shell.get().map(|shell| shell.bar.end().clone())
+    }
+
+    /// Made-up music, for looking at.
+    pub fn is_gallery(&self) -> bool {
+        self.imp().gallery.get()
+    }
+
+    #[cfg(feature = "gallery")]
+    pub fn be_the_gallery(&self) {
+        self.imp().gallery.set(true);
+    }
+
+    // -- what's on screen
+
+    pub fn tab(&self) -> Tab {
+        let shell = self.imp().shell.get();
+        shell.and_then(|s| s.tabs.visible_child_name()).and_then(|name| Tab::parse(&name)).unwrap_or(Tab::Home)
+    }
+
+    fn pane(&self, tab: Tab) -> Option<&Rc<TabPane>> {
+        self.imp().shell.get().map(|shell| &shell.panes[tab as usize])
+    }
+
+    /// Changes tab, keeping every tab's place. The one already on goes back to its first page.
+    pub fn select(&self, tab: Tab) {
+        let Some(shell) = self.imp().shell.get() else { return };
+        if self.tab() == tab {
+            shell.panes[tab as usize].close();
+        } else {
+            shell.tabs.set_visible_child_name(tab.name());
+        }
+    }
+
+    /// Opens a page on top of the tab that's on, closing what covers it. From inside a page, use `nav::open`.
+    pub fn open(&self, route: &Route) {
+        let Some(shell) = self.imp().shell.get() else { return };
+        shell.sheets.close_all();
+        if let Some(pane) = self.pane(self.tab()) {
+            pane.push(route);
+        }
+    }
+
+    /// The same in a given tab: from a notification, say.
+    pub fn open_in(&self, tab: Tab, route: &Route) {
+        let Some(shell) = self.imp().shell.get() else { return };
+        shell.tabs.set_visible_child_name(tab.name());
+        self.open(route);
+    }
+
+    /// Library's first page, on one of its parts, from the top with nothing filtered (See all on Home).
+    pub fn open_library(&self, part: &str) {
+        let Some(shell) = self.imp().shell.get() else { return };
+        shell.sheets.close_all();
+        shell.tabs.set_visible_child_name(Tab::Library.name());
+        if let Some(pane) = self.pane(Tab::Library) {
+            pane.close();
+            if let Some(first) = pane.first() {
+                first.ask("show", Some(&part.to_variant()));
+            }
+        }
+    }
+
+    /// Over everything: Now Playing, the queue, a story, art. `main` gets the keyboard.
+    pub fn set_sheet(&self, layer: Layer, view: &impl IsA<gtk::Widget>, main: &impl IsA<gtk::Widget>) {
+        if let Some(shell) = self.imp().shell.get() {
+            shell.sheets.set(layer, &self.imp().toasts.over(view), main);
+        }
+    }
+
+    pub fn open_sheet(&self, layer: Layer) {
+        if let Some(shell) = self.imp().shell.get() {
+            shell.sheets.open(layer);
+        }
+    }
+
+    pub fn close_sheet(&self, layer: Layer) {
+        if let Some(shell) = self.imp().shell.get() {
+            shell.sheets.close(layer);
+        }
+    }
+
+    /// What covers the pages, then the page, then the tab. At Home's first page there's nowhere to go back to.
+    pub fn back(&self) -> bool {
+        let Some(shell) = self.imp().shell.get() else { return false };
+        if shell.sheets.close_top() || self.pane(self.tab()).is_some_and(|pane| pane.back()) {
+            return true;
+        }
+        let elsewhere = self.tab() != Tab::Home;
+        if elsewhere {
+            shell.tabs.set_visible_child_name(Tab::Home.name());
+        }
+        elsewhere
+    }
+
+    /// Everything back to the start: somebody else is using it.
+    fn reset(&self) {
+        let Some(shell) = self.imp().shell.get() else { return };
+        shell.sheets.close_all();
+        for pane in &shell.panes {
+            pane.reset();
+        }
+        shell.tabs.set_visible_child_name(Tab::Home.name());
+    }
+
+    fn account_changed(&self) {
+        let imp = self.imp();
+        let who = self.state().account().map(|account| account.id);
+        if *imp.who.borrow() == who {
+            // The same person with a new picture or name.
+            return;
+        }
+        let signed_in = who.is_some();
+        imp.who.replace(who);
+        for name in ["tab", "search", "refresh", "settings", "library"] {
+            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                action.set_enabled(signed_in);
+            }
+        }
+        if signed_in && imp.shell.get().is_none() {
+            self.build();
+        } else {
+            self.reset();
+        }
+        imp.outer.set_visible_child_name(if signed_in { "shell" } else { "welcome" });
+    }
+
+    // -- making it
+
+    fn build(&self) {
+        let imp = self.imp();
+        let tabs = adw::ViewStack::builder().enable_transitions(false).build();
+        let panes = Tab::ALL.map(|tab| TabPane::new(self, tab));
+        for (tab, pane) in Tab::ALL.into_iter().zip(&panes) {
+            let page =
+                tabs.add_titled_with_icon(pane.widget(), Some(tab.name()), screens::title(tab), screens::icon(tab));
+            // libadwaita leaves out what comes after a tab's widget, and GTK then gives a screen reader the other tabs as
+            // well: everything up to three times over. Nothing comes after it.
+            let nothing = adw::Bin::builder().visible(false).build();
+            pane.widget().set_accessible_parent(Some(&page), Some(&nothing));
+            imp.ends.borrow_mut().push(nothing);
+        }
+
+        let split = adw::OverlaySplitView::builder()
+            .sidebar(&self.side_bar(&tabs))
+            .content(&tabs)
+            .min_sidebar_width(180.0)
+            .max_sidebar_width(240.0)
+            .sidebar_width_fraction(0.2)
+            .enable_show_gesture(false)
+            .enable_hide_gesture(false)
+            .build();
+        let bottom_tabs = adw::ViewSwitcherBar::builder().stack(&tabs).build();
+        self.bind_property("narrow", &bottom_tabs, "reveal").sync_create().build();
+        self.bind_property("narrow", &split, "collapsed").sync_create().build();
+        self.bind_property("narrow", &split, "show-sidebar").sync_create().invert_boolean().build();
+        self.again_goes_to_the_first(&bottom_tabs);
+
+        let bar = PlayerBar::new(self);
+        let whole = adw::ToolbarView::builder()
+            .content(&imp.toasts.over(&split))
+            .bottom_bar_style(adw::ToolbarStyle::RaisedBorder)
+            .build();
+        whole.add_bottom_bar(bar.widget());
+        whole.add_bottom_bar(&bottom_tabs);
+
+        let sheets = Sheets::new(&whole);
+        // For what's outside any page: the sheets.
+        nav::handle(
+            &sheets,
+            glib::clone!(
+                #[weak(rename_to = window)]
+                self,
+                move |route| window.open(&route)
+            ),
+        );
+        imp.outer.add_named(&sheets, Some("shell"));
+        tabs.connect_visible_child_notify(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |_| {
+                glib::idle_add_local_once(move || window.imp().settled.set(Some(window.tab())));
+            }
+        ));
+        imp.settled.set(Some(Tab::Home));
+        imp.shell.set(imp::Shell { sheets, tabs, panes, bar }).ok();
+
+        // Only one of these is ever on, and the last that fits wins.
+        for width in [TWO_PANES, NARROW] {
+            self.add_breakpoint(adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+                adw::BreakpointConditionLengthType::MaxWidth,
+                width,
+                adw::LengthUnit::Sp,
+            )));
+        }
+        self.connect_current_breakpoint_notify(Self::arrange);
+        self.arrange();
+    }
+
+    fn arrange(&self) {
+        let Some(shell) = self.imp().shell.get() else { return };
+        let width = self.current_breakpoint().and_then(|b| b.condition()).map(|c| c.to_str());
+        // The condition is the only thing that tells the two apart.
+        let narrow = width.as_ref().is_some_and(|w| w.contains(&NARROW.to_string()));
+        for pane in &shell.panes {
+            pane.set_wide(width.is_none());
+        }
+        if self.narrow() != narrow {
+            self.set_narrow(narrow);
+        }
+    }
+
+    fn side_bar(&self, tabs: &adw::ViewStack) -> adw::ToolbarView {
+        let switcher = adw::ViewSwitcherSidebar::builder().stack(tabs).build();
+        switcher.connect_activated(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |_| window.pressed_tab()
+        ));
+        // Space plays and pauses here too: Enter is what presses a tab.
+        list::space_plays(&switcher, |_| true);
+
+        let foot = gtk::Box::builder().spacing(6).css_classes(["side-foot"]).build();
+        let who = self.account_button(true);
+        who.set_hexpand(true);
+        foot.append(&who);
+        foot.append(
+            &gtk::Button::builder()
+                .icon_name("emblem-system-symbolic")
+                .tooltip_text(tr!(nav_settings))
+                .action_name("win.settings")
+                .valign(gtk::Align::Center)
+                .css_classes(["flat", "circular"])
+                .build(),
+        );
+
+        let header = adw::HeaderBar::builder().title_widget(&adw::WindowTitle::new("Seiðr", "")).build();
+        header.pack_end(&menu_button());
+        let side = adw::ToolbarView::builder().content(&switcher).build();
+        side.add_top_bar(&header);
+        side.add_bottom_bar(&offline::pill(&self.state()));
+        side.add_bottom_bar(&foot);
+        side
+    }
+
+    /// Opens Who's listening. With the name beside the picture when there's room for it.
+    fn account_button(&self, named: bool) -> gtk::Button {
+        let avatar = adw::Avatar::new(28, None, true);
+        let name = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build();
+        let inside = gtk::Box::builder().spacing(9).build();
+        inside.append(&avatar);
+        if named {
+            inside.append(&name);
+        }
+        let button = gtk::Button::builder()
+            .child(&inside)
+            .action_name("win.who")
+            .tooltip_text(tr!(accounts_who))
+            .valign(gtk::Align::Center)
+            .css_classes(["flat", "who"])
+            .build();
+        let show = glib::clone!(
+            #[weak]
+            button,
+            move |state: &State| {
+                let account = state.account();
+                let text = account.as_ref().map(|a| a.name.clone()).unwrap_or_default();
+                name.set_label(&text);
+                avatar.set_text(Some(&text));
+                avatar.set_custom_image(account.and_then(|a| a.picture).as_ref());
+                let said = format!("{} {text}", tr!(accounts_who));
+                button.update_property(&[gtk::accessible::Property::Label(&said)]);
+            }
+        );
+        show(&self.state());
+        self.state().connect_account_notify(show);
+        button
+    }
+
+    /// What a tab's first page has in its header when there's no side bar for it.
+    pub(crate) fn furnish(&self, first: &Page) {
+        let who = self.account_button(false);
+        let menu = menu_button();
+        for widget in [who.upcast_ref::<gtk::Widget>(), menu.upcast_ref()] {
+            self.bind_property("narrow", widget, "visible").sync_create().build();
+        }
+        first.set_ends(&who, &menu);
+    }
+
+    fn pressed_tab(&self) {
+        // The press has already changed the tab if it was going to.
+        if self.imp().settled.get() == Some(self.tab()) {
+            self.select(self.tab());
+        }
+    }
+
+    /// `AdwViewSwitcherBar` doesn't say when the tab that's on is pressed again, so its buttons are asked.
+    fn again_goes_to_the_first(&self, bar: &adw::ViewSwitcherBar) {
+        fn buttons(widget: &gtk::Widget, f: &mut dyn FnMut(&gtk::ToggleButton)) {
+            if let Some(button) = widget.downcast_ref() {
+                return f(button);
+            }
+            let mut child = widget.first_child();
+            while let Some(c) = child {
+                buttons(&c, f);
+                child = c.next_sibling();
+            }
+        }
+        buttons(bar.upcast_ref(), &mut |button| {
+            button.connect_clicked(glib::clone!(
+                #[weak(rename_to = window)]
+                self,
+                move |_| window.pressed_tab()
+            ));
+        });
+    }
+
+    fn add_actions(&self) {
+        let simple = |name: &'static str, f: fn(&Self)| {
+            gio::ActionEntry::builder(name).activate(move |window: &Self, _, _| f(window)).build()
+        };
+        let text = |name: &'static str, f: fn(&Self, &str)| {
+            gio::ActionEntry::builder(name)
+                .parameter_type(Some(glib::VariantTy::STRING))
+                .activate(move |window: &Self, _, value| {
+                    if let Some(value) = value.and_then(|v| v.str()) {
+                        f(window, value);
+                    }
+                })
+                .build()
+        };
+        self.add_action_entries([
+            text("tab", |window, name| {
+                if let (Some(tab), Some(shell)) = (Tab::parse(name), window.imp().shell.get()) {
+                    shell.sheets.close_all();
+                    window.select(tab);
                 }
-            })
-            .build(),
-        gio::ActionEntry::builder("about")
-            .activate(|window: &adw::ApplicationWindow, _, _| about::dialog().present(Some(window)))
-            .build(),
-    ]);
-    window
+            }),
+            text("library", Self::open_library),
+            simple("back", |window| {
+                window.back();
+            }),
+            simple("search", Self::search),
+            simple("refresh", |window| {
+                if let Some(pane) = window.pane(window.tab()) {
+                    let (first, top) = (pane.first(), pane.top());
+                    for page in
+                        top.iter().chain(first.iter().filter(|first| first.is_mapped() && Some(*first) != top.as_ref()))
+                    {
+                        page.ask("refresh", None);
+                    }
+                }
+            }),
+            simple("now-playing", |window| window.open_sheet(Layer::NowPlaying)),
+            simple("queue", |window| window.open_sheet(Layer::Queue)),
+            simple("settings", |window| preferences::dialog(window).present(Some(window))),
+            simple("shortcuts", |window| shortcuts::dialog(window).present(Some(window))),
+            simple("whats-new", |window| whats_new::dialog().present(Some(window))),
+            simple("about", |window| about::dialog().present(Some(window))),
+        ]);
+        for name in ["tab", "search", "refresh", "settings", "library"] {
+            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                action.set_enabled(false);
+            }
+        }
+        // Nothing in the queue, nothing to open.
+        for name in ["now-playing", "queue"] {
+            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                self.state().playing().bind_property("queued", &action, "enabled").sync_create().build();
+            }
+        }
+        self.state().playing().connect_queued_notify(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |playing| {
+                if !playing.queued() {
+                    window.close_sheet(Layer::Queue);
+                    window.close_sheet(Layer::NowPlaying);
+                }
+            }
+        ));
+    }
+
+    /// The page's own search, or the Search tab.
+    fn search(&self) {
+        let Some(shell) = self.imp().shell.get() else { return };
+        shell.sheets.close_all();
+        if self.pane(self.tab()).and_then(|pane| pane.top()).is_some_and(|page| page.ask("search", None)) {
+            return;
+        }
+        shell.tabs.set_visible_child_name(Tab::Search.name());
+        if let Some(pane) = self.pane(Tab::Search) {
+            pane.close();
+            if let Some(first) = pane.first() {
+                first.ask("search", None);
+            }
+        }
+    }
+
+    /// Keys and buttons that are ours only when nothing nearer wants them: text boxes, menus and buttons come first.
+    fn listen(&self) {
+        let keys = gtk::ShortcutController::new();
+        for (trigger, does) in [
+            ("Escape|<Alt>Left|Back", (|w| w.back()) as fn(&Self) -> bool),
+            ("space", |w| WidgetExt::activate_action(w, "win.play-pause", None).is_ok()),
+        ] {
+            let action = gtk::CallbackAction::new(move |window, _| {
+                let done = window
+                    .downcast_ref::<Self>()
+                    .is_some_and(|window| window.visible_dialog().is_none() && does(window));
+                if done { glib::Propagation::Stop } else { glib::Propagation::Proceed }
+            });
+            keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string(trigger), Some(action)));
+        }
+        self.add_controller(keys);
+
+        // A mouse's Back button.
+        let back = gtk::GestureClick::builder().button(8).build();
+        back.connect_pressed(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |gesture, _, _, _| {
+                if window.visible_dialog().is_none() && window.back() {
+                    gesture.set_state(gtk::EventSequenceState::Claimed);
+                }
+            }
+        ));
+        self.add_controller(back);
+
+        // Whatever had the keyboard in Now Playing or the queue may go, or be switched off, while it's open.
+        self.connect_focus_widget_notify(|window| {
+            if gtk::prelude::GtkWindowExt::focus(window).is_none() {
+                glib::idle_add_local_once(glib::clone!(
+                    #[weak]
+                    window,
+                    move || {
+                        if gtk::prelude::GtkWindowExt::focus(&window).is_none()
+                            && let Some(shell) = window.imp().shell.get()
+                        {
+                            shell.sheets.focus_main();
+                        }
+                    }
+                ));
+            }
+        });
+    }
 }
 
-/// What shows until there's somebody to sign in (job A2 puts the login page here).
-fn empty_page() -> adw::NavigationPage {
-    let body = gtk::Label::builder().label(tr!(metainfo_about)).wrap(true).justify(gtk::Justification::Center).build();
-
-    let content = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(12)
-        .valign(gtk::Align::Center)
-        .margin_top(24)
-        .margin_bottom(24)
-        .margin_start(24)
-        .margin_end(24)
-        .build();
-    let banner = banner::new();
-    banner.set_margin_bottom(24);
-    content.append(&banner);
-    content.append(&body);
-
+pub fn menu_button() -> gtk::MenuButton {
     let menu = gio::Menu::new();
-    menu.append(Some(tr!(whatsnew_title)), Some("win.whats-new"));
-    menu.append(Some(&tr!(about_app, app = "Seiðr")), Some("win.about"));
-    let header = adw::HeaderBar::new();
-    header.pack_end(
-        &gtk::MenuButton::builder()
-            .icon_name("open-menu-symbolic")
-            .tooltip_text(tr!(common_main_menu))
-            .menu_model(&menu)
-            .primary(true)
-            .build(),
-    );
-
-    let clamp = adw::Clamp::builder().maximum_size(480).child(&content).build();
-    page("Seiðr", &header, &clamp)
+    let section = |entries: &[(&str, &str)]| {
+        let part = gio::Menu::new();
+        for (label, action) in entries {
+            part.append(Some(label), Some(action));
+        }
+        menu.append_section(None, &part);
+    };
+    section(&[(tr!(common_refresh), "win.refresh")]);
+    section(&[
+        (tr!(settings_title), "win.settings"),
+        (tr!(shortcuts_title), "win.shortcuts"),
+        (tr!(whatsnew_title), "win.whats-new"),
+        (&tr!(about_app, app = "Seiðr"), "win.about"),
+    ]);
+    gtk::MenuButton::builder()
+        .icon_name("open-menu-symbolic")
+        .tooltip_text(tr!(common_main_menu))
+        .menu_model(&menu)
+        .primary(true)
+        .build()
 }
 
-/// A page with a header bar whose content scrolls when it doesn't fit.
-pub fn page(title: &str, header: &adw::HeaderBar, content: &impl IsA<gtk::Widget>) -> adw::NavigationPage {
+/// A plain page whose content scrolls when it doesn't fit, for a dialog or before signing in. In a tab, use `Page`.
+pub fn simple_page(title: &str, header: &adw::HeaderBar, content: &impl IsA<gtk::Widget>) -> adw::NavigationPage {
     let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).child(content).build();
     let view = adw::ToolbarView::builder().content(&scroller).build();
     view.add_top_bar(header);

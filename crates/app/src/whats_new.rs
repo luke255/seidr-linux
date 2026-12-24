@@ -10,8 +10,6 @@ use seidr_i18n::tr;
 
 use crate::{config, window};
 
-pub const TAG: &str = "whats-new";
-
 pub fn releases() -> Vec<Release> {
     changelog::parse(include_str!("../../../CHANGELOG.md"))
 }
@@ -46,9 +44,13 @@ pub fn page() -> adw::NavigationPage {
         list.append(&group);
     }
     let clamp = adw::Clamp::builder().maximum_size(640).child(&list).build();
-    let page = window::page(tr!(whatsnew_title), &adw::HeaderBar::new(), &clamp);
-    page.set_tag(Some(TAG));
-    page
+    window::simple_page(tr!(whatsnew_title), &adw::HeaderBar::new(), &clamp)
+}
+
+pub fn dialog() -> adw::Dialog {
+    let pages = adw::NavigationView::new();
+    pages.add(&page());
+    adw::Dialog::builder().title(tr!(whatsnew_title)).content_width(560).content_height(640).child(&pages).build()
 }
 
 fn bullet(item: &str) -> gtk::Box {
