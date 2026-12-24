@@ -7,7 +7,10 @@ overcomplicated things and used too many tokens. When unsure, do what Android do
 
 **Where it is:** 225 of 1,638 rows built, 61 of them independently checked (`docs/parity/status.tsv`). On `main`, checks passing: the
 window and colours, the server client, signing in, sync rules, and the rules for Connect, sharing and Cast. No downloads yet.
-- `job/a3` (worktree `~/.cache/seidr-linux/worktrees/a3`): the player. Not merged.
+- `job/a3` (worktree `~/.cache/seidr-linux/worktrees/a3`, 8cf176e): the player and the queue, working, `scripts/check.sh` passing. Merge
+  it first. The app doesn't use it yet: connect it to a5's `play::connect` and the player bar (`docs/ENGINE.md`, "The queue", "Playing").
+  Not tried: keeping the computer awake while playing (PLY-019), pulling real headphones. Not started: PLY-066 on (scrobbles, sleep
+  timer, media controls).
 - `job/a5` (worktree `.../a5`, f514ee1): Home, Library, Search, album, artist and playlist pages, written but **never seen on screen**. It
   builds and its unit tests pass; `scripts/check.sh` hasn't been run, main isn't merged in, and it has no lines in `status.tsv`.
   Playing plugs in at one place, `crates/app/src/browse/play.rs` (`play::connect`). Not started: editing, downloads, Listening now, the Wrapped!

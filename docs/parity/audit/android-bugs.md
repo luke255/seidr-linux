@@ -207,6 +207,9 @@ By reading the change against 4fd3204b, except W5 and W6, for which `WrappedYear
 | Y6 | A fetch dated in the future (a wrong clock) stops the daily re-check until the clock catches up | Fixed, tested |
 | Y7 | A server whose music is partly unmounted, or reinstalled empty, answers the same twice, so the downloads go | Asks first: SYN-190 |
 
+**Possible, not tried on Android:** with Save mobile data on, Navidrome ignores `timeOffset` for songs that are already small MP3s, so a
+seek there probably lands in the wrong place.
+
 ## To add on Android (Luke's asked for these)
 
 | What | Why | Where it's described |
