@@ -8,13 +8,14 @@ mod screens;
 mod store;
 mod strict;
 
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 pub use lyrics::FoundLyrics;
 pub use native::Native;
 pub use screens::{Screens, Seen};
-use seidr_core::server::{Call, Error, Signed, UNAVAILABLE, Why, address, form, kept_key, model::Reply};
+use seidr_core::server::{AccountId, Call, Error, Signed, UNAVAILABLE, Why, address, form, kept_key, model::Reply};
 use store::Store;
 pub(crate) use store::private_dir;
 pub use strict::{Fresh, Strict};
@@ -81,6 +82,20 @@ impl Clients {
     pub fn now(&self) -> Result<Arc<Client>, Error> {
         let who = self.in_use.borrow().now().cloned().ok_or(Error::NotSignedIn)?;
         Ok(self.of(&who))
+    }
+
+    /// What an account last heard in answer to `call`, whether or not it can sign in just now.
+    pub(crate) fn last_seen(&self, id: &AccountId, call: &Call) -> Option<Reply> {
+        Reply::read(&Store::new(self.responses.join(id.key()), false).get(&call.key()?)?).ok()
+    }
+
+    /// Drops what's kept for anybody not in `here`: Seiðr was stopped while they were signing out.
+    pub(crate) fn sweep(&self, here: &HashSet<String>) {
+        for folder in std::fs::read_dir(&self.responses).into_iter().flatten().flatten() {
+            if !folder.file_name().to_str().is_some_and(|name| here.contains(name)) {
+                Store::new(folder.path(), false).close();
+            }
+        }
     }
 
     /// Signed out: what they last saw goes too.

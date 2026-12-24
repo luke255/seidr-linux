@@ -11,9 +11,11 @@ use std::time::Duration;
 use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, Login, PlaylistChange, Secret, Starred};
 use seidr_core::star::Starrable;
+use seidr_engine::accounts::{NotIn, Stage};
 use seidr_engine::bus::{Change, Edited, Hook, SyncAsk};
 use seidr_engine::http::{Http, Limits};
 use seidr_engine::library::Library;
+use seidr_engine::secrets::{Keys, NoKey};
 use seidr_engine::server::Client;
 use seidr_engine::session::Who;
 use seidr_engine::{Boxed, Dirs, Engine, Pace, Setup};
@@ -90,16 +92,21 @@ struct App {
 }
 
 impl App {
-    /// Signed in, with waits ten times shorter.
-    fn new(server: &Server, name: &str) -> App {
-        App::start(server, name, tempfile::tempdir().unwrap())
+    /// Signed in, or still signed in, with waits ten times shorter.
+    async fn new(server: &Server, name: &str) -> App {
+        App::start(server, name, tempfile::tempdir().unwrap()).await
     }
 
-    fn start(server: &Server, name: &str, dir: tempfile::TempDir) -> App {
+    async fn start(server: &Server, name: &str, dir: tempfile::TempDir) -> App {
         let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
         let limits = Limits { screens: Duration::from_secs(3), truth: Duration::from_secs(5), ..Limits::default() };
-        let engine = Engine::start(Setup { limits, pace: Pace(10), ..Setup::new(dirs, "test") }).unwrap();
-        engine.sign_in_as(Some(who(server.url(), name))).unwrap();
+        let engine =
+            Engine::start(Setup { limits, pace: Pace(10), ..Setup::new(dirs, "test", Arc::new(Key)) }).unwrap();
+        let mut now = engine.accounts.watch();
+        if now.borrow().accounts.is_empty() {
+            engine.accounts.sign_in(Login::new(server.url(), name, "seidr"), false).await.unwrap();
+        }
+        now.wait_for(|n| n.stage == Stage::App).await.unwrap();
         App { engine, dir }
     }
 
@@ -110,6 +117,15 @@ impl App {
 
 fn who(url: &str, name: &str) -> Who {
     Who::account(AccountId::new("main", name), Login::new(url, name, "seidr"))
+}
+
+/// A keyring that's always open.
+struct Key;
+
+impl Keys for Key {
+    fn key(&self) -> Boxed<'_, Result<Vec<u8>, NoKey>> {
+        Box::pin(async { Ok(vec![1; 64]) })
+    }
 }
 
 async fn until(what: &str, mut is: impl FnMut() -> bool) {
@@ -145,13 +161,13 @@ fn read(path: &Path) -> Vec<u8> {
 #[tokio::test]
 async fn browses() {
     let Some(s) = Server::get().await else { return };
-    let app = App::new(&s, "björn");
+    let app = App::new(&s, "björn").await;
     let c = app.client();
     let lists = c.strict.playlists().await.unwrap();
     let mine = |name: &str| lists.iter().find(|p| p.name == name).unwrap().owned_by("björn");
     assert!(mine("Björn's Party") && !mine("Morning Mix"));
 
-    let app = App::new(&s, "alice");
+    let app = App::new(&s, "alice").await;
     let c = app.client();
     let pong = c.strict.ping().await.unwrap();
     assert_eq!((pong.kind.as_deref(), pong.open_subsonic), (Some("navidrome"), true));
@@ -177,7 +193,8 @@ async fn browses() {
     assert!(!c.strict.user("alice").await.unwrap().admin_role);
     c.strict.bookmarks().await.unwrap();
     c.strict.now_playing().await.unwrap();
-    let e = App::new(&s, "nobody").client().strict.playlists().await.unwrap_err();
+    let nobody = app.engine.client_of(&who(s.url(), "nobody")).unwrap();
+    let e = nobody.strict.playlists().await.unwrap_err();
     assert!(e.login_refused() && !e.refused_for_good());
 }
 
@@ -185,7 +202,7 @@ async fn browses() {
 #[tokio::test]
 async fn edits_a_playlist() {
     let Some(s) = Server::get().await else { return };
-    let app = App::new(&s, "alice");
+    let app = App::new(&s, "alice").await;
     let c = app.client();
     let songs: Vec<_> =
         c.strict.playlist(s.playlist("Everything")).await.unwrap().entry.iter().map(|e| e.id.clone()).collect();
@@ -214,7 +231,7 @@ async fn edits_a_playlist() {
 #[tokio::test]
 async fn songs_covers_and_lyrics() {
     let Some(s) = Server::get().await else { return };
-    let app = App::new(&s, "alice");
+    let app = App::new(&s, "alice").await;
     let c = app.client();
     let all = c.strict.playlist(s.playlist("Everything")).await.unwrap();
     let song = |title: &str| all.entry.iter().find(|e| e.title == title).unwrap_or_else(|| panic!("{title}")).clone();
@@ -254,7 +271,7 @@ async fn songs_covers_and_lyrics() {
 #[tokio::test]
 async fn navidromes_own_api() {
     let Some(s) = Server::get().await else { return };
-    let app = App::new(&s, "alice");
+    let app = App::new(&s, "alice").await;
     let c = app.client();
     let nd = c.native().unwrap();
     let logins = s.asked("/auth/login");
@@ -301,7 +318,7 @@ async fn navidromes_own_api() {
 #[tokio::test]
 async fn plays() {
     let Some(s) = Server::get().await else { return };
-    let app = App::new(&s, "alice");
+    let app = App::new(&s, "alice").await;
     let c = app.client();
     let nd = c.native().unwrap();
     let before = nd.plays_since(0).await.unwrap();
@@ -318,7 +335,7 @@ async fn plays() {
     assert_eq!(nd.tracks(&ids).await.unwrap().len(), 200, "in twos of a hundred");
     assert!(nd.missing_songs(&ids).await.unwrap().is_empty());
     // Björn's own, not hers.
-    let his = App::new(&s, "Björn");
+    let his = App::new(&s, "Björn").await;
     assert_eq!(his.client().native().unwrap().plays_since(0).await.unwrap().len() as u64, s.info["plays"]["Björn"]);
 }
 
@@ -326,7 +343,7 @@ async fn plays() {
 #[tokio::test]
 async fn an_admin_sets_a_password() {
     let Some(s) = Server::get().await else { return };
-    let (root, alice) = (App::new(&s, "admin"), App::new(&s, "alice"));
+    let (root, alice) = (App::new(&s, "admin").await, App::new(&s, "alice").await);
     assert_eq!(
         alice.client().native().unwrap().user("guest").await.map(|_| ()).unwrap_err(),
         Error::NativeRefused(403)
@@ -352,7 +369,7 @@ async fn an_admin_sets_a_password() {
 #[tokio::test]
 async fn the_server_misbehaves() {
     let Some(s) = Server::get().await else { return };
-    let app = App::new(&s, "alice");
+    let app = App::new(&s, "alice").await;
     let (e, c, id) = (&app.engine, app.client(), s.playlist("Gapless"));
     let mut syncs = e.bus.syncs();
     let whole = c.screens.playlist(id).await.unwrap().into_inner();
@@ -375,7 +392,7 @@ async fn the_server_misbehaves() {
     s.fault(json!([{"what": "refuse"}])).await;
     let App { engine, dir } = app;
     drop(engine);
-    let app = App::start(&s, "alice", dir);
+    let app = App::start(&s, "alice", dir).await;
     assert!(app.client().screens.playlist(id).await.unwrap().kept);
     s.fault(json!([])).await;
     until("it finds it by itself", || app.engine.status.online() && app.engine.status.now().returns == 1).await;
@@ -406,7 +423,7 @@ impl Hook for Ear {
 #[tokio::test]
 async fn hears_what_others_do() {
     let Some(s) = Server::get().await else { return };
-    let (app, phone, bjorn) = (App::new(&s, "alice"), App::new(&s, "alice"), App::new(&s, "Björn"));
+    let (app, phone, bjorn) = (App::new(&s, "alice").await, App::new(&s, "alice").await, App::new(&s, "Björn").await);
     let (e, elsewhere, ear) = (&app.engine, phone.client(), Arc::new(Ear::default()));
     e.bus.hook(ear.clone());
     let (mut edits, mut changes, mut syncs) = (e.bus.edits(), e.bus.changes(), e.bus.syncs());
@@ -482,7 +499,8 @@ async fn hears_what_others_do() {
     until("noticed", || !*connected.borrow() && !e.status.online()).await;
     s.fault(json!([])).await;
     until("back", || *connected.borrow() && e.status.online()).await;
-    e.sign_in_as(None).unwrap();
+    let id = e.accounts.watch().borrow().in_use.clone().unwrap();
+    e.accounts.sign_out(&id).await;
     until("closed", || !*connected.borrow()).await;
 }
 
@@ -490,7 +508,7 @@ async fn hears_what_others_do() {
 #[tokio::test]
 async fn the_library() {
     let Some(s) = Server::get().await else { return };
-    let (app, phone) = (App::new(&s, "alice"), App::new(&s, "alice"));
+    let (app, phone) = (App::new(&s, "alice").await, App::new(&s, "alice").await);
     let (e, l) = (&app.engine, &app.engine.library);
     until("filled", || *l.can_star_playlists().borrow()).await;
     let lists = l.refresh_playlists().await.unwrap();
@@ -539,4 +557,36 @@ async fn the_library() {
     assert!(!l.loved().borrow().songs.contains(&song.id));
     s.fault(json!([])).await;
     until("online", || e.status.online()).await;
+}
+
+// ACC-001, ACC-004 to ACC-006, ACC-008, ACC-032, ACC-039, ACC-045
+#[tokio::test]
+async fn several_people_on_one_computer() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "ALICE").await;
+    let a = &app.engine.accounts;
+    let now = a.watch();
+    let named = |name: &str| now.borrow().accounts.iter().find(|a| a.name() == name).map(|a| a.id.clone());
+    until("the server's spelling", || named("alice").is_some()).await;
+    // Seen, so the server's known by them.
+    app.client().screens.playlists().await.unwrap();
+
+    let wrong = a.sign_in(Login::new(s.url(), "Björn", "wrong"), false).await.unwrap_err();
+    assert!(matches!(wrong, NotIn::Failed { ref error, .. } if error.login_refused()), "{wrong:?}");
+    assert_eq!(now.borrow().accounts.len(), 1);
+
+    // By another address, it's still the same server.
+    let other = s.url().replace("127.0.0.1", "localhost");
+    assert_ne!(other, s.url());
+    a.sign_in(Login::new(&other, "björn", "seidr"), false).await.unwrap();
+    let bjorn = now.borrow().in_use.clone().unwrap();
+    assert_eq!(bjorn.pool(), "main");
+    assert_eq!(now.borrow().stage, Stage::App);
+
+    a.sign_out(&bjorn).await;
+    assert_eq!((now.borrow().stage.clone(), now.borrow().in_use.clone()), (Stage::Picker { can_cancel: false }, None));
+    assert!(app.engine.client().is_err());
+    a.pick(&named("alice").unwrap());
+    until("alice", || now.borrow().stage == Stage::App).await;
+    assert!(app.client().strict.playlists().await.is_ok());
 }

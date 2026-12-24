@@ -3,10 +3,12 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use gtk::prelude::*;
 use gtk::{gio, glib};
+use seidr_engine::secrets::Portal;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 
 use crate::{config, state::State};
@@ -34,7 +36,7 @@ pub fn start() {
         Dirs { data: glib::user_data_dir().join(config::APP_ID), cache: glib::user_cache_dir().join(config::APP_ID) };
     // Let go of first, if this is another try.
     stop();
-    let started = Engine::start(Setup::new(dirs, config::VERSION)).map(Rc::new).map_err(Rc::new);
+    let started = Engine::start(Setup::new(dirs, config::VERSION, Arc::new(Portal))).map(Rc::new).map_err(Rc::new);
     match &started {
         Ok(engine) => watch_network(engine),
         Err(e) => glib::g_warning!("seidr", "can't start: {e}"),

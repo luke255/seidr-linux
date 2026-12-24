@@ -9,6 +9,7 @@ use seidr_core::server::{Error, Login};
 use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 
+use crate::accounts::Accounts;
 use crate::bus::{Bus, Edited, SyncAsk};
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
@@ -17,6 +18,7 @@ use crate::library::{self, Library, Plays};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
 use crate::reach::Reach;
+use crate::secrets::{Keys, Secrets};
 use crate::server::{Client, Clients, private_dir};
 use crate::session::{InUse, Kind, Who};
 use crate::status::ServerStatus;
@@ -50,12 +52,17 @@ pub struct Setup {
     pub tls: ClientConfig,
     pub limits: Limits,
     pub pace: Pace,
+    /// The desktop's keyring: `secrets::Portal`. A test brings its own, or it would ask this computer's.
+    pub keys: Arc<dyn Keys>,
+    /// Which computer this is. None if it can't be told.
+    pub machine: Option<String>,
 }
 
 impl Setup {
-    pub fn new(dirs: Dirs, version: &str) -> Setup {
+    pub fn new(dirs: Dirs, version: &str, keys: Arc<dyn Keys>) -> Setup {
         let agent = format!("Seidr/{version}");
-        Setup { dirs, agent, tls: system_tls(), limits: Limits::default(), pace: Pace(1) }
+        let machine = std::fs::read_to_string("/etc/machine-id").ok();
+        Setup { dirs, agent, tls: system_tls(), limits: Limits::default(), pace: Pace(1), keys, machine }
     }
 }
 
@@ -82,8 +89,69 @@ impl From<std::io::Error> for StartError {
     }
 }
 
+/// Whoever's in use, and everything that has to hear of it at once. Only [`Accounts`] changes it.
+pub(crate) struct Seat {
+    pub in_use: watch::Sender<InUse>,
+    pub clients: Arc<Clients>,
+    listing: Arc<Listing>,
+    library: Arc<Library>,
+    live: Live,
+    plays: Arc<Plays>,
+    status: Arc<ServerStatus>,
+    /// Kids' and the guest's logins may be used.
+    #[cfg(test)]
+    pub limited: std::sync::atomic::AtomicBool,
+}
+
+impl Seat {
+    /// For now a kid's or the guest's login is refused: job B6, which has their rules, lifts that once playback, sync and
+    /// sharing are known to keep to them.
+    pub fn may_sit(&self, who: Option<&Who>) -> Result<(), Error> {
+        #[cfg(test)]
+        if self.limited.load(std::sync::atomic::Ordering::SeqCst) {
+            return Ok(());
+        }
+        if who.is_some_and(|w| w.login.is_limited()) { Err(Error::Limited) } else { Ok(()) }
+    }
+
+    /// `who` is in use from now on, or nobody.
+    pub fn sit(&self, who: Option<Who>) {
+        self.change(|now| now.account = who);
+    }
+
+    /// Someone's music is arriving from another device, or has ended. Counts only while nobody's signed in.
+    pub fn visitor(&self, login: Option<Login>) {
+        let before = self.in_use.borrow().visitor.clone();
+        self.change(|now| now.visitor = login.map(Who::visitor));
+        if let Some(before) = before.filter(|b| self.in_use.borrow().visitor.as_ref() != Some(b)) {
+            self.clients.forget(&before);
+        }
+    }
+
+    fn change(&self, f: impl FnOnce(&mut InUse)) {
+        let before = self.in_use.borrow().clone();
+        let mut after = before.clone();
+        f(&mut after);
+        if before.now() != after.now() {
+            if let Some(who) = before.now() {
+                self.clients.of(who).events().sign_out();
+            }
+            self.live.reset();
+            self.status.set_here(after.now().is_some_and(Who::is_here));
+        }
+        self.in_use.send_replace(after);
+        // After, so a listing that's just landing finds they've gone.
+        if self.in_use.borrow().now() != before.now() {
+            self.listing.clear();
+            self.library.switched();
+            self.plays.look();
+        }
+    }
+}
+
 /// Everything that isn't the window. One per process; dropping it stops it all.
 pub struct Engine {
+    pub accounts: Arc<Accounts>,
     pub bus: Arc<Bus>,
     /// Not for a kid's login: see [`Engine::client`].
     pub(crate) clients: Arc<Clients>,
@@ -92,12 +160,13 @@ pub struct Engine {
     pub http: Arc<Http>,
     pub library: Arc<Library>,
     /// Everything, unfiltered. Pages have `library`.
+    #[cfg_attr(not(test), allow(dead_code, reason = "sync's (job B1)"))]
     pub(crate) listing: Arc<Listing>,
     pub live: Live,
-    pub plays: Plays,
+    pub plays: Arc<Plays>,
     pub prefs: Prefs,
     pub status: Arc<ServerStatus>,
-    in_use: watch::Sender<InUse>,
+    seat: Arc<Seat>,
     networks: watch::Sender<u32>,
     wakes: watch::Sender<u32>,
     pace: Pace,
@@ -117,7 +186,7 @@ impl Drop for Engine {
 
 impl Engine {
     pub fn start(setup: Setup) -> Result<Engine, StartError> {
-        let Setup { dirs, agent, tls, limits, pace } = setup;
+        let Setup { dirs, agent, tls, limits, pace, keys, machine } = setup;
         private_dir(&dirs.data)?;
         private_dir(&dirs.cache)?;
         // Left by a visitor when Seiðr was killed.
@@ -182,11 +251,27 @@ impl Engine {
             work.spawn(library.clone().run()),
         ];
         going.extend(live.start(&in_use.subscribe(), &wakes.subscribe()));
+        let plays = Arc::new(Plays::new(db.clone(), in_use.subscribe()));
+        let seat = Arc::new(Seat {
+            in_use,
+            clients: clients.clone(),
+            listing: listing.clone(),
+            library: library.clone(),
+            live: live.clone(),
+            plays: plays.clone(),
+            status: status.clone(),
+            #[cfg(test)]
+            limited: false.into(),
+        });
+        let secrets = |wanted| Secrets::new(&dirs.data, keys, pace, &work, wanted);
+        let accounts = Accounts::start(&db, machine.as_deref(), secrets, seat.clone(), work.clone())
+            .map_err(|e| StartError::Db(e.into()))?;
         Ok(Engine {
+            accounts,
             bus,
             clients,
             covers,
-            plays: Plays::new(db.clone(), in_use.subscribe()),
+            plays,
             db,
             http,
             library,
@@ -194,7 +279,7 @@ impl Engine {
             live,
             prefs,
             status,
-            in_use,
+            seat,
             networks,
             wakes,
             pace,
@@ -227,63 +312,30 @@ impl Engine {
     }
 
     pub fn in_use(&self) -> watch::Receiver<InUse> {
-        self.in_use.subscribe()
+        self.seat.in_use.subscribe()
     }
 
-    /// `who` is in use from now on, or nobody. For Accounts, which puts the last one's things away first.
-    ///
-    /// For now a kid's or the guest's login is refused ([`Error::Limited`]), and nothing changes: job B6, which has their
-    /// rules, lifts that once playback, sync and sharing are known to keep to them.
-    pub fn sign_in_as(&self, who: Option<Who>) -> Result<(), Error> {
-        if who.as_ref().is_some_and(|w| w.login.is_limited()) {
-            return Err(Error::Limited);
+    /// Past [`Accounts`], for tests that need nothing it does.
+    #[cfg(test)]
+    pub(crate) fn sign_in_as(&self, who: Option<Who>) -> Result<(), Error> {
+        self.seat.may_sit(who.as_ref())?;
+        if let Some(who) = &who {
+            self.accounts.note(who);
         }
-        self.change(|now| now.account = who);
+        self.seat.sit(who);
         Ok(())
     }
 
     #[cfg(test)]
     pub(crate) fn sign_in_a_kid(&self, who: Who) {
-        self.change(|now| now.account = Some(who));
+        self.seat.sit(Some(who));
     }
 
-    /// Someone's music is arriving from another device, or has ended. Counts only while nobody's signed in.
-    /// A kid's or guest's is refused, as [`Engine::sign_in_as`] does.
-    pub fn visitor(&self, login: Option<Login>) -> Result<(), Error> {
-        if login.as_ref().is_some_and(Login::is_limited) {
-            return Err(Error::Limited);
-        }
-        let before = self.in_use.borrow().visitor.clone();
-        self.change(|now| now.visitor = login.map(Who::visitor));
-        if let Some(before) = before.filter(|b| self.in_use.borrow().visitor.as_ref() != Some(b)) {
-            self.clients.forget(&before);
-        }
+    #[cfg(test)]
+    pub(crate) fn visitor(&self, login: Option<Login>) -> Result<(), Error> {
+        self.seat.may_sit(login.clone().map(Who::visitor).as_ref())?;
+        self.seat.visitor(login);
         Ok(())
-    }
-
-    fn change(&self, f: impl FnOnce(&mut InUse)) {
-        let before = self.in_use.borrow().clone();
-        let mut after = before.clone();
-        f(&mut after);
-        if before.now() != after.now() {
-            if let Some(who) = before.now() {
-                self.clients.of(who).events().sign_out();
-            }
-            self.live.reset();
-            self.status.set_here(after.now().is_some_and(Who::is_here));
-        }
-        self.in_use.send_replace(after);
-        // After, so a listing that's just landing finds they've gone.
-        if self.in_use.borrow().now() != before.now() {
-            self.listing.clear();
-            self.library.switched();
-            self.plays.look();
-        }
-    }
-
-    /// `who` signed out, or was only being tried: what's kept of what they saw goes.
-    pub fn forget(&self, who: &Who) {
-        self.clients.forget(who);
     }
 
     /// What the system says of the network, each time it says anything: the same answer can be another network.

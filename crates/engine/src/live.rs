@@ -29,6 +29,7 @@ const LOOK_SOON: Duration = Duration::from_millis(500);
 /// Loves come in bursts: a whole album.
 const STARS: Duration = Duration::from_millis(1500);
 
+#[derive(Clone)]
 pub struct Live(Arc<Inside>);
 
 struct Inside {

@@ -10,7 +10,7 @@ use tokio::sync::broadcast;
 
 use crate::bus::{Change, Edited, Hook, LOVED, SyncAsk};
 use crate::server::tests::{LISTS, account, alice, quick};
-use crate::testing::{Answer, Asked, Server, until};
+use crate::testing::{Answer, Asked, FakeKeys, Server, until};
 use crate::{Boxed, Dirs, Engine, Pace, Setup, StartError, lock};
 
 const PACE: u32 = 50;
@@ -22,7 +22,7 @@ pub(crate) struct Rig {
 
 pub(crate) fn start(dir: tempfile::TempDir) -> Rig {
     let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
-    let setup = Setup { limits: quick(), pace: Pace(PACE), ..Setup::new(dirs, "test") };
+    let setup = Setup { limits: quick(), pace: Pace(PACE), ..Setup::new(dirs, "test", FakeKeys::open()) };
     Rig { engine: Engine::start(setup).expect("starts"), dir }
 }
 
@@ -508,7 +508,7 @@ fn why_it_cant_start_is_an_answer() {
     let dir = tempfile::tempdir().expect("folder");
     let begin = || {
         let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
-        Engine::start(Setup::new(dirs, "test")).map(drop)
+        Engine::start(Setup::new(dirs, "test", FakeKeys::open())).map(drop)
     };
     let file = dir.path().join("data");
     std::fs::write(&file, "in the way").expect("written");

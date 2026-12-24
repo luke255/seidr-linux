@@ -185,8 +185,6 @@ pub struct Coming {
     pub visitor: bool,
     /// None: Seiðr has only just started.
     pub away: Option<Duration>,
-    /// Leaving paused the music (Play in the background is off), which counts as having been away long enough.
-    pub ended: bool,
     pub accounts: usize,
     /// Somebody's in use, and whether their account is locked.
     pub in_use: Option<bool>,
@@ -210,7 +208,7 @@ pub enum Opens {
 
 /// What the window opens on.
 pub fn opens(now: Coming) -> Opens {
-    let back_soon = now.away.is_some_and(|away| away < AWAY) && !now.ended;
+    let back_soon = now.away.is_some_and(|away| away < AWAY);
     if now.asking || now.visitor || back_soon {
         return Opens::AsItWas;
     }
@@ -390,7 +388,6 @@ mod tests {
             (Coming { visitor: true, ..nobody(two) }, Opens::AsItWas),
             (Coming { away: LONG, ..locked(one) }, Opens::Code),
             (Coming { away: Some(Duration::from_secs(299)), ..locked(two) }, Opens::AsItWas),
-            (Coming { away: Some(Duration::ZERO), ended: true, ..two }, Opens::Picker),
         ] {
             assert_eq!(opens(now), opens_on, "{now:?}");
         }

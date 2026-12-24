@@ -5,12 +5,17 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use rusqlite::params;
+use seidr_core::server::AccountId;
 use tokio::sync::watch;
 
-use super::user_key;
 use crate::clock::now_ms;
 use crate::db::Db;
 use crate::session::{InUse, Who};
+
+/// A visitor's plays are nobody's here.
+fn user_key(who: &Who) -> String {
+    who.id().map(AccountId::id).unwrap_or_default()
+}
 
 /// Playlist ids, or a built-in one's key, to when (ms since 1970).
 pub type LastPlayed = HashMap<String, i64>;

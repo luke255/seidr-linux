@@ -7,6 +7,9 @@ use std::time::Duration;
 
 use rusqlite::{Connection, OptionalExtension, params};
 
+use seidr_core::server::AccountId;
+
+use crate::session::Who;
 use crate::{lock, random_hex};
 
 /// Each takes the database from one version to the next. **Only ever add to the end**: people have the ones before.
@@ -15,6 +18,11 @@ const MIGRATIONS: &[&str] = &[
     "CREATE TABLE pref (store TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (store, key)) WITHOUT ROWID;",
     // 2: when each playlist was last played (`library::Plays`).
     "CREATE TABLE playlist_play (user TEXT NOT NULL, playlist TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user, playlist)) WITHOUT ROWID;",
+    // 3: who's signed in, in the order they were added, without their passwords; and which server each address is.
+    "CREATE TABLE account (place INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, pool TEXT NOT NULL, url TEXT NOT NULL,
+        username TEXT NOT NULL, kid_of TEXT, guest INTEGER NOT NULL, locked INTEGER NOT NULL,
+        last_used INTEGER NOT NULL, spelling TEXT);
+     CREATE TABLE server_address (url TEXT PRIMARY KEY, pool TEXT NOT NULL) WITHOUT ROWID;",
 ];
 
 #[derive(Debug)]
@@ -96,9 +104,21 @@ impl Store {
     }
 }
 
-/// Small settings, by name. A person's own end in `:<username, lowercased>`, as Android's do.
+/// Small settings, by name. A person's own end in `:<their AccountId>` ([`own`]): the same name on two servers is two people.
 #[derive(Clone)]
 pub struct Prefs(Db);
+
+/// The name of a setting that's `who`'s own. A visitor's and a login being tried are never anybody's here.
+pub fn own(name: &str, who: &Who) -> String {
+    match who.id() {
+        Some(id) => own_by_id(name, id),
+        None => format!("{name}:"),
+    }
+}
+
+pub fn own_by_id(name: &str, id: &AccountId) -> String {
+    format!("{name}:{}", id.id())
+}
 
 impl Prefs {
     pub fn new(db: Db) -> Prefs {
