@@ -1,7 +1,8 @@
 # How the engine fits together
 
 `crates/engine` does everything that needs a network, a disk or a clock. `crates/core` has the rules it goes by.
-Neither knows GTK. `Engine` (one per process) holds one of each part below; `app` makes it and passes it round.
+Neither knows GTK. `Engine` (one per process) holds one of each part below; `app`'s
+`backend.rs` starts it, tells it about the network and the window, and gives it to pages (`backend::engine()`).
 
 ## Work and the window
 
@@ -10,7 +11,8 @@ Neither knows GTK. `Engine` (one per process) holds one of each part below; `app
   (`glib::spawn_future_local`). **Dropping a `Task` cancels it**; `detach()` lets it finish by itself. So a page keeps its load
   in a field, and a newer load replaces the older.
 - State is a tokio `watch` (status, who's signed in, the listing), which can be awaited anywhere. One-off news is `Bus`:
-  `engine.bus.changes()`, `edits()`, `syncs()`. A listener that falls behind is told "everything" rather than losing one.
+  `engine.bus.changes()`, `edits()`, `syncs()`. A listener that falls behind is told
+  "everything" rather than losing one.
 - `engine.reloads(Page::Home)` says when a page should load again (the waits are in `core::load`).
 
 ## One client per login
@@ -51,8 +53,9 @@ A server on this computer is there whatever the network says. The player reports
 ## Live events
 
 `Live` listens while `engine.look(true)` (the window's being looked at) or while anything holds a `Keeper`. It turns each event into
-`core::events::News`. Who acts on them is `Hooks`: the library, kids, Listening now, sharing and one queue fill in their methods;
-until then each does nothing.
+`core::events::News`. What acts on them is a `Hook`, added with `engine.bus.hook(…)`: the library, kids, Listening now, sharing and one
+queue each fill in the methods they care about. While the window's seen, `Listing` is also fetched every minute, and says what
+changed. `engine.listing.open(id)` is how a page gets a playlist.
 
 ## Files
 
@@ -63,7 +66,7 @@ until then each does nothing.
 | data `/seidr.db` | SQLite through `Db`: numbered migrations, one writer. A newer version's file is refused, never wiped |
 | data `/responses/<account key>/` | Last-seen replies, one file each, written beside and renamed |
 | cache `/visitors/` | The same for a visitor or a login being tried. Emptied at start, and when they go |
-| cache `/covers/` | 512 MB of pictures by server, id and size, never by address |
+| cache `/covers/` | 512 MB of pictures by server, id and size, never by address (`engine.covers`). B2 gives it the ones beside downloads |
 
 `engine.prefs` is a small table in the database: `Portable` (would suit another computer) and `Device` (wouldn't). Secrets go in neither: the
 keyring is A2's.
@@ -71,7 +74,7 @@ keyring is A2's.
 ## Clocks
 
 Tokio's timers and `Instant` stop while the computer sleeps. `clock::boottime()` and `clock::until(deadline)` don't; use them for any limit
-a person would count in real time (a lock, a sleep timer, a lost device). `engine.wakes` changes on waking, when
+a person would count in real time (a lock, a sleep timer, a lost device). `engine.wakes()` changes on waking, when
 connections are replaced and everything looks again. Tests shorten waits through `Pace`.
 
 ## The network

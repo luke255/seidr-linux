@@ -62,7 +62,19 @@ fn watch_network(engine: &Rc<Engine>) {
         tell,
         move |_| tell()
     ));
-    glib::timeout_add_local_once(DOUBTFUL, tell);
+    glib::timeout_add_local_once(
+        DOUBTFUL,
+        glib::clone!(
+            #[weak]
+            engine,
+            move || {
+                let (told, now) = (engine.status.now(), (monitor.is_network_available(), monitor.is_network_metered()));
+                if now != (told.network, told.metered) {
+                    tell();
+                }
+            }
+        ),
+    );
 }
 
 /// Live news comes while `window` can be seen: it's open, and neither minimised nor hidden from sight for long.

@@ -33,10 +33,14 @@ impl Set {
     }
 
     fn with(tls: rustls::ClientConfig) -> Set {
+        Set::made(tls, quick())
+    }
+
+    fn made(tls: rustls::ClientConfig, limits: Limits) -> Set {
         let dir = tempfile::tempdir().expect("folder");
         let in_use = watch::Sender::new(InUse::default());
         let status = Arc::new(ServerStatus::default());
-        let http = Arc::new(Http::new("Seidr/test".into(), quick(), tls));
+        let http = Arc::new(Http::new("Seidr/test".into(), limits, tls));
         let dirs = (dir.path().join("responses"), dir.path().join("visitors"));
         let clients = Clients::new(http, status.clone(), in_use.subscribe(), dirs, "fixedsalt123".into());
         Set { clients, status, in_use, dir }
@@ -305,6 +309,27 @@ async fn screens_wait_less_than_sync() {
     assert_eq!([l.connect, l.screens, l.truth].map(|d| d.as_secs()), [8, 30, 60]);
 }
 
+// LIB-013
+#[tokio::test]
+async fn gives_up_soon_on_an_address_that_never_answers() {
+    // Its queue is full, so the next caller hears nothing at all, as from a black hole.
+    let socket = tokio::net::TcpSocket::new_v4().expect("a socket");
+    socket.bind("127.0.0.1:0".parse().expect("address")).expect("a port");
+    let full = socket.listen(0).expect("listening");
+    let at = full.local_addr().expect("address");
+    let mut waiting = vec![];
+    while let Ok(Ok(c)) = tokio::time::timeout(Duration::from_millis(100), tokio::net::TcpStream::connect(at)).await {
+        waiting.push(c);
+    }
+    let long = Duration::from_secs(20);
+    let limits = Limits { connect: Duration::from_millis(300), screens: long, truth: long };
+    let set = Set::made(system_tls(), limits);
+    let began = std::time::Instant::now();
+    let e = set.sign_in(&alice(&format!("http://{at}"))).strict.scrobble("s", 1, true).await.expect_err("nobody");
+    assert!(e.out_of_reach() && !e.maybe_done(), "{e:?}");
+    assert!(began.elapsed() < Duration::from_secs(5));
+}
+
 // LIB-015
 #[tokio::test]
 async fn a_cancelled_request_and_another_accounts_say_nothing() {
@@ -549,6 +574,39 @@ async fn a_server_that_isnt_navidrome_says_so_quietly() {
     assert!(set.status.online(), "Subsonic says whether it's there");
     let guest = set.clients.of(&Who::visitor(Login::new(server.url(), "carol", "x")));
     assert_eq!(guest.native().err().map(|_| ()), Some(()));
+}
+
+// LIB-231, LIB-232. Written from what Android's notes say of gonic and LMS, not recorded from them.
+#[tokio::test]
+async fn a_plainer_server_works_with_what_it_has() {
+    let gonic = |a: &Asked| match a.what() {
+        "getPlaylists" => Answer::ok(
+            r#""playlists":{"playlist":[{"id":"pl-1","name":"Mix","owner":"alice","songCount":1,"public":null}]}"#,
+        ),
+        "getPlaylist" => Answer::ok(
+            r#""playlist":{"id":"pl-1","name":"Mix","songCount":1,"duration":9,"entry":[{"id":"tr-1","title":"A","isDir":false,"coverArt":""}]}"#,
+        ),
+        // Nobody there: no list at all.
+        "getStarred2" => Answer::ok(r#""starred2":{}"#),
+        "getTopSongs" => Answer::refused(0, "please set a last.fm api key"),
+        "updatePlaylist" | "star" => Answer::ok(""),
+        _ => Answer::new(404, "text/plain; charset=utf-8", "404 page not found"),
+    };
+    let (server, set, client) = alone(gonic).await;
+    let lists = client.strict.playlists().await.expect("answers");
+    // What LMS drops is only missing: whoever reads a note must take that as "not said".
+    assert!(lists[0].comment.is_none() && lists[0].changed.is_none() && lists[0].owned_by("Alice"));
+    let list = client.strict.playlist("pl-1").await.expect("answers");
+    assert_eq!(list.entry.len(), list.song_count as usize);
+    assert!(client.screens.starred().await.expect("answers").song.is_empty());
+    assert!(client.screens.top_songs("A", 10).await.is_err());
+    let change = PlaylistChange { comment: Some("a note".into()), ..PlaylistChange::default() };
+    client.strict.update_playlist("pl-1", &change).await.expect("taken, and dropped");
+    client.strict.ring("pl-1").await;
+    assert_eq!(client.can_convert().await, Some(false));
+    assert_eq!(client.native().expect("an account").playlists().await.err(), Some(Error::NotNavidrome));
+    assert!(set.status.online());
+    assert_eq!(server.count("setRating"), 1);
 }
 
 // LIB-025
