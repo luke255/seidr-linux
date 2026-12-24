@@ -42,3 +42,10 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 - Read `docs/parity/audit/android-bugs.md` for your area first and don't copy those bugs.
 - `scripts/check.sh` passes before you finish, with `CARGO_TARGET_DIR` your worktree's own.
 - New visible text: `tr!`, translated into all 25 languages. New crates: say why, then `build-aux/cargo-sources.py`.
+
+**Checking a job's rows**
+- You didn't build it, and you're trying to prove it wrong. Read the row, then Android's source, then run the row's check in the
+  running app (`docs/TESTING.md`), then try to break it. The builder's evidence isn't yours: never tick a row from it or from reading.
+- Right: `ID<TAB>checked<TAB>your name<TAB>what you did and saw`. Wrong or incomplete: take the row's `built` line out, and add
+  `ID<TAB>blocked<TAB>your name<TAB>what's wrong and how to see it`. Don't fix the code yourself.
+- Look for rules nothing calls, states with no screen, and tests that would pass with the feature broken.
