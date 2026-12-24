@@ -4,6 +4,7 @@
 #![cfg_attr(not(feature = "gallery"), allow(dead_code))]
 
 mod about;
+mod backend;
 mod banner;
 mod config;
 #[cfg(feature = "gallery")]
@@ -41,6 +42,10 @@ fn main() -> glib::ExitCode {
     // The same resource path for both ids: left alone it would follow the id.
     let app = adw::Application::builder().application_id(config::APP_ID).resource_base_path(config::RESOURCES).build();
     app.connect_startup(|app| {
+        if let Err(e) = backend::start() {
+            eprintln!("seidr: can't start: {e}");
+            std::process::exit(1);
+        }
         app.add_action_entries([
             gio::ActionEntry::builder("quit").activate(|app: &adw::Application, _, _| app.quit()).build(),
             // For notifications: they open the window if it's closed.
@@ -60,6 +65,7 @@ fn main() -> glib::ExitCode {
         }
         shortcuts::set(app);
     });
+    app.connect_shutdown(|_| backend::stop());
     app.connect_activate(|app| {
         show(app);
     });
@@ -70,6 +76,9 @@ fn main() -> glib::ExitCode {
 fn show(app: &adw::Application) -> Window {
     let window = app.windows().into_iter().find_map(|w| w.downcast::<Window>().ok()).unwrap_or_else(|| {
         let window = Window::new(app);
+        backend::follow(&window);
+        #[cfg(not(feature = "gallery"))]
+        backend::follow_status(&window.state());
         #[cfg(feature = "gallery")]
         gallery::dress(&window);
         window

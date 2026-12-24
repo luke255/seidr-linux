@@ -10,6 +10,7 @@ use seidr_core::{
     format::duration,
     palette::Format,
     route::{Route, Tab},
+    server::{Error, Why},
 };
 use seidr_i18n::tr;
 
@@ -453,8 +454,8 @@ fn piece_page(window: &Window, piece: &str) -> Page {
                     after(&page, 800, |page| page.loader().ready());
                 }
             });
-            page.set_body(&gtk::Label::new(Some("There it is.")));
-            after(&page, 500, |page| page.loader().failed(tr!(common_cant_reach_server)));
+            page.set_body(&gtk::Button::builder().label("There it is.").halign(gtk::Align::Center).build());
+            after(&page, 500, |page| page.loader().failed(&Error::OutOfReach { why: Why::Connect, sent: false }));
         }
         "empty" => {
             page.loader().empty("audio-x-generic-symbolic", tr!(downloads_nothing), tr!(downloads_nothing_hint), None)

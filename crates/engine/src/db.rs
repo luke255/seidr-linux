@@ -1,0 +1,173 @@
+//! The app's database: one file, one connection, numbered migrations.
+
+use std::fmt;
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use rusqlite::{Connection, OptionalExtension, params};
+
+use crate::{lock, random_hex};
+
+/// Each takes the database from one version to the next. **Only ever add to the end**: people have the ones before.
+const MIGRATIONS: &[&str] = &[
+    // 1: small settings (`Prefs`).
+    "CREATE TABLE pref (store TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (store, key)) WITHOUT ROWID;",
+];
+
+#[derive(Debug)]
+pub enum DbError {
+    Sql(rusqlite::Error),
+    /// Written by a newer Seiðr. It's left as it is: opening it could lose what that one keeps.
+    Newer(i64),
+}
+
+impl fmt::Display for DbError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            DbError::Sql(e) => write!(f, "database: {e}"),
+            DbError::Newer(v) => write!(f, "the database is from a newer Seiðr (version {v})"),
+        }
+    }
+}
+
+impl std::error::Error for DbError {}
+
+impl From<rusqlite::Error> for DbError {
+    fn from(e: rusqlite::Error) -> DbError {
+        DbError::Sql(e)
+    }
+}
+
+#[derive(Clone)]
+pub struct Db(Arc<Mutex<Connection>>);
+
+impl Db {
+    pub fn open(file: &Path) -> Result<Db, DbError> {
+        Db::ready(Connection::open(file)?, MIGRATIONS)
+    }
+
+    /// Nothing on disk, for tests.
+    pub fn in_memory() -> Result<Db, DbError> {
+        Db::ready(Connection::open_in_memory()?, MIGRATIONS)
+    }
+
+    fn ready(mut c: Connection, migrations: &[&str]) -> Result<Db, DbError> {
+        c.busy_timeout(Duration::from_secs(5))?;
+        c.pragma_update(None, "journal_mode", "WAL")?;
+        c.pragma_update(None, "synchronous", "NORMAL")?;
+        c.pragma_update(None, "foreign_keys", true)?;
+        let version: i64 = c.pragma_query_value(None, "user_version", |r| r.get(0))?;
+        let done = usize::try_from(version).ok().filter(|v| *v <= migrations.len()).ok_or(DbError::Newer(version))?;
+        for (n, sql) in migrations.iter().enumerate().skip(done) {
+            // Whole or not at all: a crash half-way starts that one again.
+            let tx = c.transaction()?;
+            tx.execute_batch(sql)?;
+            tx.pragma_update(None, "user_version", n as i64 + 1)?;
+            tx.commit()?;
+        }
+        Ok(Db(Arc::new(Mutex::new(c))))
+    }
+
+    /// Uses the database here and now. For a line or two; anything longer goes through [`crate::Worker::blocking`], and
+    /// never from GTK's thread.
+    pub fn with<T>(&self, f: impl FnOnce(&mut Connection) -> rusqlite::Result<T>) -> rusqlite::Result<T> {
+        f(&mut lock(&self.0))
+    }
+}
+
+/// Where a setting belongs. Secrets belong in neither.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Store {
+    /// Would suit another computer just as well.
+    Portable,
+    /// About this one.
+    Device,
+}
+
+impl Store {
+    fn name(self) -> &'static str {
+        match self {
+            Store::Portable => "settings",
+            Store::Device => "device",
+        }
+    }
+}
+
+/// Small settings, by name. A person's own end in `:<username, lowercased>`, as Android's do.
+#[derive(Clone)]
+pub struct Prefs(Db);
+
+impl Prefs {
+    pub fn new(db: Db) -> Prefs {
+        Prefs(db)
+    }
+
+    pub fn get(&self, store: Store, key: &str) -> Option<String> {
+        let sql = "SELECT value FROM pref WHERE store = ? AND key = ?";
+        let got = self.0.with(|c| c.query_row(sql, params![store.name(), key], |r| r.get(0)).optional());
+        got.unwrap_or_else(|e| {
+            log::warn!("can't read {key}: {e}");
+            None
+        })
+    }
+
+    /// None takes it away, back to its default.
+    pub fn set(&self, store: Store, key: &str, value: Option<&str>) {
+        let done = self.0.with(|c| match value {
+            Some(v) => c.execute("INSERT OR REPLACE INTO pref VALUES (?, ?, ?)", params![store.name(), key, v]),
+            None => c.execute("DELETE FROM pref WHERE store = ? AND key = ?", params![store.name(), key]),
+        });
+        if let Err(e) = done {
+            log::warn!("can't save {key}: {e}");
+        }
+    }
+
+    /// The salt for covers' addresses: made once, so they never change.
+    pub(crate) fn cover_salt(&self) -> String {
+        self.get(Store::Device, "cover_salt").filter(|s| s.len() == 12).unwrap_or_else(|| {
+            let salt = random_hex(6);
+            self.set(Store::Device, "cover_salt", Some(&salt));
+            salt
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_set_survives_a_restart() {
+        let dir = tempfile::tempdir().expect("folder");
+        let file = dir.path().join("seidr.db");
+        let prefs = Prefs::new(Db::open(&file).expect("opens"));
+        let salt = prefs.cover_salt();
+        prefs.set(Store::Portable, "theme:luke", Some("red"));
+        assert_eq!(prefs.get(Store::Device, "theme:luke"), None);
+        drop(prefs);
+        let prefs = Prefs::new(Db::open(&file).expect("opens again"));
+        assert_eq!((prefs.cover_salt(), salt.len()), (salt, 12));
+        assert_eq!(prefs.get(Store::Portable, "theme:luke").as_deref(), Some("red"));
+        prefs.set(Store::Portable, "theme:luke", None);
+        assert_eq!(prefs.get(Store::Portable, "theme:luke"), None);
+    }
+
+    #[test]
+    fn migrations_run_once_and_in_order() {
+        let dir = tempfile::tempdir().expect("folder");
+        let open = |m: &[&str]| Db::ready(Connection::open(dir.path().join("x.db")).expect("file"), m);
+        let one = ["CREATE TABLE a (n INTEGER); INSERT INTO a VALUES (1);"];
+        let two = [one[0], "UPDATE a SET n = n + 10;"];
+        let three = [two[0], two[1], "UPDATE a SET n = 0; SELECT nonsense;"];
+        let n = |db: &Db| db.with(|c| c.query_row("SELECT n FROM a", [], |r| r.get::<_, i64>(0))).expect("reads");
+        assert_eq!(n(&open(&one).expect("first")), 1);
+        assert_eq!(n(&open(&two).expect("second")), 11);
+        assert_eq!(n(&open(&two).expect("again")), 11);
+        // One that fails leaves everything as it was.
+        assert!(matches!(open(&three), Err(DbError::Sql(_))));
+        assert_eq!(n(&open(&two).expect("still opens")), 11);
+        // An older Seiðr doesn't touch it.
+        assert!(matches!(open(&one), Err(DbError::Newer(2))));
+    }
+}

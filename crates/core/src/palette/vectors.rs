@@ -60,7 +60,7 @@ fn the_maths_is_androids() {
     }
     for l in lines("red") {
         let under = l[0].parse::<f64>().unwrap();
-        assert_eq!(lowest_red_over(under), l[1].parse().unwrap(), "over {under}");
+        assert_eq!(lowest_red_over(under), l[1].parse::<i32>().unwrap(), "over {under}");
         assert!(close(tone_contrast(65.0, under), number(l[2])), "over {under}");
     }
     for l in lines("lch") {

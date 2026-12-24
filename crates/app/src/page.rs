@@ -211,6 +211,7 @@ impl Page {
         let free = focus.as_ref().is_none_or(|focus| {
             inside(focus, imp.header.upcast_ref())
                 || (take && !inside(focus, self.upcast_ref()))
+                || focus == self.loader().widget().upcast_ref::<gtk::Widget>()
                 || imp.from.upgrade().as_ref() == Some(focus)
         });
         if !free {
@@ -224,6 +225,7 @@ impl Page {
             return;
         }
         imp.from.set(None);
+        self.loader().widget().set_focusable(false);
         if !imp.main.upgrade().is_some_and(|main| main.is_mapped() && main.grab_focus())
             && !self.loader().widget().child_focus(gtk::DirectionType::TabForward)
         {

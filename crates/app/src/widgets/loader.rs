@@ -4,12 +4,22 @@ use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use adw::prelude::*;
 use gtk::glib;
+use seidr_core::server::Error;
 use seidr_i18n::tr;
 
 /// Loads quicker than this show no spinner: one that flashes past makes the app feel slower.
 const PATIENCE: Duration = Duration::from_millis(300);
 
 type Retry = Rc<RefCell<Option<Box<dyn Fn()>>>>;
+
+/// Why, for whoever's reading. A server's own refusal is in its own words; the rest only an engineer could use.
+pub fn words(why: &Error) -> String {
+    match why {
+        Error::Refused { message, .. } => message.clone(),
+        _ if why.out_of_reach() => tr!(common_cant_reach_server).to_owned(),
+        _ => String::new(),
+    }
+}
 
 #[derive(Clone)]
 pub struct Loader {
@@ -73,6 +83,12 @@ impl Loader {
     }
 
     pub fn loading(&self) {
+        // The keyboard waits here if it was on what's going (Try again), or GTK would send it anywhere.
+        let within = |focus: gtk::Widget| focus.is_ancestor(&self.stack);
+        if self.stack.root().and_then(|root| root.focus()).is_some_and(within) {
+            self.stack.set_focusable(true);
+            self.stack.grab_focus();
+        }
         self.stack.set_visible_child_name("waiting");
         glib::timeout_add_local_once(
             PATIENCE,
@@ -101,8 +117,8 @@ impl Loader {
         self.retry.replace(Some(Box::new(retry)));
     }
 
-    pub fn failed(&self, why: &str) {
-        self.failed.set_description(Some(&glib::markup_escape_text(why)));
+    pub fn failed(&self, why: &Error) {
+        self.failed.set_description(Some(&glib::markup_escape_text(&words(why))));
         self.stack.set_visible_child_name("failed");
     }
 
