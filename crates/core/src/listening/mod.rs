@@ -33,9 +33,10 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::connect::json::{self, is_default};
 use crate::connect::text::{is_blank, same_user, trim, user_key};
-use crate::share::{self, Listing};
+pub use crate::names::LISTENING as NAME;
+use crate::server::model::{NowPlaying, Playlist};
+use crate::share;
 
-pub const NAME: &str = "Seidr: Listening";
 /// Seiðr's client name (`c`), which the server's now-playing list gives as the player.
 pub const CLIENT: &str = "seidr";
 
@@ -185,17 +186,6 @@ pub fn until(state: &str, now: i64, position_ms: i64, duration_ms: i64) -> i64 {
     }
 }
 
-/// An entry in the server's now-playing list (`getNowPlaying`), as far as it's needed.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct Reported<'a> {
-    pub username: &'a str,
-    pub song_id: &'a str,
-    pub minutes_ago: i64,
-    /// Seconds; 0 if it isn't known.
-    pub duration: i64,
-    pub player_name: Option<&'a str>,
-}
-
 /// Someone else listening.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Listener {
@@ -239,8 +229,8 @@ impl Listener {
 /// list is left out when its user's status list is newer: that covers it, pause and stop included.
 pub fn listeners(
     me: Option<&str>,
-    lists: &[Listing<'_>],
-    server: &[Reported<'_>],
+    lists: &[Playlist],
+    server: &[NowPlaying],
     now: i64,
     here: Option<&str>,
 ) -> Vec<Listener> {
@@ -248,10 +238,10 @@ pub fn listeners(
     let mine = |user: &str| Some(user_key(user)) == me;
     let rooms = share::rooms(share::posts(lists), now);
     // By person, in the order they come, each with the name the first of their lists has.
-    let mut people: Vec<(String, &str, Vec<&Listing<'_>>)> = Vec::new();
+    let mut people: Vec<(String, &str, Vec<&Playlist>)> = Vec::new();
     let mut places: HashMap<String, usize> = HashMap::new();
-    for p in lists.iter().filter(|p| is_status_list(p.name)) {
-        let Some(owner) = p.owner.filter(|o| !mine(o)) else { continue };
+    for p in lists.iter().filter(|p| is_status_list(&p.name)) {
+        let Some(owner) = p.owner.as_deref().filter(|o| !mine(o)) else { continue };
         let key = user_key(owner);
         match places.get(&key).and_then(|i| people.get_mut(*i)) {
             Some(who) => who.2.push(p),
@@ -264,7 +254,9 @@ pub fn listeners(
     let mut out = Vec::new();
     let mut latest: HashMap<String, i64> = HashMap::new();
     for (key, owner, own) in people {
-        for (id, s) in own.iter().filter_map(|p| StatusList::from_comment(p.comment?)).flat_map(|l| l.devices) {
+        for (id, s) in
+            own.iter().filter_map(|p| StatusList::from_comment(p.comment.as_deref()?)).flat_map(|l| l.devices)
+        {
             let last = latest.entry(key.clone()).or_default();
             *last = s.at.max(*last);
             let Some(song_id) = s.song else { continue };
@@ -290,24 +282,24 @@ pub fn listeners(
         }
     }
     for (i, e) in server.iter().enumerate() {
-        if is_blank(e.username) || mine(e.username) {
+        if is_blank(&e.username) || mine(&e.username) {
             continue;
         }
-        let reported = now.saturating_sub(e.minutes_ago.saturating_mul(60_000));
+        let reported = now.saturating_sub(i64::from(e.minutes_ago).saturating_mul(60_000));
         // The server keeps an entry long after the song's over; minutes are all it says.
-        let length = if e.duration > 0 { e.duration.saturating_mul(1000) } else { PAUSED_MS };
+        let length = if e.duration > 0 { i64::from(e.duration).saturating_mul(1000) } else { PAUSED_MS };
         if reported.saturating_add(length).saturating_add(GRACE_MS) < now.saturating_sub(60_000) {
             continue;
         }
-        let seidr = e.player_name.is_some_and(|p| p.eq_ignore_ascii_case(CLIENT));
-        let told = latest.get(&user_key(e.username)).copied().unwrap_or(-1);
+        let seidr = e.player_name.as_deref().is_some_and(|p| p.eq_ignore_ascii_case(CLIENT));
+        let told = latest.get(&user_key(&e.username)).copied().unwrap_or(-1);
         if seidr && told >= reported.saturating_sub(60_000) {
             continue;
         }
         out.push(Listener {
-            user: trim(e.username).into(),
-            song_id: e.song_id.into(),
-            device: e.player_name.filter(|p| !is_blank(p)).unwrap_or(CLIENT).into(),
+            user: trim(&e.username).into(),
+            song_id: e.id.clone(),
+            device: e.player_name.as_deref().filter(|p| !is_blank(p)).unwrap_or(CLIENT).into(),
             device_kind: None,
             output: None,
             playlist_id: None,

@@ -1,11 +1,11 @@
 //! One queue per person, whichever of their devices they pick up. Each device writes only its own note ([`OwnNote`]), and
 //! nobody's in charge: they all read the same notes and come to the same answer.
 
-use super::Listing;
 use super::notes::{Hold, Member, OwnNote};
 use super::rules::is_share_list;
 use crate::connect::text::{java_order, same_user};
 use crate::listening::{GRACE_MS, PAUSED_MS};
+use crate::server::model::Playlist;
 
 /// What's carried of a long queue, for [`super::window`]. Everyone's listing has it, so not thousands.
 pub const BEFORE: usize = 50;
@@ -16,11 +16,11 @@ pub const MAX_SET: usize = AFTER;
 pub const WATCHED_MS: i64 = 3 * 60_000;
 
 /// `user`'s devices' notes in a listing, with the id of the list each is in. Nobody else's count, whatever they say.
-pub fn notes(lists: &[Listing<'_>], user: &str) -> Vec<(String, OwnNote)> {
+pub fn notes(lists: &[Playlist], user: &str) -> Vec<(String, OwnNote)> {
     lists
         .iter()
-        .filter(|p| is_share_list(p.name) && p.owner.is_some_and(|o| same_user(o, user)))
-        .filter_map(|p| Some((p.id.into(), OwnNote::from_comment(p.comment?)?)))
+        .filter(|p| is_share_list(&p.name) && p.owner.as_deref().is_some_and(|o| same_user(o, user)))
+        .filter_map(|p| Some((p.id.clone(), OwnNote::from_comment(p.comment.as_deref()?)?)))
         .collect()
 }
 

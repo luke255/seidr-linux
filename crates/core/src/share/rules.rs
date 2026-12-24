@@ -3,13 +3,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::Listing;
 use super::notes::{Member, Played, Room, ShareNote, ShareOp};
 use crate::connect::message::{QueueEntry, RemoteOp, SEEK_NEXT, SEEK_NEXT_ITEM, SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM};
 use crate::connect::text::{same_user, trim, user_key};
+pub use crate::names::QUEUE as NAME;
+use crate::server::model::Playlist;
 
-/// Public, empty, hidden, and only there while a queue is shared: one for each device taking part.
-pub const NAME: &str = "Seidr: Queue";
 /// Songs in one op.
 pub const MAX_SET: usize = 200;
 /// What a guest sees of the queue: enough to scroll, small enough for a comment.
@@ -36,13 +35,13 @@ pub struct Post {
     pub note: ShareNote,
 }
 
-pub fn posts(lists: &[Listing<'_>]) -> Vec<Post> {
+pub fn posts(lists: &[Playlist]) -> Vec<Post> {
     lists
         .iter()
-        .filter(|p| is_share_list(p.name))
+        .filter(|p| is_share_list(&p.name))
         .filter_map(|p| {
-            let note = ShareNote::from_comment(p.comment?)?;
-            Some(Post { id: p.id.into(), owner: trim(p.owner?).into(), note })
+            let note = ShareNote::from_comment(p.comment.as_deref()?)?;
+            Some(Post { id: p.id.clone(), owner: trim(p.owner.as_deref()?).into(), note })
         })
         .collect()
 }

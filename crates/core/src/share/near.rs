@@ -1,10 +1,10 @@
 //! Finding a queue over Bluetooth, and showing it's on the same server without telling anyone else anything.
 
-use super::Listing;
 use super::notes::VERSION;
 use super::rules::is_share_list;
 use crate::connect::keys::sha256;
 use crate::connect::text::{hex, trim, unhex};
+use crate::server::model::Playlist;
 
 /// What a host's advert has its bytes under.
 pub const SERVICE: &str = "7d1f6a52-3c0e-4b7b-9a53-5e1dd75e1d72";
@@ -46,12 +46,14 @@ fn version() -> u8 {
 /// Which server this device is on, as hashes only another device on it can check: ids of playlists everyone there can see,
 /// with `salt`, which only the two devices have (`connect::With::Met`). With more than fit, both sides pick the same ones.
 /// Empty before the listing's loaded: don't knock, or answer, until it has.
-pub fn places(lists: &[Listing<'_>], salt: &[u8]) -> Vec<String> {
-    let (ours, others): (Vec<&Listing<'_>>, Vec<&Listing<'_>>) =
-        lists.iter().filter(|p| p.public && !is_share_list(p.name)).partition(|p| trim(p.name).starts_with("Seidr: "));
-    let pick = |from: Vec<&Listing<'_>>| {
+pub fn places(lists: &[Playlist], salt: &[u8]) -> Vec<String> {
+    let (ours, others): (Vec<&Playlist>, Vec<&Playlist>) = lists
+        .iter()
+        .filter(|p| p.public && !is_share_list(&p.name))
+        .partition(|p| trim(&p.name).starts_with("Seidr: "));
+    let pick = |from: Vec<&Playlist>| {
         let mut ids: Vec<(String, String)> =
-            from.iter().map(|p| (hex(&*sha256(&[p.id.as_bytes()])), p.id.to_owned())).collect();
+            from.iter().map(|p| (hex(&*sha256(&[p.id.as_bytes()])), p.id.clone())).collect();
         ids.sort_by(|a, b| a.0.cmp(&b.0));
         ids.truncate(PLACES);
         ids

@@ -37,16 +37,5 @@ pub use notes::{
 };
 pub use rules::{KidAnswer, Post, by_key, kid_may_add, kid_place, owed, place_after, posts, rooms, window};
 
-/// A playlist as a listing has it: all that's needed of one to find what devices say to each other. (Made from the
-/// server's own model, whose fields these are.)
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct Listing<'a> {
-    pub id: &'a str,
-    pub name: &'a str,
-    pub owner: Option<&'a str>,
-    pub comment: Option<&'a str>,
-    pub public: bool,
-}
-
 #[cfg(test)]
 mod tests;

@@ -29,6 +29,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::connect::json::{self, Value};
 use crate::connect::text::{is_blank, java_order, trim};
+use crate::names;
 
 pub const VERSION: i32 = 1;
 /// How many earlier versions are kept.
@@ -58,8 +59,8 @@ pub enum List {
 impl List {
     pub fn title(self) -> &'static str {
         match self {
-            List::Profile => "Seidr: Profile",
-            List::Settings => "Seidr: Settings",
+            List::Profile => names::PROFILE,
+            List::Settings => names::SETTINGS,
         }
     }
 
