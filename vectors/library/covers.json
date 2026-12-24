@@ -1,0 +1,27 @@
+{
+ "about": "Cover ids: stableCoverId (what a saved cover goes by) and isVersionedCoverId, and albumCoverIdFor.",
+ "from": ["sync/MusicFiles.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {"in": "al-4gH2_65a1b2c3", "stable": "al-4gH2", "versioned": true},
+  {"in": "al-4gH2_0", "stable": "al-4gH2_0", "versioned": false},
+  {"in": "al-4gH2_65A1B2C3", "stable": "al-4gH2_65A1B2C3", "versioned": false},
+  {"in": "al-4gH2_65a1b2c", "stable": "al-4gH2_65a1b2c", "versioned": false},
+  {"in": "al-4gH2_0123456789abcdef", "stable": "al-4gH2", "versioned": true},
+  {"in": "mf-x_65a1b2c3_65a1b2c4", "stable": "mf-x_65a1b2c3", "versioned": true},
+  {"in": "dc-4gH2:1", "stable": "al-4gH2", "versioned": false},
+  {"in": "dc-4gH2_2", "stable": "al-4gH2", "versioned": false},
+  {"in": "dc-4gH2:12_65a1b2c3", "stable": "dc-4gH2:12", "versioned": true},
+  {"in": "dc-4gH2", "stable": "dc-4gH2", "versioned": false},
+  {"in": "dc-4g-H2:1", "stable": "dc-4g-H2:1", "versioned": false},
+  {"in": "pl-9_65a1b2c3", "stable": "pl-9", "versioned": true},
+  {"in": "1234", "stable": "1234", "versioned": false},
+  {"in": "", "stable": "", "versioned": false},
+  {"in": "_65a1b2c3", "stable": "", "versioned": true},
+  {"fn": "albumCoverIdFor", "in": ["mf-1_0", "9"], "out": "al-9"},
+  {"fn": "albumCoverIdFor", "in": ["al-9_0", "9"], "out": null},
+  {"fn": "albumCoverIdFor", "in": ["dc-9:1", "9"], "out": null},
+  {"fn": "albumCoverIdFor", "in": [null, "9"], "out": null},
+  {"fn": "albumCoverIdFor", "in": ["mf-1_0", null], "out": null}
+ ]
+}

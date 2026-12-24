@@ -1,0 +1,696 @@
+{
+ "about": "SmartRules: a smart playlist's rules, read and written back. `json` and `back` are text, as it's compared: numbers must keep their spelling (1.50, 1e3), so Rust's parser needs arbitrary precision. The order of keys doesn't matter; `back` has Android's.",
+ "from": ["data/SmartRules.kt"],
+ "commit": "3714b632",
+ "fields": [
+  {"key": "title", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "artist", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "albumartist", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "album", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "genre", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "year", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "originalyear", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "releasedate", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
+  {"key": "dateadded", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
+  {"key": "lastplayed", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
+  {"key": "playcount", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "loved", "type": "BOOL", "ops": ["is", "isNot"], "sortable": true},
+  {"key": "dateloved", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
+  {"key": "rating", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "id", "type": "PLAYLIST", "ops": ["inPlaylist", "notInPlaylist"], "sortable": false},
+  {"key": "duration", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "tracknumber", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "discnumber", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "compilation", "type": "BOOL", "ops": ["is", "isNot"], "sortable": true},
+  {"key": "releasetype", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "recordlabel", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "composer", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "mood", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "bpm", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "comment", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "lyrics", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "hascoverart", "type": "BOOL", "ops": ["is", "isNot"], "sortable": true},
+  {"key": "filetype", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "bitrate", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "filepath", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true}
+ ],
+ "ops": [
+  {"key": "is", "shape": "ONE"},
+  {"key": "isNot", "shape": "ONE"},
+  {"key": "contains", "shape": "ONE"},
+  {"key": "notContains", "shape": "ONE"},
+  {"key": "startsWith", "shape": "ONE"},
+  {"key": "endsWith", "shape": "ONE"},
+  {"key": "gt", "shape": "ONE"},
+  {"key": "lt", "shape": "ONE"},
+  {"key": "before", "shape": "ONE"},
+  {"key": "after", "shape": "ONE"},
+  {"key": "inTheLast", "shape": "DAYS"},
+  {"key": "notInTheLast", "shape": "DAYS"},
+  {"key": "inTheRange", "shape": "RANGE"},
+  {"key": "inPlaylist", "shape": "ONE"},
+  {"key": "notInPlaylist", "shape": "ONE"}
+ ],
+ "tree": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+ "cases": [
+  {
+   "fn": "parse",
+   "name": "an ordinary one",
+   "json": "{\"all\":[{\"contains\":{\"artist\":\"made\"}},{\"gt\":{\"year\":1999}}],\"sort\":\"-playcount,title\",\"limit\":50}",
+   "back": "{\"all\":[{\"contains\":{\"artist\":\"made\"}},{\"gt\":{\"year\":1999}}],\"sort\":\"-playcount,title\",\"limit\":50}",
+   "any": false,
+   "sort": "-playcount,title",
+   "limit": 50,
+   "extra": [],
+   "ruleCount": 2,
+   "problem": null,
+   "rows": [
+    {"path": [0], "is": "rule", "field": "artist", "op": "contains", "understood": true, "value": {"is": "Text", "text": "made"}},
+    {
+     "path": [1],
+     "is": "rule",
+     "field": "year",
+     "op": "gt",
+     "understood": true,
+     "value": {"is": "Number", "n": {"f64": "409f3c0000000000", "is": 1999.0}}
+    }
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "any",
+   "json": "{\"any\":[{\"is\":{\"loved\":true}}]}",
+   "back": "{\"any\":[{\"is\":{\"loved\":true}}]}",
+   "any": true,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 1,
+   "problem": null,
+   "rows": [{"path": [0], "is": "rule", "field": "loved", "op": "is", "understood": true, "value": {"is": "Bool", "yes": true}}]
+  },
+  {
+   "fn": "parse",
+   "name": "groups in groups",
+   "json": "{\"all\":[{\"any\":[{\"is\":{\"genre\":\"Rock\"}},{\"all\":[{\"inTheLast\":{\"dateadded\":30}},{\"notInPlaylist\":{\"id\":\"pl1\"}}]}]}]}",
+   "back": "{\"all\":[{\"any\":[{\"is\":{\"genre\":\"Rock\"}},{\"all\":[{\"inTheLast\":{\"dateadded\":30}},{\"notInPlaylist\":{\"id\":\"pl1\"}}]}]}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 3,
+   "problem": null,
+   "rows": [
+    {"path": [0], "is": "group", "any": true},
+    {"path": [0, 0], "is": "rule", "field": "genre", "op": "is", "understood": true, "value": {"is": "Text", "text": "Rock"}},
+    {"path": [0, 1], "is": "group", "any": false},
+    {"path": [0, 1, 0], "is": "rule", "field": "dateadded", "op": "inTheLast", "understood": true, "value": {"is": "Days", "days": 30}},
+    {"path": [0, 1, 1], "is": "rule", "field": "id", "op": "notInPlaylist", "understood": true, "value": {"is": "PlaylistRef", "id": "pl1"}}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "every shape",
+   "json": "{\"all\":[{\"inTheRange\":{\"year\":[1990,1999]}},{\"inTheRange\":{\"dateadded\":[\"2020-01-01\",\"2020-12-31\"]}},{\"inTheLast\":{\"lastplayed\":\"7\"}},{\"before\":{\"releasedate\":\"2001-02-03\"}},{\"isNot\":{\"compilation\":\"false\"}}]}",
+   "back": "{\"all\":[{\"inTheRange\":{\"year\":[1990,1999]}},{\"inTheRange\":{\"dateadded\":[\"2020-01-01\",\"2020-12-31\"]}},{\"inTheLast\":{\"lastplayed\":\"7\"}},{\"before\":{\"releasedate\":\"2001-02-03\"}},{\"isNot\":{\"compilation\":\"false\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 5,
+   "problem": null,
+   "rows": [
+    {
+     "path": [0],
+     "is": "rule",
+     "field": "year",
+     "op": "inTheRange",
+     "understood": true,
+     "value": {
+      "is": "Range",
+      "from": {"is": "Number", "n": {"f64": "409f180000000000", "is": 1990.0}},
+      "to": {"is": "Number", "n": {"f64": "409f3c0000000000", "is": 1999.0}}
+     }
+    },
+    {
+     "path": [1],
+     "is": "rule",
+     "field": "dateadded",
+     "op": "inTheRange",
+     "understood": true,
+     "value": {"is": "Range", "from": {"is": "Date", "date": "2020-01-01"}, "to": {"is": "Date", "date": "2020-12-31"}}
+    },
+    {"path": [2], "is": "rule", "field": "lastplayed", "op": "inTheLast", "understood": true, "value": {"is": "Days", "days": 7}},
+    {"path": [3], "is": "rule", "field": "releasedate", "op": "before", "understood": true, "value": {"is": "Date", "date": "2001-02-03"}},
+    {"path": [4], "is": "rule", "field": "compilation", "op": "isNot", "understood": true, "value": {"is": "Bool", "yes": false}}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "names in another case",
+   "json": "{\"all\":[{\"gt\":{\"originalYear\":1999}},{\"Is\":{\"title\":\"x\"}}]}",
+   "back": "{\"all\":[{\"gt\":{\"originalYear\":1999}},{\"Is\":{\"title\":\"x\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 2,
+   "problem": null,
+   "rows": [
+    {
+     "path": [0],
+     "is": "rule",
+     "field": "originalyear",
+     "op": "gt",
+     "understood": true,
+     "value": {"is": "Number", "n": {"f64": "409f3c0000000000", "is": 1999.0}}
+    },
+    {"path": [1], "is": "rule", "field": "title", "op": null, "understood": false, "value": null}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "a field and a test we don't know",
+   "json": "{\"all\":[{\"is\":{\"rgtrackgain\":1}},{\"soundsLike\":{\"title\":\"x\"}}]}",
+   "back": "{\"all\":[{\"is\":{\"rgtrackgain\":1}},{\"soundsLike\":{\"title\":\"x\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 2,
+   "problem": null,
+   "rows": [
+    {"path": [0], "is": "rule", "field": null, "op": "is", "understood": false, "value": null},
+    {"path": [1], "is": "rule", "field": "title", "op": null, "understood": false, "value": null}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "a test that doesn't suit the field",
+   "json": "{\"all\":[{\"gt\":{\"title\":\"x\"}},{\"contains\":{\"year\":19}},{\"is\":{\"id\":\"pl1\"}}]}",
+   "back": "{\"all\":[{\"gt\":{\"title\":\"x\"}},{\"contains\":{\"year\":19}},{\"is\":{\"id\":\"pl1\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 3,
+   "problem": null,
+   "rows": [
+    {"path": [0], "is": "rule", "field": "title", "op": "gt", "understood": false, "value": {"is": "Text", "text": "x"}},
+    {
+     "path": [1],
+     "is": "rule",
+     "field": "year",
+     "op": "contains",
+     "understood": false,
+     "value": {"is": "Number", "n": {"f64": "4033000000000000", "is": 19.0}}
+    },
+    {"path": [2], "is": "rule", "field": "id", "op": "is", "understood": false, "value": {"is": "PlaylistRef", "id": "pl1"}}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "values of the wrong kind",
+   "json": "{\"all\":[{\"is\":{\"title\":5}},{\"is\":{\"year\":\"abc\"}},{\"is\":{\"loved\":\"yes\"}},{\"inTheRange\":{\"year\":[1990]}},{\"inTheLast\":{\"dateadded\":-1}},{\"before\":{\"dateadded\":\"last week\"}},{\"is\":{\"title\":null}},{\"inPlaylist\":{\"id\":\"\"}}]}",
+   "back": "{\"all\":[{\"is\":{\"title\":5}},{\"is\":{\"year\":\"abc\"}},{\"is\":{\"loved\":\"yes\"}},{\"inTheRange\":{\"year\":[1990]}},{\"inTheLast\":{\"dateadded\":-1}},{\"before\":{\"dateadded\":\"last week\"}},{\"is\":{\"title\":null}},{\"inPlaylist\":{\"id\":\"\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 8,
+   "problem": null,
+   "rows": [
+    {"path": [0], "is": "rule", "field": "title", "op": "is", "understood": false, "value": null},
+    {"path": [1], "is": "rule", "field": "year", "op": "is", "understood": false, "value": null},
+    {"path": [2], "is": "rule", "field": "loved", "op": "is", "understood": false, "value": null},
+    {"path": [3], "is": "rule", "field": "year", "op": "inTheRange", "understood": false, "value": null},
+    {"path": [4], "is": "rule", "field": "dateadded", "op": "inTheLast", "understood": false, "value": null},
+    {"path": [5], "is": "rule", "field": "dateadded", "op": "before", "understood": false, "value": null},
+    {"path": [6], "is": "rule", "field": "title", "op": "is", "understood": false, "value": null},
+    {"path": [7], "is": "rule", "field": "id", "op": "inPlaylist", "understood": false, "value": null}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "not a rule at all",
+   "json": "{\"all\":[5,\"x\",null,[],{},{\"is\":{\"title\":\"a\",\"album\":\"b\"}},{\"is\":{\"title\":\"a\"},\"gt\":{\"year\":1}},{\"is\":\"title\"},{\"all\":{\"title\":\"a\"}}]}",
+   "back": "{\"all\":[5,\"x\",null,[],{},{\"is\":{\"title\":\"a\",\"album\":\"b\"}},{\"is\":{\"title\":\"a\"},\"gt\":{\"year\":1}},{\"is\":\"title\"},{\"all\":{\"title\":\"a\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 9,
+   "problem": null,
+   "rows": [
+    {"path": [0], "is": "raw"},
+    {"path": [1], "is": "raw"},
+    {"path": [2], "is": "raw"},
+    {"path": [3], "is": "raw"},
+    {"path": [4], "is": "raw"},
+    {"path": [5], "is": "raw"},
+    {"path": [6], "is": "raw"},
+    {"path": [7], "is": "raw"},
+    {"path": [8], "is": "rule", "field": "title", "op": null, "understood": false, "value": null}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "keys we don't know",
+   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"order\":\"desc\",\"offset\":10,\"limitPercent\":5,\"new\":{\"a\":[1,2]},\"sort\":\"title\"}",
+   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"sort\":\"title\",\"order\":\"desc\",\"offset\":10,\"limitPercent\":5,\"new\":{\"a\":[1,2]}}",
+   "any": false,
+   "sort": "title",
+   "limit": null,
+   "extra": ["order", "offset", "limitPercent", "new"],
+   "ruleCount": 1,
+   "problem": null,
+   "rows": [{"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "x"}}]
+  },
+  {
+   "fn": "parse",
+   "name": "spelling of numbers",
+   "json": "{\"all\":[{\"gt\":{\"year\":1.50}},{\"gt\":{\"year\":1e3}},{\"lt\":{\"playcount\":123456789012345678901234567890}},{\"is\":{\"rating\":-0}},{\"is\":{\"bpm\":120.0}}],\"offset\":1.10}",
+   "back": "{\"all\":[{\"gt\":{\"year\":1.50}},{\"gt\":{\"year\":1e3}},{\"lt\":{\"playcount\":123456789012345678901234567890}},{\"is\":{\"rating\":-0}},{\"is\":{\"bpm\":120.0}}],\"offset\":1.10}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": ["offset"],
+   "ruleCount": 5,
+   "problem": null,
+   "rows": [
+    {
+     "path": [0],
+     "is": "rule",
+     "field": "year",
+     "op": "gt",
+     "understood": true,
+     "value": {"is": "Number", "n": {"f64": "3ff8000000000000", "is": 1.5}}
+    },
+    {
+     "path": [1],
+     "is": "rule",
+     "field": "year",
+     "op": "gt",
+     "understood": true,
+     "value": {"is": "Number", "n": {"f64": "408f400000000000", "is": 1000.0}}
+    },
+    {
+     "path": [2],
+     "is": "rule",
+     "field": "playcount",
+     "op": "lt",
+     "understood": true,
+     "value": {"is": "Number", "n": {"f64": "45f8ee90ff6c373e", "is": 1.2346E29}}
+    },
+    {
+     "path": [3],
+     "is": "rule",
+     "field": "rating",
+     "op": "is",
+     "understood": true,
+     "value": {"is": "Number", "n": {"f64": "8000000000000000", "is": -0.0}}
+    },
+    {
+     "path": [4],
+     "is": "rule",
+     "field": "bpm",
+     "op": "is",
+     "understood": true,
+     "value": {"is": "Number", "n": {"f64": "405e000000000000", "is": 120.0}}
+    }
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "text to keep",
+   "json": "{\"all\":[{\"is\":{\"title\":\"Ça \\\"ira\\\" \\/ \\u266a \\n\"}}]}",
+   "back": "{\"all\":[{\"is\":{\"title\":\"Ça \\\"ira\\\" / ♪ \\n\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 1,
+   "problem": null,
+   "rows": [{"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "Ça \"ira\" / ♪ \n"}}]
+  },
+  {
+   "fn": "parse",
+   "name": "a limit that isn't a whole number",
+   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":10.5}",
+   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":10.5}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": ["limit"],
+   "ruleCount": 1,
+   "problem": null,
+   "rows": [{"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "x"}}]
+  },
+  {
+   "fn": "parse",
+   "name": "a limit in quotes",
+   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":\"10\"}",
+   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":\"10\"}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": ["limit"],
+   "ruleCount": 1,
+   "problem": null,
+   "rows": [{"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "x"}}]
+  },
+  {
+   "fn": "parse",
+   "name": "a sort that isn't text",
+   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"sort\":5}",
+   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"sort\":5}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": ["sort"],
+   "ruleCount": 1,
+   "problem": null,
+   "rows": [{"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "x"}}]
+  },
+  {"fn": "parse", "name": "both all and any", "json": "{\"all\":[],\"any\":[]}", "back": null},
+  {"fn": "parse", "name": "neither", "json": "{\"sort\":\"title\"}", "back": null},
+  {"fn": "parse", "name": "all isn't a list", "json": "{\"all\":{\"is\":{\"title\":\"x\"}}}", "back": null},
+  {
+   "fn": "parse",
+   "name": "nothing in it",
+   "json": "{\"all\":[]}",
+   "back": "{\"all\":[]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 0,
+   "problem": "EMPTY_GROUP",
+   "rows": []
+  },
+  {
+   "fn": "parse",
+   "name": "a group with nothing in it",
+   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}},{\"any\":[]}]}",
+   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}},{\"any\":[]}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": [],
+   "ruleCount": 1,
+   "problem": "EMPTY_GROUP",
+   "rows": [
+    {"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "x"}},
+    {"path": [1], "is": "group", "any": true}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "a limit of nought",
+   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":0}",
+   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":0}",
+   "any": false,
+   "sort": null,
+   "limit": 0,
+   "extra": [],
+   "ruleCount": 1,
+   "problem": "BAD_LIMIT",
+   "rows": [{"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "x"}}]
+  },
+  {"fn": "sortKeys", "sort": "title", "order": null, "out": [{"field": "title", "descending": false}], "written": "{\"all\":[],\"sort\":\"+title\"}"},
+  {
+   "fn": "sortKeys",
+   "sort": "-year,+title",
+   "order": null,
+   "out": [{"field": "year", "descending": true}, {"field": "title", "descending": false}],
+   "written": "{\"all\":[],\"sort\":\"-year,+title\"}"
+  },
+  {
+   "fn": "sortKeys",
+   "sort": " - year , , title",
+   "order": null,
+   "out": [{"field": "year", "descending": true}, {"field": "title", "descending": false}],
+   "written": "{\"all\":[],\"sort\":\"-year,+title\"}"
+  },
+  {
+   "fn": "sortKeys",
+   "sort": "--year,+-title",
+   "order": null,
+   "out": [{"field": "year", "descending": true}, {"field": "title", "descending": false}],
+   "written": "{\"all\":[],\"sort\":\"-year,+title\"}"
+  },
+  {
+   "fn": "sortKeys",
+   "sort": "title,-year",
+   "order": "desc",
+   "out": [{"field": "title", "descending": true}, {"field": "year", "descending": false}],
+   "written": "{\"all\":[],\"sort\":\"-title,+year\"}"
+  },
+  {"fn": "sortKeys", "sort": "title", "order": "DESC", "out": [{"field": "title", "descending": true}], "written": "{\"all\":[],\"sort\":\"-title\"}"},
+  {"fn": "sortKeys", "sort": "title", "order": "asc", "out": [{"field": "title", "descending": false}], "written": "{\"all\":[],\"sort\":\"+title\"}"},
+  {"fn": "sortKeys", "sort": null, "order": null, "out": [], "written": "{\"all\":[]}"},
+  {"fn": "sortKeys", "sort": "", "order": null, "out": [], "written": "{\"all\":[]}"},
+  {"fn": "value", "field": "year", "op": "is", "json": "5", "out": {"is": "Number", "n": {"f64": "4014000000000000", "is": 5.0}}, "written": "5"},
+  {"fn": "value", "field": "year", "op": "is", "json": "5.0", "out": {"is": "Number", "n": {"f64": "4014000000000000", "is": 5.0}}, "written": "5"},
+  {"fn": "value", "field": "year", "op": "is", "json": "5.5", "out": {"is": "Number", "n": {"f64": "4016000000000000", "is": 5.5}}, "written": "5.5"},
+  {"fn": "value", "field": "year", "op": "is", "json": "\"5\"", "out": {"is": "Number", "n": {"f64": "4014000000000000", "is": 5.0}}, "written": "5"},
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "is",
+   "json": "\" 5 \"",
+   "out": {"is": "Number", "n": {"f64": "4014000000000000", "is": 5.0}},
+   "written": "5"
+  },
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "is",
+   "json": "\"5.50\"",
+   "out": {"is": "Number", "n": {"f64": "4016000000000000", "is": 5.5}},
+   "written": "5.5"
+  },
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "is",
+   "json": "\"1e3\"",
+   "out": {"is": "Number", "n": {"f64": "408f400000000000", "is": 1000.0}},
+   "written": "1000"
+  },
+  {"fn": "value", "field": "year", "op": "is", "json": "\"5d\"", "out": {"is": "Number", "n": {"f64": "4014000000000000", "is": 5.0}}, "written": "5"},
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "is",
+   "json": "\"0x10p0\"",
+   "out": {"is": "Number", "n": {"f64": "4030000000000000", "is": 16.0}},
+   "written": "16"
+  },
+  {"fn": "value", "field": "year", "op": "is", "json": "\"\"", "out": null, "written": null},
+  {"fn": "value", "field": "year", "op": "is", "json": "-0.0", "out": {"is": "Number", "n": {"f64": "8000000000000000", "is": -0.0}}, "written": "0"},
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "is",
+   "json": "1e15",
+   "out": {"is": "Number", "n": {"f64": "430c6bf526340000", "is": 1.0E15}},
+   "written": "1.0E15"
+  },
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "is",
+   "json": "999999999999999",
+   "out": {"is": "Number", "n": {"f64": "430c6bf52633fff8", "is": 1.0E15}},
+   "written": "999999999999999"
+  },
+  {"fn": "value", "field": "year", "op": "is", "json": "0.1", "out": {"is": "Number", "n": {"f64": "3fb999999999999a", "is": 0.1}}, "written": "0.1"},
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "is",
+   "json": "1e-7",
+   "out": {"is": "Number", "n": {"f64": "3e7ad7f29abcaf48", "is": 1.0E-7}},
+   "written": "1.0E-7"
+  },
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "is",
+   "json": "1e21",
+   "out": {"is": "Number", "n": {"f64": "444b1ae4d6e2ef50", "is": 1.0E21}},
+   "written": "1.0E21"
+  },
+  {"fn": "value", "field": "year", "op": "is", "json": "true", "out": null, "written": null},
+  {"fn": "value", "field": "year", "op": "is", "json": "null", "out": null, "written": null},
+  {"fn": "value", "field": "year", "op": "is", "json": "[5]", "out": null, "written": null},
+  {"fn": "value", "field": "year", "op": "is", "json": "{}", "out": null, "written": null},
+  {
+   "fn": "value",
+   "field": "dateadded",
+   "op": "before",
+   "json": "\"2026-01-05\"",
+   "out": {"is": "Date", "date": "2026-01-05"},
+   "written": "\"2026-01-05\""
+  },
+  {
+   "fn": "value",
+   "field": "dateadded",
+   "op": "before",
+   "json": "\" 2026-01-05 \"",
+   "out": {"is": "Date", "date": "2026-01-05"},
+   "written": "\"2026-01-05\""
+  },
+  {
+   "fn": "value",
+   "field": "dateadded",
+   "op": "before",
+   "json": "\"2026-01-05T10:00:00Z\"",
+   "out": {"is": "Date", "date": "2026-01-05"},
+   "written": "\"2026-01-05\""
+  },
+  {"fn": "value", "field": "dateadded", "op": "before", "json": "\"2026-02-30\"", "out": null, "written": null},
+  {
+   "fn": "value",
+   "field": "dateadded",
+   "op": "before",
+   "json": "\"2024-02-29\"",
+   "out": {"is": "Date", "date": "2024-02-29"},
+   "written": "\"2024-02-29\""
+  },
+  {"fn": "value", "field": "dateadded", "op": "before", "json": "\"2026-1-5\"", "out": null, "written": null},
+  {"fn": "value", "field": "dateadded", "op": "before", "json": "20260105", "out": null, "written": null},
+  {"fn": "value", "field": "dateadded", "op": "before", "json": "\"\"", "out": null, "written": null},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "30", "out": {"is": "Days", "days": 30}, "written": "30"},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "\"30\"", "out": {"is": "Days", "days": 30}, "written": "30"},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "\" 30 \"", "out": {"is": "Days", "days": 30}, "written": "30"},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "\"+30\"", "out": {"is": "Days", "days": 30}, "written": "30"},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "30.0", "out": null, "written": null},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "-1", "out": null, "written": null},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "0", "out": {"is": "Days", "days": 0}, "written": "0"},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "99999999999", "out": null, "written": null},
+  {"fn": "value", "field": "dateadded", "op": "inTheLast", "json": "\"a\"", "out": null, "written": null},
+  {"fn": "value", "field": "loved", "op": "is", "json": "true", "out": {"is": "Bool", "yes": true}, "written": "true"},
+  {"fn": "value", "field": "loved", "op": "is", "json": "false", "out": {"is": "Bool", "yes": false}, "written": "false"},
+  {"fn": "value", "field": "loved", "op": "is", "json": "\"true\"", "out": {"is": "Bool", "yes": true}, "written": "true"},
+  {"fn": "value", "field": "loved", "op": "is", "json": "\"TRUE\"", "out": {"is": "Bool", "yes": true}, "written": "true"},
+  {"fn": "value", "field": "loved", "op": "is", "json": "\"1\"", "out": null, "written": null},
+  {"fn": "value", "field": "loved", "op": "is", "json": "1", "out": null, "written": null},
+  {"fn": "value", "field": "loved", "op": "is", "json": "\" true\"", "out": null, "written": null},
+  {
+   "fn": "value",
+   "field": "year",
+   "op": "inTheRange",
+   "json": "[1990,\"1999\"]",
+   "out": {
+    "is": "Range",
+    "from": {"is": "Number", "n": {"f64": "409f180000000000", "is": 1990.0}},
+    "to": {"is": "Number", "n": {"f64": "409f3c0000000000", "is": 1999.0}}
+   },
+   "written": "[1990,1999]"
+  },
+  {"fn": "value", "field": "year", "op": "inTheRange", "json": "[1990]", "out": null, "written": null},
+  {"fn": "value", "field": "year", "op": "inTheRange", "json": "[1,2,3]", "out": null, "written": null},
+  {"fn": "value", "field": "year", "op": "inTheRange", "json": "[1,\"x\"]", "out": null, "written": null},
+  {"fn": "value", "field": "year", "op": "inTheRange", "json": "5", "out": null, "written": null},
+  {"fn": "default", "in": {"field": "artist", "op": "contains", "today": "2024-02-29"}, "out": "{\"contains\":{\"artist\":\"\"}}"},
+  {"fn": "default", "in": {"field": "year", "op": "is", "today": "2024-02-29"}, "out": "{\"is\":{\"year\":2024}}"},
+  {
+   "fn": "default",
+   "in": {"field": "originalyear", "op": "inTheRange", "today": "2024-02-29"},
+   "out": "{\"inTheRange\":{\"originalyear\":[2024,2024]}}"
+  },
+  {"fn": "default", "in": {"field": "rating", "op": "gt", "today": "2024-02-29"}, "out": "{\"gt\":{\"rating\":0}}"},
+  {"fn": "default", "in": {"field": "dateadded", "op": "after", "today": "2024-02-29"}, "out": "{\"after\":{\"dateadded\":\"2024-02-29\"}}"},
+  {"fn": "default", "in": {"field": "dateadded", "op": "inTheLast", "today": "2024-02-29"}, "out": "{\"inTheLast\":{\"dateadded\":30}}"},
+  {
+   "fn": "default",
+   "in": {"field": "dateadded", "op": "inTheRange", "today": "2024-02-29"},
+   "out": "{\"inTheRange\":{\"dateadded\":[\"2023-02-28\",\"2024-02-29\"]}}"
+  },
+  {"fn": "default", "in": {"field": "loved", "op": "is", "today": "2024-02-29"}, "out": "{\"is\":{\"loved\":true}}"},
+  {"fn": "default", "in": {"field": "id", "op": "inPlaylist", "today": "2024-02-29"}, "out": "{\"inPlaylist\":{\"id\":\"\"}}"},
+  {
+   "fn": "changeOp",
+   "name": "the value carries over",
+   "in": {"rule": "{\"is\":{\"Title\":\"x\"}}", "op": "contains"},
+   "out": "{\"contains\":{\"Title\":\"x\"}}"
+  },
+  {
+   "fn": "changeOp",
+   "name": "days stay days",
+   "in": {"rule": "{\"inTheLast\":{\"dateadded\":7}}", "op": "notInTheLast"},
+   "out": "{\"notInTheLast\":{\"dateadded\":7}}"
+  },
+  {"fn": "changeOp", "name": "a field we don't know stays", "in": {"rule": "{\"is\":{\"zzz\":1}}", "op": "isNot"}, "out": "{\"is\":{\"zzz\":1}}"},
+  {
+   "fn": "changeOp",
+   "name": "another shape starts afresh",
+   "in": {"rule": "{\"gt\":{\"rating\":3}}", "op": "inTheRange"},
+   "out": "{\"inTheRange\":{\"rating\":[0,0]}}"
+  },
+  {
+   "fn": "changeOp",
+   "name": "a test we don't know starts afresh",
+   "in": {"rule": "{\"near\":{\"rating\":3}}", "op": "gt"},
+   "out": "{\"gt\":{\"rating\":0}}"
+  },
+  {
+   "fn": "edit",
+   "path": [],
+   "at": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "replace": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "remove": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "append": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}, {"is": {"title": "x"}}]}
+  },
+  {
+   "fn": "edit",
+   "path": [0],
+   "at": {"is": {"title": "a"}},
+   "replace": {"all": [{"is": {"title": "x"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "remove": {"all": [{"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "append": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]}
+  },
+  {
+   "fn": "edit",
+   "path": [1],
+   "at": {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]},
+   "replace": {"all": [{"is": {"title": "a"}}, {"is": {"title": "x"}}]},
+   "remove": {"all": [{"is": {"title": "a"}}]},
+   "append": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}, {"is": {"title": "x"}}]}]}
+  },
+  {
+   "fn": "edit",
+   "path": [1, 1],
+   "at": {"is": {"title": "c"}},
+   "replace": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "x"}}]}]},
+   "remove": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}]}]},
+   "append": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]}
+  },
+  {
+   "fn": "edit",
+   "path": [1, 9],
+   "at": null,
+   "replace": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "remove": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "append": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]}
+  },
+  {
+   "fn": "edit",
+   "path": [0, 0],
+   "at": null,
+   "replace": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "remove": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "append": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]}
+  },
+  {
+   "fn": "edit",
+   "path": [9],
+   "at": null,
+   "replace": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "remove": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
+   "append": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]}
+  }
+ ]
+}

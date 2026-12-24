@@ -1,0 +1,54 @@
+{
+ "about": "LockRules: a PIN's (or a remote's buttons') hash, PBKDF2-HMAC-SHA256; which codes are allowed; and the waits after wrong ones.",
+ "from": ["data/Locks.kt"],
+ "commit": "3714b632",
+ "buttons": "UDLR0123456789rgyb+-pswfvn",
+ "cases": [
+  {
+   "fn": "hash",
+   "code": "1234",
+   "salt": "1694676d43cfd2c8e04348cc96580155",
+   "out": {"ok": "b4b25997b31cde2a3be37e72c78fbbf69e7cdfa074040380f723253fa1ea6edb"}
+  },
+  {
+   "fn": "hash",
+   "code": "0000",
+   "salt": "1694676d43cfd2c8e04348cc96580155",
+   "out": {"ok": "bc6bef6bcf6c9e2398314f8e836eb3aef58d92bc06b87faa7e5ea339e6794f6e"}
+  },
+  {
+   "fn": "hash",
+   "code": "UUDDLRLR",
+   "salt": "1694676d43cfd2c8e04348cc96580155",
+   "out": {"ok": "a1aa529a62281e0d18f0ccbc43be3fa6618e1edb8bf859a4dea9f421369082bb"}
+  },
+  {
+   "fn": "hash",
+   "code": "",
+   "salt": "1694676d43cfd2c8e04348cc96580155",
+   "out": {"ok": "0d990cb818635eba9de17f3817ea5ea673e705ae4ba6a68bf94a618cd67d3d4b"}
+  },
+  {"fn": "valid", "in": ["PIN", "1234"], "out": true},
+  {"fn": "valid", "in": ["PIN", "123"], "out": false},
+  {"fn": "valid", "in": ["PIN", "12345"], "out": false},
+  {"fn": "valid", "in": ["PIN", "12a4"], "out": false},
+  {"fn": "valid", "in": ["PIN", "١٢٣٤"], "out": false},
+  {"fn": "valid", "in": ["BUTTONS", "UDLR"], "out": true},
+  {"fn": "valid", "in": ["BUTTONS", ""], "out": false},
+  {"fn": "valid", "in": ["BUTTONS", "UDLR0123456789rgyb+-pswfvn"], "out": true},
+  {"fn": "valid", "in": ["BUTTONS", "u"], "out": false},
+  {"fn": "valid", "in": ["BUTTONS", "O"], "out": false},
+  {
+   "fn": "waitAfter",
+   "name": "wrong tries from 0 to 60, in ms",
+   "in": [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38,
+    39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60
+   ],
+   "out": [
+    0, 0, 0, 0, 0, 30000, 0, 0, 0, 0, 60000, 0, 0, 0, 0, 120000, 0, 0, 0, 0, 240000, 0, 0, 0, 0, 480000, 0, 0, 0, 0, 900000, 0, 0, 0, 0, 900000, 0,
+    0, 0, 0, 900000, 0, 0, 0, 0, 900000, 0, 0, 0, 0, 900000, 0, 0, 0, 0, 900000, 0, 0, 0, 0, 900000
+   ]
+  }
+ ]
+}

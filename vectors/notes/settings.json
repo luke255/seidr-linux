@@ -1,0 +1,217 @@
+{
+ "about": "The two settings lists' comments: SyncedRules.parse and encode, and what each list's comment says. A line for each version, the present one first.",
+ "from": ["data/SyncedRules.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {
+   "fn": "encode",
+   "name": "one version",
+   "means": {
+    "now": {
+     "v": 1,
+     "at": 1800000000000,
+     "set": {"theme": {"v": "teal", "t": 1799999999995}, "library_grid": {"v": true, "t": 1}, "album_sort": {"v": null, "t": 7}}
+    },
+    "before": []
+   },
+   "comment": "{\"v\":1,\"at\":1800000000000,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":1799999999995},\"library_grid\":{\"v\":true,\"t\":1},\"album_sort\":{\"v\":null,\"t\":7}}}"
+  },
+  {
+   "fn": "encode",
+   "name": "with earlier ones",
+   "means": {
+    "now": {
+     "v": 1,
+     "at": 1800000000000,
+     "set": {"theme": {"v": "teal", "t": 1799999999995}, "library_grid": {"v": true, "t": 1}, "album_sort": {"v": null, "t": 7}}
+    },
+    "before": [{"v": 1, "at": 1799999999991, "set": {"theme": {"v": "red", "t": 3}}}, {"v": 1, "at": 2, "set": {"theme": {"v": "red", "t": 3}}}]
+   },
+   "comment": "{\"v\":1,\"at\":1800000000000,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":1799999999995},\"library_grid\":{\"v\":true,\"t\":1},\"album_sort\":{\"v\":null,\"t\":7}}}\n{\"v\":1,\"at\":1799999999991,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}\n{\"v\":1,\"at\":2,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}"
+  },
+  {
+   "fn": "encode",
+   "name": "more than are kept",
+   "means": {
+    "now": {
+     "v": 1,
+     "at": 1800000000000,
+     "set": {"theme": {"v": "teal", "t": 1799999999995}, "library_grid": {"v": true, "t": 1}, "album_sort": {"v": null, "t": 7}}
+    },
+    "before": [
+     {"v": 1, "at": 0, "set": {"theme": {"v": "red", "t": 3}}},
+     {"v": 1, "at": 1, "set": {"theme": {"v": "red", "t": 3}}},
+     {"v": 1, "at": 2, "set": {"theme": {"v": "red", "t": 3}}},
+     {"v": 1, "at": 3, "set": {"theme": {"v": "red", "t": 3}}}
+    ]
+   },
+   "comment": "{\"v\":1,\"at\":1800000000000,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":1799999999995},\"library_grid\":{\"v\":true,\"t\":1},\"album_sort\":{\"v\":null,\"t\":7}}}\n{\"v\":1,\"at\":0,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}\n{\"v\":1,\"at\":1,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}"
+  },
+  {"fn": "encode", "name": "nothing set", "means": {"now": {"v": 1, "at": 0, "set": {}}, "before": []}, "comment": "{\"v\":1,\"at\":0,\"set\":{}}"},
+  {
+   "fn": "parse",
+   "name": "no comment",
+   "comment": null,
+   "out": null,
+   "tooNew": false,
+   "asProfile": {"picture": {"v": true, "t": 1}},
+   "asSettings": {},
+   "hasPicture": true
+  },
+  {
+   "fn": "parse",
+   "name": "blank",
+   "comment": " \n",
+   "out": null,
+   "tooNew": false,
+   "asProfile": {"picture": {"v": true, "t": 1}},
+   "asSettings": {},
+   "hasPicture": true
+  },
+  {
+   "fn": "parse",
+   "name": "one",
+   "comment": "{\"v\":1,\"at\":10,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":5}}}",
+   "out": {"now": {"v": 1, "at": 10, "set": {"theme": {"v": "teal", "t": 5}}}, "before": []},
+   "tooNew": false,
+   "asProfile": {"theme": {"v": "teal", "t": 5}},
+   "asSettings": {"theme": {"v": "teal", "t": 5}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "two",
+   "comment": "{\"v\":1,\"at\":10,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":5}}}\n{\"v\":1,\"at\":4,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}",
+   "out": {"now": {"v": 1, "at": 10, "set": {"theme": {"v": "teal", "t": 5}}}, "before": [{"v": 1, "at": 4, "set": {"theme": {"v": "red", "t": 3}}}]},
+   "tooNew": false,
+   "asProfile": {"theme": {"v": "teal", "t": 5}},
+   "asSettings": {"theme": {"v": "teal", "t": 5}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "blank lines between, and Windows' ends",
+   "comment": "{\"v\":1,\"at\":10,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":5}}}\r\n\r\n{\"v\":1,\"at\":4,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}\r\n",
+   "out": {"now": {"v": 1, "at": 10, "set": {"theme": {"v": "teal", "t": 5}}}, "before": [{"v": 1, "at": 4, "set": {"theme": {"v": "red", "t": 3}}}]},
+   "tooNew": false,
+   "asProfile": {"theme": {"v": "teal", "t": 5}},
+   "asSettings": {"theme": {"v": "teal", "t": 5}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "the first damaged: the next is used",
+   "comment": "{\"v\":1,\"at\":10,\"set\":{\"theme\":{\"v\":\"teal\"\n{\"v\":1,\"at\":4,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}",
+   "out": {"now": {"v": 1, "at": 4, "set": {"theme": {"v": "red", "t": 3}}}, "before": []},
+   "tooNew": false,
+   "asProfile": {"theme": {"v": "red", "t": 3}},
+   "asSettings": {"theme": {"v": "red", "t": 3}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "the second damaged",
+   "comment": "{\"v\":1,\"at\":10,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":5}}}\n{\"v\":1,\"at\":4,\"set\":{\"theme\":{\"v\":\"red\"\n{\"v\":1,\"at\":4,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}",
+   "out": {"now": {"v": 1, "at": 10, "set": {"theme": {"v": "teal", "t": 5}}}, "before": [{"v": 1, "at": 4, "set": {"theme": {"v": "red", "t": 3}}}]},
+   "tooNew": false,
+   "asProfile": {"theme": {"v": "teal", "t": 5}},
+   "asSettings": {"theme": {"v": "teal", "t": 5}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "all damaged",
+   "comment": "x\ny",
+   "out": null,
+   "tooNew": false,
+   "asProfile": {"picture": {"v": true, "t": 1}},
+   "asSettings": {},
+   "hasPicture": true
+  },
+  {
+   "fn": "parse",
+   "name": "someone's own words",
+   "comment": "My settings",
+   "out": null,
+   "tooNew": false,
+   "asProfile": {"picture": {"v": true, "t": 1}},
+   "asSettings": {},
+   "hasPicture": true
+  },
+  {
+   "fn": "parse",
+   "name": "a name we don't know, and any kind of value",
+   "comment": "{\"at\":1,\"set\":{\"new\":{\"v\":{\"a\":[1,2.50]},\"t\":9}}}",
+   "out": {"now": {"v": 1, "at": 1, "set": {"new": {"v": {"a": [1, 2.5]}, "t": 9}}}, "before": []},
+   "tooNew": false,
+   "asProfile": {"new": {"v": {"a": [1, 2.5]}, "t": 9}},
+   "asSettings": {"new": {"v": {"a": [1, 2.5]}, "t": 9}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "fields we don't know",
+   "comment": "{\"at\":1,\"x\":2,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":5,\"by\":\"tv\"}}}",
+   "out": {"now": {"v": 1, "at": 1, "set": {"theme": {"v": "teal", "t": 5}}}, "before": []},
+   "tooNew": false,
+   "asProfile": {"theme": {"v": "teal", "t": 5}},
+   "asSettings": {"theme": {"v": "teal", "t": 5}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "a value without its time",
+   "comment": "{\"set\":{\"theme\":{\"v\":\"teal\"}}}",
+   "out": {"now": {"v": 1, "at": 0, "set": {"theme": {"v": "teal", "t": 0}}}, "before": []},
+   "tooNew": false,
+   "asProfile": {"theme": {"v": "teal", "t": 0}},
+   "asSettings": {"theme": {"v": "teal", "t": 0}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "a time without its value",
+   "comment": "{\"set\":{\"theme\":{\"t\":4}}}",
+   "out": {"now": {"v": 1, "at": 0, "set": {"theme": {"v": null, "t": 4}}}, "before": []},
+   "tooNew": false,
+   "asProfile": {"theme": {"v": null, "t": 4}},
+   "asSettings": {"theme": {"v": null, "t": 4}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "a later version",
+   "comment": "{\"v\":2,\"at\":10,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":5}}}",
+   "out": {"now": {"v": 2, "at": 10, "set": {"theme": {"v": "teal", "t": 5}}}, "before": []},
+   "tooNew": true,
+   "asProfile": {"theme": {"v": "teal", "t": 5}},
+   "asSettings": {"theme": {"v": "teal", "t": 5}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "a later version among the earlier ones",
+   "comment": "{\"v\":1,\"at\":10,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":5}}}\n{\"v\":2,\"at\":4,\"set\":{\"theme\":{\"v\":\"red\",\"t\":3}}}",
+   "out": {"now": {"v": 1, "at": 10, "set": {"theme": {"v": "teal", "t": 5}}}, "before": [{"v": 2, "at": 4, "set": {"theme": {"v": "red", "t": 3}}}]},
+   "tooNew": true,
+   "asProfile": {"theme": {"v": "teal", "t": 5}},
+   "asSettings": {"theme": {"v": "teal", "t": 5}},
+   "hasPicture": false
+  },
+  {
+   "fn": "parse",
+   "name": "an empty object",
+   "comment": "{}",
+   "out": {"now": {"v": 1, "at": 0, "set": {}}, "before": []},
+   "tooNew": false,
+   "asProfile": {},
+   "asSettings": {},
+   "hasPicture": false
+  },
+  {"fn": "hasPicture", "name": "a picture", "comment": "{\"set\":{\"picture\":{\"v\":true,\"t\":5}}}", "out": true},
+  {"fn": "hasPicture", "name": "none", "comment": "{\"set\":{\"picture\":{\"v\":false,\"t\":5}}}", "out": false},
+  {"fn": "hasPicture", "name": "taken back", "comment": "{\"set\":{\"picture\":{\"v\":null,\"t\":5}}}", "out": false},
+  {"fn": "hasPicture", "name": "in quotes", "comment": "{\"set\":{\"picture\":{\"v\":\"true\",\"t\":5}}}", "out": true},
+  {"fn": "hasPicture", "name": "a number", "comment": "{\"set\":{\"picture\":{\"v\":1,\"t\":5}}}", "out": false}
+ ]
+}
