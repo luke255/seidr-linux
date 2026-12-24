@@ -4454,3 +4454,21 @@ msgstr "뒤로 스크롤"
 msgctxt "shelf_next"
 msgid "Scroll forward"
 msgstr "앞으로 스크롤"
+
+#. Settings: a switch. Off, Seiðr and whatever else makes sound are heard together.
+#: linux
+msgctxt "settings_pause_others"
+msgid "Pause when another app plays"
+msgstr "다른 앱에서 재생하면 일시정지"
+
+#. Under the switch that pauses the music when another app plays.
+#: linux
+msgctxt "settings_pause_others_hint"
+msgid "Off, you hear both at once."
+msgstr "끄면 두 소리가 동시에 들립니다."
+
+#. Why the computer doesn't suspend, shown by the system, for instance when logging out.
+#: linux
+msgctxt "playing_music_reason"
+msgid "Playing music"
+msgstr "음악 재생 중"

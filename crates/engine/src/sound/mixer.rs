@@ -249,6 +249,8 @@ pub(super) struct Mixer {
     shown: u64,
     /// The song's length, which playing it was asked about, and when.
     length: (u64, Option<f64>, Option<Instant>),
+    /// When the output will have played all it holds, while it's about to be opened again at another rate.
+    drained: Option<u64>,
 }
 
 impl Mixer {
@@ -293,6 +295,7 @@ impl Mixer {
             reopens: 0,
             shown: 0,
             length: (0, None, None),
+            drained: None,
         }
     }
 
@@ -839,11 +842,15 @@ impl Mixer {
         if !self.is_running() && !self.sounding {
             return;
         }
-        if self.is_running() && self.out.is_live() {
+        if self.is_running() && self.out.is_live() && self.drained.is_none() {
             // Held up, and the output ran dry: go on from now rather than write into the past.
             if let Some(now) = self.out.now().filter(|now| *now > self.clock && self.clock > 0) {
                 if self.quiet == 0.0 {
                     log::info!("the output ran dry by {} ms", (now - self.clock) / 1_000_000);
+                }
+                // A system output that's had nothing for seconds loses its sense of time.
+                if now - self.clock > 1_000_000_000 {
+                    self.shut();
                 }
                 self.clock = now + BUFFER.as_nanos() as u64 / 2;
             }
@@ -852,6 +859,7 @@ impl Mixer {
             Made::Wait => std::thread::sleep(Duration::from_millis(1)),
             Made::Open(rate) => self.reopen(rate),
             Made::Block { rate, raw, out } => {
+                self.drained = None;
                 let secs = f64::from(raw.len() as u32 / 2) / f64::from(rate);
                 let silent = !self.sounding || self.dry.is_some();
                 self.quiet = if silent { self.quiet + secs } else { 0.0 };
@@ -911,14 +919,15 @@ impl Mixer {
     /// Opens the output at `rate`, once all it holds has been heard.
     fn reopen(&mut self, rate: u32) {
         if self.is_running() && self.out.is_live() {
-            let margin = 40_000_000;
-            if self.out.now().is_some_and(|now| now < self.clock + margin) {
+            let drained = *self.drained.get_or_insert(self.clock + 40_000_000);
+            if self.out.now().is_some_and(|now| now < drained) {
                 return std::thread::sleep(Duration::from_millis(5));
             }
         }
         if self.reopen.is_some_and(|at| at > Instant::now()) {
             return std::thread::sleep(IDLE);
         }
+        self.drained = None;
         let from = self.out.now().unwrap_or(0).max(self.clock);
         match self.out.open(rate, from) {
             Ok(()) => {

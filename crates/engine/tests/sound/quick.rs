@@ -411,6 +411,19 @@ fn a_seek_in_a_stream_asks_for_the_rest_from_there() {
     assert!((r[1].0 - 120_000) < 300 && r[1].1 == s[1], "{r:?}");
 }
 
+#[test]
+fn a_seek_in_an_mp3_with_no_index_lands_nearby() {
+    let d = Desk::new();
+    d.play(&["ok/bare.mp3"]);
+    d.then(0.5, |p| p.seek(12.0));
+    d.then(2.5, |_| {});
+    let (t, here) = (d.paper.taken(), d.spot());
+    assert!(here.at > 13.0, "{here:?}");
+    let at = t.data.len() / 2 - 4000;
+    let (off, left) = analyse::shift(&t.data, 44100, at, 3500, here.at - 4000.0 / 44100.0, 4000);
+    assert!(left < 0.05, "{off} frames out, {left:.4} left over");
+}
+
 // PLY-025, 026, 027.
 #[test]
 fn a_song_streamed_lately_isnt_fetched_again() {
@@ -518,4 +531,46 @@ fn the_tap_has_the_sound_before_its_volume() {
     let runs = analyse::runs(&h.samples, 48000, 16, &[1.0]);
     let [Run { kind: Kind::Source { from, .. }, len: 4096, .. }] = runs[..] else { panic!("{}", analyse::text(&runs)) };
     assert!((from + 4096).abs_diff(96_000) <= 480, "{from}");
+}
+
+// On an output that keeps time, which is where being late can go wrong.
+#[test]
+fn a_song_at_another_rate_and_a_held_up_mixer_both_carry_on() {
+    let clock = Ticker::default();
+    let b = Bench::new(Some(Box::new(clock.clone())), files(), 1);
+    b.play(&["file/s48_0.flac", "file/s96_0.flac", "ok/s48_1.flac"]);
+    b.until("the first", || b.started() == ["1"] && b.spot().at > 0.3);
+    b.sound.next();
+    let asked = Instant::now();
+    b.until("the second", || b.started() == ["1", "2"] && b.spot().at > 0.1);
+    assert!(asked.elapsed() < Duration::from_secs(4) && clock.rates() == [48000, 96000], "{:?}", clock.rates());
+    // The length is the file's own, though nobody's said it.
+    b.until("its length", || b.sound.now().borrow().length.is_some_and(|l| (l - 3.0).abs() < 0.01));
+    b.sound.nap(Duration::from_millis(1500));
+    let was = b.spot().at;
+    b.until("on from there", || b.spot().at > was + 0.5);
+    b.until("the third", || b.started() == ["1", "2", "3"]);
+}
+
+/// An hour, a minute's worth at a time. `cargo test --release -- --ignored an_hour` takes a few minutes.
+#[test]
+#[ignore = "long"]
+fn an_hour_joins_to_the_sample() {
+    let d = Desk::new();
+    let laps = 8;
+    let songs: Vec<&str> = S.iter().copied().cycle().take(5 * laps).collect();
+    let lap = starts()[5];
+    let mut heard = 0;
+    while heard < 3600 * 48000 {
+        d.told.lock().expect("told").clear();
+        d.paper.forget();
+        d.play(&songs);
+        let t = d.end();
+        let runs = read(&t, 16, &[1.0]);
+        let long: Vec<_> = runs.iter().filter(|r| r.len > 200 && matches!(r.kind, Kind::Source { .. })).collect();
+        assert_eq!(long.len(), laps, "{}", analyse::text(&runs));
+        // Each lap follows the one before, to the frame.
+        assert!(long.windows(2).all(|w| w[1].at - (w[0].at + w[0].len) == 0), "{}", analyse::text(&runs));
+        heard += lap * laps as u64;
+    }
 }

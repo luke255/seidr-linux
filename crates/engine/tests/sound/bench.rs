@@ -9,7 +9,7 @@ use seidr_core::server::{AccountId, Login};
 use seidr_engine::http::Limits;
 use seidr_engine::session::Who;
 use seidr_engine::sound::testing::{Paper, Taken};
-use seidr_engine::sound::{How, Item, Line, News, Output, Player, Repeat, Songs, Sound, Spot};
+use seidr_engine::sound::{Block, Ear, How, Item, Line, News, Output, Player, Repeat, Songs, Sound, Spot};
 use seidr_engine::{Dirs, Engine, Pace, Setup};
 
 use crate::server;
@@ -36,6 +36,7 @@ pub fn files() -> PathBuf {
                 toned(&dir, &format!("q_{i}.{kind}"), rate, 2, from, secs, args);
             }
         }
+        toned(&dir, "bare.mp3", 44100, 2, 0.0, 20.0, &["-b:a", "192k", "-write_xing", "0"]);
         toned(&dir, "tone.flac", 44100, 2, 0.0, 12.0, &[]);
         toned(&dir, "after.flac", 44100, 2, 12.0, 2.0, &[]);
         dir
@@ -205,3 +206,55 @@ impl Desk {
 }
 
 pub const FADE: How = How::Fade;
+
+/// An output that keeps real time, as a sound card does, and holds 100 ms. It says when it was opened, and at what rate.
+#[derive(Clone, Default)]
+pub struct Ticker(Arc<Ticked>);
+
+#[derive(Default)]
+struct Ticked {
+    /// When it was opened, and the time it was then.
+    since: Mutex<Option<(Instant, u64)>>,
+    pub rates: Mutex<Vec<u32>>,
+}
+
+impl Ticker {
+    pub fn rates(&self) -> Vec<u32> {
+        self.0.rates.lock().unwrap().clone()
+    }
+}
+
+impl Output for Ticker {
+    fn open(&mut self, rate: u32, at: u64) -> Result<(), String> {
+        *self.0.since.lock().unwrap() = Some((Instant::now(), at));
+        self.0.rates.lock().unwrap().push(rate);
+        Ok(())
+    }
+
+    fn close(&mut self) {
+        *self.0.since.lock().unwrap() = None;
+    }
+
+    fn write(&mut self, block: Block) -> Result<(), String> {
+        while self.now().is_some_and(|now| block.at > now + 100_000_000) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        Ok(())
+    }
+
+    fn sleep(&mut self, _: bool) {}
+
+    fn now(&self) -> Option<u64> {
+        self.0.heard()
+    }
+
+    fn ear(&self) -> Arc<dyn Ear> {
+        self.0.clone()
+    }
+}
+
+impl Ear for Ticked {
+    fn heard(&self) -> Option<u64> {
+        self.since.lock().unwrap().map(|(t, at)| at + t.elapsed().as_nanos() as u64)
+    }
+}

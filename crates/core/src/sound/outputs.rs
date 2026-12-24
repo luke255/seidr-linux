@@ -47,7 +47,8 @@ impl Unplugged {
     /// `now` in ms. True once for each time it goes.
     pub fn look(&mut self, now: i64, all: &Sounds) -> bool {
         let find = |name: &str| all.outputs.iter().find(|o| o.name == name);
-        let ours = all.streams.iter().find(|s| s.ours);
+        // A stream that's just begun, or is on its way from one output to another, isn't on any.
+        let ours = all.streams.iter().find(|s| s.ours && !s.output.is_empty());
         let on = ours.map(|s| (s.output.clone(), find(&s.output).and_then(|o| o.port.clone())));
         if let Some((output, port)) = self.on.take()
             && on.as_ref() != Some(&(output.clone(), port.clone()))
@@ -169,5 +170,23 @@ mod tests {
         assert!(!o.look(12_100, &all(&[s(2, false, false)])));
         assert!(!o.look(12_200, &all(&[s(2, true, false)])));
         assert!(o.look(13_300, &all(&[s(2, true, false)])));
+    }
+
+    #[test]
+    fn a_stream_thats_nowhere_yet_hasnt_been_unplugged() {
+        let speakers = Output { name: "speakers".into(), ..Output::default() };
+        let at = |name: &str| Sounds {
+            outputs: vec![speakers.clone()],
+            streams: vec![Stream { ours: true, output: name.into(), ..Stream::default() }],
+        };
+        let mut u = Unplugged::default();
+        assert!(![at(""), at("speakers"), at(""), at("speakers")].iter().any(|s| u.look(0, s)));
+        // By way of nowhere, it's still been unplugged.
+        let mut u = Unplugged::default();
+        assert!(!u.look(
+            0,
+            &Sounds { outputs: vec![Output { name: "headset".into(), ..Output::default() }], ..at("headset") }
+        ));
+        assert!(u.look(10, &at("")) && !u.look(20, &at("speakers")));
     }
 }

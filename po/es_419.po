@@ -4500,3 +4500,21 @@ msgstr "Desplazar hacia atrás"
 msgctxt "shelf_next"
 msgid "Scroll forward"
 msgstr "Desplazar hacia adelante"
+
+#. Settings: a switch. Off, Seiðr and whatever else makes sound are heard together.
+#: linux
+msgctxt "settings_pause_others"
+msgid "Pause when another app plays"
+msgstr "Pausar cuando otra app reproduzca algo"
+
+#. Under the switch that pauses the music when another app plays.
+#: linux
+msgctxt "settings_pause_others_hint"
+msgid "Off, you hear both at once."
+msgstr "Si está desactivado, oyes ambos a la vez."
+
+#. Why the computer doesn't suspend, shown by the system, for instance when logging out.
+#: linux
+msgctxt "playing_music_reason"
+msgid "Playing music"
+msgstr "Reproduciendo música"

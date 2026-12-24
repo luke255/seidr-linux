@@ -83,6 +83,11 @@ impl Paper {
         lock(&self.0.page).taken.clone()
     }
 
+    /// Lets go of what's been kept, for a long run.
+    pub fn forget(&self) {
+        lock(&self.0.page).taken.data = vec![];
+    }
+
     pub fn is_asleep(&self) -> bool {
         lock(&self.0.page).asleep
     }

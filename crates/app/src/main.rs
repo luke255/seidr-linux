@@ -43,6 +43,7 @@ fn main() -> glib::ExitCode {
     let app = adw::Application::builder().application_id(config::APP_ID).resource_base_path(config::RESOURCES).build();
     app.connect_startup(|app| {
         backend::start();
+        backend::stay_awake(app);
         app.add_action_entries([
             gio::ActionEntry::builder("quit").activate(|app: &adw::Application, _, _| app.quit()).build(),
             // For notifications: they open the window if it's closed.

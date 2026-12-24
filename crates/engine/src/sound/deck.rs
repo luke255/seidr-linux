@@ -98,9 +98,9 @@ impl Deck {
         let caps = gst_audio::AudioCapsBuilder::new_interleaved().format(gst_audio::AUDIO_FORMAT_F32).channels(2);
         let sink = gst_app::AppSink::builder()
             .sync(false)
-            .max_time(Some(gst::ClockTime::from_seconds(AHEAD)))
+            // Not by time, which GStreamer 1.28 can get wrong after a seek, and then it waits for ever.
             .max_buffers(0)
-            .max_bytes(0)
+            .max_bytes(AHEAD * 96_000 * 8)
             .caps(&caps.build())
             .build();
         let deck = Arc::new(Deck {
@@ -322,7 +322,8 @@ impl Deck {
         if self.converted() || lock(&self.dead).is_some() {
             return None;
         }
-        let d = self.pipe.query_duration::<gst::ClockTime>()?;
+        // Not from the pipeline, which goes on saying it doesn't know if it's asked too early.
+        let d = self.sink.static_pad("sink")?.peer_query_duration::<gst::ClockTime>()?;
         Some(d.nseconds() as f64 / 1e9).filter(|d| *d > 0.0)
     }
 
