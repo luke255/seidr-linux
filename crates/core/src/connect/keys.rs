@@ -164,7 +164,10 @@ pub(crate) fn sha256(parts: &[&[u8]]) -> Bytes32 {
 }
 
 fn mac(key: &[u8; 32], parts: &[&[u8]]) -> Bytes32 {
-    let mut m = Hmac::<Sha256>::new(key.into());
+    // HMAC fills a short key up with noughts to its hash's block, so this is the same key, at a size that can't be wrong.
+    let mut block = Zeroizing::new([0; 64]);
+    block.iter_mut().zip(key).for_each(|(b, k)| *b = *k);
+    let mut m = Hmac::<Sha256>::new((&*block).into());
     for p in parts {
         m.update(p);
     }

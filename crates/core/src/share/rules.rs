@@ -106,8 +106,12 @@ pub fn by_key(op: &RemoteOp, queue: &[QueueEntry], current: i32, most: usize) ->
                 .map(|e| e.key.clone());
             (!moved.is_empty()).then_some(ShareOp::Move { keys: moved, after })
         }
-        RemoteOp::Remove { from, to } => Some(keys(*from, *to)).filter(|k| !k.is_empty()).map(|keys| ShareOp::Remove { keys }),
-        RemoteOp::Seek { command: SEEK_NEXT | SEEK_NEXT_ITEM, .. } => Some(ShareOp::Skip { next: true, from: key(current) }),
+        RemoteOp::Remove { from, to } => {
+            Some(keys(*from, *to)).filter(|k| !k.is_empty()).map(|keys| ShareOp::Remove { keys })
+        }
+        RemoteOp::Seek { command: SEEK_NEXT | SEEK_NEXT_ITEM, .. } => {
+            Some(ShareOp::Skip { next: true, from: key(current) })
+        }
         RemoteOp::Seek { command: SEEK_PREVIOUS | SEEK_PREVIOUS_ITEM, .. } => {
             Some(ShareOp::Skip { next: false, from: key(current) })
         }

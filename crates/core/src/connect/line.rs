@@ -274,7 +274,9 @@ impl Handshake {
                 Ok(Next::Again)
             }
             Stage::GuestPromised { h_key, promise } => {
-                let Some([h_nonce]) = self.blobs(0)? else { return Ok(self.wait(Stage::GuestPromised { h_key, promise })) };
+                let Some([h_nonce]) = self.blobs(0)? else {
+                    return Ok(self.wait(Stage::GuestPromised { h_key, promise }));
+                };
                 let mine = self.mine()?;
                 let c_key = mine.public().to_vec();
                 if !bool::from(promise.ct_eq(&keys::commit(&h_nonce, &c_key, &h_key)[..])) {
@@ -289,7 +291,9 @@ impl Handshake {
                 if !self.magic(SHARE)? {
                     return Ok(self.wait(Stage::ShareDialled { session, host_key }));
                 }
-                let Some([h_nonce]) = self.blobs(4)? else { return Ok(self.wait(Stage::ShareDialled { session, host_key })) };
+                let Some([h_nonce]) = self.blobs(4)? else {
+                    return Ok(self.wait(Stage::ShareDialled { session, host_key }));
+                };
                 let shared = self.mine()?.agree(&host_key).ok_or(LineError::BadKey)?;
                 let key = keys::share_session(&shared, &session, &self.nonce, &h_nonce);
                 Ok(self.done(key, With::Share { session }, false, false))
@@ -306,7 +310,9 @@ impl Handshake {
             }
 
             Stage::Magic(takes) => {
-                let Some(magic) = self.heard.first_chunk::<4>().copied() else { return Ok(self.wait(Stage::Magic(takes))) };
+                let Some(magic) = self.heard.first_chunk::<4>().copied() else {
+                    return Ok(self.wait(Stage::Magic(takes)));
+                };
                 self.heard.drain(..4);
                 self.stage = match (&magic, takes) {
                     (ACCOUNT, Takes { account: Some(account), near: false, .. }) => {
@@ -425,7 +431,15 @@ impl Handshake {
         Ok(Some(out))
     }
 
-    fn guest(&mut self, shared: &Bytes32, c_key: &[u8], h_key: Vec<u8>, c_nonce: &[u8], h_nonce: &[u8], host: bool) -> Next {
+    fn guest(
+        &mut self,
+        shared: &Bytes32,
+        c_key: &[u8],
+        h_key: Vec<u8>,
+        c_nonce: &[u8],
+        h_nonce: &[u8],
+        host: bool,
+    ) -> Next {
         let key = keys::guest_session(shared, c_key, &h_key, c_nonce, h_nonce);
         let code = keys::code(c_key, &h_key, c_nonce, h_nonce);
         self.done(key, With::Guest { host_key: h_key, code }, host, host)

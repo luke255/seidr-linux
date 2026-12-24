@@ -143,6 +143,11 @@ impl<'a> Value<'a> {
         }
     }
 
+    /// The error for a value of the wrong kind.
+    pub fn wrong(&self) -> Error {
+        Error("not what's expected".into())
+    }
+
     /// The same values, whatever order the keys are in.
     pub fn same(&self, other: &Value<'_>) -> bool {
         match (self, other) {
@@ -243,7 +248,10 @@ impl<'a> Reader<'a> {
             Some(b'"') => Ok(Value::Text(self.string()?)),
             _ => {
                 let from = self.at;
-                while self.peek().is_some_and(|b| b > b' ' && !matches!(b, b',' | b':' | b'[' | b']' | b'{' | b'}' | b'"' | b'\\')) {
+                while self
+                    .peek()
+                    .is_some_and(|b| b > b' ' && !matches!(b, b',' | b':' | b'[' | b']' | b'{' | b'}' | b'"' | b'\\'))
+                {
                     self.next();
                 }
                 if self.at == from { err("not JSON") } else { Ok(Value::Bare(Cow::Borrowed(self.since(from)?))) }
@@ -357,7 +365,9 @@ impl<'a> Reader<'a> {
             Some(b'/') => '/',
             Some(b'u') => {
                 let first = self.unit()?;
-                if (0xd800..0xdc00).contains(&first) && self.text.as_bytes().get(self.at..self.at.saturating_add(2)) == Some(br"\u") {
+                if (0xd800..0xdc00).contains(&first)
+                    && self.text.as_bytes().get(self.at..self.at.saturating_add(2)) == Some(br"\u")
+                {
                     let back = self.at;
                     self.at = self.at.saturating_add(2);
                     let second = self.unit()?;
@@ -376,7 +386,9 @@ impl<'a> Reader<'a> {
     fn unit(&mut self) -> Result<u16, Error> {
         let mut n: u16 = 0;
         for _ in 0..4 {
-            let Some(d) = self.next().and_then(|b| char::from(b).to_digit(16)) else { return err("an escape that isn't one") };
+            let Some(d) = self.next().and_then(|b| char::from(b).to_digit(16)) else {
+                return err("an escape that isn't one");
+            };
             n = n.wrapping_shl(4) | u16::try_from(d).unwrap_or_default();
         }
         Ok(n)
@@ -554,11 +566,21 @@ impl<'de> de::Deserializer<'de> for De<'_, '_> {
         }
     }
 
-    fn deserialize_struct<V: Visitor<'de>>(self, _: &'static str, _: &'static [&'static str], v: V) -> Result<V::Value, Error> {
+    fn deserialize_struct<V: Visitor<'de>>(
+        self,
+        _: &'static str,
+        _: &'static [&'static str],
+        v: V,
+    ) -> Result<V::Value, Error> {
         self.deserialize_map(v)
     }
 
-    fn deserialize_enum<V: Visitor<'de>>(self, _: &'static str, _: &'static [&'static str], v: V) -> Result<V::Value, Error> {
+    fn deserialize_enum<V: Visitor<'de>>(
+        self,
+        _: &'static str,
+        _: &'static [&'static str],
+        v: V,
+    ) -> Result<V::Value, Error> {
         match self.0.get("type") {
             Some(Value::Text(t)) => v.visit_enum(Variant { name: t, of: self }),
             _ => err("no type"),
@@ -633,9 +655,19 @@ impl<'de> VariantAccess<'de> for Variant<'_, '_> {
     }
 }
 
+/// Any value at all, passed over: for checking only the shape around it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Skip;
+
+impl<'de> de::Deserialize<'de> for Skip {
+    fn deserialize<D: de::Deserializer<'de>>(d: D) -> Result<Skip, D::Error> {
+        de::IgnoredAny::deserialize(d).map(|_| Skip)
+    }
+}
+
 /// For a field that may be null but must be there: `#[serde(deserialize_with = "json::given")]`.
 pub fn given<'de, D: de::Deserializer<'de>, T: de::Deserialize<'de>>(d: D) -> Result<Option<T>, D::Error> {
-    Option::deserialize(d)
+    de::Deserialize::deserialize(d)
 }
 
 /// For `skip_serializing_if`: at its default, so Android would leave it out too.
@@ -768,7 +800,13 @@ impl<'o> ser::Serializer for Ser<'o> {
     fn serialize_newtype_struct<T: Serialize + ?Sized>(self, _: &'static str, v: &T) -> Result<(), Error> {
         v.serialize(self)
     }
-    fn serialize_newtype_variant<T: Serialize + ?Sized>(self, _: &'static str, _: u32, name: &'static str, v: &T) -> Result<(), Error> {
+    fn serialize_newtype_variant<T: Serialize + ?Sized>(
+        self,
+        _: &'static str,
+        _: u32,
+        name: &'static str,
+        v: &T,
+    ) -> Result<(), Error> {
         v.serialize(Ser { tag: Some(name), ..self })
     }
     fn serialize_seq(self, _: Option<usize>) -> Result<Parts<'o>, Error> {
@@ -781,7 +819,13 @@ impl<'o> ser::Serializer for Ser<'o> {
     fn serialize_tuple_struct(self, _: &'static str, _: usize) -> Result<Self::SerializeTupleStruct, Error> {
         err("a type this can't write")
     }
-    fn serialize_tuple_variant(self, _: &'static str, _: u32, _: &'static str, _: usize) -> Result<Self::SerializeTupleVariant, Error> {
+    fn serialize_tuple_variant(
+        self,
+        _: &'static str,
+        _: u32,
+        _: &'static str,
+        _: usize,
+    ) -> Result<Self::SerializeTupleVariant, Error> {
         err("a type this can't write")
     }
     fn serialize_map(self, _: Option<usize>) -> Result<Parts<'o>, Error> {
@@ -790,7 +834,13 @@ impl<'o> ser::Serializer for Ser<'o> {
     fn serialize_struct(self, _: &'static str, _: usize) -> Result<Parts<'o>, Error> {
         Ok(self.open())
     }
-    fn serialize_struct_variant(self, _: &'static str, _: u32, name: &'static str, _: usize) -> Result<Parts<'o>, Error> {
+    fn serialize_struct_variant(
+        self,
+        _: &'static str,
+        _: u32,
+        name: &'static str,
+        _: usize,
+    ) -> Result<Parts<'o>, Error> {
         Ok(Ser { tag: Some(name), ..self }.open())
     }
 }
