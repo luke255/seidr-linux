@@ -13,6 +13,8 @@ use crate::{lock, random_hex};
 const MIGRATIONS: &[&str] = &[
     // 1: small settings (`Prefs`).
     "CREATE TABLE pref (store TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (store, key)) WITHOUT ROWID;",
+    // 2: when each playlist was last played (`library::Plays`).
+    "CREATE TABLE playlist_play (user TEXT NOT NULL, playlist TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user, playlist)) WITHOUT ROWID;",
 ];
 
 #[derive(Debug)]

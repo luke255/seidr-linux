@@ -9,7 +9,7 @@ use seidr_core::server::model::Playlist;
 use tokio::sync::{Mutex, watch};
 
 use crate::bus::Bus;
-use crate::server::{Clients, Seen};
+use crate::server::{Client, Clients, Seen};
 use crate::session::{InUse, Who};
 use crate::task::Worker;
 
@@ -37,7 +37,7 @@ pub struct Listing {
 impl Listing {
     pub(crate) fn new(clients: Arc<Clients>, in_use: watch::Receiver<InUse>, bus: Arc<Bus>, work: Worker) -> Listing {
         let now = watch::Sender::new(None);
-        Listing { clients, in_use, bus, work, now, asks: AtomicU64::default(), looking: Arc::default() }
+        Listing { clients, in_use, bus, work, now, asks: AtomicU64::new(1), looking: Arc::default() }
     }
 
     /// The last one, if there's been one since signing in.
@@ -64,7 +64,7 @@ impl Listing {
         let kept = list.kept;
         let new = Listed { who: client.who().clone(), playlists: Arc::new(list.into_inner()), kept, asked };
         let mut news = vec![];
-        self.now.send_if_modified(|now| {
+        let landed = self.now.send_if_modified(|now| {
             // Checked in here, where `clear` can't come between.
             if self.in_use.borrow().now() != Some(&new.who) {
                 return false;
@@ -80,13 +80,32 @@ impl Listing {
             true
         });
         news.iter().for_each(|id| self.bus.edited(id));
+        // A visitor's history is their own devices' to keep, and a copy on disk is nothing new.
+        if landed && !kept && new.who.id().is_some() {
+            self.bus.hooks().iter().for_each(|h| h.listed(&new.who, &new.playlists));
+        }
         Ok(new)
+    }
+
+    /// Shows the last-seen copy until there's a listing.
+    pub(crate) fn start_with(&self, who: &Who, playlists: Vec<Playlist>) {
+        self.now.send_if_modified(|now| {
+            let wanted = now.is_none() && self.in_use.borrow().now() == Some(who);
+            if wanted {
+                *now = Some(Listed { who: who.clone(), playlists: Arc::new(playlists), kept: true, asked: 0 });
+            }
+            wanted
+        });
     }
 
     /// A playlist to show, whole. If the listing has it otherwise, that's fetched again behind it, so Home's count is
     /// right on going back.
-    pub async fn open(self: &Arc<Self>, id: &str) -> Result<Seen<Playlist>, Error> {
-        let playlist = self.clients.now()?.screens.playlist(id).await?;
+    pub(crate) async fn open_as(self: &Arc<Self>, client: &Client, id: &str) -> Result<Seen<Playlist>, Error> {
+        let playlist = client.screens.playlist(id).await?;
+        let who = client.who();
+        if !playlist.kept && who.id().is_some() && playlist.owned_by(&who.login.username) {
+            self.bus.hooks().iter().for_each(|h| h.seen(who, &playlist));
+        }
         let stale = !playlist.kept && self.now.borrow().as_ref().is_some_and(|l| out_of_date(&l.playlists, &playlist));
         if stale && let Ok(one) = self.looking.clone().try_lock_owned() {
             let this = self.clone();

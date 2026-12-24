@@ -8,9 +8,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
+use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, Login, PlaylistChange, Secret, Starred};
+use seidr_core::star::Starrable;
 use seidr_engine::bus::{Change, Edited, Hook, SyncAsk};
 use seidr_engine::http::{Http, Limits};
+use seidr_engine::library::Library;
 use seidr_engine::server::Client;
 use seidr_engine::session::Who;
 use seidr_engine::{Boxed, Dirs, Engine, Pace, Setup};
@@ -96,7 +99,7 @@ impl App {
         let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
         let limits = Limits { screens: Duration::from_secs(3), truth: Duration::from_secs(5), ..Limits::default() };
         let engine = Engine::start(Setup { limits, pace: Pace(10), ..Setup::new(dirs, "test") }).unwrap();
-        engine.sign_in_as(Some(who(server.url(), name)));
+        engine.sign_in_as(Some(who(server.url(), name))).unwrap();
         App { engine, dir }
     }
 
@@ -337,7 +340,7 @@ async fn an_admin_sets_a_password() {
     nd.set_password(&user, &Secret::new("two")).await.unwrap();
     let ping = async |password: &str| {
         let who = Who::trying(Login::new(s.url(), &name, password));
-        root.engine.clients.of(&who).strict.ping().await.map(|_| ())
+        root.engine.client_of(&who).unwrap().strict.ping().await.map(|_| ())
     };
     assert!(ping("two").await.is_ok());
     assert!(ping("one").await.unwrap_err().login_refused());
@@ -382,9 +385,13 @@ async fn the_server_misbehaves() {
 struct Ear {
     ours: AtomicUsize,
     stars: AtomicUsize,
+    listed: std::sync::Mutex<Vec<String>>,
 }
 
 impl Hook for Ear {
+    fn listed(&self, _who: &Who, all: &[Playlist]) {
+        *self.listed.lock().unwrap() = all.iter().map(|p| p.id.clone()).collect();
+    }
     fn listening(&self) -> bool {
         self.ours.fetch_add(1, Ordering::SeqCst);
         false
@@ -405,7 +412,7 @@ async fn hears_what_others_do() {
     let (mut edits, mut changes, mut syncs) = (e.bus.edits(), e.bus.changes(), e.bus.syncs());
     e.live.look(true);
     let connected = e.live.connected();
-    until("live", || *connected.borrow() && e.listing.now().is_some()).await;
+    until("live", || *connected.borrow() && e.library.playlists().borrow().is_some()).await;
     tokio::time::sleep(Duration::from_millis(500)).await;
 
     // From the phone, to a list she has open here.
@@ -416,16 +423,18 @@ async fn hears_what_others_do() {
     hear(&mut edits, |x| *x == Edited::One(id.clone())).await;
     let source = format!("playlist:{id}");
     hear(&mut syncs, |x| matches!(x, SyncAsk::These(t) if t.contains(&source))).await;
-    let count = || e.listing.now().and_then(|l| l.playlists.iter().find(|p| p.id == id).map(|p| p.song_count as usize));
+    let shown = e.library.playlists();
+    let there = |id: &str| shown.borrow().iter().flat_map(|l| l.iter()).any(|p| p.id == id);
+    let count = || shown.borrow().as_ref()?.iter().find(|p| p.id == id).map(|p| p.song_count as usize);
     until("the count moves", || count() == Some(songs.len() + 1)).await;
     let undo = PlaylistChange { remove: vec![songs.len()], ..Default::default() };
     elsewhere.strict.update_playlist(&id, &undo).await.unwrap();
 
     // A new one, which Navidrome says nothing of.
     let made = elsewhere.strict.create_playlist("From the phone", &[]).await.unwrap().unwrap().id;
-    until("it's listed", || e.listing.name(&made).is_some()).await;
+    until("it's listed", || there(&made)).await;
     elsewhere.strict.delete_playlist(&made).await.unwrap();
-    until("it's gone", || e.listing.name(&made).is_none()).await;
+    until("it's gone", || !there(&made)).await;
 
     // Loves.
     let stars = ear.stars.load(Ordering::SeqCst);
@@ -444,7 +453,8 @@ async fn hears_what_others_do() {
     let made = theirs.strict.create_playlist(seidr_core::names::LISTENING, &[]).await.unwrap().unwrap().id;
     let share = PlaylistChange { public: Some(true), comment: Some("{}".into()), ..Default::default() };
     theirs.strict.update_playlist(&made, &share).await.unwrap();
-    until("she has it", || e.listing.name(&made).is_some()).await;
+    until("she has it", || ear.listed.lock().unwrap().contains(&made)).await;
+    assert!(!there(&made), "but it doesn't show");
     tokio::time::sleep(Duration::from_millis(500)).await;
     let ours = ear.ours.load(Ordering::SeqCst);
     theirs.strict.ring(&made).await;
@@ -472,6 +482,61 @@ async fn hears_what_others_do() {
     until("noticed", || !*connected.borrow() && !e.status.online()).await;
     s.fault(json!([])).await;
     until("back", || *connected.borrow() && e.status.online()).await;
-    e.sign_in_as(None);
+    e.sign_in_as(None).unwrap();
     until("closed", || !*connected.borrow()).await;
+}
+
+// LIB-056 to LIB-059, LIB-061, LIB-066, LIB-067
+#[tokio::test]
+async fn the_library() {
+    let Some(s) = Server::get().await else { return };
+    let (app, phone) = (App::new(&s, "alice"), App::new(&s, "alice"));
+    let (e, l) = (&app.engine, &app.engine.library);
+    until("filled", || *l.can_star_playlists().borrow()).await;
+    let lists = l.refresh_playlists().await.unwrap();
+    assert!(!lists.is_empty());
+    l.warm().await;
+    assert!(lists.iter().all(|p| l.playlist_songs().borrow().contains_key(&p.id)));
+
+    let (albums, artists) = (l.albums(false).await.unwrap(), l.artists(false).await.unwrap());
+    let asked = s.asked("getAlbumList2");
+    assert_eq!(l.albums(false).await.unwrap(), albums);
+    assert_eq!(s.asked("getAlbumList2"), asked, "from memory");
+    let album = l.album(&albums[0].id).await.unwrap();
+    assert!(!album.song.is_empty());
+    let artist = l.artist(&artists[0].id).await.unwrap();
+    assert_eq!(artist.id, artists[0].id);
+    l.top_songs(&artist.name).await;
+    let song = &album.song[0];
+    let found = l.search(&song.title).await.unwrap();
+    assert!(found.song.iter().any(|f| f.id == song.id) && found.song.len() <= 20 && found.album.len() <= 10);
+
+    // A love and stars of each kind, as another device sees them.
+    let gapless = s.playlist("Gapless").to_owned();
+    let all =
+        [Starrable::Album(albums[0].clone()), Starrable::Artist(artists[0].clone()), Starrable::Playlist(gapless)];
+    l.set_loved(&song.id, true).await.unwrap();
+    for what in &all {
+        l.set_starred(what.clone(), true).await.unwrap();
+    }
+    let theirs = &phone.engine.library;
+    theirs.refresh_stars().await;
+    assert!(theirs.loved().borrow().songs.contains(&song.id));
+    assert_eq!(theirs.loved_songs().await.unwrap()[0].id, song.id, "last loved first");
+    let starred = |l: &Library| l.stars().borrow().iter().map(|s| s.what.id().to_owned()).collect::<Vec<_>>();
+    for what in &all {
+        assert!(starred(theirs).contains(&what.id().to_owned()), "{}", what.id());
+        l.set_starred(what.clone(), false).await.unwrap();
+    }
+    l.set_loved(&song.id, false).await.unwrap();
+    theirs.refresh_stars().await;
+    assert!(!theirs.loved().borrow().songs.contains(&song.id));
+    assert!(all.iter().all(|what| !starred(theirs).contains(&what.id().to_owned())));
+
+    // Out of reach, a heart goes back.
+    s.fault(json!([{"what": "refuse"}])).await;
+    assert!(l.set_loved(&song.id, true).await.is_err());
+    assert!(!l.loved().borrow().songs.contains(&song.id));
+    s.fault(json!([])).await;
+    until("online", || e.status.online()).await;
 }

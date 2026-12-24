@@ -13,6 +13,7 @@ use crate::bus::{Bus, Edited, SyncAsk};
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
 use crate::http::{Http, Limits, system_tls};
+use crate::library::{self, Library, Plays};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
 use crate::reach::Reach;
@@ -84,12 +85,16 @@ impl From<std::io::Error> for StartError {
 /// Everything that isn't the window. One per process; dropping it stops it all.
 pub struct Engine {
     pub bus: Arc<Bus>,
-    pub clients: Arc<Clients>,
+    /// Not for a kid's login: see [`Engine::client`].
+    pub(crate) clients: Arc<Clients>,
     pub covers: Arc<Covers>,
     pub db: Db,
     pub http: Arc<Http>,
-    pub listing: Arc<Listing>,
+    pub library: Arc<Library>,
+    /// Everything, unfiltered. Pages have `library`.
+    pub(crate) listing: Arc<Listing>,
     pub live: Live,
+    pub plays: Plays,
     pub prefs: Prefs,
     pub status: Arc<ServerStatus>,
     in_use: watch::Sender<InUse>,
@@ -147,6 +152,19 @@ impl Engine {
             work: work.clone(),
             pace,
         });
+        let covers = Arc::new(Covers::new(dirs.cache.join("covers")));
+        // First to hear of anything, so what it had is forgotten before a page asks again.
+        let library = Library::new(library::Parts {
+            clients: clients.clone(),
+            in_use: in_use.subscribe(),
+            listing: listing.clone(),
+            covers: covers.clone(),
+            status: status.clone(),
+            bus: bus.clone(),
+            prefs: prefs.clone(),
+            work: work.clone(),
+            pace,
+        });
         let reach = Reach {
             clients: clients.clone(),
             status: status.clone(),
@@ -161,14 +179,17 @@ impl Engine {
             work.spawn(reach.run()),
             work.spawn(crate::clock::watch_wakes(wakes.clone())),
             work.spawn(sync_edits(bus.clone(), pace)),
+            work.spawn(library.clone().run()),
         ];
         going.extend(live.start(&in_use.subscribe(), &wakes.subscribe()));
         Ok(Engine {
             bus,
             clients,
-            covers: Arc::new(Covers::new(dirs.cache.join("covers"))),
+            covers,
+            plays: Plays::new(db.clone(), in_use.subscribe()),
             db,
             http,
+            library,
             listing,
             live,
             prefs,
@@ -193,9 +214,16 @@ impl Engine {
         &self.work
     }
 
-    /// The client of whoever's in use. Take one and keep it for something made of several requests.
+    /// The client of whoever's in use. Take one and keep it for something made of several requests. A kid's or the
+    /// guest's is refused ([`Error::Limited`]): theirs is the library, which goes by their rules.
     pub fn client(&self) -> Result<Arc<Client>, Error> {
-        self.clients.now()
+        self.clients.now().and_then(unlimited)
+    }
+
+    /// `who`'s, whoever's in use: a login being tried, or work that must finish as the login it began with. Refused in
+    /// the same way.
+    pub fn client_of(&self, who: &Who) -> Result<Arc<Client>, Error> {
+        unlimited(self.clients.of(who))
     }
 
     pub fn in_use(&self) -> watch::Receiver<InUse> {
@@ -203,17 +231,34 @@ impl Engine {
     }
 
     /// `who` is in use from now on, or nobody. For Accounts, which puts the last one's things away first.
-    pub fn sign_in_as(&self, who: Option<Who>) {
+    ///
+    /// For now a kid's or the guest's login is refused ([`Error::Limited`]), and nothing changes: job B6, which has their
+    /// rules, lifts that once playback, sync and sharing are known to keep to them.
+    pub fn sign_in_as(&self, who: Option<Who>) -> Result<(), Error> {
+        if who.as_ref().is_some_and(|w| w.login.is_limited()) {
+            return Err(Error::Limited);
+        }
         self.change(|now| now.account = who);
+        Ok(())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn sign_in_a_kid(&self, who: Who) {
+        self.change(|now| now.account = Some(who));
     }
 
     /// Someone's music is arriving from another device, or has ended. Counts only while nobody's signed in.
-    pub fn visitor(&self, login: Option<Login>) {
+    /// A kid's or guest's is refused, as [`Engine::sign_in_as`] does.
+    pub fn visitor(&self, login: Option<Login>) -> Result<(), Error> {
+        if login.as_ref().is_some_and(Login::is_limited) {
+            return Err(Error::Limited);
+        }
         let before = self.in_use.borrow().visitor.clone();
         self.change(|now| now.visitor = login.map(Who::visitor));
         if let Some(before) = before.filter(|b| self.in_use.borrow().visitor.as_ref() != Some(b)) {
             self.clients.forget(&before);
         }
+        Ok(())
     }
 
     fn change(&self, f: impl FnOnce(&mut InUse)) {
@@ -231,6 +276,8 @@ impl Engine {
         // After, so a listing that's just landing finds they've gone.
         if self.in_use.borrow().now() != before.now() {
             self.listing.clear();
+            self.library.switched();
+            self.plays.look();
         }
     }
 
@@ -294,6 +341,10 @@ impl Reloads {
     pub async fn next(&mut self) -> Option<()> {
         self.now.recv().await
     }
+}
+
+fn unlimited(client: Arc<Client>) -> Result<Arc<Client>, Error> {
+    if client.who().login.is_limited() { Err(Error::Limited) } else { Ok(client) }
 }
 
 /// Whatever changed a playlist, one that's downloaded follows.
