@@ -1,0 +1,89 @@
+//! Reading a cover's colours, off the main thread.
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+
+use gtk::{gdk, gio, glib, prelude::*};
+use seidr_core::palette::{ArtColours, Format, Look, Mode, SAMPLE_WIDTH, extract, sample};
+
+/// What was read from a picture. It holds for light and dark alike.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ArtLook(Option<ArtColours>);
+
+impl ArtLook {
+    /// For black-and-white art, and where there's no picture but the page never has the app's theme.
+    pub const GREY: Self = Self(None);
+
+    pub fn look(&self, mode: Mode) -> Look {
+        Look::art(self.0.as_ref(), mode)
+    }
+
+    pub fn colours(&self) -> Option<&ArtColours> {
+        self.0.as_ref()
+    }
+}
+
+/// The last 200 covers, newest last.
+const KEPT: usize = 200;
+thread_local!(static READ: RefCell<VecDeque<(String, ArtLook)>> = const { RefCell::new(VecDeque::new()) });
+
+/// The colours of a cover read lately, by whatever id its page uses.
+pub fn cached(id: &str) -> Option<ArtLook> {
+    READ.with_borrow_mut(|read| {
+        let entry = read.iter().position(|(k, _)| k == id).and_then(|i| read.remove(i))?;
+        let look = entry.1;
+        read.push_back(entry);
+        Some(look)
+    })
+}
+
+fn keep(id: String, look: ArtLook) {
+    READ.with_borrow_mut(|read| {
+        read.retain(|(k, _)| *k != id);
+        read.push_back((id, look));
+        if read.len() > KEPT {
+            read.pop_front();
+        }
+    });
+}
+
+/// From the cover's file, as the server sent it: ask for 900 px, the size the rules were tuned at. A failure isn't
+/// remembered, so try again when the server's back.
+pub async fn read_cover(id: &str, file: glib::Bytes) -> Result<ArtLook, glib::Error> {
+    if let Some(look) = cached(id) {
+        return Ok(look);
+    }
+    let format = Format::of(&file);
+    let look = off_thread(move || look_of(&gdk::Texture::from_bytes(&file)?, format)).await?;
+    keep(id.to_owned(), look);
+    Ok(look)
+}
+
+/// From a picture that's already loaded. `format` is what it was loaded from.
+pub async fn read_texture(id: &str, texture: gdk::Texture, format: Format) -> Result<ArtLook, glib::Error> {
+    if let Some(look) = cached(id) {
+        return Ok(look);
+    }
+    let look = off_thread(move || look_of(&texture, format)).await?;
+    keep(id.to_owned(), look);
+    Ok(look)
+}
+
+async fn off_thread(
+    work: impl FnOnce() -> Result<ArtLook, glib::Error> + Send + 'static,
+) -> Result<ArtLook, glib::Error> {
+    gio::spawn_blocking(work)
+        .await
+        .unwrap_or_else(|_| Err(glib::Error::new(gio::IOErrorEnum::Failed, "reading a cover's colours panicked")))
+}
+
+pub(super) fn look_of(texture: &gdk::Texture, format: Format) -> Result<ArtLook, glib::Error> {
+    let mut download = gdk::TextureDownloader::new(texture);
+    download.set_format(gdk::MemoryFormat::R8g8b8a8);
+    let (rgba, stride) = download.download_bytes();
+    let (width, height) = (texture.width() as usize, texture.height() as usize);
+    let packed: Vec<u8> = rgba.chunks(stride).take(height).flat_map(|row| &row[..width * 4]).copied().collect();
+    let s = sample(&packed, width, height, format)
+        .ok_or_else(|| glib::Error::new(gdk::TextureError::CorruptImage, "an empty picture"))?;
+    Ok(ArtLook(extract(&s.small, Some(&s.fine), SAMPLE_WIDTH)))
+}
