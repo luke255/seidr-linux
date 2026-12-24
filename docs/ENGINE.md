@@ -1,0 +1,89 @@
+# How the engine fits together
+
+`crates/engine` does everything that needs a network, a disk or a clock. `crates/core` has the rules it goes by.
+Neither knows GTK. `Engine` (one per process) holds one of each part below; `app` makes it and passes it round.
+
+## Work and the window
+
+- The engine has its own tokio runtime. GTK's main loop never runs its futures directly: anything that touches the network, a file or
+  a timer needs that runtime. `engine.spawn(future)` gives a `Task`, which can be awaited from GTK's loop
+  (`glib::spawn_future_local`). **Dropping a `Task` cancels it**; `detach()` lets it finish by itself. So a page keeps its load
+  in a field, and a newer load replaces the older.
+- State is a tokio `watch` (status, who's signed in, the listing), which can be awaited anywhere. One-off news is `Bus`:
+  `engine.bus.changes()`, `edits()`, `syncs()`. A listener that falls behind is told "everything" rather than losing one.
+- `engine.reloads(Page::Home)` says when a page should load again (the waits are in `core::load`).
+
+## One client per login
+
+- `Login` is an address, a name and a `Secret`; none of them prints. `Who` is a login and what it is here: an `Account`
+  (with its `AccountId`), a `Visitor` (Connect's guest, in memory only) or `Trying` (not kept yet).
+- `engine.client()` gives the `Client` of whoever's in use, `engine.clients.of(&who)` anybody's. Something made of several
+  requests takes one and keeps it, so switching account half-way can't finish it as someone else.
+- `engine.sign_in_as(Option<Who>)` and `engine.visitor(Option<Login>)` are the only ways the login in use changes. They hang up live
+  events and forget what was in memory first. Accounts (A2) puts everything else away before calling them.
+
+## Strict and lenient are different types
+
+| | For | Gives | When the server's out of reach |
+| --- | --- | --- | --- |
+| `client.strict` | sync, edits, stars, plays, probes | `Fresh<T>` | an error, always |
+| `client.screens` | pages | `Seen<T>` (`kept`: from the last-seen copy) | the last reply kept, if there is one |
+| `client.native()` | Navidrome's own API | plain values, whole or an error | an error |
+
+Only the strict client can make a `Fresh`. **Whatever decides a deletion or an edit takes `Fresh<T>`**, so a kept reply won't
+compile. A strict listing with its wrapper missing is an error, not an empty list. A screen's reply that lands after a switch is
+`Error::AccountChanged`.
+
+## Errors
+
+One `Error` (in core), used by what to do: `out_of_reach()` (no connection, a time limit, a proxy's 502-504, a web page, a reply cut
+short), `not_found()` (code 70), `refused_for_good()` (the server's own no, not about the login: the only reason to drop a waiting
+play or edit), `login_refused()`, `gone()`, and `maybe_done()` (a write may have happened although it failed: compare before
+doing it again). `Display` is English, for the log; screens word errors through `tr!`.
+
+## Is the server there?
+
+`Status` is the network, as the app reports it (`engine.set_network`), and whether the last request got through. Any request by the login in use counts; a
+cancelled one, or another account's, doesn't. `Reach` pings at sign-in, 1.5 s after the last network change, every 30 s while
+out of reach, and on waking. `returns` goes up each time it comes back; that asks for a sync, and is when covers try again.
+A server on this computer is there whatever the network says. The player reports a dead stream with `status.failed()`.
+
+## Live events
+
+`Live` listens while `engine.look(true)` (the window's being looked at) or while anything holds a `Keeper`. It turns each event into
+`core::events::News`. Who acts on them is `Hooks`: the library, kids, Listening now, sharing and one queue fill in their methods;
+until then each does nothing.
+
+## Files
+
+`Dirs` is given by the app (the XDG folders plus the app id), so tests use a temporary one.
+
+| Where | What |
+| --- | --- |
+| data `/seidr.db` | SQLite through `Db`: numbered migrations, one writer. A newer version's file is refused, never wiped |
+| data `/responses/<account key>/` | Last-seen replies, one file each, written beside and renamed |
+| cache `/visitors/` | The same for a visitor or a login being tried. Emptied at start, and when they go |
+| cache `/covers/` | 512 MB of pictures by server, id and size, never by address |
+
+`engine.prefs` is a small table in the database: `Portable` (would suit another computer) and `Device` (wouldn't). Secrets go in neither: the
+keyring is A2's.
+
+## Clocks
+
+Tokio's timers and `Instant` stop while the computer sleeps. `clock::boottime()` and `clock::until(deadline)` don't; use them for any limit
+a person would count in real time (a lock, a sleep timer, a lost device). `engine.wakes` changes on waking, when
+connections are replaced and everything looks again. Tests shorten waits through `Pace`.
+
+## The network
+
+`Http` has a client for the user's server and a public one (lrclib.net) that never shows a certificate. `Http::set_tls` is where A2 puts a client
+certificate; it also drops every open connection. Neither follows https to http, and neither sends a `Referer`. Media
+isn't asked for compressed.
+
+**Never log** an address with a login (`Signed`), a token or a header. `reqwest::Error` and `Response` print addresses: they stay inside
+`http.rs`. Only targets starting `seidr` may be written to a log file; other crates' lines can hold addresses.
+
+## Tests
+
+`testing::Server` answers however a test likes (behind the `testing` feature for other crates). `tests/navidrome.rs` runs against the throwaway
+Navidrome when `SEIDR_TEST_ND` names its folder; `scripts/test-server.sh` starts one, runs it and stops it.
