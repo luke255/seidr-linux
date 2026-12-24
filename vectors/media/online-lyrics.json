@@ -1,0 +1,139 @@
+{
+ "about": "OnlineLyricsRules: lrclib.net's replies, and which of them is the same song. Lines are [start in ms, text].",
+ "from": ["data/OnlineLyrics.kt"],
+ "commit": "3714b632",
+ "song": {"title": " First Song", "artist": "The Made-Ups", "seconds": 200},
+ "cases": [
+  {
+   "fn": "synced",
+   "name": "plain",
+   "in": "[00:01.00]One\n[00:02.5] Two \n[01:03]Three",
+   "out": {"synced": true, "lines": [[1000, "One"], [2500, "Two"], [63000, "Three"]]}
+  },
+  {
+   "fn": "synced",
+   "name": "two times on a line",
+   "in": "[00:09.00][00:01.00]Chorus\n[00:05.00]Verse",
+   "out": {"synced": true, "lines": [[1000, "Chorus"], [5000, "Verse"], [9000, "Chorus"]]}
+  },
+  {
+   "fn": "synced",
+   "name": "tags and rubbish",
+   "in": "[ar:Someone]\n[offset:500]\nno time\n[00:01.00]One",
+   "out": {"synced": true, "lines": [[1000, "One"]]}
+  },
+  {
+   "fn": "synced",
+   "name": "colons for a point, and other lengths",
+   "in": "[00:01:25]a\n[00:01.2]b\n[00:01.1234]c\n[00:01.]d",
+   "out": {"synced": true, "lines": [[1123, "c"], [1200, "b"], [1250, "a"]]}
+  },
+  {
+   "fn": "synced",
+   "name": "blank lines are kept",
+   "in": "[00:01.00]One\n[00:04.00]\n[00:09.00]Two",
+   "out": {"synced": true, "lines": [[1000, "One"], [4000, ""], [9000, "Two"]]}
+  },
+  {"fn": "synced", "name": "only blanks", "in": "[00:01.00]\n[00:02.00] ", "out": null},
+  {"fn": "synced", "name": "nothing timed", "in": "One\nTwo", "out": null},
+  {"fn": "synced", "name": "", "in": "", "out": null},
+  {
+   "fn": "synced",
+   "name": "over an hour and over sixty",
+   "in": "[61:01.00]a\n[00:75.00]b",
+   "out": {"synced": true, "lines": [[75000, "b"], [3661000, "a"]]}
+  },
+  {"fn": "synced", "name": "word times are left in", "in": "[00:01.00]<00:01.10>One", "out": {"synced": true, "lines": [[1000, "<00:01.10>One"]]}},
+  {
+   "fn": "synced",
+   "name": "Windows' line ends",
+   "in": "[00:01.00]One\r\n[00:02.00]Two\r\n",
+   "out": {"synced": true, "lines": [[1000, "One"], [2000, "Two"]]}
+  },
+  {
+   "fn": "pick",
+   "name": "the closest",
+   "in": [
+    {"trackName": "First Song", "artistName": "The Made-Ups", "seconds": 202, "tenths": 2020, "plainLyrics": "words", "syncedLyrics": null},
+    {"trackName": "first song ", "artistName": "the made-ups", "seconds": 200, "tenths": 2004, "plainLyrics": "words", "syncedLyrics": null},
+    {"trackName": "First Song", "artistName": "The Made-Ups", "seconds": 199, "tenths": 1990, "plainLyrics": "words", "syncedLyrics": null}
+   ],
+   "out": 1
+  },
+  {
+   "fn": "pick",
+   "name": "timed ones first",
+   "in": [
+    {"trackName": "First Song", "artistName": "The Made-Ups", "seconds": 200, "tenths": 2000, "plainLyrics": "words", "syncedLyrics": null},
+    {"trackName": "First Song", "artistName": "The Made-Ups", "seconds": 203, "tenths": 2030, "plainLyrics": "words", "syncedLyrics": "[00:01.00]One"}
+   ],
+   "out": 1
+  },
+  {
+   "fn": "pick",
+   "name": "too long by a tenth",
+   "in": [{"trackName": "First Song", "artistName": "The Made-Ups", "seconds": 203, "tenths": 2031, "plainLyrics": "words", "syncedLyrics": null}],
+   "out": null
+  },
+  {
+   "fn": "pick",
+   "name": "another title",
+   "in": [{"trackName": "First Song (Live)", "artistName": "The Made-Ups", "seconds": 200, "tenths": 2000, "plainLyrics": "words", "syncedLyrics": null}],
+   "out": null
+  },
+  {
+   "fn": "pick",
+   "name": "an artist among several, and part of one",
+   "in": [
+    {"trackName": "First Song", "artistName": "The Made-Ups & Friends", "seconds": 201, "tenths": 2010, "plainLyrics": "words", "syncedLyrics": null},
+    {"trackName": "First Song", "artistName": "Made-Ups", "seconds": 200, "tenths": 2000, "plainLyrics": "words", "syncedLyrics": null}
+   ],
+   "out": 1
+  },
+  {
+   "fn": "pick",
+   "name": "another artist, and none",
+   "in": [
+    {"trackName": "First Song", "artistName": "Someone", "seconds": 200, "tenths": 2000, "plainLyrics": "words", "syncedLyrics": null},
+    {"trackName": "First Song", "artistName": " ", "seconds": 200, "tenths": 2000, "plainLyrics": "words", "syncedLyrics": null}
+   ],
+   "out": null
+  },
+  {
+   "fn": "pick",
+   "name": "nothing to show",
+   "in": [{"trackName": "First Song", "artistName": "The Made-Ups", "seconds": 200, "tenths": 2000, "plainLyrics": " ", "syncedLyrics": "no times"}],
+   "out": null
+  },
+  {
+   "fn": "pick",
+   "name": "instrumental",
+   "in": [{"trackName": "First Song", "artistName": "The Made-Ups", "seconds": 200, "tenths": 2000, "plainLyrics": null, "syncedLyrics": null}],
+   "out": null
+  },
+  {"fn": "pick", "name": "none", "in": [], "out": null},
+  {
+   "fn": "read",
+   "name": "one",
+   "in": "{\"id\":1,\"trackName\":\"First Song\",\"artistName\":\"The Made-Ups\",\"duration\":200.5,\"instrumental\":false,\"plainLyrics\":\"One\\n\\n Two \",\"syncedLyrics\":null}",
+   "out": {"ok": {"synced": false, "lines": [[null, "One"], [null, ""], [null, " Two"]]}}
+  },
+  {
+   "fn": "read",
+   "name": "both",
+   "in": "{\"plainLyrics\":\"One\",\"syncedLyrics\":\"[00:01.00]One\"}",
+   "out": {"ok": {"synced": true, "lines": [[1000, "One"]]}}
+  },
+  {
+   "fn": "read",
+   "name": "timed, but empty",
+   "in": "{\"plainLyrics\":\"One\",\"syncedLyrics\":\"\"}",
+   "out": {"ok": {"synced": false, "lines": [[null, "One"]]}}
+  },
+  {"fn": "read", "name": "neither", "in": "{}", "out": {"ok": null}},
+  {"fn": "read", "name": "an error page", "in": "<html>", "out": {"refused": "IOException", "why": "unreadable reply"}},
+  {"fn": "key", "in": ["First Song", "The Made-Ups", "Album One", 200], "out": "14aca258b08256c5519464377a7a5a9f"},
+  {"fn": "key", "in": ["FIRST SONG", "the made-ups", "Album One", 200], "out": "14aca258b08256c5519464377a7a5a9f"},
+  {"fn": "key", "in": ["Ça ira", "", "", 0], "out": "2a6231f9161db30f2a417fa3ef414cdd"}
+ ]
+}

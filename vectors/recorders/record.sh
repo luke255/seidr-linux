@@ -31,7 +31,7 @@ cd '$work'
 version=\$(sed -n 's|.*/\(gradle-[0-9.]*-bin\)\.zip\$|\1|p' gradle/wrapper/gradle-wrapper.properties)
 export GRADLE_RO_DEP_CACHE="\$HOME/.gradle/caches"
 "\$HOME"/.gradle/wrapper/dists/\$version/*/gradle-*/bin/gradle -g '$work/.gradle-home' --offline --no-daemon -q -Dorg.gradle.jvmargs="-Xmx2g -Dfile.encoding=UTF-8 -Duser.home=\$HOME" -Dorg.gradle.workers.max=1 \\
-    -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest --tests 'eu.bradshaw.seidr.vectors.*' 2>&1 | { grep -v '^w: ' || true; }
+    -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest --tests '*Recorder' 2>&1 | { grep -v '^w: ' || true; }
 EOF
 box=${BOX-androidbuild}
 if ! ${box:+distrobox enter "$box" --} unshare -rn bash "$work/record"; then

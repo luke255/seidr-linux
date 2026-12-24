@@ -1,0 +1,93 @@
+{
+ "about": "Loudness.volume and albumMode, whether Even out volume is on by itself, and StreamQuality.pickKbps. Gains in dB. The volume is 10^(dB/20), worked out in 64 bits and then rounded to 32.",
+ "from": ["playback/Loudness.kt", "playback/LoudnessCoverage.kt", "playback/StreamQuality.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {"fn": "volume", "track": null, "album": null, "albumMode": false, "out": {"f32": "3ecbd4b4", "is": 0.39811}},
+  {"fn": "volume", "track": {"f32": "00000000", "is": 0.0}, "album": null, "albumMode": false, "out": {"f32": "3f800000", "is": 1.0}},
+  {"fn": "volume", "track": {"f32": "bc23d70a", "is": -0.01}, "album": null, "albumMode": false, "out": {"f32": "3f7fb498", "is": 0.99885}},
+  {"fn": "volume", "track": {"f32": "bf800000", "is": -1.0}, "album": null, "albumMode": false, "out": {"f32": "3f642905", "is": 0.89125}},
+  {"fn": "volume", "track": {"f32": "c0600000", "is": -3.5}, "album": null, "albumMode": false, "out": {"f32": "3f2b1896", "is": 0.66834}},
+  {"fn": "volume", "track": {"f32": "c0c0a3d7", "is": -6.02}, "album": null, "albumMode": false, "out": {"f32": "3f000243", "is": 0.50003}},
+  {"fn": "volume", "track": {"f32": "c0f0f5c3", "is": -7.53}, "album": null, "albumMode": false, "out": {"f32": "3ed72a07", "is": 0.42024}},
+  {"fn": "volume", "track": {"f32": "c1000000", "is": -8.0}, "album": null, "albumMode": false, "out": {"f32": "3ecbd4b4", "is": 0.39811}},
+  {"fn": "volume", "track": {"f32": "c1466666", "is": -12.4}, "album": null, "albumMode": false, "out": {"f32": "3e75a3f7", "is": 0.23988}},
+  {"fn": "volume", "track": {"f32": "c1a00000", "is": -20.0}, "album": null, "albumMode": false, "out": {"f32": "3dcccccd", "is": 0.1}},
+  {"fn": "volume", "track": {"f32": "c2700000", "is": -60.0}, "album": null, "albumMode": false, "out": {"f32": "3a83126f", "is": 0.001}},
+  {"fn": "volume", "track": {"f32": "3f000000", "is": 0.5}, "album": null, "albumMode": false, "out": {"f32": "3f800000", "is": 1.0}},
+  {"fn": "volume", "track": {"f32": "41400000", "is": 12.0}, "album": null, "albumMode": false, "out": {"f32": "3f800000", "is": 1.0}},
+  {
+   "fn": "volume",
+   "track": {"f32": "c0e00000", "is": -7.0},
+   "album": {"f32": "c0a00000", "is": -5.0},
+   "albumMode": false,
+   "out": {"f32": "3ee4b3b6", "is": 0.44668}
+  },
+  {
+   "fn": "volume",
+   "track": {"f32": "c0e00000", "is": -7.0},
+   "album": {"f32": "c0a00000", "is": -5.0},
+   "albumMode": true,
+   "out": {"f32": "3f0ff59a", "is": 0.56234}
+  },
+  {"fn": "volume", "track": null, "album": {"f32": "c0a00000", "is": -5.0}, "albumMode": false, "out": {"f32": "3f0ff59a", "is": 0.56234}},
+  {"fn": "volume", "track": null, "album": {"f32": "c0a00000", "is": -5.0}, "albumMode": true, "out": {"f32": "3f0ff59a", "is": 0.56234}},
+  {"fn": "volume", "track": {"f32": "c0e00000", "is": -7.0}, "album": null, "albumMode": false, "out": {"f32": "3ee4b3b6", "is": 0.44668}},
+  {"fn": "volume", "track": {"f32": "c0e00000", "is": -7.0}, "album": null, "albumMode": true, "out": {"f32": "3ee4b3b6", "is": 0.44668}},
+  {"fn": "volume", "track": null, "album": null, "albumMode": false, "out": {"f32": "3ecbd4b4", "is": 0.39811}},
+  {"fn": "volume", "track": null, "album": null, "albumMode": true, "out": {"f32": "3ecbd4b4", "is": 0.39811}},
+  {
+   "fn": "volume",
+   "track": {"f32": "40400000", "is": 3.0},
+   "album": {"f32": "c0000000", "is": -2.0},
+   "albumMode": false,
+   "out": {"f32": "3f800000", "is": 1.0}
+  },
+  {
+   "fn": "volume",
+   "track": {"f32": "40400000", "is": 3.0},
+   "album": {"f32": "c0000000", "is": -2.0},
+   "albumMode": true,
+   "out": {"f32": "3f4b5918", "is": 0.79433}
+  },
+  {
+   "fn": "volume",
+   "track": {"f32": "c0000000", "is": -2.0},
+   "album": {"f32": "40400000", "is": 3.0},
+   "albumMode": false,
+   "out": {"f32": "3f4b5918", "is": 0.79433}
+  },
+  {
+   "fn": "volume",
+   "track": {"f32": "c0000000", "is": -2.0},
+   "album": {"f32": "40400000", "is": 3.0},
+   "albumMode": true,
+   "out": {"f32": "3f800000", "is": 1.0}
+  },
+  {
+   "fn": "volumes",
+   "name": "from 0 to -30 dB, a tenth at a time: n is dB times -10",
+   "in": "n = 0..300",
+   "out": {
+    "f32": "3f800000 3f7d11d1 3f7a2c38 3f774f1c 3f747a65 3f71adf9 3f6ee9c1 3f6c2da4 3f69798b 3f66cd5e 3f642905 3f618c6b 3f5ef778 3f5c6a16 3f59e42f 3f5765ac 3f54ee79 3f527e7f 3f5015a9 3f4db3e3 3f4b5918 3f490534 3f46b822 3f4471ce 3f423224 3f3ff911 3f3dc682 3f3b9a63 3f3974a3 3f37552c 3f353bef 3f3328d8 3f311bd6 3f2f14d6 3f2d13c6 3f2b1896 3f292335 3f273390 3f254999 3f23653c 3f21866c 3f1fad16 3f1dd92c 3f1c0a9c 3f1a4158 3f187d51 3f16be75 3f1504b8 3f135008 3f11a058 3f0ff59a 3f0e4fbe 3f0caeb6 3f0b1274 3f097aea 3f07e80b 3f0659c8 3f04d014 3f034ae2 3f01ca24 3f004dce 3efdaba5 3efac44a 3ef7e571 3ef50f01 3ef240e2 3eef7afc 3eecbd35 3eea0776 3ee759aa 3ee4b3b6 3ee21586 3edf7f01 3edcf011 3eda68a1 3ed7e89b 3ed56fe8 3ed2fe72 3ed09425 3ece30ed 3ecbd4b4 3ec97f64 3ec730ed 3ec4e936 3ec2a830 3ec06dc2 3ebe39dd 3ebc0c6d 3eb9e55e 3eb7c49e 3eb5aa1a 3eb395c0 3eb1877f 3eaf7f42 3ead7cfc 3eab8097 3ea98a04 3ea79933 3ea5ae11 3ea3c88f 3ea1e89b 3ea00e26 3e9e391f 3e9c6977 3e9a9f1d 3e98da02 3e971a16 3e955f4d 3e93a993 3e91f8df 3e904d1c 3e8ea63f 3e8d043a 3e8b66fe 3e89ce7c 3e883aa8 3e86ab72 3e8520d0 3e839ab0 3e82190a 3e809bcc 3e7e45d7 3e7b5cb8 3e787c20 3e75a3f7 3e72d424 3e700c8d 3e6d4d1d 3e6a95b9 3e67e64b 3e653ebc 3e629ef2 3e6006dd 3e5d765e 3e5aed66 3e586bd8 3e55f1a5 3e537eb4 3e5112ef 3e4eae44 3e4c509b 3e49f9e0 3e47aa02 3e4560e8 3e431e83 3e40e2ba 3e3ead7f 3e3c7ebb 3e3a565d 3e383452 3e361887 3e3402ea 3e31f368 3e2fe9f0 3e2de671 3e2be8d8 3e29f112 3e27ff14 3e2612c7 3e242c1f 3e224b06 3e206f70 3e1e994b 3e1cc88b 3e1afd1a 3e1936ec 3e1775ef 3e15ba18 3e140357 3e12519a 3e10a4d2 3e0efcf5 3e0d59f2 3e0bbbbb 3e0a2241 3e088d77 3e06fd4f 3e0571bb 3e03eab1 3e02681f 3e00e9fa 3dfee067 3dfbf583 3df9132e 3df6394a 3df367be 3df09e78 3deddd59 3deb2453 3de87342 3de5ca15 3de328b3 3de08f08 3dddfcfe 3ddb727a 3dd8ef66 3dd673b1 3dd3ff43 3dd19208 3dcf2be5 3dcccccd 3dca74a7 3dc82360 3dc5d8e4 3dc3951e 3dc157fb 3dbf2168 3dbcf14e 3dbac7a3 3db8a44c 3db68739 3db47054 3db25f92 3db054e0 3dae5027 3dac5155 3daa585f 3da86531 3da677bd 3da48fe8 3da2adad 3da0d0f6 3d9ef9b4 3d9d27d7 3d9b5b50 3d99940e 3d97d202 3d96151d 3d945d4f 3d92aa8b 3d90fcc0 3d8f53e1 3d8dafdc 3d8c10ac 3d8a7639 3d88e079 3d874f5c 3d85c2d9 3d843ae2 3d82b765 3d813855 3d7f7b55 3d7c8eab 3d79aa97 3d76cef3 3d73fbb3 3d7130bb 3d6e6df2 3d6bb340 3d69008d 3d6655c3 3d63b2c9 3d61178a 3d5e83ee 3d5bf7de 3d597346 3d56f60e 3d54801e 3d52116b 3d4fa9d6 3d4d494c 3d4aefb6 3d489d06 3d465129 3d440c03 3d41cd80 3d3f9594 3d3d6429 3d3b392e 3d391487 3d36f62b 3d34de04 3d32cc00 3d30c00e 3d2eba1b 3d2cba15 3d2abfec 3d28cb8f 3d26dceb 3d24f3f2 3d231091 3d2132b8 3d1f5a55 3d1d8760 3d1bb9c0 3d19f16a 3d182e49 3d167056 3d14b780 3d1303b3 3d1154e0 3d0faaff 3d0e05fe 3d0c65d1 3d0aca62 3d0933ac 3d07a19d 3d061429 3d048b41 3d0306d9 3d0186e2",
+    "is": "1 0.98855 0.97724 0.96605 0.95499 0.94406 0.93325 0.92257 0.91201 0.90157 0.89125 0.88105 0.87096 0.86099 0.85114 0.8414 0.83176 0.82224 0.81283 0.80353 0.79433 0.78524 0.77625 0.76736 0.75858 0.74989 0.74131 0.73282 0.72444 0.71614 0.70795 0.69984 0.69183 0.68391 0.67608 0.66834 0.66069 0.65313 0.64565 0.63826 0.63096 0.62373 0.6166 0.60954 0.60256 0.59566 0.58884 0.5821 0.57544 0.56885 0.56234 0.5559 0.54954 0.54325 0.53703 0.53088 0.52481 0.5188 0.51286 0.50699 0.50119 0.49545 0.48978 0.48417 0.47863 0.47315 0.46774 0.46238 0.45709 0.45186 0.44668 0.44157 0.43652 0.43152 0.42658 0.4217 0.41687 0.4121 0.40738 0.40272 0.39811 0.39355 0.38905 0.38459 0.38019 0.37584 0.37154 0.36728 0.36308 0.35892 0.35481 0.35075 0.34674 0.34277 0.33884 0.33497 0.33113 0.32734 0.32359 0.31989 0.31623 0.31261 0.30903 0.30549 0.302 0.29854 0.29512 0.29174 0.2884 0.2851 0.28184 0.27861 0.27542 0.27227 0.26915 0.26607 0.26303 0.26002 0.25704 0.2541 0.25119 0.24831 0.24547 0.24266 0.23988 0.23714 0.23442 0.23174 0.22909 0.22646 0.22387 0.22131 0.21878 0.21627 0.2138 0.21135 0.20893 0.20654 0.20417 0.20184 0.19953 0.19724 0.19498 0.19275 0.19055 0.18836 0.18621 0.18408 0.18197 0.17989 0.17783 0.17579 0.17378 0.17179 0.16982 0.16788 0.16596 0.16406 0.16218 0.16032 0.15849 0.15668 0.15488 0.15311 0.15136 0.14962 0.14791 0.14622 0.14454 0.14289 0.14125 0.13964 0.13804 0.13646 0.1349 0.13335 0.13183 0.13032 0.12882 0.12735 0.12589 0.12445 0.12303 0.12162 0.12023 0.11885 0.11749 0.11614 0.11482 0.1135 0.1122 0.11092 0.10965 0.10839 0.10715 0.10593 0.10471 0.10351 0.10233 0.10116 0.1 0.098855 0.097724 0.096605 0.095499 0.094406 0.093325 0.092257 0.091201 0.090157 0.089125 0.088105 0.087096 0.086099 0.085114 0.08414 0.083176 0.082224 0.081283 0.080353 0.079433 0.078524 0.077625 0.076736 0.075858 0.074989 0.074131 0.073282 0.072444 0.071614 0.070795 0.069984 0.069183 0.068391 0.067608 0.066834 0.066069 0.065313 0.064565 0.063826 0.063096 0.062373 0.061659 0.060954 0.060256 0.059566 0.058884 0.05821 0.057544 0.056885 0.056234 0.05559 0.054954 0.054325 0.053703 0.053088 0.052481 0.05188 0.051286 0.050699 0.050119 0.049545 0.048978 0.048417 0.047863 0.047315 0.046774 0.046238 0.045709 0.045186 0.044668 0.044157 0.043652 0.043152 0.042658 0.04217 0.041687 0.04121 0.040738 0.040272 0.039811 0.039355 0.038905 0.038459 0.038019 0.037584 0.037154 0.036728 0.036308 0.035892 0.035481 0.035075 0.034674 0.034277 0.033884 0.033497 0.033113 0.032734 0.032359 0.031989 0.031623"
+   }
+  },
+  {"fn": "albumMode", "in": ["x", "x", "y"], "out": true},
+  {"fn": "albumMode", "in": ["x", "y", "x"], "out": true},
+  {"fn": "albumMode", "in": ["x", "y", "z"], "out": false},
+  {"fn": "albumMode", "in": [null, null, null], "out": false},
+  {"fn": "albumMode", "in": ["x", null, null], "out": false},
+  {"fn": "shouldEvenOut", "in": null, "out": false},
+  {"fn": "shouldEvenOut", "in": {"f32": "00000000", "is": 0.0}, "out": false},
+  {"fn": "shouldEvenOut", "in": {"f32": "3f4a3d71", "is": 0.79}, "out": false},
+  {"fn": "shouldEvenOut", "in": {"f32": "3f4ccccd", "is": 0.8}, "out": true},
+  {"fn": "shouldEvenOut", "in": {"f32": "3f800000", "is": 1.0}, "out": true},
+  {"fn": "pickKbps", "in": 0, "out": 128},
+  {"fn": "pickKbps", "in": 1919999, "out": 128},
+  {"fn": "pickKbps", "in": 1920000, "out": 192},
+  {"fn": "pickKbps", "in": 3199999, "out": 192},
+  {"fn": "pickKbps", "in": 3200000, "out": 320},
+  {"fn": "pickKbps", "in": 1000000000, "out": 320}
+ ]
+}

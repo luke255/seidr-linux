@@ -1,0 +1,223 @@
+{
+ "about": "Versions: names, codes, and the newest of GitHub's releases; Changelog: CHANGELOG.md read.",
+ "from": ["update/Versions.kt", "update/Changelog.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {"in": "1.22.0", "code": 1220099, "beta": false, "base": "1.22.0"},
+  {"in": "v1.22.0", "code": 1220099, "beta": false, "base": "1.22.0"},
+  {"in": " 1.22.0 ", "code": 1220099, "beta": false, "base": "1.22.0"},
+  {"in": "1.22.0-beta.1", "code": 1220001, "beta": true, "base": "1.22.0"},
+  {"in": "1.22.0-beta.98", "code": 1220098, "beta": true, "base": "1.22.0"},
+  {"in": "1.22.0-beta.99", "code": null, "beta": false, "base": "1.22.0-beta.99"},
+  {"in": "1.22.0-beta.0", "code": null, "beta": false, "base": "1.22.0-beta.0"},
+  {"in": "1.22.0-beta", "code": null, "beta": false, "base": "1.22.0-beta"},
+  {"in": "1.100.0", "code": null, "beta": false, "base": "1.100.0"},
+  {"in": "1.0.100", "code": null, "beta": false, "base": "1.0.100"},
+  {"in": "1.99.99", "code": 1999999, "beta": false, "base": "1.99.99"},
+  {"in": "0.0.0", "code": 99, "beta": false, "base": "0.0.0"},
+  {"in": "01.02.03", "code": 1020399, "beta": false, "base": "1.2.3"},
+  {"in": "1.22", "code": null, "beta": false, "base": "1.22"},
+  {"in": "1.22.0.1", "code": null, "beta": false, "base": "1.22.0.1"},
+  {"in": "V1.22.0", "code": null, "beta": false, "base": "V1.22.0"},
+  {"in": "1.22.0-BETA.1", "code": null, "beta": false, "base": "1.22.0-BETA.1"},
+  {"in": "99999999999.0.0", "code": null, "beta": false, "base": "99999999999.0.0"},
+  {"in": "2147.0.0", "code": 2147000099, "beta": false, "base": "2147.0.0"},
+  {"in": "", "code": null, "beta": false, "base": ""},
+  {
+   "fn": "newest",
+   "name": "the newest, whatever the order",
+   "in": {
+    "releases": [
+     {
+      "tag_name": "v1.21.1",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.21.1"}
+      ]
+     },
+     {
+      "tag_name": "v1.22.0-beta.2",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.22.0-beta.2"}
+      ]
+     },
+     {
+      "tag_name": "v1.22.0-beta.1",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.22.0-beta.1"}
+      ]
+     }
+    ],
+    "ours": 1210099
+   },
+   "out": "https://releases.example/v1.22.0-beta.2"
+  },
+  {
+   "fn": "newest",
+   "name": "a release over its betas",
+   "in": {
+    "releases": [
+     {
+      "tag_name": "v1.22.0-beta.9",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.22.0-beta.9"}
+      ]
+     },
+     {
+      "tag_name": "v1.22.0",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.22.0"}
+      ]
+     }
+    ],
+    "ours": 1210099
+   },
+   "out": "https://releases.example/v1.22.0"
+  },
+  {
+   "fn": "newest",
+   "name": "nothing newer",
+   "in": {
+    "releases": [
+     {
+      "tag_name": "v1.21.0",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.21.0"}
+      ]
+     },
+     {
+      "tag_name": "v1.20.9",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.20.9"}
+      ]
+     },
+     {
+      "tag_name": "v1.21.0-beta.3",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.21.0-beta.3"}
+      ]
+     }
+    ],
+    "ours": 1210099
+   },
+   "out": null
+  },
+  {
+   "fn": "newest",
+   "name": "a draft, and one that doesn't say",
+   "in": {
+    "releases": [
+     {
+      "tag_name": "v1.23.0",
+      "draft": true,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.23.0"}
+      ]
+     },
+     {
+      "tag_name": "v1.23.0",
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.23.0"}
+      ]
+     }
+    ],
+    "ours": 1210099
+   },
+   "out": null
+  },
+  {
+   "fn": "newest",
+   "name": "no version.json",
+   "in": {
+    "releases": [
+     {
+      "tag_name": "v1.23.0",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "other.json", "browser_download_url": "https://releases.example/v1.23.0"}
+      ]
+     }
+    ],
+    "ours": 1210099
+   },
+   "out": null
+  },
+  {
+   "fn": "newest",
+   "name": "a tag that isn't a version, and none",
+   "in": {
+    "releases": [
+     {
+      "tag_name": "nightly",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/nightly"}
+      ]
+     },
+     {
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/null"}
+      ]
+     }
+    ],
+    "ours": 1210099
+   },
+   "out": null
+  },
+  {"fn": "newest", "name": "none", "in": {"releases": [], "ours": 1210099}, "out": null},
+  {
+   "fn": "newest",
+   "name": "not an object",
+   "in": {
+    "releases": [
+     5,
+     {
+      "tag_name": "v1.21.2",
+      "draft": false,
+      "assets": [
+       {"name": "x.apk", "browser_download_url": "https://releases.example/x"},
+       {"name": "version.json", "browser_download_url": "https://releases.example/v1.21.2"}
+      ]
+     }
+    ],
+    "ours": 1210099
+   },
+   "out": "https://releases.example/v1.21.2"
+  },
+  {"fn": "newest", "name": "not a list", "in": {"releases": {}, "ours": 1210099}, "out": {"refused": "IllegalArgumentException", "why": null}},
+  {
+   "fn": "changelog",
+   "in": "# Changelog\n\n- not in a version\n\n## 1.2.0\n\nIntro.\n\n- **Bold** first\n  goes on\n\tand on\n- Second   \n\n  after a gap\nnot indented\n* not an item\n### Smaller\n## 1.1.0 \n## 1.0.0\r\n- Old\r\n",
+   "out": [
+    {"version": "1.2.0", "items": ["Bold first goes on and on", "Second after a gap"]},
+    {"version": "1.1.0", "items": []},
+    {"version": "1.0.0", "items": ["Old"]}
+   ]
+  },
+  {"fn": "notes", "in": "1.2.0", "out": "• Bold first goes on and on\n• Second after a gap"},
+  {"fn": "notes", "in": "1.1.0", "out": null},
+  {"fn": "notes", "in": "1.0.0", "out": "• Old"},
+  {"fn": "notes", "in": "9.9.9", "out": null}
+ ]
+}

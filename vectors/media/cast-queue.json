@@ -1,0 +1,60 @@
+{
+ "about": "CastQueue: what should follow the current song on a speaker, and what to send for it. The speaker's queue is [item id, key].",
+ "from": ["cast/CastQueue.kt"],
+ "commit": "3714b632",
+ "cases": [
+  {"fn": "upcoming", "in": {"keys": ["a", "b", "c", "d"], "index": 0, "repeatAll": false}, "out": ["b", "c"]},
+  {"fn": "upcoming", "in": {"keys": ["a", "b", "c", "d"], "index": 2, "repeatAll": false}, "out": ["d"]},
+  {"fn": "upcoming", "in": {"keys": ["a", "b", "c", "d"], "index": 3, "repeatAll": false}, "out": []},
+  {"fn": "upcoming", "in": {"keys": ["a", "b", "c", "d"], "index": 3, "repeatAll": true}, "out": ["a", "b"]},
+  {"fn": "upcoming", "in": {"keys": ["a", "b", "c", "d"], "index": 2, "repeatAll": true}, "out": ["d", "a"]},
+  {"fn": "upcoming", "in": {"keys": ["a"], "index": 0, "repeatAll": true}, "out": []},
+  {"fn": "upcoming", "in": {"keys": ["a", "b"], "index": 1, "repeatAll": true}, "out": ["a"]},
+  {"fn": "upcoming", "in": {"keys": ["a", "b", "c", "d"], "index": 4, "repeatAll": true}, "out": []},
+  {"fn": "upcoming", "in": {"keys": ["a", "b", "c", "d"], "index": -1, "repeatAll": false}, "out": []},
+  {"fn": "upcoming", "in": {"keys": [], "index": 0, "repeatAll": false}, "out": []},
+  {
+   "fn": "upcoming",
+   "name": "five, of four, going round",
+   "in": {"keys": ["a", "b", "c", "d"], "index": 1, "repeatAll": true, "n": 5},
+   "out": ["c", "d", "a"]
+  },
+  {
+   "fn": "plan",
+   "name": "as it is",
+   "in": {"items": [[1, "a"], [2, "b"], [3, "c"]], "current": 1, "upcoming": ["b", "c"]},
+   "out": {"remove": [], "insert": []}
+  },
+  {
+   "fn": "plan",
+   "name": "one on",
+   "in": {"items": [[1, "a"], [2, "b"], [3, "c"]], "current": 2, "upcoming": ["c", "d"]},
+   "out": {"remove": [1], "insert": ["d"]}
+  },
+  {
+   "fn": "plan",
+   "name": "another next",
+   "in": {"items": [[1, "a"], [2, "b"], [3, "c"]], "current": 1, "upcoming": ["x", "b"]},
+   "out": {"remove": [2, 3], "insert": ["x", "b"]}
+  },
+  {
+   "fn": "plan",
+   "name": "the first still right",
+   "in": {"items": [[1, "a"], [2, "b"], [3, "c"]], "current": 1, "upcoming": ["b", "x"]},
+   "out": {"remove": [3], "insert": ["x"]}
+  },
+  {
+   "fn": "plan",
+   "name": "the end",
+   "in": {"items": [[1, "a"], [2, "b"], [3, "c"]], "current": 3, "upcoming": []},
+   "out": {"remove": [1, 2], "insert": []}
+  },
+  {
+   "fn": "plan",
+   "name": "nothing more",
+   "in": {"items": [[1, "a"], [2, "b"], [3, "c"]], "current": 1, "upcoming": []},
+   "out": {"remove": [2, 3], "insert": []}
+  },
+  {"fn": "plan", "name": "not there", "in": {"items": [[1, "a"], [2, "b"], [3, "c"]], "current": 9, "upcoming": ["b"]}, "out": null}
+ ]
+}

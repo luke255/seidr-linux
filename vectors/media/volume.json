@@ -1,0 +1,172 @@
+{
+ "about": "VolumeRules, a run of calls to one object in each case, and StepPacer. An output is [type, link]. `ask` is [asked, pressed, told, level, max]. Times in ms.",
+ "from": ["connect/HostVolume.kt"],
+ "commit": "3714b632",
+ "consts": {"gapMs": 200, "settleMs": 350, "standIn": 50, "standInMax": 100},
+ "cases": [
+  {
+   "fn": "rules",
+   "name": "a phone's speaker",
+   "followed": false,
+   "steps": [
+    {"shown": [[2, "OTHER"], 5, 15, 0], "out": [5, 15, false], "follows": 0},
+    {"ask": [[2, "OTHER"], 9, 0, 5, 5, 15], "out": "level 9"},
+    {"ask": [[2, "OTHER"], 99, 0, 5, 5, 15], "out": "level 15"},
+    {"ask": [[2, "OTHER"], -3, 0, 5, 5, 15], "out": "level 0"},
+    {"didSet": [[2, "OTHER"], 9, 5, 5], "out": null},
+    {"shown": [[2, "OTHER"], 9, 15, 9000], "out": [9, 15, false], "follows": 0}
+   ]
+  },
+  {
+   "fn": "rules",
+   "name": "a receiver that never says its level",
+   "followed": false,
+   "steps": [
+    {"shown": [[10, "ARC"], 7, 15, 0], "out": [50, 100, true], "follows": 0},
+    {"shown": [[10, "ARC"], 7, 15, 5000], "out": [50, 100, true], "follows": 0},
+    {"ask": [[10, "ARC"], 51, 0, 50, 7, 15], "out": "up"},
+    {"ask": [[10, "ARC"], 49, 0, 50, 7, 15], "out": "down"},
+    {"ask": [[10, "ARC"], 50, 0, 50, 7, 15], "out": "up"},
+    {"ask": [[10, "ARC"], 50, 1, 50, 7, 15], "out": "up"},
+    {"ask": [[10, "ARC"], 60, -1, 50, 7, 15], "out": "down"},
+    {"shown": [[10, "ARC"], 7, 15, 60000], "out": [50, 100, true], "follows": 0}
+   ]
+  },
+  {
+   "fn": "rules",
+   "name": "one that does, once it's settled",
+   "followed": false,
+   "steps": [
+    {"shown": [[10, "ARC"], 7, 100, 1000], "out": [50, 100, true], "follows": 0},
+    {"shown": [[10, "ARC"], 30, 100, 3999], "out": [50, 100, true], "follows": 0},
+    {"shown": [[10, "ARC"], 30, 100, 4000], "out": [50, 100, true], "follows": 0},
+    {"shown": [[10, "ARC"], 31, 100, 5000], "out": [31, 100, true], "follows": 1},
+    {"shown": [[10, "ARC"], 31, 100, 6000], "out": [31, 100, true], "follows": 1},
+    {"ask": [[10, "ARC"], 100, 0, 100, 100, 100], "out": "up"},
+    {"ask": [[10, "ARC"], 0, 0, 0, 0, 100], "out": "down"},
+    {"ask": [[10, "ARC"], 31, 0, 31, 31, 100], "out": "nothing"}
+   ]
+  },
+  {
+   "fn": "rules",
+   "name": "one that has before",
+   "followed": true,
+   "steps": [
+    {"shown": [[10, "ARC"], 30, 100, 0], "out": [30, 100, true], "follows": 0},
+    {"shown": [[10, "ARC"], 31, 100, 9000], "out": [31, 100, true], "follows": 0},
+    {"shown": [[9, "HDMI"], 31, 100, 10000], "out": [31, 100, false], "follows": 0},
+    {"shown": [[10, "ARC"], 31, 100, 11000], "out": [31, 100, true], "follows": 0}
+   ]
+  },
+  {
+   "fn": "rules",
+   "name": "an HDMI output that ignores a level",
+   "followed": false,
+   "steps": [
+    {"shown": [[9, "HDMI"], 15, 15, 0], "out": [15, 15, false], "follows": 0},
+    {"ask": [[9, "HDMI"], 9, 0, 15, 15, 15], "out": "level 9"},
+    {"didSet": [[9, "HDMI"], 9, 15, 15], "out": "down"},
+    {"shown": [[9, "HDMI"], 15, 15, 1000], "out": [50, 100, true], "follows": 0},
+    {"shown": [[9, "HDMI"], 15, 15, 5000], "out": [50, 100, true], "follows": 0},
+    {"ask": [[9, "HDMI"], 49, 0, 50, 15, 15], "out": "down"},
+    {"shown": [[9, "HDMI"], 14, 15, 6000], "out": [14, 15, true], "follows": 0},
+    {"shown": [[2, "OTHER"], 4, 15, 7000], "out": [4, 15, false], "follows": 0},
+    {"shown": [[9, "HDMI"], 15, 15, 8000], "out": [15, 15, false], "follows": 0}
+   ]
+  },
+  {
+   "fn": "rules",
+   "name": "an HDMI output that takes one",
+   "followed": false,
+   "steps": [
+    {"shown": [[9, "HDMI"], 10, 15, 0], "out": [10, 15, false], "follows": 0},
+    {"ask": [[9, "HDMI"], 9, 0, 10, 10, 15], "out": "level 9"},
+    {"didSet": [[9, "HDMI"], 9, 10, 9], "out": null},
+    {"didSet": [[9, "HDMI"], 9, 9, 9], "out": null},
+    {"ask": [[9, "HDMI"], 15, 0, 15, 15, 15], "out": "up"},
+    {"ask": [[9, "HDMI"], 0, 0, 0, 0, 15], "out": "down"},
+    {"ask": [[9, "HDMI"], 10, 0, 10, 10, 15], "out": "level 10"}
+   ]
+  },
+  {
+   "fn": "rules",
+   "name": "moving from one output to another",
+   "followed": false,
+   "steps": [
+    {"shown": [[10, "ARC"], 7, 100, 0], "out": [50, 100, true], "follows": 0},
+    {"shown": [[10, "ARC"], 8, 100, 4000], "out": [8, 100, true], "follows": 1},
+    {"shown": [[2, "OTHER"], 9, 15, 5000], "out": [9, 15, false], "follows": 1},
+    {"shown": [[10, "ARC"], 20, 100, 6000], "out": [20, 100, true], "follows": 1},
+    {"shown": [[10, "ARC"], 20, 100, 9500], "out": [20, 100, true], "follows": 1}
+   ]
+  },
+  {
+   "fn": "pacer",
+   "name": "one press",
+   "steps": [
+    {"press": 1000, "up": true, "wait": 0, "shown": 20},
+    {"take": 1000, "up": true, "android": 21},
+    {"look": 1200, "shown": 20},
+    {"look": 1400, "shown": 21},
+    {"look": 1800, "shown": 21}
+   ]
+  },
+  {
+   "fn": "pacer",
+   "name": "held down, a press every 50 ms",
+   "steps": [
+    {"press": 1000, "up": true, "wait": 0, "shown": 20},
+    {"take": 1000, "up": true, "android": 21},
+    {"press": 1050, "up": true, "wait": 150, "shown": 20},
+    {"press": 1100, "up": true, "wait": null, "shown": 20},
+    {"press": 1150, "up": true, "wait": null, "shown": 20},
+    {"take": 1200, "up": true, "android": 22},
+    {"press": 1200, "up": true, "wait": 200, "shown": 21},
+    {"press": 1250, "up": true, "wait": null, "shown": 21},
+    {"press": 1300, "up": true, "wait": null, "shown": 21},
+    {"press": 1350, "up": true, "wait": null, "shown": 21},
+    {"take": 1400, "up": true, "android": 23},
+    {"press": 1400, "up": true, "wait": 200, "shown": 22},
+    {"press": 1450, "up": true, "wait": null, "shown": 22},
+    {"press": 1500, "up": true, "wait": null, "shown": 22},
+    {"press": 1550, "up": true, "wait": null, "shown": 22},
+    {"take": 1600, "up": true, "android": 24},
+    {"press": 1600, "up": true, "wait": 200, "shown": 23},
+    {"take": 1800, "up": true, "android": 25},
+    {"look": 1800, "shown": 24},
+    {"look": 2000, "shown": 24},
+    {"look": 2400, "shown": 25}
+   ]
+  },
+  {
+   "fn": "pacer",
+   "name": "up, then at once down",
+   "steps": [
+    {"press": 1000, "up": true, "wait": 0, "shown": 20},
+    {"take": 1000, "up": true, "android": 21},
+    {"press": 1010, "up": true, "wait": 190, "shown": 20},
+    {"press": 1020, "up": false, "wait": null, "shown": 20},
+    {"take": 1200, "up": false, "android": 20},
+    {"look": 1220, "shown": 21},
+    {"look": 1420, "shown": 21},
+    {"look": 1820, "shown": 20}
+   ]
+  },
+  {
+   "fn": "pacer",
+   "name": "slow ones",
+   "steps": [
+    {"press": 1000, "up": true, "wait": 0, "shown": 20},
+    {"take": 1000, "up": true, "android": 21},
+    {"press": 1300, "up": true, "wait": 0, "shown": 20},
+    {"take": 1300, "up": true, "android": 22},
+    {"press": 2000, "up": false, "wait": 0, "shown": 22},
+    {"take": 2000, "up": false, "android": 21},
+    {"look": 2200, "shown": 22},
+    {"look": 2400, "shown": 21},
+    {"look": 2800, "shown": 21}
+   ]
+  },
+  {"fn": "take", "name": "nothing's waiting", "out": null}
+ ]
+}
