@@ -118,6 +118,7 @@ pub fn search(window: &Window) -> Page {
     let entry = gtk::SearchEntry::builder().hexpand(true).placeholder_text(tr!(search_hint)).build();
     page.set_title_widget(&adw::Clamp::builder().maximum_size(600).child(&entry).build());
     page.set_main(&entry);
+    entry.set_key_capture_widget(Some(&page));
     page.on_search(glib::clone!(
         #[weak]
         entry,
@@ -133,6 +134,7 @@ pub fn search(window: &Window) -> Page {
     let pills = gtk::ScrolledWindow::builder()
         .vscrollbar_policy(gtk::PolicyType::Never)
         .hscrollbar_policy(gtk::PolicyType::External)
+        .css_classes(["undershoot-start", "undershoot-end", "pills"])
         .child(&kinds)
         .build();
     kinds.set_halign(gtk::Align::Center);
@@ -172,7 +174,7 @@ pub fn search(window: &Window) -> Page {
 
 fn scrolled(list: &gtk::ListView) -> gtk::ScrolledWindow {
     let clamp = adw::ClampScrollable::builder().maximum_size(1000).tightening_threshold(1000).child(list).build();
-    gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).child(&clamp).build()
+    gtk::ScrolledWindow::builder().vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).child(&clamp).build()
 }
 
 impl TopCard {
@@ -276,7 +278,7 @@ impl Search {
                 engine.choices.forget_searches();
             }
         });
-        let title = gtk::Box::builder().spacing(12).css_classes(["part-heading"]).build();
+        let title = gtk::Box::builder().spacing(12).css_classes(["part-heading", "outside"]).build();
         title.append(&heading);
         title.append(&clear);
         let title = adw::Clamp::builder().maximum_size(1000).tightening_threshold(1000).child(&title).build();
@@ -321,8 +323,9 @@ impl Search {
         self.entry.connect_activate(move |_| entered());
         let picked = on(|this| this.show());
         self.kinds.connect_active_name_notify(move |_| picked());
-        let refreshed = on(|this| this.ask(Duration::ZERO));
-        page.on_refresh(refreshed);
+        // The page holds this, which holds none of the page.
+        let this = self.clone();
+        page.on_refresh(move || this.ask(Duration::ZERO));
         let pressed = on(|this| this.press_top());
         self.top.button.connect_clicked(move |_| pressed());
         // Down goes from the box to what was found.

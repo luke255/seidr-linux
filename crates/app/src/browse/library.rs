@@ -255,8 +255,13 @@ impl Library {
             });
         }
         controls.append(&self.shared);
+        self.grid.set_hexpand(true);
+        self.grid.set_halign(gtk::Align::End);
+        self.grid.add_css_class("flat");
+        controls.append(&self.grid);
         let clamp = adw::Clamp::builder().maximum_size(1000).tightening_threshold(1000).child(&controls).build();
         self.search.connect_entry(&self.entry);
+        self.search.set_key_capture_widget(Some(page));
         let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
         body.append(&self.search);
         body.append(&switcher::new(&self.stack));
@@ -266,7 +271,6 @@ impl Library {
         page.loader().ready();
         page.set_main(&self.stack);
 
-        page.add_button(&self.grid);
         let find = gtk::ToggleButton::builder()
             .icon_name("system-search-symbolic")
             .tooltip_text(tr!(library_search_library))
@@ -403,6 +407,10 @@ impl Library {
         for shelf in &self.shelves {
             shelf.store.remove_all();
             let clamp = adw::ClampScrollable::new();
+            if grid {
+                // It gives its child its own: see `list::grid`.
+                clamp.set_vscroll_policy(gtk::ScrollablePolicy::Natural);
+            }
             let wide = if grid { 1600 } else { 1000 };
             clamp.set_maximum_size(wide);
             clamp.set_tightening_threshold(wide);

@@ -117,6 +117,8 @@ mod imp {
                 label.set_justify(if narrow { gtk::Justification::Center } else { gtk::Justification::Left });
             } else if widget.is::<gtk::Button>() {
                 widget.set_halign(if narrow { gtk::Align::Center } else { gtk::Align::Start });
+                // Its words in line with the others', not its edge.
+                if narrow { widget.remove_css_class("beside") } else { widget.add_css_class("beside") }
             } else if let Some(buttons) = widget.downcast_ref::<adw::WrapBox>() {
                 buttons.set_align(if narrow { 0.5 } else { 0.0 });
             }

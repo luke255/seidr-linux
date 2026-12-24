@@ -47,6 +47,14 @@ listview.items:not(.shelf) { padding: 6px 12px 12px; }
 .shelf-top { padding: 0 18px 6px; }
 
 hero { padding: 18px 8px 24px; }
+hero .by { padding: 4px 12px; }
+hero .by.beside:dir(ltr) { margin-left: -12px; }
+hero .by.beside:dir(rtl) { margin-right: -12px; }
+.controls { padding: 0 18px; }
+.part-heading { margin: 12px 8px 6px; }
+.part-heading.outside { margin: 12px 20px 0; }
+.pills { padding: 0 0 6px; }
+.pills .kinds { margin: 0 12px; }
 
 .offline-line > box { margin-bottom: 6px; }
 .offline-pill {

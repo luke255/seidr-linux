@@ -350,6 +350,11 @@ impl Window {
             #[weak(rename_to = window)]
             self,
             move |_| {
+                if window.tab() == Tab::Search
+                    && let Some(first) = window.pane(Tab::Search).and_then(|pane| pane.first())
+                {
+                    first.ask("search", None);
+                }
                 glib::idle_add_local_once(move || window.imp().settled.set(Some(window.tab())));
             }
         ));
