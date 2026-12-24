@@ -18,6 +18,19 @@ seidr-i18n = { path = "crates/i18n" }
 adw = { package = "libadwaita", version = "0.9.2", features = ["v1_10", "gtk_v4_24"] }
 gtk = { package = "gtk4", version = "0.11.5", features = ["v4_24"] }
 glib-build-tools = "0.22.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+# What Seiðr's devices share: Connect's keys and frames, and the notes kept on the server. The crypto is RustCrypto's:
+# pure Rust, widely used, constant-time where it matters, and all of one generation (digest 0.11).
+aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc", "zeroize"] }
+hmac = { version = "0.13", features = ["zeroize"] }
+p256 = { version = "0.14", default-features = false, features = ["ecdh", "pkcs8", "alloc"] }
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+sha2 = { version = "0.11", features = ["zeroize"] }
+subtle = "2.6"
+zeroize = { version = "1.9", features = ["derive"] }
+base64 = "0.23"
+flate2 = "1.1"
 
 [workspace.lints.rust]
 # A crate that must have it (projectM, say) allows it in the one module that does, with a reason.
