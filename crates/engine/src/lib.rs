@@ -16,6 +16,8 @@ mod reach;
 pub mod server;
 pub mod session;
 pub mod status;
+pub mod sync_server;
+pub mod sync_store;
 mod task;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;

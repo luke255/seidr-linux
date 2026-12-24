@@ -44,6 +44,18 @@ Only the strict client can make a `Fresh`. **Whatever decides a deletion or an e
 compile. A strict listing with its wrapper missing is an error, not an empty list. A screen's reply that lands after a switch is
 `Error::AccountChanged`.
 
+## Sync
+
+The rules are `core::sync` (read its top first); nothing starts a pass yet. For whoever does:
+
+- One `tokio::sync::Mutex<Files<…>>` for the process. Every pass, sweep, Download switched off, account taken off and the
+  downloader's commit holds it: `Files` is what deletes, so there's no pass without it.
+- One `SyncEngine` per account, kept between passes (it remembers which kids' list it has dealt with): an
+  `AccountServer` (strict only, as that account), a `sync_store::Account`, and an `Around` (what's playing, the time).
+- `Lists` gives it the built-in playlists and the kids' list, as `Fresh`. `client.native()` gives plain values, so what works
+  out a built-in playlist needs a way to make its whole, strict answer a `Fresh`.
+- Changed the rules? `scripts/sync-mutants.py` breaks them on purpose and checks the made-up histories notice.
+
 ## Errors
 
 One `Error` (in core), used by what to do: `out_of_reach()` (no connection, a time limit, a proxy's 502-504, a web page, a reply cut

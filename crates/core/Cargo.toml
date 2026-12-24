@@ -24,3 +24,8 @@ sha2.workspace = true
 subtle.workspace = true
 url.workspace = true
 zeroize.workspace = true
+
+
+[features]
+# The made-up server and histories for sync (`sync::testing`), for engine's tests.
+testing = []

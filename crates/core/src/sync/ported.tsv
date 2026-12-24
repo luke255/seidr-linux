@@ -1,0 +1,61 @@
+file	android	ours
+SyncPlannerTest	diff adds new and removes gone	diff_adds_new_and_removes_gone
+SyncPlannerTest	trust rules	trust_rules
+SyncPlannerTest	file plan never deletes claimed or protected files	file_plan_never_deletes_claimed_or_protected_files
+SyncPlannerTest	suffix comparison ignores case and zero size is unknown	suffix_comparison_ignores_case_and_zero_size_is_unknown
+SyncPlannerTest	a queued row with a stale size is re-queued with the server's	a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SyncEngineTest	enabling a playlist downloads all its tracks	enabling_a_playlist_downloads_all_its_tracks
+SyncEngineTest	tracks added on the server download automatically	tracks_added_on_the_server_download_automatically
+SyncEngineTest	tracks removed on the server are deleted	tracks_removed_on_the_server_are_deleted
+SyncEngineTest	duplicate songs in a playlist are one claim and one file	duplicate_songs_in_a_playlist_are_one_claim_and_one_file
+SyncEngineTest	unchanged timestamp skips the full fetch	unchanged_timestamp_skips_the_full_fetch
+SyncEngineTest	a day-old fetch is redone even with the same timestamp	a_day_old_fetch_is_redone_even_with_the_same_timestamp
+SyncEngineTest	forced source is fetched even when unchanged	forced_source_is_fetched_even_when_unchanged
+SyncEngineTest	size or suffix change triggers a re-download	size_or_suffix_change_triggers_a_re_download
+SyncEngineTest	a track dropped mid re-download loses its old file too	a_track_dropped_mid_re_download_loses_its_old_file_too
+SyncEngineTest	a kept file takes the server's new cover id without re-downloading	a_kept_file_takes_the_servers_new_cover_id_without_re_downloading
+SyncEngineTest	a downloaded playlist's picture follows the listing	a_downloaded_playlists_picture_follows_the_listing
+SyncEngineTest	turning download off deletes files nothing else claims	turning_download_off_deletes_files_nothing_else_claims
+SyncEngineTest	edge 1 - track removed from playlist but in an offline album stays	edge_1_track_removed_from_playlist_but_in_an_offline_album_stays
+SyncEngineTest	edge 2 - playlist deleted on the server drops source, claims and unclaimed files	edge_2_playlist_deleted_on_the_server_drops_source_claims_and_unclaimed_files
+SyncEngineTest	edge 3 - track deleted from the library loses its claims and file	edge_3_track_deleted_from_the_library_loses_its_claims_and_file
+SyncEngineTest	edge 4 - removed track that is playing finishes, then gets deleted	edge_4_removed_track_that_is_playing_finishes_then_gets_deleted
+SyncEngineTest	edge 5 - claimed files are never evicted, whatever happens to downloads	edge_5_claimed_files_are_never_evicted_whatever_happens_to_downloads
+SyncEngineTest	edge 6 - server unreachable deletes nothing	edge_6_server_unreachable_deletes_nothing
+SyncEngineTest	truncated playlist response is not read as removals	truncated_playlist_response_is_not_read_as_removals
+SyncEngineTest	playlist missing from listing but still loadable is left alone	playlist_missing_from_listing_but_still_loadable_is_left_alone
+SyncEngineTest	listing failure fails every playlist without deleting	listing_failure_fails_every_playlist_without_deleting
+SyncEngineTest	a playlist emptied on the server is mirrored when both signals agree	a_playlist_emptied_on_the_server_is_mirrored_when_both_signals_agree
+SyncEngineTest	a single album not-found is not a deletion	a_single_album_not_found_is_not_a_deletion
+SyncEngineTest	album confirmed gone is removed	album_confirmed_gone_is_removed
+SyncEngineTest	album returning no songs is not trusted	album_returning_no_songs_is_not_trusted
+SyncEngineTest	one failing source doesn't stop the others	one_failing_source_doesnt_stop_the_others
+SyncEngineTest	disabled sources are not synced	disabled_sources_are_not_synced
+SyncEngineTest	a kid downloads only approved tracks	a_kid_downloads_only_approved_tracks
+SyncEngineTest	un-approving deletes the file even when the playlist is unchanged	un_approving_deletes_the_file_even_when_the_playlist_is_unchanged
+SyncEngineTest	approving downloads it even when the playlist is unchanged	approving_downloads_it_even_when_the_playlist_is_unchanged
+SyncEngineTest	unreachable kids' lists change nothing	unreachable_kids_lists_change_nothing
+SyncEngineTest	an un-approved track that's playing goes once it's finished	an_un_approved_track_thats_playing_goes_once_its_finished
+SyncEngineTest	loved list empty once is not trusted	loved_list_empty_once_is_not_trusted
+SyncEngineTest	loved list really emptied is mirrored after confirmation	loved_list_really_emptied_is_mirrored_after_confirmation
+SyncEngineTest	loved changes are diffed every pass	loved_changes_are_diffed_every_pass
+SyncEngineTest	unloved track in a downloaded playlist stays	unloved_track_in_a_downloaded_playlist_stays
+SyncEngineTest	a built-in playlist's songs come and go with it	a_built_in_playlists_songs_come_and_go_with_it
+SyncEngineTest	an empty built-in playlist deletes nothing, however often it's empty	an_empty_built_in_playlist_deletes_nothing_however_often_its_empty
+SyncEngineTest	a built-in playlist that can't be worked out keeps its downloads	a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads
+SyncEngineTest	a song that leaves a built-in playlist stays while something else claims it	a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it
+SyncEngineTest	a kid's built-in playlist holds only approved songs	a_kids_built_in_playlist_holds_only_approved_songs
+SharedPoolTest	a song two people want is downloaded once	a_song_two_people_want_is_downloaded_once
+SharedPoolTest	one person letting go of a song keeps it for the other	one_person_letting_go_of_a_song_keeps_it_for_the_other
+SharedPoolTest	someone signed out still has their claims	someone_signed_out_still_has_their_claims
+SharedPoolTest	the last one out takes the file	the_last_one_out_takes_the_file
+EditResolverTest	remove uses the hint when it still matches	remove_uses_the_hint_when_it_still_matches
+EditResolverTest	remove finds the song when the list shifted	remove_finds_the_song_when_the_list_shifted
+EditResolverTest	remove picks the nearest duplicate	remove_picks_the_nearest_duplicate
+EditResolverTest	remove of a song already gone is dropped	remove_of_a_song_already_gone_is_dropped
+EditResolverTest	move applies only to the list the user saw	move_applies_only_to_the_list_the_user_saw
+EditResolverTest	reorder rejects a changed list or a non-permutation	reorder_rejects_a_changed_list_or_a_non_permutation
+EditResolverTest	undoRemovePutsTheSongBackInPlace	undo_remove_puts_the_song_back_in_place
+EditResolverTest	undoRemoveLeavesItOnTheEndIfSomethingElseChanged	undo_remove_leaves_it_on_the_end_if_something_else_changed
+EditResolverTest	undoAddTakesTheLastCopyOff	undo_add_takes_the_last_copy_off
+EditResolverTest	undoAddOfASongNoLongerThereRemovesNothing	undo_add_of_a_song_no_longer_there_removes_nothing

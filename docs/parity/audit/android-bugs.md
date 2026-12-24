@@ -192,6 +192,18 @@ By reading the change against 4fd3204b, except W5 and W6, for which `WrappedYear
 | V1, confirmed on a JVM, low | `connect/ConnectKeys.code`, `data/LyricsOffsets.format` | Both format with the phone's locale: in Arabic (Egypt) or Persian the six-digit code and the lyrics comment come out in those digits. A JVM can't read that comment back; a phone's might | Always write ASCII digits; accept the others when reading |
 | V2, confirmed on a JVM, uncertain it matters | `stableCoverId` | `dc-4gH2:12_65a1b2c3` gives `dc-4gH2:12`, not the album's `al-4gH2`. Only matters if Navidrome puts a stamp on disc cover ids | Check what Navidrome sends |
 
+### Found while porting sync (from reading; not run on Android)
+
+| Bug | What | Linux |
+| --- | --- | --- |
+| Y1 | A playlist just switched to Download that wrongly comes back empty is noted as up to date, so nothing downloads for up to a day (the random test found it) | Fixed, tested |
+| Y2 | If the app is killed mid-pass, playlists already fetched count as up to date though their downloads were never queued: up to a day's wait | Fixed, tested |
+| Y3 | A kid's approved list that changes during a pass where something fails, then changes back: the songs taken away don't return for up to a day | Fixed, tested |
+| Y4 | One listing without the kids' approved playlist empties the list and deletes all that kid's downloads | Two empty answers needed |
+| Y5 | An edit replayed against a cut-short playlist can be dropped as "already gone", or an undo take away the wrong copy | A short list is refused |
+| Y6 | A fetch dated in the future (a wrong clock) stops the daily re-check until the clock catches up | Fixed, tested |
+| Y7 | A server whose music is partly unmounted, or reinstalled empty, answers the same twice, so the downloads go | Kept as Android does, unless Luke wants a limit |
+
 ## What Linux should take from this
 
 - One error type for "out of reach" covering 502-504, web pages and timeouts; drop a play or an edit only on the server's own refusal.

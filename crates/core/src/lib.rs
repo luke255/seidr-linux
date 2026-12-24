@@ -22,6 +22,7 @@ pub mod shelf;
 pub mod star;
 pub mod status;
 pub mod stock;
+pub mod sync;
 pub mod synced;
 pub mod version;
 pub mod wrapped;
