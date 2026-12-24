@@ -1,7 +1,7 @@
 //! Every colour a page needs, made from a hue. [`Scheme::dark`] is Android's `vividDarkScheme`; [`Scheme::light`] and
 //! [`Scheme::high_contrast`] are Linux's own, since Android has neither.
 
-use super::colour::{Argb, LIGHT_FLOOR, TonalPalette, most_vivid, vivid_tone};
+use super::colour::{Argb, LIGHT_FLOOR, TonalPalette, first_max, max_chroma, vivid_tone};
 
 macro_rules! scheme {
     ($($role:ident),* $(,)?) => {
@@ -61,10 +61,20 @@ impl Seed {
             lowest_red: LIGHT_FLOOR,
         }
     }
+
+    /// The accent at any tone. Yellow dark enough to read on a pale page is olive, so in the light it leans up to 12
+    /// degrees towards orange and becomes ochre.
+    pub fn accent(&self, dark: bool) -> TonalPalette {
+        let from_yellow = (((self.hue - 98.0) % 360.0 + 540.0) % 360.0 - 180.0) / 14.0;
+        let lean = if dark { 0.0 } else { 12.0 * (-from_yellow * from_yellow).exp() };
+        TonalPalette::new(self.hue - lean, self.chroma)
+    }
 }
 
 /// The page in the light.
 const LIGHT_PAGE: i32 = 98;
+/// The most chroma a big pale area has.
+pub const PASTEL: f64 = 28.0;
 
 impl Scheme {
     /// The primary is high in chroma, at the tone where its hue is most vivid; backgrounds carry a tint of the neutral
@@ -123,11 +133,12 @@ impl Scheme {
     /// The same idea on a pale page. `wash` is the darkest thing the accent will sit on: a filled button has 3:1 against
     /// it, whatever the hue.
     pub fn light(s: Seed, wash: Argb) -> Self {
-        let p = TonalPalette::new(s.hue, s.chroma);
+        let p = s.accent(false);
         let t = TonalPalette::new(s.tertiary_hue, s.chroma);
-        let pc = TonalPalette::new(s.hue, s.chroma.min(60.0));
-        let tc = TonalPalette::new(s.tertiary_hue, s.chroma.min(60.0));
-        let sec = TonalPalette::new(s.secondary_hue, s.chroma.min(40.0));
+        // Pale reds can't hold more than about this, and a pale teal with more is neon.
+        let pc = TonalPalette::new(s.hue, s.chroma.min(PASTEL));
+        let tc = TonalPalette::new(s.tertiary_hue, s.chroma.min(PASTEL));
+        let sec = TonalPalette::new(s.secondary_hue, s.chroma.min(PASTEL));
         let n = TonalPalette::new(s.neutral_hue, s.neutral_chroma * 0.6);
         let nv = TonalPalette::new(s.neutral_hue, s.neutral_chroma * 1.8);
         let page = n.tone(LIGHT_PAGE);
@@ -175,7 +186,7 @@ impl Scheme {
 
     /// For people who asked the system for more contrast: plain grounds, black or white text, a stronger accent.
     pub fn high_contrast(mut self, s: Seed, dark: bool) -> Self {
-        let p = TonalPalette::new(s.hue, s.chroma);
+        let p = s.accent(dark);
         let nv = TonalPalette::new(s.neutral_hue, s.neutral_chroma * 0.5);
         let (ground, text, dim, line, raised) = if dark {
             (Argb::BLACK, Argb::WHITE, 90, 75, [6, 9, 13, 17])
@@ -216,18 +227,19 @@ pub fn readable(palette: TonalPalette, tone: i32, grounds: &[Argb], ratio: f64) 
 }
 
 /// A filled button and its text in the light: the hue at its most vivid between tones 40 and 59, no paler than 3:1 on
-/// `grounds` allows. White text where it can be read, else a dark one; between tones 50 and 54 neither can, so there's
-/// nothing there.
+/// `grounds` allows. White text, unless the hue is a good deal more vivid up where only dark text can be read (between tones
+/// 50 and 54 neither can, so there's nothing there).
 fn filled(p: TonalPalette, grounds: &[Argb]) -> (Argb, Argb) {
     let ink = p.tone(10);
-    let text = |c: Argb| [Argb::WHITE, ink].into_iter().find(|t| t.contrast(c) >= 4.5);
-    let tones = (30..=59).rev().filter(|t| {
-        let c = p.tone(*t);
-        text(c).is_some() && grounds.iter().all(|g| g.contrast(c) >= 3.0)
-    });
-    // From 40, or lower only if nothing from there up will do.
-    let (high, low): (Vec<i32>, Vec<i32>) = tones.partition(|t| *t >= 40);
-    let tone = if high.is_empty() { low.first().copied().unwrap_or(30) } else { most_vivid(p.hue, high) };
-    let c = p.tone(tone);
-    (c, text(c).unwrap_or(Argb::WHITE))
+    let fits = |t: i32, text: Argb| {
+        let c = p.tone(t);
+        text.contrast(c) >= 4.5 && grounds.iter().all(|g| g.contrast(c) >= 3.0)
+    };
+    let white = (40..=59).rev().filter(|t| fits(*t, Argb::WHITE)).map(|t| (t, Argb::WHITE));
+    let dark = (40..=59).filter(|t| fits(*t, ink)).map(|t| (t, ink));
+    let vivid = |t: i32| max_chroma(f64::from(t), p.hue).min(p.chroma);
+    let (tone, text) =
+        first_max(white.chain(dark), |(t, text)| if *text == ink { vivid(*t) / 1.15 } else { vivid(*t) })
+            .unwrap_or((40, Argb::WHITE));
+    (p.tone(tone), text)
 }

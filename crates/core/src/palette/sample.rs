@@ -10,8 +10,9 @@ pub const SAMPLE_WIDTH: usize = 112;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
-    /// Skipped through by averaging blocks of 2, 4 or 8, and picking pixels for the rest of the step.
-    Jpeg,
+    /// Skipped through by averaging blocks of 2, 4 or 8, and picking pixels for the rest of the step. True where colour is
+    /// stored at half the width, and half the height; nearly every JPEG is both.
+    Jpeg(bool, bool),
     /// Averaged straight to the size wanted.
     Webp,
     /// PNG and anything else: every so-manieth pixel, with nothing blended.
@@ -22,10 +23,31 @@ impl Format {
     /// From a file's first bytes.
     pub fn of(file: &[u8]) -> Self {
         match file {
-            [0xFF, 0xD8, 0xFF, ..] => Self::Jpeg,
+            [0xFF, 0xD8, 0xFF, ..] => {
+                let (across, down) = jpeg_sampling(file).unwrap_or((2, 2));
+                Self::Jpeg(across == 2, down == 2)
+            }
             [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => Self::Webp,
             _ => Self::Other,
         }
+    }
+}
+
+/// How many brightness samples a JPEG has for each colour one, across and down, from its frame header.
+fn jpeg_sampling(file: &[u8]) -> Option<(u8, u8)> {
+    let mut at = 2;
+    loop {
+        let [0xFF, marker, a, b] = *file.get(at..at + 4)? else { return None };
+        if matches!(marker, 0xC0..=0xCF) && !matches!(marker, 0xC4 | 0xC8 | 0xCC) {
+            let [parts, _, first, _, _, second, _] = *file.get(at + 9..at + 16)? else { return None };
+            // One part is grey: no colour to smooth.
+            return if parts < 3 {
+                Some((1, 1))
+            } else {
+                Some(((first >> 4) / (second >> 4).max(1), (first & 15) / (second & 15).max(1)))
+            };
+        }
+        at += 2 + usize::from(u16::from_be_bytes([a, b]));
     }
 }
 
@@ -50,12 +72,13 @@ pub fn sample(rgba: &[u8], width: usize, height: usize, format: Format) -> Optio
     } else {
         let step = (width / w).min(height / h).max(1);
         // The whole-number part a JPEG decoder does by itself.
-        let blocks = if format == Format::Jpeg {
-            [8, 4, 2].into_iter().find(|b| step.is_multiple_of(*b)).unwrap_or(1)
-        } else {
-            1
+        let (blocks, halved) = match format {
+            Format::Jpeg(across, down) => {
+                ([8, 4, 2].into_iter().find(|b| step.is_multiple_of(*b)).unwrap_or(1), (across, down))
+            }
+            _ => (1, (false, false)),
         };
-        full.stepped(blocks, step / blocks).scaled(w, h)
+        full.stepped(blocks, step / blocks, halved).scaled(w, h)
     };
     let small = fine.scaled(SAMPLE_WIDTH, (SAMPLE_WIDTH * h / w).max(1));
     Some(Sample { small: small.argb(), fine: fine.argb() })
@@ -78,6 +101,24 @@ fn round(v: f32) -> u8 {
     (v + 0.5) as u8
 }
 
+/// What a JPEG calls brightness.
+fn brightness(rgb: &[f32]) -> f32 {
+    0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+}
+
+/// Which pixels of a block (counted from the one before it) to add up, and how much of each, for the average of the colour
+/// samples it was smoothed from. Smoothing makes each pixel three parts its own sample and one part the next one's, so the
+/// middle two of four are exactly that. None if the block is a single pixel.
+fn unsmoothed(block: usize, halved: bool) -> Option<Vec<(usize, f32)>> {
+    Some(match (block, halved) {
+        (1, _) => return None,
+        (2, true) => vec![(0, -0.25), (1, 0.75), (2, 0.75), (3, -0.25)],
+        (4, true) => vec![(2, 0.5), (3, 0.5)],
+        (8, true) => vec![(2, 1.0 / 3.0), (4, 1.0 / 6.0), (5, 1.0 / 6.0), (7, 1.0 / 3.0)],
+        _ => (1..=block).map(|i| (i, 1.0 / block as f32)).collect(),
+    })
+}
+
 impl Picture<'_> {
     fn at(&self, x: usize, y: usize) -> [f32; 4] {
         let i = (y * self.width + x) * 4;
@@ -87,7 +128,11 @@ impl Picture<'_> {
     }
 
     /// Blocks of `block` pixels averaged, then one in every `step` of those.
-    fn stepped(&self, block: usize, step: usize) -> Bitmap {
+    ///
+    /// Android's decoder averages colour before it's spread over the pixels. Ours spreads it first, smoothly, so a block's
+    /// edges carry some of its neighbours' colour; where colour is `halved`, [`unsmoothed`] takes that out again.
+    fn stepped(&self, block: usize, step: usize, halved: (bool, bool)) -> Bitmap {
+        let (across, down) = (unsmoothed(block, halved.0), unsmoothed(block, halved.1));
         let (bw, bh) = (self.width.div_ceil(block), self.height.div_ceil(block));
         let (width, height) = ((bw / step).max(1), (bh / step).max(1));
         let mut px = Vec::with_capacity(width * height);
@@ -103,7 +148,22 @@ impl Picture<'_> {
                         n += 1.0;
                     }
                 }
-                px.push(sum.map(|v| round(v / n)));
+                let mut mean = sum.map(|v| v / n);
+                // Whole blocks only: at the edges there's nothing to take out. JPEGs have no see-through pixels.
+                if let (Some(across), Some(down)) = (&across, &down)
+                    && (x0 > 0 && y0 > 0 && x0 + block < self.width && y0 + block < self.height)
+                {
+                    let mut colour = [0.0; 3];
+                    for (dy, wy) in down {
+                        for (dx, wx) in across {
+                            let p = self.at(x0 + dx - 1, y0 + dy - 1);
+                            (0..3).for_each(|i| colour[i] += p[i] * wx * wy);
+                        }
+                    }
+                    let lighter = brightness(&mean) - brightness(&colour);
+                    (0..3).for_each(|i| mean[i] = (colour[i] + lighter).clamp(0.0, 255.0));
+                }
+                px.push(mean.map(round));
             }
         }
         Bitmap { px, width, height }
@@ -196,14 +256,14 @@ mod tests {
             (1, 1, 224 * 224, 112 * 112),
             (3000, 1, 224, 112),
         ] {
-            for format in [Format::Jpeg, Format::Webp, Format::Other] {
+            for format in [Format::Jpeg(true, true), Format::Jpeg(false, false), Format::Webp, Format::Other] {
                 let s = sample(&picture(w, h, |_, _| [10, 200, 30, 255]), w, h, format).unwrap();
                 assert_eq!((s.fine.len(), s.small.len()), (fine, small), "{w}x{h} {format:?}");
                 assert!(s.fine.iter().chain(&s.small).all(|p| *p == 0xFF0A_C81E), "{w}x{h} {format:?}");
             }
         }
-        assert!(sample(&[0; 12], 2, 2, Format::Jpeg).is_none());
-        assert!(sample(&[], 0, 0, Format::Jpeg).is_none());
+        assert!(sample(&[0; 12], 2, 2, Format::Other).is_none());
+        assert!(sample(&[], 0, 0, Format::Other).is_none());
     }
 
     #[test]
@@ -212,9 +272,31 @@ mod tests {
         let stripes = picture(900, 900, |x, _| if x % 4 == 2 { [255; 4] } else { [0, 0, 0, 255] });
         let middle = |f| sample(&stripes, 900, 900, f).unwrap().small[112 * 56 + 56];
         assert_eq!(middle(Format::Other), 0xFFFF_FFFF);
-        assert_eq!(middle(Format::Jpeg), 0xFF40_4040);
+        assert_eq!(middle(Format::Jpeg(false, false)), 0xFF40_4040);
         assert_eq!(middle(Format::Webp) >> 24, 0xFF);
         assert!((0x38..0x48).contains(&(middle(Format::Webp) & 0xFF)));
+    }
+
+    #[test]
+    fn a_jpegs_smoothed_colour_is_unsmoothed() {
+        // Colour samples two pixels wide, red to the left of the middle of a picture and blue to the right, smoothed as a
+        // decoder does. The brightness is the same all over.
+        for (block, size) in [(2, 448), (4, 896), (8, 1792)] {
+            let edge = size / 2 / 2 - 1; // the last red sample; the smoothing crosses a block's edge
+            let sample_at = |s: i64| if s <= edge as i64 { 1.0 } else { -1.0 };
+            let smooth = |x: usize| {
+                let s = (x / 2) as i64;
+                (3.0 * sample_at(s) + sample_at(if x % 2 == 0 { s - 1 } else { s + 1 })) / 4.0
+            };
+            let rgba = picture(size, 224, |x, _| {
+                let red = 40.0 * smooth(x);
+                [(128.0 + 1.402 * red) as u8, (128.0 - 0.714 * red) as u8, 128, 255]
+            });
+            let full = Picture { rgba: &rgba, width: size, height: 224 };
+            let row = |halved| full.stepped(block, 1, halved).px[size / block * 2 + size / 2 / block - 1];
+            assert!(row((true, true))[0] >= 183, "{block}: {:?}", row((true, true)));
+            assert!(row((false, false))[0] < 183, "{block}: {:?}", row((false, false)));
+        }
     }
 
     #[test]
@@ -227,7 +309,16 @@ mod tests {
 
     #[test]
     fn formats_by_their_first_bytes() {
-        assert_eq!(Format::of(&[0xFF, 0xD8, 0xFF, 0xE0]), Format::Jpeg);
+        let jpeg = |first: u8, parts: u8| {
+            let mut file = vec![0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 1, 2, 0xFF, 0xC0, 0, 17, 8, 3, 132, 3, 132, parts];
+            file.extend([1, first, 0, 2, 0x11, 1, 3, 0x11, 1]);
+            Format::of(&file)
+        };
+        assert_eq!(jpeg(0x22, 3), Format::Jpeg(true, true));
+        assert_eq!(jpeg(0x21, 3), Format::Jpeg(true, false));
+        assert_eq!(jpeg(0x11, 3), Format::Jpeg(false, false));
+        assert_eq!(jpeg(0x22, 1), Format::Jpeg(false, false));
+        assert_eq!(Format::of(&[0xFF, 0xD8, 0xFF, 0xE0]), Format::Jpeg(true, true));
         assert_eq!(Format::of(b"RIFF\0\0\0\0WEBPVP8 "), Format::Webp);
         assert_eq!(Format::of(b"\x89PNG\r\n"), Format::Other);
         assert_eq!(Format::of(b""), Format::Other);

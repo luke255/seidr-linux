@@ -3,7 +3,7 @@
 
 use super::art::{ArtColours, GREYS, art_scheme, monochrome_scheme};
 use super::colour::{Argb, TonalPalette};
-use super::scheme::{Scheme, Seed, readable};
+use super::scheme::{PASTEL, Scheme, Seed, readable};
 
 /// How the desktop wants apps to look.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -57,7 +57,7 @@ impl Look {
         let scheme = if mode.dark {
             Scheme::dark(seed)
         } else {
-            let container = TonalPalette::new(seed.hue, seed.chroma.min(60.0)).tone(90);
+            let container = TonalPalette::new(seed.hue, seed.chroma.min(PASTEL)).tone(90);
             Scheme::light(seed, container)
         };
         Self::new(scheme, Wash::Top(scheme.primary_container), seed, mode)
@@ -108,7 +108,7 @@ impl Look {
             look.wash = Wash::None;
         }
         let grounds = look.grounds();
-        let accent = TonalPalette::new(seed.hue, seed.chroma);
+        let accent = seed.accent(mode.dark);
         let primary = look.scheme.primary;
         let ratio = if mode.high_contrast { 7.0 } else { 4.5 };
         look.accent_text = if grounds.iter().all(|g| primary.contrast(*g) >= ratio) {
@@ -171,13 +171,13 @@ impl Look {
     }
 }
 
-/// A pale version of the cover's background: the paler the art, the paler the page. Dark art still gives tone 80, so
-/// it's a colour and not a grey, and black text has 12:1.
+/// A pale version of the cover's background: the paler the art, the paler the page. Dark art still gives tone 84: any
+/// deeper and greys look dirty, and there's no room left for a vivid button.
 fn light_wash(art: Option<&ArtColours>) -> Argb {
-    let Some(art) = art else { return Argb::lch(86.0, 0.0, 0.0) };
-    // The dark tone is 45% of the average lightness; 6 to 32 becomes 80 to 90.
-    let tone = 80.0 + (art.wash_tone - 6.0) / 26.0 * 10.0;
-    let chroma = if art.splash { art.wash_chroma.min(4.0) } else { (art.wash_chroma * 0.8).clamp(8.0, 32.0) };
+    let Some(art) = art else { return Argb::lch(88.0, 0.0, 0.0) };
+    // The dark tone is 45% of the average lightness; 6 to 32 becomes 84 to 91.
+    let tone = 84.0 + (art.wash_tone - 6.0) / 26.0 * 7.0;
+    let chroma = if art.splash { art.wash_chroma.min(4.0) } else { (art.wash_chroma * 0.7).clamp(7.0, 24.0) };
     Argb::lch(tone, chroma, art.wash_hue)
 }
 

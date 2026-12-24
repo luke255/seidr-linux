@@ -92,12 +92,7 @@ pub const RED_FLOOR: i32 = 55;
 pub fn vivid_tone(hue: f64, lowest_red: i32) -> i32 {
     let red = (25.0..=50.0).contains(&(((hue % 360.0) + 360.0) % 360.0));
     let lowest = if red { lowest_red.clamp(RED_FLOOR, LIGHT_FLOOR) } else { LIGHT_FLOOR };
-    most_vivid(hue, lowest..=85)
-}
-
-/// The tone among `tones` where `hue` holds the most chroma; the first of equals.
-pub fn most_vivid(hue: f64, tones: impl IntoIterator<Item = i32>) -> i32 {
-    first_max(tones, |t| max_chroma(f64::from(*t), hue)).unwrap_or(LIGHT_FLOOR)
+    first_max(lowest..=85, |t| max_chroma(f64::from(*t), hue)).unwrap_or(LIGHT_FLOOR)
 }
 
 /// How deep a red primary may go over a background of tone `under`: at least 3:1 against it, and never below
