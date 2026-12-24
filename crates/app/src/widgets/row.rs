@@ -9,6 +9,8 @@ use super::{cover::Cover, item::Item, list::MenuFor};
 
 /// The cover's size in a row.
 const COVER: i32 = 48;
+/// A track's number, or the bars in its place while it plays: as wide as each other, so titles line up.
+const NUMBER: i32 = 36;
 
 mod imp {
     use super::*;
@@ -56,9 +58,12 @@ impl Row {
         row.add_css_class("item-row");
 
         let cover = Cover::new(COVER);
-        let number = gtk::Label::builder().width_chars(3).css_classes(["numeric", "dimmed"]).build();
-        let playing =
-            gtk::Image::builder().icon_name("seidr-playing-symbolic").css_classes(["accent"]).width_request(24).build();
+        let number = gtk::Label::builder().width_chars(3).width_request(NUMBER).css_classes(["numeric", "dimmed"]).build();
+        let playing = gtk::Image::builder()
+            .icon_name("seidr-playing-symbolic")
+            .css_classes(["accent"])
+            .width_request(NUMBER)
+            .build();
         let title = gtk::Label::builder().xalign(0.0).ellipsize(pango::EllipsizeMode::End).build();
         let subtitle = gtk::Label::builder()
             .xalign(0.0)

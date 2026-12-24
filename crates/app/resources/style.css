@@ -48,6 +48,7 @@ listview.items:not(.shelf) { padding: 6px 12px 12px; }
 
 hero { padding: 18px 8px 24px; }
 
+.offline-line > box { margin-bottom: 6px; }
 .offline-pill {
   margin: 6px;
   padding: 6px 12px;

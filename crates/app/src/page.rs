@@ -19,6 +19,8 @@ mod imp {
     #[derive(Default, glib::Properties)]
     #[properties(wrapper_type = super::Page)]
     pub struct Page {
+        pub view: adw::ToolbarView,
+        pub window: glib::WeakRef<Window>,
         pub header: adw::HeaderBar,
         pub loader: OnceCell<Loader>,
         pub main: glib::WeakRef<gtk::Widget>,
@@ -86,9 +88,10 @@ impl Page {
         imp.header.pack_end(&imp.spinner);
 
         let loader = Loader::new();
-        let view = adw::ToolbarView::builder().content(loader.widget()).build();
-        view.add_top_bar(&imp.header);
-        page.set_child(Some(&view));
+        imp.window.set(Some(window));
+        imp.view.set_content(Some(loader.widget()));
+        imp.view.add_top_bar(&imp.header);
+        page.set_child(Some(&imp.view));
         imp.loader.set(loader).ok();
         page
     }
@@ -116,9 +119,16 @@ impl Page {
         self.imp().header.pack_end(button);
     }
 
-    /// Something in place of the title: tabs, say.
+    /// Something in place of the title: Search's box. Once. "Offline" then goes on a line of its own.
     pub fn set_title_widget(&self, widget: &impl IsA<gtk::Widget>) {
-        self.imp().header.set_title_widget(Some(widget));
+        let imp = self.imp();
+        imp.header.set_title_widget(Some(widget));
+        if let Some(window) = imp.window.upgrade() {
+            let none = gtk::Label::builder().visible(false).build();
+            let line = offline::title(&window.state(), &none, window.upcast_ref());
+            line.add_css_class("offline-line");
+            imp.view.add_top_bar(&line);
+        }
     }
 
     /// F5 and Refresh in the menu: fetch it again. `set_refreshing` while it does.
