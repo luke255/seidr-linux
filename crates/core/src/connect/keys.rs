@@ -137,11 +137,11 @@ pub(crate) fn session(account: &AccountKey, c_nonce: &[u8], h_nonce: &[u8]) -> B
 }
 
 pub(crate) fn guest_session(shared: &Bytes32, c_key: &[u8], h_key: &[u8], c_nonce: &[u8], h_nonce: &[u8]) -> Bytes32 {
-    mac(&**shared, &[&join(&[b"seidr-guest/session", c_key, h_key, c_nonce, h_nonce])])
+    mac(shared, &[&join(&[b"seidr-guest/session", c_key, h_key, c_nonce, h_nonce])])
 }
 
 pub(crate) fn share_session(shared: &Bytes32, session: &str, c_nonce: &[u8], h_nonce: &[u8]) -> Bytes32 {
-    mac(&**shared, &[&join(&[b"seidr-share/session", session.as_bytes(), c_nonce, h_nonce])])
+    mac(shared, &[&join(&[b"seidr-share/session", session.as_bytes(), c_nonce, h_nonce])])
 }
 
 /// Each part with its length before it, so no two different lists of parts join the same.
