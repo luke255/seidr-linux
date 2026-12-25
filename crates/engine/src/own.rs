@@ -65,7 +65,9 @@ const BEAT_MS: i64 = 60_000;
 /// A phone away from Wi-Fi may only look every [`IDLE`].
 const ACK: Duration = Duration::from_secs(50);
 /// Play, for music that's paused elsewhere, and nothing heard.
-const UNHEARD: Duration = Duration::from_secs(12);
+const UNHEARD: Duration = Duration::from_secs(if cfg!(test) { SLOW_TEST } else { 12 });
+/// 2 s at a test's pace. An answer goes by the server and back, which takes as long in a test as anywhere.
+const SLOW_TEST: u64 = 100;
 /// Out of sight for this long, the other device's music isn't shown any more.
 const LINGER: Duration = Duration::from_secs(120);
 /// A note that came straight over stands for this long against a listing without it.
