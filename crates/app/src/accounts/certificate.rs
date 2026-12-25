@@ -39,12 +39,18 @@ pub fn fill(preferences: &Rc<Preferences>) {
             choose(row, say);
         }
     ));
-    stop.connect_activated(|_| {
-        if let Ok(engine) = backend::engine() {
-            let cert = engine.client_cert.clone();
-            glib::spawn_future_local(async move { cert.clear().await });
+    stop.connect_activated(glib::clone!(
+        #[weak]
+        import,
+        move |_| {
+            // This one's about to go, and the keyboard with it.
+            import.grab_focus();
+            if let Ok(engine) = backend::engine() {
+                let cert = engine.client_cert.clone();
+                glib::spawn_future_local(async move { cert.clear().await });
+            }
         }
-    });
+    ));
     preferences.add(Part::Connection, &row, Shown::Advanced);
     preferences.add(Part::Connection, &import, Shown::Advanced);
     preferences.add(Part::Connection, &stop, Shown::Advanced);

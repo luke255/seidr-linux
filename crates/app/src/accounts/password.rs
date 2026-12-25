@@ -43,12 +43,7 @@ impl Password {
         let entry = adw::PasswordEntryRow::builder().title(words.label).build();
         let group = adw::PreferencesGroup::new();
         group.add(&entry);
-        let error = gtk::Label::builder()
-            .wrap(true)
-            .xalign(0.0)
-            .visible(false)
-            .css_classes(["error"])
-            .build();
+        let error = gtk::Label::builder().wrap(true).xalign(0.0).visible(false).css_classes(["error"]).build();
         let face = gtk::Stack::new();
         face.add_named(&gtk::Label::new(Some(words.go)), Some("label"));
         face.add_named(&adw::Spinner::new(), Some("busy"));
@@ -73,8 +68,12 @@ impl Password {
             .propagate_natural_height(true)
             .child(&all)
             .build();
-        let dialog =
-            adw::Dialog::builder().title(words.title).content_width(WIDTH).child(&scroller).focus_widget(&entry).build();
+        let dialog = adw::Dialog::builder()
+            .title(words.title)
+            .content_width(WIDTH)
+            .child(&scroller)
+            .focus_widget(&entry)
+            .build();
         let me = Rc::new(Self {
             dialog,
             all,
