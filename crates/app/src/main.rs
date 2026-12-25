@@ -28,6 +28,7 @@ mod play_queue;
 mod player;
 mod player_bar;
 mod preferences;
+mod private;
 mod reports;
 mod screens;
 mod sheets;

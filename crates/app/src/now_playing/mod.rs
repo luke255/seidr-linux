@@ -28,7 +28,9 @@ use self::{awake::Awake, lyrics::Pane, place::Place, pulse::Pulse, rest::Rest, s
 use crate::{
     backend,
     browse::{Held, follow, go, pictures},
-    clean, clock, connect,
+    clean, clock,
+    connect::{self, play_on},
+    private,
     sheets::Layer,
     state::{Kind, State},
     theme::{self, ArtLook, TintedPage},
@@ -140,6 +142,7 @@ fn follow_setting(state: &State) {
 pub fn add(window: &Window) {
     if let Some(end) = window.bar_end() {
         end.append(&heart(window));
+        end.append(&play_on::button());
         end.append(&queue_button());
     }
     if backend::engine().is_err() {
@@ -223,7 +226,10 @@ impl NowPlaying {
         } else {
             where_from.append(&over);
             where_from.append(&from);
-            where_from.append(&clean::pill(window));
+            let pills = gtk::Box::builder().spacing(6).halign(gtk::Align::Center).build();
+            pills.append(&clean::pill(window));
+            pills.append(&private::pill(window));
+            where_from.append(&pills);
         }
         let header = adw::HeaderBar::builder().title_widget(&where_from).css_classes(["flat"]).build();
         if visit {
@@ -296,10 +302,17 @@ impl NowPlaying {
         let buttons = gtk::Box::builder().halign(gtk::Align::Center).spacing(12).css_classes(["buttons"]).build();
         buttons.append(&heart(window));
         buttons.append(&lyrics);
+        if !visit {
+            buttons.append(&play_on::button());
+        }
         buttons.append(&queue_button());
         let controls = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["under"]).build();
         controls.append(&transport);
         controls.append(&buttons);
+        if !visit {
+            controls.append(&play_on::pill());
+            controls.append(&play_on::volume());
+        }
 
         let stage = Stage::new(&header, &art_place, &song, &controls);
         let nothing = adw::ToolbarView::builder()

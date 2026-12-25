@@ -8,6 +8,7 @@
     <file compressed="true">licences/crates.json</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-cloud-off-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-disconnect-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-play-on-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-downloaded-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-compass-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-flame-symbolic.svg</file>

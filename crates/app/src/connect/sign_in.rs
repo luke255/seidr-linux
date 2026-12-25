@@ -138,6 +138,12 @@ fn page(dialog: &adw::PreferencesDialog) -> Option<adw::NavigationPage> {
     let looking = adw::ActionRow::builder().title(tr!(pair_looking)).build();
     looking.add_prefix(&adw::Spinner::new());
     group.add(&looking);
+    let weak = looking.downgrade();
+    let deaf = follow(engine.connect.cant_look(), move |deaf| {
+        if let Some(looking) = weak.upgrade() {
+            looking.set_title(if deaf { tr!(devices_cant_look) } else { tr!(pair_looking) });
+        }
+    });
     list.add(&group);
     let rows = RefCell::new(Vec::<(Peer, adw::ActionRow)>::new());
     let weak = Rc::downgrade(&page);
@@ -187,7 +193,7 @@ fn page(dialog: &adw::PreferencesDialog) -> Option<adw::NavigationPage> {
     page.came.connect_title_notify(move |came| {
         close.set_label(if came.widget_name() == "done" { tr!(common_done) } else { tr!(common_close) });
     });
-    let kept = RefCell::new(Some((page, held)));
+    let kept = RefCell::new(Some((page, held, deaf)));
     shown.connect_hidden(move |_| drop(kept.take()));
     Some(shown)
 }

@@ -143,22 +143,23 @@ button.face .plus > * {
 .asking { padding: 24px; }
 /* Clean mode has a colour of its own: it's not to be left on by accident. */
 button.clean.on { color: var(--warning-color); }
-.clean-banner {
+.sign-banner {
   margin: 6px 12px;
   padding: 10px 8px 10px 16px;
   border-radius: 16px;
-  color: var(--warning-fg-color);
-  background-color: var(--warning-bg-color);
 }
-.clean-pill {
+.sign-pill {
   min-height: 0;
   margin-top: 4px;
   padding: 3px 10px;
   border-radius: 9999px;
   font-size: smaller;
+}
+.sign-banner.clean, .sign-pill.clean {
   color: var(--warning-fg-color);
   background-color: var(--warning-bg-color);
 }
+.sign-banner.quiet, .sign-pill.quiet { background-color: color-mix(in srgb, currentColor 12%, transparent); }
 .ready-pill {
   padding: 6px 14px;
   border-radius: 9999px;
@@ -233,3 +234,8 @@ box.timing { padding: 9px 12px; border-radius: 12px; }
 /* A folder's playlists. */
 .tiles { padding: 6px 0 12px; }
 .tiles > flowboxchild { border-radius: 12px; padding: 0; }
+row.chosen .title { font-weight: bold; }
+row.chosen { color: var(--accent-color); }
+row.failed .subtitle { color: var(--error-color); opacity: 1; }
+.volume { margin-top: 6px; }
+.volume scale { min-width: 100px; }

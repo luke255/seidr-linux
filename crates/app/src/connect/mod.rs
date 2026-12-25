@@ -1,6 +1,7 @@
 //! What other devices bring to the screen here: a code to compare, somebody wanting to sign this one in, and music. The
 //! engine's `connect` does the work. All of these can come over anything, and with the window closed.
 
+pub mod play_on;
 pub mod sign_in;
 
 use std::{cell::RefCell, sync::Arc};
@@ -41,6 +42,8 @@ pub fn words(say: &Say) -> String {
         Say::Lost { device, why } => tr!(connect_lost_why, device = named(device), error = why),
         Say::OtherAccount { device } => tr!(connect_peer_other_account, device = named(device)),
         Say::HasChanged { device } => tr!(connect_peer_changed, device = named(device)),
+        Say::UpdateFirst { device } => tr!(connect_update_first, device = named(device)),
+        Say::LostConnection { device } => tr!(connect_lost_connection, device = named(device)),
         Say::Unreachable { device } => tr!(connect_peer_unreachable, device = named(device)),
         Say::Disconnected { device } => tr!(connect_peer_disconnected, device = named(device)),
         Say::SignedIn { device } => tr!(connect_peer_signed_in, device = named(device)),
@@ -84,6 +87,7 @@ pub fn attend(window: &Window) {
     let Ok(engine) = backend::engine() else { return };
     let sign_in = |window: &Window, _: &gio::SimpleAction, _: Option<&glib::Variant>| sign_in::open(window);
     window.add_action_entries([gio::ActionEntry::builder("sign-in-device").activate(sign_in).build()]);
+    play_on::add(window);
     let state = window.state().downgrade();
     follow(engine.connect.welcomes_as(), move |name| {
         if let Some(state) = state.upgrade() {
@@ -272,7 +276,7 @@ fn check_dialog(c: &Arc<Check>) -> adw::AlertDialog {
     dialog
 }
 
-fn question(heading: &str, body: &str, no: &str, yes: &str) -> adw::AlertDialog {
+pub fn question(heading: &str, body: &str, no: &str, yes: &str) -> adw::AlertDialog {
     let dialog =
         adw::AlertDialog::builder().heading(heading).body(body).default_response("no").close_response("no").build();
     dialog.add_responses(&[("no", no), ("yes", yes)]);

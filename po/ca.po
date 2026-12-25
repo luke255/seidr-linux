@@ -4938,3 +4938,27 @@ msgstr "Port per a altres dispositius"
 msgctxt "settings_connect_port_hint"
 msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
 msgstr "El Seiðr d’altres dispositius hi arriba per aquí. 0 és qualsevol port lliure. Trieu-ne un si un tallafoc l’ha de deixar passar."
+
+#. Tooltip on the slider for the volume of the other device the music is playing on.
+#: linux
+msgctxt "player_volume"
+msgid "Volume"
+msgstr "Volum"
+
+#. Tooltip on the plus button, and a keyboard shortcut: one step up in volume on the other device the music is playing on.
+#: linux
+msgctxt "player_louder"
+msgid "Volume up"
+msgstr "Apuja el volum"
+
+#. Tooltip on the minus button, and a keyboard shortcut: one step down in volume on the other device the music is playing on.
+#: linux
+msgctxt "player_quieter"
+msgid "Volume down"
+msgstr "Abaixa el volum"
+
+#. In place of 'Looking for devices' in Play on and Sign in a device, when this computer can't search the network at all.
+#: linux
+msgctxt "devices_cant_look"
+msgid "Other devices can't be found from this computer: it can't search the local network."
+msgstr "No es poden trobar altres dispositius des d'aquest ordinador: no pot cercar a la xarxa local."

@@ -458,3 +458,132 @@ impl Player for Remote {
         i.last > i.said.ack
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicI64, Ordering};
+
+    use super::*;
+
+    /// One whose device hears everything, with what it was asked.
+    fn remote(patience: Duration) -> (Remote, Arc<Mutex<Vec<RemoteOp>>>) {
+        let asked: Arc<Mutex<Vec<RemoteOp>>> = Arc::default();
+        let (to, n) = (asked.clone(), AtomicI64::new(0));
+        let ask = move |op, _: &Queue| {
+            lock(&to).push(op);
+            Some(n.fetch_add(1, Ordering::Relaxed) + 1)
+        };
+        (Remote::new(Box::new(ask), patience, false), asked)
+    }
+
+    fn state(ids: &str, index: i32, ack: i64) -> State {
+        let entry = |id: char| QueueEntry { duration: 100, ..QueueEntry::new(format!("{id}|1"), id, id) };
+        State {
+            ack,
+            index,
+            queue: Some(ids.chars().map(entry).collect()),
+            duration_ms: 100_000,
+            play_when_ready: true,
+            playback_state: READY,
+            volume: 10,
+            max_volume: 20,
+            ..State::default()
+        }
+    }
+
+    const LONG: Duration = Duration::from_secs(5);
+
+    #[test]
+    fn whats_asked_shows_until_its_answered() {
+        let (r, asked) = remote(LONG);
+        assert_eq!(r.heard(state("abc", 0, 0)).map(|t| t.at), Some(0));
+        r.pause(How::Fade);
+        assert!(!r.now().borrow().playing && r.is_behind());
+        // It hadn't seen it yet.
+        assert!(r.heard(state("abc", 0, 0)).is_none());
+        assert!(!r.now().borrow().playing);
+        let paused = State { play_when_ready: false, ..state("abc", 0, 1) };
+        assert!(r.heard(paused).is_some() && !r.is_behind());
+        // Next plays, as it does here.
+        r.next();
+        assert_eq!((r.now().borrow().key.as_deref(), r.now().borrow().playing), (Some("b|1"), true));
+        assert_eq!(lock(&asked).len(), 3);
+        r.previous();
+        assert_eq!(r.now().borrow().key.as_deref(), Some("a|1"));
+        // What it says is so, whatever was expected.
+        r.heard(state("abc", 2, 4));
+        assert_eq!(r.now().borrow().key.as_deref(), Some("c|1"));
+    }
+
+    #[test]
+    fn one_that_doesnt_answer_is_believed_again() {
+        let (r, _) = remote(Duration::ZERO);
+        r.heard(state("abc", 0, 0));
+        r.pause(How::Fade);
+        assert!(!r.now().borrow().playing);
+        assert!(r.give_up().is_some() && r.now().borrow().playing);
+        assert!(r.give_up().is_none());
+    }
+
+    #[test]
+    fn the_place_goes_on_to_the_end_and_no_further() {
+        let (r, _) = remote(LONG);
+        r.heard(State { position_ms: 99_990, ..state("abc", 0, 0) });
+        std::thread::sleep(Duration::from_millis(40));
+        assert_eq!(r.spot().map(|s| s.at), Some(100.0));
+        r.heard(State { position_ms: 50_000, playback_state: BUFFERING, ..state("abc", 0, 0) });
+        std::thread::sleep(Duration::from_millis(20));
+        assert_eq!(r.spot().map(|s| s.at), Some(50.0));
+        assert!(r.now().borrow().waiting);
+    }
+
+    #[test]
+    fn shuffle_isnt_believed_till_its_been_seen() {
+        let (r, _) = remote(LONG);
+        r.heard(state("abc", 0, 0));
+        let mut line = Line { entries: r.last().1.into_iter().map(Arc::new).collect(), ..Line::default() };
+        line.shuffle = true;
+        r.line(line);
+        assert_eq!(r.as_said().shuffle, None);
+        assert_eq!(r.heard(State { shuffle: true, ..state("abc", 0, 1) }).and_then(|t| t.shuffle), Some(true));
+    }
+
+    #[test]
+    fn it_pauses_as_the_next_song_begins() {
+        let (r, asked) = remote(LONG);
+        let mut news = r.news();
+        r.heard(State { position_ms: 50_000, ..state("abc", 0, 0) });
+        r.pause_at_end(true);
+        // Somebody there pressed Next.
+        r.heard(state("abc", 1, 0));
+        assert!(lock(&asked).is_empty());
+        r.heard(State { position_ms: 99_000, ..state("abc", 1, 0) });
+        while news.try_recv().is_ok() {}
+        r.heard(state("abc", 2, 0));
+        assert_eq!(*lock(&asked), [RemoteOp::Play { play: false }]);
+        assert!(matches!(news.try_recv(), Ok(News::Started { .. })));
+        assert!(matches!(news.try_recv(), Ok(News::PausedAtEnd)));
+        assert!(!r.now().borrow().playing);
+    }
+
+    #[test]
+    fn its_volume_goes_in_its_own_steps() {
+        let (r, asked) = remote(LONG);
+        r.heard(state("a", 0, 0));
+        r.set_volume(0.75);
+        r.press_volume(true);
+        r.press_volume(false);
+        assert_eq!(r.now().borrow().steps, Some(Steps { level: 15, max: 20, only: false }));
+        let volume = |volume, step| RemoteOp::Volume { volume, step };
+        assert_eq!(*lock(&asked), [volume(15, 0), volume(16, 1), volume(15, -1)]);
+        // One that only takes steps can't be set, and nothing's guessed.
+        let steps = State { volume: 50, max_volume: 100, volume_steps: true, ..state("a", 0, 3) };
+        r.heard(steps);
+        r.set_volume(0.1);
+        r.press_volume(true);
+        r.press_volume(true);
+        assert_eq!(lock(&asked)[3..], [volume(51, 1), volume(51, 1)]);
+        assert_eq!(r.now().borrow().steps.map(|s| s.level), Some(50));
+    }
+}

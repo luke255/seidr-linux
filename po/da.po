@@ -4912,3 +4912,27 @@ msgstr "Port til andre enheder"
 msgctxt "settings_connect_port_hint"
 msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
 msgstr "Seiðr på andre enheder når denne her. 0 er en hvilken som helst ledig port. Vælg en, hvis en firewall skal lukke den ind."
+
+#. Tooltip on the slider for the volume of the other device the music is playing on.
+#: linux
+msgctxt "player_volume"
+msgid "Volume"
+msgstr "Lydstyrke"
+
+#. Tooltip on the plus button, and a keyboard shortcut: one step up in volume on the other device the music is playing on.
+#: linux
+msgctxt "player_louder"
+msgid "Volume up"
+msgstr "Skru op"
+
+#. Tooltip on the minus button, and a keyboard shortcut: one step down in volume on the other device the music is playing on.
+#: linux
+msgctxt "player_quieter"
+msgid "Volume down"
+msgstr "Skru ned"
+
+#. In place of 'Looking for devices' in Play on and Sign in a device, when this computer can't search the network at all.
+#: linux
+msgctxt "devices_cant_look"
+msgid "Other devices can't be found from this computer: it can't search the local network."
+msgstr "Andre enheder kan ikke findes fra denne computer: den kan ikke søge på det lokale netværk."

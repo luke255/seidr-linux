@@ -4912,3 +4912,27 @@ msgstr "Port más eszközökhöz"
 msgctxt "settings_connect_port_hint"
 msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
 msgstr "Más eszközökön futó Seiðr ezen éri el ezt az eszközt. A 0 bármelyik szabad portot jelenti. Válassz egyet, ha egy tűzfalnak át kell engednie."
+
+#. Tooltip on the slider for the volume of the other device the music is playing on.
+#: linux
+msgctxt "player_volume"
+msgid "Volume"
+msgstr "Hangerő"
+
+#. Tooltip on the plus button, and a keyboard shortcut: one step up in volume on the other device the music is playing on.
+#: linux
+msgctxt "player_louder"
+msgid "Volume up"
+msgstr "Hangosabban"
+
+#. Tooltip on the minus button, and a keyboard shortcut: one step down in volume on the other device the music is playing on.
+#: linux
+msgctxt "player_quieter"
+msgid "Volume down"
+msgstr "Halkabban"
+
+#. In place of 'Looking for devices' in Play on and Sign in a device, when this computer can't search the network at all.
+#: linux
+msgctxt "devices_cant_look"
+msgid "Other devices can't be found from this computer: it can't search the local network."
+msgstr "Erről a számítógépről nem találhatók más eszközök: nem tud keresni a helyi hálózaton."

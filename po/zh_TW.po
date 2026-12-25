@@ -4887,3 +4887,27 @@ msgstr "供其他裝置使用的連接埠"
 msgctxt "settings_connect_port_hint"
 msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
 msgstr "其他裝置上的 Seiðr 透過此連接埠連線到本裝置。0 表示任何可用的連接埠。如果需要防火牆放行，請指定一個。"
+
+#. Tooltip on the slider for the volume of the other device the music is playing on.
+#: linux
+msgctxt "player_volume"
+msgid "Volume"
+msgstr "音量"
+
+#. Tooltip on the plus button, and a keyboard shortcut: one step up in volume on the other device the music is playing on.
+#: linux
+msgctxt "player_louder"
+msgid "Volume up"
+msgstr "提高音量"
+
+#. Tooltip on the minus button, and a keyboard shortcut: one step down in volume on the other device the music is playing on.
+#: linux
+msgctxt "player_quieter"
+msgid "Volume down"
+msgstr "降低音量"
+
+#. In place of 'Looking for devices' in Play on and Sign in a device, when this computer can't search the network at all.
+#: linux
+msgctxt "devices_cant_look"
+msgid "Other devices can't be found from this computer: it can't search the local network."
+msgstr "這部電腦無法搜尋區域網路，因此找不到其他裝置。"

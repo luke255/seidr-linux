@@ -366,6 +366,38 @@ async fn what_isnt_approved_any_more_leaves_the_queue_and_comes_back() {
     until("it's back", || queued(&e) == "abc").await;
 }
 
+/// Whoever sends has the say: the device that plays it never looks.
+// ACC-109, PLY-061, CON-046, CON-047
+#[tokio::test(flavor = "multi_thread")]
+async fn a_kids_music_elsewhere_is_only_whats_approved() {
+    let (r, there) = (Rig::new().await, Rig::new().await);
+    let (e, b) = (kit(&r).await, there.start());
+    until("it's welcome", || b.connect.welcomes_as().borrow().is_some()).await;
+    let peer = || e.connect.devices().borrow().first().cloned();
+    until("found", || {
+        e.connect.meet(&b.connect);
+        peer().is_some()
+    })
+    .await;
+    assert!(e.queue.start(&from_server("axbtc"), Some(0), &Context::default(), Some(false)));
+    assert_eq!(e.connect.play_on(peer()).await, crate::connect::Moved::Done);
+    until("there", || queued(&b) == "abc").await;
+    e.queue.add(&from_server("xt"));
+    r.songs("ok", "ac");
+    e.live.look(true);
+    until("b's gone there too", || queued(&b) == "ac" && queued(&e) == "ac").await;
+    r.songs("ok", "abc");
+    until("and back in its place", || queued(&b) == "abc" && queued(&e) == "abc").await;
+    // Put in there by somebody else, it's taken out from here.
+    b.queue.insert(9, vec![seidr_core::connect::QueueEntry::new("x|9", "x", "x")]);
+    assert_eq!(queued(&b), "abcx");
+    until("found and taken out", || queued(&b) == "abc" && queued(&e) == "abc" && !e.queue.player().is_behind()).await;
+    let visit = b.in_use().borrow().visitor.clone().expect("kit");
+    assert_eq!(visit.login.kid_of.as_deref(), Some("ann"));
+    assert_eq!(e.connect.play_on(None).await, crate::connect::Moved::Done);
+    assert_eq!(queued(&e), "abc");
+}
+
 // ACC-108
 #[tokio::test]
 async fn only_approved_songs_are_kept_on_disk() {
