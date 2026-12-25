@@ -260,7 +260,7 @@ impl Home {
         let any = [&r.playlists, &r.starred, &r.shared, &r.new, &r.albums, &r.artists, &r.years]
             .iter()
             .any(|row| row.n_items() > 0)
-            || r.listening.first_child().is_some_and(|row| row.is_visible());
+            || std::iter::successors(r.listening.first_child(), |row| row.next_sibling()).any(|row| row.is_visible());
         let kid = self.window.upgrade().and_then(|w| w.state().kind()).is_some_and(Kind::is_limited);
         self.nothing.set_visible(any && backend::engine().is_ok_and(|e| e.kids.nothing_approved()));
         match failed {

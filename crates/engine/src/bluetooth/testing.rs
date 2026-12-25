@@ -78,7 +78,8 @@ struct Now {
     off: bool,
     /// By whose they are and where.
     adverts: HashMap<(String, String), Advert>,
-    scans: bool,
+    /// Who has it look.
+    scans: Option<String>,
     filtered: bool,
     /// Those that have been told of since looking was started: an adapter tells once.
     told: HashSet<String>,
@@ -188,7 +189,7 @@ impl Pretend {
         if off {
             // BlueZ keeps none of it.
             let mut now = lock(&self.now);
-            (now.adverts, now.scans) = (HashMap::new(), false);
+            (now.adverts, now.scans) = (HashMap::new(), None);
         }
     }
 
@@ -197,7 +198,7 @@ impl Pretend {
     }
 
     pub fn looks(&self) -> bool {
-        lock(&self.now).scans
+        lock(&self.now).scans.is_some()
     }
 
     /// It's stopped, and started again.
@@ -227,6 +228,26 @@ struct Radio {
 }
 
 impl Radio {
+    /// BlueZ ends what somebody asked for when they leave the bus, however they went.
+    async fn forget_gone(&self) -> zbus::Result<()> {
+        let asked: HashSet<String> = {
+            let now = lock(&self.now);
+            now.adverts.keys().map(|(who, _)| who.clone()).chain(now.scans.clone()).collect()
+        };
+        let bus = zbus::fdo::DBusProxy::new(&self.conn).await?;
+        for who in asked {
+            if !bus.name_has_owner(who.as_str().try_into()?).await? {
+                let mut now = lock(&self.now);
+                now.adverts.retain(|(whose, _), _| *whose != who);
+                if now.scans.as_ref() == Some(&who) {
+                    now.scans = None;
+                    now.devices.clear();
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// What it advertises goes in the folder, and what others do is read there.
     async fn tick(&self) -> zbus::Result<()> {
         let power = file(&self.dir, &self.address, "off").exists();
@@ -234,7 +255,7 @@ impl Radio {
         if power && !lock(&self.now).off {
             {
                 let mut now = lock(&self.now);
-                (now.off, now.scans) = (true, false);
+                (now.off, now.scans) = (true, None);
                 now.adverts.clear();
             }
             tell_power(&self.conn, false).await?;
@@ -242,10 +263,11 @@ impl Radio {
             lock(&self.now).off = false;
             tell_power(&self.conn, true).await?;
         }
+        self.forget_gone().await?;
         let mine = file(&self.dir, &self.address, "advert");
         let (said, scans) = {
             let now = lock(&self.now);
-            (now.adverts.values().next().map(|a| a.data.clone()), now.scans)
+            (now.adverts.values().next().map(|a| a.data.clone()), now.scans.is_some())
         };
         match said {
             Some(data) => std::fs::write(&mine, data).unwrap_or_default(),
@@ -325,18 +347,18 @@ impl Hci {
         Ok(())
     }
 
-    fn start_discovery(&self) -> zbus::fdo::Result<()> {
+    fn start_discovery(&self, #[zbus(header)] header: Header<'_>) -> zbus::fdo::Result<()> {
         let mut now = lock(&self.now);
-        if now.off || now.scans || !now.filtered {
+        if now.off || now.scans.is_some() || !now.filtered {
             return Err(refused("not now"));
         }
-        now.scans = true;
+        now.scans = Some(header.sender().ok_or_else(|| refused("nobody"))?.to_string());
         now.told.clear();
         Ok(())
     }
 
     fn stop_discovery(&self) -> zbus::fdo::Result<()> {
-        if std::mem::replace(&mut lock(&self.now).scans, false) { Ok(()) } else { Err(refused("not looking")) }
+        if lock(&self.now).scans.take().is_some() { Ok(()) } else { Err(refused("not looking")) }
     }
 }
 

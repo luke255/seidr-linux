@@ -4,7 +4,7 @@
 //! them, and never resets what they set. Every new one has to be put on one side or the other.
 
 mod account_card;
-mod allowed;
+pub mod allowed;
 mod licences;
 mod lists;
 pub mod log;

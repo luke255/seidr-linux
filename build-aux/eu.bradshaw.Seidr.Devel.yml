@@ -8,8 +8,7 @@ sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: seidr
 
-# Only what the app uses today. A job that needs another adds it here with its reason (sound, Bluetooth and
-# the rest come with the features that use them).
+# Only what the app uses today. A job that needs another adds it here with its reason (the rest come with the features that use them).
 finish-args:
   # Its window.
   - --socket=wayland
@@ -22,7 +21,13 @@ finish-args:
   - --socket=pulseaudio
   # The music server, and later the devices on the same network.
   - --share=network
-  # Opening GNOME Settings at Seiðr's own page, the only place running in the background can be allowed once refused.
+  # Finding people nearby to share a queue with, and being found, where there's no network: BlueZ does the looking and the
+  # adverts, and there's no portal for either.
+  - --system-talk-name=org.bluez
+  # The line to them, once found: without it no program in here can open a Bluetooth socket.
+  - --allow=bluetooth
+  # Opening GNOME Settings: at Seiðr's own page, the only place running in the background can be allowed once refused, and
+  # at Bluetooth's.
   - --talk-name=org.gnome.Settings
 
 build-options:

@@ -8,3 +8,4 @@ licences_material_icons	skip	Only if the Material icons are ever shipped (SET-11
 licences_okhttp	skip	Not in the Linux app (SET-119)
 licences_coil_by	skip	Not in the Linux app (SET-119)
 licences_openxr	skip	Not in the Linux app (SET-119)
+permission_together_title	use	SET-079 asks for no permission, but DECISIONS #21 asks once before advertising over Bluetooth (SHR-159)

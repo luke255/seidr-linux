@@ -249,6 +249,11 @@ msgctxt "report_failed"
 msgid "Couldn't update {playlist}: {error}"
 msgstr "Nem sikerült frissíteni ({playlist}): {error}"
 
+#: android/strings.xml
+msgctxt "permission_together_title"
+msgid "Let people nearby join in?"
+msgstr "Csatlakozhatnak a közelben lévők?"
+
 #. Visualiser (overlay, warning, activities).
 #: android/strings.xml
 msgctxt "vis_close"
@@ -4998,3 +5003,9 @@ msgstr "Kép mentve"
 msgctxt "wrapped_music"
 msgid "Music"
 msgstr "Zene"
+
+#. Asks once whether people nearby may find this computer's queue over Bluetooth, under the title Let people nearby join in? Also in Listen together with an Allow button, until that's been allowed.
+#: linux
+msgctxt "share_near_ask"
+msgid "Someone close by can ask to join your queue, over Bluetooth if they're not on your network. Only people who use the same server are told that it's you."
+msgstr "A közelben lévők kérhetik, hogy csatlakozhassanak a várólistádhoz, Bluetoothon, ha nincsenek a hálózatodon. Csak az tudja meg, hogy te vagy az, aki ugyanazt a szervert használja."

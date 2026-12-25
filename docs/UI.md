@@ -78,6 +78,7 @@ something that outlives it) has to hold it weakly.
 | Cancel and Done in a header bar | `fit::button`: an icon where the words don't fit |
 | A row of cards that slides sideways | `shelf::new`; it goes away while it's empty |
 | Playlists / Artists / Albums over a page | `switcher::new` |
+| A dialog whose contents grow or shrink while it's open | `tall::fits` |
 | A picture | `Cover`: square, or `round` for an artist |
 | "You're offline", and what there still is | `offline::note` at the top |
 | The big cover you can swipe | `CoverPager`, fed by `core::art_pages` |

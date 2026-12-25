@@ -780,3 +780,9 @@ msgstr ""
 msgctxt "wrapped_music"
 msgid "Music"
 msgstr ""
+
+#. Asks once whether people nearby may find this computer's queue over Bluetooth, under the title Let people nearby join in? Also in Listen together with an Allow button, until that's been allowed.
+#: linux
+msgctxt "share_near_ask"
+msgid "Someone close by can ask to join your queue, over Bluetooth if they're not on your network. Only people who use the same server are told that it's you."
+msgstr ""

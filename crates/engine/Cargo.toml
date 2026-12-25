@@ -68,3 +68,7 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["ring",
 testing = []
 # Shuffles the same way each time, for `seidr`'s feature of that name.
 demo = []
+
+[[example]]
+name = "pretend_bluez"
+required-features = ["testing"]

@@ -262,6 +262,10 @@ pub fn row(changed: impl Fn(&gtk::Box, bool) + Clone + 'static) -> gtk::Box {
     // What asks is the page around it: hidden, this has no say in whether it's looked at.
     let place = gtk::Box::new(gtk::Orientation::Vertical, 0);
     place.append(&shelf);
+    // In its place while there's nobody in it, and somebody near.
+    let alone = together::alone(tr!(home_listening), &shelf, changed.clone());
+    place.append(&alone);
+    together::look_while_offline(&place);
     let last = Rc::new(Cell::new(false));
     watch(&place, move |place, others| {
         let there = !others.listeners.is_empty();

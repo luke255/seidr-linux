@@ -13,6 +13,8 @@ use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
+use seidr_engine::bluetooth::Ways;
+
 use crate::{accounts, config, connect, downloads, outside, player, state::State, together, window::Window, wrapped};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
@@ -43,6 +45,7 @@ pub fn start(app: &adw::Application) {
         words: Arc::new(connect::words),
         draw_wrapped: Some(Arc::new(wrapped::cover::still)),
         nearby: cfg!(not(feature = "gallery")),
+        bluetooth: bluetooth(),
         ..Setup::new(dirs, config::VERSION, Arc::new(Portal))
     };
     let started = Engine::start(setup).map(Rc::new).map_err(Rc::new);
@@ -64,6 +67,18 @@ pub fn start(app: &adw::Application) {
     outside::start(app);
     connect::start(app);
     together::start(app);
+}
+
+#[cfg(feature = "pretend-bluetooth")]
+fn bluetooth() -> Option<Ways> {
+    let said = std::env::var("SEIDR_PRETEND_BLUETOOTH").ok()?;
+    let (dir, address) = said.split_once(' ')?;
+    Some(seidr_engine::bluetooth::testing::ways(dir.as_ref(), address))
+}
+
+#[cfg(not(feature = "pretend-bluetooth"))]
+fn bluetooth() -> Option<Ways> {
+    cfg!(not(feature = "gallery")).then(Ways::system)
 }
 
 pub fn stop() {

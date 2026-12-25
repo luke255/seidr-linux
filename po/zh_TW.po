@@ -248,6 +248,11 @@ msgctxt "report_failed"
 msgid "Couldn't update {playlist}: {error}"
 msgstr "無法更新 {playlist}：{error}"
 
+#: android/strings.xml
+msgctxt "permission_together_title"
+msgid "Let people nearby join in?"
+msgstr "讓附近的人加入？"
+
 #. Visualiser (overlay, warning, activities).
 #: android/strings.xml
 msgctxt "vis_close"
@@ -4973,3 +4978,9 @@ msgstr "已儲存圖片"
 msgctxt "wrapped_music"
 msgid "Music"
 msgstr "音樂"
+
+#. Asks once whether people nearby may find this computer's queue over Bluetooth, under the title Let people nearby join in? Also in Listen together with an Allow button, until that's been allowed.
+#: linux
+msgctxt "share_near_ask"
+msgid "Someone close by can ask to join your queue, over Bluetooth if they're not on your network. Only people who use the same server are told that it's you."
+msgstr "附近的人可以要求加入你的佇列，若不在你的網路上，則透過藍牙。只有使用同一部伺服器的人才會知道是你。"

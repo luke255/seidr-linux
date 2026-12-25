@@ -26,7 +26,7 @@ use crate::{
     connect::sign_in::icon,
     nav,
     together::Ask,
-    widgets::cover::Cover,
+    widgets::{cover::Cover, tall},
 };
 
 /// Whoever `which` picks out, for as long as it's open. When there's nobody left it stays as it was. What it opens, it
@@ -41,6 +41,8 @@ pub fn open(from: &impl IsA<gtk::Widget>, which: Which) {
     let whole = adw::ToolbarView::builder().content(&scroller).build();
     whole.add_top_bar(&adw::HeaderBar::new());
     let dialog = adw::Dialog::builder().title(tr!(home_listening)).content_width(440).child(&whole).build();
+    // A way in comes a moment later, when they're found near.
+    tall::fits(&dialog, &scroller, &body);
     let go: Go = {
         let (dialog, from) = (dialog.downgrade(), from.clone().upcast::<gtk::Widget>().downgrade());
         Rc::new(move |route: &Route| {
@@ -96,7 +98,7 @@ pub fn open(from: &impl IsA<gtk::Widget>, which: Which) {
             }
         });
         // And it says why they weren't.
-        let kept = std::cell::Cell::new(Some((joined, engine.sharing.show())));
+        let kept = std::cell::Cell::new(Some((joined, engine.sharing.show(), engine.sharing.look_near(true))));
         dialog.connect_closed(move |_| drop(kept.take()));
     }
     dialog.present(Some(from));

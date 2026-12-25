@@ -105,7 +105,8 @@ async fn with_no_signal_anywhere_theyre_in_and_the_server_hears_later() {
     until("both lists", || notes(&lists) == 2).await;
     a.air.turn(false).await;
     b.air.turn(false).await;
-    (a.sharing.cut(), b.sharing.cut());
+    a.sharing.cut();
+    b.sharing.cut();
     b.queue.play();
     until("by the server", || a.queue.shown().playing).await;
     assert_eq!((members(&a), a.sharing.lines()), (vec!["bob".to_owned()], 0));
@@ -131,7 +132,8 @@ async fn a_line_that_went_is_found_again_and_a_goodbye_gets_there() {
     let tag = rooms(&lists).first().and_then(|r| r.tag.clone());
     let advert = a.air.adverts().first().map(|ad| ad.data[2..].iter().map(|b| format!("{b:02x}")).collect());
     assert!(tag.is_some() && tag == advert, "{tag:?} {advert:?}");
-    (a.sharing.cut(), b.sharing.cut());
+    a.sharing.cut();
+    b.sharing.cut();
     until("another", || a.sharing.lines() == 1 && b.sharing.lines() == 1).await;
     signal(&mut server, &[&a, &b], false).await;
     b.sharing.leave();

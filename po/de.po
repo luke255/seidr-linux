@@ -249,6 +249,11 @@ msgctxt "report_failed"
 msgid "Couldn't update {playlist}: {error}"
 msgstr "{playlist} konnte nicht aktualisiert werden: {error}"
 
+#: android/strings.xml
+msgctxt "permission_together_title"
+msgid "Let people nearby join in?"
+msgstr "Leute in der Nähe mithören lassen?"
+
 #. Visualiser (overlay, warning, activities).
 #: android/strings.xml
 msgctxt "vis_close"
@@ -4998,3 +5003,9 @@ msgstr "Bild gespeichert"
 msgctxt "wrapped_music"
 msgid "Music"
 msgstr "Musik"
+
+#. Asks once whether people nearby may find this computer's queue over Bluetooth, under the title Let people nearby join in? Also in Listen together with an Allow button, until that's been allowed.
+#: linux
+msgctxt "share_near_ask"
+msgid "Someone close by can ask to join your queue, over Bluetooth if they're not on your network. Only people who use the same server are told that it's you."
+msgstr "Jemand in deiner Nähe kann darum bitten, deiner Warteschlange beizutreten, über Bluetooth, wenn ihr nicht im selben Netzwerk seid. Nur wer denselben Server nutzt, erfährt, dass du es bist."
