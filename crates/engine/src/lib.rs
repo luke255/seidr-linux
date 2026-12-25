@@ -48,6 +48,7 @@ pub mod synced;
 mod task;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
+pub mod vis;
 
 #[cfg(test)]
 mod tests;

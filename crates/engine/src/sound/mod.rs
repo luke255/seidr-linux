@@ -171,6 +171,8 @@ pub struct Heard {
     pub samples: Vec<f32>,
     /// On a clock that only this player keeps, for telling two answers apart.
     pub at: Duration,
+    /// How much more is ready to be heard.
+    pub ahead: Duration,
 }
 
 /// Whatever plays music: this computer, or something that drives another one, a Cast speaker or someone's shared queue.
@@ -196,7 +198,7 @@ pub trait Player: Send + Sync {
     /// The volume the user's set, from 0 to 1. None while there's nothing to ask.
     fn volume(&self) -> Option<f64>;
     fn set_volume(&self, to: f64);
-    /// The last `frames` heard, for the visualiser. None if this player can't say.
+    /// The last `frames` heard, for the visualiser ([`Sound::tap`]). None if this player can't say.
     fn audible(&self, frames: usize) -> Option<Heard>;
 }
 
@@ -338,6 +340,11 @@ impl Sound {
         if self.around.even_out.swap(on, SeqCst) != on {
             self.order(Cmd::Levels);
         }
+    }
+
+    /// Whether what's heard is kept for [`Player::audible`]: only while the visualiser's in sight.
+    pub fn tap(&self, on: bool) {
+        self.shared.tap(on);
     }
 
     /// Headphones or Bluetooth, for whoever's told where the music comes out. None: this computer's own speaker.
