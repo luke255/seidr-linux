@@ -736,6 +736,13 @@ impl Connect {
         self.hear(Heard::Is(other.id.clone(), found, vec![]));
     }
 
+    /// As if `other`'s code had been compared before.
+    #[cfg(test)]
+    pub(crate) async fn knows(&self, other: &Connect) {
+        let key = keys::fingerprint(other.identity().await.public());
+        self.p.prefs.set(Store::Device, &format!("connect_host:{}", other.id), Some(&key));
+    }
+
     /// A line to `device`, whose queue this one's in as `session`, if it's on this network. `key`: what its list on the
     /// server says is its own. None if it isn't, or won't have it: the server carries on.
     pub(crate) async fn dial_share(&self, device: &str, session: &str, key: &[u8]) -> Option<(Mouth, Ear)> {

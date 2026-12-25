@@ -110,8 +110,7 @@ impl Device {
     /// `other`, as this one sees it, having had its key compared before.
     pub async fn sees(&self, other: &Device) -> Peer {
         let peer = self.finds(other).await;
-        let key = keys::fingerprint(other.connect.identity().await.public());
-        self.prefs.set(Store::Device, &Connect::host_key_name(&peer), Some(&key));
+        self.connect.knows(&other.connect).await;
         peer
     }
 
