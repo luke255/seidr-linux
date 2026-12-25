@@ -2,8 +2,8 @@
 
 use std::collections::HashSet;
 
-use seidr_core::connect::RemoteOp;
-use seidr_core::connect::message::{QueueEntry, READY, State};
+use seidr_core::connect::message::{Guest, QueueEntry, READY, State};
+use seidr_core::connect::{RemoteOp, Takes};
 use seidr_core::queue::Context;
 use seidr_core::server::model::Song;
 
@@ -321,6 +321,50 @@ async fn one_never_met_is_trusted_when_its_picked_and_known_from_then() {
     assert!(poser.connect.visit().borrow().is_none() && key_of(&a, &peer) == known);
     let peer = a.finds(&b).await;
     assert_eq!(a.connect.play_on(Some(peer)).await, Moved::Done);
+}
+
+/// What a device that's called is asked to play, answered as if it did.
+async fn asked_to_play(calls: &tokio::net::TcpListener) -> (Guest, Mouth, Ear) {
+    let takes = Takes::network(None, true, Box::new(|_| None));
+    let identity = Identity::new(&[7; 32]).expect("a key");
+    let (stream, _) = calls.accept().await.expect("called");
+    let (mut mouth, mut ear, _) = shake(stream, Handshake::answer(takes, identity, random())).await.expect("in");
+    let Ok(Message::Hello(hello)) = ear.next().await else { panic!("no hello") };
+    mouth.say(&Message::Hello(Hello { id: "tv".into(), name: "tv".into(), ..hello })).await.expect("said");
+    let Ok(Message::Guest(guest)) = ear.next().await else { panic!("nothing to play") };
+    let state = State { session: Some(guest.session.clone()), ..State::default() };
+    mouth.say(&Message::State(Box::new(state))).await.expect("said");
+    (*guest, mouth, ear)
+}
+
+/// It has it already, and whoever answers now may not be who did then.
+// CON-164
+#[tokio::test(flavor = "multi_thread")]
+async fn a_login_isnt_sent_again_to_come_back() {
+    let server = Server::start(long).await;
+    let a = timed("a");
+    a.sign_in(&server.url(), "ann").await;
+    a.ready().await;
+    let calls = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("a port");
+    let txt = [("id", "tv"), ("n", "tv"), ("g", "1")].map(|(k, v)| (k.to_owned(), v.to_owned())).into();
+    let at = vec![std::net::Ipv4Addr::LOCALHOST.into()];
+    a.connect.hear(Heard::Is(
+        "tv".into(),
+        Found { txt, addresses: at, port: calls.local_addr().expect("one").port() },
+        vec![],
+    ));
+    let peer = a.connect.devices().borrow().first().cloned().expect("listed");
+    assert!(a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
+    let (moved, (first, ..)) = tokio::join!(a.connect.play_on(Some(peer)), async {
+        let (first, mouth, ear) = asked_to_play(&calls).await;
+        // The line stays up until it's moved.
+        until("moved", || a.connect.plays_on().borrow().is_some()).await;
+        (first, mouth, ear)
+    });
+    assert_eq!((moved, first.password.clone(), first.resume), (Moved::Done, Password::new("right"), false));
+    let (again, ..) = tokio::time::timeout(Duration::from_secs(5), asked_to_play(&calls)).await.expect("called again");
+    let expected = Guest { session: first.session, resume: true, private: first.private, ..Guest::default() };
+    assert_eq!(again, expected);
 }
 
 /// Whoever changes the queue next may be the first to see that the other device has gone on.

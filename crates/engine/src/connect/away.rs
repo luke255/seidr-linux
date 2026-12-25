@@ -448,7 +448,8 @@ impl Connect {
         Peer { guest: self.known_key(peer).is_some(), name: peer.name.clone(), ..now }
     }
 
-    /// Connects to `peer` to play there as `session`. `resume`: it's playing it already, and nothing's asked of anybody.
+    /// Connects to `peer` to play there as `session`. `resume`: it's playing it already, and nothing's asked of anybody, nor
+    /// is the login sent again.
     async fn open(self: &Arc<Self>, peer: &Peer, session: String, resume: bool, members: Vec<Member>) -> Opened {
         let Some(who) = self.p.in_use.borrow().account.clone() else { return Opened::No(None) };
         let device = || peer.name.clone();
@@ -467,18 +468,23 @@ impl Connect {
             return failed(Say::UpdateFirst { device: device() });
         }
         let login = &who.login;
-        let guest = Guest {
-            url: login.url.clone(),
-            username: login.username.clone(),
-            password: Password::new(login.password.expose()),
-            session: session.clone(),
-            resume,
-            theme: lock(&self.away.colour).clone(),
-            kid_of: login.kid_of.clone(),
-            private: !self.p.scrobbles.shares(&who),
-            members,
-            ..Guest::default()
+        // Coming back, only the session counts (Android, tvOS and here): it has the login, and if it hasn't, it isn't the
+        // one that was given it.
+        let brings = if resume {
+            Guest::default()
+        } else {
+            Guest {
+                url: login.url.clone(),
+                username: login.username.clone(),
+                password: Password::new(login.password.expose()),
+                theme: lock(&self.away.colour).clone(),
+                kid_of: login.kid_of.clone(),
+                members,
+                ..Guest::default()
+            }
         };
+        let private = !self.p.scrobbles.shares(&who);
+        let guest = Guest { session: session.clone(), resume, private, ..brings };
         if line.mouth.say(&Message::Guest(Box::new(guest))).await.is_err() {
             return failed(Say::LostConnection { device: device() });
         }

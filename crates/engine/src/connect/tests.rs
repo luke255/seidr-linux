@@ -321,8 +321,8 @@ async fn it_plays_for_another_device() {
     s.ask(RemoteOp::Shuffle { on: true }).await;
     assert_eq!((s.state.repeat, s.state.shuffle), (2, true));
 
-    // A new line for the same visit finds it as it was, and the old one still works.
-    let again = Guest { resume: true, private: true, ..first };
+    // A new line for the same visit, without the login, finds it as it was, and the old one still works.
+    let again = Guest { session: first.session, resume: true, private: true, ..Guest::default() };
     let mut t = Sender::call(&a, &peer, again).await;
     t.hear().await;
     assert_eq!(t.queue, ["x", "z", "w"]);
