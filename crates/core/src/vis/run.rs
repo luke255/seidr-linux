@@ -95,7 +95,7 @@ impl Run {
             // It ran its course without being too heavy.
             self.verdict(false);
         }
-        Some(was).filter(|_| !self.broken)
+        (!self.broken).then_some(was)
     }
 
     fn show(&mut self, preset: String) -> Option<String> {

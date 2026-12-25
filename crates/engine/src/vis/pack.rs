@@ -475,7 +475,7 @@ mod tests {
         assert_eq!(open.read(ONE.0).expect("there"), ONE.1);
         assert!(open.read("no.milk").is_ok() && !pack.presets().contains(&"no.milk".into()));
         assert_eq!(std::fs::read(open.textures.join("deep/t.jpg")).expect("a texture"), TEXTURE.1);
-        assert_eq!(desk.kept(), [pack.manifest.id.clone()]);
+        assert_eq!(desk.kept(), [pack.manifest.id.as_str()]);
         assert_eq!(desk.server.asked().len(), 2);
         let again = desk.pack();
         until(&again, State::Ready).await;

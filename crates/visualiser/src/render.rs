@@ -242,7 +242,8 @@ impl<'a> Stage<'a> {
             log::info!("{preset} won't load: {why}");
             self.run.failed();
         } else {
-            log::debug!("{preset}, in {} ms", begun.elapsed().as_millis());
+            let how = if blend { "blended in" } else { "cut to" };
+            log::info!("{how} {preset}, read in {} ms", begun.elapsed().as_millis());
             self.on = Some(preset.to_owned());
         }
         let known = self.setup.vis.level_of(preset, self.tune.is_quality_first());
