@@ -215,6 +215,8 @@ pub fn library(window: &Window) -> Page {
     let (d, e) = (again(Library::show_downloaded), again(Library::show_playlists));
     this.going.keep(follow(engine.downloads.watch(), move |_| d()));
     this.going.keep(follow(library.playlist_songs(), move |_| e()));
+    let f = again(Library::show_playlists);
+    this.going.keep(follow(library.folders(), move |_| f()));
     collection::keep_fresh(&page, &this, |this| &this.going, Which::Other, None, load);
     page
 }
@@ -339,6 +341,11 @@ impl Library {
             this.shelves.iter().for_each(Shelf::to_top);
         });
         self.here.connect_toggled(move |_| filtered());
+        if let Some(window) = self.window.upgrade() {
+            // A folder's page goes by it as well.
+            window.state().set_only_downloaded(false);
+            window.state().bind_property("only-downloaded", &self.here, "active").bidirectional().build();
+        }
         let pressed = on(|this| {
             if let Ok(engine) = backend::engine() {
                 engine.choices.set_grid(!this.chosen.borrow().grid);
@@ -557,11 +564,16 @@ impl Library {
         let lines = playlists.ready().map(|all| {
             // The guest account has none of its own.
             let others = self.guest() || (self.chosen.borrow().shared && self.has_shared());
-            let wanted: Vec<Playlist> = all.iter().filter(|p| library.is_others(p) == others).cloned().collect();
+            let folders = library.folders().borrow().clone();
+            // What's in a folder is on its page, but a search finds it from here.
+            let top = |p: &Playlist| !query.trim().is_empty() || folders.parent(&p.id).is_none();
+            let wanted: Vec<Playlist> =
+                all.iter().filter(|p| library.is_others(p) == others && top(p)).cloned().collect();
             let stock = library.stock().borrow().clone();
             let counts = line::built_in(library, others);
             let built: Vec<Stock> = counts.keys().copied().collect();
-            let (played, loved) = (engine.plays.watch().borrow().clone(), library.loved().borrow().newest.clone());
+            let (played, loved) =
+                (folders.last_played(&engine.plays.watch().borrow()), library.loved().borrow().newest.clone());
             let sort = self.chosen.borrow().playlists;
             let (here, songs) = (engine.downloads.shown(), library.playlist_songs().borrow().clone());
             let line = |l: Listed| match l {
@@ -570,9 +582,11 @@ impl Library {
                     // Every song of it may be here for some other reason.
                     let whole = on || songs.get(&p.id).is_some_and(|ids| here.has_all(ids.iter()));
                     // A card has room for only one of the two.
-                    let subtitle = p.owner.clone().filter(|_| others && grid);
-                    let line = line::playlist(&p, others);
-                    Line { subtitle: subtitle.unwrap_or(line.subtitle), here: whole, ..line }
+                    let subtitle = p.owner.clone().filter(|_| others).or_else(|| folders.path(&p.id)).filter(|_| grid);
+                    let line = line::playlist(&p, others, &folders);
+                    let line = Line { subtitle: subtitle.unwrap_or(line.subtitle), here: whole, ..line };
+                    // Something in a folder may be here, though not all of it.
+                    (whole || folders.is_folder(&p.id), line)
                 }
                 Listed::BuiltIn(s) => {
                     let loved = (s == Stock::Loved).then(|| library.loved().borrow().songs.clone());
@@ -583,14 +597,15 @@ impl Library {
                     let line = line::stock(s, count);
                     // Loved is where it is, whether or not there's anything in it.
                     let subtitle = if count > 0 { line.subtitle } else { tr!(library_playlist).into() };
-                    Line { here: whole, subtitle, ..line }
+                    (whole, Line { here: whole, subtitle, ..line })
                 }
             };
             let sorted = sort.sort(&wanted, &played, &built, loved.as_deref(), compare_names);
             sorted
                 .into_iter()
                 .map(line)
-                .filter(|line| (!only || line.here) && find::matches(&line.title, &query))
+                .filter(|(shows, line)| (!only || *shows) && find::matches(&line.title, &query))
+                .map(|(_, line)| line)
                 .collect()
         });
         self.fill(Part::Playlists, state_of(&playlists), lines);

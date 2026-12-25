@@ -4840,3 +4840,27 @@ msgstr "Kuvat"
 msgctxt "clean_off_said"
 msgid "Clean mode is off"
 msgstr "Siisti tila on pois käytöstä"
+
+#. Title of a question: saving a smart playlist's rules, which were changed by another app or device meanwhile
+#: linux
+msgctxt "smart_conflict_title"
+msgid "These rules changed elsewhere"
+msgstr "Näitä sääntöjä muutettiin muualla"
+
+#. Under smart_conflict_title. Overwrite and Load theirs are the two buttons
+#: linux
+msgctxt "smart_conflict_body"
+msgid "Overwrite saves yours in their place. Load theirs drops what you changed here."
+msgstr "Korvaa tallentaa omasi niiden tilalle. Lataa muut hylkää täällä tekemäsi muutokset."
+
+#. Button: save my rules over those changed elsewhere
+#: linux
+msgctxt "smart_overwrite"
+msgid "Overwrite"
+msgstr "Korvaa"
+
+#. Button: show the rules as they were changed elsewhere, and drop mine
+#: linux
+msgctxt "smart_load_theirs"
+msgid "Load theirs"
+msgstr "Lataa muut"

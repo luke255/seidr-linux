@@ -740,10 +740,11 @@ impl Versions {
         self.db.with(|c| c.query_row(&sql, [&self.owner, playlist], version).optional()).map_err(failed)
     }
 
-    /// Every playlist with a version kept.
-    pub fn playlists(&self) -> Result<HashSet<String>, StoreError> {
-        let sql = "SELECT DISTINCT playlist_id FROM playlist_version WHERE owner = ?";
-        self.db.with(|c| all(c, sql, [&self.owner], |r| r.get(0))).map_err(failed)
+    /// The newest of every playlist: its id, whose it is, and whether that's gone.
+    pub fn newest_of_each(&self) -> Result<Vec<(i64, String, bool)>, StoreError> {
+        let sql = "SELECT id, playlist_id, deleted_at IS NOT NULL FROM playlist_version WHERE id IN
+            (SELECT MAX(id) FROM playlist_version WHERE owner = ? GROUP BY playlist_id)";
+        self.db.with(|c| all(c, sql, [&self.owner], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))).map_err(failed)
     }
 
     /// The last of each deleted playlist, the latest to go first.
@@ -1078,7 +1079,11 @@ mod tests {
         // However old, the newest stays.
         luke.drop_older_than(100).expect("drops");
         assert_eq!((songs(&luke), songs(&sam)), (vec![2], vec![2, 1, 0]));
-        assert_eq!(luke.playlists().expect("reads"), set("p q"));
+        let playlists = |v: &Versions| {
+            let all = v.newest_of_each().expect("reads");
+            all.into_iter().map(|(_, playlist, _)| playlist).collect::<HashSet<_>>()
+        };
+        assert_eq!(playlists(&luke), set("p q"));
 
         luke.set_deleted(q, Some(50)).expect("marked");
         assert_eq!(luke.deleted().expect("reads")[0].rules.as_deref(), Some("{}"));
@@ -1086,9 +1091,9 @@ mod tests {
         assert!(luke.deleted().expect("reads").is_empty());
         luke.set_deleted(q, Some(50)).expect("marked");
         luke.drop_deleted_before(50).expect("not yet");
-        assert_eq!(luke.playlists().expect("reads"), set("p q2"));
+        assert_eq!(playlists(&luke), set("p q2"));
         luke.drop_deleted_before(51).expect("drops");
-        assert_eq!(luke.playlists().expect("reads"), set("p"));
+        assert_eq!(playlists(&luke), set("p"));
         luke.clear().expect("cleared");
         assert_eq!((songs(&luke), songs(&sam)), (vec![], vec![2, 1, 0]));
     }

@@ -92,6 +92,11 @@ as it is now. The rules are `core::sync::edits`. The page's own list is never th
 - **A write that may have landed** (`Error::maybe_done`) is marked `tried`, with how the playlist looked before, so the next go
   can see whether it did rather than do it twice.
 - Reordering and undoing a removal are the only ones that send a whole list, and only over the exact list that was seen.
+- **Rules** (`editor/smart.rs`) are saved only over the rules that were seen, never queued; a page is given theirs on a conflict.
+- **Folders** (`editor/folders.rs`, rules in `core::folders`) are smart playlists with a comment of ours. `library.folders()` is the
+  tree, with the names the server has; `library.playlists()` has short ones, so write names through the editor only. `is_plain`: never
+  plays, from anywhere.
+- **History** (`engine.history`) keeps each earlier version of the user's own playlists, and those deleted, on this device.
 - Its picture: `library.set_picture`. Which have one, and whether the server takes them: `library.pictures()`.
 
 ## The queue

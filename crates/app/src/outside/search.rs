@@ -111,7 +111,9 @@ async fn icon(engine: Option<&Engine>, cover: Option<String>) -> Option<glib::Va
 async fn find(engine: &Engine, words: &[String]) -> Vec<String> {
     let mut found = vec![];
     let playlists = engine.library.playlists().borrow().clone().unwrap_or_default();
-    for p in playlists.iter().filter(|p| matches(&p.name, words)).take(MOST) {
+    // Choosing one plays it, which a folder that only keeps its playlists together doesn't.
+    let folders = engine.library.folders().borrow().clone();
+    for p in playlists.iter().filter(|p| matches(&p.name, words) && !folders.is_plain(&p.id)).take(MOST) {
         let about = tr!(library_playlist).to_owned();
         found.push((format!("pl:{}", p.id), Found { name: p.name.clone(), about, cover: p.cover_art.clone() }));
     }

@@ -4814,3 +4814,27 @@ msgstr "사진"
 msgctxt "clean_off_said"
 msgid "Clean mode is off"
 msgstr "클린 모드가 꺼져 있음"
+
+#. Title of a question: saving a smart playlist's rules, which were changed by another app or device meanwhile
+#: linux
+msgctxt "smart_conflict_title"
+msgid "These rules changed elsewhere"
+msgstr "다른 곳에서 규칙이 변경되었습니다"
+
+#. Under smart_conflict_title. Overwrite and Load theirs are the two buttons
+#: linux
+msgctxt "smart_conflict_body"
+msgid "Overwrite saves yours in their place. Load theirs drops what you changed here."
+msgstr "덮어쓰기는 내 규칙으로 바꿔 저장합니다. 바뀐 규칙 불러오기는 여기서 변경한 내용을 버립니다."
+
+#. Button: save my rules over those changed elsewhere
+#: linux
+msgctxt "smart_overwrite"
+msgid "Overwrite"
+msgstr "덮어쓰기"
+
+#. Button: show the rules as they were changed elsewhere, and drop mine
+#: linux
+msgctxt "smart_load_theirs"
+msgid "Load theirs"
+msgstr "바뀐 규칙 불러오기"

@@ -215,3 +215,18 @@ box.timing { padding: 9px 12px; border-radius: 12px; }
 .queue .handle { padding: 12px; }
 .queue button.remove { opacity: 0; }
 .queue row:hover button.remove:not(.never), .queue row:focus-within button.remove:not(.never) { opacity: 1; }
+
+/* A smart playlist's groups of rules, one in another: each the other shade from what it's in. */
+.rule-group { border-radius: 12px; }
+.rule-group .rule-group { padding: 6px; }
+.rule-group.odd { background-color: color-mix(in srgb, currentColor 9%, transparent); }
+.rule-group .rule-group.even { background-color: var(--view-bg-color); }
+.form { padding: 12px 12px 24px; }
+.version { padding: 12px; }
+.items .tick { padding: 8px; min-height: 32px; }
+.items .tick > box { margin: 0 8px; }
+.note { padding: 6px 18px; }
+
+/* A folder's playlists. */
+.tiles { padding: 6px 0 12px; }
+.tiles > flowboxchild { border-radius: 12px; padding: 0; }

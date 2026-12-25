@@ -1,16 +1,18 @@
-//! Which playlists have a picture of their own, and which are smart: only Navidrome's own API says.
+//! Which playlists have a picture of their own, which are smart, and what's in the folders: only Navidrome's own API says.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use seidr_core::server::Error;
+use seidr_core::folders::{self, Listed};
+use seidr_core::server::{Error, native};
 use tokio::sync::watch;
 
 use super::{Library, State, set};
 use crate::db::{Prefs, Store, own};
+use crate::server::Client;
 use crate::session::Who;
 
-/// Playlist ids.
+/// Playlist ids, as last listed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Pictures {
     /// These show it; the rest are a mosaic of their covers.
@@ -18,28 +20,42 @@ pub struct Pictures {
     pub smart: Arc<BTreeSet<String>>,
     /// The server takes pictures for playlists (Navidrome 0.61 or later), which is where people's are kept too.
     pub taken: bool,
+    /// It's Navidrome, so smart playlists and folders can be made.
+    pub native: bool,
+    /// What each folder's rules name.
+    pub(super) folders: Arc<Listed>,
 }
 
 const OWN: &str = "playlist_pictures";
 const SMART: &str = "smart_playlists";
 const TAKEN: &str = "takes_pictures";
+const NATIVE: &str = "navidrome";
+const FOLDERS: &str = "playlist_folders";
 
 impl Pictures {
     /// As last seen, so a page opens offline as it was.
-    pub(super) fn of(who: Option<&Who>, prefs: &Prefs) -> Pictures {
-        let kept = |name| {
-            let ids = who.and_then(|w| prefs.get(Store::Device, &own(name, w)));
-            Arc::new(ids.and_then(|ids| serde_json::from_str(&ids).ok()).unwrap_or_default())
-        };
-        let taken = who.is_some_and(|w| prefs.get(Store::Device, &own(TAKEN, w)).is_some());
-        Pictures { own: kept(OWN), smart: kept(SMART), taken }
+    pub(crate) fn kept(who: Option<&Who>, prefs: &Prefs) -> Pictures {
+        fn read<T: Default + serde::de::DeserializeOwned>(text: Option<String>) -> Arc<T> {
+            Arc::new(text.and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default())
+        }
+        let text = |name| who.and_then(|w| prefs.get(Store::Device, &own(name, w)));
+        Pictures {
+            own: read(text(OWN)),
+            smart: read(text(SMART)),
+            taken: text(TAKEN).is_some(),
+            native: text(NATIVE).is_some(),
+            folders: read(text(FOLDERS)),
+        }
     }
 
     fn keep(&self, who: &Who, prefs: &Prefs) {
         for (name, ids) in [(OWN, &self.own), (SMART, &self.smart)] {
             prefs.set(Store::Device, &own(name, who), serde_json::to_string(&**ids).ok().as_deref());
         }
-        prefs.set(Store::Device, &own(TAKEN, who), self.taken.then_some("1"));
+        prefs.set(Store::Device, &own(FOLDERS, who), serde_json::to_string(&*self.folders).ok().as_deref());
+        for (name, on) in [(TAKEN, self.taken), (NATIVE, self.native)] {
+            prefs.set(Store::Device, &own(name, who), on.then_some("1"));
+        }
     }
 }
 
@@ -54,30 +70,50 @@ impl Library {
 
     pub(super) async fn refresh_pictures(&self) -> Result<(), Error> {
         let client = self.client()?;
-        let asked = match client.native() {
-            Ok(native) => native.playlists().await,
-            Err(e) => Err(e),
-        };
-        let found = match asked {
-            Ok(all) => {
-                let ids = |keep: fn(&seidr_core::server::native::Playlist) -> bool| {
-                    Arc::new(all.list.iter().filter(|p| keep(p)).map(|p| p.id.clone()).collect())
-                };
-                Pictures { own: ids(|p| p.has_picture), smart: ids(|p| p.rules.is_some()), taken: all.takes_pictures }
+        match self.list_natively(&client).await {
+            Err(Error::NotNavidrome) => {
+                self.found(client.who(), |old| Pictures { folders: old.folders.clone(), ..Pictures::default() });
+                Ok(())
             }
-            Err(Error::NotNavidrome) => Pictures::default(),
-            Err(e) => return Err(e),
+            asked => asked.map(drop),
+        }
+    }
+
+    /// Every playlist as Navidrome's own API has it, and what that shows is noted.
+    pub(crate) async fn list_natively(&self, client: &Client) -> Result<Vec<native::Playlist>, Error> {
+        let all = client.native()?.playlists().await?;
+        let ids = |keep: fn(&native::Playlist) -> bool| {
+            Arc::new(all.list.iter().filter(|p| keep(p)).map(|p| p.id.clone()).collect())
+        };
+        let found = Pictures {
+            own: ids(|p| p.has_picture),
+            smart: ids(|p| p.rules.is_some()),
+            taken: all.takes_pictures,
+            native: true,
+            folders: Arc::new(folders::listed(&all.list)),
         };
         let who = client.who();
+        if who.id().is_some() {
+            self.p.bus.hooks().iter().for_each(|h| h.rules(who, &all.list));
+        }
+        self.found(who, |_| found);
+        Ok(all.list)
+    }
+
+    fn found(&self, who: &Who, new: impl FnOnce(&Pictures) -> Pictures) {
         self.land(who, |s| {
-            if s.pictures == found {
+            let new = new(&s.pictures);
+            if s.pictures == new {
                 return;
             }
-            found.keep(who, &self.p.prefs);
-            s.pictures = found;
+            new.keep(who, &self.p.prefs);
+            let moved = s.pictures.folders != new.folders;
+            s.pictures = new;
             self.publish_pictures(s);
+            if moved {
+                self.publish_playlists(s);
+            }
         });
-        Ok(())
     }
 
     /// Makes `jpeg` the playlist's picture, or with None, takes its own off so that the mosaic shows again.
