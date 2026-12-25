@@ -35,7 +35,7 @@ LIB-204	built	A2-accounts	GNOME's accent to green and back in the app itself (dr
 LIB-207	built	A4-colours	core palette tests every_choice_can_be_read and the_choices_are_androids_to_the_bit: 16 choices x 36 roles equal to Android's own Palette.kt run on a JVM
 LIB-208	built	A4-colours	core palette tests red_art_gets_red_not_salmon, the_choices_are_androids_to_the_bit
 LIB-209	built	A4-colours	core palette tests extremes_are_black_and_white, lighter_tones_are_brighter, lch_round_trips, the_maths_is_androids (vectors recorded from Android's code)
-LIB-212	blocked	A2-accounts	Waiting for G1 to measure album pages in Sysprof. Done: pages and the bar follow; 6 late frames of 916 in the gallery
+LIB-212	blocked	A2-accounts	Waiting for phase E to measure album pages in Sysprof. Done: pages and the bar follow; 6 late frames of 916 in the gallery
 LIB-213	built	A4-colours	72 covers through GTK's decoder against an emulation of Android's (libjpeg quarter size, then bilinear), not a phone: both hues within 5 degrees on 67 of 71 coloured ones; 04 is 11 off, 15's background 16, 43 swaps its two colours, 68 picks another. Same pixels in give the same colours (20,000 pictures)
 LIB-214	built	A4-colours	core palette tests dominant_hue_wins, vivid_colour_beats_slightly_larger_muted_one, monochrome_art_keeps_app_theme, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-215	built	A4-colours	core palette tests one_vivid_colour_on_neutral_art_is_a_splash, not_splashes, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
@@ -285,7 +285,7 @@ SET-071	blocked	A2-accounts	Waiting for B7
 SET-072	built	A2-accounts	As ACC-073
 SET-073	built	A2-accounts	As ACC-038
 SET-075	built	A2-accounts	Dropped: no migration code
-SET-082	blocked	A2-accounts	Waiting for C1 (Bluetooth) and G1. Done: wayland, fallback-x11, ipc, dri, network; keyring by its portal
+SET-082	blocked	A2-accounts	Waiting for C1 (Bluetooth) and phase E. Done: wayland, fallback-x11, ipc, dri, network; keyring by its portal
 SET-083	built	A2-accounts	driver: a second launch exits 0, the first stays
 SET-092	blocked	A2-accounts	Waiting for C1 (codes to compare). Done: one of picker, Log in, code, keyring or app; certificate offer and link over them, but never over a code
 PLY-001	built	A3-sound	quick.rs: a downloaded song plays from disk, an unapproved one is never asked for, offline fails at once
