@@ -41,7 +41,7 @@ impl Faces {
             id: a.id.clone(),
             name: a.name().to_owned(),
             locked: a.locked,
-            picture: picture(a),
+            picture: picture::of(engine, a),
             colour: colour(engine, now, a),
         };
         Self {

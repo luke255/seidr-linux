@@ -16,6 +16,7 @@ use super::{
     play,
 };
 use crate::{
+    accounts::picture,
     backend,
     state::Kind,
     widgets::{
@@ -238,6 +239,9 @@ pub fn entries(window: &Window, song: &Song, key: &str) -> gio::Menu {
     }
     if let Some(id) = &song.artist_id {
         add(tr!(menu_go_to_artist), "nav.open", &Route::Artist(id.clone()).to_string());
+    }
+    if let Some(entry) = picture::entry(window, song.cover_art.as_deref()) {
+        part.append_item(&entry);
     }
     part
 }

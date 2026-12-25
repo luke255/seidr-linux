@@ -12,6 +12,7 @@ mod login;
 mod pad;
 mod password;
 mod picker;
+pub mod picture;
 mod sign_out;
 #[cfg(devel)]
 pub mod stdin;
@@ -64,6 +65,7 @@ pub fn follow(window: &Window) {
         }
     };
     let (mut now, mut unprotected) = (engine.accounts.watch(), engine.accounts.secrets().unprotected());
+    let mut pictures = engine.avatars.news();
     DRAWN.with(|d| d.take());
     let engine = Rc::downgrade(&engine);
     let state = window.state().downgrade();
@@ -76,6 +78,13 @@ pub fn follow(window: &Window) {
             if unprotected.changed().await.is_err() {
                 return;
             }
+        }
+    });
+    let weak = window.downgrade();
+    glib::spawn_future_local(async move {
+        while pictures.changed().await.is_ok() {
+            let Some(window) = weak.upgrade() else { return };
+            draw(&window);
         }
     });
     let window = window.downgrade();
@@ -183,14 +192,9 @@ fn shown(engine: &Engine, now: &Now, a: &accounts::Account) -> state::Account {
         name: a.name().to_owned(),
         server: Some(a.server().to_owned()),
         kind,
-        picture: picture(a),
+        picture: picture::of(engine, a),
         colour: colour(engine, now, a),
     }
-}
-
-/// `a`'s own picture.
-fn picture(_: &accounts::Account) -> Option<gtk::gdk::Paintable> {
-    None
 }
 
 /// What `a`'s initial is on.
@@ -202,7 +206,7 @@ fn colour(engine: &Engine, now: &Now, a: &accounts::Account) -> Choice {
 fn avatar_of(engine: &Engine, a: &accounts::Account, size: i32) -> adw::Avatar {
     let avatar = avatar::new(size);
     let colour = colour(engine, &engine.accounts.watch().borrow(), a);
-    avatar::show(&avatar, a.name(), colour, picture(a).as_ref());
+    avatar::show(&avatar, a.name(), colour, picture::of(engine, a).as_ref());
     avatar
 }
 
@@ -267,6 +271,7 @@ pub fn fill(preferences: &Rc<Preferences>, kind: Option<Kind>) {
     let who = link(tr!(accounts_switch), tr!(accounts_switch_hint), "system-users-symbolic");
     who.set_action_name(Some("win.who"));
     preferences.add(Part::Accounts, &who, Shown::Always);
+    picture::fill(preferences, kind);
     if kind != Some(Kind::Guest) {
         lock::fill(preferences);
     }

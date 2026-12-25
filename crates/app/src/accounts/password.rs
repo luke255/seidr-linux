@@ -36,11 +36,19 @@ impl Password {
             .justify(gtk::Justification::Center)
             .css_classes(["title-2"])
             .build();
+        // Wrapping as wide as the dialog is, or it's made too short for them.
         let body = super::centred(words.body, &[]);
+        body.set_max_width_chars(36);
         let entry = adw::PasswordEntryRow::builder().title(words.label).build();
         let group = adw::PreferencesGroup::new();
         group.add(&entry);
-        let error = gtk::Label::builder().wrap(true).xalign(0.0).visible(false).css_classes(["error"]).build();
+        let error = gtk::Label::builder()
+            .wrap(true)
+            .max_width_chars(36)
+            .xalign(0.0)
+            .visible(false)
+            .css_classes(["error"])
+            .build();
         let face = gtk::Stack::new();
         face.add_named(&gtk::Label::new(Some(words.go)), Some("label"));
         face.add_named(&adw::Spinner::new(), Some("busy"));

@@ -48,7 +48,14 @@ fn a_link_has_the_file_and_its_password() {
     let file = URL_SAFE_NO_PAD.encode(NOW);
     assert_eq!(in_link(&link(&file)), Some((NOW.to_vec(), "se&cret".into())));
     assert!(in_link(&format!("seidr-cert://client-cert?p12={file}")).is_some_and(|(_, p)| p.is_empty()));
-    for bad in ["seidr-cert://client-cert", "https://client-cert/?p12=AAAA", "seidr-cert://other?p12=AAAA", &link("***"), "", &link(&"A".repeat(MOST * 2))] {
+    for bad in [
+        "seidr-cert://client-cert",
+        "https://client-cert/?p12=AAAA",
+        "seidr-cert://other?p12=AAAA",
+        &link("***"),
+        "",
+        &link(&"A".repeat(MOST * 2)),
+    ] {
         assert!(in_link(bad).is_none(), "{}", &bad[..bad.len().min(60)]);
     }
 }

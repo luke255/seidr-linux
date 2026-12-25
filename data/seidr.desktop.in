@@ -3,11 +3,12 @@ Type=Application
 Name=@NAME@
 GenericName=Music Player
 Comment=Play the music on your Navidrome server
-Exec=seidr
+Exec=seidr %u
 Icon=@APP_ID@
 Terminal=false
 Categories=GNOME;GTK;AudioVideo;Audio;Player;
 Keywords=music;audio;player;Navidrome;Subsonic;Seidr;
+MimeType=x-scheme-handler/seidr-cert;
 StartupNotify=true
 Actions=play;
 

@@ -10,8 +10,8 @@ use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 
 use crate::accounts::Accounts;
-use crate::bus::{Bus, Edited, SyncAsk};
 use crate::avatars::Avatars;
+use crate::bus::{Bus, Edited, SyncAsk};
 use crate::choices::Choices;
 use crate::client_cert::ClientCert;
 use crate::cover_files::CoverFiles;

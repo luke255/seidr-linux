@@ -11,6 +11,7 @@ mod banner;
 mod browse;
 mod clock;
 mod config;
+mod framing;
 #[cfg(feature = "gallery")]
 mod gallery;
 mod nav;

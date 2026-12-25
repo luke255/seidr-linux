@@ -26,6 +26,7 @@ pub mod names;
 pub mod online_lyrics;
 pub mod outside;
 pub mod palette;
+pub mod picture_frame;
 pub mod plays;
 pub mod queue;
 pub mod route;

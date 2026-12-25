@@ -80,6 +80,11 @@ async fn off_thread(
         .unwrap_or_else(|_| Err(glib::Error::new(gio::IOErrorEnum::Failed, "reading a cover's colours panicked")))
 }
 
+/// The colours of a picture that's nobody's cover. Slow: not on the main thread.
+pub fn look_at(texture: &gdk::Texture) -> Result<ArtLook, glib::Error> {
+    look_of(texture, Format::Other)
+}
+
 pub(super) fn look_of(texture: &gdk::Texture, format: Format) -> Result<ArtLook, glib::Error> {
     let mut download = gdk::TextureDownloader::new(texture);
     download.set_format(gdk::MemoryFormat::R8g8b8a8);

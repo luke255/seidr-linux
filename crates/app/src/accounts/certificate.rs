@@ -27,7 +27,8 @@ pub fn fill(preferences: &Rc<Preferences>) {
     let mut chosen = engine.client_cert.chosen();
     let row = adw::ActionRow::builder().title(tr!(settings_client_cert)).use_markup(false).build();
     row.add_prefix(&gtk::Image::from_icon_name("application-certificate-symbolic"));
-    let import = link(tr!(settings_client_cert_import), tr!(settings_client_cert_import_hint), "document-open-symbolic");
+    let import =
+        link(tr!(settings_client_cert_import), tr!(settings_client_cert_import_hint), "document-open-symbolic");
     let stop = adw::ButtonRow::builder().title(tr!(settings_client_cert_remove)).build();
     stop.add_css_class("destructive-action");
     import.connect_activated(glib::clone!(
@@ -74,7 +75,8 @@ fn choose(over: &impl IsA<gtk::Widget>, say: impl Fn(&str) + 'static) {
     all.set_name(Some("*"));
     let filters = gio::ListStore::new::<gtk::FileFilter>();
     filters.extend_from_slice(&[likely, all]);
-    let files = gtk::FileDialog::builder().title(tr!(settings_client_cert_import)).modal(true).filters(&filters).build();
+    let files =
+        gtk::FileDialog::builder().title(tr!(settings_client_cert_import)).modal(true).filters(&filters).build();
     let over = over.clone().upcast::<gtk::Widget>();
     glib::spawn_future_local(async move {
         let window = over.root().and_downcast::<gtk::Window>();
@@ -105,12 +107,7 @@ async fn read(file: &gio::File) -> Option<Vec<u8>> {
 
 fn ask_password(over: &gtk::Widget, bytes: Vec<u8>, file: Option<String>, say: impl Fn(&str) + 'static) {
     let body = tr!(cert_password_message, file = file.as_deref().unwrap_or(".p12"));
-    let words = Words {
-        title: tr!(cert_password_title),
-        body: &body,
-        label: tr!(cert_password),
-        go: tr!(cert_import),
-    };
+    let words = Words { title: tr!(cert_password_title), body: &body, label: tr!(cert_password), go: tr!(cert_import) };
     let say = Rc::new(say);
     let asking = Password::new(&words, true, move |asking, password| {
         let Ok(engine) = backend::engine() else { return };
