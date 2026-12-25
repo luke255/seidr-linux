@@ -117,7 +117,7 @@ LIB-059	built	A2-accounts	hearts read library.loved(); loved from Search, filled
 LIB-060	built	A2-accounts	loved; offline it goes back and says why (driver)
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	built	A2-accounts	on album, artist and playlist pages (A5), where the server takes it
-LIB-065	blocked	A1-library	Waiting for B5's history to add its Hook. Done: Hook::listed and seen, only for what the server itself said; library/tests.rs history_hears_of_what_the_server_says_and_nothing_else
+LIB-065	built	B5-smart	engine history.rs Hook; missing and changed ones noticed: its tests, tests/navidrome.rs
 LIB-066	built	A1-library	library.search, never kept (server/screens.rs); library/tests.rs searches_and_an_artists_best_known and a_kids_lists_are_as_long_as_anybodys; real Navidrome, the_library
 LIB-067	built	A1-library	library.top_songs; library/tests.rs searches_and_an_artists_best_known: ten by name, and a failure gives none
 LIB-068	blocked	A2-accounts	Waiting for B7 to bring devices together with take. Done: recorded by everything that plays one
@@ -404,7 +404,7 @@ LIB-132	built	A5-pages	driver on nd.py as alice: typing anywhere opens it, 'ju' 
 LIB-134	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
 LIB-135	built	A5-pages	driver on nd.py as alice: lists come by themselves; engine.reloads and Try again per tab (failure not forced)
 LIB-136	built	B34-playlists	Ctrl+N and + in Library; driven
-LIB-137	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
+LIB-137	built	B5-smart	edit new_playlist; driven: the editor opens, and nothing's made until Create
 LIB-139	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
 LIB-140	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
 LIB-141	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
@@ -430,7 +430,7 @@ LIB-164	built	A5-pages	driver on nd.py as alice: Shuffle on Juniper Vale played;
 LIB-166	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-167	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-168	built	B34-playlists	core rights.rs tests; own and other people's menus seen
-LIB-169	blocked	B34-playlists	Waiting for C5 (Share as picture) and B5 (Edit rules, Earlier versions). Done: the other ten, in order; driven
+LIB-169	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: all the others, in order; driven
 LIB-170	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-171	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-172	built	B34-playlists	playlist.rs, widgets/reorder.rs; driven with the mouse and keys, leaving too
@@ -440,8 +440,8 @@ LIB-175	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-176	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-177	built	B34-playlists	edit/mod.rs copy; tests/navidrome.rs changes_playlists_and_makes_its_own; not driven in the app
 LIB-178	built	B34-playlists	edit/picture.rs; driven
-LIB-179	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
-LIB-180	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
+LIB-179	built	B5-smart	playlist.rs offer, app history.rs; driven
+LIB-180	built	B5-smart	playlist.rs offer, smart/mod.rs; driven
 LIB-181	blocked	A5-pages	Waiting for D3. Done: no star, ranked order, short name
 LIB-182	built	A5-pages	driver on nd.py as alice: three songs added elsewhere to an open playlist: 33 songs, in place. A rename alone sends no event from Navidrome: it comes with the next look
 LIB-183	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
@@ -593,7 +593,7 @@ ACC-007	built	B2-downloads	folders.rs, music/<pool>/; a second server not driven
 ACC-009	blocked	B6-kids	Waiting for B7 (synced settings), C1 and D3. Done: the hook, live events, lists, queue, sync, lyrics timing, kids' rules, clean mode and reports
 ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
 ACC-010	built	B34-playlists	editor/tests.rs: edits stay with the account that made them; passes and downloads too
-ACC-033	blocked	B2-downloads	Waiting for B5, B7 and C1. Done: downloads, claims, edits, plays, lyrics timing, login; driven
+ACC-033	blocked	B2-downloads	Waiting for B7 and C1. Done: history, downloads, claims, edits, plays, lyrics timing, login; driven
 LIB-042	built	B6-kids	kids.rs Follow::playlists: a pass for a kid, a refresh for clean mode; driver on nd.py: as SYN-075
 LIB-056	built	B2-downloads	library.warm after each pass; driven offline
 LIB-057	built	B2-downloads	library/tests.rs what_was_seen_is_there_at_once_with_no_server; marks seen
@@ -976,3 +976,87 @@ SMT-102	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits
 SMT-103	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-104	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-105	built	B6-reports	reports.rs: the block asks who is in use, and isn't for a visitor. Untested until C1 plays for one
+SET-051	built	B5-smart	app history.rs, preferences/lists.rs; deleted here, copied back with its history: driven. Settings closes and it opens as a page
+SMT-001	built	B5-smart	library/pictures.rs Pictures.native, kept per login; tests/navidrome.rs. A server that isn't Navidrome: untried on screen
+SMT-002	built	B5-smart	edit new_playlist, edit::rights; driven, and as a kid
+SMT-003	built	B5-smart	edit new_playlist, edit::rights; driven, and as a kid
+SMT-004	built	B5-smart	playlist.rs offer, say; menu and badge seen
+SMT-005	built	B5-smart	playlist.rs offer, say; menu and badge seen
+SMT-006	built	B5-smart	smart/mod.rs load; loading driven, Try again and not-smart untried
+SMT-007	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-008	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-009	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-010	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-011	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-012	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-013	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-014	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-015	built	B5-smart	core smart.rs tests; words.rs what_rules_say. Locked rows and unreadable rules unseen on screen
+SMT-016	built	B5-smart	core smart.rs tests; words.rs what_rules_say. Locked rows and unreadable rules unseen on screen
+SMT-017	built	B5-smart	core smart.rs tests; words.rs what_rules_say. Locked rows and unreadable rules unseen on screen
+SMT-018	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-019	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-020	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-021	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-022	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-023	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-024	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-025	built	B5-smart	smart/rule.rs, core smart.rs tests; date row seen, its calendar and the playlist picker unpressed
+SMT-026	built	B5-smart	smart/rule.rs, core smart.rs tests; date row seen, its calendar and the playlist picker unpressed
+SMT-027	built	B5-smart	smart/rule.rs, core smart.rs tests; date row seen, its calendar and the playlist picker unpressed
+SMT-028	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-029	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-030	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-031	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-032	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-033	built	B5-smart	core smart.rs problem; message unseen
+SMT-034	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
+SMT-035	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
+SMT-036	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
+SMT-037	built	B5-smart	docs/DECISIONS.md #17: Overwrite, Load theirs or Keep editing; Load theirs driven, Overwrite not
+SMT-038	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
+SMT-039	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
+SMT-040	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
+SMT-041	built	B5-smart	edit why_rules; messages unseen
+SMT-042	built	B5-smart	editor/smart.rs create_smart; tests_native a_new_one_without_its_rules_goes_again; driven
+SMT-043	built	B5-smart	editor; tests_native, tests/navidrome.rs. Not driven on a smart one
+SMT-044	built	B5-smart	editor; tests_native, tests/navidrome.rs. Not driven on a smart one
+SMT-045	built	B5-smart	core rights.rs who_can_change_what; as a kid: no choices in Create playlist, no row in Settings. A kid's own smart one unseen
+SMT-046	built	B5-smart	docs/DECISIONS.md #18; core smart.rs what_was_there_already_doesnt_stop_a_save
+SMT-047	built	B5-smart	docs/DECISIONS.md #18; core smart.rs what_was_there_already_doesnt_stop_a_save
+SMT-048	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-049	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-050	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-051	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-052	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-053	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-054	built	B5-smart	library warm feeds Hook::seen; not watched over 15 minutes
+SMT-055	built	B5-smart	app history.rs; core history.rs diff; list driven for rules, the empty page seen; an ordinary playlist's counts unseen
+SMT-056	built	B5-smart	app history.rs; core history.rs diff; list driven for rules, the empty page seen; an ordinary playlist's counts unseen
+SMT-057	built	B5-smart	app history.rs; core history.rs diff; list driven for rules, the empty page seen; an ordinary playlist's counts unseen
+SMT-058	built	B5-smart	edit copy_version; untried from Earlier versions
+SMT-059	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
+SMT-060	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
+SMT-061	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
+SMT-062	built	B5-smart	app history.rs, preferences/lists.rs; deleted here, copied back with its history: driven. Settings closes and it opens as a page
+SMT-063	built	B5-smart	app history.rs, preferences/lists.rs; deleted here, copied back with its history: driven. Settings closes and it opens as a page
+SMT-064	built	B5-smart	app history.rs follows engine.history.watch(); a change while it's open untried
+SMT-127	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
+SMT-128	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
+SMT-129	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
+SMT-130	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
+SMT-131	built	B5-smart	edit/folders.rs choose; dialog driven, into a new folder; into one there is only in tests_native
+SMT-132	built	B5-smart	edit/folders.rs; driven, ticked by mouse and keys
+SMT-133	built	B5-smart	edit/folders.rs; driven, ticked by mouse and keys
+SMT-134	built	B5-smart	edit/folders.rs add, core outermost; from the folder's menu untried
+SMT-135	built	B5-smart	core is_plain: page, by_name.rs, outside/search.rs; Combine songs driven. Sharing as a picture (C5) and playing elsewhere (C1) must leave a plain one out
+SMT-136	built	B5-smart	widgets/tiles.rs, playlist.rs show_inside; driven at 360 and 1280 px. The Downloaded filter inside one untried
+SMT-137	built	B5-smart	library.rs, home.rs, search.rs, line.rs; path in search driven; Downloaded with folders untried
+SMT-138	built	B5-smart	core Tree::cover, tests
+SMT-139	built	B5-smart	editor/folders.rs share_folder; tests_native, tests/navidrome.rs; not driven
+SMT-140	built	B5-smart	editor/folders.rs delete_folder; tests_native, tests/navidrome.rs; dialog not driven
+SMT-141	built	B5-smart	tests_native a_deleted_playlist_takes_its_empty_folders_and_undo_brings_them_back; driven, the server's rules looked at after
+SMT-142	built	B5-smart	tests_native a_move_cut_short_anywhere_loses_nothing, a_rename_in_a_folder_waits_offline
+SMT-143	built	B5-smart	tests_native a_folder_is_looked_at_again_after_a_change_inside
+SMT-144	built	B5-smart	As a smart playlist's; its short name from library.playlists(). Not driven
+SMT-145	built	B5-smart	edit/folders.rs can_make, core rights.rs; as a kid: neither shown

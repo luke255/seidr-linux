@@ -20,7 +20,8 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
   Setting an account with another id throws every page away and starts again.
 - **Opening a page:** `nav::open(&widget, "album:123")`, or an action `nav.open::album:123` on a button or menu. The names are
   `core::route::Route`. Whatever covers the page closes by itself. `win.library::albums` is See all.
-- **Something to lose on a page?** `page.hold(true)`, and `page.on_leave(..)` asks. Back, Escape and opening another go through it.
+- **Something to lose on a page?** `page.hold(true)`, and `page.on_leave(..)` asks. Back, Escape, opening another, closing the
+  window and Ctrl+Q go through it.
 - **A page's ⋮:** `Collection::more()` has the menu; add a section of your own.
 - **A new page:** a `Route`, and its arm in `screens::page`. A tab's first page: `screens::first`.
 - Actions other jobs add to the window: `play-pause`, `next`, `previous`, `seek` (f64), `who`, `sign-in-device`, `sign-out`.
@@ -61,6 +62,8 @@ Every page handles **all** of these:
 | --- | --- |
 | Anything whose length the server decides | `list::rows` or `list::grid` of `Item`s. Never a `ListBox` or a loop |
 | The top of an album, playlist or artist | `Hero`, as the list's `header` |
+| A few dozen cards under a hero, in the same list | `tiles::new` in `Collection::under` |
+| Cancel and Done in a header bar | `fit::button`: an icon where the words don't fit |
 | A row of cards that slides sideways | `shelf::new`; it goes away while it's empty |
 | Playlists / Artists / Albums over a page | `switcher::new` |
 | A picture | `Cover`: square, or `round` for an artist |
