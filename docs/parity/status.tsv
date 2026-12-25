@@ -117,7 +117,7 @@ LIB-059	built	A2-accounts	hearts read library.loved(); loved from Search, filled
 LIB-060	built	A2-accounts	loved; offline it goes back and says why (driver)
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	built	A2-accounts	on album, artist and playlist pages (A5), where the server takes it
-LIB-065	blocked	A1-library	Waiting for B5's history to add its Hook. Done: Hook::listed and seen, only for what the server itself said; library/tests.rs history_hears_of_what_the_server_says_and_nothing_else
+LIB-065	built	B5-smart	engine history.rs Hook; missing and changed ones noticed: its tests, tests/navidrome.rs
 LIB-066	built	A1-library	library.search, never kept (server/screens.rs); library/tests.rs searches_and_an_artists_best_known and a_kids_lists_are_as_long_as_anybodys; real Navidrome, the_library
 LIB-067	built	A1-library	library.top_songs; library/tests.rs searches_and_an_artists_best_known: ten by name, and a failure gives none
 LIB-068	built	B7-settings	Recorded by everything that plays one; brought together play by play (synced/tests.rs)
@@ -402,7 +402,7 @@ LIB-132	built	A5-pages	driver on nd.py as alice: typing anywhere opens it, 'ju' 
 LIB-134	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
 LIB-135	built	A5-pages	driver on nd.py as alice: lists come by themselves; engine.reloads and Try again per tab (failure not forced)
 LIB-136	built	B34-playlists	Ctrl+N and + in Library; driven
-LIB-137	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
+LIB-137	built	B5-smart	edit new_playlist; driven: the editor opens, and nothing's made until Create
 LIB-139	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
 LIB-140	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
 LIB-141	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
@@ -428,7 +428,7 @@ LIB-164	built	A5-pages	driver on nd.py as alice: Shuffle on Juniper Vale played;
 LIB-166	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-167	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-168	built	B34-playlists	core rights.rs tests; own and other people's menus seen
-LIB-169	blocked	B34-playlists	Waiting for C5 (Share as picture) and B5 (Edit rules, Earlier versions). Done: the other ten, in order; driven
+LIB-169	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: all the others, in order; driven
 LIB-170	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-171	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-172	built	B34-playlists	playlist.rs, widgets/reorder.rs; driven with the mouse and keys, leaving too
@@ -438,8 +438,8 @@ LIB-175	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-176	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-177	built	B34-playlists	edit/mod.rs copy; tests/navidrome.rs changes_playlists_and_makes_its_own; not driven in the app
 LIB-178	built	B34-playlists	edit/picture.rs; driven
-LIB-179	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
-LIB-180	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
+LIB-179	built	B5-smart	playlist.rs offer, app history.rs; driven
+LIB-180	built	B5-smart	playlist.rs offer, smart/mod.rs; driven
 LIB-181	blocked	A5-pages	Waiting for D3. Done: no star, ranked order, short name
 LIB-182	built	A5-pages	driver on nd.py as alice: three songs added elsewhere to an open playlist: 33 songs, in place. A rename alone sends no event from Navidrome: it comes with the next look
 LIB-183	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
@@ -592,6 +592,7 @@ ACC-009	blocked	B7-settings	Waiting for C1 and D3. Done: the hook, live events, 
 ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
 ACC-010	built	B34-playlists	editor/tests.rs: edits stay with the account that made them; passes and downloads too
 ACC-033	blocked	B7-settings	Waiting for C1 (the Connect key). Done: downloads, claims, edits, plays, lyrics timing, login, driven; settings and what was sent, tested
+ACC-033	blocked	B2-downloads	Waiting for B7 and C1. Done: history, downloads, claims, edits, plays, lyrics timing, login; driven
 LIB-042	built	B6-kids	kids.rs Follow::playlists: a pass for a kid, a refresh for clean mode; driver on nd.py: as SYN-075
 LIB-056	built	B2-downloads	library.warm after each pass; driven offline
 LIB-057	built	B2-downloads	library/tests.rs what_was_seen_is_there_at_once_with_no_server; marks seen
@@ -723,7 +724,6 @@ SYN-112	built	B2-downloads	downloads/tests.rs nothing_comes_over_a_metered_conne
 SYN-113	built	B2-downloads	downloads/tests.rs nothing_comes_over_a_metered_connection_until_its_allowed; driven
 SYN-114	built	B2-downloads	driven: refused and offline, back to queued and resumed
 SYN-115	built	B2-downloads	retry_all_failed at each pass; downloads/tests.rs a_size_the_list_has_wrong_every_time_is_taken_the_second
-SYN-116	built	B2-downloads	DECISIONS 6: own folder or a chosen one; driven through the file chooser and back
 SYN-117	built	B2-downloads	folders.rs a_songs_files_go_and_nobody_elses
 SYN-118	built	B2-downloads	driven: offline and refused, downloaded playlist played
 SYN-119	built	B2-downloads	driven: offline and refused, downloaded playlist played
@@ -746,7 +746,6 @@ SYN-165	built	B2-downloads	core downloads.rs, Android's tests ported
 SYN-166	built	B2-downloads	core downloads.rs, Android's tests ported
 SYN-167	built	B2-downloads	driven: marks, labels and switch followed the downloads
 SYN-168	built	B2-downloads	driven: marks, labels and switch followed the downloads
-SYN-169	built	B2-downloads	driven: marks, labels and switch followed the downloads
 SYN-170	built	B2-downloads	Dropped: GNOME asks nothing
 SYN-171	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-172	built	B2-downloads	Downloads page driven, wide and at 360 px
@@ -767,7 +766,6 @@ SYN-186	blocked	B2-downloads	Waiting for C5 (shared queues)
 SYN-187	built	B2-downloads	Replaced: Flatpak updates it
 SYN-188	built	B2-downloads	Dropped: nothing freezes it
 SYN-189	built	B2-downloads	DECISIONS 20: driven, the dialog counted 2 and they were deleted; plays too
-SYN-190	built	B2-downloads	core ask.rs; downloads/tests.rs a_lot_going_at_once_is_asked_about; driven: dialog and notification, Keep and Delete
 SYN-069	built	B2-downloads	every trigger below asks by bus.sync
 SYN-070	built	B2-downloads	downloads/tests.rs every_start_is_followed_by_a_pass; driven, 10 starts of 10; on coming back once a minute at most, not watched
 SYN-071	built	B2-downloads	the pages call bus.sync_source, and it is ignored when not downloaded; not driven
@@ -851,7 +849,6 @@ SYN-156	built	B34-playlists	editor/tests.rs; removed and added offline, killed, 
 SYN-157	built	B34-playlists	editor/tests.rs; removed and added offline, killed, back online: each sent once
 SYN-158	built	B34-playlists	Built by an earlier job: scrobbles.rs; tests/sound/plays.rs
 SYN-159	built	B34-playlists	Built by an earlier job: scrobbles.rs; tests/sound/plays.rs
-SYN-160	built	B34-playlists	editor/tests.rs an_edit_is_whoevers_made_it_and_goes_with_them; scrobbles.rs
 ACC-047	built	A2-accounts	Settings row, its three hints, behind Advanced, never for the guest (driver)
 ACC-048	built	A2-accounts	chosen twice, a mismatch starts over (driver)
 ACC-049	built	A2-accounts	asks Change or Remove lock, without the old code (dialog built; driver only changed it from off)
@@ -1058,3 +1055,174 @@ SET-119	blocked	B7-settings	Waiting for D2's projectM, presets and textures, and
 SET-122	blocked	B7-settings	Waiting for the public address: website and issue link. Done: the About window, with troubleshooting details to copy
 SET-124	blocked	B7-settings	Waiting for the public address: Report an issue. Done and driven: Save wrote seidr-log.txt with the same text, cancelling nothing; Copy
 SET-126	blocked	B7-settings	Waiting for C1: 'Playing for a guest'. Done: the rest; with the server hanging it opened after 5 s and said unreachable
+SET-051	built	B5-smart	app history.rs, preferences/lists.rs; deleted here, copied back with its history: driven. Settings closes and it opens as a page
+SMT-001	built	B5-smart	library/pictures.rs Pictures.native, kept per login; tests/navidrome.rs. A server that isn't Navidrome: untried on screen
+SMT-002	built	B5-smart	edit new_playlist, edit::rights; driven, and as a kid
+SMT-003	built	B5-smart	edit new_playlist, edit::rights; driven, and as a kid
+SMT-004	built	B5-smart	playlist.rs offer, say; menu and badge seen
+SMT-005	built	B5-smart	playlist.rs offer, say; menu and badge seen
+SMT-006	built	B5-smart	smart/mod.rs load; loading driven, Try again and not-smart untried
+SMT-007	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-008	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-009	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-010	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-011	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-012	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-013	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-014	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
+SMT-015	built	B5-smart	core smart.rs tests; words.rs what_rules_say. A locked row driven, and saved as it was; wholly unreadable rules unseen
+SMT-016	built	B5-smart	core smart.rs tests; words.rs what_rules_say. A locked row driven, and saved as it was; wholly unreadable rules unseen
+SMT-017	built	B5-smart	core smart.rs tests; words.rs what_rules_say. A locked row driven, and saved as it was; wholly unreadable rules unseen
+SMT-018	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-019	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-020	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-021	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-022	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-023	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-024	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
+SMT-025	built	B5-smart	smart/rule.rs, core smart.rs tests; playlist picker driven; date row seen, its calendar unpressed
+SMT-026	built	B5-smart	smart/rule.rs, core smart.rs tests; playlist picker driven; date row seen, its calendar unpressed
+SMT-027	built	B5-smart	smart/rule.rs, core smart.rs tests; playlist picker driven; date row seen, its calendar unpressed
+SMT-028	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-029	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-030	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-031	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-032	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
+SMT-033	built	B5-smart	core smart.rs problem; message unseen
+SMT-034	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
+SMT-035	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
+SMT-036	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
+SMT-037	built	B5-smart	docs/DECISIONS.md #17: Overwrite, Load theirs or Keep editing; both driven
+SMT-038	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
+SMT-039	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
+SMT-040	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
+SMT-041	built	B5-smart	edit why_rules; out of reach seen for a folder, the others unseen
+SMT-042	built	B5-smart	editor/smart.rs create_smart; tests_native a_new_one_without_its_rules_goes_again; driven
+SMT-043	built	B5-smart	editor; tests_native, tests/navidrome.rs. Not driven on a smart one
+SMT-044	built	B5-smart	editor; tests_native, tests/navidrome.rs. Not driven on a smart one
+SMT-045	built	B5-smart	core rights.rs who_can_change_what; as a kid: no choices in Create playlist, no row in Settings. A kid's own smart one unseen
+SMT-046	built	B5-smart	docs/DECISIONS.md #18; core smart.rs what_was_there_already_doesnt_stop_a_save
+SMT-047	built	B5-smart	docs/DECISIONS.md #18; core smart.rs what_was_there_already_doesnt_stop_a_save
+SMT-048	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-049	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-050	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-051	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-052	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-053	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
+SMT-054	built	B5-smart	library warm feeds Hook::seen; not watched over 15 minutes
+SMT-055	built	B5-smart	app history.rs; core history.rs diff; driven for rules and songs, and with none
+SMT-056	built	B5-smart	app history.rs; core history.rs diff; driven for rules and songs, and with none
+SMT-057	built	B5-smart	app history.rs; core history.rs diff; driven for rules and songs, and with none
+SMT-058	built	B5-smart	edit copy_version; driven
+SMT-059	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
+SMT-060	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
+SMT-061	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
+SMT-062	built	B5-smart	app history.rs, preferences/lists.rs; deleted here, copied back with its history: driven. Settings closes and it opens as a page
+SMT-063	built	B5-smart	app history.rs, preferences/lists.rs; deleted here, copied back with its history: driven. Settings closes and it opens as a page
+SMT-064	built	B5-smart	app history.rs follows engine.history.watch(); a change while it's open untried
+SMT-127	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
+SMT-128	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
+SMT-129	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
+SMT-130	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
+SMT-131	built	B5-smart	edit/folders.rs choose; driven: a new folder, one there is, and out
+SMT-132	built	B5-smart	edit/folders.rs; driven, ticked by mouse and keys
+SMT-133	built	B5-smart	edit/folders.rs; driven, ticked by mouse and keys
+SMT-134	built	B5-smart	edit/folders.rs add, core outermost; driven
+SMT-135	built	B5-smart	core is_plain: page, by_name.rs, outside/search.rs; Combine songs driven. Sharing as a picture (C5) and playing elsewhere (C1) must leave a plain one out
+SMT-136	built	B5-smart	widgets/tiles.rs, playlist.rs show_inside; driven at 360 and 1280 px. The Downloaded filter driven with nothing downloaded
+SMT-137	built	B5-smart	library.rs, home.rs, search.rs, line.rs; path in search driven; Downloaded with folders untried
+SMT-138	built	B5-smart	core Tree::cover, tests
+SMT-139	built	B5-smart	editor/folders.rs share_folder; tests_native, tests/navidrome.rs; driven, sharing only
+SMT-140	built	B5-smart	editor/folders.rs delete_folder; tests_native, tests/navidrome.rs; driven
+SMT-141	built	B5-smart	tests_native a_deleted_playlist_takes_its_empty_folders_and_undo_brings_them_back; driven, the server's rules looked at after
+SMT-142	built	B5-smart	tests_native a_move_cut_short_anywhere_loses_nothing, a_rename_in_a_folder_waits_offline
+SMT-143	built	B5-smart	tests_native a_folder_is_looked_at_again_after_a_change_inside
+SMT-144	built	B5-smart	As a smart playlist's; its short name from library.playlists(). Not driven
+SMT-145	built	B5-smart	edit/folders.rs can_make, core rights.rs; as a kid: neither shown
+SYN-001	checked	check-files	Drive: Björn by a second address and alice, 25 songs in common: one server, nothing fetched twice, a claim each
+SYN-064	checked	check-files	Drive: Björn by a second address and alice, 25 songs in common: one server, nothing fetched twice, a claim each
+ACC-006	checked	check-files	Drive: Björn by a second address and alice, 25 songs in common: one server, nothing fetched twice, a claim each
+SYN-010	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-039	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-040	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-042	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-048	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-041	checked	check-files	Drive: missing from the listing but loads, emptied by one reply only, album with no songs or two of six: nothing went
+SYN-016	checked	check-files	Drive: missing from the listing but loads, emptied by one reply only, album with no songs or two of six: nothing went
+SYN-046	checked	check-files	Drive: missing from the listing but loads, emptied by one reply only, album with no songs or two of six: nothing went
+SYN-047	checked	check-files	Drive: missing from the listing but loads, emptied by one reply only, album with no songs or two of six: nothing went
+SYN-055	checked	check-files	Drive: one empty Loved answer: 24 claims stayed
+SYN-024	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-034	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-058	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-018	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-019	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-035	checked	check-files	Drive: a downloaded playlist deleted elsewhere while it played: two files went at once, the playing one on Next
+SYN-037	checked	check-files	Drive: a downloaded playlist deleted elsewhere while it played: two files went at once, the playing one on Next
+PLY-065	checked	check-files	Drive: a downloaded playlist deleted elsewhere while it played: two files went at once, the playing one on Next
+SYN-029	checked	check-files	Drive: a file changed on the server came again, byte for byte the same as the server's
+SYN-104	checked	check-files	Drive: a file changed on the server came again, byte for byte the same as the server's
+SYN-093	checked	check-files	Drive: kill -9 four times while downloading; went on with bytes=2000000- and 2097152-, every file equal to the server's by md5
+SYN-097	checked	check-files	Drive: kill -9 four times while downloading; went on with bytes=2000000- and 2097152-, every file equal to the server's by md5
+SYN-012	checked	check-files	Drive: kill -9 after 20 of 104 deletions: the rest went at the next start, all 95 wanted files right
+SYN-005	checked	check-files	Drive: kill -9 after 20 of 104 deletions: the rest went at the next start, all 95 wanted files right
+SYN-098	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
+SYN-099	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
+SYN-101	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
+SYN-102	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
+SYN-105	checked	check-files	Drive, on a 340 MB tmpfs of its own: stopped at the reserve, said so, nothing deleted
+SYN-038	checked	check-files	Drive, on a 340 MB tmpfs of its own: stopped at the reserve, said so, nothing deleted
+SYN-108	checked	check-files	Drive, on a 340 MB tmpfs of its own: stopped at the reserve, said so, nothing deleted
+SYN-065	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
+SYN-067	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
+SYN-087	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
+ACC-005	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
+SYN-014	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
+ACC-010	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
+SYN-116	blocked	check-files	Drive: kill -9 between the two settings written as another folder is chosen (folders.rs set_roots): both then name the old folder, and at the next start move_one deletes every downloaded song as already copied
+SYN-169	blocked	check-files	Drive: Download off and on again while a pass waits for the server: once it's over it's off, and all its songs are deleted (mod.rs switch_off removes the source a second time)
+SYN-190	blocked	check-files	Drive: server loses most files, playlist's own time unmoved: any unforced pass withdraws the question, and Delete then does nothing (engine.rs: a waiting source counts as Unchanged)
+SYN-131	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
+SYN-134	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
+SYN-135	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
+SYN-136	checked	check-files	Drive: added, another added elsewhere, Undo: mine off, theirs stayed
+SYN-139	checked	check-files	Drive: one of two Dimmas and a song from a list changed elsewhere: only the one pressed went
+SYN-140	checked	check-files	Drive: one of two Dimmas and a song from a list changed elsewhere: only the one pressed went
+SYN-138	checked	check-files	Drive: one of two Dimmas and a song from a list changed elsewhere: only the one pressed went
+SYN-142	checked	check-files	Drive: Undo put it back first of five; with the answer to the add lost it's on the end, once
+SYN-143	checked	check-files	Drive: Undo put it back first of five; with the answer to the add lost it's on the end, once
+SYN-144	checked	check-files	Drive: changed elsewhere, nothing saved and said so; answer lost, the order stays on screen and Done again sent nothing twice
+SYN-146	checked	check-files	Drive: changed elsewhere, nothing saved and said so; answer lost, the order stays on screen and Done again sent nothing twice
+SYN-151	checked	check-files	Drive: a shared, downloaded playlist deleted and undone: name, songs, order, sharing. Its comment and Download don't return, as on Android
+SYN-152	checked	check-files	Drive: a shared, downloaded playlist deleted and undone: name, songs, order, sharing. Its comment and Download don't return, as on Android
+LIB-175	checked	check-files	Drive: a shared, downloaded playlist deleted and undone: name, songs, order, sharing. Its comment and Download don't return, as on Android
+LIB-176	checked	check-files	Drive: a shared, downloaded playlist deleted and undone: name, songs, order, sharing. Its comment and Download don't return, as on Android
+SYN-154	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+SYN-155	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+LIB-170	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+LIB-171	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+SYN-133	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+SYN-156	checked	check-files	Drive: answer lost or hung after the server had done it, killed too: add and remove done once. 502: waits and goes; code 50: says so
+SYN-132	checked	check-files	Drive: answer lost or hung after the server had done it, killed too: add and remove done once. 502: waits and goes; code 50: says so
+SYN-022	checked	check-files	Drive: Download on for a 200-song playlist: all 200 came, each the same as the server's
+SYN-158	checked	check-files	Drive: three played offline, kill -9, back: each sent with its own time. With an answer lost that one was counted twice, as Android would
+PLY-068	checked	check-files	Drive: three played offline, kill -9, back: each sent with its own time. With an answer lost that one was counted twice, as Android would
+PLY-067	checked	check-files	Drive: three played offline, kill -9, back: each sent with its own time. With an answer lost that one was counted twice, as Android would
+SYN-159	checked	check-files	Drive: one of three waiting plays refused with code 70: dropped, the one after it still arrived. A wrong password not tried
+SYN-189	checked	check-files	Drive: signing out offline with an edit waiting says 1 change will be lost; edits, claims and versions went, Björn's stayed
+SMT-036	checked	check-files	Drive: rules changed elsewhere while editing: asked, nothing written; Load theirs loaded them
+SMT-037	checked	check-files	Drive: rules changed elsewhere while editing: asked, nothing written; Load theirs loaded them
+SMT-038	checked	check-files	Drive: a save's answer lost: said so, stayed open, Save again wrote nothing twice
+SMT-044	checked	check-files	Drive: rules can't be fetched: nothing deleted; else deleted and undone with the same rules
+SMT-052	checked	check-files	Drive: deleted elsewhere: in the list; an empty listing marked 24 as deleted, and the next good one took it back
+SMT-060	checked	check-files	Drive: an earlier version's rules restored: the server has them
+SMT-062	checked	check-files	Drive: one deleted elsewhere brought back with its songs in order, and gone from the list
+SMT-063	checked	check-files	Drive: one deleted elsewhere brought back with its songs in order, and gone from the list
+SET-051	checked	check-files	Drive: one deleted elsewhere brought back with its songs in order, and gone from the list
+SMT-132	checked	check-files	Drive: folder of five, the third name refused: all five in it. Renamed and deleted with kill -9 half-way: every name put right at the next start
+SMT-142	checked	check-files	Drive: folder of five, the third name refused: all five in it. Renamed and deleted with kill -9 half-way: every name put right at the next start
+SMT-133	checked	check-files	Drive: a folder made from Move to folder, then shared: its playlist too. Stopping sharing not tried
+SMT-139	checked	check-files	Drive: a folder made from Move to folder, then shared: its playlist too. Stopping sharing not tried
+SMT-140	checked	check-files	Drive: folder deleted, server gone before the names, kill -9: all five playlists kept, renamed at the next start
+SMT-141	checked	check-files	Drive: the only one in a shared folder deleted: folder went, Undo brought both. If another device had added one, the folder stays, but Undo makes a second folder beside it
+SYN-160	blocked	check-files	Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open

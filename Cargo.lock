@@ -2728,6 +2728,7 @@ dependencies = [
  "glib-build-tools",
  "gtk4",
  "image",
+ "jiff",
  "libadwaita",
  "seidr-core",
  "seidr-engine",

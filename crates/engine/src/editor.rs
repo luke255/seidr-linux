@@ -9,11 +9,15 @@
 //! Everything else needs the server there and then, and never waits. The app keeps no version of its own: afterwards the
 //! playlist and the listing are fetched again, and a downloaded one follows.
 
+mod folders;
+mod smart;
+
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
 use seidr_core::names::is_hidden;
+use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, PlaylistChange, Why};
 use seidr_core::sync::SourceType;
 use seidr_core::sync::edits::{self, Edit, Whole};
@@ -25,6 +29,7 @@ use crate::bus::{Bus, Hook, SyncAsk};
 use crate::clock::now_ms;
 use crate::db::Db;
 use crate::downloads::Downloads;
+use crate::history::History;
 use crate::library::{Library, Plays};
 use crate::listing::Listing;
 use crate::server::{Client, Clients, Fresh};
@@ -33,6 +38,9 @@ use crate::status::ServerStatus;
 use crate::sync_server::fetched;
 use crate::sync_store::{Edits, PendingEdit};
 use crate::{Boxed, Pace, Worker, lock};
+
+pub use folders::Place;
+pub use smart::{Rules, Saved};
 
 /// The server's asked again before an edit that waited is thrown away.
 const SURE: Duration = Duration::from_secs(1);
@@ -53,11 +61,15 @@ pub enum Outcome {
 /// A playlist that was deleted, to make again.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Deleted {
+    pub id: String,
+    /// Its own, without its folder's.
     pub name: String,
     pub songs: Vec<String>,
     pub shared: bool,
     /// A smart one's, which make its songs.
     pub rules: Option<Map<String, Value>>,
+    /// The folder it was in.
+    pub place: Place,
 }
 
 pub(crate) struct Parts {
@@ -66,6 +78,7 @@ pub(crate) struct Parts {
     pub listing: Arc<Listing>,
     pub library: Arc<Library>,
     pub plays: Arc<Plays>,
+    pub history: Arc<History>,
     pub downloads: Arc<Downloads>,
     pub status: Arc<ServerStatus>,
     pub bus: Arc<Bus>,
@@ -79,6 +92,7 @@ pub struct Editor {
     turns: Mutex<HashMap<String, Arc<tokio::sync::Mutex<()>>>>,
     /// Signed out while something of theirs may still be on its way: it isn't kept.
     gone: Mutex<HashSet<String>>,
+    unsettled: Mutex<folders::Unsettled>,
 }
 
 /// Why an edit didn't go through.
@@ -115,8 +129,10 @@ fn stops_all(e: &Error) -> bool {
 
 impl Editor {
     pub(crate) fn new(p: Parts) -> Arc<Editor> {
-        let editor = Arc::new(Editor { p, turns: Mutex::default(), gone: Mutex::default() });
+        let editor =
+            Arc::new(Editor { p, turns: Mutex::default(), gone: Mutex::default(), unsettled: Mutex::default() });
         editor.p.bus.hook(Arc::new(Before(Arc::downgrade(&editor))));
+        editor.p.work.spawn(folders::follow(Arc::downgrade(&editor), editor.p.bus.edits())).detach();
         editor
     }
 
@@ -136,9 +152,15 @@ impl Editor {
         (outcome, before.filter(|b| b.iter().any(|s| s == song)))
     }
 
-    /// `name` with nothing round it, and not blank.
+    /// `name` with nothing round it, and not blank: its own, without its folder's. Everything in a folder is renamed with
+    /// it, which needs the server.
     pub async fn rename(self: &Arc<Self>, playlist: &str, name: &str) -> Outcome {
-        self.make(playlist, vec![Edit::Rename { name: name.trim().into() }]).await.0
+        let tree = self.p.library.folders().borrow().clone();
+        if tree.is_folder(playlist) {
+            return self.rename_folder(playlist, name.trim()).await;
+        }
+        let name = tree.prefix_in(tree.parent(playlist)) + name.trim();
+        self.make(playlist, vec![Edit::Rename { name }]).await.0
     }
 
     // -- what needs the server
@@ -150,7 +172,7 @@ impl Editor {
             if remove.is_empty() {
                 return Ok(Outcome::Applied);
             }
-            me.p.downloads.took_out(client.who(), &source(&id), Some(&songs));
+            me.took_out(&client, &id, Some(&songs));
             client.strict.update_playlist(&id, &PlaylistChange { remove, ..PlaylistChange::default() }).await?;
             Ok(Outcome::Applied)
         })
@@ -185,8 +207,11 @@ impl Editor {
         .await
     }
 
-    /// With everybody on the server, or not.
+    /// With everybody on the server, or not. A folder, with everything in it.
     pub async fn share(self: &Arc<Self>, playlist: &str, on: bool) -> Outcome {
+        if self.p.library.folders().borrow().is_folder(playlist) {
+            return self.share_folder(playlist, on).await;
+        }
         self.now(playlist, async move |me, client, id| {
             let public = PlaylistChange { public: Some(on), ..PlaylistChange::default() };
             client.strict.update_playlist(&id, &public).await?;
@@ -212,7 +237,8 @@ impl Editor {
         .await
     }
 
-    /// Gone from the server, and its downloads with it. With what [`Self::undelete`] needs, unless it had gone already.
+    /// Gone from the server, and its downloads with it. The folder it was in goes too if that leaves it with nothing. Not for
+    /// a folder: [`Self::delete_folder`]. With what [`Self::undelete`] needs, unless it had gone already.
     pub async fn delete(self: &Arc<Self>, playlist: &str) -> Result<Option<Deleted>, Error> {
         let (client, id) = (self.client()?, playlist.to_owned());
         self.see_through(async move |me| {
@@ -224,28 +250,26 @@ impl Editor {
             {
                 return Err(e);
             }
+            let tree = me.p.library.folders().borrow().clone();
+            let place = Place::of(&tree, &id);
             let deleted = match client.strict.playlist(&id).await {
                 Ok(p) => {
                     let p = p.into_inner();
                     let rules = if p.readonly { rules(&client, &id).await? } else { None };
+                    me.note(&client, &p, rules.as_ref());
+                    let name = tree.short_of(&id, &p.name);
                     let songs = p.entry.into_iter().map(|s| s.id).collect();
-                    Some(Deleted { name: p.name, songs, shared: p.public, rules })
+                    Some(Deleted { id: id.clone(), name, songs, shared: p.public, rules, place })
                 }
                 Err(e) if e.not_found() => None,
                 Err(e) => return Err(e),
             };
             if deleted.is_some() {
-                match client.strict.delete_playlist(&id).await {
-                    Err(e) if !e.not_found() => return Err(e),
-                    _ => {}
-                }
+                me.off_the_server(&client, &id).await?;
+            } else {
+                me.is_gone(&client, &id);
             }
-            if let Some(edits) = me.edits(&client)
-                && let Err(e) = edits.forget(&id)
-            {
-                log::warn!("a deleted playlist's edits still wait: {e}");
-            }
-            me.p.downloads.deleted(client.who(), &source(&id));
+            me.leave_folders(&client, &tree, &id).await;
             me.ring(&client).await;
             me.afterwards(&client, [id].into());
             Ok(deleted)
@@ -253,11 +277,15 @@ impl Editor {
         .await
     }
 
-    /// Made again: a new one, with the name, songs and sharing it had. Its id.
+    /// Made again: a new one, with the name, songs, sharing and folder it had, and its earlier versions. Its id.
     pub async fn undelete(self: &Arc<Self>, it: Deleted) -> Result<String, Error> {
         let client = self.client()?;
         self.see_through(async move |me| {
-            let Some(rules) = it.rules else {
+            let id = if let Some(rules) = it.rules {
+                let id = me.make_smart(&client, &it.name, rules, "", it.shared).await?;
+                me.came(&client, &id);
+                id
+            } else {
                 let id = me.make_new(&client, &it.name, &it.songs).await?;
                 if it.shared {
                     let public = PlaylistChange { public: Some(true), ..PlaylistChange::default() };
@@ -267,12 +295,10 @@ impl Editor {
                     }
                     me.afterwards(&client, [id.clone()].into());
                 }
-                return Ok(id);
+                id
             };
-            let fields = [("name", it.name.into()), ("public", it.shared.into()), ("rules", Value::Object(rules))];
-            let fields = fields.into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
-            let id = client.native()?.create_playlist(fields).await?;
-            me.came(&client, &id);
+            me.p.history.restored(client.who(), &it.id, &id);
+            me.put_back(&client, &id, it.place).await;
             Ok(id)
         })
         .await
@@ -291,6 +317,45 @@ impl Editor {
     }
 
     // -- how
+
+    /// `songs` go from the playlist by hand, or with None, what all of it is changes. So they do from the folders it's in.
+    fn took_out(&self, client: &Client, playlist: &str, songs: Option<&[String]>) {
+        self.p.downloads.took_out(client.who(), &source(playlist), songs);
+        for folder in self.p.library.folders().borrow().ancestors(playlist) {
+            self.p.downloads.took_out(client.who(), &source(&folder), songs);
+        }
+    }
+
+    /// How one of theirs is, before something's done to it.
+    fn note(&self, client: &Client, p: &Playlist, rules: Option<&Map<String, Value>>) {
+        if !p.owned_by(&client.who().login.username) {
+            return;
+        }
+        match rules {
+            Some(rules) => self.p.history.seen_rules(client.who(), &p.id, &p.name, rules),
+            None => self.p.history.seen(client.who(), p),
+        }
+    }
+
+    async fn off_the_server(&self, client: &Client, playlist: &str) -> Result<(), Error> {
+        match client.strict.delete_playlist(playlist).await {
+            Err(e) if !e.not_found() => return Err(e),
+            _ => {}
+        }
+        self.is_gone(client, playlist);
+        Ok(())
+    }
+
+    /// Nothing here is still about it, except its history.
+    fn is_gone(&self, client: &Client, playlist: &str) {
+        if let Some(edits) = self.edits(client)
+            && let Err(e) = edits.forget(playlist)
+        {
+            log::warn!("a deleted playlist's edits still wait: {e}");
+        }
+        self.p.history.gone(client.who(), playlist);
+        self.p.downloads.deleted(client.who(), &source(playlist));
+    }
 
     /// Whoever's in use, if they may change anything. An edit is theirs from here on.
     fn client(&self) -> Result<Arc<Client>, Error> {
@@ -357,19 +422,28 @@ impl Editor {
         edits: Vec<Edit>,
     ) -> (Outcome, Option<Vec<String>>) {
         let Some(store) = self.edits(client) else { return (Outcome::Failed(Error::ReadOnly), None) };
-        let ids = match store.add(playlist, &edits, now_ms()) {
+        let ids = match write_down(&store, playlist, &edits) {
             Ok(ids) => ids,
-            // Without it, one that's cut off could be lost, or done twice.
-            Err(e) => {
-                log::error!("an edit can't be written down: {e}");
-                return (Outcome::Failed(Error::Incomplete("the edit can't be kept")), None);
-            }
+            Err(e) => return (Outcome::Failed(e), None),
         };
         if !self.p.status.online() {
             return (self.waits(client), None);
         }
         let turn = self.turn(client);
         let _one = turn.lock().await;
+        let (outcome, before) = self.send_written(client, playlist, &ids).await;
+        if outcome == Outcome::Applied && before.is_some() {
+            if edits.iter().any(|e| matches!(e, Edit::Rename { .. })) {
+                self.ring(client).await;
+            }
+            self.afterwards(client, [playlist.to_owned()].into());
+        }
+        (outcome, before)
+    }
+
+    /// Sends what's written down under `ids`, after whatever waits for the same playlist. Hold their turn.
+    async fn send_written(&self, client: &Arc<Client>, playlist: &str, ids: &[i64]) -> (Outcome, Option<Vec<String>>) {
+        let Some(store) = self.edits(client) else { return (Outcome::Failed(Error::ReadOnly), None) };
         if self.send_waiting(client, Some((playlist, ids.first().copied()))).await.is_err() {
             return (self.waits(client), None);
         }
@@ -384,13 +458,7 @@ impl Editor {
         }
         self.cross_out(client, &rows);
         match sent {
-            Ok(before) => {
-                if edits.iter().any(|e| matches!(e, Edit::Rename { .. })) {
-                    self.ring(client).await;
-                }
-                self.afterwards(client, [playlist.to_owned()].into());
-                (Outcome::Applied, Some(before))
-            }
+            Ok(before) => (Outcome::Applied, Some(before)),
             Err(e) => {
                 let e = e.error();
                 if e.maybe_done() {
@@ -460,7 +528,7 @@ impl Editor {
             return Err(Trouble::Reading(Error::OutOfReach { why: Why::Connect, sent: false }));
         }
         if !taken.is_empty() {
-            self.p.downloads.took_out(client.who(), &source(playlist), Some(&taken));
+            self.took_out(client, playlist, Some(&taken));
         }
         let sent = client.strict.update_playlist(playlist, &change).await;
         if sent.as_ref().is_err_and(|e| !e.maybe_done()) {
@@ -554,10 +622,9 @@ impl Editor {
 
     /// Shows it everywhere, as the server has it.
     fn afterwards(&self, client: &Client, playlists: BTreeSet<String>) {
-        if self.p.clients.who_now().as_ref() != Some(client.who()) {
+        if !self.announce(client, &playlists) {
             return;
         }
-        playlists.iter().for_each(|id| self.p.bus.edited(id));
         let library = self.p.library.clone();
         let look = async move {
             if let Err(e) = library.refresh_playlists().await {
@@ -567,20 +634,35 @@ impl Editor {
         self.p.work.spawn(look).detach();
     }
 
+    /// To open pages and the downloads. False if somebody else is in use by now.
+    fn announce(&self, client: &Client, playlists: &BTreeSet<String>) -> bool {
+        let here = self.p.clients.who_now().as_ref() == Some(client.who());
+        if here {
+            playlists.iter().for_each(|id| self.p.bus.edited(id));
+        }
+        here
+    }
+
     /// The server tells nobody that a playlist was shared, renamed or deleted. So it's made to name one of Seiðr's own,
     /// never the playlist itself, which might have a rating to lose.
     async fn ring(&self, client: &Client) {
         let listed = self.p.listing.now().filter(|l| l.who == *client.who());
         let own = listed.and_then(|l| {
-            let mine = |p: &&seidr_core::server::model::Playlist| {
-                is_hidden(&p.name) && p.owner.is_some() && p.owned_by(&l.who.login.username)
-            };
+            let mine = |p: &&Playlist| is_hidden(&p.name) && p.owner.is_some() && p.owned_by(&l.who.login.username);
             l.playlists.iter().find(mine).map(|p| p.id.clone())
         });
         if let Some(own) = own {
             client.strict.ring(&own).await;
         }
     }
+}
+
+/// Without it, one that's cut off could be lost, or done twice.
+fn write_down(store: &Edits, playlist: &str, edits: &[Edit]) -> Result<Vec<i64>, Error> {
+    store.add(playlist, edits, now_ms()).map_err(|e| {
+        log::error!("an edit can't be written down: {e}");
+        Error::Incomplete("the edit can't be kept")
+    })
 }
 
 /// The playlist's songs, all of them.
@@ -636,3 +718,5 @@ impl Theirs for Editor {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_native;

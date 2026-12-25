@@ -93,6 +93,10 @@ mod imp {
             window.guard_actions();
             window.add_actions();
             window.listen();
+            // A page with something to lose asks first, as it does before going back.
+            window.connect_close_request(|window| {
+                if window.asks_first() { glib::Propagation::Stop } else { glib::Propagation::Proceed }
+            });
             self.state.connect_account_notify(glib::clone!(
                 #[weak]
                 window,
@@ -258,6 +262,23 @@ impl Window {
             shell.tabs.set_visible_child_name(Tab::Home.name());
         }
         elsewhere
+    }
+
+    /// Whether a page, in any tab, has something somebody would lose, and is asking about it now.
+    pub fn asks_first(&self) -> bool {
+        let Some(shell) = self.imp().shell.get().filter(|_| self.is_open()) else { return false };
+        for (tab, pane) in Tab::ALL.into_iter().zip(&shell.panes) {
+            if let Some(page) = pane.top().filter(|page| !page.can_pop()) {
+                shell.sheets.close_all();
+                shell.tabs.set_visible_child_name(tab.name());
+                page.ask("leave", None);
+                // It may have had nothing to lose after all.
+                if !page.can_pop() {
+                    return true;
+                }
+            }
+        }
+        false
     }
 
     /// Everything back to the start: somebody else is using it.

@@ -19,6 +19,7 @@ use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
 use crate::downloads::{self, Downloads};
 use crate::editor::{self, Editor};
+use crate::history::History;
 use crate::http::{Http, Limits, system_tls};
 use crate::kids::{self, Kids};
 use crate::library::{self, Library, Plays, ToPlay};
@@ -203,6 +204,8 @@ pub struct Engine {
     pub reports: Arc<Reports>,
     /// Even out volume.
     pub evenly: Arc<Evenly>,
+    /// Playlists' earlier versions, and those that were deleted.
+    pub history: Arc<History>,
     pub http: Arc<Http>,
     /// Kids' rules, and clean mode.
     pub kids: Arc<Kids>,
@@ -405,6 +408,9 @@ impl Engine {
         going.push(work.spawn(avatars.clone().run()));
         let offsets = Offsets::new(prefs.clone(), clients.clone(), work.clone());
         accounts.join(offsets.clone());
+        let history = Arc::new(History::new(db.clone(), crate::clock::now_ms));
+        history.listen(&bus);
+        accounts.join(history.clone());
         let lyrics = dirs.cache.join("lyrics");
         let online_lyrics = Arc::new(OnlineLyrics::new(http.clone(), lyrics, lyrics_site, work.clone()));
         let scrobbles = Scrobbles::new(db.clone(), prefs.clone(), clients.clone(), work.clone(), pace);
@@ -438,6 +444,7 @@ impl Engine {
             listing: listing.clone(),
             library: library.clone(),
             plays: plays.clone(),
+            history: history.clone(),
             downloads: downloads.clone(),
             status: status.clone(),
             bus: bus.clone(),
@@ -480,6 +487,7 @@ impl Engine {
             downloads,
             editor,
             evenly,
+            history,
             http,
             kids,
             library,

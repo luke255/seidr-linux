@@ -18,6 +18,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 
+use seidr_core::folders::Tree;
 use seidr_core::kids::KidRules;
 use seidr_core::names::is_hidden;
 use seidr_core::server::model::{Album, Artist, Playlist, Song};
@@ -64,6 +65,7 @@ pub struct Library {
     asks: AtomicU64,
     playlists: watch::Sender<Option<Arc<Vec<Playlist>>>>,
     wrapped: watch::Sender<Arc<Vec<Wrapped>>>,
+    folders: watch::Sender<Arc<Tree>>,
     loved: watch::Sender<Loved>,
     stars: watch::Sender<Arc<Vec<Star>>>,
     can_star_playlists: watch::Sender<bool>,
@@ -113,7 +115,7 @@ impl State {
         let on = |name: &str| who.and_then(|w| prefs.get(Store::Portable, &own(name, w))).as_deref() == Some("true");
         let show = Show { kids: on(KIDS), bad: on(BAD), others_private: on(OTHERS_PRIVATE) };
         let hearts = stars::Hearts::of(who, prefs);
-        let pictures = Pictures::of(who, prefs);
+        let pictures = Pictures::kept(who, prefs);
         State { who: who.cloned(), show, hearts, pictures, ..State::default() }
     }
 }
@@ -137,6 +139,7 @@ impl Library {
             asks: AtomicU64::new(1),
             playlists: watch::Sender::default(),
             wrapped: watch::Sender::default(),
+            folders: watch::Sender::default(),
             loved: watch::Sender::default(),
             stars: watch::Sender::default(),
             can_star_playlists: watch::Sender::default(),
@@ -201,12 +204,15 @@ impl Library {
         let listed = self.p.listing.now().filter(|l| s.who.as_ref() == Some(&l.who));
         let shelf = listed.map(|l| {
             let today = jiff::ZonedDateTime::now().date();
-            shelve(&l.playlists, &l.who.login.username, s.show, rules_for(&l.who, s).as_deref(), today)
+            let listed = &s.pictures.folders;
+            shelve(&l.playlists, listed, &l.who.login.username, s.show, rules_for(&l.who, s).as_deref(), today)
         });
-        let (playlists, wrapped) = match shelf {
-            Some(shelf) => (Some(shelf.playlists), shelf.wrapped),
-            None => (None, vec![]),
+        let (playlists, wrapped, folders) = match shelf {
+            Some(shelf) => (Some(shelf.playlists), shelf.wrapped, shelf.folders),
+            None => (None, vec![], Tree::default()),
         };
+        // First, so whoever hears of the playlists finds the folders they're in.
+        set(&self.folders, Arc::new(folders));
         set(&self.wrapped, Arc::new(wrapped));
         set(&self.playlists, playlists.map(Arc::new));
     }
@@ -225,9 +231,22 @@ impl Library {
     }
 
     /// The playlists to show, in the server's order; None until there's been a listing. Ours, unfinished Wrapped!s and
-    /// whatever Settings hides are left out.
+    /// whatever Settings hides are left out. One in a folder is among them, by its own name.
     pub fn playlists(&self) -> watch::Receiver<Option<Arc<Vec<Playlist>>>> {
         self.playlists.subscribe()
+    }
+
+    /// The id and name of every playlist the server lists for them, hidden ones too, as it has them. For rules.
+    pub fn every_name(&self) -> Vec<(String, String)> {
+        let who = self.state().who.clone();
+        let listed = self.p.listing.now().filter(|l| who.as_ref() == Some(&l.who));
+        let names = listed.map(|l| l.playlists.iter().map(|p| (p.id.clone(), p.name.clone())).collect());
+        names.unwrap_or_default()
+    }
+
+    /// Which of [`Self::playlists`] are folders, and what's in them. **It has the names the server has.**
+    pub fn folders(&self) -> watch::Receiver<Arc<Tree>> {
+        self.folders.subscribe()
     }
 
     /// The user's own Wrapped!s, newest year first.
@@ -323,9 +342,9 @@ impl Library {
         });
         // A Wrapped! goes by its short name here too.
         let short = self.wrapped.borrow().iter().find(|w| w.playlist.id == id).map(|w| w.playlist.name.clone());
-        if let Some(name) = short {
-            p = p.map(|p| Playlist { name, ..p });
-        }
+        // So does anything in a folder.
+        let name = short.unwrap_or_else(|| self.folders.borrow().short_of(id, &p.name));
+        p = p.map(|p| Playlist { name, ..p });
         match self.rules(who) {
             None => Ok(p),
             Some(rules) => p.keep(|p| rules.playlist(p)),
@@ -398,7 +417,7 @@ impl Library {
         let mut who = None;
         // Dropped, and so stopped, when somebody else takes over.
         let (mut _filling, mut _looking): (Option<Task<()>>, Option<Task<()>>) = (None, None);
-        // A picture put on or taken off gives its playlist another cover.
+        // A picture put on or taken off gives its playlist another cover. New rules move when it changed.
         let mut covers = vec![];
         loop {
             let now = in_use.borrow_and_update().now().cloned();
@@ -412,7 +431,7 @@ impl Library {
                 _ = listing.changed() => {
                     self.publish_playlists(&self.state());
                     let list = listing.borrow_and_update().as_ref().map(|l| l.playlists.clone()).unwrap_or_default();
-                    let now: Vec<_> = list.iter().map(|p| (p.id.clone(), p.cover_art.clone(), p.readonly)).collect();
+                    let now: Vec<_> = list.iter().map(natively).collect();
                     if std::mem::replace(&mut covers, now) != covers {
                         _looking = Some(self.p.work.spawn(self.clone().look_at_pictures()));
                     }
@@ -445,6 +464,10 @@ impl Library {
         self.clone().look_at_pictures().await;
         self.refresh_stock().await;
     }
+}
+
+fn natively(p: &Playlist) -> impl PartialEq + use<> {
+    (p.id.clone(), p.cover_art.clone(), p.readonly, p.name.clone(), p.comment.clone(), p.changed.clone())
 }
 
 impl State {

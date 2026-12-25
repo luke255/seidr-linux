@@ -8,14 +8,15 @@ use seidr_core::{
     kids,
     names::is_bad_list,
     reports::Report,
+    route::Route,
     server::model::Playlist,
     shelf::{self, Show},
 };
 
 use seidr_i18n::tr;
 
-use super::{Part, Preferences, Shown, switch};
-use crate::{backend, browse::follow, state::Kind};
+use super::{Part, Preferences, Shown, link, switch};
+use crate::{backend, browse::follow, state::Kind, window::Window};
 
 /// One of [`Show`]'s, there once the server has any of what it's about, or when it isn't as it was to begin with.
 struct Which {
@@ -99,6 +100,19 @@ pub fn fill(preferences: &Rc<Preferences>) {
             is: |p, me| !p.public && shelf::is_others(p, me),
         },
     );
+    let deleted = link(tr!(deleted_playlists), tr!(deleted_playlists_summary), "user-trash-symbolic");
+    deleted.connect_activated(glib::clone!(
+        #[weak(rename_to = dialog)]
+        preferences.dialog,
+        move |row| {
+            let window = row.root().and_downcast::<Window>();
+            dialog.close();
+            if let Some(window) = window {
+                window.open(&Route::DeletedPlaylists);
+            }
+        }
+    ));
+    preferences.add(Part::Library, &deleted, Shown::Advanced);
     let Ok(engine) = backend::engine() else { return };
     let row = switch(tr!(settings_report_problems), tr!(settings_report_problems_hint), "dialog-warning-symbolic");
     row.set_active(engine.reports.now().on);

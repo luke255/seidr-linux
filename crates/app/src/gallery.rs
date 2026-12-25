@@ -26,13 +26,14 @@ use crate::{
     widgets::{
         cover::Cover,
         cover_pager::CoverPager,
+        fit,
         hero::Hero,
         item::{Item, Picture},
         list::{self, ListOptions, MenuFor},
         offline,
         reorder::Reorder,
         scrubber::Scrubber,
-        shelf, switcher,
+        shelf, switcher, tiles,
     },
     window::Window,
 };
@@ -344,11 +345,17 @@ fn collection(window: &Window, title: &str, about: &str, art: usize, items: gio:
     more.set_menu_model(song_menu()(&song(0)).as_ref());
     hero.buttons.append(&shuffle);
     hero.buttons.append(&more);
+    page.add_button(&fit::button(tr!(playlist_done), "object-select-symbolic"));
     let window = window.downgrade();
+    let inside = gio::ListStore::new::<Item>();
+    (0..5).for_each(|i| inside.append(&song(i)));
+    let top = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    top.append(&hero.widget);
+    top.append(&tiles::new(title, &inside));
     let items = list::rows(
         &items,
         ListOptions {
-            header: Some(hero.widget.clone().upcast()),
+            header: Some(top.upcast()),
             menu: Some(song_menu()),
             activate: Some(Box::new(move |item| {
                 if let Some(window) = window.upgrade() {

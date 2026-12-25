@@ -4816,6 +4816,30 @@ msgctxt "clean_off_said"
 msgid "Clean mode is off"
 msgstr "纯净模式已关闭"
 
+#. Title of a question: saving a smart playlist's rules, which were changed by another app or device meanwhile
+#: linux
+msgctxt "smart_conflict_title"
+msgid "These rules changed elsewhere"
+msgstr "这些规则已在别处更改"
+
+#. Under smart_conflict_title. Overwrite and Load theirs are the two buttons
+#: linux
+msgctxt "smart_conflict_body"
+msgid "Overwrite saves yours in their place. Load theirs drops what you changed here."
+msgstr "“覆盖”会用你的规则取而代之。“载入对方的”会放弃你在这里所做的更改。"
+
+#. Button: save my rules over those changed elsewhere
+#: linux
+msgctxt "smart_overwrite"
+msgid "Overwrite"
+msgstr "覆盖"
+
+#. Button: show the rules as they were changed elsewhere, and drop mine
+#: linux
+msgctxt "smart_load_theirs"
+msgid "Load theirs"
+msgstr "载入对方的"
+
 #. Under the text about sharing the log, which lists what has been taken out of it.
 #: linux
 msgctxt "log_names_stay"

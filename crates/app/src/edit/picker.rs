@@ -66,11 +66,12 @@ pub fn choose(window: &Window, song: &Song) {
                 icon: "list-add-symbolic",
                 ..Line::default()
             };
+            let folders = backend::engine().map(|e| e.library.folders().borrow().clone()).unwrap_or_default();
             let own = own_playlists(&window);
             let own = own.iter().filter(|p| find::matches(&p.name, &query));
             // What's typed is for the names: New playlist stays, for when there's no such one.
             let lines: Vec<Line> = std::iter::once(new)
-                .chain(own.map(|p| Line { opens: String::new(), ..line::playlist(p, false) }))
+                .chain(own.map(|p| Line { opens: String::new(), ..line::playlist(p, false, &folders) }))
                 .collect();
             line::refresh(&store, &lines, Size::Row);
         }
