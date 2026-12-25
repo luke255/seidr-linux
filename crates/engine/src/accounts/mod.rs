@@ -219,10 +219,15 @@ impl Accounts {
 
     /// Hears of every change of person from now on. Playback joins first, so the music stops before anything else goes.
     pub fn join(&self, theirs: Arc<dyn Theirs>) {
-        if let Some(who) = self.seat.in_use.borrow().account.clone() {
+        // As one, or somebody sitting down meanwhile is never heard of (`sit` below).
+        let who = {
+            let mut all = lock(&self.theirs);
+            all.push(theirs.clone());
+            self.seat.in_use.borrow().account.clone()
+        };
+        if let Some(who) = who {
             theirs.arrive(&who);
         }
-        lock(&self.theirs).push(theirs);
     }
 
     pub fn secrets(&self) -> &Arc<Secrets> {
@@ -539,13 +544,16 @@ impl Accounts {
             }
             return false;
         }
-        let theirs = self.theirs();
         if let Some(was) = &was {
-            for t in &theirs {
+            for t in &self.theirs() {
                 t.leave(was).await;
             }
         }
-        self.seat.sit(who.clone());
+        let theirs = {
+            let all = lock(&self.theirs);
+            self.seat.sit(who.clone());
+            all.clone()
+        };
         saved(self.list.set_in_use(to));
         self.now.send_modify(|now| now.in_use = to.cloned());
         let (Some(who), Some(id)) = (who, to) else { return true };

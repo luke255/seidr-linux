@@ -247,6 +247,18 @@ async fn lyrics_timing_from_a_phone_comes_with_a_pass() {
     assert_eq!(e.offsets.get("a"), -1200);
 }
 
+/// Whoever's brought back may come while the engine's still being put together.
+#[tokio::test]
+async fn every_start_is_followed_by_a_pass() {
+    let r = Rig::new().await;
+    quit(r.signed_in("luke").await).await;
+    for _ in 0..30 {
+        let e = r.start();
+        until("a pass", || e.downloads.syncing().borrow().last.is_some()).await;
+        quit(e).await;
+    }
+}
+
 #[tokio::test]
 async fn switched_on_with_no_server_it_comes_when_theres_one() {
     let mut r = Rig::new().await;

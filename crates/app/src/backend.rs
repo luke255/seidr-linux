@@ -27,9 +27,10 @@ thread_local! {
 pub type Started = Result<Rc<Engine>, Rc<StartError>>;
 
 /// The one engine. Only from GTK's thread, between [`start`] and [`stop`]. The window opens either way: it's where
-/// the reason shows.
+/// the reason shows. What was still waiting for its turn when Seiðr closed finds none.
 pub fn engine() -> Started {
-    ENGINE.with_borrow(|e| e.clone().expect("the engine is started before any window"))
+    let over = || Err(Rc::new(std::io::Error::other("Seiðr is closing").into()));
+    ENGINE.with_borrow(|e| e.clone().unwrap_or_else(over))
 }
 
 pub fn start(app: &adw::Application) {
