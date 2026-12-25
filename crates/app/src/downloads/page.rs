@@ -262,7 +262,7 @@ impl Downloads {
         let Ok(engine) = backend::engine() else { return };
         let now = engine.downloads.shown();
         self.show_total();
-        self.all_done.set_visible(now.batch.is_none() && now.failed == 0);
+        self.all_done.set_visible(now.batch.is_none() && now.failed == 0 && now.stuck.is_none());
         let coming = now.batch.as_ref().and(now.coming.as_ref()).filter(|_| now.stuck.is_none());
         self.coming.set_visible(coming.is_some());
         if let Some(((title, artist), batch)) = coming.zip(now.batch) {
@@ -326,10 +326,11 @@ impl Downloads {
     fn show_folder(&self) {
         let Ok(engine) = backend::engine() else { return };
         self.folder.set_visible(self.is_theirs());
-        let (at, moving) = (engine.downloads.folder(), engine.downloads.shown().moving);
+        let (at, now) = (engine.downloads.folder(), engine.downloads.shown());
         self.back.set_visible(at.is_some());
         let said = match &at {
-            _ if moving => tr!(downloads_moving).to_owned(),
+            _ if now.moving && matches!(now.stuck, Some(Stuck::Full(_))) => tr!(notif_storage_title).to_owned(),
+            _ if now.moving => tr!(downloads_moving).to_owned(),
             Some(at) => shown_path(at),
             None => tr!(downloads_where_usual).to_owned(),
         };

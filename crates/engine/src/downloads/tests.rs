@@ -419,6 +419,26 @@ async fn switched_off_while_it_comes_it_never_lands() {
     assert!(row(&e, "a").is_none());
 }
 
+// SYN-169
+#[tokio::test]
+async fn switched_off_and_on_again_while_a_pass_waits_its_on() {
+    let r = Rig::new().await;
+    let e = r.signed_in("luke").await;
+    switch(&e, "p", true);
+    all_here(&e, 3).await;
+    r.odd(|a| (a.what() == "getPlaylists").then(Answer::hang));
+    let asked = r.server.count("getPlaylists");
+    e.downloads.sync_now();
+    until("a pass is waiting", || r.server.count("getPlaylists") > asked).await;
+    switch(&e, "p", false);
+    switch(&e, "p", true);
+    r.honest();
+    until("the switch has been seen to", || e.downloads.files.try_lock().is_ok()).await;
+    pass(&e).await;
+    all_here(&e, 3).await;
+    assert_eq!((e.downloads.shown().sources.len(), r.files().len()), (1, 3));
+}
+
 #[tokio::test]
 async fn stopped_in_the_middle_it_carries_on_next_time() {
     let r = Rig::new().await;
@@ -509,6 +529,26 @@ async fn two_people_share_a_song_and_each_keeps_it_from_the_other() {
     until("his are gone", || r.files() == ["c.flac", "d.flac"]).await;
     assert!(sync_store::signed_out(&e.db).expect("reads").is_empty());
     assert_eq!(e.downloads.shown().done, 2);
+}
+
+// SYN-160
+#[tokio::test]
+async fn without_a_keyring_everybodys_synced_after_a_restart() {
+    let r = Rig::new().await;
+    r.keys.refuse();
+    let e = r.signed_in("luke").await;
+    switch(&e, "p", true);
+    all_here(&e, 3).await;
+    e.accounts.sign_in(Login::new(r.server.url(), "ann", "right"), false).await.expect("in");
+    quit(e).await;
+    lock(&r.music).list("p", &["a", "b", "c", "d"]);
+    // The keyring may take its time to say that it isn't there.
+    r.keys.wait();
+    let e = r.start();
+    until("she's in", || e.in_use().borrow().account.is_some()).await;
+    e.downloads.clone().pass_everybody().await;
+    until("his new song's here", || r.files().len() == 4).await;
+    assert_eq!(e.in_use().borrow().account.as_ref().map(|w| w.login.username.clone()).as_deref(), Some("ann"));
 }
 
 #[tokio::test]
@@ -605,6 +645,27 @@ async fn the_music_moves_and_its_disk_goes_away() {
     pass(&e).await;
     all_here(&e, 2).await;
     assert_eq!(names(&disk.join("Seidr")), ["a.flac", "d.flac"]);
+}
+
+// SYN-116
+#[tokio::test]
+async fn a_disk_thats_too_small_says_so_and_they_can_go_back() {
+    let r = Rig::new().await;
+    let e = r.signed_in("luke").await;
+    switch(&e, "p", true);
+    all_here(&e, 3).await;
+    let disk = r.dir.path().join("disk");
+    e.downloads.folders.no_room.store(true, Ordering::SeqCst);
+    e.downloads.choose_folder(Some(disk.clone())).await.expect("chosen");
+    let full = || matches!(e.downloads.shown().stuck, Some(Stuck::Full(_)));
+    until("it says so", || e.downloads.shown().moving && full()).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(full(), "and goes on saying so");
+    assert!(["a", "b", "c"].iter().all(|s| e.downloads.file(s).is_some()));
+    e.downloads.folders.no_room.store(false, Ordering::SeqCst);
+    e.downloads.choose_folder(None).await.expect("back");
+    until("back", || !e.downloads.shown().moving && e.downloads.shown().stuck.is_none()).await;
+    assert_eq!((r.files().len(), e.downloads.folder(), r.server.count("download")), (3, None, 3));
 }
 
 #[tokio::test]

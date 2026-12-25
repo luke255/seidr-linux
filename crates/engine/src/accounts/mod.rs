@@ -509,11 +509,10 @@ impl Accounts {
         Some(Who::account(id.clone(), self.account(id)?.login(password)))
     }
 
-    /// The same, with the password fetched if the keyring's open already. It never asks for anything.
+    /// The same, with the password fetched if the keyring's open already, or there's none and it's in the plain file. It never asks for anything.
     pub(crate) async fn who_quietly(&self, id: &AccountId) -> Option<Who> {
-        if *self.secrets.keyring().borrow() == Keyring::Open
-            && !lock(&self.passwords).contains_key(id)
-            && let Ok(Some(password)) = self.secrets.get(&login_name(id)).await
+        if !lock(&self.passwords).contains_key(id)
+            && let Some(password) = self.secrets.at_hand(&login_name(id)).await
             && self.account(id).is_some()
         {
             lock(&self.passwords).insert(id.clone(), password);

@@ -19,6 +19,8 @@ enum Mood {
     Well,
     /// Nobody's there.
     Down,
+    /// There for this one alone.
+    OnlyFor(&'static str),
     /// Down after this many more writes.
     DownAfter(usize),
     /// Does the next write, and hangs up instead of saying so. Then it's down.
@@ -63,6 +65,7 @@ impl World {
         }
         match self.mood {
             Mood::Down | Mood::DownAfter(0) => return Answer::hang_up(),
+            Mood::OnlyFor(who) if user != who => return Answer::hang_up(),
             Mood::WrongPassword => return Answer::refused(40, "Wrong username or password"),
             Mood::DownAfter(n) if writes => self.mood = Mood::DownAfter(n - 1),
             Mood::Refuses(code) if writes => return Answer::refused(code, "No"),
@@ -485,7 +488,8 @@ async fn an_edit_is_whoevers_made_it_and_goes_with_them() {
     rig.down(&e).await;
     e.editor.add("p", &songs("d")).await;
     let luke = e.in_use().borrow().account.as_ref().and_then(|w| w.id().cloned()).expect("in");
-    rig.mood(Mood::Well);
+    // Luke's could be sent, as him, any moment it's back for him too.
+    rig.mood(Mood::OnlyFor("bjorn"));
     e.accounts.sign_in(Login::new(rig.server.url(), "bjorn", "right"), false).await.expect("in");
     until("in reach", || e.status.online()).await;
     e.downloads.sync_now();
@@ -496,6 +500,7 @@ async fn an_edit_is_whoevers_made_it_and_goes_with_them() {
         "Luke's waits for him"
     );
     let bjorn = e.in_use().borrow().account.as_ref().and_then(|w| w.id().cloned()).expect("in");
+    rig.mood(Mood::Well);
     e.accounts.pick(&luke);
     until("sent", || e.downloads.unsent(&luke) == 0).await;
     assert_eq!(rig.songs("p"), "abcd");

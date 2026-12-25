@@ -1209,6 +1209,20 @@ fn the_question_goes_when_the_songs_are_back() {
 }
 
 #[test]
+fn songs_gone_from_the_library_are_asked_about_though_the_lists_time_stands_still() {
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
+    d.server.now().playlists.get_mut("p").expect("there").tracks.clear();
+    // What nobody knows about isn't looked for.
+    assert_eq!((d.sync().unchanged, d.held()), (vec!["playlist:p".to_owned()], None));
+    let all = run(d.engine.sync(&mut Files::new(d.disk.clone()), &set("playlist:p"))).expect("synced");
+    assert_eq!(all.held, 100);
+    assert_eq!(d.sync().held, 100);
+    assert_eq!(d.held().expect("still asked").songs.len(), 100);
+    d.answer(Answer::Delete);
+    assert_eq!((d.sync().deleted.len(), d.held()), (100, None));
+}
+
+#[test]
 fn a_question_outlasts_a_list_that_cant_be_fetched() {
     let mut d = desk("playlist:p playlist:q", |d| {
         d.playlist("p", &many(0, 60));
