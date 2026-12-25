@@ -87,6 +87,28 @@ fn a_song_someones_listening_to_shows_but_says_nothing_it_shouldnt() {
     assert_eq!(KidRules::default().heard(&song("ok")).title, HIDDEN_TITLE);
 }
 
+// SHR-131
+#[test]
+fn a_queue_someone_else_has_says_nothing_of_whats_on_no_list() {
+    let entry = |id: &str| QueueEntry {
+        artist: "Ruder".into(),
+        album: "Rude".into(),
+        album_id: Some("al-9".into()),
+        artist_id: Some("ar-9".into()),
+        cover_art: Some("mf-x".into()),
+        ctx_art: Some("pl-x".into()),
+        by: Some("bob".into()),
+        ..QueueEntry::new(format!("{id}|1"), id, "Rude title")
+    };
+    assert_eq!(rules().queued(entry("ok")), entry("ok"));
+    let hidden = QueueEntry { by: Some("bob".into()), ..QueueEntry::new("x|1", "x", HIDDEN_TITLE) };
+    assert_eq!(rules().queued(entry("x")), hidden);
+    let title = QueueEntry { title: "Rude title".into(), artist: "Ruder".into(), album: "Rude".into(), ..hidden };
+    assert_eq!(rules().queued(entry("t")), QueueEntry { key: "t|1".into(), song_id: "t".into(), ..title });
+    let art = rules().queued(entry("a"));
+    assert_eq!((art.title.as_str(), art.cover_art.as_deref(), art.album_id), (HIDDEN_TITLE, Some("mf-x"), None));
+}
+
 #[test]
 fn no_lists_means_nothing_shows_or_plays() {
     let none = KidRules::default();

@@ -38,6 +38,7 @@ use crate::scrobbles::Scrobbles;
 use crate::secrets::{Keys, Secrets};
 use crate::server::{Client, Clients, private_dir};
 use crate::session::{InUse, Kind, Who};
+use crate::sharing::{self, Sharing};
 use crate::sleep::SleepTimer;
 use crate::sound::evenly::Evenly;
 use crate::sound::quality::Quality;
@@ -240,6 +241,8 @@ pub struct Engine {
     /// Plays, counted and sent.
     pub scrobbles: Arc<Scrobbles>,
     pub own: Arc<Own>,
+    /// Queues that several people are in.
+    pub sharing: Arc<Sharing>,
     pub sleep: Arc<SleepTimer>,
     /// Plays music on this computer.
     pub sound: Arc<Sound>,
@@ -284,6 +287,7 @@ impl Engine {
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        self.sharing.goodbye();
         self.own.goodbye();
         self.queue.finish();
         if let Some(r) = self.runtime.take() {
@@ -568,8 +572,29 @@ impl Engine {
             work: work.clone(),
             pace,
         });
+        let sharing = Sharing::new(sharing::Parts {
+            accounts: Arc::downgrade(&accounts),
+            in_use: seat.in_use.subscribe(),
+            clients: clients.clone(),
+            status: status.clone(),
+            listing: listing.clone(),
+            listening: listening.clone(),
+            live: live.clone(),
+            queue: queue.clone(),
+            sound: sound.clone(),
+            connect: connect.clone(),
+            own: own.clone(),
+            kids: kids.clone(),
+            scrobbles: scrobbles.clone(),
+            work: work.clone(),
+            pace,
+        });
         // Its last word is about what's playing now, wherever that is.
         accounts.join_first(own.clone());
+        // First of all: back from somebody else's queue, theirs is what's put away.
+        accounts.join_first(sharing.clone());
+        bus.hook(sharing.clone());
+        going.extend(sharing.start());
         accounts.join(Arc::new(own::Arrives(own.clone())));
         bus.hook(own.clone());
         going.extend(own.start());
@@ -604,6 +629,7 @@ impl Engine {
             queue,
             reports,
             scrobbles,
+            sharing,
             sleep,
             sound,
             status,

@@ -109,6 +109,8 @@ pub struct Kids {
     me: Weak<Kids>,
     /// A kid's or the guest's, or a grown-up's own. None: never fetched.
     loaded: Mutex<Option<Loaded>>,
+    /// Of whoever this computer plays for, in memory only.
+    visiting: Mutex<Option<Loaded>>,
     playing: RwLock<Playing>,
     clean: watch::Sender<Clean>,
     /// One at a time, so an older answer never lands on a newer one.
@@ -136,6 +138,7 @@ impl Kids {
             p,
             me: me.clone(),
             loaded: Mutex::default(),
+            visiting: Mutex::default(),
             playing: RwLock::default(),
             clean: watch::Sender::default(),
             fetching: tokio::sync::Mutex::default(),
@@ -304,6 +307,8 @@ impl Kids {
         if self.p.in_use.borrow().account.as_ref() == Some(who) {
             *lock(&self.loaded) = Some(Loaded { who: who.clone(), rules: rules.clone() });
             self.apply(who);
+        } else if self.p.in_use.borrow().visitor.as_ref() == Some(who) {
+            *lock(&self.visiting) = Some(Loaded { who: who.clone(), rules: rules.clone() });
         }
         Ok(listing.map(|_| rules))
     }
@@ -392,13 +397,31 @@ impl Kids {
     /// A grown-up's own lists as last fetched, clean mode or not: what their kids may add to a queue here. None: never
     /// fetched, or it's a kid's login.
     pub fn own(&self) -> Option<Arc<KidRules>> {
-        let who = self.p.in_use.borrow().account.clone().filter(|w| !w.login.is_limited())?;
-        self.load(&who)
+        let who = self.p.in_use.borrow().now().cloned().filter(|w| !w.login.is_limited())?;
+        if who.id().is_none() { self.of_visitor(&who) } else { self.load(&who) }
+    }
+
+    fn of_visitor(&self, who: &Who) -> Option<Arc<KidRules>> {
+        lock(&self.visiting).as_ref().filter(|l| l.who == *who).map(|l| l.rules.clone())
+    }
+
+    /// Playing for a kid's login, or Home Assistant's, which is like one: what whoever joins may add, which is nothing till
+    /// its lists have been fetched. The music it sent was checked before it came. None: anything goes.
+    pub(crate) fn visiting(&self) -> Option<Arc<KidRules>> {
+        let now = self.p.in_use.borrow().clone();
+        let who = now.now().filter(|w| w.id().is_none() && w.login.is_limited())?;
+        Some(self.of_visitor(who).unwrap_or_default())
+    }
+
+    /// The rules of whoever's in use, if they're a kid.
+    pub(crate) fn current(&self) -> Option<Arc<KidRules>> {
+        let who = self.p.in_use.borrow().account.clone().filter(|w| w.login.is_limited())?;
+        Some(self.rules_of(&who).unwrap_or_default())
     }
 
     /// Brings [`Self::own`] up to date: a kid may join where there's no signal to fetch it.
     pub async fn keep_own(&self) -> Result<(), Error> {
-        let who = self.p.in_use.borrow().account.clone().filter(|w| !w.login.is_limited()).ok_or(Error::Limited)?;
+        let who = self.p.in_use.borrow().now().cloned().filter(|w| !w.login.is_limited()).ok_or(Error::Limited)?;
         self.refresh_of(&self.p.clients.of(&who)).await.map(drop)
     }
 

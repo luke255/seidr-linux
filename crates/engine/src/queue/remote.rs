@@ -6,7 +6,7 @@ use std::sync::Arc;
 use seidr_core::connect::QueueEntry;
 use seidr_core::queue::{self, Hid};
 use seidr_core::share::ShareOp;
-use seidr_core::share::rules::place_after;
+use seidr_core::share::rules::{KidAnswer, kid_may_add, kid_place, place_after};
 use seidr_core::sound::next::skip;
 
 use super::{Queue, Tell};
@@ -117,15 +117,28 @@ impl Queue {
         });
     }
 
-    /// What another of this person's devices asked for, by the songs' keys: a place there may be another here by now.
-    pub(crate) fn carry_out(&self, op: ShareOp) {
+    /// What another device asked for, by the songs' keys: a place there may be another here by now. `by`: whoever's in this
+    /// queue and asked. None: another of this person's own devices.
+    pub(crate) fn carry_out(&self, op: ShareOp, by: Option<&str>) {
         let shown = self.shown();
         let queue = &shown.queue;
         let at = queue.at().unwrap_or(0);
         let entries = |q: &queue::Queue| q.entries().iter().map(|e| QueueEntry::clone(e)).collect::<Vec<_>>();
         let number = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+        let mark = |e: &mut QueueEntry| {
+            if let Some(by) = by.filter(|_| e.user) {
+                e.by = Some(by.to_owned());
+            }
+        };
         match op {
-            ShareOp::Set { entries, position_ms, shuffle } => {
+            ShareOp::Set { mut entries, position_ms, shuffle } => {
+                // What was added by hand before keeps the name of whoever added it.
+                for e in &mut entries {
+                    match queue.place(&e.key) {
+                        Some(i) => e.by = queue.entries()[i].by.clone(),
+                        None => mark(e),
+                    }
+                }
                 if !entries.is_empty() {
                     let from = position_ms.max(0) as f64 / 1000.0;
                     self.replace(Replace { entries, at: 0, from, play: None, shuffle, repeat: None });
@@ -133,6 +146,7 @@ impl Queue {
             }
             ShareOp::Add { after, entries: mut more } => {
                 more.retain(|e| queue.place(&e.key).is_none());
+                more.iter_mut().for_each(mark);
                 self.insert(number(place_after(&entries(queue), at, after.as_deref())), more);
             }
             ShareOp::Move { keys, mut after } => {
@@ -181,6 +195,31 @@ impl Queue {
             // Its player's, or this computer's own: `own` sees to it.
             ShareOp::Volume { .. } => {}
         }
+    }
+
+    /// A kid's song, where it's their turn. What it came from isn't said. Why not, if it can't be.
+    pub(crate) fn kid_adds(&self, e: QueueEntry, by: &str, kids: &[&str]) -> KidAnswer {
+        let shown = self.shown();
+        let queue: Vec<_> = shown.queue.entries().iter().map(|e| QueueEntry::clone(e)).collect();
+        let at = shown.queue.at().unwrap_or(0);
+        if queue.iter().any(|q| q.key == e.key) {
+            return KidAnswer::AlreadyThere;
+        }
+        let answer = kid_may_add(&queue, at, by, &e.song_id);
+        if answer == KidAnswer::Ok {
+            let to = if queue.is_empty() { 0 } else { kid_place(&queue, at, by, kids) };
+            let e = QueueEntry {
+                user: true,
+                by: Some(by.to_owned()),
+                ctx_index: -1,
+                ctx_name: None,
+                ctx_playlist: None,
+                ctx_art: None,
+                ..e
+            };
+            self.insert(i32::try_from(to).unwrap_or(i32::MAX), vec![e]);
+        }
+        answer
     }
 
     /// The button alone: the order comes by itself.

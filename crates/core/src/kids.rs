@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
+use crate::connect::QueueEntry;
 use crate::server::model::{Album, Artist, Playlist, SearchResult, Song};
 use crate::server::same_user;
 
@@ -191,6 +192,24 @@ impl KidRules {
                 ..Song::default()
             }
         })
+    }
+
+    /// One in somebody else's queue: it plays there whether or not the kid may see its name.
+    pub fn queued(&self, e: QueueEntry) -> QueueEntry {
+        if self.playable(&e.song_id) {
+            return e;
+        }
+        let named = self.shows_title(&e.song_id);
+        QueueEntry {
+            title: if named { e.title } else { HIDDEN_TITLE.into() },
+            artist: if named { e.artist } else { String::new() },
+            album: if named { e.album } else { String::new() },
+            album_id: None,
+            artist_id: None,
+            cover_art: e.cover_art.filter(|_| self.shows_art(&e.song_id)),
+            ctx_art: None,
+            ..e
+        }
     }
 
     pub fn songs(&self, list: Vec<Song>) -> Vec<Song> {

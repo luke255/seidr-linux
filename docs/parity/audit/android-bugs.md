@@ -222,6 +222,7 @@ seek there probably lands in the wrong place.
 | `data/Listening.kt`, `withdraw` (only read) | Go private mid-song: Seiðr's own list goes, but the server is never told the song stopped, so its now playing can still name them, to every app, until the song would have ended | `reportPlayback` with `stopped` too, as here |
 | The same (only read) | Go private while the server can't be reached: the entry stays on the server, as taking it out isn't tried again | Try again once the server's back, as here |
 | `data/Folders.kt`, `placeOf` with `putBack` (only read) | Delete the only playlist in a folder, just after another device added one there, and undo it: the folder rightly stayed, but undo makes a second one of the same name | Make only those folders again that `forget` really took away |
+| `share/ShareSession.kt`, `carry` (only read) | Anyone signed in on the server and on the same Wi-Fi can read a session's name in its list, and dial with it: that takes the place of the real guest's line before anything shows whose key they have. They hear and can do nothing, but the guest is back on the server's slower way until it dials again | Keep the line that's there until the new one's first message has been read, as here |
 
 ## To add on Android (Luke's asked for these)
 

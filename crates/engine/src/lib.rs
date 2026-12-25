@@ -3,6 +3,7 @@
 //! How it fits together: `docs/ENGINE.md`.
 
 pub mod accounts;
+mod asks;
 pub mod avatars;
 pub mod background;
 pub mod bus;
@@ -41,6 +42,7 @@ pub mod secrets;
 pub mod server;
 pub mod session;
 mod share_box;
+pub mod sharing;
 pub mod sleep;
 pub mod sound;
 pub mod status;
