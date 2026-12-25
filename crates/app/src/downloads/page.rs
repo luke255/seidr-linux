@@ -326,7 +326,7 @@ impl Downloads {
     fn show_folder(&self) {
         let Ok(engine) = backend::engine() else { return };
         self.folder.set_visible(self.is_theirs());
-        let (at, moving) = (engine.downloads.folder(), engine.downloads.is_moving());
+        let (at, moving) = (engine.downloads.folder(), engine.downloads.shown().moving);
         self.back.set_visible(at.is_some());
         let said = match &at {
             _ if moving => tr!(downloads_moving).to_owned(),

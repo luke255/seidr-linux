@@ -72,6 +72,8 @@ pub struct Shown {
     pub held: Option<Held>,
     pub others: Vec<Other>,
     pub stuck: Option<Stuck>,
+    /// The songs are on their way to another folder.
+    pub moving: bool,
 }
 
 impl Shown {
@@ -141,6 +143,7 @@ impl Reader {
             failed: is(DownloadState::Failed).count(),
             reasons: reasons.into_iter().take(2).collect(),
             stuck: stuck.filter(|_| batch.is_some()),
+            moving: false,
             batch,
             coming: self.coming.clone(),
             edits: Edits::new(db.clone(), &owner).count()?,

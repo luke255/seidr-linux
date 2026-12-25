@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use adw::prelude::*;
 use gtk::{gio, glib};
 use seidr_core::sync::{Answer, Held};
+use seidr_core::wrapped;
 use seidr_engine::Engine;
 use seidr_engine::accounts::Stage;
 use seidr_engine::downloads::{Shown, Stuck};
@@ -123,7 +124,8 @@ fn look(app: &adw::Application, now: &Shown) {
 }
 
 fn words(held: &Held) -> String {
-    let from = (!held.from.is_empty()).then(|| tr!(downloads_ask_from, names = held.from.join(", ")));
+    let names: Vec<_> = held.from.iter().map(|n| wrapped::display_name(n)).collect();
+    let from = (!held.from.is_empty()).then(|| tr!(downloads_ask_from, names = names.join(", ")));
     [Some(tr!(downloads_ask_text).to_owned()), from].into_iter().flatten().collect::<Vec<_>>().join("\n\n")
 }
 

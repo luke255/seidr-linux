@@ -203,10 +203,6 @@ impl Downloads {
         self.folders.chosen()
     }
 
-    pub fn is_moving(&self) -> bool {
-        self.folders.is_moving()
-    }
-
     /// Puts the music in a folder of its own inside `to` (None: back in the app's own), and moves what's here, which plays
     /// all the while.
     pub async fn choose_folder(self: &Arc<Self>, to: Option<PathBuf>) -> std::io::Result<()> {
@@ -339,6 +335,7 @@ impl Downloads {
             let read = self.p.work.blocking(move || {
                 me.look_for_paths();
                 let shown = reader.read(&me.p.db, who.as_ref(), stuck);
+                let shown = Shown { moving: me.folders.is_moving(), ..shown };
                 (reader, shown)
             });
             let now;

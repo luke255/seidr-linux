@@ -527,7 +527,7 @@ async fn the_music_moves_and_its_disk_goes_away() {
     let disk = r.dir.path().join("disk");
     fs::create_dir(&disk).expect("made");
     e.downloads.choose_folder(Some(disk.clone())).await.expect("chosen");
-    until("moved", || !e.downloads.is_moving()).await;
+    until("moved", || !e.downloads.shown().moving && e.downloads.file("a").is_some_and(|f| f.starts_with(&disk))).await;
     assert_eq!((r.files().len(), names(&disk.join("Seidr")).len()), (0, 3));
     assert!(e.downloads.file("a").is_some_and(|f| f.starts_with(&disk)));
     // Unplugged, and the list's emptied meanwhile.
