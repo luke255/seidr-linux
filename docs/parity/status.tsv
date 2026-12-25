@@ -1438,11 +1438,14 @@ CON-036	built	C2-connect	driver
 CON-037	built	C2-connect	nothing asks for permission on a computer: the Flatpak has the network
 CON-038	blocked	C2-connect	Waiting for D1 (Cast): nothing to list twice yet
 CON-039	built	C2-connect	engine connect/away_tests.rs the_music_goes_there_and_comes_back; driver, two sessions. No phone tried
+CON-039	checked	check-connect	App to app: carried on at the third device, heard there and not here; This device brought it back, playing
 CON-040	built	C2-connect	engine connect/away_tests.rs; driver, both ways
 CON-041	built	C2-connect	engine connect/away_tests.rs; the player's always up here, so "Playback isn't ready yet" can't happen
 CON-042	built	C2-connect	engine connect/away_tests.rs with three devices
 CON-043	built	C2-connect	engine connect/away_tests.rs; driver: plays on here at the same place. Everyone sharing it is C5's
+CON-043	checked	check-connect	App to app: carried on at the third device, heard there and not here; This device brought it back, playing
 CON-044	built	C2-connect	engine connect/away_tests.rs; engine kids/tests.rs a_kids_music_elsewhere_is_only_whats_approved; UpdateFirst under version 5, read
+CON-044	checked	check-connect	The signed-out app it had played on held no name, password or token of the sender's afterwards, in files or log
 CON-045	built	C2-connect	driver: the other screen takes the theme; hue and neutral as LIB-206
 CON-046	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent; kids/tests.rs
 CON-046	checked	check-connect	What a pretend TV was sent: a kid's mix of 30 arrived as the 2 approved songs; Alice's 200 as 198, both of Bad: Songs left out
@@ -1456,12 +1459,15 @@ CON-052	built	C2-connect	the volume keys stay the computer's; Ctrl+Up and Down, 
 CON-053	built	C2-connect	engine remote.rs tests; louder and quieter buttons for one in steps, not seen on screen: no such device
 CON-054	built	C2-connect	engine remote.rs tests
 CON-055	built	C2-connect	engine connect/away_tests.rs: quits while it plays there; driver
+CON-055	checked	check-connect	Sender killed with kill -9 while a pretend TV played: on again it reconnected with the same session, queue and place shown, nothing sent twice
 CON-056	built	C2-connect	engine connect/away_tests.rs; driver: the other killed, queue back paused. The toast itself wasn't seen
 CON-057	built	C2-connect	mind_the_line dials at once on looking, waking and use; read, a sleeping computer not tried
 CON-058	built	C2-connect	Link.keep, engine remote.rs tests; a new queue in away_tests.rs
 CON-059	built	C2-connect	engine connect/away_tests.rs restarts; driver: quit and started again
+CON-059	checked	check-connect	Sender killed with kill -9 while a pretend TV played: on again it reconnected with the same session, queue and place shown, nothing sent twice
 CON-060	built	C2-connect	engine connect/away_tests.rs; driver: Disconnect there, queue paused here, toast seen
 CON-061	built	C2-connect	engine connect/away_tests.rs; with the line down it redials once, so the Release isn't lost (CON-165)
+CON-061	checked	check-connect	Signed out with the music on a pretend TV: it was sent Release, and the picker came
 CON-062	blocked	C2-connect	Waiting for C5: it calls connect.put_away() before joining. Done: put_away
 CON-063	built	C2-connect	engine connect/away_tests.rs; mind_the_line sends it as it changes
 CON-064	blocked	C2-connect	Waiting for C5: answering who asks. Done: members kept in Link, nobody moved to one that can't be joined
@@ -1683,7 +1689,9 @@ SHR-088	checked	check-connect	Kid in Alice's queue: Play on and Visualiser off; 
 SHR-089	built	C5-together	engine connect/share_tests.rs music_that_comes_here_takes_it_out_of_the_other_queue
 SHR-090	built	C5-together	driver, two sessions: MPRIS drives the host's; a kid's Can* are false
 SHR-091	built	C5-together	driver, two sessions: Leave, toast at the host; engine connect/share_tests.rs someone_let_in...
+SHR-091	checked	check-connect	Björn left Alice's queue: "Björn left your queue" at hers, his list gone from the server
 SHR-092	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue_it_is; the second look after 1.5 s is in sharing.rs, by the clock
+SHR-092	checked	check-connect	Alice's app killed with kill -9 with Björn in it: his kept the queue until she was back, then "alice stopped sharing their queue"
 SHR-093	built	C5-together	driver, two sessions: Remove; engine connect/share_tests.rs let_go_by_whoevers_queue_it_is
 SHR-094	built	C5-together	sharing.rs: 8 min by Instant, which stops in sleep. Not waited for in a test
 SHR-095	built	C5-together	sharing.rs: 6 s, 60 min and 8 min (core share rules' times). Not waited for in a test
@@ -1699,10 +1707,12 @@ SHR-106	built	C5-together	engine connect/share_tests.rs on_the_same_network_ther
 SHR-107	built	C5-together	sharing.rs's tick: 20 s with the event stream, 4 s without, 45 s when only findable
 SHR-108	built	C5-together	engine connect/share_tests.rs someone_let_in... ends with no list left; offline, it's noted and swept once back
 SHR-109	built	C5-together	engine connect/share_tests.rs his_own_queue_is_there_after_a_crash_or_another_account; own-queue notes are left
+SHR-109	checked	check-connect	The same: her old shared list was gone 7 s after she was back, her own queue there, paused at the same song
 SHR-110	built	C5-together	sharing.rs: error 70 when writing makes a new list, once
 SHR-111	built	C5-together	sharing.rs ignores a lower rev; forgotten on a move (engine connect/share_tests.rs they_come_along_when_it_moves)
 SHR-112	built	C5-together	core share rules position_at, ported tests; the guest's scrubber follows (driver)
 SHR-113	built	C5-together	core by_key and vectors; engine connect/share_tests.rs someone_let_in...: skips land once
+SHR-113	checked	check-connect	Next pressed at once by host and guest three times: one song on each time
 SHR-114	built	C5-together	asks.rs said(), at most 200; engine connect/share_tests.rs someone_let_in...
 SHR-115	built	C5-together	engine connect/share_tests.rs someone_let_in...: added, moved and removed by key
 SHR-116	built	C5-together	engine connect/share_tests.rs someone_let_in...; driver: seek, pause and skip from the guest. Stop is passed on nowhere
@@ -1713,7 +1723,9 @@ SHR-120	built	C5-together	driver, two sessions: the adder's picture on both devi
 SHR-121	built	C5-together	browse/songs.rs: online() || in_anothers(). Not driven offline
 SHR-122	built	C5-together	Share::NoSignal, and its own words for a computer. Not driven; the host's rule is in sharing.rs
 SHR-123	built	C5-together	engine connect/share_tests.rs a_play_counts_for_everyone_once
+SHR-123	checked	check-connect	Songs played with Björn in the queue, here and on a third device: each got to the server once for Alice and once for Björn
 SHR-124	built	C5-together	core rule with vectors, used by sharing.rs
+SHR-124	checked	check-connect	Songs played with Björn in the queue, here and on a third device: each got to the server once for Alice and once for Björn
 SHR-125	built	C5-together	The last 60 are read whenever the note is (engine connect/share_tests.rs a_play_counts_for_everyone_once); a real sleep not tried
 SHR-126	built	C5-together	driver, two sessions: no shuffle, repeat, shield or handles; Pause says You can only add songs; engine connect/share_tests.rs a_kid_may_only_add_whats_approved
 SHR-126	checked	check-connect	Kid in Alice's queue: Play on and Visualiser off; Next and Pause say "You can only add songs to this queue" and Alice's music went on
@@ -1731,7 +1743,9 @@ SHR-133	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add...: o
 SHR-134	built	C5-together	engine connect/share_tests.rs joining_a_kids_music_and_music_thats_anyones
 SHR-134	checked	check-connect	Alice in a kid's queue on the kid's own device: "Paper" played from search arrived without the song that isn't approved, and it couldn't be added
 SHR-135	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves, they_come_along_to_another_of_her_devices. Casting is D1's
+SHR-135	checked	check-connect	Moved to a third app and back with Björn in it: he stayed in, saw the same song, and could press Next there
 SHR-136	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: found again, and no message
+SHR-136	checked	check-connect	Moved to a third app and back with Björn in it: he stayed in, saw the same song, and could press Next there
 SHR-137	built	C5-together	away.rs: members None there means nobody's sent and the queue's no longer shared. No such device to test with
 SHR-138	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: asked there, answered and removed from here
 SHR-139	built	C5-together	engine connect/share_tests.rs on_the_same_network_theres_a_line_and_only_for_those_let_in
