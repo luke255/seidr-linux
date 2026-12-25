@@ -14,8 +14,9 @@ use seidr_i18n::tr;
 use crate::{
     about,
     accounts::{self, Start},
-    config, nav,
+    config, nav, now_playing,
     page::Page,
+    play_queue,
     player_bar::PlayerBar,
     preferences, screens,
     sheets::{Layer, Sheets},
@@ -56,6 +57,8 @@ mod imp {
         pub start: adw::Bin,
         pub start_back: RefCell<Option<Rc<dyn Fn()>>>,
         pub shell: OnceCell<Shell>,
+        /// To open once the app shows.
+        pub wanted: RefCell<Option<(Tab, Route)>>,
         /// The tab that was already on before the press being handled.
         pub settled: Cell<Option<Tab>>,
         pub who: RefCell<Option<String>>,
@@ -125,6 +128,10 @@ impl Window {
         self.imp().shell.get().map(|shell| shell.bar.end().clone())
     }
 
+    pub fn player_bar(&self) -> Option<gtk::Revealer> {
+        self.imp().shell.get().map(|shell| shell.bar.widget().clone())
+    }
+
     /// Made-up music, for looking at.
     pub fn is_gallery(&self) -> bool {
         self.imp().gallery.get()
@@ -165,9 +172,12 @@ impl Window {
         }
     }
 
-    /// The same in a given tab: from a notification, say.
+    /// The same in a given tab: from a notification, say, which may open the window too. Then it's once somebody's in.
     pub fn open_in(&self, tab: Tab, route: &Route) {
-        let Some(shell) = self.imp().shell.get() else { return };
+        let Some(shell) = self.imp().shell.get().filter(|_| self.is_open()) else {
+            self.imp().wanted.replace(Some((tab, route.clone())));
+            return;
+        };
         shell.tabs.set_visible_child_name(tab.name());
         self.open(route);
     }
@@ -195,6 +205,17 @@ impl Window {
     pub fn open_sheet(&self, layer: Layer) {
         if let Some(shell) = self.imp().shell.get() {
             shell.sheets.open(layer);
+        }
+    }
+
+    pub fn top_sheet(&self) -> Option<Layer> {
+        self.imp().shell.get().and_then(|shell| shell.sheets.top())
+    }
+
+    /// One's been opened or closed.
+    pub fn connect_sheets_changed(&self, f: impl Fn() + 'static) {
+        if let Some(shell) = self.imp().shell.get() {
+            shell.sheets.connect_changed(move |_| f());
         }
     }
 
@@ -264,6 +285,9 @@ impl Window {
         imp.start.set_child(None::<&gtk::Widget>);
         imp.start_back.take();
         self.look_open();
+        if let Some((tab, route)) = imp.wanted.take() {
+            self.open_in(tab, &route);
+        }
     }
 
     /// What's only for somebody who's in.
@@ -334,6 +358,21 @@ impl Window {
             .build();
         whole.add_bottom_bar(bar.widget());
         whole.add_bottom_bar(&bottom_tabs);
+        // With nothing in it, its edge would still show.
+        let playing = self.state().playing();
+        let needed = glib::clone!(
+            #[weak]
+            whole,
+            #[weak]
+            playing,
+            #[weak(rename_to = window)]
+            self,
+            move || whole.set_reveal_bottom_bars(playing.queued() || window.narrow())
+        );
+        needed();
+        let again = needed.clone();
+        playing.connect_queued_notify(move |_| again());
+        self.connect_narrow_notify(move |_| needed());
 
         let sheets = Sheets::new(&whole);
         // For what's outside any page: the sheets.
@@ -371,6 +410,8 @@ impl Window {
         }
         self.connect_current_breakpoint_notify(Self::arrange);
         self.arrange();
+        now_playing::add(self);
+        play_queue::add(self);
     }
 
     fn arrange(&self) {

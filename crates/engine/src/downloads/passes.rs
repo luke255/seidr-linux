@@ -222,6 +222,7 @@ impl Downloads {
                 hook.before_sync(&client).await;
             }
             self.p.scrobbles.catch_up(&client).await;
+            self.p.offsets.sync_for(who).await;
             if sources == 0 && !now {
                 return Ok(None);
             }

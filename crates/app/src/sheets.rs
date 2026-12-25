@@ -115,7 +115,7 @@ mod imp {
         fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
             // Only the content and what's open: an empty bin, or a hidden page, mustn't hold the window wide.
             let (mut min, mut nat) = (0, 0);
-            let content = self.content.borrow().clone();
+            let content = self.content.borrow().clone().filter(|c| c.is_child_visible());
             let open = self.slots.iter().filter(|s| s.progress.get() > 0.0).map(|s| s.bin.clone().upcast());
             for child in content.into_iter().chain(open) {
                 let (m, n, ..) = child.measure(orientation, for_size);

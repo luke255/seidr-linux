@@ -98,7 +98,7 @@ impl AlbumPage {
             match song.track.unwrap_or(0) {
                 // The cover, if it isn't numbered.
                 0 => line,
-                number => Line { number, cover: None, ..line },
+                number => Line { number, cover: None, icon: "", ..line },
             }
         };
         let lines: Vec<Line> = album.song.iter().zip(keys).map(row).collect();

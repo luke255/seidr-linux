@@ -78,6 +78,7 @@ pub fn artist(window: &Window, id: &str) -> Page {
     let options = ListOptions {
         menu: Some(menu),
         swiped: Some(popular.swiped()),
+        dragged: Some(popular.dragged()),
         activate: Some(popular.activate()),
         ..ListOptions::default()
     };

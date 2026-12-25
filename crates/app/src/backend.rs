@@ -93,6 +93,9 @@ fn watch_network(engine: &Rc<Engine>) {
     );
 }
 
+/// How long the window has to come back into sight once the screen has.
+const AFTER_LOCK: Duration = Duration::from_secs(3);
+
 /// Live news comes while `window` can be seen: it's open, and neither minimised nor hidden from sight for long.
 pub fn follow(window: &impl IsA<gtk::Window>) {
     let look = |w: &gtk::Window| {
@@ -101,16 +104,36 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
                 let looking = w.is_mapped() && !w.is_suspended();
                 e.live.look(looking);
                 // On Wayland nobody says a window's minimised, only that it's out of sight.
+                let covered = w.application().is_some_and(|app| app.is_screensaver_active());
                 if looking {
                     e.accounts.came();
                     e.downloads.came();
-                } else {
+                } else if !covered {
                     e.accounts.went();
                 }
             }
         });
     };
     let window = window.upcast_ref::<gtk::Window>();
+    if let Some(app) = window.application() {
+        // A blank or locked screen isn't somebody leaving: only what's still so a moment after it's over counts.
+        app.connect_screensaver_active_notify(glib::clone!(
+            #[weak]
+            window,
+            move |app| {
+                if app.is_screensaver_active() {
+                    // It may have been out of sight first.
+                    ENGINE.with_borrow(|e| {
+                        if let Some(Ok(e)) = e.as_ref().filter(|_| window.is_mapped()) {
+                            e.accounts.came();
+                        }
+                    });
+                } else {
+                    glib::timeout_add_local_once(AFTER_LOCK, move || look(&window));
+                }
+            }
+        ));
+    }
     window.connect_suspended_notify(look);
     window.connect_map(look);
     window.connect_unmap(look);

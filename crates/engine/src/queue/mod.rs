@@ -264,6 +264,12 @@ impl Queue {
         let mut i = lock(&self.inside);
         self.catch_up(&mut i, &now);
         let (out, tell) = f(&mut i, &*player);
+        // The player may take a moment to be there, and a place that's lost isn't found again.
+        let sent = match &tell {
+            Tell::Load { from, .. } => i.queue.place_at(*from),
+            Tell::Jump { .. } => i.queue.place_at(0.0),
+            _ => self.place(&i),
+        };
         match tell {
             Tell::Nothing => return out,
             Tell::Line => player.line(i.line()),
@@ -282,7 +288,7 @@ impl Queue {
             Tell::Shown => {}
         }
         self.show(&i, &now, true);
-        self.save(&i, true);
+        self.save_at(&i, true, sent);
         out
     }
 

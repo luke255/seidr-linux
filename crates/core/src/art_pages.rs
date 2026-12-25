@@ -77,16 +77,17 @@ pub fn art_pages(queue: &[QueuedArt], current: Option<usize>) -> Vec<ArtPage> {
 pub enum Slide {
     /// The same cover, or too far to pass everything between: it's just there.
     Jump,
-    /// One cover over: slide from the page `from` to the page `to` of `pages`.
+    /// Slide from the page `from` to the page `to` of `pages`: one cover over, or more if it was sliding already.
     Step { pages: Vec<ArtPage>, from: usize, to: usize },
 }
 
-/// From the page `shown` to the song at `current`.
-pub fn slide(queue: &[QueuedArt], shown: &ArtPage, current: usize) -> Slide {
+/// From the page `shown` to the song at `current`. `moving`: it's still part-way through another slide, and goes on from
+/// there.
+pub fn slide(queue: &[QueuedArt], shown: &ArtPage, current: usize, moving: bool) -> Slide {
     let pages = art_pages(queue, Some(current));
     let Some(target) = pages.iter().position(|p| p.land == current) else { return Slide::Jump };
     let art = &pages[target].art;
-    if shown.art == *art {
+    if shown.art == *art && !moving {
         return Slide::Jump;
     }
     let from = pages
@@ -95,13 +96,15 @@ pub fn slide(queue: &[QueuedArt], shown: &ArtPage, current: usize) -> Slide {
         .or_else(|| (0..pages.len()).filter(|&i| pages[i].art == shown.art).min_by_key(|&i| i.abs_diff(target)));
     let Some(from) = from else { return Slide::Jump };
     // The first page of the new cover on the way there.
-    let to = if from < target {
+    let to = if pages[from].art == *art {
+        Some(from)
+    } else if from < target {
         (from + 1..=target).find(|&i| pages[i].art == *art)
     } else {
         (target..from).rev().find(|&i| pages[i].art == *art)
     };
     match to {
-        Some(to) if to.abs_diff(from) == 1 => Slide::Step { pages, from, to },
+        Some(to) if moving || to.abs_diff(from) == 1 => Slide::Step { pages, from, to },
         _ => Slide::Jump,
     }
 }
@@ -158,8 +161,12 @@ mod tests {
     // From here on, Android has no tests (the rules are ArtworkPager.kt's).
 
     fn slid(albums: &str, from: usize, to: usize) -> Option<(usize, usize)> {
+        slid_while(false, albums, from, to)
+    }
+
+    fn slid_while(moving: bool, albums: &str, from: usize, to: usize) -> Option<(usize, usize)> {
         let queue = queue(albums);
-        match slide(&queue, &track_pages(&queue)[from], to) {
+        match slide(&queue, &track_pages(&queue)[from], to, moving) {
             Slide::Jump => None,
             Slide::Step { pages, from, to } => Some((pages[from].land, pages[to].land)),
         }
@@ -180,6 +187,13 @@ mod tests {
     #[test]
     fn past_another_cover_it_jumps() {
         assert_eq!(slid("XXYYZZ", 0, 5), None);
+    }
+
+    #[test]
+    fn part_way_through_a_slide_it_goes_on_from_there() {
+        assert_eq!(slid_while(true, "XXYYZZ", 0, 5), Some((1, 4)));
+        // Back to the cover it had hardly left.
+        assert_eq!(slid_while(true, "XXYY", 1, 1), Some((1, 1)));
     }
 
     #[test]

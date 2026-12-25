@@ -124,6 +124,8 @@ pub fn search(window: &Window) -> Page {
         entry,
         move || {
             entry.grab_focus();
+            // Another search takes the place of the last.
+            entry.select_region(0, -1);
         }
     ));
 
@@ -231,6 +233,7 @@ impl Search {
                 header: Some(self.top.whole.clone().upcast()),
                 menu: Some(self.songs.menu(page)),
                 swiped: Some(self.songs.swiped()),
+                dragged: Some(self.songs.dragged()),
                 activate: Some(Box::new(move |item| {
                     if let Some(this) = weak.upgrade() {
                         this.press(item);

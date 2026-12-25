@@ -9,13 +9,16 @@ mod app;
 mod backend;
 mod banner;
 mod browse;
+mod clock;
 mod config;
 mod downloads;
 #[cfg(feature = "gallery")]
 mod gallery;
 mod nav;
+mod now_playing;
 mod outside;
 mod page;
+mod play_queue;
 #[cfg_attr(feature = "gallery", allow(dead_code))]
 mod player;
 mod player_bar;

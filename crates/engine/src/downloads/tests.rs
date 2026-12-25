@@ -227,6 +227,26 @@ async fn a_playlist_comes_and_goes() {
     assert!(row(&e, "a").is_none());
 }
 
+// SYN-068, PLY-139
+#[tokio::test]
+async fn lyrics_timing_from_a_phone_comes_with_a_pass() {
+    let r = Rig::new().await;
+    let e = r.signed_in("luke").await;
+    pass(&e).await;
+    assert_eq!(e.offsets.get("a"), 0);
+    r.odd(|a| {
+        let mark = r#""bookmarks":{"bookmark":[{"position":0,"comment":"Seidr lyrics offset: -1200ms","entry":{"id":"a","title":"a"}}]}"#;
+        (a.what() == "getBookmarks").then(|| Answer::ok(mark))
+    });
+    pass(&e).await;
+    assert_eq!(e.offsets.get("a"), -1200);
+    // It failing doesn't stop the rest.
+    r.odd(|a| (a.what() == "getBookmarks").then(|| Answer::status(500)));
+    switch(&e, "p", true);
+    all_here(&e, 3).await;
+    assert_eq!(e.offsets.get("a"), -1200);
+}
+
 #[tokio::test]
 async fn switched_on_with_no_server_it_comes_when_theres_one() {
     let mut r = Rig::new().await;

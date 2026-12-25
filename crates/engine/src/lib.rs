@@ -21,6 +21,8 @@ pub mod library;
 pub mod limits;
 pub(crate) mod listing;
 pub mod live;
+pub mod offsets;
+pub mod online_lyrics;
 pub mod queue;
 mod reach;
 pub mod scrobbles;

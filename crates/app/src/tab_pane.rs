@@ -207,6 +207,8 @@ impl TabPane {
             && let Some(before) = self.before.upgrade().filter(|before| before.is_mapped())
         {
             before.grab_focus();
+            // Once: by the time it's gone, they may have pressed something else.
+            self.before.set(None);
         }
     }
 

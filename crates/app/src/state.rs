@@ -41,6 +41,9 @@ mod imp {
         /// Settings → Advanced settings: shows more to change, and changes nothing.
         #[property(get, set)]
         pub advanced: Cell<bool>,
+        /// Settings → Keep the screen on, in Now Playing.
+        #[property(get, set)]
+        pub keep_awake: Cell<bool>,
         /// The keyring isn't working, so a login had to be kept without encryption.
         #[property(get, set)]
         pub unprotected: Cell<bool>,
@@ -57,6 +60,7 @@ mod imp {
                 account: RefCell::default(),
                 online: Cell::new(true),
                 advanced: Cell::default(),
+                keep_awake: Cell::default(),
                 unprotected: Cell::default(),
                 welcomes_as: RefCell::default(),
                 playing: glib::Object::new(),

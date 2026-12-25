@@ -29,7 +29,9 @@ use crate::{
         hero::Hero,
         item::{Item, Picture},
         list::{self, ListOptions, MenuFor},
-        offline, shelf, switcher,
+        offline,
+        scrubber::Scrubber,
+        shelf, switcher,
     },
     window::Window,
 };
@@ -268,6 +270,7 @@ pub fn page(window: &Window, route: &Route) -> Page {
                 let item = song(i);
                 item.set_cover(None::<gdk::Paintable>);
                 item.set_number(i as u32 + 1);
+                item.set_icon("");
                 item.set_subtitle(if i % 5 == 0 { "" } else { by });
                 item.set_playing(i == 2);
                 item
@@ -351,8 +354,7 @@ fn collection(window: &Window, title: &str, about: &str, art: usize, items: gio:
                     window.toasts().say(&format!("Playing {}", item.title()));
                 }
             })),
-            swiped: None,
-            headings: false,
+            ..Default::default()
         },
     );
     page.set_body(&items);
@@ -481,9 +483,13 @@ fn piece_page(window: &Window, piece: &str) -> Page {
                 }),
                 make(6, "No picture", |_| {}),
                 make(4, "No second line", |i| i.set_subtitle("")),
-                make(5, "By number", |i| i.set_number(7)),
+                make(5, "By number", |i| {
+                    i.set_number(7);
+                    i.set_icon("");
+                }),
                 make(5, "By number, playing", |i| {
                     i.set_number(8);
+                    i.set_icon("");
                     i.set_playing(true);
                 }),
                 make(7, "An artist", |i| i.set_round(true)),
@@ -547,10 +553,10 @@ pub fn dress(window: &Window) {
         glib::clone!(
             #[strong]
             go,
-            move |land| go(land)
+            move |key| go(key.parse().unwrap_or(0))
         ),
     );
-    pager.show(art.clone(), 0);
+    pager.show(art.clone(), 0, true);
     let step = glib::clone!(
         #[strong]
         pager,
@@ -561,7 +567,7 @@ pub fn dress(window: &Window) {
         move |by: isize| {
             let to = (*at.borrow()).saturating_add_signed(by).min(art.len() - 1);
             go(to);
-            pager.show(art.clone(), to);
+            pager.show(art.clone(), to, false);
         }
     );
     let back = step.clone();
@@ -612,7 +618,7 @@ pub fn dress(window: &Window) {
 }
 
 /// Stand-ins for what job A6 builds, to try the sheets with.
-fn now_playing(window: &Window, pager: &Rc<CoverPager>) {
+fn now_playing(window: &Window, pager: &CoverPager) {
     let round = |icon: &str, tooltip: &str, action: &str| {
         let button = gtk::Button::builder().icon_name(icon).tooltip_text(tooltip).css_classes(["circular"]).build();
         button.set_detailed_action_name(action);
@@ -644,7 +650,8 @@ fn now_playing(window: &Window, pager: &Rc<CoverPager>) {
     buttons.append(&hide);
     let whole =
         gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(24).valign(gtk::Align::Center).build();
-    whole.append(&adw::Clamp::builder().maximum_size(420).child(pager.widget()).build());
+    whole.append(&adw::Clamp::builder().maximum_size(420).child(pager).build());
+    whole.append(&adw::Clamp::builder().maximum_size(420).child(&scrubber(window)).build());
     whole.append(&buttons);
     let view = adw::ToolbarView::builder().content(&whole).build();
     view.add_top_bar(&closing(tr!(nav_now_playing)));
@@ -666,6 +673,20 @@ fn now_playing(window: &Window, pager: &Rc<CoverPager>) {
         adw::ToolbarView::builder().content(&adw::Clamp::builder().maximum_size(700).child(&big).build()).build();
     view.add_top_bar(&closing(""));
     window.set_sheet(Layer::Art, &view, &view);
+}
+
+/// Rolls and settles with the play button, and stays where it's put.
+fn scrubber(window: &Window) -> Scrubber {
+    let bar = Scrubber::new(|_, _| (), |_| ());
+    bar.set_length(225.0);
+    bar.set_position(80.0, 0.0);
+    let playing = window.state().playing();
+    bar.add_tick_callback(move |bar, _| {
+        bar.set_playing(playing.playing());
+        bar.set_position(bar.shown(), 1.0 / 60.0);
+        glib::ControlFlow::Continue
+    });
+    bar
 }
 
 /// Something in every part, so their order and Advanced can be seen.

@@ -12,7 +12,7 @@ pub mod pictures;
 pub mod play;
 mod playlist;
 mod search;
-mod songs;
+pub mod songs;
 mod star;
 
 use std::cell::RefCell;

@@ -12,6 +12,9 @@ use super::{Part, Preferences, Shown, link, switch};
 use crate::{backend, outside, state::Kind};
 
 pub fn fill(preferences: &Preferences) {
+    let awake = switch(tr!(settings_keep_awake), tr!(settings_keep_awake_hint), "display-brightness-symbolic");
+    preferences.state.bind_property("keep-awake", &awake, "active").sync_create().bidirectional().build();
+    preferences.add(Part::Playback, &awake, Shown::Advanced);
     let Ok(engine) = backend::engine() else { return };
     if preferences.state.kind() != Some(Kind::Guest) {
         let downloads =

@@ -35,6 +35,7 @@ use crate::db::{Db, Prefs, Store};
 use crate::engine::Pace;
 use crate::library::Library;
 use crate::queue::Queue;
+use crate::offsets::Offsets;
 use crate::scrobbles::Scrobbles;
 use crate::server::Clients;
 use crate::session::{InUse, Who};
@@ -69,6 +70,7 @@ pub(crate) struct Parts {
     pub accounts: Weak<Accounts>,
     pub queue: Weak<Queue>,
     pub scrobbles: Arc<Scrobbles>,
+    pub offsets: Arc<Offsets>,
     pub library: Arc<Library>,
     pub status: Arc<ServerStatus>,
     pub bus: Arc<Bus>,

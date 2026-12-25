@@ -6,7 +6,12 @@ use std::{cell::RefCell, rc::Rc};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
-use super::{card::Card, item::Item, row::Row, swipe::Swiped};
+use super::{
+    card::Card,
+    item::Item,
+    row::Row,
+    swipe::{Dragged, Swiped},
+};
 use crate::{nav, page::Page};
 
 /// The ⋮ menu for an item, made when it's asked for. `None`, or no entries, for no menu.
@@ -21,6 +26,8 @@ pub struct ListOptions {
     pub menu: Option<MenuFor>,
     /// What swiping a row to the right does, or the middle button: a song joins the queue.
     pub swiped: Option<Swiped>,
+    /// The song a row is, to drag it onto the queue.
+    pub dragged: Option<Dragged>,
     /// What pressing a row does. Without it, opens the page its item names.
     pub activate: Option<Activate>,
     /// The items are lists of their own, each under the `heading` of its first, if it has one: an album's discs.
@@ -57,7 +64,7 @@ pub fn space_plays(view: &impl IsA<gtk::Widget>, here: impl Fn(&gtk::Widget) -> 
 }
 
 /// On a row itself, not a button in one.
-fn on_a_row(focus: &gtk::Widget) -> bool {
+pub fn on_a_row(focus: &gtk::Widget) -> bool {
     focus.parent().is_some_and(|parent| parent.is::<gtk::ListView>() || parent.is::<gtk::GridView>())
 }
 
@@ -70,14 +77,14 @@ fn parts(cell: &glib::Object) -> Option<(&gtk::ListItem, gtk::Box, Row)> {
 
 /// Rows, in a list as long as you like. Goes in a page with `set_body`.
 pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::ListView {
-    let ListOptions { header, menu, swiped, activate, headings } = options;
+    let ListOptions { header, menu, swiped, dragged, activate, headings } = options;
     let factory = gtk::SignalListItemFactory::new();
     // A cell keeps the same child for good: GTK 4.24 crashes on End if one's swapped while it's being filled. So the header
     // goes into whichever cell shows it, over that cell's row.
     factory.connect_setup(move |_, cell| {
         if let Some(cell) = cell.downcast_ref::<gtk::ListItem>() {
             let place = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            place.append(&Row::new(menu.clone(), swiped.clone()));
+            place.append(&Row::new(menu.clone(), swiped.clone(), dragged.clone()));
             cell.set_selectable(false);
             cell.set_child(Some(&place));
         }
@@ -348,7 +355,7 @@ fn cell_of(widget: &impl IsA<gtk::Widget>) -> Option<gtk::Widget> {
 }
 
 /// Menu and Shift+F10, for the row or card with the keyboard.
-pub(super) fn menu_keys(view: &impl IsA<gtk::Widget>) {
+pub fn menu_keys(view: &impl IsA<gtk::Widget>) {
     let keys = gtk::ShortcutController::new();
     let action = gtk::CallbackAction::new(|view, _| {
         let mut within = view.root().and_then(|root| root.focus()).filter(on_a_row);

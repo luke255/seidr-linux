@@ -9,7 +9,7 @@ use super::{
     cover::Cover,
     item::Item,
     list::MenuFor,
-    swipe::{self, Swiped},
+    swipe::{self, Dragged, Swipe, Swiped},
 };
 
 /// The cover's size in a row.
@@ -61,7 +61,7 @@ glib::wrapper! {
 }
 
 impl Row {
-    pub fn new(menu_for: Option<MenuFor>, swiped: Option<Swiped>) -> Self {
+    pub fn new(menu_for: Option<MenuFor>, swiped: Option<Swiped>, dragged: Option<Dragged>) -> Self {
         let row: Self = glib::Object::builder().property("spacing", 12).build();
         row.add_css_class("item-row");
 
@@ -124,7 +124,11 @@ impl Row {
         row.imp().parts.set(parts).ok();
         super::list::mark_opened(&row, Self::item);
         if let Some(swiped) = swiped {
-            swipe::add(&row, "seidr-queue-symbolic", swiped);
+            let (icon, can) = ("seidr-queue-symbolic", |item: &Item| !item.locked());
+            swipe::add(&row, Swipe { icon, class: "accent", both: false, can, does: swiped });
+        }
+        if let Some(dragged) = dragged {
+            swipe::can_drag(&row, dragged);
         }
         row
     }
@@ -196,7 +200,8 @@ impl Row {
         let Some(parts) = self.imp().parts.get() else { return };
         let (number, playing) = (item.number(), item.playing());
         parts.number.set_label(&number.to_string());
-        parts.cover.set_visible(number == 0 || !item.cover_id().is_empty());
+        // A numbered one has a picture only if it says what stands in for one.
+        parts.cover.set_visible(number == 0 || !item.icon().is_empty());
         parts.number.set_visible(number != 0 && !playing);
         parts.playing.set_visible(number != 0 && playing);
         parts.locked.set_visible(item.locked());

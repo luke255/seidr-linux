@@ -44,6 +44,9 @@ const SECTIONS: &[(Msg, &[Shortcut])] = &[
             Shortcut { title: msg::player_previous, keys: &["<Control>Left"], does: Elsewhere },
             Shortcut { title: msg::player_next, keys: &["<Control>Right"], does: Elsewhere },
             Shortcut { title: msg::menu_love, keys: &["<Control>l"], does: Action("app.love") },
+            Shortcut { title: msg::lyrics_earlier, keys: &["<Alt>Up"], does: Elsewhere },
+            Shortcut { title: msg::lyrics_later, keys: &["<Alt>Down"], does: Elsewhere },
+            Shortcut { title: msg::queue_remove, keys: &["Delete"], does: Elsewhere },
         ],
     ),
     (

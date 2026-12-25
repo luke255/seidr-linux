@@ -13,7 +13,7 @@ use gtk::glib;
 use seidr_i18n::tr;
 
 use crate::{
-    accounts, browse,
+    accounts, backend, browse,
     state::{Kind, State},
     theme::ColourPicker,
     whats_new,
@@ -135,6 +135,19 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
     colour.set_focusable(false);
     preferences.add(Part::Appearance, &colour, Shown::Always);
     preferences.add(Part::Library, &browse::usual_order_row(), Shown::Advanced);
+    if preferences.state.kind() != Some(Kind::Kid)
+        && let Ok(engine) = backend::engine()
+    {
+        let hint = tr!(settings_lyrics_lookup_hint);
+        let look_up = switch(tr!(settings_lyrics_lookup), hint, "seidr-lyrics-symbolic");
+        look_up.set_active(engine.choices.now().look_up_lyrics);
+        look_up.connect_active_notify(|row| {
+            if let Ok(engine) = backend::engine() {
+                engine.choices.set_look_up_lyrics(row.is_active());
+            }
+        });
+        preferences.add(Part::Library, &look_up, Shown::Advanced);
+    }
     playback::fill(preferences);
     let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
     news.connect_activated(glib::clone!(
@@ -217,10 +230,12 @@ pub fn dialog(window: &Window) -> adw::PreferencesDialog {
         move |_| to_the_end()
     });
     all.add_controller(focus);
+    show_what_search_finds(&dialog, &state, advanced.clone());
     let handler = state.connect_advanced_notify(move |state| {
         Preferences::arrange(&advanced, &groups, state.advanced());
         accounts::keep_advanced(state.advanced());
-        if state.advanced() {
+        // Not when it's the search that needed them.
+        if state.advanced() && all.state_flags().contains(gtk::StateFlags::FOCUS_WITHIN) {
             to_the_end();
         }
     });
@@ -242,6 +257,48 @@ pub fn dialog(window: &Window) -> adw::PreferencesDialog {
         }
     });
     dialog
+}
+
+/// The dialog's search finds what's behind Advanced settings, but pressing it there leaves it hidden.
+fn show_what_search_finds(dialog: &adw::PreferencesDialog, state: &State, advanced: Vec<gtk::Widget>) {
+    fn lists(widget: &gtk::Widget, found: &mut Vec<gtk::ListBox>) {
+        if let Some(list) = widget.downcast_ref::<gtk::ListBox>() {
+            return found.push(list.clone());
+        }
+        let mut child = widget.first_child();
+        while let Some(c) = child {
+            lists(&c, found);
+            child = c.next_sibling();
+        }
+    }
+    let mut found = vec![];
+    // It's in the dialog itself only once that's on screen.
+    if let Some(inside) = dialog.child() {
+        lists(&inside, &mut found);
+    }
+    for list in found {
+        let (state, advanced) = (state.downgrade(), advanced.clone());
+        list.connect_row_activated(move |_, pressed| {
+            // One of the results, which only has the name of the row it's for.
+            let Some(name) = pressed.downcast_ref::<adw::PreferencesRow>().map(|row| row.title()) else { return };
+            let named = |row: &&gtk::Widget| {
+                row.downcast_ref::<adw::PreferencesRow>().is_some_and(|row| row.title() == name) && !row.is_visible()
+            };
+            if let (Some(row), Some(state)) = (advanced.iter().find(named).cloned(), state.upgrade()) {
+                state.set_advanced(true);
+                // Once it has its place, to scroll to.
+                let frames = std::cell::Cell::new(0);
+                row.add_tick_callback(move |row, _| {
+                    frames.set(frames.get() + 1);
+                    if frames.get() < 3 {
+                        return glib::ControlFlow::Continue;
+                    }
+                    row.grab_focus();
+                    glib::ControlFlow::Break
+                });
+            }
+        });
+    }
 }
 
 fn scroller(widget: &gtk::Widget) -> Option<gtk::ScrolledWindow> {
