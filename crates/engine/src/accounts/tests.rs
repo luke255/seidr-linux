@@ -632,3 +632,118 @@ async fn a_copied_folder_starts_signed_out_with_the_form_filled_in() {
     let e = rig.start();
     stage(&mut e.accounts.watch(), Stage::App).await;
 }
+
+/// ann, signed in and locked with 2580.
+async fn locked(rig: &Rig, url: &str) -> (Engine, AccountId) {
+    let e = rig.start();
+    let ann = sign_in(&e, url, "ann").await;
+    assert!(!e.accounts.set_lock(&ann, "258".into()).await);
+    assert!(e.accounts.set_lock(&ann, "2580".into()).await);
+    e.accounts.back_after(Duration::from_secs(300));
+    (e, ann)
+}
+
+// ACC-053, ACC-054, ACC-057
+#[tokio::test]
+async fn a_code_opens_its_account_and_wrong_ones_earn_a_wait() {
+    let (rig, s) = (Rig::new(), server("").await);
+    let (e, ann) = locked(&rig, &s.url()).await;
+    let code = Stage::Code { id: ann.clone(), can_cancel: false };
+    let mut now = e.accounts.watch();
+    assert_eq!(now.borrow().stage, code);
+    assert_eq!(e.accounts.try_code(&ann, "1111".into()).await, Tried::Wrong);
+    assert_eq!(e.accounts.try_code(&ann, "2580".into()).await, Tried::In);
+    stage(&mut now, Stage::App).await;
+
+    // The right one cleared the count. One that isn't waited for counts all the same.
+    e.accounts.back_after(Duration::from_secs(300));
+    for _ in 0..4 {
+        assert_eq!(e.accounts.try_code(&ann, "1111".into()).await, Tried::Wrong);
+    }
+    drop(tokio::time::timeout(Duration::from_millis(1), e.accounts.try_code(&ann, "1111".into())).await);
+    until("it's counted", || e.accounts.must_wait(&ann).is_some()).await;
+    assert_eq!(e.accounts.try_code(&ann, "2580".into()).await, Tried::Wait, "even the right one");
+    assert_eq!(e.accounts.try_password(&ann, Secret::new("right")).await, Tried::Wait);
+    quit(e).await;
+    assert!(!rig.has("2580") && !rig.has("lock:"), "nothing of the code in the clear");
+
+    // It outlasts a restart, and goes on from there.
+    let e = rig.start();
+    let mut now = e.accounts.watch();
+    stage(&mut now, code).await;
+    let left = e.accounts.must_wait(&ann).expect("still waiting");
+    assert!(left <= Duration::from_secs(30) && left > Duration::from_secs(20), "{left:?}");
+    e.prefs.set(Store::Device, &own_by_id("lock_until", &ann), None);
+    for _ in 0..4 {
+        e.accounts.try_code(&ann, "1111".into()).await;
+    }
+    assert_eq!(e.accounts.try_code(&ann, "1111".into()).await, Tried::Wait);
+    assert!(e.accounts.must_wait(&ann).expect("waits") > Duration::from_secs(50));
+    // Signed out, nothing of it's left.
+    e.accounts.sign_out(&ann).await;
+    assert_eq!(e.accounts.secrets().get(&lock_name(&ann)).await, Ok(None));
+    assert_eq!(e.accounts.must_wait(&ann), None);
+}
+
+// ACC-049, ACC-055, ACC-056
+#[tokio::test]
+async fn the_password_takes_a_forgotten_lock_off() {
+    let (rig, s) = (Rig::new(), server("").await);
+    let (e, ann) = locked(&rig, &s.url()).await;
+    let mut now = e.accounts.watch();
+    assert_eq!(e.accounts.try_password(&ann, Secret::new("wrong")).await, Tried::Wrong);
+    // No answer isn't a wrong password, however often.
+    s.answer(|_| Answer::hang_up());
+    for _ in 0..6 {
+        let tried = e.accounts.try_password(&ann, Secret::new("wrong")).await;
+        assert!(matches!(tried, Tried::NoAnswer(_)), "{tried:?}");
+    }
+    // The one that's saved needs no server.
+    assert_eq!(e.accounts.try_password(&ann, Secret::new("right")).await, Tried::In);
+    stage(&mut now, Stage::App).await;
+    e.accounts.back_after(Duration::from_secs(300));
+    assert_eq!(now.borrow().stage, Stage::App, "no lock any more");
+
+    // Changed on the server since: it's asked, and the new one's kept.
+    assert!(e.accounts.set_lock(&ann, "0000".into()).await);
+    s.answer(|a| {
+        let (salt, token) = (a.field("s").unwrap_or_default(), a.field("t").unwrap_or_default());
+        if token == seidr_core::server::md5(&format!("newer{salt}")) {
+            Answer::ok("")
+        } else {
+            Answer::refused(40, "no")
+        }
+    });
+    e.accounts.back_after(Duration::from_secs(300));
+    // Somebody else's face, and back.
+    e.accounts.someone_else();
+    stage(&mut now, PICKER).await;
+    e.accounts.pick(&ann);
+    stage(&mut now, Stage::Code { id: ann.clone(), can_cancel: false }).await;
+    assert_eq!(e.accounts.try_password(&ann, Secret::new("newer")).await, Tried::In);
+    stage(&mut now, Stage::App).await;
+    assert_eq!(e.accounts.who(&ann).expect("in").login.password, Secret::new("newer"));
+    // Changed and taken off from Settings.
+    assert!(e.accounts.set_lock(&ann, "1111".into()).await && e.accounts.set_lock(&ann, "2222".into()).await);
+    e.accounts.back_after(Duration::from_secs(300));
+    assert_eq!(e.accounts.try_code(&ann, "1111".into()).await, Tried::Wrong);
+    assert_eq!(e.accounts.try_code(&ann, "2222".into()).await, Tried::In);
+    stage(&mut now, Stage::App).await;
+    e.accounts.remove_lock(&ann).await;
+    quit(e).await;
+    let e = rig.start();
+    stage(&mut e.accounts.watch(), Stage::App).await;
+}
+
+#[tokio::test]
+async fn a_lock_lost_with_its_keyring_goes_once_the_password_is_typed() {
+    let (rig, s) = (Rig::new(), server("").await);
+    let (e, ann) = locked(&rig, &s.url()).await;
+    quit(e).await;
+    rig.keys.give(9);
+    let e = rig.start();
+    let mut now = e.accounts.watch();
+    now.wait_for(|n| matches!(&n.stage, Stage::LogIn(f) if f.lost)).await.expect("asks for the password");
+    sign_in(&e, &s.url(), "ann").await;
+    until("the lock's gone", || !e.accounts.watch().borrow().account(&ann).expect("listed").locked).await;
+}

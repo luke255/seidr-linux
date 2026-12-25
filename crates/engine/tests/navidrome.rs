@@ -270,7 +270,7 @@ async fn changes_playlists_and_makes_its_own() {
     assert_eq!(now(&made).await.2, [3, 0, 1, 2, 4]);
 
     // Its picture, which a new listing agrees with.
-    until("takes pictures", || e.library.pictures().borrow().takes).await;
+    until("takes pictures", || e.library.pictures().borrow().taken).await;
     let cover = c.strict.playlist(&made).await.unwrap().cover_art.clone().unwrap();
     let jpeg = e.covers.get(&c, &cover, 300).await.unwrap();
     e.library.set_picture(&made, Some(&jpeg)).await.unwrap();

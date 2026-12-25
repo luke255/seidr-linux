@@ -152,15 +152,18 @@ impl Collection {
     }
 
     /// Puts Download in the page's menu, or follows a new name. Not for the guest account.
-    pub fn offer(&self, source: Source) {
+    /// `cover`: one of its own, which can be used as your picture.
+    pub fn offer(&self, source: Source, cover: Option<&str>) {
+        let Some(window) = self.window.upgrade().filter(|w| w.state().kind() != Some(Kind::Guest)) else { return };
         if let Some(there) = &*self.download.borrow() {
+            there.has_cover(&window, cover);
             return there.is_now(source);
         }
-        let Some(window) = self.window.upgrade().filter(|w| w.state().kind() != Some(Kind::Guest)) else { return };
         if let Some((button, menu)) = self.more()
             && let Some(switch) = DownloadSwitch::new(&window, button, source)
         {
-            menu.append_section(None, &switch.menu);
+            switch.has_cover(&window, cover);
+            menu.append_section(None, &switch.own);
             self.download.replace(Some(switch));
         }
     }

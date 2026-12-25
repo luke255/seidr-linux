@@ -105,10 +105,8 @@ impl AlbumPage {
         let from = From { name: album.name.clone(), ..From::default() };
         base.songs.show(album.song.clone(), &lines, &discs(album), from);
         base.can_play(&album.song);
-        base.offer(Source {
-            cover_art: album.cover_art.clone(),
-            ..Source::new(SourceType::Album, &album.id, &album.name)
-        });
+        let source = Source::new(SourceType::Album, &album.id, &album.name);
+        base.offer(Source { cover_art: album.cover_art.clone(), ..source }, album.cover_art.as_deref());
     }
 }
 

@@ -23,7 +23,7 @@ use crate::{banner, window::Window};
 const EXAMPLE: &str = "https://music.example.com";
 
 /// The server's own words where it has some.
-fn words(why: &Error) -> String {
+pub(super) fn words(why: &Error) -> String {
     match why {
         Error::OutOfReach { why: Why::Connect | Why::Timeout, .. } => tr!(login_no_answer).to_owned(),
         Error::OutOfReach { why: Why::WebPage | Why::Garbled, .. } => tr!(login_web_page).to_owned(),

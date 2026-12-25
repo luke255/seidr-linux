@@ -16,6 +16,7 @@ use rustls::crypto::ring;
 use rustls::sign::CertifiedKey;
 use rustls_platform_verifier::BuilderVerifierExt;
 use seidr_core::server::{Error, Signed, Why};
+use tokio::sync::watch;
 use url::Url;
 
 use crate::lock;
@@ -68,6 +69,8 @@ pub struct Http {
     tls: Mutex<ClientConfig>,
     server: RwLock<Arc<Set>>,
     age: AtomicU64,
+    /// Requests wait while there's a certificate still to come from the keyring.
+    held: watch::Sender<bool>,
     public: Client,
 }
 
@@ -162,10 +165,18 @@ impl Http {
         bare.resumption = Resumption::default();
         let public = client(&agent, limits.connect, limits.screens, bare).redirect(redirect::Policy::custom(follow));
         let server = RwLock::new(Arc::new(Set::new(&agent, limits, &tls)));
-        Http { public: build(public), agent, limits, tls: Mutex::new(tls), server, age: AtomicU64::default() }
+        Http {
+            public: build(public),
+            agent,
+            limits,
+            tls: Mutex::new(tls),
+            server,
+            age: AtomicU64::default(),
+            held: watch::Sender::default(),
+        }
     }
 
-    /// Uses `tls` for the user's server from now on: a client certificate, say. Pass a fresh one, as a session resumed
+    /// Uses `tls` for the user's server from now on ([`crate::client_cert`]). Pass a fresh one, as a session resumed
     /// from an old one would skip the certificate.
     pub fn set_tls(&self, tls: ClientConfig) {
         *lock(&self.tls) = tls;
@@ -185,13 +196,19 @@ impl Http {
         self.age.load(Ordering::SeqCst)
     }
 
-    fn set(&self) -> Arc<Set> {
+    pub(crate) fn hold(&self, on: bool) {
+        self.held.send_replace(on);
+    }
+
+    async fn set(&self) -> Arc<Set> {
+        // An error would mean this has gone, and it hasn't.
+        let _ = self.held.subscribe().wait_for(|held| !held).await;
         self.server.read().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
     }
 
     /// Fetches from the user's server.
     pub async fn get(&self, what: For, from: &Signed, headers: &[(&str, &str)]) -> Result<Reply, Error> {
-        let set = self.set();
+        let set = self.set().await;
         let client = match what {
             For::Screens => &set.screens,
             For::Truth => &set.truth,
@@ -210,7 +227,7 @@ impl Http {
         headers: &[(&str, &str)],
         body: Option<(&str, Vec<u8>)>,
     ) -> Result<Reply, Error> {
-        by_hand(&self.set().writes, (method, to), headers, body, false).await
+        by_hand(&self.set().await.writes, (method, to), headers, body, false).await
     }
 
     /// Asks Navidrome's own API. The password or the token goes with it, in the body or a header, so it's never
@@ -222,7 +239,7 @@ impl Http {
         headers: &[(&str, &str)],
         body: Option<(&str, Vec<u8>)>,
     ) -> Result<Reply, Error> {
-        let set = self.set();
+        let set = self.set().await;
         let client = if method == Method::GET { &set.native } else { &set.writes };
         by_hand(client, (method, to), headers, body, true).await
     }

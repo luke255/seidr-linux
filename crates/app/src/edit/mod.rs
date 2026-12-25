@@ -1,7 +1,6 @@
 //! Changing playlists: asks whatever has to be asked, has the engine do it, and says what came of it. Pages follow by
 //! themselves.
 
-mod frame;
 mod names;
 mod picker;
 mod picture;
@@ -18,8 +17,6 @@ use seidr_core::{
 use seidr_engine::editor::{Deleted, Editor, Outcome};
 use seidr_i18n::tr;
 
-#[cfg(feature = "gallery")]
-pub use frame::Framer;
 pub use picker::choose as add_to_playlist;
 pub use picture::{from_clipboard, from_file, pick, remove as remove_picture};
 

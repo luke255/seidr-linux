@@ -13,6 +13,7 @@ mod clock;
 mod config;
 mod downloads;
 mod edit;
+mod framing;
 #[cfg(feature = "gallery")]
 mod gallery;
 mod nav;
@@ -58,15 +59,21 @@ fn main() -> glib::ExitCode {
             // For notifications: they open the window if it's closed.
             gio::ActionEntry::builder("now-playing")
                 .activate(|app: &adw::Application, _, _| {
-                    let window = show(app);
-                    window.close_sheet(Layer::Art);
-                    window.open_sheet(Layer::NowPlaying);
+                    show(app).once_in(|window| {
+                        window.close_sheet(Layer::Art);
+                        if window.state().playing().queued() {
+                            window.open_sheet(Layer::NowPlaying);
+                        }
+                    });
                 })
                 .build(),
             gio::ActionEntry::builder("open-downloads")
-                .activate(|app: &adw::Application, _, _| show(app).open_in(Tab::Library, &Route::Downloads))
+                .activate(|app: &adw::Application, _, _| {
+                    show(app).open_in(Tab::Library, &Route::Downloads);
+                })
                 .build(),
         ]);
+        accounts::certificate::take_links(app, show);
         if let Some(display) = gtk::gdk::Display::default() {
             theme::install(&display);
         }

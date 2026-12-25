@@ -3,15 +3,15 @@
 use std::{rc::Rc, sync::Arc};
 
 use adw::prelude::*;
-use seidr_core::{accounts, server::AccountId};
+use seidr_core::{accounts, palette::Choice, server::AccountId};
 use seidr_engine::{
     Engine,
     accounts::{Accounts, Now},
 };
 use seidr_i18n::tr;
 
-use super::{Start, page as bare, picture, ready};
-use crate::window::Window;
+use super::{Start, colour, page as bare, picture, ready};
+use crate::{widgets::avatar, window::Window};
 
 const BIG: i32 = 128;
 const SMALL: i32 = 104;
@@ -32,15 +32,17 @@ struct Face {
     name: String,
     locked: bool,
     picture: Option<gtk::gdk::Paintable>,
+    colour: Choice,
 }
 
 impl Faces {
-    pub fn of(now: &Now, can_cancel: bool) -> Self {
+    pub fn of(engine: &Engine, now: &Now, can_cancel: bool) -> Self {
         let face = |a: &accounts::Account| Face {
             id: a.id.clone(),
             name: a.name().to_owned(),
             locked: a.locked,
-            picture: picture(a),
+            picture: picture::of(engine, a),
+            colour: colour(engine, now, a),
         };
         Self {
             can_cancel,
@@ -105,8 +107,8 @@ pub fn page(window: &Window, engine: &Engine, faces: &Faces, on: Option<String>)
     let mut avatars = vec![];
     let mut focus: Option<gtk::Widget> = None;
     for who in &faces.who {
-        let avatar = adw::Avatar::new(BIG, Some(&who.name), true);
-        avatar.set_custom_image(who.picture.as_ref());
+        let avatar = avatar::new(BIG);
+        avatar::show(&avatar, &who.name, who.colour, who.picture.as_ref());
         let button = face(&who.name, &avatar, who.locked);
         let id = who.id.clone();
         button.set_widget_name(&id.key());

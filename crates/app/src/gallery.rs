@@ -15,14 +15,13 @@ use seidr_core::{
 use seidr_i18n::tr;
 
 use crate::{
-    edit::Framer,
     nav,
     page::Page,
     preferences::{self, Part, Preferences, Shown},
     screens,
     sheets::Layer,
     state::{Account, Kind},
-    theme::{self, Argb},
+    theme,
     toasts::Edit,
     widgets::{
         cover::Cover,
@@ -380,13 +379,20 @@ fn pieces(window: &Window) -> Page {
         whole.set_property(edge, 18);
     }
 
+    let faces = gtk::Box::builder().spacing(12).build();
+    for (n, colour) in seidr_core::palette::Choice::ALL.into_iter().filter(|c| c.hue().is_some()).enumerate() {
+        let face = crate::widgets::avatar::new(36);
+        crate::widgets::avatar::show(&face, colour.key(), colour, cover(n).filter(|_| n % 4 == 3).as_ref());
+        faces.append(&face);
+    }
+    whole.append(&faces);
+
     let states = adw::PreferencesGroup::builder().title("States").build();
     for (name, title) in [
         ("loading", "Loading for ever"),
         ("failed", "Failed, and works the second time"),
         ("empty", "Nothing there"),
         ("rows", "Rows in every state"),
-        ("framer", "A picture being placed in its square, and in a circle"),
     ] {
         let row = adw::ActionRow::builder().title(title).activatable(true).build();
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
@@ -469,17 +475,6 @@ fn piece_page(window: &Window, piece: &str) -> Page {
         "empty" => {
             page.loader().empty("audio-x-generic-symbolic", tr!(downloads_nothing), tr!(downloads_nothing_hint), None)
         }
-        "framer" => {
-            let both = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(24).build();
-            for round in [false, true] {
-                if let Some(picture) = cover(2).and_downcast::<gdk::Texture>() {
-                    let behind = [Argb::WHITE, Argb(0xff80_8080), Argb::BLACK];
-                    both.append(&Framer::new(&picture, behind, round));
-                }
-            }
-            page.set_body(&adw::Clamp::builder().maximum_size(360).child(&both).build());
-            page.loader().ready();
-        }
         _ => {
             let make = |n: usize, title: &str, change: fn(&Item)| {
                 let item = song(n);
@@ -532,6 +527,7 @@ fn person(kind: Kind, name: &str) -> Account {
         server: Some("music.example.org".into()),
         kind,
         picture: (kind == Kind::GrownUp).then(|| cover(9)).flatten(),
+        colour: seidr_core::palette::Choice::Violet,
     }
 }
 

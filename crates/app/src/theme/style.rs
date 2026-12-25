@@ -142,7 +142,7 @@ impl Theme {
             return;
         }
         if let Some(provider) = self.imp().provider.get() {
-            provider.load_from_string(&css::rule(":root", &look));
+            provider.load_from_string(&(css::rule(":root", &look) + &css::faces(look.mode)));
         }
         self.emit_by_name::<()>("changed", &[]);
     }

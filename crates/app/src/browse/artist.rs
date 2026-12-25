@@ -58,6 +58,7 @@ struct ArtistPage {
     popular: Rc<Songs>,
     all: Cell<bool>,
     more: gtk::Button,
+    menu: gtk::MenuButton,
     around: gtk::Box,
     albums: [gio::ListStore; 3],
     going: Going,
@@ -104,6 +105,12 @@ pub fn artist(window: &Window, id: &str) -> Page {
         body.append(&shelf::new(title, &store, None, None));
         store
     });
+    let menu = gtk::MenuButton::builder()
+        .icon_name("view-more-symbolic")
+        .tooltip_text(tr!(common_more))
+        .visible(false)
+        .build();
+    page.add_button(&menu);
     page.set_body(&body);
     page.title_is(&hero.title);
 
@@ -115,6 +122,7 @@ pub fn artist(window: &Window, id: &str) -> Page {
         popular,
         all: Cell::new(false),
         more,
+        menu,
         around,
         albums,
         going: Going::default(),
@@ -230,6 +238,14 @@ impl ArtistPage {
         let albums = tr!(library_albums, count = artist.album.len());
         let songs = if songs > 0 { line::songs(songs as usize) } else { String::new() };
         self.hero.about.set_label(&line::dotted([albums.as_str(), &songs]));
+        let window = self.window.upgrade();
+        let entry = window.and_then(|w| crate::accounts::picture::entry(&w, artist.cover_art.as_deref()));
+        self.menu.set_visible(entry.is_some());
+        if let Some(entry) = entry {
+            let menu = gio::Menu::new();
+            menu.append_item(&entry);
+            self.menu.set_menu_model(Some(&menu));
+        }
         if let Some(id) = &artist.cover_art
             && self.picture.borrow().as_ref().is_none_or(|p| p.0 != *id)
         {

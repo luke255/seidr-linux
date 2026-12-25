@@ -72,17 +72,17 @@ pub async fn read_texture(id: &str, texture: gdk::Texture, format: Format) -> Re
     Ok(look)
 }
 
-/// From a picture that's nobody's yet. Slow: not for the main thread.
-pub fn read_now(texture: &gdk::Texture) -> Result<ArtLook, glib::Error> {
-    look_of(texture, Format::Other)
-}
-
 async fn off_thread(
     work: impl FnOnce() -> Result<ArtLook, glib::Error> + Send + 'static,
 ) -> Result<ArtLook, glib::Error> {
     gio::spawn_blocking(work)
         .await
         .unwrap_or_else(|_| Err(glib::Error::new(gio::IOErrorEnum::Failed, "reading a cover's colours panicked")))
+}
+
+/// The colours of a picture that's nobody's cover. Slow: not on the main thread.
+pub fn look_at(texture: &gdk::Texture) -> Result<ArtLook, glib::Error> {
+    look_of(texture, Format::Other)
 }
 
 pub(super) fn look_of(texture: &gdk::Texture, format: Format) -> Result<ArtLook, glib::Error> {

@@ -193,7 +193,8 @@ impl PlaylistPage {
             None => cover_id::mosaic(&p.entry, p.cover_art.as_deref()),
         };
         base.picture(covers, own);
-        base.offer(Source { cover_art: p.cover_art.clone(), ..Source::new(SourceType::Playlist, &p.id, &p.name) });
+        let source = Source::new(SourceType::Playlist, &p.id, &p.name);
+        base.offer(Source { cover_art: p.cover_art.clone(), ..source }, own);
         if !wrapped && *engine.library.can_star_playlists().borrow() {
             base.star(Starrable::Playlist(p.id.clone()));
         }
@@ -213,8 +214,8 @@ impl PlaylistPage {
             (can.share, tr!(playlist_share), "share"),
             (can.rename, tr!(playlist_rename), "rename"),
             (can.songs && whole && p.entry.len() > 1, tr!(playlist_reorder), "reorder"),
-            (can.picture && pictures.takes, tr!(playlist_picture_change), "picture"),
-            (can.picture && pictures.takes && own, tr!(playlist_picture_remove), "no-picture"),
+            (can.picture && pictures.taken, tr!(playlist_picture_change), "picture"),
+            (can.picture && pictures.taken && own, tr!(playlist_picture_remove), "no-picture"),
             (can.copy, tr!(playlist_save_copy), "copy"),
             (can.delete, tr!(playlist_delete), "delete"),
         ]
@@ -611,7 +612,9 @@ impl StockPage {
             Stock::Loved => (SourceType::Starred, "starred"),
             played => (SourceType::Stock, played.key()),
         };
-        base.offer(Source::new(kind, id, title));
+        let mut covers = songs.iter().map(|s| s.cover_art.as_deref());
+        let cover = covers.next().flatten().filter(|one| self.which != Stock::Loved && covers.all(|c| c == Some(*one)));
+        base.offer(Source::new(kind, id, title), cover);
         base.star(Starrable::Stock(self.which));
     }
 }

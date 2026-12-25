@@ -10,8 +10,10 @@ use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 
 use crate::accounts::Accounts;
+use crate::avatars::Avatars;
 use crate::bus::{Bus, Edited, SyncAsk};
 use crate::choices::Choices;
+use crate::client_cert::ClientCert;
 use crate::cover_files::CoverFiles;
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
@@ -193,7 +195,11 @@ impl Seat {
 /// Everything that isn't the window. One per process; dropping it stops it all.
 pub struct Engine {
     pub accounts: Arc<Accounts>,
+    /// People's pictures.
+    pub avatars: Arc<Avatars>,
     pub bus: Arc<Bus>,
+    /// For a server that asks for one.
+    pub client_cert: Arc<ClientCert>,
     /// Not for a kid's login: see [`Engine::client`].
     pub(crate) clients: Arc<Clients>,
     pub covers: Arc<Covers>,
@@ -267,7 +273,7 @@ impl Engine {
         let work = Worker::new(runtime.handle().clone());
         let in_use = watch::Sender::new(InUse::default());
         let (networks, wakes) = (watch::Sender::new(0), watch::Sender::new(0));
-        let http = Arc::new(Http::new(agent, limits, tls));
+        let http = Arc::new(Http::new(agent, limits, tls.clone()));
         let status = Arc::new(ServerStatus::default());
         let bus = Arc::new(Bus::default());
         let responses = (dirs.data.join("responses"), visitors);
@@ -359,7 +365,19 @@ impl Engine {
         let secrets = |wanted| Secrets::new(&dirs.data, keys, pace, &work, wanted);
         let accounts = Accounts::start(&db, machine.as_deref(), secrets, seat.clone(), work.clone())
             .map_err(|e| StartError::Db(e.into()))?;
+        let client_cert = {
+            let (networks, bus) = (networks.clone(), bus.clone());
+            let again = move || {
+                networks.send_modify(|n| *n = n.wrapping_add(1));
+                bus.sync(SyncAsk::All);
+            };
+            ClientCert::start(http.clone(), tls, prefs.clone(), accounts.secrets().clone(), work.clone(), again)
+        };
         accounts.join(queue.clone());
+        let pictures = dirs.data.join("avatars");
+        let avatars = Avatars::new(pictures, clients.clone(), listing.clone(), prefs.clone(), work.clone())?;
+        accounts.join(avatars.clone());
+        going.push(work.spawn(avatars.clone().run()));
         let offsets = Offsets::new(prefs.clone(), clients.clone(), work.clone());
         accounts.join(offsets.clone());
         let lyrics = dirs.cache.join("lyrics");
@@ -408,7 +426,9 @@ impl Engine {
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
         Ok(Engine {
             accounts,
+            avatars,
             bus,
+            client_cert,
             clients,
             cover_files,
             covers,

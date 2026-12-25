@@ -30,12 +30,12 @@ SET-152	blocked	F1-skeleton	Publishing waits for DECISIONS #1, and scripts/relea
 LIB-229	blocked	check-F1	Had no line in this file. No projectM binding in crates/, only the prototype in prototypes/projectm: either F1 builds it or jobs.tsv gives it to D2
 SET-145	blocked	check-F1	Had no line in this file. No `demo` cargo feature or id exists; what it would fix in place (position, devices, shuffle) isn't built yet
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
-LIB-203	blocked	A4-colours	Waiting for accounts and settings sync (A2, B7), for the phone following and Red when signed out. Done: all 18 choices, their dark colours equal to Android's own code in every role (vectors/palette/palette.txt), seen in the gallery
-LIB-204	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Done: in the gallery, changing GNOME's accent blue, green, slate, purple changed the app each time without a restart; slate stays grey; no accent gives Red
+LIB-203	blocked	A2-accounts	Waiting for B7 (the phone following). Done: all 18, kept per person, Red when signed out (driver)
+LIB-204	built	A2-accounts	GNOME's accent to green and back in the app itself (driver)
 LIB-207	built	A4-colours	core palette tests every_choice_can_be_read and the_choices_are_androids_to_the_bit: 16 choices x 36 roles equal to Android's own Palette.kt run on a JVM
 LIB-208	built	A4-colours	core palette tests red_art_gets_red_not_salmon, the_choices_are_androids_to_the_bit
 LIB-209	built	A4-colours	core palette tests extremes_are_black_and_white, lighter_tones_are_brighter, lch_round_trips, the_maths_is_androids (vectors recorded from Android's code)
-LIB-212	blocked	A4-colours	Waiting for album pages and the bar over them (A5, A4-shell), and Sysprof on them. Done: 12 steps with the wash drawn every frame; 6 late frames of 916 in ten fades of a 30-row page in the gallery, hidden session, amdgpu
+LIB-212	blocked	A2-accounts	Waiting for phase E to measure album pages in Sysprof. Done: pages and the bar follow; 6 late frames of 916 in the gallery
 LIB-213	built	A4-colours	72 covers through GTK's decoder against an emulation of Android's (libjpeg quarter size, then bilinear), not a phone: both hues within 5 degrees on 67 of 71 coloured ones; 04 is 11 off, 15's background 16, 43 swaps its two colours, 68 picks another. Same pixels in give the same colours (20,000 pictures)
 LIB-214	built	A4-colours	core palette tests dominant_hue_wins, vivid_colour_beats_slightly_larger_muted_one, monochrome_art_keeps_app_theme, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-215	built	A4-colours	core palette tests one_vivid_colour_on_neutral_art_is_a_splash, not_splashes, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
@@ -47,9 +47,9 @@ LIB-220	built	A4-colours	core palette tests vivid_foreground_is_the_accent, port
 LIB-221	built	A4-colours	core palette tests faces_dont_take_both_colours, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-222	built	A4-colours	core palette tests two_muted_colours_use_both, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-223	built	A4-colours	core palette tests dark_art_gives_darker_wash, art_schemes_stay_readable, muted_art_gets_muted_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
-SET-011	blocked	A4-colours	Waiting for accounts, stored settings and sync (A2, B7). Done: the 18 keys, an unknown one read as system
-SET-012	blocked	A4-colours	Waiting for Preferences (B7) to hold it. Done: theme::ColourPicker, in the gallery: Tab in, arrows move the choice, the name and the app follow; dark and light
-SET-013	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Also the stored and synced value (B7). Done: follows the accent live; with no accent System is hidden and Red ticked, seen in the gallery
+SET-011	blocked	A2-accounts	Waiting for B7 (sync). Done: kept per person
+SET-012	built	A2-accounts	in Settings; the keyboard tried in the gallery
+SET-013	built	A2-accounts	follows GNOME with System chosen, kept as system (driver); no accent seen in the gallery
 SET-014	blocked	A4-colours	Waiting for Preferences and settings sync (B7)
 LIB-001	built	A1-client	engine server/tests.rs signs_every_request_afresh_under_a_path, with_nobody_signed_in_nothing_is_asked
 LIB-002	built	A1-client	The same test under /music/; core call.rs; native addresses in native_writes
@@ -106,18 +106,26 @@ LIB-051	blocked	A1-library	Waiting for A5 and D3 (Past years). Done: library.pla
 LIB-053	blocked	A1-library	Waiting for B6 to load the lists and be checked; till then such logins are refused. Done: core kids.rs with KidRulesTest and vectors/library/kids.json; every Library answer goes through it, and Engine::client refuses; library/tests.rs without_rules_a_kid_sees_nothing, a_kid_sees_what_the_rules_allow, a_kids_or_guests_login_is_refused_everywhere_else
 LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_kids_lists_are_as_long_as_anybodys, and the numbers asked for in a_kid_sees_what_the_rules_allow
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
-LIB-059	built	B34-playlists	library/tests.rs a_heart_changes_at_once_and_goes_back_if_it_fails; Loved page driven
 LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	blocked	A1-library	The button is A5's. Done: library.can_star_playlists; library/tests.rs a_server_that_isnt_navidrome_cant_star_playlists
 LIB-064	built	B34-playlists	library/tests.rs built_in_playlists; stock_source.rs tests; core stock.rs
+LIB-050	blocked	A2-accounts	Waiting for the switches (B7) and kids' lists (B6). Done: library.set_show and set_kid_rules, tested
+LIB-051	blocked	A2-accounts	Waiting for D3 (Past years). Done: the lists and the short name on its page
+LIB-053	blocked	A1-library	Waiting for B6 to load the lists and be checked; till then such logins are refused. Done: core kids.rs with KidRulesTest and vectors/library/kids.json; every Library answer goes through it, and Engine::client refuses; library/tests.rs without_rules_a_kid_sees_nothing, a_kid_sees_what_the_rules_allow, a_kids_or_guests_login_is_refused_everywhere_else
+LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_kids_lists_are_as_long_as_anybodys, and the numbers asked for in a_kid_sees_what_the_rules_allow
+LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
+LIB-059	built	A2-accounts	hearts read library.loved(); loved from Search, filled in the bar (driver)
+LIB-060	built	A2-accounts	loved; offline it goes back and says why (driver)
+LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
+LIB-063	built	A2-accounts	on album, artist and playlist pages (A5), where the server takes it
 LIB-065	blocked	A1-library	Waiting for B5's history to add its Hook. Done: Hook::listed and seen, only for what the server itself said; library/tests.rs history_hears_of_what_the_server_says_and_nothing_else
 LIB-066	built	A1-library	library.search, never kept (server/screens.rs); library/tests.rs searches_and_an_artists_best_known and a_kids_lists_are_as_long_as_anybodys; real Navidrome, the_library
 LIB-067	built	A1-library	library.top_songs; library/tests.rs searches_and_an_artists_best_known: ten by name, and a failure gives none
-LIB-068	blocked	A1-library	Waiting for A3 and A5 to call engine.plays.record, A5's order, and B7 to bring devices together with take. Done: library/tests.rs when_playlists_were_played
+LIB-068	blocked	A2-accounts	Waiting for B7 to bring devices together with take. Done: recorded by everything that plays one
 LIB-069	built	A1-library	Left out on purpose: DECISIONS #13
-SET-097	blocked	A1-library	The warning is A2's login page. Done: core address::is_private with PlainHttpTest's addresses, and engine http::exposed(url), which looks the name up off the main thread; tests.rs only_plain_http_over_the_internet_is_exposed
-SET-103	blocked	A1-library	Waiting for A5's pages (engine.reloads) and A3 (Hook::music, for ReplayGain every 10 minutes). Done: albums and artists forgotten, and new kid rules announced only if they differ; library/tests.rs
+SET-097	built	A2-accounts	http://8.8.8.8 asks at Log in (driver); addresses in core tests
+SET-103	built	A2-accounts	a song removed, scanned, put back: the open album follows each time (driver); evenly.rs listens for ReplayGain
 SYN-001	built	B1-rules	sync_store.rs a_shared_song_is_one_download_and_a_claim_each: playlist and album share b in real SQLite: 1 download row, 2 claim rows
 SYN-002	built	B1-rules	core an_unknown_type_fails_and_keeps_what_it_has (zzz fails, its file stays); sync_store.rs: the same playlist for two people is two rows; ids by SourceType::source_id, STARRED_ID
 SYN-007	built	B1-rules	sync_store.rs a_big_playlist_can_be_emptied: 5,000 songs claimed, emptied on the fake server, all claims and rows go, no SQL error
@@ -136,12 +144,12 @@ LIB-082	built	A4-shell	gallery in the driver: Escape and Alt+Left step back, foc
 LIB-083	built	A4-shell	gallery in the driver: one-finger swipe goes back from a first page and from a stacked one. Touchpad swipe not tried
 LIB-084	built	A4-shell	DECISIONS #4: a bar along the bottom that opens Now Playing; hidden with an empty queue; narrow keeps song, play, next and a thin line
 LIB-085	built	A4-shell	gallery in the driver: cog at the side bar's foot, menu, Ctrl+comma
-LIB-086	blocked	A4-shell	Waiting for A2 (accounts): the picker, as the window's `who` action. Built: the avatar button in the side bar's foot and, narrow, the header
+LIB-086	built	A2-accounts	side bar and phone width both open the picker (driver)
 LIB-087	built	A4-shell	gallery in the driver: under 600sp the tabs go to the bottom; 360 px at 200% text fits
 LIB-088	built	A4-shell	gallery in the driver: side bar with labels at 800 and up
 LIB-089	built	A4-shell	gallery in the driver: from 920sp the list stays beside the page, its row marked; a second click replaces; resizing with a page open keeps it
 LIB-090	built	A4-shell	gallery in the driver: Go to album from the queue closes the queue and Now Playing
-LIB-092	blocked	A4-shell	Waiting for A2: real accounts. Built: another account id throws every page away, starts at Home and closes Settings; tried in the gallery
+LIB-092	built	A2-accounts	as ACC-011
 LIB-094	built	A4-shell	A covered window is child-invisible; Now Playing open and paused uses 0.4% CPU
 LIB-095	built	A4-shell	gallery in the driver: pulled down by touch, Escape, and the arrow
 LIB-096	built	A4-shell	gallery in the driver: opening a page lands on Shuffle, first load or replaced; back returns to the row; a sheet keeps Tab inside. Orca not run
@@ -162,13 +170,13 @@ SET-001	built	A4-shell	gallery in the driver: order as Android's, by preferences
 SET-002	built	A4-shell	AdwActionRow and AdwSwitchRow; German and 360 px looked at
 SET-003	built	A4-shell	gallery in the driver: menu, Ctrl+comma and the cog
 SET-004	built	A4-shell	Nothing to build: GNOME Software announces updates
-SET-005	blocked	A4-shell	Waiting for A2: the real account. Built: the card, its picture, server and status dot with a name for screen readers
-SET-006	blocked	A4-shell	Waiting for A2: kid and guest accounts. Built: a kid's Settings leave out Kids and Reporting; a guest's card has no Sign in a device. The wording waits for the logins
-SET-008	blocked	A4-shell	Waiting for C1 (Sign in a device) and A2 (Sign out and its question). Built: both buttons, as window actions
+SET-005	built	A2-accounts	the dot turns grey with the server gone, host unchanged (driver)
+SET-006	blocked	A2-accounts	Waiting for B6 (kid and guest logins). Done: the wording is in the card, unseen
+SET-008	blocked	A2-accounts	Waiting for C1 (Sign in a device). Done: Sign out and its question
 SET-009	built	A4-shell	gallery in the driver: switched on with everything above growing: it stays in view with the keyboard on it
-SET-010	blocked	A4-shell	Waiting for B7: kept and synced with the person's settings. Built: the switch, in memory only
+SET-010	blocked	A2-accounts	Waiting for B7 (sync). Done: the switch, kept per person
 SET-015	built	A4-shell	as LIB-202; the picker is in Settings, Appearance
-SET-091	blocked	A4-shell	Waiting for A2: as LIB-092
+SET-091	built	A2-accounts	as ACC-011
 SET-095	built	A3-plays	As PLY-088
 SET-108	built	A4-shell	Every long list is a GtkListView or GtkGridView (docs/UI.md); see LIB-100
 LIB-001	checked	check-A1	tests/check_a1.rs every_request_is_signed_under_the_path: 6 login fields and a new 16-digit salt each time, a login with spaces, + and &; nobody signed in asks nothing
@@ -231,17 +239,17 @@ LIB-065	built	A2-accounts	check_a1 an_ok_with_nothing_in_it_isnt_an_empty_librar
 ACC-001	built	A2-accounts	accounts/tests.rs; driver: two people, restart, the one in use remembered
 ACC-002	built	A2-accounts	core accounts.rs tests (ProfilesTest)
 ACC-003	built	A2-accounts	core accounts.rs tests, owned_by; accounts/tests.rs signs in as " kit" and "Guest"
-ACC-008	blocked	A2-accounts	Waiting for A3, C1 and C4 to join the Theirs hook. Done: order, live events, token and caches, tested
-ACC-011	blocked	A2-accounts	Waiting for A5 (pages to leave open). Done: a different account resets the tabs
-ACC-012	blocked	A2-accounts	Waiting for A3 (queue)
-ACC-013	blocked	A2-accounts	Waiting for B7 and A5 for the rest. Done: colour and Advanced are each person's own (driver)
+ACC-008	blocked	A2-accounts	Waiting for C1 and C4 to join the Theirs hook. Done: order, queue, live events, token and caches, tested
+ACC-011	built	A2-accounts	an album open and a search typed, then another person: Home, Back reaches neither, Search empty (driver)
+ACC-012	built	A2-accounts	Björn and alice each find their own song paused where it was (driver); queue files go at sign-out
+ACC-013	blocked	A2-accounts	Waiting for B7 for the rest of the list. Done: colour, Advanced, orders and lyrics look-up are each person's own
 ACC-014	built	A2-accounts	driver: picker at 1280 and 360, light and dark, German at 200%
 ACC-015	built	A2-accounts	core accounts.rs tests: shown
 ACC-016	built	A2-accounts	driver: focus on whoever is in use, ring and 108%
-ACC-017	blocked	A2-accounts	Waiting for the locks half of A2. Done: the padlock is drawn for a locked account
-ACC-018	blocked	A2-accounts	Waiting for the locks half (code page). Done: engine, tested
-ACC-019	blocked	A2-accounts	Waiting for the locks half (Back from a code). Done: faces, driver
-ACC-020	blocked	A2-accounts	Waiting for B7 and pictures. Done: names
+ACC-017	built	A2-accounts	padlock on alice's face only, read out as Locked (driver)
+ACC-018	built	A2-accounts	unlocked at once, locked asks, own face from Switch account goes back unasked (driver)
+ACC-019	built	A2-accounts	Back from the code, Someone else and the faces (driver)
+ACC-020	blocked	A2-accounts	Waiting for B7 (synced settings). Done: names and pictures
 ACC-021	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
 ACC-022	blocked	A2-accounts	Waiting for C1. Done: make_way and visitor_left, tested
 ACC-023	built	A2-accounts	driver: address filled in, name empty, Escape back to the picker, nobody signed out
@@ -249,9 +257,9 @@ ACC-024	built	A2-accounts	driver: foot of the sidebar when wide, header when nar
 ACC-025	blocked	A2-accounts	Waiting for B6 (kid and guest) and C1 (Sign in a device). Done: the card
 ACC-026	built	A2-accounts	driver: Settings, Switch account
 ACC-027	built	A2-accounts	driver: switched on with two accounts, relaunch asks
-ACC-028	blocked	A2-accounts	Waiting for the locks half. Done: opens(), every order tested
-ACC-029	blocked	A2-accounts	Waiting for the locks half. Done: DECISIONS #8 in the engine; Wayland says suspended, not minimised, so wholly covered or another workspace counts too
-ACC-030	blocked	A2-accounts	Waiting for A3
+ACC-028	built	A2-accounts	opens() tested in every order; driver: code after a restart, after 5 min away, and while music plays
+ACC-029	built	A2-accounts	DECISIONS #8: 110 s minimised across a suspend not asked, 305 s asked (driver); a real suspend only by CLOCK_BOOTTIME tests
+ACC-030	built	A2-accounts	switched off, closed while playing: silent and gone; opened again: asks (driver)
 ACC-031	blocked	A2-accounts	Waiting for B6 to add a kid to name. Done: dialog; with() tested
 ACC-032	built	A2-accounts	accounts/tests.rs; driver: picker after, not dismissable, and again after a restart
 ACC-034	built	A2-accounts	driver: Return moves on and logs in; the example address is under the fields, as a placeholder is drawn over an entry row's title
@@ -285,9 +293,9 @@ SET-071	blocked	A2-accounts	Waiting for B7
 SET-072	built	A2-accounts	As ACC-073
 SET-073	built	A2-accounts	As ACC-038
 SET-075	built	A2-accounts	Dropped: no migration code
-SET-082	blocked	A2-accounts	Waiting for C1 (Bluetooth) and G1. Done: wayland, fallback-x11, ipc, dri, network; keyring by its portal
+SET-082	blocked	A2-accounts	Waiting for C1 (Bluetooth) and phase E. Done: wayland, fallback-x11, ipc, dri, network; keyring by its portal
 SET-083	built	A2-accounts	driver: a second launch exits 0, the first stays
-SET-092	blocked	A2-accounts	Waiting for certificates and C1 (what appears over). Done: one of picker, Log in, keyring or app, nothing behind (driver)
+SET-092	blocked	A2-accounts	Waiting for C1 (codes to compare). Done: one of picker, Log in, code, keyring or app; certificate offer and link over them, but never over a code
 PLY-001	built	A3-sound	quick.rs: a downloaded song plays from disk, an unapproved one is never asked for, offline fails at once
 PLY-002	built	A3-sound	Drive: the throwaway server was asked for format=raw; FLAC, MP3, Opus, M4A and Vorbis play
 PLY-003	built	A3-sound	quick.rs, to the sample: 48/44.1/96 kHz, five formats, shuffled lines, repeat one and all, edits; an hour of joins
@@ -411,7 +419,7 @@ LIB-147	built	A5-pages	driver on nd.py as alice: beside at 1280, above at 360, a
 LIB-148	built	A6-player	driver: Play and Shuffle open Now Playing
 LIB-151	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
 LIB-152	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
-LIB-153	blocked	B34-playlists	Waiting for A2 (profile pictures). Done: the framing (edit::Framer)
+LIB-153	built	B34-playlists	A2's entry in the menus of songs, albums, playlists and artists; framing.rs
 LIB-154	built	A5-pages	nothing with no entries: no page has a ⋮ yet, a locked song has none
 LIB-155	built	A5-pages	driver on nd.py as alice: a mosaic over everything, Escape closes; fades (sheets.rs), 1600 px copy after the 600. 24 px round it, seen on Harbour Lights
 LIB-156	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
@@ -424,7 +432,7 @@ LIB-164	built	A5-pages	driver on nd.py as alice: Shuffle on Juniper Vale played;
 LIB-166	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-167	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-168	built	B34-playlists	core rights.rs tests; own and other people's menus seen
-LIB-169	blocked	B34-playlists	Waiting for C5 (Share as picture), A2 (profile picture) and B5 (Edit rules, Earlier versions). Done: the other nine, in order; driven
+LIB-169	blocked	B34-playlists	Waiting for C5 (Share as picture) and B5 (Edit rules, Earlier versions). Done: the other ten, in order; driven
 LIB-170	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-171	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-172	built	B34-playlists	playlist.rs, widgets/reorder.rs; driven with the mouse and keys, leaving too
@@ -443,7 +451,7 @@ LIB-184	built	A5-pages	driver on nd.py as alice: rows, current one in accent wit
 LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-187	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
 LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button too; dragged onto the player bar it queued (A6)
-LIB-189	blocked	B34-playlists	Waiting for B6 (Report a problem), C5 (Share as picture) and A2 (profile picture). Done: the rest; driven
+LIB-189	blocked	B34-playlists	Waiting for B6 (Report a problem) and C5 (Share as picture). Done: the rest; driven
 LIB-190	blocked	A5-pages	Waiting for B6 (reports)
 LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
 LIB-192	built	B34-playlists	edit/picker.rs, edit/mod.rs add; driven
@@ -504,7 +512,7 @@ PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it
 PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
 PLY-093	built	A6-player	driver: album, playlist and artist names
 PLY-094	blocked	A6-player	Waiting for C2 (Listening together) and C1 (disconnect). Done: Nothing playing
-PLY-095	blocked	B34-playlists	Waiting for B6 (report), C2 (private listening), C5 (share picture), A2 (profile picture). Done: the rest, Add to playlist and the sleep timer too
+PLY-095	blocked	B34-playlists	Waiting for B6 (report), C2 (private listening) and C5 (share picture). Done: the rest, Add to playlist and the sleep timer too
 PLY-096	built	A6-player	driver
 PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
 PLY-098	built	A6-player	core art_pages (Android's tests), seen sliding; skip mid-slide not tried
@@ -606,7 +614,7 @@ PLY-139	built	B2-downloads	downloads/tests.rs lyrics_timing_from_a_phone_comes_w
 SET-037	built	B2-downloads	driven, opens Downloads
 SET-038	built	B2-downloads	driven with a metered network
 SET-080	built	B2-downloads	Replaced: GNOME asks nothing
-SET-081	blocked	B2-downloads	Waiting for A2 (certificate offers). Done: the question about deleting waits for an open dialog
+SET-081	built	A2-accounts	certificate offer and link wait for any open question and each other, as the one about deleting does
 SET-084	built	B2-downloads	seen: Home at once with the server refusing
 SET-085	blocked	B2-downloads	Waiting for B6 (reports), C1 (devices) and D2 (presets). Done: reach, stars, sync, live events
 SET-086	blocked	B2-downloads	Waiting for C1 and C5 (discovery, shared queues). Done: live events stop, music, sync and downloads go on
@@ -673,6 +681,7 @@ SYN-066	built	B2-downloads	core::sync tests and made-up histories; the app syncs
 SYN-067	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-068	blocked	B34-playlists	Waiting for B6 (kids' lists) and D3 (Wrapped!). Done: edits first, plays, lyrics timing, engine, downloads, retry; Hook::before_sync and after_sync
 SYN-079	blocked	B2-downloads	Waiting for A2 (certificates), which asks with bus.sync(SyncAsk::All)
+SYN-079	built	A2-accounts	a change of certificate calls bus.sync(SyncAsk::All); client_cert/tests.rs
 SYN-080	built	B2-downloads	library.rs refresh asks for a pass; not pressed
 SYN-081	built	B2-downloads	Dropped: no such permission on Linux
 SYN-082	built	B2-downloads	45 min timer (not waited out); Run in background switch and --background driven, portal answered in the driver
@@ -787,7 +796,7 @@ SMT-084	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core 
 SMT-085	built	B34-playlists	Starrable::Stock; star button on each page
 SMT-086	blocked	B34-playlists	Waiting for the job with settings sync (C). Done: the stars' keys and times
 SMT-088	built	B34-playlists	cover.rs sign, style.css; light and dark seen
-SMT-089	blocked	B34-playlists	Waiting for C5 (Share as picture) and A2 (profile picture)
+SMT-089	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: Use as profile picture, when the songs have one cover between them
 SMT-090	blocked	B34-playlists	Waiting for B6 (kids' rules). Done: the maker takes a rule and fills up from further down (stock_source.rs `allowed`)
 SMT-091	built	B34-playlists	line.rs built_in; not driven as the guest
 SMT-092	built	B34-playlists	stock_source.rs Hook::music
@@ -796,15 +805,15 @@ SMT-110	built	B34-playlists	library/pictures.rs; tests/navidrome.rs changes_play
 SMT-111	built	B34-playlists	picture set, page coloured, removed: driven
 SMT-112	built	B34-playlists	picture set, page coloured, removed: driven
 SMT-113	built	B34-playlists	picture set, page coloured, removed: driven
-SMT-114	built	B34-playlists	edit/picture.rs a_photo_is_turned_shrunk_and_placed; upload driven
-SMT-115	built	B34-playlists	edit/picture.rs a_photo_is_turned_shrunk_and_placed; upload driven
-SMT-116	built	B34-playlists	edit/frame.rs; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
-SMT-117	built	B34-playlists	edit/frame.rs; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
-SMT-118	built	B34-playlists	edit/frame.rs; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
-SMT-119	built	B34-playlists	edit/frame.rs; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
-SMT-120	built	B34-playlists	edit/picture.rs a_photo_is_turned_shrunk_and_placed; upload driven
-SMT-121	built	B34-playlists	edit/picture.rs place; success driven. A failure keeps the framing, on purpose
-SMT-122	blocked	B34-playlists	Waiting for A2 (profile pictures). Done: edit::Framer's `round`, in the gallery
+SMT-114	built	B34-playlists	framing.rs a_photo_is_turned_shrunk_and_placed; upload driven
+SMT-115	built	B34-playlists	framing.rs a_photo_is_turned_shrunk_and_placed
+SMT-116	built	B34-playlists	framing.rs, shared with profile pictures; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
+SMT-117	built	B34-playlists	framing.rs, shared with profile pictures; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
+SMT-118	built	B34-playlists	framing.rs, shared with profile pictures; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
+SMT-119	built	B34-playlists	framing.rs, shared with profile pictures; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
+SMT-120	built	B34-playlists	framing.rs a_photo_is_turned_shrunk_and_placed; upload driven
+SMT-121	built	B34-playlists	edit/picture.rs frame; success driven
+SMT-122	built	B34-playlists	A2's: accounts/picture.rs, framing.rs with `round`
 SMT-123	blocked	B34-playlists	Waiting for B6 (kids' rules)
 SMT-124	built	B34-playlists	library/pictures.rs; tests/navidrome.rs changes_playlists_and_makes_its_own
 SMT-126	built	B34-playlists	tools/i18n/check.sh
@@ -838,3 +847,48 @@ SYN-157	built	B34-playlists	editor/tests.rs; removed and added offline, killed, 
 SYN-158	built	B34-playlists	Built by an earlier job: scrobbles.rs; tests/sound/plays.rs
 SYN-159	built	B34-playlists	Built by an earlier job: scrobbles.rs; tests/sound/plays.rs
 SYN-160	built	B34-playlists	editor/tests.rs an_edit_is_whoevers_made_it_and_goes_with_them; scrobbles.rs
+ACC-047	built	A2-accounts	Settings row, its three hints, behind Advanced, never for the guest (driver)
+ACC-048	built	A2-accounts	chosen twice, a mismatch starts over (driver)
+ACC-049	built	A2-accounts	asks Change or Remove lock, without the old code (dialog built; driver only changed it from off)
+ACC-050	built	A2-accounts	Dropped: a PIN only, on a computer
+ACC-051	built	A2-accounts	mouse, number row and keypad, Backspace (driver, keypad by its key names)
+ACC-052	built	A2-accounts	"3 of 4 entered" as the name, never the digits (driver)
+ACC-053	built	A2-accounts	wrong then right, wide and narrow, dark, large text (driver)
+ACC-054	built	A2-accounts	core locks.rs has LockRulesTest; 5 wrong: 0:30, right code ignored, still counting after a restart (driver)
+ACC-055	built	A2-accounts	from a code after a restart and from the picker (driver)
+ACC-056	built	A2-accounts	wrong and right password (driver); offline, changed password and no answer in accounts/tests.rs
+ACC-057	built	A2-accounts	core locks.rs, one secret per account (lock:<key>); test looks for the code on disk and in the secrets
+ACC-059	built	A2-accounts	widgets/avatar.rs on the picker, side bar, Settings and code page (driver)
+ACC-060	built	A2-accounts	core faces.rs, checked against hashes worked out for sam, björn and guest one
+ACC-062	built	A2-accounts	engine avatars.rs; tests/a_picture_is_that_of_the_profile_and_kept_here
+ACC-063	built	A2-accounts	same test: changed, same, not a picture, removed, by listing and by refresh
+ACC-064	built	A2-accounts	library pictures().taken, kept per login; rows and entries hidden without it (no gonic to try)
+ACC-065	built	A2-accounts	a photo turned by its EXIF, by the portal's chooser (driver); a file that isn't one and dropping on the row not seen
+ACC-066	built	A2-accounts	160 px, Change, Remove, and why it could not be saved with the server refusing (driver)
+ACC-067	built	A2-accounts	song and album menus (driver); playlist's own cover and artist's by the same entry
+ACC-068	built	A2-accounts	framing.rs; core picture_frame.rs has PictureFrameTest; Fit filled with the picture's colours, seen saved (driver)
+ACC-069	built	A2-accounts	avatars/tests.rs: a refused upload leaves no list; real Navidrome made the public one (driver)
+ACC-076	built	A2-accounts	browsing and playing through a proxy that insists (driver); downloads use the same client, not tried
+ACC-077	built	A2-accounts	client_cert/tests.rs: another authority and the public client are shown nothing
+ACC-078	built	A2-accounts	Replaced: only the import; the row itself leads nowhere
+ACC-079	built	A2-accounts	both kinds of .p12 in tests; imported by the chooser as far as its password, and by a link to the end (driver)
+ACC-080	built	A2-accounts	three messages told apart in tests; the first two seen, dialog stays open (driver)
+ACC-081	built	A2-accounts	secret client_cert, never the file's password; a shut keyring keeps it, a replaced one forgets it (tests); restart (driver)
+ACC-082	built	A2-accounts	name on the row, removed: the proxy refuses the next call (driver)
+ACC-083	built	A2-accounts	fresh sessions and pools, and a sync asked for (test); offline to online with no restart (driver)
+ACC-084	built	A2-accounts	offered at Log in and while signed in, once a run; a link waits for its answer (driver)
+ACC-085	built	A2-accounts	handed over by seidr <link> to the running one (driver); scheme in the desktop file, xdg-open itself not tried
+ACC-086	built	A2-accounts	cancelled: nothing changed; no log holds it (driver)
+SET-039	built	A2-accounts	as ACC-082
+SET-040	built	A2-accounts	as ACC-079 and ACC-080
+SET-041	built	A2-accounts	as ACC-082 and ACC-083
+SET-042	built	A2-accounts	as ACC-084
+SET-043	built	A2-accounts	as ACC-085 and ACC-086
+SET-045	built	A2-accounts	as ACC-047 to ACC-057
+SET-046	built	A2-accounts	as ACC-065 and ACC-066
+SET-093	built	A2-accounts	app.open-downloads with the window closed opens Library on Downloads (driver); after a code if there is one
+LIB-228	built	A2-accounts	Dropped: TV only
+LIB-230	built	A2-accounts	Dropped: a headset only
+ACC-058	blocked	A2-accounts	Waiting for B6 (adding a kid or guest). Done: locks
+ACC-061	blocked	A2-accounts	Waiting for C3 (Listening now) and C5 to show them. Done: engine.avatars.faces(), core faces.rs, widgets/avatar.rs
+SET-094	blocked	A2-accounts	Waiting for C1 (music arriving). Done: app.now-playing, held until the code is right (driver)

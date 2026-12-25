@@ -26,10 +26,11 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
 - Actions other jobs add to the window: `play-pause`, `next`, `previous`, `seek` (f64), `who`, `sign-in-device`, `sign-out`.
   Their buttons and shortcuts are there, and off until the action exists.
 
-**Before the app** (`accounts/`): the picker, Log in, the keyring's page and "can't start" take the app's place, never cover it.
-`engine.accounts` says which (`Stage`); `accounts::follow` draws it with `Window::show_start`. Still to come there: the code's page
-(`Stage::Code` shows the picker), a visitor's (`Stage::Visitor`), pictures (`accounts::picture`), and Ready to play, which shows once
-`State::welcomes_as` has this computer's name. Whatever is one person's own is put up in `wear`, before their name.
+**Before the app** (`accounts/`): the picker, Log in, a lock's code, the keyring's page and "can't start" take the app's place, never cover it.
+`engine.accounts` says which (`Stage`); `accounts::follow` draws it with `Window::show_start`. Still to come there: a visitor's page
+(`Stage::Visitor`), and Ready to play, which shows once `State::welcomes_as` has this computer's name. What a notification or a
+link opens goes through `Window::once_in`, so it waits for the code. People are drawn with `widgets::avatar`; a picture is chosen
+and framed with `framing`. Whatever is one person's own is put up in `wear`, before their name.
 
 ## A page
 
@@ -70,7 +71,7 @@ Every page handles **all** of these:
 | A song dragged from a list | `ListOptions::dragged`; `widgets::swipe::drop_songs` takes them |
 | Songs dropped on a row or card | `ListOptions::dropped`: which take them, and what then |
 | Rows that are moved about | `Reorder`, over the list and its store: a handle on each, and Alt+Up and Down |
-| A picture placed in a square or circle | `edit::Framer` |
+| A picture placed in a square or circle | `framing::choose`, `ask`, then `render` |
 | A built-in playlist's sign for a cover | `Item`'s `sign` with its `icon` |
 | Changing a playlist | `edit::…`: asks, sends, says how it went, with Undo. `edit::rights` is who may do what |
 | "Removed", with Undo | `window.toasts().edited(..)`, or `say`. One at a time, over whatever's in front |

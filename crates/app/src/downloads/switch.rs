@@ -8,13 +8,18 @@ use seidr_engine::downloads::Line;
 use seidr_i18n::tr;
 
 use crate::{
+    accounts::picture,
     backend,
     browse::{Held, follow},
     window::Window,
 };
 
 pub struct DownloadSwitch {
-    pub menu: gio::Menu,
+    /// Its part of a page's menu.
+    pub own: gio::Menu,
+    menu: gio::Menu,
+    /// "Use as profile picture", if it has a cover of its own.
+    picture: gio::Menu,
     action: gio::SimpleAction,
     source: RefCell<Source>,
     said: RefCell<String>,
@@ -25,13 +30,17 @@ impl DownloadSwitch {
     /// `button` is the page's ⋮, which answers to it.
     pub fn new(window: &Window, button: &gtk::MenuButton, source: Source) -> Option<Rc<Self>> {
         let engine = backend::engine().ok()?;
-        let menu = gio::Menu::new();
+        let (menu, own, picture) = (gio::Menu::new(), gio::Menu::new(), gio::Menu::new());
+        own.append_section(None, &menu);
+        own.append_section(None, &picture);
         let action = gio::SimpleAction::new_stateful("switch", None, &false.to_variant());
         let actions = gio::SimpleActionGroup::new();
         actions.add_action(&action);
         button.insert_action_group("download", Some(&actions));
         let this = Rc::new(Self {
+            own,
             menu,
+            picture,
             action,
             source: RefCell::new(source),
             said: RefCell::default(),
@@ -56,6 +65,14 @@ impl DownloadSwitch {
     /// Another name or picture for the same thing.
     pub fn is_now(&self, source: Source) {
         self.source.replace(source);
+    }
+
+    /// The cover that can be somebody's own picture too.
+    pub fn has_cover(&self, window: &Window, cover: Option<&str>) {
+        self.picture.remove_all();
+        if let Some(entry) = picture::entry(window, cover) {
+            self.picture.append_item(&entry);
+        }
     }
 
     fn say(&self, line: Option<&Line>) {

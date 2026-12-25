@@ -3,6 +3,7 @@
 //! How it fits together: `docs/ENGINE.md`.
 
 pub mod accounts;
+pub mod avatars;
 pub mod background;
 pub mod bus;
 #[cfg(test)]
@@ -10,6 +11,7 @@ mod check_a1;
 #[cfg(test)]
 mod check_a1_nd;
 pub mod choices;
+pub mod client_cert;
 pub mod clock;
 pub mod cover_files;
 pub mod covers;

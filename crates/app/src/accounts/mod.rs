@@ -4,9 +4,15 @@
 //! nothing of anybody's is behind. A person's own colour and Advanced settings are put up before their name is, so
 //! nothing shows in the last one's.
 
+pub mod certificate;
+mod code;
 mod keyring;
+mod lock;
 mod login;
+mod pad;
+mod password;
 mod picker;
+pub mod picture;
 mod sign_out;
 #[cfg(devel)]
 pub mod stdin;
@@ -18,6 +24,8 @@ use adw::prelude::*;
 use gtk::glib;
 use seidr_core::{
     accounts::{self, NOBODYS_THEME},
+    faces,
+    palette::Choice,
     server::AccountId,
 };
 use seidr_engine::{
@@ -32,6 +40,7 @@ use crate::{
     preferences::{Part, Preferences, Shown, link, switch},
     state::{self, Kind, State},
     theme::Theme,
+    widgets::avatar,
     window::{self, Window},
 };
 
@@ -56,7 +65,8 @@ pub fn follow(window: &Window) {
         }
     };
     let (mut now, mut unprotected) = (engine.accounts.watch(), engine.accounts.secrets().unprotected());
-    let show = Rc::new(Drawn::default());
+    let mut pictures = engine.avatars.news();
+    DRAWN.with(|d| d.take());
     let engine = Rc::downgrade(&engine);
     let state = window.state().downgrade();
     glib::spawn_future_local(async move {
@@ -70,18 +80,35 @@ pub fn follow(window: &Window) {
             }
         }
     });
+    let weak = window.downgrade();
+    glib::spawn_future_local(async move {
+        while pictures.changed().await.is_ok() {
+            let Some(window) = weak.upgrade() else { return };
+            draw(&window);
+        }
+    });
     let window = window.downgrade();
     glib::spawn_future_local(async move {
         loop {
-            let latest = now.borrow_and_update().clone();
-            let (Some(window), Some(engine)) = (window.upgrade(), engine.upgrade()) else { return };
-            show.apply(&window, &engine, latest);
-            drop((window, engine));
+            now.mark_unchanged();
+            let Some(window) = window.upgrade().filter(|_| engine.upgrade().is_some()) else { return };
+            draw(&window);
+            drop(window);
             if now.changed().await.is_err() {
                 return;
             }
         }
     });
+}
+
+thread_local!(static DRAWN: RefCell<Rc<Drawn>> = RefCell::default());
+
+/// Draws it now. When the window comes back to a code, nothing of theirs may be on screen first, even for a moment.
+pub fn draw(window: &Window) {
+    if let Ok(engine) = backend::engine() {
+        let now = engine.accounts.watch().borrow().clone();
+        DRAWN.with(|d| d.borrow().clone()).apply(window, &engine, now);
+    }
 }
 
 /// What's up now, so the same page isn't made twice.
@@ -102,7 +129,7 @@ impl Drawn {
             Stage::App => {
                 // Somebody's being switched: the next thing said is who, or that nobody is.
                 let Some(account) = now.account_in_use() else { return };
-                state.set_account(Some(shown(account)));
+                state.set_account(Some(shown(engine, &now, account)));
                 window.show_app();
             }
             _ if now.in_use.is_none() && state.account().is_some() => state.set_account(None::<state::Account>),
@@ -128,10 +155,14 @@ impl Drawn {
             }
             Stage::Visitor if !same => window.show_start(&visitor()),
             Stage::Visitor => {}
-            // The code's own page is still to be built (with locks): until then there's no lock to ask for.
-            Stage::Picker { .. } | Stage::Code { .. } => {
-                let can_cancel = matches!(now.stage, Stage::Picker { can_cancel: true });
-                let faces = picker::Faces::of(&now, can_cancel);
+            Stage::Code { id, .. } if !same => {
+                if let Some(who) = now.account(&id) {
+                    window.show_start(&code::page(window, engine, who));
+                }
+            }
+            Stage::Code { .. } => {}
+            Stage::Picker { can_cancel } => {
+                let faces = picker::Faces::of(engine, &now, can_cancel);
                 if !same || self.faces.borrow().as_ref() != Some(&faces) {
                     // New names and pictures arrive while somebody's choosing.
                     let on = same.then(|| picker::focused(window)).flatten();
@@ -150,7 +181,7 @@ fn visitor() -> Start {
     Start { page: page(&banner, None).upcast(), focus: None, back: None }
 }
 
-fn shown(a: &accounts::Account) -> state::Account {
+fn shown(engine: &Engine, now: &Now, a: &accounts::Account) -> state::Account {
     let kind = match (a.guest, &a.kid_of) {
         (true, _) => Kind::Guest,
         (false, Some(_)) => Kind::Kid,
@@ -161,13 +192,22 @@ fn shown(a: &accounts::Account) -> state::Account {
         name: a.name().to_owned(),
         server: Some(a.server().to_owned()),
         kind,
-        picture: picture(a),
+        picture: picture::of(engine, a),
+        colour: colour(engine, now, a),
     }
 }
 
-/// `a`'s own picture, once there are any (the pictures job).
-fn picture(_: &accounts::Account) -> Option<gtk::gdk::Paintable> {
-    None
+/// What `a`'s initial is on.
+fn colour(engine: &Engine, now: &Now, a: &accounts::Account) -> Choice {
+    let theme = engine.prefs.get(Store::Portable, &own_by_id(THEME, &a.id));
+    faces::account_colour(theme.as_deref(), now.accounts.iter().position(|b| b.id == a.id).unwrap_or(0))
+}
+
+fn avatar_of(engine: &Engine, a: &accounts::Account, size: i32) -> adw::Avatar {
+    let avatar = avatar::new(size);
+    let colour = colour(engine, &engine.accounts.watch().borrow(), a);
+    avatar::show(&avatar, a.name(), colour, picture::of(engine, a).as_ref());
+    avatar
 }
 
 // -- what's one person's own
@@ -197,6 +237,11 @@ fn keep(name: &str, value: &str) {
 
 pub fn keep_theme(key: &str) {
     keep(THEME, key);
+    // Their initial's on it.
+    let app = gtk::gio::Application::default().and_downcast::<gtk::Application>();
+    if let Some(window) = app.and_then(|app| app.active_window()).and_downcast::<Window>() {
+        draw(&window);
+    }
 }
 
 pub fn keep_advanced(on: bool) {
@@ -226,6 +271,10 @@ pub fn fill(preferences: &Rc<Preferences>, kind: Option<Kind>) {
     let who = link(tr!(accounts_switch), tr!(accounts_switch_hint), "system-users-symbolic");
     who.set_action_name(Some("win.who"));
     preferences.add(Part::Accounts, &who, Shown::Always);
+    picture::fill(preferences, kind);
+    if kind != Some(Kind::Guest) {
+        lock::fill(preferences);
+    }
     let Ok(engine) = backend::engine() else { return };
     // With one account there's nobody to choose between, and it isn't a kid's to say.
     let several = engine.accounts.watch().borrow().accounts.len() > 1;

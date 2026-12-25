@@ -1,5 +1,6 @@
 //! The pieces every screen is made of. `docs/UI.md` says which is for what, and `gallery.rs` shows each in every state.
 
+pub mod avatar;
 pub mod card;
 pub mod cover;
 pub mod cover_pager;

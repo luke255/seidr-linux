@@ -29,6 +29,9 @@ before anybody else is in use, to `arrive`, and to `forget` when they sign out. 
 **Listed means signed in**: `accounts.who(id)` is None while the keyring's shut, which never means anything of theirs may go. `accounts.secrets()`
 keeps passwords, codes (`lock:<account key>`) and keys by name, in a file only the desktop's keyring can open, or with none in a private plain one.
 
+`accounts.set_lock`, `try_code` and `try_password` are the locks. `engine.avatars` keeps a copy of each account's picture, from its `Seidr: Profile`
+list, and `faces()` has everybody's; it's brought up to date by `Theirs::refresh`, along with the name.
+
 ## Pages use the library
 
 `engine.library` is what the server has, through the rules of whoever's looking (`core::shelf`, `core::kids`), pictures and lyrics too.
@@ -177,8 +180,8 @@ connections are replaced and everything looks again. Tests shorten waits through
 
 ## The network
 
-`Http` has a client for the user's server and a public one (lrclib.net) that never shows a certificate. `Http::set_tls` is where A2 puts a client
-certificate; it also drops every open connection. Neither follows https to http, and neither sends a `Referer`. Media
+`Http` has a client for the user's server and a public one (lrclib.net) that never shows a certificate. `engine.client_cert` puts a client
+certificate there with `Http::set_tls`, which also drops every open connection; requests wait while it's read from the keyring. Neither follows https to http, and neither sends a `Referer`. Media
 isn't asked for compressed.
 
 **Never log** an address with a login (`Signed`), a token or a header. `reqwest::Error` and `Response` print addresses: they stay inside

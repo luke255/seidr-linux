@@ -40,7 +40,8 @@ mod picker;
 mod style;
 mod tint;
 
-pub use cover::{ArtLook, READ_AT, cached, read_cover, read_now, read_texture};
+pub use cover::{ArtLook, READ_AT, cached, look_at, read_cover, read_texture};
+pub use css::face_class;
 pub use page::{Ground, TintedPage, art_gradient};
 pub use picker::ColourPicker;
 pub use seidr_core::palette::{Argb, Choice, FADE_STEPS, Look, Mode, Wash};

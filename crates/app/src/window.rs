@@ -8,7 +8,10 @@ use std::{
 
 use adw::{prelude::*, subclass::prelude::*};
 use gtk::{gio, glib};
-use seidr_core::route::{Route, Tab};
+use seidr_core::{
+    palette::Choice,
+    route::{Route, Tab},
+};
 use seidr_i18n::tr;
 
 use crate::{
@@ -25,13 +28,15 @@ use crate::{
     tab_pane::TabPane,
     toasts::Toasts,
     whats_new,
-    widgets::{list, offline},
+    widgets::{avatar, list, offline},
 };
 
 /// Under this wide, a phone's layout: tabs at the bottom, one page at a time. In `sp`, so large text counts as less room.
 const NARROW: f64 = 600.0;
 /// From this wide, a page opens beside its tab's first one: 720 for the two, and the side bar.
 const TWO_PANES: f64 = 920.0;
+
+type OnceIn = Box<dyn FnOnce(&Window)>;
 
 mod imp {
     use super::*;
@@ -55,10 +60,9 @@ mod imp {
         /// A page on the way in (`start`), or the app (`shell`). One of them at a time, and nothing behind it.
         pub outer: gtk::Stack,
         pub start: adw::Bin,
+        pub once_in: RefCell<Option<OnceIn>>,
         pub start_back: RefCell<Option<Rc<dyn Fn()>>>,
         pub shell: OnceCell<Shell>,
-        /// To open once the app shows.
-        pub wanted: RefCell<Option<(Tab, Route)>>,
         /// The tab that was already on before the press being handled.
         pub settled: Cell<Option<Tab>>,
         pub who: RefCell<Option<String>>,
@@ -78,7 +82,7 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             let window = self.obj();
-            self.outer.add_named(&self.start, Some("start"));
+            self.outer.add_named(&self.toasts.over(&self.start), Some("start"));
             window.set_content(Some(&self.outer));
             window.add_actions();
             window.listen();
@@ -182,8 +186,8 @@ impl Window {
     /// The same in a given tab: from a notification, say, which may open the window too. Then it's once somebody's in.
     pub fn open_in(&self, tab: Tab, route: &Route) {
         let Some(shell) = self.imp().shell.get().filter(|_| self.is_open()) else {
-            self.imp().wanted.replace(Some((tab, route.clone())));
-            return;
+            let route = route.clone();
+            return self.once_in(move |window| window.open_in(tab, &route));
         };
         shell.tabs.set_visible_child_name(tab.name());
         self.open(route);
@@ -251,6 +255,7 @@ impl Window {
 
     /// Everything back to the start: somebody else is using it.
     fn reset(&self) {
+        self.imp().once_in.take();
         let Some(shell) = self.imp().shell.get() else { return };
         shell.sheets.close_all();
         for pane in &shell.panes {
@@ -292,9 +297,14 @@ impl Window {
         imp.start.set_child(None::<&gtk::Widget>);
         imp.start_back.take();
         self.look_open();
-        if let Some((tab, route)) = imp.wanted.take() {
-            self.open_in(tab, &route);
+        if let Some(f) = imp.once_in.take() {
+            f(self);
         }
+    }
+
+    /// Does it once somebody's in: at once, or after their code, unless it's somebody else by then.
+    pub fn once_in(&self, f: impl FnOnce(&Self) + 'static) {
+        if self.is_open() { f(self) } else { drop(self.imp().once_in.replace(Some(Box::new(f)))) }
     }
 
     /// What's only for somebody who's in.
@@ -469,10 +479,10 @@ impl Window {
 
     /// Opens Who's listening. With the name beside the picture when there's room for it.
     fn account_button(&self, named: bool) -> gtk::Button {
-        let avatar = adw::Avatar::new(28, None, true);
+        let picture = avatar::new(28);
         let name = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build();
         let inside = gtk::Box::builder().spacing(9).build();
-        inside.append(&avatar);
+        inside.append(&picture);
         if named {
             inside.append(&name);
         }
@@ -490,8 +500,8 @@ impl Window {
                 let account = state.account();
                 let text = account.as_ref().map(|a| a.name.clone()).unwrap_or_default();
                 name.set_label(&text);
-                avatar.set_text(Some(&text));
-                avatar.set_custom_image(account.and_then(|a| a.picture).as_ref());
+                let colour = account.as_ref().map_or(Choice::FALLBACK, |a| a.colour);
+                avatar::show(&picture, &text, colour, account.and_then(|a| a.picture).as_ref());
                 let said = format!("{}, {text}", tr!(accounts_switch));
                 button.update_property(&[gtk::accessible::Property::Label(&said)]);
             }

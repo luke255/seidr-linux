@@ -109,6 +109,10 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
                 if looking {
                     e.accounts.came();
                     e.downloads.came();
+                    #[cfg(not(feature = "gallery"))]
+                    if let Some(window) = w.downcast_ref() {
+                        accounts::draw(window);
+                    }
                 } else if !covered {
                     e.accounts.went();
                 }
@@ -145,6 +149,8 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
 pub fn attend(window: &Window) {
     follow_status(&window.state());
     accounts::follow(window);
+    accounts::certificate::offer(window);
+    accounts::picture::attend(window);
     player::attend(window);
     downloads::ask::attend(window);
     if let Ok(engine) = engine() {
