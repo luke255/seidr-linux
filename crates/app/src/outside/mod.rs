@@ -108,17 +108,22 @@ fn love() {
     engine.spawn(async move { library.set_loved(&song, on).await }).detach();
 }
 
-/// Ctrl+Left and Ctrl+Right, once nothing nearer wants them: in a text box they move by a word.
+/// Ctrl+Left and Ctrl+Right, ahead of the pages: a grid would take them. In a text box they move by a word.
 pub fn attend(window: &Window) {
     let keys = gtk::ShortcutController::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     for (trigger, does) in [("<Control>Left", "win.previous"), ("<Control>Right", "win.next")] {
         let action = gtk::CallbackAction::new(move |window, _| {
             let window = window.downcast_ref::<Window>();
-            let done = window
-                .is_some_and(|w| w.visible_dialog().is_none() && WidgetExt::activate_action(w, does, None).is_ok());
+            let done = window.filter(|w| w.visible_dialog().is_none() && !writing(w));
+            let done = done.is_some_and(|w| WidgetExt::activate_action(w, does, None).is_ok());
             if done { glib::Propagation::Stop } else { glib::Propagation::Proceed }
         });
         keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string(trigger), Some(action)));
     }
     window.add_controller(keys);
+}
+
+fn writing(window: &Window) -> bool {
+    gtk::prelude::GtkWindowExt::focus(window).is_some_and(|f| f.is::<gtk::Text>() || f.is::<gtk::TextView>())
 }

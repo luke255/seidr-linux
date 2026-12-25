@@ -94,6 +94,16 @@ The rules are `core::sync` (read its top first); nothing starts a pass yet. For 
   timing with `examples/play.rs` against the throwaway server too. An hour of joins: `cargo test --release -- --ignored an_hour`.
 - Don't ask GStreamer 1.28 how long an appsink's queue is, or limit it by time: both go wrong, and the second waits for ever.
 
+## Plays, the sleep timer and controls from outside
+
+- `engine.scrobbles` counts what this computer plays, and writes each play down before sending it, so none is lost by quitting, being
+  offline or changing account. Whoever's play it is, it's sent as them: `catch_up(client)` for a sync, and by itself at every sync, sign-in
+  and 15 minutes. A shared queue follows `counted()` and logs with `log(client, song, at)`. Private listening is `share_listening`.
+- `engine.sleep`: `stop_in(minutes)`, `stop_at_end_of_song()`, `cancel()`. `watch()` is None again once the last fade begins.
+- `library.by_name(words, …)` finds what "play X" means. `Engine::play` starts it, and says no while a visitor's playing.
+- The app's `outside/` has MPRIS, `--play`, the desktop's search, and staying on with the window closed. Each asks
+  `core::outside::song` at every press, so nothing gets past a lock. Another app never gets an address on the server.
+
 ## Errors
 
 One `Error` (in core), used by what to do: `out_of_reach()` (no connection, a time limit, a proxy's 502-504, a web page, a reply cut
@@ -126,6 +136,7 @@ changed. `listed` and `seen` are for playlist history: only what the server itse
 | data `/responses/<account key>/` | Last-seen replies, one file each, written beside and renamed |
 | cache `/visitors/` | The same for a visitor or a login being tried. Emptied at start, and when they go |
 | cache `/covers/` | 512 MB of pictures by server, id and size, never by address (`engine.covers`). B2 gives it the ones beside downloads |
+| cache `/outside/` | Covers as files for other programs: 200 and 50 MB at most (`engine.cover_files`) |
 
 `engine.prefs` is a small table in the database: `Portable` (would suit another computer) and `Device` (wouldn't). Secrets go in neither.
 Copied to another computer, `Device` and the accounts are dropped at the first start there.
