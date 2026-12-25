@@ -241,3 +241,7 @@ seek there probably lands in the wrong place.
 - One error type for "out of reach" covering 502-504, web pages and timeouts; drop a play or an edit only on the server's own refusal.
 - Never replay an add blindly after a timeout.
 - Key everything per account by server and name, and always write `v`.
+- **recheck2, read in Android, seen on Linux:** `data/Listening.kt:193` reads the "Seidr: Listening" list, changes it and writes it back without looking
+  again. Two of a person's devices doing that at once (private listening turned on while the music plays on the other) undo each other, and they stay shown.
+- **recheck2, read in Android, seen on Linux:** `share/OwnSession.kt:682` sets `wanted` only at each tick, so a device that has just begun to play for
+  somebody can miss that the sender's note went. When it's then paused, the old "playing" note wins and it gives the music up.
