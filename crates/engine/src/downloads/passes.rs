@@ -6,6 +6,7 @@ use std::sync::{Arc, Weak};
 use std::time::Duration;
 
 use seidr_core::server::{AccountId, Error, model::Song};
+use seidr_core::stock::Stock;
 use seidr_core::sync::{Around, SyncEngine, SyncReport, SyncStore};
 
 use super::{Downloads, Syncing};
@@ -14,6 +15,7 @@ use crate::clock::{self, boottime, now_ms};
 use crate::queue::Queue;
 use crate::server::{Client, Fresh};
 use crate::session::Who;
+use crate::stock_source;
 use crate::sync_server::{AccountServer, Lists};
 use crate::sync_store::{self, Account};
 
@@ -50,8 +52,13 @@ impl Around for Here {
 pub(super) struct Built;
 
 impl Lists for Built {
-    async fn stock(&self, _: &Client, _: &str, _: Option<&HashSet<String>>) -> Result<Fresh<Vec<Song>>, Error> {
-        Err(Error::NotNavidrome)
+    async fn stock(
+        &self,
+        client: &Client,
+        key: &str,
+        allowed: Option<&HashSet<String>>,
+    ) -> Result<Fresh<Vec<Song>>, Error> {
+        stock_source::fresh(client, Stock::of(key).ok_or(Error::NotNavidrome)?, allowed).await
     }
 
     async fn approved(&self, client: &Client) -> Result<Option<Fresh<HashSet<String>>>, Error> {

@@ -5,6 +5,8 @@
 use jiff::civil::Date;
 use seidr_core::kids::{KidRules, KidSong, trusted};
 use seidr_core::server::model::{Album, Artist, Playlist, Song};
+use seidr_core::server::native::Play;
+use seidr_core::stock::{self, Played, Stock};
 use seidr_core::wrapped::{self, Stats, Top, Wrapped};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -175,5 +177,46 @@ fn given_stats(v: &Value) -> Stats {
         top_genres: rows(&v["topGenres"]),
         months: vec![],
         top_day: None,
+    }
+}
+
+fn played(v: &Value) -> Played {
+    Played { song: text(&v[0]).into(), plays: v[1].as_u64().unwrap(), last: v[2].as_i64() }
+}
+
+// SMT-065, SMT-068 to SMT-070
+#[test]
+fn what_goes_in_the_built_in_playlists() {
+    let all = file("library/stock.json");
+    let now = all["now"].as_i64().unwrap();
+    let lists: Vec<_> =
+        all["lists"].as_array().unwrap().iter().map(|l| (text(&l["key"]), text(&l["sourceId"]))).collect();
+    assert_eq!(lists, Stock::ALL.map(|s| (s.key(), s.source_id())));
+    assert_eq!(all["consts"], json!({"size": stock::SIZE, "hotMs": stock::HOT_MS, "restMs": stock::REST_MS}));
+    for c in all["cases"].as_array().unwrap() {
+        let (given, out) = (&c["in"], &c["out"]);
+        let which = || Stock::of(text(&given["list"])).unwrap();
+        match text(&c["fn"]) {
+            "fits" => assert_eq!(json!(which().fits(&played(&given["song"]), now)), *out, "{c}"),
+            "rank" => {
+                let mut songs: Vec<_> = given.as_array().unwrap().iter().map(played).collect();
+                stock::rank(&mut songs);
+                assert_eq!(json!(songs.iter().map(|p| &p.song).collect::<Vec<_>>()), *out, "{c}");
+            }
+            "settled" => {
+                let plays = given["plays"].as_array().unwrap().iter();
+                let found: Vec<_> = plays.map(|n| played(&json!(["x", n, null]))).collect();
+                assert_eq!(json!(which().settled(&found, given["lowest"].as_u64().unwrap())), *out, "{c}");
+            }
+            "hot" => {
+                let log = given.as_array().unwrap().iter();
+                let log: Vec<_> = log
+                    .map(|p| Play { id: String::new(), song: text(&p[0]).into(), at: p[1].as_i64().unwrap() })
+                    .collect();
+                let hot: Vec<_> = stock::hot(&log, now).iter().map(|p| json!([p.song, p.plays, p.last])).collect();
+                assert_eq!(json!(hot), *out, "{c}");
+            }
+            other => panic!("{other}: a new kind of case"),
+        }
     }
 }

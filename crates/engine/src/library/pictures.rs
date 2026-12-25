@@ -34,6 +34,13 @@ impl Pictures {
         let taken = who.is_some_and(|w| prefs.get(Store::Device, &own(TAKEN, w)).is_some());
         Pictures { own: kept(OWN), smart: kept(SMART), taken }
     }
+
+    fn keep(&self, who: &Who, prefs: &Prefs) {
+        for (name, ids) in [(OWN, &self.own), (SMART, &self.smart)] {
+            prefs.set(Store::Device, &own(name, who), serde_json::to_string(&**ids).ok().as_deref());
+        }
+        prefs.set(Store::Device, &own(TAKEN, who), self.taken.then_some("true"));
+    }
 }
 
 impl Library {
@@ -66,14 +73,38 @@ impl Library {
             if s.pictures == found {
                 return;
             }
-            for (name, ids) in [(OWN, &found.own), (SMART, &found.smart)] {
-                let ids = serde_json::to_string(&**ids).ok();
-                self.p.prefs.set(Store::Device, &own(name, who), ids.as_deref());
-            }
-            self.p.prefs.set(Store::Device, &own(TAKEN, who), found.taken.then_some("true"));
+            found.keep(who, &self.p.prefs);
             s.pictures = found;
             self.publish_pictures(s);
         });
+        Ok(())
+    }
+
+    /// Makes `jpeg` the playlist's picture, or with None, takes its own off so that the mosaic shows again.
+    pub async fn set_picture(&self, playlist: &str, jpeg: Option<&[u8]>) -> Result<(), Error> {
+        let client = self.client()?;
+        if client.who().login.guest {
+            return Err(Error::ReadOnly);
+        }
+        match jpeg {
+            Some(jpeg) => client.native()?.set_picture(playlist, jpeg).await?,
+            None => client.native()?.remove_picture(playlist).await?,
+        }
+        self.land(client.who(), |s| {
+            let ids = Arc::make_mut(&mut s.pictures.own);
+            if jpeg.is_some() {
+                ids.insert(playlist.to_owned())
+            } else {
+                ids.remove(playlist)
+            };
+            s.pictures.keep(client.who(), &self.p.prefs);
+            self.publish_pictures(s);
+        });
+        // Its cover id moves with it: every screen and download follows from that.
+        self.p.bus.edited(playlist);
+        if let Err(e) = self.refresh_playlists().await {
+            log::info!("listing not fetched after a new picture: {e}");
+        }
         Ok(())
     }
 }

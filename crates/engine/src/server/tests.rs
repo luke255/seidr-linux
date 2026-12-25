@@ -20,7 +20,7 @@ pub(crate) fn quick() -> Limits {
 
 type Say = fn() -> Answer;
 
-struct Set {
+pub(crate) struct Set {
     clients: Clients,
     status: Arc<ServerStatus>,
     in_use: watch::Sender<InUse>,
@@ -28,7 +28,7 @@ struct Set {
 }
 
 impl Set {
-    fn new() -> Set {
+    pub(crate) fn new() -> Set {
         Set::with(system_tls())
     }
 
@@ -46,7 +46,7 @@ impl Set {
         Set { clients, status, in_use, dir }
     }
 
-    fn sign_in(&self, who: &Who) -> Arc<Client> {
+    pub(crate) fn sign_in(&self, who: &Who) -> Arc<Client> {
         self.in_use.send_replace(InUse { account: Some(who.clone()), visitor: None });
         self.clients.now().expect("signed in")
     }

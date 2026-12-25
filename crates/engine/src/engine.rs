@@ -18,6 +18,7 @@ use crate::cover_files::CoverFiles;
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
 use crate::downloads::{self, Downloads};
+use crate::editor::{self, Editor};
 use crate::http::{Http, Limits, system_tls};
 use crate::library::{self, Library, Plays, ToPlay};
 use crate::listing::Listing;
@@ -36,6 +37,7 @@ use crate::sound::evenly::Evenly;
 use crate::sound::quality::Quality;
 use crate::sound::{Output, Sound};
 use crate::status::ServerStatus;
+use crate::stock_source::StockSource;
 use crate::task::{Task, Worker};
 
 /// Changes come in bursts: an event, then the listing.
@@ -206,6 +208,8 @@ pub struct Engine {
     pub db: Db,
     /// Offline sync, and the songs that are here.
     pub downloads: Arc<Downloads>,
+    /// Changes playlists.
+    pub editor: Arc<Editor>,
     /// Even out volume.
     pub evenly: Arc<Evenly>,
     pub http: Arc<Http>,
@@ -298,6 +302,9 @@ impl Engine {
             work: work.clone(),
             pace,
         });
+        let stock = Arc::new(StockSource::default());
+        bus.hook(stock.clone());
+        library.set_stock_maker(stock);
         let reach = Reach {
             clients: clients.clone(),
             status: status.clone(),
@@ -399,6 +406,20 @@ impl Engine {
         covers.set_saved(downloads.clone());
         // Listening before anybody arrives, whose first pass is asked for then.
         going.extend(downloads.start());
+        let editor = Editor::new(editor::Parts {
+            db: db.clone(),
+            clients: clients.clone(),
+            listing: listing.clone(),
+            library: library.clone(),
+            plays: plays.clone(),
+            downloads: downloads.clone(),
+            status: status.clone(),
+            bus: bus.clone(),
+            work: work.clone(),
+            pace,
+        });
+        // Before the downloads, which ask for the first pass and clear out what's kept.
+        accounts.join(editor.clone());
         accounts.join(downloads.clone());
         let sleep = SleepTimer::new(pace);
         going.push(sleep.start(&queue, &work));
@@ -417,6 +438,7 @@ impl Engine {
             choices,
             db,
             downloads,
+            editor,
             evenly,
             http,
             library,

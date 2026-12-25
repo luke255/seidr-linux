@@ -3,6 +3,7 @@
 
 #![allow(clippy::unwrap_used, reason = "a test: where it stops is what's wrong")]
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -11,8 +12,10 @@ use std::time::Duration;
 use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, Login, PlaylistChange, Secret, Starred};
 use seidr_core::star::Starrable;
+use seidr_core::stock::Stock;
 use seidr_engine::accounts::{NotIn, Stage};
 use seidr_engine::bus::{Change, Edited, Hook, SyncAsk};
+use seidr_engine::editor::Outcome;
 use seidr_engine::http::{Http, Limits};
 use seidr_engine::library::Library;
 use seidr_engine::secrets::{Keys, NoKey};
@@ -225,6 +228,73 @@ async fn edits_a_playlist() {
     assert_eq!(ids(&now().await), many);
     c.strict.delete_playlist(&made.id).await.unwrap();
     assert!(c.strict.playlist(&made.id).await.unwrap_err().not_found());
+}
+
+// SYN-134 to SYN-160, SMT-065 to SMT-070, LIB-176, SMT-109
+#[tokio::test]
+async fn changes_playlists_and_makes_its_own() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "alice").await;
+    let (c, e) = (app.client(), &app.engine);
+    let songs: Vec<_> =
+        c.strict.playlist(s.playlist("Everything")).await.unwrap().entry.iter().map(|e| e.id.clone()).collect();
+    let pick = |all: &[usize]| all.iter().map(|n| songs[*n].clone()).collect::<Vec<_>>();
+    let made = e.editor.create("Redigerad", pick(&[0, 1, 2])).await.unwrap();
+    let now = async |id: &str| {
+        let p = c.strict.playlist(id).await.unwrap().into_inner();
+        let songs: Vec<_> = p.entry.iter().map(|e| songs.iter().position(|s| *s == e.id).unwrap()).collect();
+        (p.name, p.public, songs)
+    };
+    assert_eq!(e.editor.add(&made, &pick(&[3, 0])).await, Outcome::Applied);
+    let (_, before) = e.editor.remove(&made, &songs[0], 0).await;
+    assert_eq!(now(&made).await.2, [1, 2, 3, 0]);
+    assert_eq!(e.editor.undo_remove(&made, songs[0].clone(), before.unwrap()).await, Outcome::Applied);
+    assert_eq!(e.editor.reorder(&made, pick(&[0, 1, 2, 3, 0]), pick(&[3, 0, 0, 1, 2])).await, Outcome::Applied);
+    assert_eq!(e.editor.rename(&made, "Döpt om").await, Outcome::Applied);
+    assert_eq!(e.editor.share(&made, true).await, Outcome::Applied);
+    assert_eq!(now(&made).await, ("Döpt om".into(), true, vec![3, 0, 0, 1, 2]));
+
+    // A broken server is told of there and then. One that isn't there is waited for.
+    s.fault(json!([{"what": "status", "code": 500, "match": "updatePlaylist"}])).await;
+    assert!(matches!(e.editor.add(&made, &pick(&[4])).await, Outcome::Failed(Error::Http(500))));
+    s.fault(json!([{"what": "refuse"}])).await;
+    assert_eq!(e.editor.add(&made, &pick(&[4])).await, Outcome::Queued);
+    assert_eq!(e.editor.remove(&made, &songs[0], 1).await.0, Outcome::Queued);
+    let me = c.who().id().unwrap().clone();
+    assert_eq!(e.accounts.unsent(&me), 2);
+    s.fault(json!([])).await;
+    e.set_network(true, false);
+    until("in reach", || e.status.online()).await;
+    e.downloads.sync_now();
+    until("sent", || e.accounts.unsent(&me) == 0).await;
+    assert_eq!(now(&made).await.2, [3, 0, 1, 2, 4]);
+
+    // Its picture, which a new listing agrees with.
+    until("takes pictures", || e.library.pictures().borrow().taken).await;
+    let cover = c.strict.playlist(&made).await.unwrap().cover_art.clone().unwrap();
+    let jpeg = e.covers.get(&c, &cover, 300).await.unwrap();
+    e.library.set_picture(&made, Some(&jpeg)).await.unwrap();
+    assert!(e.library.pictures().borrow().own.contains(&made));
+    e.library.set_picture(&made, None).await.unwrap();
+    assert!(!e.library.pictures().borrow().own.contains(&made));
+
+    let gone = e.editor.delete(&made).await.unwrap().unwrap();
+    assert!(c.strict.playlist(&made).await.unwrap_err().not_found());
+    let again = e.editor.undelete(gone).await.unwrap();
+    assert_eq!(now(&again).await, ("Döpt om".into(), true, vec![3, 0, 1, 2, 4]));
+    e.editor.delete(&again).await.unwrap();
+    // A smart one comes back with its rules, not with today's songs.
+    let smart = e.editor.delete(s.playlist("Smart: Matches Nothing")).await.unwrap().unwrap();
+    let smart = e.editor.undelete(smart).await.unwrap();
+    assert!(c.native().unwrap().playlist(&smart).await.unwrap().rules.is_some());
+
+    // The most played lately, before the songs there's little to say of.
+    let hot: BTreeSet<_> = s.info["hot"].as_array().unwrap().iter().map(|id| id.as_str().unwrap()).collect();
+    let made = e.library.stock_songs(Stock::Hot).await.unwrap();
+    assert_eq!(made.iter().take(hot.len()).map(|s| s.id.as_str()).collect::<BTreeSet<_>>(), hot);
+    for which in [Stock::Anthems, Stock::Rediscover] {
+        assert!(!e.library.stock_songs(which).await.unwrap().is_empty(), "{which:?}");
+    }
 }
 
 // LIB-018 to LIB-023, SET-098
@@ -514,7 +584,8 @@ async fn the_library() {
     let lists = l.refresh_playlists().await.unwrap();
     assert!(!lists.is_empty());
     l.warm().await;
-    assert!(lists.iter().all(|p| l.playlist_songs().borrow().contains_key(&p.id)));
+    // The first sync may have been at it already.
+    until("kept", || lists.iter().all(|p| l.playlist_songs().borrow().contains_key(&p.id))).await;
 
     let (albums, artists) = (l.albums(false).await.unwrap(), l.artists(false).await.unwrap());
     let asked = s.asked("getAlbumList2");

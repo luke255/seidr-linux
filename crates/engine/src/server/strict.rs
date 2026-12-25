@@ -25,6 +25,11 @@ impl<T> Fresh<T> {
         Fresh(f(self.0))
     }
 
+    /// For a list the server only has the makings of. **Every answer it was worked out from was fetched just now, and whole.**
+    pub(crate) fn from_whole(t: T) -> Fresh<T> {
+        Fresh(t)
+    }
+
     /// For tests of what takes one.
     #[cfg(any(test, feature = "testing"))]
     pub fn pretend(t: T) -> Fresh<T> {

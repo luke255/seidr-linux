@@ -7,6 +7,7 @@
 use std::collections::{BTreeSet, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, Params, Row, Transaction, params};
+use seidr_core::sync::edits::Edit;
 use seidr_core::sync::{
     Answer, ClaimChange, Doomed, Download, DownloadState, FetchRecord, Gone, Held, PoolStore, ServerTrack, Source,
     SourceType, StoreError, SyncStore,
@@ -108,6 +109,8 @@ CREATE TABLE by_hand (
 ) STRICT, WITHOUT ROWID;
 CREATE TABLE signed_out (owner TEXT PRIMARY KEY) STRICT, WITHOUT ROWID;
 ";
+
+pub(crate) const SCHEMA_3: &str = "ALTER TABLE pending_edit ADD COLUMN tried TEXT;";
 
 const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
@@ -568,28 +571,15 @@ pub fn reset_interrupted(db: &Db) -> Result<(), StoreError> {
         .map_err(failed)
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Edit {
-    Add {
-        song: String,
-    },
-    Remove {
-        song: String,
-        /// Where the user saw it, to choose between two of the same.
-        hint: Option<i64>,
-    },
-    Rename {
-        name: String,
-    },
-}
-
-/// A playlist edit made with the server out of reach: what was meant, to be put to a fresh list later.
+/// A playlist edit the server hasn't had, as far as is known: what was meant, to be put to a fresh list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PendingEdit {
     pub id: i64,
     pub playlist: String,
     pub edit: Edit,
     pub created_at: i64,
+    /// From before it was last sent, if nobody knows what came of that ([`still_to_send`](seidr_core::sync::edits::still_to_send)).
+    pub tried: Option<String>,
 }
 
 /// One account's waiting edits.
@@ -604,25 +594,39 @@ impl Edits {
         Edits { db, owner: owner.into() }
     }
 
-    /// All of them together, in this order: several songs added at once are an edit each.
-    pub fn add(&self, playlist: &str, edits: &[Edit], now: i64) -> Result<(), StoreError> {
+    /// All of them together, in this order: several songs added at once are an edit each. Their ids. A song that's already
+    /// waiting to be taken out of the same place isn't taken out twice: until the server's back, the page still shows it.
+    pub fn add(&self, playlist: &str, edits: &[Edit], now: i64) -> Result<Vec<i64>, StoreError> {
         let sql = "INSERT INTO pending_edit (owner, playlist_id, type, song_id, index_hint, name, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)";
+            SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7 WHERE ?3 <> 'remove' OR NOT EXISTS (SELECT 1 FROM pending_edit
+                WHERE owner = ?1 AND playlist_id = ?2 AND type = 'remove' AND song_id = ?4 AND index_hint = ?5)";
         whole(&self.db, |tx| {
-            edits.iter().try_for_each(|e| {
+            let mut ids = vec![];
+            for e in edits {
                 let (kind, song, hint, name) = match e {
                     Edit::Add { song } => ("add", Some(song), None, None),
                     Edit::Remove { song, hint } => ("remove", Some(song), *hint, None),
                     Edit::Rename { name } => ("rename", None, None, Some(name)),
                 };
-                tx.execute(sql, params![self.owner, playlist, kind, song, hint, name, now]).map(drop)
-            })
+                if tx.execute(sql, params![self.owner, playlist, kind, song, hint, name, now])? > 0 {
+                    ids.push(tx.last_insert_rowid());
+                }
+            }
+            Ok(ids)
+        })
+    }
+
+    /// What to remember of the playlist while each is on its way, or None once it's sure that it never arrived.
+    pub fn tried(&self, marks: &[(i64, Option<String>)]) -> Result<(), StoreError> {
+        whole(&self.db, |tx| {
+            let mut s = tx.prepare_cached("UPDATE pending_edit SET tried = ? WHERE owner = ? AND id = ?")?;
+            marks.iter().try_for_each(|(id, mark)| s.execute(params![mark, self.owner, id]).map(drop))
         })
     }
 
     /// In the order they were made. One this version can't read stays where it is, and isn't here.
     pub fn all(&self) -> Result<Vec<PendingEdit>, StoreError> {
-        let sql = "SELECT id, playlist_id, type, song_id, index_hint, name, created_at FROM pending_edit
+        let sql = "SELECT id, playlist_id, type, song_id, index_hint, name, created_at, tried FROM pending_edit
             WHERE owner = ? ORDER BY id";
         let read = |r: &Row<'_>| {
             let (kind, song, name) = (r.get::<_, String>(2)?, r.get::<_, Option<_>>(3)?, r.get::<_, Option<_>>(5)?);
@@ -632,7 +636,7 @@ impl Edits {
                 ("rename", _, Some(name)) => Edit::Rename { name },
                 _ => return Ok(None),
             };
-            Ok(Some(PendingEdit { id: r.get(0)?, playlist: r.get(1)?, edit, created_at: r.get(6)? }))
+            Ok(Some(PendingEdit { id: r.get(0)?, playlist: r.get(1)?, edit, created_at: r.get(6)?, tried: r.get(7)? }))
         };
         let rows: Vec<_> = self.db.with(|c| all(c, sql, [&self.owner], read)).map_err(failed)?;
         Ok(rows.into_iter().flatten().collect())
@@ -645,9 +649,23 @@ impl Edits {
         Ok(usize::try_from(n).unwrap_or(0))
     }
 
+    /// The server has it, or never will. Others that wait were made from the same list, so after a song's gone from it
+    /// they mean one place less.
     pub fn done(&self, id: i64) -> Result<(), StoreError> {
-        let sql = "DELETE FROM pending_edit WHERE owner = ? AND id = ?";
-        self.db.with(|c| c.execute(sql, params![self.owner, id])).map(drop).map_err(failed)
+        let shift = "UPDATE pending_edit SET index_hint = pending_edit.index_hint - 1 FROM pending_edit AS gone
+            WHERE gone.owner = ?1 AND gone.id = ?2 AND gone.type = 'remove' AND pending_edit.owner = ?1
+                AND pending_edit.playlist_id = gone.playlist_id AND pending_edit.type = 'remove'
+                AND pending_edit.id > ?2 AND pending_edit.index_hint > gone.index_hint";
+        whole(&self.db, |tx| {
+            tx.execute(shift, params![self.owner, id])?;
+            tx.execute("DELETE FROM pending_edit WHERE owner = ?1 AND id = ?2", params![self.owner, id]).map(drop)
+        })
+    }
+
+    /// The playlist's gone.
+    pub fn forget(&self, playlist: &str) -> Result<(), StoreError> {
+        let sql = "DELETE FROM pending_edit WHERE owner = ? AND playlist_id = ?";
+        self.db.with(|c| c.execute(sql, params![self.owner, playlist])).map(drop).map_err(failed)
     }
 
     /// Signed out for good.
@@ -1077,7 +1095,7 @@ mod tests {
 
     /// A row or more in every table, as each version of the tables would have had them. A new version adds its own; the
     /// ones before stay as they are.
-    const FULL: [&str; 2] = [
+    const FULL: [&str; 3] = [
         "
         INSERT INTO offline_source VALUES ('main|o''neil', 'playlist:p', 'main', 'playlist', 'p', 'P', 'v1', 1, 5, 'c');
         INSERT INTO claim VALUES ('main|o''neil', 'playlist:p', 'a', 'main');
@@ -1092,6 +1110,18 @@ mod tests {
         INSERT INTO download VALUES
             ('main', 'a', 'done', '/a.flac', 9, 'flac', 9, NULL, 'A', 'B', 'C', 'al', 'ar', 'mf', 71, 6);
         INSERT INTO pending_edit VALUES (7, 'main|o''neil', 'p', 'remove', 'a', 3, NULL, 8);
+        INSERT INTO playlist_version VALUES (4, 'main|o''neil', 'p', 'P', 'a', 1, 2, '{}');
+        INSERT INTO held_deletion VALUES ('main|o''neil', 'a', 'P', 1, 'keep', 2);
+        INSERT INTO sync_lost VALUES ('main|o''neil', 'b', 3);
+        INSERT INTO by_hand VALUES ('main|o''neil', 'playlist:p', 'a', 4);
+        INSERT INTO signed_out VALUES ('main|sam');
+    ",
+        "
+        INSERT INTO offline_source VALUES ('main|o''neil', 'playlist:p', 'main', 'playlist', 'p', 'P', 'v1', 1, 5, 'c');
+        INSERT INTO claim VALUES ('main|o''neil', 'playlist:p', 'a', 'main');
+        INSERT INTO download VALUES
+            ('main', 'a', 'done', '/a.flac', 9, 'flac', 9, NULL, 'A', 'B', 'C', 'al', 'ar', 'mf', 71, 6);
+        INSERT INTO pending_edit VALUES (7, 'main|o''neil', 'p', 'remove', 'a', 3, NULL, 8, '2');
         INSERT INTO playlist_version VALUES (4, 'main|o''neil', 'p', 'P', 'a', 1, 2, '{}');
         INSERT INTO held_deletion VALUES ('main|o''neil', 'a', 'P', 1, 'keep', 2);
         INSERT INTO sync_lost VALUES ('main|o''neil', 'b', 3);

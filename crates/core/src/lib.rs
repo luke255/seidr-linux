@@ -30,6 +30,7 @@ pub mod palette;
 pub mod picture_frame;
 pub mod plays;
 pub mod queue;
+pub mod rights;
 pub mod route;
 pub mod server;
 pub mod share;

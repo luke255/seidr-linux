@@ -6,6 +6,42 @@ use std::collections::HashMap;
 use super::model::PlaylistFetch;
 use super::trust::StrictReply;
 
+/// What somebody did to a playlist, kept as they meant it: it's put to the list as it is by the time it's sent.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Edit {
+    Add {
+        song: String,
+    },
+    Remove {
+        song: String,
+        /// Where the user saw it, to choose between two of the same.
+        hint: Option<i64>,
+    },
+    Rename {
+        name: String,
+    },
+}
+
+/// Whether `edit` is still to be sent, to a playlist that's called `name` and has `songs` now. An answer can get lost after
+/// the server has done as it was asked, so what's returned (how often the song is there, or the name) is kept from before
+/// an edit is sent until it's known what came of it; `tried` is that, from last time. None: it has arrived, or somebody's
+/// renamed it since.
+pub fn still_to_send(edit: &Edit, tried: Option<&str>, name: &str, songs: &[String]) -> Option<String> {
+    let copies = |song: &String| songs.iter().filter(|s| *s == song).count();
+    let before = || tried.and_then(|t| t.parse::<usize>().ok());
+    match edit {
+        Edit::Add { song } => {
+            Some(copies(song)).filter(|now| before().is_none_or(|before| *now <= before)).map(|n| n.to_string())
+        }
+        Edit::Remove { song, .. } => {
+            Some(copies(song)).filter(|now| before().is_none_or(|before| *now >= before)).map(|n| n.to_string())
+        }
+        Edit::Rename { name: new } => {
+            (name != new && tried.is_none_or(|before| before == name)).then(|| name.to_owned())
+        }
+    }
+}
+
 /// A playlist's songs, in order, fetched just now and all there. Positions worked out from anything less would hit the
 /// wrong song, and a song past the cut would look already gone.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -78,4 +114,40 @@ fn same_songs(a: &[String], b: &[String]) -> bool {
         l
     };
     sorted(a) == sorted(b)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_edit_that_may_have_arrived_isnt_done_twice() {
+        let list = |s: &str| s.chars().map(String::from).collect::<Vec<_>>();
+        let add = Edit::Add { song: "a".into() };
+        let remove = Edit::Remove { song: "a".into(), hint: None };
+        for (edit, tried, now, sent) in [
+            (&add, None, "aab", Some("2")),
+            // It got there, or it didn't.
+            (&add, Some("1"), "aba", None),
+            (&add, Some("1"), "abc", Some("1")),
+            (&add, Some("2"), "a", Some("1")),
+            (&remove, None, "aba", Some("2")),
+            (&remove, Some("2"), "ab", None),
+            (&remove, Some("2"), "aba", Some("2")),
+            (&remove, Some("1"), "bc", None),
+        ] {
+            assert_eq!(still_to_send(edit, tried, "P", &list(now)).as_deref(), sent, "{edit:?} {tried:?} {now}");
+        }
+        let rename = Edit::Rename { name: "New".into() };
+        for (tried, now, sent) in [
+            (None, "Old", Some("Old")),
+            (None, "New", None),
+            (Some("Old"), "New", None),
+            (Some("Old"), "Old", Some("Old")),
+            // Somebody has called it something else since, and theirs is the later.
+            (Some("Old"), "Theirs", None),
+        ] {
+            assert_eq!(still_to_send(&rename, tried, now, &[]).as_deref(), sent, "{tried:?} {now}");
+        }
+    }
 }

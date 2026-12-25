@@ -30,11 +30,13 @@ const MIGRATIONS: &[&str] = &[
      CREATE INDEX pending_scrobble_owner ON pending_scrobble (owner, time);",
     // 6: asking before a sync deletes most of what somebody has, and who has signed out.
     crate::sync_store::SCHEMA_2,
+    // 7: how a playlist was just before an edit was sent to it, until it's known whether it arrived.
+    crate::sync_store::SCHEMA_3,
 ];
 
 /// The versions that changed sync's tables: its tests open a full database of each.
 #[cfg(test)]
-pub(crate) const SYNC_VERSIONS: [usize; 2] = [3, 6];
+pub(crate) const SYNC_VERSIONS: [usize; 3] = [3, 6, 7];
 
 #[derive(Debug)]
 pub enum DbError {
