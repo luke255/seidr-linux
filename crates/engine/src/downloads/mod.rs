@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex, RwLock, Weak};
 use std::time::Duration;
 
 use seidr_core::server::AccountId;
-use seidr_core::sync::{Answer, Files, Held, PoolStore, Source, SyncStore, sweep, switch_off};
+use seidr_core::sync::{Answer, Files, Held, PoolStore, Source, SyncStore, sweep};
 use tokio::sync::{Notify, watch};
 
 pub use shown::{Here, Line, Other, Shown, Stuck};
@@ -249,12 +249,10 @@ impl Downloads {
             return false;
         }
         self.changed();
-        let (me, source) = (self.clone(), source.to_owned());
+        let me = self.clone();
         let tidy = async move {
-            let mut files = me.files.lock().await;
-            let report = switch_off(&mut files, &account, &source, &me.around(false));
-            me.swept(account.pool(), report);
-            drop(files);
+            // The source stays as it is by now: it may be on again.
+            me.sweep(account.pool()).await;
             if account.held().ok().flatten().is_some() {
                 // It may have been about this one.
                 me.p.bus.sync(SyncAsk::These(BTreeSet::new()));

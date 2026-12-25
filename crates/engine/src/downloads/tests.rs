@@ -419,6 +419,26 @@ async fn switched_off_while_it_comes_it_never_lands() {
     assert!(row(&e, "a").is_none());
 }
 
+// SYN-169
+#[tokio::test]
+async fn switched_off_and_on_again_while_a_pass_waits_its_on() {
+    let r = Rig::new().await;
+    let e = r.signed_in("luke").await;
+    switch(&e, "p", true);
+    all_here(&e, 3).await;
+    r.odd(|a| (a.what() == "getPlaylists").then(Answer::hang));
+    let asked = r.server.count("getPlaylists");
+    e.downloads.sync_now();
+    until("a pass is waiting", || r.server.count("getPlaylists") > asked).await;
+    switch(&e, "p", false);
+    switch(&e, "p", true);
+    r.honest();
+    until("the switch has been seen to", || e.downloads.files.try_lock().is_ok()).await;
+    pass(&e).await;
+    all_here(&e, 3).await;
+    assert_eq!((e.downloads.shown().sources.len(), r.files().len()), (1, 3));
+}
+
 #[tokio::test]
 async fn stopped_in_the_middle_it_carries_on_next_time() {
     let r = Rig::new().await;
