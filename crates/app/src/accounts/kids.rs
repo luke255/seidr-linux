@@ -301,7 +301,7 @@ impl Adding {
             }
         };
         let (typed, enter, press, again) =
-            (with(Self::changed), with(Self::press), with(Self::press), with(Self::press));
+            (with(Self::changed), with(Self::enter), with(Self::press), with(Self::enter));
         me.name.connect_changed(move |_| typed());
         me.name.connect_entry_activated(move |_| enter());
         me.password.connect_entry_activated(move |_| again());
@@ -362,15 +362,19 @@ impl Adding {
         self.go
             .set_sensitive(!busy && !self.name.text().trim().is_empty() && (makes || !self.password.text().is_empty()));
         self.face.set_visible_child_name(if busy { "busy" } else { "label" });
-        for part in [self.name.upcast_ref::<gtk::Widget>(), self.password.upcast_ref()] {
-            part.set_sensitive(!busy);
-        }
         if let Some(kinds) = &self.kinds {
             kinds.set_sensitive(!busy);
         }
         // Closing it halfway would leave one made that nobody has the password of.
         self.dialog.set_can_close(!busy);
         fit(&self.dialog, &self.all);
+    }
+
+    /// A new password for somebody isn't given by pressing Enter once too often.
+    fn enter(self: &Rc<Self>) {
+        if !self.exists.is_visible() {
+            self.press();
+        }
     }
 
     fn press(self: &Rc<Self>) {
@@ -414,7 +418,11 @@ impl Adding {
                     me.dialog.close();
                     return;
                 }
-                Err(NotAdded::Exists) => return me.say(&me.exists, &tr!(accounts_exists, user = name)),
+                Err(NotAdded::Exists) => {
+                    me.say(&me.exists, &tr!(accounts_exists, user = name));
+                    me.name.grab_focus();
+                    return;
+                }
                 Err(why) => why,
             };
             let said = match why {

@@ -483,6 +483,18 @@ impl Engine {
         self.work.spawn(work)
     }
 
+    /// Asks the server whether it can send songs made smaller: a kid's may be too, so not through [`Self::client`].
+    pub fn ask_for_smaller(&self) {
+        if let Ok(client) = self.clients.now() {
+            self.sound.quality.check(&client);
+        }
+    }
+
+    /// What it said, if it has.
+    pub fn has_smaller(&self) -> Option<bool> {
+        self.sound.quality.can(&*self.clients.now().ok()?)
+    }
+
     /// For parts that start work of their own.
     pub fn worker(&self) -> &Worker {
         &self.work

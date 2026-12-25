@@ -116,9 +116,13 @@ pub fn banner(window: &Window) -> gtk::Revealer {
             engine.kids.clean_off();
         }
     });
-    let all = gtk::Box::builder().spacing(12).css_classes(["clean-banner"]).build();
-    all.append(&icon);
-    all.append(&words);
+    let said = gtk::Box::builder().spacing(12).hexpand(true).build();
+    said.append(&icon);
+    said.append(&words);
+    // The button goes underneath where there's no room beside.
+    let all =
+        adw::WrapBox::builder().child_spacing(12).line_spacing(6).align(1.0).css_classes(["clean-banner"]).build();
+    all.append(&said);
     all.append(&off);
     let clamp = adw::Clamp::builder().maximum_size(860).child(&all).build();
     let banner = gtk::Revealer::builder().child(&clamp).build();
@@ -137,7 +141,8 @@ pub fn banner(window: &Window) -> gtk::Revealer {
 pub fn pill(window: &Window) -> gtk::Button {
     let face = gtk::Box::builder().spacing(4).build();
     face.append(&gtk::Image::from_icon_name("seidr-shield-on-symbolic"));
-    face.append(&gtk::Label::new(Some(tr!(clean_pill))));
+    let words = gtk::Label::builder().label(tr!(clean_pill)).ellipsize(gtk::pango::EllipsizeMode::End).build();
+    face.append(&words);
     let pill = gtk::Button::builder()
         .child(&face)
         .action_name("win.queue")

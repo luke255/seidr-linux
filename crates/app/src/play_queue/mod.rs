@@ -160,7 +160,18 @@ impl Page {
             started: Cell::default(),
         });
 
-        let header = adw::HeaderBar::builder().title_widget(&adw::WindowTitle::new(tr!(queue_title), "")).build();
+        // Unlike a label's, its words can go altogether where the buttons need the room.
+        let title = gtk::Inscription::builder()
+            .text(tr!(queue_title))
+            .tooltip_text(tr!(queue_title))
+            .xalign(0.5)
+            .yalign(0.5)
+            .min_chars(0)
+            .nat_chars(tr!(queue_title).chars().count() as u32 + 3)
+            .text_overflow(gtk::InscriptionOverflow::EllipsizeEnd)
+            .css_classes(["title"])
+            .build();
+        let header = adw::HeaderBar::builder().title_widget(&title).build();
         header.pack_start(
             &gtk::Button::builder()
                 .icon_name("go-down-symbolic")
