@@ -9,6 +9,8 @@
 mod away;
 #[cfg(test)]
 mod away_tests;
+#[cfg(test)]
+mod cast_tests;
 mod host;
 mod near;
 mod speaker;

@@ -12,8 +12,6 @@ mod link;
 #[cfg(any(test, feature = "testing"))]
 pub mod pretend;
 mod relay;
-#[cfg(test)]
-mod tests;
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
@@ -118,6 +116,8 @@ struct Inside {
     /// What it said of its volume while some of ours was still on its way.
     said_level: Option<f64>,
     volumes: u32,
+    /// Places it's been sent to and hasn't answered yet: till then where it says it is may be from before.
+    seeks: u32,
     left: bool,
 }
 
@@ -252,6 +252,7 @@ impl Cast {
             step: STEP,
             said_level: None,
             volumes: 0,
+            seeks: 0,
             left: false,
         };
         let cast = Arc::new_cyclic(|me: &Weak<Cast>| Cast {
@@ -521,10 +522,19 @@ impl Cast {
     // -- what it says
 
     fn hear(&self, i: &mut Inside, s: Option<MediaStatus>) {
-        let Some(s) = s else {
+        let Some(mut s) = s else {
             i.status = None;
             return;
         };
+        if i.line.entries.is_empty() {
+            // It was emptied while a song was on its way there.
+            let plays = s.player_state != "IDLE";
+            i.status = Some(s);
+            if plays {
+                self.tell_media(i, "STOP");
+            }
+            return;
+        }
         if let (Some(id), Some(key)) = (s.current_item_id, &s.content_id) {
             i.items.insert(id, key.clone());
         }
@@ -533,6 +543,9 @@ impl Cast {
         // One that's being replaced says so, even if it's by the same song.
         let real = s.player_state != "IDLE" || matches!(s.idle_reason.as_deref(), Some("FINISHED" | "ERROR"));
         let item = s.current_item_id;
+        if i.seeks > 0 && i.loading.is_none() && item == i.status.as_ref().and_then(|was| was.current_item_id) {
+            s.current_time_s = before;
+        }
         (i.status, i.status_since) = (Some(s), boottime());
         let key = i.said_key().map(str::to_owned);
         let loaded = real && key.is_some() && key == i.loading;
@@ -868,7 +881,10 @@ impl Player for Cast {
                 // Shown at once: what it says next confirms it.
                 s.current_time_s = to;
                 i.status_since = boottime();
-                me.after(me.link.media(|n| protocol::seek(n, session, to)), |_, _| {});
+                i.seeks += 1;
+                me.after(me.link.media(|n| protocol::seek(n, session, to)), |me, _| {
+                    me.with(|_, i| i.seeks -= 1);
+                });
             } else {
                 me.go(i, i.index, to);
             }

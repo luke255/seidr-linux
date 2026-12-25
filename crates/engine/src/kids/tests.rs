@@ -111,7 +111,7 @@ impl World {
             }
             "search3" => Answer::ok(&format!(r#""searchResult3":{{"song":[{},{}]}}"#, song("a"), song("x"))),
             "getSong" => Answer::ok(&format!(r#""song":{}"#, song(&id))),
-            "download" => Answer::new(200, "audio/flac", format!("{id:9}")),
+            "download" | "stream" => Answer::new(200, "audio/flac", format!("{id:9}")),
             "getCoverArt" => Answer::new(200, "image/jpeg", id),
             // Navidrome's own.
             "login" => Answer::json(r#"{"token":"t"}"#),
