@@ -10,7 +10,6 @@ use seidr_i18n::tr;
 use super::Preferences;
 use crate::{config, window};
 
-const APACHE: &str = "Apache-2.0.txt";
 const LGPL: &str = "LGPL-2.1.txt";
 /// What the desktop's runtime brings.
 const RUNTIME: [(&str, &str); 3] =

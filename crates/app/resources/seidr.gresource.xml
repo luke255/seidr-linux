@@ -4,7 +4,6 @@
     <file compressed="true" preprocess="xml-stripblanks">banner.svg</file>
     <!-- AdwApplication loads this, and finds the icons, by itself. -->
     <file compressed="true">style.css</file>
-    <file compressed="true">licences/Apache-2.0.txt</file>
     <file compressed="true">licences/LGPL-2.1.txt</file>
     <file compressed="true">licences/crates.json</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-cloud-off-symbolic.svg</file>
