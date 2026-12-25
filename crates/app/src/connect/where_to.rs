@@ -28,7 +28,8 @@ pub fn settle(engine: &Engine, play: impl FnOnce() + 'static) {
         .default_response("here")
         .close_response("no")
         .build();
-    dialog.add_responses(&[("here", tr!(own_ask_here)), ("there", &tr!(own_ask_there, device = device))]);
+    // The last is at the top.
+    dialog.add_responses(&[("there", &tr!(own_ask_there, device = device)), ("here", tr!(own_ask_here))]);
     dialog.set_prefer_wide_layout(false);
     // Nothing to ask once the music's here again.
     let weak = dialog.downgrade();
