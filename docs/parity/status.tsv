@@ -1310,6 +1310,7 @@ CON-107	built	C1-connect	driver: the account card's button; hidden for the guest
 CON-108	built	C1-connect	driver, two sessions on nd.py
 CON-109	built	C1-connect	sign_in.rs filters cast; no speakers are found before D1
 CON-110	built	C1-connect	driver: alice or kid, and the text changes with the choice. The guest not tried
+CON-110	checked	check-connect	From cc-b's Settings: said "It will sign in as alice, with your password". Not seen: the choice of kids, as none were set up on it
 CON-111	built	C1-connect	driver, two sessions on nd.py, end to end
 CON-111	checked	check-connect	To a pretend TV: Cancel at the code sent nothing; It matches sent the login of who was chosen, "TV one is signed in as zed"
 CON-112	built	C1-connect	driver, two sessions on nd.py: refused with Try again, then done
@@ -1474,17 +1475,23 @@ CON-162	built	C2-connect	engine connect/own_tests.rs sent_to_a_third_it_answers_
 CON-165	built	C2-connect	engine connect/away_tests.rs cut off, then moved. Switching account redials too, once, for 5 s: Android loses that Release
 LIB-206	built	C2-connect	core connect colour vectors; connect/tests.rs
 SHR-161	built	C4-queue	engine connect/own_tests.rs switched_off_its_queue_is_its_own; driver: the switch is in Settings, Playback (advanced), not for the guest (read)
+SHR-161	checked	check-connect	One account on cc-a and cc-b: each shows the other's queue, position and controls; only the one playing is heard
 SHR-162	built	C4-queue	engine connect/own_tests.rs; core share vectors; driver: decoded from the server
 SHR-163	built	C4-queue	engine connect/own_tests.rs started_again_its_queue_is_there_to_copy_and_theres_one_list
 SHR-164	built	C4-queue	core share/own.rs decide; engine connect/own_tests.rs
+SHR-164	checked	check-connect	Network cut, Play on, This device on the other: both on for a while; back online, only the one chosen last played
 SHR-165	built	C4-queue	Device prefs by account; engine connect/own_tests.rs started_again…
 SHR-166	built	C4-queue	engine connect/own_tests.rs it_comes_here_from_where_it_was_and_stops_there; driver, under 2 s. The people in it are SHR-182
+SHR-166	checked	check-connect	Network cut, Play on, This device on the other: both on for a while; back online, only the one chosen last played
 SHR-167	built	C4-queue	engine connect/own_tests.rs a_device_thats_picked_up_shows_it_and_drives_it; driver with two sessions, through a third device in the tests. No phone tried
+SHR-167	checked	check-connect	One account on cc-a and cc-b: each shows the other's queue, position and controls; only the one playing is heard
 SHR-168	built	C4-queue	decision 7: any window that's open and neither minimised nor hidden; 2 min after that, driver
 SHR-169	built	C4-queue	core own.rs live(), looked at every 3 s; the 10 min not waited out
 SHR-170	built	C4-queue	Own::catch_up, read; copied and played in engine connect/own_tests.rs
 SHR-171	built	C4-queue	engine connect/own_tests.rs a_device_thats_picked_up… and what_may_not_play_isnt_sent_to_it; driver: next, pause, a new queue
+SHR-171	checked	check-connect	One account on cc-a and cc-b: each shows the other's queue, position and controls; only the one playing is heard
 SHR-172	built	C4-queue	engine connect/own_tests.rs paused_there_and_not_answering_it_plays_here
+SHR-172	checked	check-connect	Playing one paused, then kill -9; Play on the other: 12 s later "laptop isn't answering, so it's playing here", and heard there
 SHR-173	built	C4-queue	driver: Play here, Play on, Escape, no second question; German at 360. By voice or search too, read. The people in it are SHR-182
 SHR-174	built	C4-queue	engine connect/own_tests.rs; driver: This device plays on from there
 SHR-175	built	C4-queue	engine connect/own_tests.rs whats_played_here_instead_leaves_the_last_queue_to_go_back_to; driver: there and back
@@ -1503,7 +1510,9 @@ SHR-187	built	C4-queue	Own::stand_back, remembered; core own.rs. Read, not seen
 SHR-188	built	C4-queue	Own::at; the question closes when it stops following, read. The picker not tried
 SHR-189	built	C4-queue	engine connect/own_tests.rs it_comes_here… stays; not tried on a slow stream
 SHR-190	built	C4-queue	engine connect/own_tests.rs started_again…: 3, false, the song's own length, until long past
+SHR-190	checked	check-connect	Network cut, Play on, This device on the other: both on for a while; back online, only the one chosen last played
 SHR-191	built	C4-queue	Own joins the accounts first, then Connect, then the queue; Engine::drop says the last word before Connect goes; engine connect/own_tests.rs
+SHR-191	checked	check-connect	Kid signed out with Alice in the queue: "kid stopped sharing their queue", the shared list gone, her own queue back paused
 SHR-062	blocked	C3-listening	Job C2 (playing on another device): follow engine.listening.private()
 VIS-009	blocked	D2-visualiser(a3)	Job C2 (playing on another device). Ready for it: the card and pages follow engine.queue, the picture goes on over silence
 LIB-229	built	D2-visualiser(a3)	crates/visualiser/src/projectm.rs over libprojectM-4 4.1.8; test draws.rs it_draws_passes_over_what_wont_load_and_keeps_what_its_told, with the real library
@@ -1720,6 +1729,7 @@ SHR-132	built	C5-together	driver, two sessions: Clean mode is on, at the host; e
 SHR-132	checked	check-connect	Letting the kid in turned clean mode on at Alice's and went to the next approved song
 SHR-133	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add...: off once they've gone; the 2 min after a restart is code only
 SHR-134	built	C5-together	engine connect/share_tests.rs joining_a_kids_music_and_music_thats_anyones
+SHR-134	checked	check-connect	Alice in a kid's queue on the kid's own device: "Paper" played from search arrived without the song that isn't approved, and it couldn't be added
 SHR-135	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves, they_come_along_to_another_of_her_devices. Casting is D1's
 SHR-136	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: found again, and no message
 SHR-137	built	C5-together	away.rs: members None there means nobody's sent and the queue's no longer shared. No such device to test with
