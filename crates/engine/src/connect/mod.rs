@@ -626,8 +626,11 @@ impl Connect {
                         break new;
                     }
                 };
-                // With the keyring shut there may be one in it: this is only until it's open.
-                if let (Ok(_), Some(secrets), Some(der)) = (&kept, &secrets, new.to_pkcs8()) {
+                // With the keyring shut there may be one in it: this is only until it's open. Unless nothing's ever been kept
+                // there, or with no keyring at all this would be another device at every start.
+                if let (Some(secrets), Some(der)) = (&secrets, new.to_pkcs8())
+                    && (kept.is_ok() || !secrets.may_hold())
+                {
                     secrets.put(&name, &Secret::new(BASE64.encode(&*der))).await;
                 }
                 new

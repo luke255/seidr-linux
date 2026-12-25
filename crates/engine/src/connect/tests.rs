@@ -475,6 +475,21 @@ async fn one_thats_changed_its_key_is_asked_about() {
     assert!(a.connect.dial(&peer, false, None, false).await.expect("reached").is_some());
 }
 
+// CON-018
+#[tokio::test(flavor = "multi_thread")]
+async fn it_has_the_same_key_after_a_restart_keyring_or_not() {
+    for missing in [false, true] {
+        let keys = FakeKeys::open();
+        if missing {
+            keys.missing();
+        }
+        let b = started("b", Arc::new(tempfile::tempdir().expect("folder")), keys);
+        let key = b.connect.public_key().await;
+        let b = b.restarts("b").await;
+        assert_eq!(b.connect.public_key().await, key, "with no keyring: {missing}");
+    }
+}
+
 /// Its own devices only: what a stranger says of anyone's settings goes nowhere.
 #[tokio::test(flavor = "multi_thread")]
 async fn a_guest_cant_say_whats_synced() {
