@@ -98,8 +98,9 @@ impl Scrobbles {
         let Some(id) = who.id() else {
             return who.kind == Kind::Visitor && *self.visitor_shares.borrow();
         };
-        if who.login.is_kid() || who.login.guest {
-            return who.login.is_kid();
+        // The guest first: it goes by a grown-up's lists as a kid does, so it looks like one.
+        if who.login.is_limited() {
+            return !who.login.guest;
         }
         self.prefs.get(Store::Portable, &own_by_id(SHARES, id)).as_deref() != Some("false")
     }

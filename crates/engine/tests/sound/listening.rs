@@ -247,7 +247,8 @@ async fn a_kid_always_shares_and_the_guest_never() {
     let rig = Rig::new();
     let e = started(&rig);
     let kid = Login { kid_of: Some("ann".into()), ..Login::new(s.url(), "kim", "pw") };
-    let guest = Login { guest: true, ..Login::new(s.url(), "gus", "pw") };
+    // As it's added: under a grown-up, like a kid.
+    let guest = Login { guest: true, kid_of: Some("ann".into()), ..Login::new(s.url(), "gus", "pw") };
     e.accounts.sign_in(kid, false).await.unwrap();
     e.listening.set_private(true);
     assert_eq!(*e.listening.private().borrow(), None);
