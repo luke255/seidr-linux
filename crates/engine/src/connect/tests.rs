@@ -472,3 +472,27 @@ async fn a_guest_cant_say_whats_synced() {
     line.mouth.say(&Message::Synced { lists: BTreeMap::new() }).await.expect("said");
     assert!(matches!(line.ear.next_within(Duration::from_secs(5)).await, Err(Trouble::Gone | Trouble::Io(_))));
 }
+
+/// Whoever sent it has checked it: a kid's rules aren't gone by here, and a login's address is tidied.
+#[tokio::test(flavor = "multi_thread")]
+async fn what_a_kid_sends_isnt_filtered_again() {
+    let server = Server::start(answer).await;
+    let (a, b) = (device("a"), device("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = a.sees(&b).await;
+    let url = format!("{}/rest/", server.url());
+    let kid = Guest { kid_of: Some(" ann ".into()), ..guest(&url, " tim ", "one") };
+    let mut s = Sender::call(&a, &peer, kid).await;
+    s.ask(set(&["x", "y"], false)).await;
+    b.visits().await;
+    // Its lists are fetched meanwhile, for whoever joins.
+    until("asked for", || server.count("getPlaylists") > 0).await;
+    b.paper.run();
+    s.ask(RemoteOp::Play { play: true }).await;
+    s.until("played", |s| s.queue == ["x", "y"] && s.state.playback_state == READY).await;
+    let who = b.in_use().borrow().visitor.clone().expect("tim");
+    let login = who.login;
+    assert_eq!((login.url, login.username.as_str(), login.kid_of.as_deref()), (server.url(), "tim", Some("ann")));
+    // One with no names to it isn't a kid's.
+    assert_eq!(super::host::kid_of(Some("  ".into())), None);
+}

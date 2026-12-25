@@ -328,7 +328,7 @@ impl NowPlaying {
         tinted.snap(Some(ArtLook::GREY));
         header.pack_end(&menu::button(window, &tinted));
 
-        let this = Rc::new(Self {
+        Rc::new(Self {
             window: window.downgrade(),
             visit,
             whole,
@@ -355,8 +355,7 @@ impl NowPlaying {
             coloured: RefCell::default(),
             colouring: RefCell::default(),
             back: Cell::default(),
-        });
-        this
+        })
     }
 
     fn connect(self: &Rc<Self>, window: &Window) {

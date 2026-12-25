@@ -114,7 +114,10 @@ impl Host {
         let visit = self.visit.borrow();
         let from = visit.iter().map(|v| (v.from.clone(), "<device>"));
         let login = lock(&self.login).clone();
-        let login = login.into_iter().flat_map(|l| [(l.url, "<server>"), (l.username, "<user>")]);
+        let login = login.into_iter().flat_map(|l| {
+            let host = url::Url::parse(&l.url).ok().and_then(|u| u.host_str().map(str::to_owned));
+            [(l.url, "<server>"), (host.unwrap_or_default(), "<server>"), (l.username, "<user>")]
+        });
         from.chain(login).collect()
     }
 }
@@ -632,7 +635,7 @@ impl Connect {
 }
 
 /// The grown-up who signed them in. Blank means it isn't a kid's.
-fn kid_of(name: Option<String>) -> Option<String> {
+pub(super) fn kid_of(name: Option<String>) -> Option<String> {
     name.map(|n| n.trim().to_owned()).filter(|n| !n.is_empty())
 }
 

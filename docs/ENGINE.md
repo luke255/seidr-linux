@@ -158,6 +158,19 @@ as it is now. The rules are `core::sync::edits`. The page's own list is never th
 `choices.look_up_lyrics`; tests give `Setup.lyrics_site`, never the real one). `engine.offsets` keeps the timing nudges as bookmarks
 the phones read: `set` sends at once, and **a sync pass calls `offsets.sync()` before the engine** (SYN-068), which nothing does yet.
 
+## Connect
+
+`engine.connect` is Seiðr on other devices (Android's protocol 6; the pure half is `core::connect`). **Who gets in is one value,
+`Posture`**, worked out again whenever who's in use changes: the account's key, whether the picker's up, whether anyone may play
+here. Adverts, the device list and every line go by it. While it isn't known whose this computer is, nothing's advertised and callers wait.
+
+- `near.rs`: mDNS with `mdns-sd`, only if `Setup::nearby` (the app). **A test never sets it**: `connect.meet(&other)` does the same by hand.
+- `host.rs`: playing for another device. Its login is `InUse::visitor`; whoever was here is put away (`Accounts::make_way`).
+  Ops are carried out on `engine.queue` (`queue/remote.rs`) in order, under one lock, and always acknowledged. No kids' or Bad: rules: the sender has asked.
+- `dial` greets a device and has somebody compare a code where that's due; `sign_in` and `tell_mine` are made of it.
+- It joins `Theirs` first, so a sender hears why before the queue's emptied. What people read comes from the app (`Setup::words`, `Say`).
+- Kept: its id, whether anyone may play, the port and others' fingerprints in `Device`; the account's key and its own long-term one as secrets.
+
 ## Errors
 
 One `Error` (in core), used by what to do: `out_of_reach()` (no connection, a time limit, a proxy's 502-504, a web page, a reply cut

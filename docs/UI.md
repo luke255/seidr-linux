@@ -31,8 +31,9 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
   something is a `win.` action, never `app.`.
 
 **Before the app** (`accounts/`): the picker, Log in, a lock's code, the keyring's page and "can't start" take the app's place, never cover it.
-`engine.accounts` says which (`Stage`); `accounts::follow` draws it with `Window::show_start`. Still to come there: a visitor's page
-(`Stage::Visitor`), and Ready to play, which shows once `State::welcomes_as` has this computer's name. What a notification or a
+`engine.accounts` says which (`Stage`); `accounts::follow` draws it with `Window::show_start`. Another
+device's music has `Window::show_visit`: Now Playing as the whole window with the queue over it, and only the actions in `FOR_VISITORS`.
+What another device asks (`connect/`) shows over any of these, and stays when the page behind changes. What a notification or a
 link opens goes through `Window::once_in`, so it waits for the code. People are drawn with `widgets::avatar`; a picture is chosen
 and framed with `framing`. Whatever is one person's own is put up in `wear`, before their name.
 

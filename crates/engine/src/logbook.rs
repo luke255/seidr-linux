@@ -148,6 +148,7 @@ impl Engine {
         }
         let kid = accounts.account_in_use().is_some_and(|a| a.is_limited());
         let kid = if kid { "Kid's login\n" } else { "" };
+        let guest = if self.in_use().borrow().visitor.is_some() { "Playing for a guest\n" } else { "" };
         let client = self.clients.now();
         self.spawn(async move {
             let server = match client {
@@ -163,7 +164,7 @@ impl Engine {
                 Some(Err(e)) => format!("Couldn't read the log: {e}"),
                 None => "Couldn't read the log: none is kept".into(),
             };
-            redact(&format!("{heading}Server: {server}\n{kid}\n{log}\n"), &known)
+            redact(&format!("{heading}Server: {server}\n{kid}{guest}\n{log}\n"), &known)
         })
     }
 }
