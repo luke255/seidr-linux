@@ -34,6 +34,7 @@ use crate::{
     sheets::Layer,
     state::{Kind, State},
     theme::{self, ArtLook, TintedPage},
+    together,
     widgets::{cover_pager::CoverPager, scrubber::Scrubber},
     window::Window,
 };
@@ -302,6 +303,7 @@ impl NowPlaying {
         let buttons = gtk::Box::builder().halign(gtk::Align::Center).spacing(12).css_classes(["buttons"]).build();
         buttons.append(&heart(window));
         buttons.append(&lyrics);
+        buttons.append(&together::button(false));
         if !visit {
             buttons.append(&play_on::button());
         }
@@ -309,17 +311,20 @@ impl NowPlaying {
         let controls = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["under"]).build();
         controls.append(&transport);
         controls.append(&buttons);
+        controls.append(&together::line());
         if !visit {
             controls.append(&play_on::pill());
             controls.append(&play_on::volume());
         }
 
         let stage = Stage::new(&header, &art_place, &song, &controls);
+        let with_others = adw::Bin::builder().halign(gtk::Align::Center).child(&together::button(true)).build();
         let nothing = adw::ToolbarView::builder()
             .content(
                 &adw::StatusPage::builder()
                     .icon_name("audio-x-generic-symbolic")
                     .title(tr!(player_nothing_playing))
+                    .child(&with_others)
                     .build(),
             )
             .build();

@@ -14,6 +14,7 @@ use crate::{
     backend,
     browse::{Held, follow, go, pictures},
     state::Playing,
+    together,
     window::Window,
 };
 
@@ -145,6 +146,13 @@ impl Bar {
 
     fn put(self: &Rc<Self>, to: f64) {
         let Some(playing) = self.playing() else { return };
+        if together::only_adds() {
+            // It says so, and the song stays where it is.
+            if let Ok(engine) = backend::engine() {
+                engine.queue.seek(to);
+            }
+            return;
+        }
         playing.set_position(to);
         let weak = Rc::downgrade(self);
         self.seek.replace(Some(go(async move {

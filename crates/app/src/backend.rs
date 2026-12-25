@@ -13,7 +13,7 @@ use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
-use crate::{accounts, config, connect, downloads, outside, player, state::State, window::Window};
+use crate::{accounts, config, connect, downloads, outside, player, state::State, together, window::Window};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -62,6 +62,7 @@ pub fn start(app: &adw::Application) {
     stay_awake(app);
     outside::start(app);
     connect::start(app);
+    together::start(app);
 }
 
 pub fn stop() {

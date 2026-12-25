@@ -13,7 +13,8 @@ use crate::{
     window::Window,
 };
 
-/// Calls `show` with clean mode as it is, or none for a kid, the guest or nobody, for as long as `of` is there.
+/// Calls `show` with clean mode as it is, or none for a kid, the guest, nobody, or in
+/// somebody else's queue, for as long as `of` is there.
 fn watch<W: IsA<gtk::Widget>>(window: &Window, of: &W, show: impl Fn(&W, Option<Clean>) + 'static) {
     let Ok(engine) = backend::engine() else { return };
     let state = window.state();
@@ -21,13 +22,18 @@ fn watch<W: IsA<gtk::Widget>>(window: &Window, of: &W, show: impl Fn(&W, Option<
         let (clean, of) = (engine.kids.clean(), of.downgrade());
         move |state: &State| {
             if let Some(of) = of.upgrade() {
-                show(&of, (state.kind() == Some(Kind::GrownUp)).then(|| *clean.borrow()));
+                let theirs = state.kind() == Some(Kind::GrownUp) && !state.in_anothers();
+                show(&of, theirs.then(|| *clean.borrow()));
             }
         }
     };
     let look = std::rc::Rc::new(look);
     look(&state);
     state.connect_account_notify({
+        let look = look.clone();
+        move |state| look(state)
+    });
+    state.connect_in_anothers_notify({
         let look = look.clone();
         move |state| look(state)
     });

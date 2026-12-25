@@ -20,11 +20,12 @@ use seidr_i18n::tr;
 use super::{dim, label, names, padlock, people::People, playlist, strip::Which, users, watch};
 use crate::{
     browse::{
-        Held,
+        Held, follow,
         pictures::{self, Size},
     },
     connect::sign_in::icon,
     nav,
+    together::Ask,
     widgets::cover::Cover,
 };
 
@@ -86,6 +87,18 @@ pub fn open(from: &impl IsA<gtk::Widget>, which: Which) {
         parts.borrow().0.iter().for_each(Part::tick);
         glib::ControlFlow::Continue
     });
+    if let Ok(engine) = crate::backend::engine() {
+        // Let in: Now Playing opens, and this isn't left over it.
+        let (weak, out) = (dialog.downgrade(), engine.sharing.joined().borrow().is_none());
+        let joined = follow(engine.sharing.joined(), move |joined| {
+            if let Some(dialog) = weak.upgrade().filter(|_| out && joined.is_some()) {
+                dialog.close();
+            }
+        });
+        // And it says why they weren't.
+        let kept = std::cell::Cell::new(Some((joined, engine.sharing.show())));
+        dialog.connect_closed(move |_| drop(kept.take()));
+    }
     dialog.present(Some(from));
 }
 
@@ -99,13 +112,14 @@ struct Part {
     length: u32,
     _people: People,
     _cover: Option<Held>,
+    _ask: Option<Ask>,
 }
 
 impl Part {
     fn new(l: &Listener, others: &Others, go: &Go) -> Self {
         let widget = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
         let (people, everybody) = (People::new(28, 4), users(std::slice::from_ref(l)));
-        people.show(&everybody, others);
+        people.show(&everybody, &|u| others.face(u));
         let who = label(&["heading"]);
         who.set_label(&names(&everybody));
         let state = label(&["caption", "dimmed", "numeric"]);
@@ -130,8 +144,13 @@ impl Part {
             widget.append(&link(&from, "seidr-queue-symbolic", Some(Route::Playlist(p.id)), go));
         }
         widget.append(&device(l));
+        let sharing = crate::backend::engine().ok().map(|e| e.sharing.clone());
+        let ask = sharing.and_then(|s| Ask::new(s.someone(l)?));
+        if let Some(ask) = &ask {
+            widget.append(&ask.widget);
+        }
         let length = song.map_or(0, |s| s.duration);
-        Self { widget, state, of: l.clone(), length, _people: people, _cover: cover }
+        Self { widget, state, of: l.clone(), length, _people: people, _cover: cover, _ask: ask }
     }
 
     fn tick(&self) {

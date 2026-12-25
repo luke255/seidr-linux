@@ -27,7 +27,7 @@ use crate::{
     state::{Kind, State},
     tab_pane::TabPane,
     toasts::Toasts,
-    whats_new,
+    together, whats_new,
     widgets::{avatar, list, offline},
 };
 
@@ -41,7 +41,7 @@ const TWO_PANES: f64 = 920.0;
 const FOR_ANYBODY: [&str; 4] = ["back", "shortcuts", "whats-new", "about"];
 
 /// And these while another device plays here: its music's to be played and put in order, and nothing else is.
-const FOR_VISITORS: [&str; 5] = ["play-pause", "next", "previous", "seek", "queue"];
+const FOR_VISITORS: [&str; 6] = ["play-pause", "next", "previous", "seek", "queue", "together"];
 
 type OnceIn = Box<dyn FnOnce(&Window)>;
 
@@ -312,7 +312,7 @@ impl Window {
     // -- before the app
 
     /// Whether the app itself is what shows.
-    fn is_open(&self) -> bool {
+    pub fn is_open(&self) -> bool {
         self.imp().outer.visible_child_name().as_deref() == Some("shell")
     }
 
@@ -538,6 +538,7 @@ impl Window {
         self.arrange();
         now_playing::add(self);
         play_queue::add(self);
+        together::add(self);
     }
 
     fn tell_widths(&self) {

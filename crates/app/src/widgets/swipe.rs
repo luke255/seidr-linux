@@ -24,7 +24,7 @@ pub struct Swipe {
     pub class: &'static str,
     /// To the left as well.
     pub both: bool,
-    pub can: fn(&Item) -> bool,
+    pub can: Rc<dyn Fn(&Item) -> bool>,
     pub does: Swiped,
 }
 
@@ -116,11 +116,12 @@ pub fn add(row: &Row, swipe: Swipe) {
     if both {
         row.append(&other);
     }
+    let may = can.clone();
     let act = Rc::new(glib::clone!(
         #[weak]
         row,
         move || {
-            if let Some(item) = row.item().filter(can) {
+            if let Some(item) = row.item().filter(|item| may(item)) {
                 does(&item);
             }
         }

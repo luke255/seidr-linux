@@ -13,7 +13,7 @@ use seidr_engine::sound::{News, Repeat};
 use seidr_engine::{Engine, broadcast};
 
 use super::current;
-use crate::{backend, config};
+use crate::{backend, config, together};
 
 const PATH: &str = "/org/mpris/MediaPlayer2";
 const ROOT: &str = "org.mpris.MediaPlayer2";
@@ -202,8 +202,10 @@ impl Controls {
     fn all(&self) -> Told {
         let (engine, app) = (backend::engine().ok(), self.app.upgrade());
         let there = engine.zip(app).and_then(|(e, app)| Some((current(&app, &e)?, e.queue.shown(), e)));
+        // A kid in somebody's queue only adds to it.
+        let drives = there.is_some() && !together::only_adds();
         let queue = there.as_ref().map_or_else(Queue::default, |(_, s, _)| (*s.queue).clone());
-        let (is, length) = there.as_ref().map_or((false, None), |(_, s, _)| (true, s.length));
+        let length = there.as_ref().and_then(|(_, s, _)| s.length);
         let status = match &there {
             Some((_, s, _)) if s.playing => "Playing",
             Some(_) => "Paused",
@@ -221,11 +223,11 @@ impl Controls {
             ("Rate", 1f64.to_variant()),
             ("MinimumRate", 1f64.to_variant()),
             ("MaximumRate", 1f64.to_variant()),
-            ("CanGoNext", (is && queue.has_next()).to_variant()),
-            ("CanGoPrevious", is.to_variant()),
-            ("CanPlay", is.to_variant()),
-            ("CanPause", is.to_variant()),
-            ("CanSeek", (is && length.is_some()).to_variant()),
+            ("CanGoNext", (drives && queue.has_next()).to_variant()),
+            ("CanGoPrevious", drives.to_variant()),
+            ("CanPlay", drives.to_variant()),
+            ("CanPause", drives.to_variant()),
+            ("CanSeek", (drives && length.is_some()).to_variant()),
             ("CanControl", true.to_variant()),
         ])
     }

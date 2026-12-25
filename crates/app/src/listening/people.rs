@@ -4,7 +4,6 @@ use std::cell::RefCell;
 
 use gtk::prelude::*;
 use seidr_core::faces::{Face, user_colour};
-use seidr_engine::listening::Others;
 
 use crate::{
     browse::{
@@ -29,8 +28,8 @@ impl People {
     }
 
     /// Their initials show until their pictures are here, or if they can't be.
-    pub fn show(&self, users: &[String], others: &Others) {
-        let now: Vec<_> = users.iter().take(self.most).map(|u| (u.clone(), others.face(u))).collect();
+    pub fn show(&self, users: &[String], face: &dyn Fn(&str) -> Face) {
+        let now: Vec<_> = users.iter().take(self.most).map(|u| (u.clone(), face(u))).collect();
         if *self.shown.borrow() == now {
             return;
         }

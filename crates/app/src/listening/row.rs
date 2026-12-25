@@ -19,7 +19,7 @@ use crate::{
         line::dotted,
         pictures::{self, Size},
     },
-    nav,
+    nav, together,
     widgets::{card, cover::Cover, list, shelf},
 };
 
@@ -195,7 +195,7 @@ impl ListeningCard {
         let locked = song.is_some_and(|s| s.locked);
         let who = line(std::slice::from_ref(first));
         let said = from.as_ref().map(|p| tr!(listening_from, playlist = &p.name)).unwrap_or_default();
-        p.people.show(&users(std::slice::from_ref(first)), others);
+        p.people.show(&users(std::slice::from_ref(first)), &|u| others.face(u));
         for (label, text) in [(&p.title, title), (&p.artist, artist), (&p.who, who.as_str()), (&p.from, &said)] {
             label.set_label(text);
         }
@@ -256,6 +256,7 @@ pub fn row(changed: impl Fn(&gtk::Box, bool) + Clone + 'static) -> gtk::Box {
         }
     });
     let shelf = shelf::around(tr!(home_listening), &view, &store, None);
+    shelf::beside(&shelf, &together::near_button());
     // What asks is the page around it: hidden, this has no say in whether it's looked at.
     let place = gtk::Box::new(gtk::Orientation::Vertical, 0);
     place.append(&shelf);

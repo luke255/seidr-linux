@@ -4,7 +4,7 @@ use gtk::prelude::*;
 use seidr_core::{queue::Context, server::model::Song};
 use seidr_i18n::tr;
 
-use crate::{backend, connect::where_to, sheets::Layer, window::Window};
+use crate::{backend, connect::where_to, sheets::Layer, together, window::Window};
 
 /// Where songs were played from, for the queue to say and for what depends on it.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -19,8 +19,14 @@ pub struct From {
 }
 
 /// All that can play here now, from the song at `at`, which was pressed.
-pub fn from_here(songs: &[Song], at: usize, from: From) {
-    start(songs, Some(at), None, from, || {});
+pub fn from_here(window: &Window, songs: &[Song], at: usize, from: From) {
+    let window = window.downgrade();
+    start(songs, Some(at), None, from, move || {
+        // A kid's in somebody else's queue: the one that was picked is there now, among the others'.
+        if let Some(window) = window.upgrade().filter(|_| together::only_adds()) {
+            window.toasts().say(&tr!(menu_added_to_queue, count = 1));
+        }
+    });
 }
 
 /// The page's Play or Shuffle button, which opens Now Playing as well.
@@ -43,7 +49,7 @@ fn start(songs: &[Song], at: Option<usize>, shuffle: Option<bool>, from: From, s
         if !engine.queue.start(&songs, at, &context, shuffle) {
             return;
         }
-        if let Some(counts) = from.counts {
+        if let Some(counts) = from.counts.filter(|_| !together::only_adds()) {
             engine.plays.record(&counts);
         }
         started();

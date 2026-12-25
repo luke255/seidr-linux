@@ -38,6 +38,7 @@ mod state;
 mod tab_pane;
 mod theme;
 mod toasts;
+mod together;
 mod update;
 mod whats_new;
 mod widgets;
