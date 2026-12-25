@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use seidr_core::folders::{MARK, PLAIN, rules_of};
+use seidr_core::names::SETTINGS;
 use seidr_core::server::Login;
 use seidr_core::server::model::Playlist;
 use seidr_core::smart::Object;
@@ -81,6 +82,10 @@ impl World {
     }
 
     fn answer(&mut self, a: &Asked) -> Answer {
+        // Settings sync's own (what's been played), which has tests of its own.
+        if self.left > 0 && a.field("name").as_deref() == Some(SETTINGS) {
+            return Answer::refused(0, "No");
+        }
         if self.left == 0 {
             return Answer::hang_up();
         }

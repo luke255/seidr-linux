@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 
 use seidr_core::faces::{Face, faces, profiles};
@@ -16,7 +17,7 @@ use tokio::sync::{Mutex, watch};
 
 use crate::accounts::Theirs;
 use crate::db::{Prefs, Store, own_by_id};
-use crate::listing::Listing;
+use crate::listing::{Listed, Listing};
 use crate::server::{Clients, private_dir};
 use crate::session::Who;
 use crate::synced::Synced;
@@ -46,6 +47,9 @@ pub struct Avatars {
     news: watch::Sender<u32>,
     /// One change at a time; and who's signed out, whose picture mustn't come back.
     turn: Mutex<HashSet<AccountId>>,
+    /// The first listing that can know of the last picture set or removed here. One asked for before may arrive after, and
+    /// would undo it for a moment.
+    known_from: AtomicU64,
     me: Weak<Avatars>,
 }
 
@@ -53,8 +57,19 @@ impl Avatars {
     pub(crate) fn new(p: Parts) -> io::Result<Arc<Avatars>> {
         let Parts { dir, clients, listing, prefs, synced, work } = p;
         private_dir(&dir)?;
-        let (news, turn) = (watch::Sender::default(), Mutex::default());
-        Ok(Arc::new_cyclic(|me| Avatars { dir, clients, listing, prefs, synced, work, news, turn, me: me.clone() }))
+        let (news, turn, known_from) = (watch::Sender::default(), Mutex::default(), AtomicU64::default());
+        Ok(Arc::new_cyclic(|me| Avatars {
+            dir,
+            clients,
+            listing,
+            prefs,
+            synced,
+            work,
+            news,
+            turn,
+            known_from,
+            me: me.clone(),
+        }))
     }
 
     pub fn news(&self) -> watch::Receiver<u32> {
@@ -82,16 +97,19 @@ impl Avatars {
             let Some(now) = listing.borrow_and_update().clone().filter(|l| !l.kept) else { continue };
             if let Some(id) = now.who.id()
                 && !now.who.login.guest
-                && let Err(e) = self.catch_up(&now.who, id, &now.playlists).await
+                && let Err(e) = self.catch_up(&now, id).await
             {
                 log::info!("a picture not checked: {e}");
             }
         }
     }
 
-    async fn catch_up(&self, who: &Who, id: &AccountId, all: &[Playlist]) -> Result<(), Error> {
+    async fn catch_up(&self, now: &Listed, id: &AccountId) -> Result<(), Error> {
         let gone = self.turn.lock().await;
-        if gone.contains(id) { Ok(()) } else { self.follow(who, id, all).await }
+        if gone.contains(id) || !Listing::since(now, self.known_from.load(Ordering::SeqCst)) {
+            return Ok(());
+        }
+        self.follow(&now.who, id, &now.playlists).await
     }
 
     /// Has here what's on the server, going by `all` its playlists.
@@ -196,6 +214,7 @@ impl Avatars {
         let all = client.strict.playlists().await.map(|l| l.into_inner()).unwrap_or_default();
         let cover = profiles(&all, &who.login.username).first().and_then(|p| p.cover_art.clone());
         self.keep(id, jpeg, cover).await;
+        self.known_from.store(self.listing.mark(), Ordering::SeqCst);
         self.look_again();
         Ok(())
     }
@@ -216,6 +235,7 @@ impl Avatars {
             client.native()?.remove_picture(&list.id).await?;
         }
         self.drop_copy(id);
+        self.known_from.store(self.listing.mark(), Ordering::SeqCst);
         self.look_again();
         Ok(())
     }

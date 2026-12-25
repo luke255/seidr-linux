@@ -55,6 +55,15 @@ impl Listing {
         now.as_ref()?.playlists.iter().find(|p| p.id == id).map(|p| p.name.clone())
     }
 
+    /// Every listing asked for from now on is [`Self::since`] this.
+    pub(crate) fn mark(&self) -> u64 {
+        self.asks.load(Ordering::SeqCst)
+    }
+
+    pub(crate) fn since(listed: &Listed, mark: u64) -> bool {
+        listed.asked >= mark
+    }
+
     /// Fetches it, and announces ([`Bus::edits`]) every playlist that isn't as it was, whatever changed it.
     pub async fn refresh(&self) -> Result<Listed, Error> {
         let client = self.clients.now()?;
