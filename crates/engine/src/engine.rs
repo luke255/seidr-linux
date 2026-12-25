@@ -11,6 +11,7 @@ use tokio::time::Instant;
 
 use crate::accounts::Accounts;
 use crate::bus::{Bus, Edited, SyncAsk};
+use crate::avatars::Avatars;
 use crate::choices::Choices;
 use crate::client_cert::ClientCert;
 use crate::cover_files::CoverFiles;
@@ -191,6 +192,8 @@ impl Seat {
 /// Everything that isn't the window. One per process; dropping it stops it all.
 pub struct Engine {
     pub accounts: Arc<Accounts>,
+    /// People's pictures.
+    pub avatars: Arc<Avatars>,
     pub bus: Arc<Bus>,
     /// For a server that asks for one.
     pub client_cert: Arc<ClientCert>,
@@ -360,6 +363,10 @@ impl Engine {
             ClientCert::start(http.clone(), tls, prefs.clone(), accounts.secrets().clone(), work.clone(), again)
         };
         accounts.join(queue.clone());
+        let pictures = dirs.data.join("avatars");
+        let avatars = Avatars::new(pictures, clients.clone(), listing.clone(), prefs.clone(), work.clone())?;
+        accounts.join(avatars.clone());
+        going.push(work.spawn(avatars.clone().run()));
         let offsets = Offsets::new(prefs.clone(), clients.clone(), work.clone());
         accounts.join(offsets.clone());
         let lyrics = dirs.cache.join("lyrics");
@@ -371,6 +378,7 @@ impl Engine {
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
         Ok(Engine {
             accounts,
+            avatars,
             bus,
             client_cert,
             clients,

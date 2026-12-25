@@ -58,6 +58,11 @@ pub trait Theirs: Send + Sync {
     /// `who` is in use now. Bring back what's kept of theirs, and start the rest in the background: the window's waiting.
     fn arrive(&self, _who: &Who) {}
 
+    /// Bring up to date what's shown of `who` even when they're not in use: they've arrived, or the picker's open.
+    fn refresh(&self, _who: &Who) -> Boxed<'_, ()> {
+        Box::pin(async {})
+    }
+
     /// They've signed out: nothing of theirs stays.
     fn forget(&self, _id: &AccountId) -> Boxed<'_, ()> {
         Box::pin(async {})
@@ -546,12 +551,20 @@ impl Accounts {
     // -- names
 
     /// Asks the server how it spells `who`'s name. Nothing's said if it can't tell.
-    pub async fn refresh(&self, who: &Who) {
+    async fn refresh_name(&self, who: &Who) {
         let Some(id) = who.id() else { return };
         let Ok(user) = self.seat.clients.of(who).strict.user(&who.login.username).await else { return };
         let Some(spelling) = self.account(id).and_then(|a| a.spelled(&user.username)) else { return };
         if self.account(id).is_some_and(|a| a.spelling.as_ref() != Some(&spelling)) {
             self.change(id, |a| a.spelling = Some(spelling));
+        }
+    }
+
+    /// Their name, and what others keep of them.
+    pub async fn refresh(&self, who: &Who) {
+        self.refresh_name(who).await;
+        for t in self.theirs() {
+            t.refresh(who).await;
         }
     }
 

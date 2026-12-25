@@ -1,4 +1,5 @@
-//! `seidr --play`, and `seidr --play "a playlist, album, song or artist"`. The launcher's Play is the first.
+//! `seidr --play`, and `seidr --play "a playlist, album, song or artist"`. The launcher's Play is the first. Without the
+//! option, an argument is a link (`accounts::certificate`).
 
 use std::ops::ControlFlow;
 use std::time::Duration;
@@ -13,7 +14,7 @@ use seidr_engine::library::ToPlay;
 use seidr_engine::{Engine, clock::boottime};
 use seidr_i18n::{compare_names, tr};
 
-use crate::{backend, browse::line::stock_title, window::Window};
+use crate::{accounts::certificate, backend, browse::line::stock_title, window::Window};
 
 /// How long the lock gets to notice the window's back.
 const SEEN: Duration = Duration::from_secs(3);
@@ -26,13 +27,15 @@ pub fn handle(app: &adw::Application) {
     option("play", glib::OptionArg::None, tr!(option_play), None);
     option("", glib::OptionArg::StringArray, "", Some("[…]"));
     app.connect_handle_local_options(|app, options| {
-        if options.contains("play") {
-            let words = options.lookup::<Vec<String>>("").ok().flatten().unwrap_or_default().join(" ");
+        let words = options.lookup::<Vec<String>>("").ok().flatten().unwrap_or_default();
+        let play = options.contains("play");
+        if play || !words.is_empty() {
             if let Err(e) = app.register(gio::Cancellable::NONE) {
                 eprintln!("seidr: {e}");
                 return ControlFlow::Break(glib::ExitCode::FAILURE);
             }
-            app.activate_action("play", Some(&words.to_variant()));
+            let (name, about) = if play { ("play", words.join(" ")) } else { (certificate::LINK, words[0].clone()) };
+            app.activate_action(name, Some(&about.to_variant()));
         }
         ControlFlow::Continue(())
     });

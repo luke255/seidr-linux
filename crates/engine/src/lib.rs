@@ -10,6 +10,7 @@ mod check_a1;
 #[cfg(test)]
 mod check_a1_nd;
 pub mod choices;
+pub mod avatars;
 pub mod client_cert;
 pub mod clock;
 pub mod cover_files;

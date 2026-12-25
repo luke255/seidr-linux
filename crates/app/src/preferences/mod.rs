@@ -96,10 +96,19 @@ impl Preferences {
         self.dialog.push_subpage(page);
     }
 
+    /// For an advanced row that only sometimes has something to do: hides it, or shows it if they're shown.
+    pub fn hider(&self) -> impl Fn(&adw::PreferencesRow, bool) + 'static {
+        let state = self.state.clone();
+        move |row, there| {
+            row.set_sensitive(there);
+            row.set_visible(there && state.advanced());
+        }
+    }
+
     /// Hides what's advanced, and any part left with nothing in it.
     fn arrange(advanced: &[gtk::Widget], groups: &[(adw::PreferencesGroup, bool, bool)], on: bool) {
         for row in advanced {
-            row.set_visible(on);
+            row.set_visible(on && row.get_sensitive());
         }
         for (group, always, any) in groups {
             group.set_visible(*always || (on && *any));
@@ -149,6 +158,7 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
         preferences.add(Part::Library, &look_up, Shown::Advanced);
     }
     playback::fill(preferences);
+    accounts::certificate::fill(preferences);
     let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
     news.connect_activated(glib::clone!(
         #[weak]

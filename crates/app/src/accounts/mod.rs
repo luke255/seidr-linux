@@ -4,6 +4,7 @@
 //! nothing of anybody's is behind. A person's own colour and Advanced settings are put up before their name is, so
 //! nothing shows in the last one's.
 
+pub mod certificate;
 mod code;
 mod keyring;
 mod lock;

@@ -174,8 +174,11 @@ fn parse(bytes: &[u8], password: &str, file: Option<&str>) -> Result<Kept, Unusa
 
 /// The file and password in `seidr-cert://client-cert?p12=<base64url>&password=<password>`.
 fn in_link(link: &str) -> Option<(Vec<u8>, String)> {
-    // Half as much again: base64, and what's written as %3D.
-    let link = Url::parse(link).ok().filter(|u| u.scheme() == "seidr-cert" && link.len() < MOST * 2)?;
+    // Room for base64, and for what's written as %3D.
+    if link.len() > MOST * 2 {
+        return None;
+    }
+    let link = Url::parse(link).ok().filter(|u| (u.scheme(), u.host_str()) == ("seidr-cert", Some("client-cert")))?;
     let get = |name: &str| link.query_pairs().find(|(n, _)| n == name).map(|(_, v)| v.into_owned());
     let file = URL_SAFE_NO_PAD.decode(get("p12")?.trim_end_matches('=')).ok()?;
     Some((file, get("password").unwrap_or_default()))

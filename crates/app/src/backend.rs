@@ -147,6 +147,7 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
 pub fn attend(window: &Window) {
     follow_status(&window.state());
     accounts::follow(window);
+    accounts::certificate::offer(window);
     player::attend(window);
     if let Ok(engine) = engine() {
         engine.live.look(window.is_mapped() && !window.is_suspended());

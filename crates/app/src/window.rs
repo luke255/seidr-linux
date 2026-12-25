@@ -82,7 +82,7 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             let window = self.obj();
-            self.outer.add_named(&self.start, Some("start"));
+            self.outer.add_named(&self.toasts.over(&self.start), Some("start"));
             window.set_content(Some(&self.outer));
             window.add_actions();
             window.listen();

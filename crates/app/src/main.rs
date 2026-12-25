@@ -70,6 +70,7 @@ fn main() -> glib::ExitCode {
                 })
                 .build(),
         ]);
+        accounts::certificate::take_links(app, show);
         if let Some(display) = gtk::gdk::Display::default() {
             theme::install(&display);
         }
