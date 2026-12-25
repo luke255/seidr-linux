@@ -1861,9 +1861,11 @@ WRP-018	built	D3-wrapped	core and library tests; Past years seen as alice with 2
 WRP-019	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-020	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-021	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-021	checked	recheck2	Driver: the guest with 90 plays: no list, nothing read from the log; the kid gets one, on the kid's own login
 WRP-022	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-023	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-024	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-024	checked	recheck2	Driver: deleted on the server, not made again at the next look
 WRP-025	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-026	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-027	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
@@ -1872,8 +1874,11 @@ WRP-029	built	D3-wrapped	engine wrapped tests on the fake server, and making.jso
 WRP-030	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-031	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-032	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-032	checked	recheck2	Driver: 503 at the last write, the new list deleted; server gone in the middle or killed there, a hidden unfinished one is left, replaced by one whole one an hour on (made old in the server's database)
 WRP-033	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-033	checked	recheck2	Driver: alice signed in on two at once, the server 1.5 s slow to make a list: both made one, one was left within 4 s. One made by a tool afterwards: ours goes, theirs stays as it was
 WRP-034	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-034	checked	recheck2	Driver: only its own went. Björn's lists named as alice's (one like Seiðr's, one unfinished), her script's 2024 one and lists with nearly the name are as they were
 WRP-035	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
 WRP-036	built	D3-wrapped	driver on nd.py as alice, animations on: seen on Home, wide, in two panes and in German; goes at once when watched
 WRP-037	built	D3-wrapped	driver on nd.py as alice, animations on: seen on Home, wide, in two panes and in German; goes at once when watched
