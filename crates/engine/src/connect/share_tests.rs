@@ -15,27 +15,27 @@ use super::*;
 use crate::sharing::Someone;
 use crate::testing::{Server, until};
 
-fn rooms(lists: &Lists) -> Vec<Room> {
+pub(super) fn rooms(lists: &Lists) -> Vec<Room> {
     let all = lock(lists);
     all.values().filter(|l| l.name == names::QUEUE).filter_map(|l| ShareNote::from_comment(&l.comment)?.room).collect()
 }
 
 /// How many notes there are of queues that are shared, and of those who ask or are in them.
-fn notes(lists: &Lists) -> usize {
+pub(super) fn notes(lists: &Lists) -> usize {
     let all = lock(lists);
     all.values().filter(|l| l.name == names::QUEUE && ShareNote::from_comment(&l.comment).is_some()).count()
 }
 
-fn play(d: &Device, ids: &str) -> bool {
+pub(super) fn play(d: &Device, ids: &str) -> bool {
     d.queue.start(&from(ids), Some(0), &Context::default(), Some(false))
 }
 
-fn said(d: &Device) -> String {
+pub(super) fn said(d: &Device) -> String {
     d.connect.messages().borrow().clone()
 }
 
 /// `d`'s queue, as one that could be joined.
-fn whose(d: &Device, user: &str) -> Someone {
+pub(super) fn whose(d: &Device, user: &str) -> Someone {
     Someone {
         user: user.into(),
         device_id: d.connect.id().into(),
@@ -46,7 +46,7 @@ fn whose(d: &Device, user: &str) -> Someone {
     }
 }
 
-fn members(d: &Device) -> Vec<String> {
+pub(super) fn members(d: &Device) -> Vec<String> {
     d.sharing.members().borrow().iter().map(|m| m.user.clone()).collect()
 }
 

@@ -16,6 +16,8 @@ ashpd = { version = "0.14", default-features = false, features = ["background", 
 base64.workspace = true
 bytes = "1"
 getrandom = "0.4"
+# The streams zbus's signals come as.
+futures-util = { version = "0.3", default-features = false }
 # Decoding and the way out to the system's sound (`sound`); 1.28 is the GNOME 51 runtime's.
 gst = { package = "gstreamer", version = "0.25.4", features = ["v1_28"] }
 gst-app = { package = "gstreamer-app", version = "0.25.2", features = ["v1_26"] }
@@ -23,6 +25,8 @@ gst-audio = { package = "gstreamer-audio", version = "0.25.4", features = ["v1_2
 gst-base = { package = "gstreamer-base", version = "0.25.4", features = ["v1_28"] }
 # Which outputs there are and what's in their sockets, which GStreamer doesn't say: pausing when headphones go.
 libpulse-binding = "2.30"
+# Bluetooth's sockets, for what socket2 doesn't know of them (`bluetooth::l2cap`).
+libc = "0.2"
 # Today, where the computer is: its own time zone, from the system's files.
 jiff = { workspace = true, features = ["tz-system", "tzdb-zoneinfo"] }
 log = "0.4"
@@ -47,6 +51,8 @@ sha1 = "0.11"
 socket2 = "0.6.7"
 tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 url.workspace = true
+# BlueZ, for shared queues (`bluetooth`). ashpd and oo7 have it already.
+zbus = { version = "6.8", default-features = false, features = ["service", "tokio"] }
 # The visualiser's presets, which stay in the archive they come in.
 zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
 

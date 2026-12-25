@@ -1,12 +1,13 @@
-//! A line to another device: `core::connect`'s handshake and frames over a TCP connection.
+//! A line to another device: `core::connect`'s handshake and frames, over TCP or Bluetooth.
 
 use std::fmt;
 use std::time::Duration;
 
 use seidr_core::connect::{Handshake, LineError, Message, Opener, Sealer, With};
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpStream;
-use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
+
+use crate::bluetooth;
 
 /// Why a line didn't come about, or is over. Nothing here names the other device, or holds what it said.
 #[derive(Debug)]
@@ -59,20 +60,37 @@ pub(crate) fn random<const N: usize>() -> [u8; N] {
 }
 
 pub(crate) struct Mouth {
-    out: OwnedWriteHalf,
+    out: Way,
     sealer: Sealer,
+}
+
+type Hears = Box<dyn AsyncRead + Send + Sync + Unpin>;
+
+/// Out, so much at a time at most.
+struct Way {
+    to: Box<dyn AsyncWrite + Send + Sync + Unpin>,
+    most: usize,
+}
+
+impl Way {
+    async fn send(&mut self, bytes: &[u8]) -> Result<(), Trouble> {
+        for part in bytes.chunks(self.most) {
+            self.to.write_all(part).await?;
+        }
+        Ok(())
+    }
 }
 
 impl Mouth {
     /// Not to be cancelled half-way: what's left of a message would spoil the next.
     pub async fn say(&mut self, message: &Message) -> Result<(), Trouble> {
         let frame = self.sealer.seal(message, random())?;
-        Ok(self.out.write_all(&frame).await?)
+        self.out.send(&frame).await
     }
 }
 
 pub(crate) struct Ear {
-    from: OwnedReadHalf,
+    from: Hears,
     opener: Opener,
 }
 
@@ -102,12 +120,24 @@ impl Ear {
 }
 
 /// Goes through `handshake` on `stream`. Give it a time limit.
-pub(crate) async fn shake(mut stream: TcpStream, mut handshake: Handshake) -> Result<(Mouth, Ear, With), Trouble> {
+pub(crate) async fn shake(stream: TcpStream, handshake: Handshake) -> Result<(Mouth, Ear, With), Trouble> {
     stream.set_nodelay(true)?;
+    socket2::SockRef::from(&stream).set_keepalive(true)?;
+    let (from, to) = stream.into_split();
+    greet(Box::new(from), Way { to: Box::new(to), most: usize::MAX }, handshake).await
+}
+
+/// The same over Bluetooth.
+pub(crate) async fn shake_near(line: bluetooth::Line, handshake: Handshake) -> Result<(Mouth, Ear, With), Trouble> {
+    let (from, to) = line.stream.into_split();
+    greet(Box::new(from), Way { to: Box::new(to), most: line.most }, handshake).await
+}
+
+async fn greet(mut from: Hears, mut out: Way, mut handshake: Handshake) -> Result<(Mouth, Ear, With), Trouble> {
     let mut bytes = [0; 4096];
     let line = loop {
-        stream.write_all(&handshake.outgoing()).await?;
-        let n = stream.read(&mut bytes).await?;
+        out.send(&handshake.outgoing()).await?;
+        let n = from.read(&mut bytes).await?;
         if n == 0 {
             return Err(Trouble::Gone);
         }
@@ -116,13 +146,11 @@ pub(crate) async fn shake(mut stream: TcpStream, mut handshake: Handshake) -> Re
             Ok(None) => {}
             Err(e) => {
                 // It may be owed an answer: which kind of device this is now.
-                stream.write_all(&handshake.outgoing()).await?;
+                out.send(&handshake.outgoing()).await?;
                 return Err(e.into());
             }
         }
     };
-    stream.write_all(&handshake.outgoing()).await?;
-    socket2::SockRef::from(&stream).set_keepalive(true)?;
-    let (from, out) = stream.into_split();
+    out.send(&handshake.outgoing()).await?;
     Ok((Mouth { out, sealer: line.send }, Ear { from, opener: line.receive }, line.with))
 }

@@ -8,10 +8,12 @@
 //! Connect, and its own queue waits, paused, until they leave.
 //!
 //! What's said goes by the server, in one playlist each while it lasts, and straight over too when the two are on the same
-//! network ([`Line`]).
+//! network, or near each other ([`Line`], [`near`]).
 //!
 //! **Locks:** what `connect::host` and `own` hold, then the state here, then the queue's, then the remote player's, then
 //! what's asked of the other device. So nothing of `own`'s that locks is called with the state held.
+
+mod near;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -28,13 +30,15 @@ use seidr_core::share::rules::{
     AFTER, BEFORE, KidAnswer, MAX_SET, MEMBER_QUIET_MS, PLAYS, Post, QUIET_MS, is_share_list, owed, posts,
 };
 use seidr_core::share::{Ask, Member, NumberedOp, Played, Refusal, Room, ShareNote, ShareOp, SharedState};
-use tokio::sync::{Notify, broadcast, watch};
+use tokio::sync::{Notify, broadcast, mpsc, watch};
 
 use crate::accounts::{Accounts, Theirs};
 use crate::asks::{self, Asked};
+use crate::bluetooth::{self, Bluetooth};
 use crate::bus::Hook;
 use crate::clock::now_ms;
 use crate::connect::{Connect, Ear, Mouth, Say, Share, Trouble};
+use crate::db::Prefs;
 use crate::engine::Pace;
 use crate::kids::Kids;
 use crate::listening::Listening;
@@ -50,6 +54,8 @@ use crate::share_box::ShareBox;
 use crate::sound::{News, Sound};
 use crate::status::ServerStatus;
 use crate::{Boxed, Task, Worker, lock};
+pub use near::Looks;
+use near::Near;
 
 /// Several changes often come together.
 const GATHER: Duration = Duration::from_millis(250);
@@ -76,7 +82,6 @@ const MOVE_TRIES: u32 = 15;
 const MOVE_EVERY: Duration = Duration::from_secs(1);
 /// Clocks that differ by more than this say nothing about a place in a song.
 const MAX_AGE_MS: i64 = 10 * 60_000;
-const REDIAL: Duration = Duration::from_secs(20);
 /// As [`QUIET_MS`], for a guest that hears nothing.
 const QUIET: Duration = Duration::from_millis(QUIET_MS.unsigned_abs());
 /// For a guest's first word on a line.
@@ -138,6 +143,8 @@ pub(crate) struct Parts {
     pub own: Arc<Own>,
     pub kids: Arc<Kids>,
     pub scrobbles: Arc<Scrobbles>,
+    pub bluetooth: Arc<Bluetooth>,
+    pub prefs: Prefs,
     pub work: Worker,
     pub pace: Pace,
 }
@@ -227,6 +234,7 @@ struct Inside {
     /// A list may have been left on the server, for want of a signal to clear it up.
     untidy: bool,
     keeper: Option<Keeper>,
+    near: Near,
 }
 
 pub struct Sharing {
@@ -248,6 +256,10 @@ pub struct Sharing {
     unwritten: Notify,
     /// A listing would tell something here.
     wanted: AtomicBool,
+    /// How many look for people near, and how many of them hard.
+    watching: watch::Sender<(usize, usize)>,
+    found: watch::Sender<Arc<[Someone]>>,
+    lets: watch::Sender<Option<bool>>,
     /// Lists that are being swept up, and others that are being closed.
     sweeping: watch::Sender<usize>,
     closing: watch::Sender<usize>,
@@ -350,6 +362,9 @@ impl Sharing {
     pub(crate) fn new(p: Parts) -> Arc<Sharing> {
         let sharing = Arc::new_cyclic(|me: &Weak<Sharing>| Sharing {
             me: me.clone(),
+            lets: watch::Sender::new(Self::said_of_near(&p.prefs)),
+            watching: watch::Sender::default(),
+            found: watch::Sender::new([].into()),
             p,
             inside: Mutex::default(),
             joined: watch::Sender::default(),
@@ -373,7 +388,8 @@ impl Sharing {
         sharing
     }
 
-    pub(crate) fn start(self: &Arc<Self>) -> [Task<()>; 5] {
+    /// `calls`: whoever connects over Bluetooth.
+    pub(crate) fn start(self: &Arc<Self>, calls: mpsc::Receiver<bluetooth::Line>) -> [Task<()>; 7] {
         let work = &self.p.work;
         [
             work.spawn(self.clone().follow()),
@@ -381,6 +397,8 @@ impl Sharing {
             work.spawn(self.clone().tell()),
             work.spawn(self.clone().write_down()),
             work.spawn(self.clone().tick()),
+            work.spawn(self.clone().take_calls(calls)),
+            work.spawn(self.clone().look_about()),
         ]
     }
 
@@ -435,18 +453,20 @@ impl Sharing {
         })?
     }
 
-    /// Everyone on this network whose queue could be joined, whatever they're playing: a kid may join one they can't see
-    /// the song of. One for each device.
+    /// Everyone near whose queue could be joined, whatever they're playing: a kid may join one they can't see the song of.
+    /// One for each device. Those on the server come first, then those only Bluetooth has found.
     pub fn near(&self) -> Vec<Someone> {
         let me = self.p.in_use.borrow().account.as_ref().map(|w| w.login.username.clone());
-        let (Some(me), Some(l)) = (me, self.p.listing.now().filter(|l| !l.kept)) else { return vec![] };
-        let around = self.p.connect.around().borrow().clone();
+        let Some(me) = me.filter(|_| self.is_allowed()) else { return vec![] };
+        let listed = self.p.listing.now().filter(|l| !l.kept).map(|l| {
+            let all = listeners(Some(&me), &l.playlists, &[], now_ms(), Some(self.p.connect.id()));
+            all.iter().filter_map(|l| self.someone(l)).filter(|s| self.is_near(&s.device_id)).collect::<Vec<_>>()
+        });
         let mut seen = HashSet::new();
-        listeners(Some(&me), &l.playlists, &[], now_ms(), Some(self.p.connect.id()))
-            .iter()
-            .filter_map(|l| self.someone(l))
-            .filter(|s| around.contains(&s.device_id) && seen.insert(s.device_id.clone()))
-            .collect()
+        let mut all = listed.unwrap_or_default();
+        all.extend(self.found.borrow().iter().cloned());
+        all.retain(|s| seen.insert(s.device_id.clone()));
+        all
     }
 
     /// Whether anyone else on the server lets others see what they play. Without them there's nobody to listen with.
@@ -631,8 +651,7 @@ impl Sharing {
             beat: i.beat,
             key: self.key.get().cloned(),
             rev: 0,
-            // What it's found by over Bluetooth, which is another job's (D4).
-            tag: None,
+            tag: i.near.tag.clone(),
             played: i.plays.iter().cloned().collect(),
             moved_to: None,
         }
@@ -665,7 +684,9 @@ impl Sharing {
         }
         let Some(note) = self.note(&i) else { return };
         let numbered = Self::numbered(&mut i, note.clone());
-        for line in i.lines.values_mut() {
+        let Inside { lines, near, .. } = &mut *i;
+        // Whoever's still waiting to be let in hears nothing of it.
+        for (_, line) in lines.iter_mut().filter(|(session, _)| !near.knocks.contains_key(*session)) {
             if !line.told.as_ref().is_some_and(|told| same(told, &note)) {
                 line.told = Some(note.clone());
                 line.out.send_modify(|o| o.note = Some(numbered.clone()));
@@ -710,11 +731,12 @@ impl Sharing {
         }
     }
 
-    /// This device is done with its list, and with everyone who has a line to it.
+    /// This device is done with its list, and with everyone who has a line to it, but for those still waiting to be let in.
     fn close_box(&self, i: &mut Inside) {
-        i.lines.clear();
-        i.keys.clear();
-        i.heard_from.clear();
+        let waits = |session: &String| i.near.knocks.contains_key(session);
+        i.lines.retain(|session, _| waits(session));
+        i.keys.retain(|session, _| waits(session));
+        i.heard_from.retain(|session, _| waits(session));
         i.sent = None;
         let Some(b) = i.note_box.take() else { return };
         i.untidy |= !self.p.status.online();
@@ -785,7 +807,7 @@ impl Sharing {
         Ok(blank)
     }
 
-    // -- direct lines (the same notes, over the network)
+    // -- direct lines (the same notes, over the network or Bluetooth)
 
     /// The key of whoever was let in as `session`: what a line from them is made with.
     pub(crate) fn key_of(&self, session: &str) -> Option<Vec<u8>> {
@@ -798,7 +820,7 @@ impl Sharing {
     }
 
     /// Runs a line until it drops: this one's notes go out on it, and theirs come in.
-    async fn carry(
+    pub(super) async fn carry(
         self: &Arc<Self>,
         session: &str,
         mut mouth: Mouth,
@@ -811,9 +833,10 @@ impl Sharing {
         let (n, mut out) = {
             let mut i = lock(&self.inside);
             let wanted = if hosted {
-                i.members.iter().any(|m| m.session == session && m.ok)
+                i.members.iter().any(|m| m.session == session && m.ok) || i.near.knocks.contains_key(session)
             } else {
                 i.guest.as_ref().is_some_and(|g| g.ask.session == session)
+                    || i.asking.as_ref().is_some_and(|a| a.ask.session == session)
             };
             if !wanted {
                 return Err(Trouble::Unexpected);
@@ -856,7 +879,7 @@ impl Sharing {
                 };
                 match said {
                     Message::Shared { note } if hosted => self.guest_says(session, *note),
-                    Message::Shared { note } => self.heard_room(session, note.room),
+                    Message::Shared { note } => self.host_says(session, note.room),
                     Message::Ended { .. } => {
                         if hosted {
                             let mut i = lock(&self.inside);
@@ -880,6 +903,7 @@ impl Sharing {
             }
             // Worth trying again at once.
             i.dialled = None;
+            i.near.misses = 0;
         }
         log::info!("a direct line for a shared queue is closed");
         // Back to the server, which may have more to say: that they left, for one.
@@ -896,22 +920,45 @@ impl Sharing {
         }
     }
 
-    /// Guest: a line to the device whose queue it is, if it's on the same network.
+    /// What the host's note says, to someone who's in or waiting to be.
+    fn host_says(&self, session: &str, room: Option<Room>) {
+        let mut i = lock(&self.inside);
+        let asked = i.asking.as_ref().filter(|a| a.ask.session == session).map(|a| a.someone.user.clone());
+        match (asked, room) {
+            (Some(user), Some(room)) => _ = self.answered(&mut i, session, &user, None, &room),
+            (Some(_), None) => {}
+            (None, room) => {
+                drop(i);
+                self.heard_room(session, room);
+            }
+        }
+    }
+
+    /// Guest: a line to the device whose queue it is, if it's on the same network, or else near.
     fn reach(&self, i: &mut Inside) {
         let Some(g) = &i.guest else { return };
-        let Some((device, key)) = g.last.as_ref().and_then(|r| Some((r.device.clone(), key_bytes(r.key.as_ref()?)?)))
-        else {
-            return;
-        };
-        let lately = i.dialled.is_some_and(|at| at.elapsed() < self.p.pace.of(REDIAL));
+        let Some(room) = &g.last else { return };
+        let Some(key) = room.key.as_deref().and_then(key_bytes) else { return };
+        let (device, tag) = (room.device.clone(), room.tag.clone().filter(|_| self.p.bluetooth.is_on()));
+        let every = self.p.pace.of(i.near.redial(self.p.status.online()));
+        let lately = i.dialled.is_some_and(|at| at.elapsed() < every);
         let here = self.p.connect.around().borrow().contains(&device);
-        let Some(me) = self.me.upgrade().filter(|_| here && !i.dialling && i.lines.is_empty() && !lately) else {
-            return;
-        };
+        let may = (here || tag.is_some()) && !i.dialling && i.lines.is_empty() && !lately;
+        let Some(me) = self.me.upgrade().filter(|_| may) else { return };
         let session = g.ask.session.clone();
         (i.dialled, i.dialling) = (Some(Instant::now()), true);
         let dial = async move {
-            let line = me.p.connect.dial_share(&device, &session, &key).await;
+            let mut line = if here { me.p.connect.dial_share(&device, &session, &key).await } else { None };
+            if let (None, Some(tag)) = (&line, tag) {
+                match me.p.bluetooth.find(&tag).await {
+                    Some(spot) => {
+                        let called = me.call(&spot, Some((&session, &key))).await;
+                        let called = called.inspect_err(|e| log::info!("no line to the host over Bluetooth: {e}"));
+                        line = called.ok().map(|(mouth, ear, _)| (mouth, ear));
+                    }
+                    None => lock(&me.inside).near.misses += 1,
+                }
+            }
             lock(&me.inside).dialling = false;
             if let Some((mouth, ear)) = line
                 && let Err(e) = me.carry(&session, mouth, ear, false).await
@@ -979,13 +1026,14 @@ impl Sharing {
         i.askers = open.iter().map(|(_, a)| (a.session.clone(), a.clone())).collect();
         // Ready for when they're let in: they may be quick.
         for (_, a) in &open {
-            i.keys.extend(a.key.clone().map(|key| (a.session.clone(), key)));
+            if !i.near.knocks.contains_key(&a.session) {
+                i.keys.extend(a.key.clone().map(|key| (a.session.clone(), key)));
+            }
             i.listed.insert(a.session.clone());
         }
         let mut waiting: Vec<Request> = self.requests.borrow().to_vec();
-        waiting.retain(|r| i.askers.contains_key(&r.session));
-        // Some queues are anyone's: Home Assistant's.
-        let unasked = self.p.connect.visit().borrow().as_ref().is_some_and(|v| v.open);
+        waiting.retain(|r| i.askers.contains_key(&r.session) || i.near.knocks.contains_key(&r.session));
+        let unasked = self.is_anyones();
         let mut straight_in = vec![];
         for (user, a) in open {
             if waiting.iter().any(|r| r.session == a.session) {
@@ -999,6 +1047,11 @@ impl Sharing {
         for r in straight_in {
             self.admit(i, r);
         }
+    }
+
+    /// Some queues are, and nobody's asked about who joins: Home Assistant's.
+    fn is_anyones(&self) -> bool {
+        self.p.connect.visit().borrow().as_ref().is_some_and(|v| v.open)
     }
 
     /// A kid this grown-up looks after, on this computer.
@@ -1019,7 +1072,8 @@ impl Sharing {
         if let_in {
             return self.admit(&mut i, r);
         }
-        let device = i.askers.get(&r.session).map(|a| a.device.clone()).unwrap_or_default();
+        let ask = i.near.knocks.remove(&r.session).or_else(|| i.askers.get(&r.session).cloned());
+        let device = ask.map(|a| a.device).unwrap_or_default();
         i.members.push(Member { kid: r.kid, ok: false, ..Member::new(r.session, r.user, device) });
         self.changed();
     }
@@ -1027,9 +1081,8 @@ impl Sharing {
     fn admit(&self, i: &mut Inside, r: Request) {
         self.stop(i);
         self.without(&r.session);
-        let ask = i.askers.get(&r.session);
-        let device = ask.map(|a| a.device.clone()).unwrap_or_default();
-        let kid_of = ask.and_then(|a| a.kid_of.clone());
+        let ask = i.near.knocks.remove(&r.session).or_else(|| i.askers.get(&r.session).cloned()).unwrap_or_default();
+        let (device, kid_of) = (ask.device, ask.kid_of);
         i.heard_from.insert(r.session.clone(), Instant::now());
         let me = self.who().map(|w| w.login.username).unwrap_or_default();
         if self.is_own_kid(&r.user) || kid_of.is_some_and(|of| same_user(&of, &me)) {
@@ -1040,6 +1093,7 @@ impl Sharing {
         i.members.push(Member { kid: r.kid, since: now_ms(), ..Member::new(r.session, r.user.clone(), device) });
         self.publish(i);
         self.changed();
+        self.be_near(i);
         self.say(Share::Joined, &r.user);
         if r.kid {
             self.clean_up();
@@ -1107,6 +1161,8 @@ impl Sharing {
     /// Private listening has gone on.
     fn go_private(&self) {
         let mut i = lock(&self.inside);
+        Self::hang_up(&mut i);
+        self.be_near(&mut i);
         if self.runs_here() {
             self.set_requests(vec![]);
         }
@@ -1158,7 +1214,9 @@ impl Sharing {
         };
         let last = Room { moved_to: Some(device.to_owned()), ..self.room(&i) };
         let last = Self::numbered(&mut i, ShareNote::room(last));
-        for (_, line) in i.lines.drain() {
+        let near = &i.near;
+        let theirs: Vec<String> = i.lines.keys().filter(|s| !near.knocks.contains_key(*s)).cloned().collect();
+        for line in theirs.iter().filter_map(|session| i.lines.remove(session)).collect::<Vec<_>>() {
             line.out.send_modify(|o| o.note = Some(last.clone()));
             line.leave();
         }
@@ -1320,7 +1378,8 @@ impl Sharing {
             return;
         }
         self.refused.send_replace(None);
-        if !self.p.status.online() {
+        let spot = i.near.spot_of(&to.device_id);
+        if spot.is_none() && !self.p.status.online() {
             return self.was_refused(&to, Share::CantReach);
         }
         self.stop_hosting(&mut i);
@@ -1334,6 +1393,9 @@ impl Sharing {
             kid_of: who.login.kid_of.clone(),
             ..Ask::default()
         };
+        if let Some(spot) = spot {
+            self.ask_near(who, ask.session.clone(), spot);
+        }
         self.asking.send_replace(Some(to.clone()));
         i.asking = Some(Asking { someone: to, ask, since: Instant::now() });
         self.changed();
@@ -1636,6 +1698,12 @@ impl Sharing {
         lock(&self.inside).lines.len()
     }
 
+    /// As if they'd gone out of reach of each other.
+    #[cfg(test)]
+    pub(crate) fn cut(&self) {
+        lock(&self.inside).lines.clear();
+    }
+
     /// As an app would that doesn't go by what may be asked.
     #[cfg(test)]
     pub(crate) fn ask_for(&self, op: ShareOp) {
@@ -1780,7 +1848,8 @@ impl Sharing {
         }
         let missing = |at: &Instant| at.elapsed() > self.p.pace.of(GONE);
         let gone: Vec<String> = i.missing.iter().filter(|(_, at)| missing(at)).map(|(s, _)| s.clone()).collect();
-        for session in gone {
+        let quiet = self.gone_quiet(i, self.p.pace.of(Duration::from_millis(MEMBER_QUIET_MS.unsigned_abs())));
+        for session in gone.into_iter().chain(quiet) {
             self.gone(i, &session);
         }
         if let Some(sent) = i.sent.as_ref().and_then(|n| n.room.as_ref())
@@ -1803,6 +1872,7 @@ impl Sharing {
             self.p.queue.mirror(|| remote.give_up());
             self.reach(i);
         }
+        self.be_near(i);
         // The kids have gone.
         let kids = &self.p.kids;
         if kids.is_clean_for_kids()
@@ -1831,6 +1901,8 @@ impl Sharing {
         self.stop(&mut i);
         self.set_requests(vec![]);
         *i = Inside { rev: i.rev, line_count: i.line_count, untidy: i.untidy, ..Inside::default() };
+        self.p.bluetooth.host(None);
+        self.found.send_replace([].into());
     }
 
     /// Seiðr's quitting. Waits a moment for the others to be told, on this thread.

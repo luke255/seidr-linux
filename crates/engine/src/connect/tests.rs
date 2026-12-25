@@ -4,6 +4,7 @@ use seidr_core::connect::RemoteOp;
 use seidr_core::connect::message::{ENDED, Guest, IDLE, QueueEntry, READY, SEEK_NEXT, SEEK_PREVIOUS_ITEM, State};
 
 use super::*;
+use crate::bluetooth::Ways;
 use crate::server::tests::quick;
 use crate::sound::testing::Paper;
 use crate::testing::{Answer, Asked, FakeKeys, Server, until};
@@ -53,15 +54,21 @@ impl std::ops::Deref for Device {
 }
 
 pub(super) fn device(name: &str) -> Device {
-    started(name, Arc::new(tempfile::tempdir().expect("folder")), FakeKeys::open())
+    started(name, Arc::new(tempfile::tempdir().expect("folder")), FakeKeys::open(), None)
 }
 
-fn started(name: &str, dir: Arc<tempfile::TempDir>, keys: Arc<FakeKeys>) -> Device {
+/// One that has Bluetooth, of a kind.
+pub(super) fn device_near(name: &str, bluetooth: Ways) -> Device {
+    started(name, Arc::new(tempfile::tempdir().expect("folder")), FakeKeys::open(), Some(bluetooth))
+}
+
+fn started(name: &str, dir: Arc<tempfile::TempDir>, keys: Arc<FakeKeys>, bluetooth: Option<Ways>) -> Device {
     let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
     let paper = Paper::default();
     let output = Some(paper.pen());
     let machine = Some(name.to_owned());
-    let setup = Setup { limits: quick(), pace: Pace(50), machine, output, ..Setup::new(dirs, "test", keys.clone()) };
+    let setup =
+        Setup { limits: quick(), pace: Pace(50), machine, output, bluetooth, ..Setup::new(dirs, "test", keys.clone()) };
     let e = Engine::start(setup).expect("starts");
     e.connect.set_name(name);
     Device { e, paper, dir, keys }
@@ -79,7 +86,7 @@ impl Device {
         let Device { e, dir, keys, .. } = self;
         e.accounts.secrets().settled().await;
         drop(e);
-        started(name, dir, keys)
+        started(name, dir, keys, None)
     }
 
     pub async fn sign_in(&self, url: &str, name: &str) {
@@ -496,7 +503,7 @@ async fn it_has_the_same_key_after_a_restart_keyring_or_not() {
         if missing {
             keys.missing();
         }
-        let b = started("b", Arc::new(tempfile::tempdir().expect("folder")), keys);
+        let b = started("b", Arc::new(tempfile::tempdir().expect("folder")), keys, None);
         let key = b.connect.public_key().await;
         let b = b.restarts("b").await;
         assert_eq!(b.connect.public_key().await, key, "with no keyring: {missing}");

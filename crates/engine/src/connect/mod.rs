@@ -12,6 +12,8 @@ mod away_tests;
 mod host;
 mod near;
 #[cfg(test)]
+mod near_tests;
+#[cfg(test)]
 mod own_tests;
 #[cfg(test)]
 mod share_tests;
@@ -50,8 +52,8 @@ pub use away::Moved;
 pub use host::Visit;
 use near::{Heard, Near, Scopes};
 pub use wire::Trouble;
-pub(crate) use wire::{Ear, Mouth};
-use wire::{random, shake};
+use wire::shake;
+pub(crate) use wire::{Ear, Mouth, random, shake_near};
 
 /// This install's own, for as long as its data is on this computer.
 const ID: &str = "connect_id";
@@ -611,7 +613,7 @@ impl Connect {
     }
 
     /// This install's long-term key, which devices that have played here know it by.
-    async fn identity(&self) -> &Identity {
+    pub(crate) async fn identity(&self) -> &Identity {
         self.identity
             .get_or_init(|| async {
                 // By the id: a copy of this folder on another computer is another device.
