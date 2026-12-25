@@ -29,6 +29,7 @@ use crate::{
     toasts::Toasts,
     visualiser, whats_new,
     widgets::{avatar, list, offline},
+    wrapped,
 };
 
 /// Under this wide, a phone's layout: tabs at the bottom, one page at a time. In `sp`, so large text counts as less room.
@@ -242,6 +243,10 @@ impl Window {
         if let Some(sheets) = self.sheets() {
             sheets.open(layer);
         }
+    }
+
+    pub fn is_sheet_open(&self, layer: Layer) -> bool {
+        self.sheets().is_some_and(|sheets| sheets.is_open(layer))
     }
 
     pub fn top_sheet(&self) -> Option<Layer> {
@@ -549,6 +554,7 @@ impl Window {
         now_playing::add(self);
         play_queue::add(self);
         visualiser::add(self);
+        wrapped::follow(self);
     }
 
     fn tell_widths(&self) {

@@ -121,6 +121,8 @@ mod imp {
     #[derive(Default)]
     pub struct TintedPage {
         pub child: RefCell<Option<gtk::Widget>>,
+        /// Drawn over the page's colours, under everything else.
+        pub behind: RefCell<Option<gtk::Widget>>,
         pub ground: Cell<Ground>,
         /// What it's showing, or on its way to.
         pub art: Cell<Option<ArtLook>>,
@@ -156,7 +158,7 @@ mod imp {
 
         fn dispose(&self) {
             self.tint.take();
-            if let Some(child) = self.child.take() {
+            for child in [self.child.take(), self.behind.take()].into_iter().flatten() {
                 child.unparent();
             }
         }
@@ -184,6 +186,13 @@ impl TintedPage {
         child.set_parent(&page);
         page.imp().child.replace(Some(child.clone().upcast()));
         page
+    }
+
+    pub fn set_behind(&self, behind: &impl IsA<gtk::Widget>) {
+        if let Some(before) = self.imp().behind.replace(Some(behind.clone().upcast())) {
+            before.unparent();
+        }
+        behind.insert_after(self, gtk::Widget::NONE);
     }
 
     pub fn set_ground(&self, ground: Ground) {

@@ -24,7 +24,8 @@ use seidr_core::{art_pages::QueuedArt, format::duration, song_clock::SongClock};
 use seidr_engine::{db::Store, queue::Shown};
 use seidr_i18n::tr;
 
-use self::{awake::Awake, lyrics::Pane, place::Place, pulse::Pulse, rest::Rest, stage::Stage};
+pub use self::awake::Awake;
+use self::{ lyrics::Pane, place::Place, pulse::Pulse, rest::Rest, stage::Stage};
 use crate::{
     backend,
     browse::{Held, follow, go, pictures},

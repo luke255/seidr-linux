@@ -21,6 +21,7 @@ use crate::{
     },
     nav,
     widgets::{card, cover::Cover, list, shelf},
+    wrapped,
 };
 
 mod imp {
@@ -205,11 +206,12 @@ impl ListeningCard {
         dim(&p.artist, locked);
         p.bars.set_playing(!first.paused);
         let covers = |id: Option<&String>| id.cloned().into_iter().collect::<Vec<_>>();
-        let corner = from.as_ref().and_then(|p| p.cover_art.as_ref());
+        let drawn = from.as_ref().and_then(|p| wrapped::cover::id(&p.id));
+        let corner = drawn.or_else(|| from.as_ref().and_then(|p| p.cover_art.clone()));
         p.corner.set_visible(from.is_some());
         self.imp().pictures.replace(vec![
             pictures::fill(&p.cover, &covers(song.and_then(|s| s.cover_art.as_ref())), Size::Card),
-            pictures::fill(&p.corner, &covers(corner), Size::Row),
+            pictures::fill(&p.corner, &covers(corner.as_ref()), Size::Row),
         ]);
         cell.set_accessible_label(&who);
         cell.set_accessible_description(&dotted([title, artist, &said]));

@@ -184,7 +184,9 @@ impl Dice {
     fn new(seed: i32) -> Self {
         let (a, b) = (seed as u32, (seed >> 31) as u32);
         let mut dice = Dice([a, b, 0, 0, !a], (a << 10) ^ (b >> 4));
-        (0..64).for_each(|_| drop(dice.next()));
+        for _ in 0..64 {
+            dice.next();
+        }
         dice
     }
 

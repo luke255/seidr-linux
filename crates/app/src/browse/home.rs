@@ -17,6 +17,7 @@ use seidr_core::{
     },
     sort::{ArtistSort, Listed, PlaylistSort, artist_plays},
     star::Starrable,
+    wrapped::Wrapped,
 };
 use seidr_i18n::{compare_names, tr};
 
@@ -32,6 +33,7 @@ use crate::{
     state::Kind,
     widgets::{item::Item, offline, shelf},
     window::Window,
+    wrapped,
 };
 
 /// How many a row shows; See all has the rest.
@@ -45,6 +47,9 @@ struct Home {
     rows: Rows,
     /// Says that nothing's been approved, over whatever there is.
     nothing: gtk::Label,
+    /// To a year they haven't opened yet, and which.
+    invitation: adw::Bin,
+    invited: RefCell<Option<Wrapped>>,
     going: Going,
     shown: RefCell<Shown>,
 }
@@ -86,6 +91,8 @@ pub fn home(window: &Window) -> Page {
         .css_classes(["dimmed"])
         .build();
     body.append(&nothing);
+    let invitation = adw::Bin::builder().visible(false).build();
+    body.append(&invitation);
     let row = |title: &str, see_all: Option<&str>| {
         let store = gio::ListStore::new::<Item>();
         body.append(&shelf::new(title, &store, see_all, None));
@@ -118,6 +125,8 @@ pub fn home(window: &Window) -> Page {
         window: window.downgrade(),
         rows,
         nothing,
+        invitation,
+        invited: RefCell::default(),
         going: Going::default(),
         shown: RefCell::default(),
     });
@@ -149,6 +158,8 @@ pub fn home(window: &Window) -> Page {
     going.keep(follow(library.stars(), move |_| e()));
     going.keep(follow(library.wrapped(), move |_| f()));
     going.keep(follow(library.folders(), move |_| g()));
+    let h = again(Home::invite);
+    going.keep(follow(engine.synced.news(), move |_| h()));
     collection::keep_fresh(&page, &this, |this| &this.going, Which::Home, None, load);
     page
 }
@@ -331,7 +342,22 @@ impl Home {
         self.look(None);
     }
 
+    /// Over the rows, until it's been opened here or on another of their devices.
+    fn invite(&self) {
+        let (Ok(engine), Some(window)) = (backend::engine(), self.window.upgrade()) else { return };
+        let all = engine.library.wrapped().borrow().clone();
+        let new = all.first().filter(|w| wrapped::is_new(&window, w)).cloned();
+        let same = |a: &Wrapped, b: &Wrapped| (a.year, &a.playlist.id) == (b.year, &b.playlist.id);
+        let before = self.invited.replace(new.clone());
+        if before.is_some() == new.is_some() && before.zip(new.clone()).is_none_or(|(a, b)| same(&a, &b)) {
+            return;
+        }
+        self.invitation.set_visible(new.is_some());
+        adw::prelude::BinExt::set_child(&self.invitation, new.map(|w| wrapped::banner::banner(&w)).as_ref());
+    }
+
     fn years(&self) {
+        self.invite();
         let Ok(engine) = backend::engine() else { return };
         let (years, folders) = (engine.library.past_years(), engine.library.folders().borrow().clone());
         let lines: Vec<Line> = years.iter().map(|w| line::playlist(&w.playlist, false, &folders)).collect();

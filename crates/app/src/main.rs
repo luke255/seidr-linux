@@ -24,6 +24,7 @@ mod nav;
 mod now_playing;
 mod outside;
 mod page;
+mod picture_card;
 mod play_queue;
 #[cfg_attr(feature = "gallery", allow(dead_code))]
 mod player;
@@ -43,6 +44,7 @@ mod visualiser;
 mod whats_new;
 mod widgets;
 mod window;
+mod wrapped;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
@@ -64,6 +66,7 @@ fn main() -> glib::ExitCode {
     app.connect_startup(|app| {
         log_to_file();
         backend::start(app);
+        wrapped::look_at_the_date();
         update::watch(app);
         app.add_action_entries([
             gio::ActionEntry::builder("quit")

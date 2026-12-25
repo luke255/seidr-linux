@@ -65,7 +65,7 @@ pub struct Wrapped {
 }
 
 /// The story's pages, in order. One without its numbers is left out.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Page {
     Intro,
     Minutes,

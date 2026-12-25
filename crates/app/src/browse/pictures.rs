@@ -1,5 +1,5 @@
 //! Covers from the server, ready to draw. The engine keeps the files; the last few that were drawn are kept here, so
-//! scrolling back doesn't show them coming in again.
+//! scrolling back doesn't show them coming in again. A Wrapped!'s isn't the server's: it's drawn (`wrapped::cover`).
 
 use std::{cell::RefCell, collections::VecDeque, rc::Rc};
 
@@ -12,6 +12,7 @@ use crate::{
     page::Page,
     theme,
     widgets::{cover::Cover, item::Picture},
+    wrapped::cover::{YearCover, year},
 };
 
 /// Few sizes, so one picture is seldom fetched twice.
@@ -122,6 +123,9 @@ pub async fn persist<T, F: Future<Output = Result<T, Error>>>(get: impl Fn() -> 
 
 /// For an [`Item`](crate::widgets::item::Item).
 pub fn of(id: &str, size: Size) -> Picture {
+    if let Some(year) = year(id) {
+        return Rc::new(move |item| item.set_cover(Some(YearCover::new(year))));
+    }
     let id: Rc<str> = id.into();
     Rc::new(move |item| {
         if let Some(texture) = drawn(&id, size.px()) {
@@ -152,6 +156,10 @@ pub fn get(id: &str, size: Size, f: impl FnOnce(Option<gdk::Texture>) + 'static)
 
 /// Shows these in `cover`: one, or four in a square. What was there stays until they're in.
 pub fn fill(cover: &Cover, ids: &[String], size: Size) -> Held {
+    if let Some(year) = ids.first().and_then(|id| year(id)) {
+        cover.set_paintable(Some(YearCover::new(year)));
+        return go(async {});
+    }
     let (cover, ids) = (cover.downgrade(), ids.to_vec());
     go(async move {
         let each = if ids.len() == 4 { Size::Card } else { size };
@@ -180,6 +188,9 @@ pub fn fill(cover: &Cover, ids: &[String], size: Size) -> Held {
 pub fn show_large(cover: &Cover, ids: &[String]) -> Held {
     let page = fill(cover, ids, Size::Page);
     let [id] = ids else { return page };
+    if year(id).is_some() {
+        return page;
+    }
     let (cover, id) = (cover.downgrade(), id.clone());
     go(async move {
         let _page = page;

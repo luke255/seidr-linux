@@ -8,18 +8,36 @@ use seidr_core::palette::{ArtColours, Format, Look, Mode, SAMPLE_WIDTH, extract,
 
 /// What was read from a picture. It holds for light and dark alike.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct ArtLook(Option<ArtColours>);
+pub struct ArtLook(Of);
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Of {
+    Cover(Option<ArtColours>),
+    /// A year's Wrapped!, which has colours of its own.
+    Year(i32),
+}
 
 impl ArtLook {
     /// For black-and-white art, and where there's no picture but the page never has the app's theme.
-    pub const GREY: Self = Self(None);
+    pub const GREY: Self = Self(Of::Cover(None));
 
     pub fn look(&self, mode: Mode) -> Look {
-        Look::art(self.0.as_ref(), mode)
+        match &self.0 {
+            Of::Cover(colours) => Look::art(colours.as_ref(), mode),
+            // As dark in the light, and as easy to read as it gets.
+            Of::Year(year) => Look::wrapped(&seidr_core::wrapped::year::look(*year), mode.high_contrast),
+        }
+    }
+
+    pub fn wrapped(year: i32) -> Self {
+        Self(Of::Year(year))
     }
 
     pub fn colours(&self) -> Option<&ArtColours> {
-        self.0.as_ref()
+        match &self.0 {
+            Of::Cover(colours) => colours.as_ref(),
+            Of::Year(_) => None,
+        }
     }
 }
 
@@ -93,5 +111,5 @@ pub(super) fn look_of(texture: &gdk::Texture, format: Format) -> Result<ArtLook,
     let packed: Vec<u8> = rgba.chunks(stride).take(height).flat_map(|row| &row[..width * 4]).copied().collect();
     let s = sample(&packed, width, height, format)
         .ok_or_else(|| glib::Error::new(gdk::TextureError::CorruptImage, "an empty picture"))?;
-    Ok(ArtLook(extract(&s.small, Some(&s.fine), SAMPLE_WIDTH)))
+    Ok(ArtLook(Of::Cover(extract(&s.small, Some(&s.fine), SAMPLE_WIDTH))))
 }

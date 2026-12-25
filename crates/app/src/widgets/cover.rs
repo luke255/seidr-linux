@@ -1,9 +1,12 @@
 //! A square (or round) picture: a cover, an artist, a playlist. An icon stands in until there's one, or if there's none.
 
 use std::cell::{Cell, OnceCell, RefCell};
+use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, glib, graphene, subclass::prelude::*};
+
+use crate::wrapped::{Moving, cover::YearCover};
 
 /// How long a picture takes to come in, in ms.
 const FADE: u32 = 200;
@@ -31,6 +34,8 @@ mod imp {
         /// Fading in, and how far that's got.
         pub fade: RefCell<Option<adw::TimedAnimation>>,
         pub seen: Cell<f64>,
+        /// Keeps a picture that moves moving: a Wrapped!'s.
+        pub moving: OnceCell<Rc<Moving>>,
     }
 
     #[glib::object_subclass]
@@ -112,6 +117,17 @@ mod imp {
         }
     }
 
+    fn moving(cover: &super::Cover) -> Rc<Moving> {
+        let weak = cover.downgrade();
+        Moving::new(cover, move |seconds| {
+            let Some(cover) = weak.upgrade() else { return };
+            if let Some(year) = cover.paintable().and_downcast::<YearCover>() {
+                year.advance(seconds);
+                cover.queue_draw();
+            }
+        })
+    }
+
     impl Cover {
         fn set_paintable(&self, paintable: Option<gdk::Paintable>) {
             if *self.paintable.borrow() == paintable {
@@ -119,6 +135,10 @@ mod imp {
             }
             let obj = self.obj();
             let came = paintable.is_some();
+            let moves = paintable.as_ref().is_some_and(|p| p.is::<YearCover>());
+            if moves || self.moving.get().is_some() {
+                self.moving.get_or_init(|| moving(&obj)).set_on(moves);
+            }
             // One that took a while fades in. One that was here already, or takes another's place, is just there.
             let late = self.paintable.replace(paintable).is_none() && came && obj.is_mapped();
             if let Some(fade) = self.fade.take() {
@@ -188,6 +208,16 @@ impl Cover {
             cover.set_halign(gtk::Align::Center);
         }
         cover
+    }
+
+    /// A Wrapped!'s straight on the page, with no edge: what runs off it fades out this far beyond the square, in 600ths.
+    pub fn set_spill(&self, spill: Option<f32>) {
+        if let Some(year) = self.paintable().and_downcast::<YearCover>() {
+            year.set_spill(spill);
+            self.set_overflow(if spill.is_some() { gtk::Overflow::Visible } else { gtk::Overflow::Hidden });
+            if spill.is_some() { self.add_css_class("bare") } else { self.remove_css_class("bare") }
+            self.queue_draw();
+        }
     }
 }
 
