@@ -44,9 +44,9 @@ fn watch<W: IsA<gtk::Widget>>(window: &Window, of: &W, show: impl Fn(&W, Option<
 pub fn add(window: &Window) {
     watch(window, window, |window, clean| {
         if clean.is_none() {
-            return window.remove_action("clean-mode");
+            return window.drop_action("clean-mode");
         }
-        if window.has_action("clean-mode") {
+        if window.own_action("clean-mode").is_some() {
             return;
         }
         let toggle = gio::ActionEntry::builder("clean-mode");

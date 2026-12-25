@@ -49,8 +49,6 @@ pub fn start(app: &adw::Application) {
     background::start(app, &engine);
     by_name::start(app);
     downloads::ask::start(app, &engine);
-    let love = gio::ActionEntry::builder("love").activate(|app: &adw::Application, _, _| love(app)).build();
-    app.add_action_entries([love]);
     // Before any of it's drawn: whether it may be shown depends on when it was paused.
     let mut shown = engine.queue.watch();
     let app = app.downgrade();
@@ -61,7 +59,11 @@ pub fn start(app: &adw::Application) {
             if was && !playing {
                 OUTSIDE.with(|o| o.paused.set(Some(boottime())));
                 // By then it may be nobody's to go on with.
-                glib::timeout_add_local_once(PAUSED + Duration::from_secs(1), refresh);
+                let app = app.clone();
+                glib::timeout_add_local_once(PAUSED + Duration::from_secs(1), move || {
+                    refresh();
+                    app.upgrade().iter().for_each(background::say_again);
+                });
             }
             was = playing;
             let Some(app) = app.upgrade() else { return };
@@ -102,13 +104,11 @@ fn current(app: &adw::Application, engine: &Engine) -> Option<Entry> {
 }
 
 /// The current song's heart, on or off. The guest can't.
-fn love(app: &adw::Application) {
+fn love(window: &Window) {
     let Ok(engine) = backend::engine() else { return };
     let who = engine.in_use().borrow().now().cloned();
     let guest = who.as_ref().is_none_or(|w| w.id().is_none() || w.login.guest);
-    if who.is_some_and(|w| w.login.guest)
-        && let Some(window) = app.active_window().and_downcast::<Window>()
-    {
+    if who.is_some_and(|w| w.login.guest) {
         window.toasts().say(tr!(common_read_only_guest));
     }
     let Some(song) = engine.queue.current_song().filter(|_| !guest) else { return };
@@ -118,8 +118,10 @@ fn love(app: &adw::Application) {
     engine.spawn(async move { library.set_loved(&song, on).await }).detach();
 }
 
-/// Ctrl+Left and Ctrl+Right, ahead of the pages: a grid would take them. In a text box they move by a word.
+/// Love (Ctrl+L), and Ctrl+Left and Ctrl+Right, ahead of the pages: a grid would take them. In a text box they move by a word.
 pub fn attend(window: &Window) {
+    let love = gio::ActionEntry::builder("love").activate(|window: &Window, _, _| love(window)).build();
+    window.add_action_entries([love]);
     let keys = gtk::ShortcutController::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     for (trigger, does) in [("<Control>Left", "win.previous"), ("<Control>Right", "win.next")] {

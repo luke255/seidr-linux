@@ -87,7 +87,7 @@ fn close_button() -> gtk::Button {
 
 /// The heart, for the song that's on. Not for the guest, who can't.
 fn heart(window: &Window) -> gtk::Button {
-    let heart = round("seidr-heart-symbolic", tr!(menu_love), "app.love");
+    let heart = round("seidr-heart-symbolic", tr!(menu_love), "win.love");
     let state = window.state();
     let look = glib::clone!(
         #[weak]

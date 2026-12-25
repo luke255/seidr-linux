@@ -89,7 +89,7 @@ fn add_actions(window: &Window, bar: &Rc<Bar>) {
         seek,
     ]);
     for name in ["play-pause", "next", "previous", "seek"] {
-        if let Some(action) = window.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+        if let Some(action) = window.own_action(name) {
             window.state().playing().bind_property("queued", &action, "enabled").sync_create().build();
         }
     }

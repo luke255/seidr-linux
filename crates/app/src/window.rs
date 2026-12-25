@@ -36,6 +36,10 @@ const NARROW: f64 = 600.0;
 /// From this wide, a page opens beside its tab's first one: 720 for the two, and the side bar.
 const TWO_PANES: f64 = 920.0;
 
+/// The `win.` actions for anybody: the picker, a lock's code and the rest of the way in have these. **Every other one is taken
+/// off the window until somebody's in**, whoever adds it and whenever: keys, menus and other programs find nothing to press.
+const FOR_ANYBODY: [&str; 4] = ["back", "shortcuts", "whats-new", "about"];
+
 type OnceIn = Box<dyn FnOnce(&Window)>;
 
 mod imp {
@@ -63,6 +67,8 @@ mod imp {
         pub once_in: RefCell<Option<OnceIn>>,
         pub start_back: RefCell<Option<Rc<dyn Fn()>>>,
         pub shell: OnceCell<Shell>,
+        /// The actions that aren't for anybody, while nobody's in.
+        pub away: RefCell<Vec<gio::SimpleAction>>,
         /// The tab that was already on before the press being handled.
         pub settled: Cell<Option<Tab>>,
         pub who: RefCell<Option<String>>,
@@ -84,6 +90,7 @@ mod imp {
             let window = self.obj();
             self.outer.add_named(&self.toasts.over(&self.start), Some("start"));
             window.set_content(Some(&self.outer));
+            window.guard_actions();
             window.add_actions();
             window.listen();
             self.state.connect_account_notify(glib::clone!(
@@ -310,11 +317,46 @@ impl Window {
     /// What's only for somebody who's in.
     fn look_open(&self) {
         let open = self.is_open();
-        for name in ["tab", "search", "refresh", "settings", "library", "who", "sign-out"] {
-            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
-                action.set_enabled(open);
+        if open {
+            for action in self.imp().away.take() {
+                self.add_action(&action);
             }
+        } else {
+            self.list_actions().iter().for_each(|name| self.put_away(name));
         }
+    }
+
+    /// One that's added while nobody's in waits too.
+    fn guard_actions(&self) {
+        self.connect_action_added(None, |window, name| {
+            if !window.is_open() {
+                window.put_away(name);
+            }
+        });
+    }
+
+    fn put_away(&self, name: &str) {
+        if FOR_ANYBODY.contains(&name) {
+            return;
+        }
+        if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+            let mut away = self.imp().away.borrow_mut();
+            away.retain(|a| a.name() != name);
+            away.push(action);
+        }
+        self.remove_action(name);
+    }
+
+    /// An action of the window's, whether or not anybody's in: to switch it on and off, never to run it.
+    pub fn own_action(&self, name: &str) -> Option<gio::SimpleAction> {
+        let away = || self.imp().away.borrow().iter().find(|a| a.name() == name).cloned();
+        self.lookup_action(name).and_downcast().or_else(away)
+    }
+
+    /// Takes one off for good.
+    pub fn drop_action(&self, name: &str) {
+        self.imp().away.borrow_mut().retain(|a| a.name() != name);
+        self.remove_action(name);
     }
 
     fn account_changed(&self) {
@@ -595,7 +637,6 @@ impl Window {
             simple("sign-out", accounts::ask_to_sign_out),
             simple("about", |window| about::dialog().present(Some(window))),
         ]);
-        self.look_open();
         // Nobody, or a guest, has none to make.
         self.state().connect_account_notify(glib::clone!(
             #[weak(rename_to = window)]
@@ -605,7 +646,7 @@ impl Window {
         self.look_new();
         // Nothing in the queue, nothing to open.
         for name in ["now-playing", "queue"] {
-            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+            if let Some(action) = self.own_action(name) {
                 self.state().playing().bind_property("queued", &action, "enabled").sync_create().build();
             }
         }
@@ -623,7 +664,7 @@ impl Window {
 
     fn look_new(&self) {
         let can = matches!(self.state().kind(), Some(Kind::GrownUp | Kind::Kid));
-        if let Some(action) = self.lookup_action("new-playlist").and_downcast::<gio::SimpleAction>() {
+        if let Some(action) = self.own_action("new-playlist") {
             action.set_enabled(can);
         }
     }

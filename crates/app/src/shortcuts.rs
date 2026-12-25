@@ -45,7 +45,7 @@ const SECTIONS: &[(Msg, &[Shortcut])] = &[
             Shortcut { title: msg::player_previous, keys: &["<Control>Left"], does: Elsewhere },
             Shortcut { title: msg::player_next, keys: &["<Control>Right"], does: Elsewhere },
             Shortcut { title: msg::clean_pill, keys: &["<Control><Shift>k"], does: Action("win.clean-mode") },
-            Shortcut { title: msg::menu_love, keys: &["<Control>l"], does: Action("app.love") },
+            Shortcut { title: msg::menu_love, keys: &["<Control>l"], does: Action("win.love") },
             Shortcut { title: msg::lyrics_earlier, keys: &["<Alt>Up"], does: Elsewhere },
             Shortcut { title: msg::lyrics_later, keys: &["<Alt>Down"], does: Elsewhere },
             Shortcut { title: msg::queue_remove, keys: &["Delete"], does: Elsewhere },
@@ -99,7 +99,7 @@ fn there(window: &Window, shortcut: &Shortcut) -> bool {
         Elsewhere => return true,
     };
     match name.split("::").next().and_then(|name| name.split_once('.')) {
-        Some(("win", name)) => window.has_action(name),
+        Some(("win", name)) => window.own_action(name).is_some(),
         Some(("app", name)) => {
             window.application().is_some_and(|app| gio::prelude::ActionGroupExt::has_action(&app, name))
         }

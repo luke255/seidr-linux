@@ -93,7 +93,7 @@ fn each<T: 'static>(app: &adw::Application, mut news: watch::Receiver<T>, f: fn(
             let (Some(app), Ok(engine)) = (app.upgrade(), backend::engine()) else { return };
             f(&app);
             if app.windows().is_empty() {
-                say(&engine);
+                say(&app, &engine);
             }
         }
     });
@@ -134,8 +134,9 @@ fn closed(app: &adw::Application) {
         // The window may be open again by now.
         let Some(app) = app.upgrade().filter(|a| a.windows().is_empty()) else { return };
         if allowed {
-            SAID.take();
-            say(&engine);
+            // Whatever that was, it is to be said again, or taken back.
+            SAID.replace("?".into());
+            say(&app, &engine);
         } else {
             engine.queue.pause();
             drop(engine);
@@ -157,14 +158,26 @@ pub async fn look_again(engine: &Engine) -> bool {
     can(engine) || asked(engine).await
 }
 
+/// Whether what it's paused at may still be told may have changed.
+pub fn say_again(app: &adw::Application) {
+    if let Ok(engine) = backend::engine()
+        && app.windows().is_empty()
+    {
+        say(app, &engine);
+    }
+}
+
 /// What it's doing, for the desktop's list of apps in the background.
-fn say(engine: &Engine) {
-    let shown = engine.queue.shown();
-    let song = shown.queue.current().filter(|_| shown.playing || coming(engine).is_none());
+fn say(app: &adw::Application, engine: &Engine) {
+    let playing = engine.queue.shown().playing;
+    // Nothing of what's behind a lock.
+    let song = super::current(app, engine).filter(|_| playing || coming(engine).is_none());
     let status = match (song, coming(engine)) {
         (Some(song), _) => tr!(background_playing, song = song.title.as_str()),
         (None, Some(left)) => tr!(notif_downloading, count = left),
-        (None, None) => return,
+        // What it said before may be behind a lock by now.
+        (None, None) if SAID.with_borrow(String::is_empty) => return,
+        (None, None) => String::new(),
     };
     if SAID.replace(status.clone()) != status {
         engine.spawn(async move { background::say(&status).await }).detach();
