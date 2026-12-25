@@ -68,6 +68,12 @@ fn started(name: &str, dir: Arc<tempfile::TempDir>, keys: Arc<FakeKeys>) -> Devi
 }
 
 impl Device {
+    /// Another device that says it's `other`: anybody near can read its id.
+    pub async fn poses_as(self, other: &Device) -> Device {
+        self.prefs.set(Store::Device, ID, Some(other.connect.id()));
+        self.restarts("poser").await
+    }
+
     /// Seiðr's quit there, and started again.
     pub async fn restarts(self, name: &str) -> Device {
         let Device { e, dir, keys, .. } = self;
@@ -101,8 +107,15 @@ impl Device {
             .await;
     }
 
-    /// `other`, as this one sees it.
+    /// `other`, as this one sees it, having had its key compared before.
     pub async fn sees(&self, other: &Device) -> Peer {
+        let peer = self.finds(other).await;
+        self.connect.knows(&other.connect).await;
+        peer
+    }
+
+    /// `other`, as this one sees it, never met before.
+    pub async fn finds(&self, other: &Device) -> Peer {
         self.ready().await;
         other.ready().await;
         self.connect.meet(&other.connect);
@@ -462,7 +475,7 @@ async fn one_thats_changed_its_key_is_asked_about() {
     assert!(a.connect.dial(&peer, false, None, false).await.expect("reached").is_some());
     a.prefs.set(Store::Device, &Connect::host_key_name(&peer), Some("something else"));
     let e = a.connect.dial(&peer, false, None, false).await.err().expect("refused");
-    assert!(matches!(e, Trouble::KeyChanged), "{e:?}");
+    assert!(matches!(e, Trouble::KeyUnknown), "{e:?}");
     let mut check = a.connect.check();
     let yes = async {
         let check = check.wait_for(Option::is_some).await.expect("asked").clone().expect("asked");
@@ -473,6 +486,21 @@ async fn one_thats_changed_its_key_is_asked_about() {
     assert!(line.expect("reached").is_some());
     // And that's remembered.
     assert!(a.connect.dial(&peer, false, None, false).await.expect("reached").is_some());
+}
+
+// CON-018
+#[tokio::test(flavor = "multi_thread")]
+async fn it_has_the_same_key_after_a_restart_keyring_or_not() {
+    for missing in [false, true] {
+        let keys = FakeKeys::open();
+        if missing {
+            keys.missing();
+        }
+        let b = started("b", Arc::new(tempfile::tempdir().expect("folder")), keys);
+        let key = b.connect.public_key().await;
+        let b = b.restarts("b").await;
+        assert_eq!(b.connect.public_key().await, key, "with no keyring: {missing}");
+    }
 }
 
 /// Its own devices only: what a stranger says of anyone's settings goes nowhere.

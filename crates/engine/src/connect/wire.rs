@@ -21,8 +21,8 @@ pub enum Trouble {
     Unexpected,
     /// Nobody's signed in here.
     NobodyHere,
-    /// It isn't the device it was, and nobody's to be asked.
-    KeyChanged,
+    /// It isn't known by that key, and nobody's to be asked.
+    KeyUnknown,
 }
 
 impl fmt::Display for Trouble {
@@ -34,7 +34,7 @@ impl fmt::Display for Trouble {
             Trouble::Line(e) => e.fmt(f),
             Trouble::Unexpected => f.write_str("it said something else than what comes next"),
             Trouble::NobodyHere => f.write_str("nobody's signed in here"),
-            Trouble::KeyChanged => f.write_str("its key has changed"),
+            Trouble::KeyUnknown => f.write_str("it isn't known by that key"),
         }
     }
 }

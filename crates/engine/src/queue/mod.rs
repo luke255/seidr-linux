@@ -281,7 +281,7 @@ impl Queue {
         let player = self.player();
         let mut now = player.now().borrow().clone();
         let mut i = lock(&self.inside);
-        self.catch_up(&mut i, &now);
+        let moved = self.catch_up(&mut i, &now);
         if i.going.is_some() {
             // It hasn't got to the last one yet, so whether it plays is what it was told, not what it says.
             now.playing = self.shown.borrow().playing;
@@ -294,7 +294,14 @@ impl Queue {
             _ => self.place(&i),
         };
         match tell {
-            Tell::Nothing => return out,
+            Tell::Nothing => {
+                if moved {
+                    // Whoever looks next won't see that it has.
+                    self.show(&i, &now, true);
+                    self.save(&i, true);
+                }
+                return out;
+            }
             Tell::Line => player.line(i.line()),
             Tell::Load { from, play } => {
                 i.go();

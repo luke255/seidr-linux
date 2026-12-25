@@ -1241,7 +1241,7 @@ CON-014	built	C1-connect	engine connect/tests.rs: connect.around()
 CON-015	built	C1-connect	core keys vectors; worked out on a worker thread
 CON-016	built	C1-connect	engine connect/tests.rs: kept beside the login by login id, removed by forget. driver: gone from the secrets file after signing out
 CON-017	built	C1-connect	settled() waits; answered and dialled lines both go through it
-CON-018	built	C1-connect	engine connect/tests.rs for the fingerprint; the key is a secret under this id. Restart with a real keyring not tried
+CON-018	built	C1-connect	engine connect/tests.rs for the fingerprint; the key is a secret under this id. Restart with a real keyring not tried. Kept with no keyring too since 46fa0e5: tests.rs it_has_the_same_key_after_a_restart_keyring_or_not
 CON-019	built	C1-connect	core vectors; wire.rs over TCP both ways between two apps. Not against a phone
 CON-019	checked	check-connect	Hostile device in the app: random bytes, a junk frame, a huge length, a flipped bit and a replayed op each close the line; the replayed one isn't done twice
 CON-020	built	C1-connect	core line tests; wire.rs reads through Opener
@@ -1255,8 +1255,7 @@ CON-025	blocked	C1-connect	Waiting for C5 (shared queues). Done: Handshake::dial
 CON-026	built	C1-connect	core Hello tests; sign_in checks KIDS, the prompt SIGN_IN_PROMPT. SESSION is for C2 to check
 CON-027	built	C1-connect	core messages vectors and fuzz
 CON-028	built	C1-connect	engine connect/tests.rs and synced: tell_mine sends each settings change, taken only over the own-account line. Android's Own note is C4's
-CON-066	built	C1-connect	engine connect/tests.rs one_thats_changed_its_key_is_asked_about
-CON-066	checked	check-connect	Pretend TV: trusted the first time; with another key, a code on screen, and after Cancel it had been sent only the hello
+CON-066	built	C1-connect	Otherwise than on Android: the first time asks for the code too, not only a changed key. away_tests.rs a_strangers_device_is_asked_about_once, tests.rs one_thats_changed_its_key_is_asked_about. Changed by fix-connect in c741fd5 and 18a3725, to be checked again
 CON-067	built	C1-connect	driver, two sessions on nd.py: both dialogs; the 120 s end in engine connect/tests.rs
 CON-067	checked	check-connect	Pretend TV: trusted the first time; with another key, a code on screen, and after Cancel it had been sent only the hello
 CON-068	built	C1-connect	connect::words; Unreachable, WrongAccount and HasChanged by Connect::why. The ones for playing are said by C2
@@ -1367,7 +1366,7 @@ CON-155	built	C1-connect	core discovery reads h; none is advertised
 CON-156	built	C1-connect	core messages vectors for minimal JSON; connect_sender sends a minimal Guest. Neither the bridge nor Home Assistant tried
 CON-160	built	C1-connect	engine connect/tests.rs: connect.names() goes to shared_log
 CON-163	built	C1-connect	core line.rs answers with the other magic; engine connect/tests.rs, driver
-CON-164	built	C2-connect	engine connect/away_tests.rs picks_up; C1's for the answering side
+CON-164	built	C2-connect	engine connect/away_tests.rs it_plays_on_when_seidr_quits_here, one_that_poses_as_her_own_device_is_sent_nothing. Otherwise than on Android, where one never met is trusted: an own device's key is asked for (SLG1) as soon as it has answered SLC2, and it's called by SLG1 only once known by that key, by SLC2 until then; any other key is sent nothing. Fixed in c741fd5 and 18a3725, to be checked again
 SET-016	built	C1-connect	driver: green, then red
 SET-031	built	C1-connect	driver, two sessions on nd.py: default off, not synced, not for kids or the guest
 SYN-160	built	recheck	Fixed in 3e29687
@@ -1488,7 +1487,7 @@ CON-046	checked	check-connect	What a pretend TV was sent: a kid's mix of 30 arri
 CON-047	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent
 CON-047	checked	check-connect	Alice's 204 songs on a pretend TV: clean mode on left it 21, all approved; off again, the rest were put back round them
 CON-048	built	C2-connect	driver: MPRIS, Now Playing and the queue drive it; engine connect/away_tests.rs
-CON-049	blocked	check-connect	After a lost line comes back, Next can leave the old song on screen while the other device plays the next, until something else changes. Under load, away_tests it_goes_back_to_a_line_thats_lost ("shown"), 2 of 695 runs; none in 1106 with queue/mod.rs:278's dropped result shown at :291
+CON-049	blocked	fix-connect	Fixed in b11737f, to be checked again: a change to the queue that was first to see the other device had gone on kept it to itself, and the old song stayed. away_tests.rs what_it_has_gone_on_to_is_shown_whoever_sees_it_first
 CON-050	built	C2-connect	engine remote.rs tests
 CON-051	built	C2-connect	core queue/remote.rs told_apart, tested
 CON-052	built	C2-connect	the volume keys stay the computer's; Ctrl+Up and Down, the slider and MPRIS set the other's: driver, docs/UI.md

@@ -67,6 +67,8 @@ const PORT: &str = "connect_port";
 const DIAL: Duration = Duration::from_secs(3);
 /// Three of the other side's missed reports.
 const READ: Duration = Duration::from_secs(15);
+const LEARN_TRIES: u32 = 5;
+const LEARN_AGAIN: Duration = Duration::from_secs(2);
 /// For someone to compare a code.
 const CHECK: Duration = Duration::from_secs(120);
 /// For someone to allow a sign-in there (90 s), and their server to answer.
@@ -276,6 +278,8 @@ struct Dialled {
     mouth: Mouth,
     ear: Ear,
     hello: Hello,
+    /// Where it answered, if it's one of this account's: it has shown it knows its key.
+    own: Option<SocketAddr>,
 }
 
 pub(crate) struct Parts {
@@ -644,13 +648,12 @@ impl Connect {
                 if let Some(old) = old.and_then(|k| Identity::from_pkcs8(&BASE64.decode(k.expose()).ok()?)) {
                     return old;
                 }
-                let new = loop {
-                    if let Some(new) = Identity::new(&random()) {
-                        break new;
-                    }
-                };
-                // With the keyring shut there may be one in it: this is only until it's open.
-                if let (Ok(_), Some(secrets), Some(der)) = (&kept, &secrets, new.to_pkcs8()) {
+                let new = fresh();
+                // With the keyring shut there may be one in it: this is only until it's open. Unless nothing's ever been kept
+                // there, or with no keyring at all this would be another device at every start.
+                if let (Some(secrets), Some(der)) = (&secrets, new.to_pkcs8())
+                    && (kept.is_ok() || !secrets.may_hold())
+                {
                     secrets.put(&name, &Secret::new(BASE64.encode(&*der))).await;
                 }
                 new
@@ -776,6 +779,13 @@ impl Connect {
         self.hear(&self.speakers, Heard::Is(format!("{:?}", found.txt), found, vec![]));
     }
 
+    /// As if `other`'s code had been compared before.
+    #[cfg(test)]
+    pub(crate) async fn knows(&self, other: &Connect) {
+        let key = keys::fingerprint(other.identity().await.public());
+        self.p.prefs.set(Store::Device, &format!("connect_host:{}", other.id), Some(&key));
+    }
+
     /// A line to `device`, whose queue this one's in as `session`, if it's on this network. `key`: what its list on the
     /// server says is its own. None if it isn't, or won't have it: the server carries on.
     pub(crate) async fn dial_share(&self, device: &str, session: &str, key: &[u8]) -> Option<(Mouth, Ear)> {
@@ -815,14 +825,40 @@ impl Connect {
         format!("connect_host:{}", peer.id)
     }
 
-    /// Whether it isn't who it was: something may be posing as it to be sent a login. One never met is taken on trust.
-    fn has_changed(&self, peer: &Peer, host_key: &[u8]) -> bool {
-        let known = self.p.prefs.get(Store::Device, &Self::host_key_name(peer));
-        known.is_some_and(|known| known != keys::fingerprint(host_key))
+    /// The key it's known by, if it's been met: its id is in its advert, so anything near can say it's that device, to be
+    /// sent a login.
+    fn known_key(&self, peer: &Peer) -> Option<String> {
+        self.p.prefs.get(Store::Device, &Self::host_key_name(peer))
     }
 
-    /// Calls `peer` and says hello. If it's a guest's and its key has changed, or for `signs_in`, somebody compares a code
-    /// first; with `ask` false that fails instead. None: they didn't confirm it.
+    /// Remembers the key of one of this account's own devices, which its handshake doesn't say. While it plays for this
+    /// one it has to be called as a stranger's ([`Connect::whereabouts`]), and then only its key tells it from another.
+    /// It's asked for `at` the address where it has just shown it knows the account, while `is_there`. One that's known
+    /// by another key stays so: for that, somebody compares a code.
+    async fn learn_key(&self, peer: &Peer, at: SocketAddr, is_there: impl Fn() -> bool) {
+        for _ in 0..LEARN_TRIES {
+            if self.known_key(peer).is_some() || !is_there() {
+                return;
+            }
+            let ask = async { shake(TcpStream::connect(at).await?, Handshake::dial_guest(fresh(), random())).await };
+            match tokio::time::timeout(READ, ask).await.unwrap_or(Err(Trouble::Late)) {
+                Ok((.., With::Guest { host_key, .. })) if is_there() && self.known_key(peer).is_none() => {
+                    return self.remember(peer, &host_key);
+                }
+                Ok(_) => {}
+                // It may still be putting away whoever used it.
+                Err(e) => log::info!("couldn't ask one of this person's devices for its key: {e}"),
+            }
+            tokio::time::sleep(self.p.pace.of(LEARN_AGAIN)).await;
+        }
+    }
+
+    fn remember(&self, peer: &Peer, host_key: &[u8]) {
+        self.p.prefs.set(Store::Device, &Self::host_key_name(peer), Some(&keys::fingerprint(host_key)));
+    }
+
+    /// Calls `peer` and says hello. If it's a guest's and its key isn't the one it's known by, or for `signs_in`, somebody
+    /// compares a code first; with `ask` false that fails instead. None: they didn't confirm it.
     async fn dial(
         &self,
         peer: &Peer,
@@ -833,34 +869,31 @@ impl Connect {
         let posture = self.settled().await;
         let account = posture.account().ok_or(Trouble::NobodyHere)?;
         let stream = self.reach(peer).await?;
+        let own = if peer.guest { None } else { Some(stream.peer_addr()?) };
         let greet = async {
             let handshake = if peer.guest {
-                let fresh = loop {
-                    if let Some(fresh) = Identity::new(&random()) {
-                        break fresh;
-                    }
-                };
-                Handshake::dial_guest(fresh, random())
+                Handshake::dial_guest(fresh(), random())
             } else {
                 Handshake::dial_account(account, random())
             };
             let (mut mouth, mut ear, with) = shake(stream, handshake).await?;
             let guest = if let With::Guest { host_key, code } = with { Some((host_key, code)) } else { None };
             // Signing in always shows it: that leaves the password there for good.
-            let check = guest.as_ref().is_some_and(|(key, _)| signs_in.is_some() || self.has_changed(peer, key));
+            let is_known = |key: &[u8]| self.known_key(peer).is_some_and(|known| known == keys::fingerprint(key));
+            let check = guest.as_ref().is_some_and(|(key, _)| signs_in.is_some() || !is_known(key));
             if check && !ask {
-                return Err(Trouble::KeyChanged);
+                return Err(Trouble::KeyUnknown);
             }
             mouth.say(&Message::Hello(self.hello(check, visit))).await?;
             let Message::Hello(hello) = ear.next().await? else { return Err(Trouble::Unexpected) };
-            Ok((Dialled { mouth, ear, hello }, guest, check))
+            Ok((Dialled { mouth, ear, hello, own }, guest, check))
         };
         let (mut line, guest, check) = tokio::time::timeout(READ, greet).await.unwrap_or(Err(Trouble::Late))?;
         let Some((host_key, code)) = guest else { return Ok(Some(line)) };
         if check && !self.compare(peer, code, signs_in, &mut line.ear).await? {
             return Ok(None);
         }
-        self.p.prefs.set(Store::Device, &Self::host_key_name(peer), Some(&keys::fingerprint(&host_key)));
+        self.remember(peer, &host_key);
         Ok(Some(line))
     }
 
@@ -1150,6 +1183,15 @@ fn reachable(mut peer: Peer, scopes: &Scopes) -> Peer {
 fn own_addresses() -> Vec<String> {
     let all = if_addrs::get_if_addrs().inspect_err(|e| log::warn!("this computer's addresses can't be read: {e}"));
     all.unwrap_or_default().iter().map(|i| i.ip().to_string()).collect()
+}
+
+/// A new key pair. Not every 32 bytes are one.
+fn fresh() -> Identity {
+    loop {
+        if let Some(new) = Identity::new(&random()) {
+            return new;
+        }
+    }
 }
 
 /// An address as [`Peer::hosts`] has it, which may name its network's number after a `%`.

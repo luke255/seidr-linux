@@ -268,7 +268,14 @@ async fn a_kid_has_what_their_own_grown_up_approved() {
         e.kids.rules_of(&e.in_use().borrow().account.clone().unwrap()).is_some_and(|r| r.lists().pictures.len() == 2)
     })
     .await;
-    assert!(l.cover("pl-own_1", 100).await.is_ok());
+    // The library has them a moment after.
+    let shown = async {
+        while l.cover("pl-own_1", 100).await == Err(Error::Hidden) {
+            tokio::task::yield_now().await;
+        }
+        l.cover("pl-own_1", 100).await
+    };
+    assert!(tokio::time::timeout(std::time::Duration::from_secs(5), shown).await.expect("shown").is_ok());
 }
 
 // ACC-103, ACC-104, ACC-119, ACC-120
@@ -379,6 +386,7 @@ async fn a_kids_music_elsewhere_is_only_whats_approved() {
         peer().is_some()
     })
     .await;
+    e.connect.knows(&b.connect).await;
     assert!(e.queue.start(&from_server("axbtc"), Some(0), &Context::default(), Some(false)));
     assert_eq!(e.connect.play_on(peer()).await, crate::connect::Moved::Done);
     until("there", || queued(&b) == "abc").await;

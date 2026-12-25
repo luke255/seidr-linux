@@ -3,12 +3,15 @@
 use std::collections::HashSet;
 
 use seidr_core::connect::RemoteOp;
+use seidr_core::connect::message::{QueueEntry, READY, State};
 use seidr_core::queue::Context;
 use seidr_core::server::model::Song;
 
 use super::away::Moved;
 use super::tests::{Device, answer, device, silence};
 use super::*;
+use crate::queue::Whose;
+use crate::remote::Remote;
 use crate::sound::Player;
 use crate::testing::{Answer, Asked, Server, until};
 
@@ -238,4 +241,100 @@ async fn what_may_not_play_here_isnt_sent() {
     assert_eq!(a.connect.checked(set("aby", 2, 5000)), Some(set("ab", 0, 0)));
     assert_eq!(a.connect.checked(set("yy", 0, 0)), None);
     assert_eq!(a.connect.checked(RemoteOp::Add { index: 0, entries: vec![entry("y")] }), None);
+}
+
+/// The key `a` knows `peer` by.
+fn key_of(a: &Device, peer: &Peer) -> Option<String> {
+    a.prefs.get(Store::Device, &Connect::host_key_name(peer))
+}
+
+/// Says whether the next code matches.
+async fn compares(a: &Device, yes: bool) {
+    until("asked", || a.connect.check().borrow().is_some()).await;
+    a.connect.check().borrow().as_ref().expect("asked").answer.give(yes);
+}
+
+// CON-164
+#[tokio::test(flavor = "multi_thread")]
+async fn one_that_poses_as_her_own_device_is_sent_nothing() {
+    let server = Server::start(long).await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    b.sign_in(&server.url(), "ann").await;
+    let peer = a.finds(&b).await;
+    assert!(!peer.guest && key_of(&a, &peer).is_none());
+    assert!(a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
+    // Nothing's asked: it has shown it knows the account.
+    assert_eq!(a.connect.play_on(Some(peer.clone())).await, Moved::Done);
+    agree("there", &a, &b).await;
+    until("its key's known", || key_of(&a, &peer).is_some()).await;
+    let known = key_of(&a, &peer);
+    let poser = device("poser").poses_as(&b).await;
+    poser.ready().await;
+    for met in [true, false] {
+        if !met {
+            a.prefs.set(Store::Device, &Connect::host_key_name(&peer), None);
+        }
+        a.connect.meet(&poser.connect);
+        a.connect.cut_off();
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert!(poser.connect.visit().borrow().is_none(), "sent the login, met: {met}");
+        assert!(a.connect.plays_on().borrow().is_some(), "taken for over, met: {met}");
+        // The real one again, with nobody asked.
+        a.connect.meet(&b.connect);
+        a.connect.look(true);
+        a.queue.next();
+        agree("driven again", &a, &b).await;
+        assert!(a.connect.check().borrow().is_none());
+        a.connect.look(false);
+    }
+    // Nor when it's picked, unless somebody says its code is right.
+    a.prefs.set(Store::Device, &Connect::host_key_name(&peer), known.as_deref());
+    assert_eq!(a.connect.play_on(None).await, Moved::Done);
+    let posing = a.finds(&poser).await;
+    let (moved, ()) = tokio::join!(a.connect.play_on(Some(posing)), compares(&a, false));
+    assert_eq!(moved, Moved::Not(None));
+    assert!(poser.connect.visit().borrow().is_none() && key_of(&a, &peer) == known);
+}
+
+// CON-066
+#[tokio::test(flavor = "multi_thread")]
+async fn a_strangers_device_is_asked_about_once() {
+    let server = Server::start(long).await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = a.finds(&b).await;
+    assert!(a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
+    for yes in [false, true] {
+        let (moved, ()) = tokio::join!(a.connect.play_on(Some(peer.clone())), compares(&a, yes));
+        assert_eq!((moved, key_of(&a, &peer).is_some()), (if yes { Moved::Done } else { Moved::Not(None) }, yes));
+        assert_eq!(b.connect.visit().borrow().is_some(), yes);
+    }
+    assert_eq!(a.connect.play_on(None).await, Moved::Done);
+    b.left().await;
+    assert_eq!(a.connect.play_on(Some(peer)).await, Moved::Done);
+}
+
+/// Whoever changes the queue next may be the first to see that the other device has gone on.
+// CON-049
+#[tokio::test(flavor = "multi_thread")]
+async fn what_it_has_gone_on_to_is_shown_whoever_sees_it_first() {
+    let a = device("a");
+    let ids: String = ('a'..='z').collect();
+    let entry = |id: char| QueueEntry { duration: 100, ..QueueEntry::new(format!("{id}|1"), id, id) };
+    let said = State {
+        queue: Some(ids.chars().map(entry).collect()),
+        play_when_ready: true,
+        playback_state: READY,
+        ..State::default()
+    };
+    let remote = Arc::new(Remote::new(Box::new(|_, _| Some(1)), Duration::from_secs(60), false));
+    remote.heard(said);
+    a.queue.go_away(remote.clone(), remote.as_said(), Whose::Own);
+    for id in ids.chars().skip(1) {
+        remote.next();
+        // Nothing to take out.
+        assert!(!a.queue.remove("none"));
+        until("shown", || current(&a) == id.to_string()).await;
+    }
 }

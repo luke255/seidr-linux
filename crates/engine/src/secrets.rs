@@ -171,6 +171,11 @@ impl Secrets {
         Ok(found.and_then(|item| item.secret().as_str().map(Secret::new)))
     }
 
+    /// Whether something may be in the keyring's file, readable or not. If not, [`Unread`] hides nothing that would be lost.
+    pub(crate) fn may_hold(&self) -> bool {
+        self.path().try_exists().unwrap_or(true)
+    }
+
     /// The same, if it's to be had without waiting for the keyring. None says nothing about whether it was saved.
     pub(crate) async fn at_hand(&self, name: &str) -> Option<Secret> {
         let here = lock(&self.waiting).contains_key(name) || self.plain().contains_key(name);
