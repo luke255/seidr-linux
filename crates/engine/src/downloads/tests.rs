@@ -262,17 +262,16 @@ async fn switched_on_with_no_server_it_comes_when_theres_one() {
 async fn a_song_that_breaks_off_goes_on_from_there() {
     let r = Rig::new().await;
     lock(&r.music).list("p", &["a"]);
-    let first = Arc::new(AtomicUsize::new(0));
-    let n = first.clone();
-    r.odd(move |a| {
+    // Every time, as a pass may have another go by itself.
+    r.odd(|a| {
         let half = || Answer::new(200, "audio/flac", &bytes("a")[..1000]).header("etag", &tag("a"));
-        (a.what() == "download" && n.fetch_add(1, Ordering::SeqCst) == 0).then(|| half().cut())
+        (a.what() == "download").then(|| half().cut())
     });
     let e = r.signed_in("luke").await;
     switch(&e, "p", true);
-    until("it broke off", || first.load(Ordering::SeqCst) > 0 && e.downloads.shown().failed == 1).await;
-    assert_eq!(r.files(), ["a.flac.part", "a.flac.part.since"].map(|n| n.replace(".flac", "")));
+    until("half of it's kept", || e.downloads.shown().failed == 1 && r.files() == ["a.part", "a.part.since"]).await;
     assert_eq!(e.downloads.file("a"), None, "half a song is never played");
+    r.honest();
     retried(&e, 1).await;
     assert_eq!(r.server.last("download").header("range"), Some("bytes=1000-"));
     assert_eq!(fs::read(e.downloads.file("a").expect("here")).expect("reads"), bytes("a"));
@@ -536,6 +535,39 @@ async fn a_lot_going_at_once_is_asked_about() {
     e.downloads.answer(&held, seidr_core::sync::Answer::Delete);
     until("they're gone", || r.files() == ["s0.flac"]).await;
     until("and the question", || e.downloads.shown().held.is_none()).await;
+}
+
+// SYN-055 to 058
+#[tokio::test]
+async fn loved_songs_come_and_go_and_one_empty_answer_changes_nothing() {
+    let r = Rig::new().await;
+    let loved: Arc<Mutex<Vec<&str>>> = Arc::new(Mutex::new(vec!["a", "b", "x"]));
+    lock(&r.music).songs.insert("x".into(), bytes("x"));
+    let (l, once) = (loved.clone(), Arc::new(AtomicUsize::new(0)));
+    let empty = once.clone();
+    r.odd(move |a| {
+        let none = a.what() == "getStarred2" && empty.load(Ordering::SeqCst) > 0;
+        if none {
+            empty.fetch_sub(1, Ordering::SeqCst);
+        }
+        let all = if none { Vec::new() } else { lock(&l).clone() };
+        let song = |s: &&str| format!(r#"{{"id":"{s}","title":"{s}","artist":"x","size":3000,"suffix":"flac"}}"#);
+        let songs = all.iter().map(song).collect::<Vec<_>>().join(",");
+        (a.what() == "getStarred2").then(|| Answer::ok(&format!(r#""starred2":{{"song":[{songs}]}}"#)))
+    });
+    let e = r.signed_in("luke").await;
+    switch(&e, "p", true);
+    assert!(e.downloads.switch(&Source::new(SourceType::Starred, "starred", "Loved"), true));
+    until("x too", || r.files() == ["a.flac", "b.flac", "c.flac", "x.flac"]).await;
+    all_here(&e, 4).await;
+    pass(&e).await;
+    once.store(1, Ordering::SeqCst);
+    pass(&e).await;
+    assert_eq!(r.files().len(), 4);
+    // Unloved elsewhere: a stays, as p has it.
+    *lock(&loved) = vec!["b"];
+    pass(&e).await;
+    until("x gone", || r.files() == ["a.flac", "b.flac", "c.flac"]).await;
 }
 
 #[tokio::test]

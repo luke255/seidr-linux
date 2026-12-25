@@ -53,12 +53,21 @@ compile. A strict listing with its wrapper missing is an error, not an empty lis
 
 ## Sync
 
-The rules are `core::sync` (read its top first); nothing starts a pass yet. For whoever does:
+The rules are `core::sync` (read its top first). `engine.downloads` starts the passes, downloads the songs and says how it's going
+(`shown()`, `syncing()`). `passes.rs` is what a pass does, in order; `run.rs` and `fetch.rs` the downloader; `folders.rs` where
+files are; `companions.rs` covers and lyrics beside them.
 
+- Want a pass? `bus.sync(…)`, never a call of your own. One for sources that aren't switched on is ignored. All that's asked
+  meanwhile is one pass. By itself: every 45 minutes for everybody signed in, and a minute after one that failed.
 - One `tokio::sync::Mutex<Files<…>>` for the process. Every pass, sweep, Download switched off, account taken off and the
   downloader's commit holds it: `Files` is what deletes, so there's no pass without it.
 - One `SyncEngine` per account, kept between passes (it remembers which kids' list it has dealt with): an
   `AccountServer` (strict only, as that account), a `sync_store::Account`, and an `Around` (what's playing, the time).
+- To send something before a pass looks at the server, or do something after one: `Hook::before_sync` and `after_sync`. They get
+  the client of whoever the pass is for, who may not be in use.
+- **A pass that would delete more than half of someone's downloads (50 at least, over a day) holds them and asks** (`core::sync::ask`,
+  `downloads.answer`). Whatever's taken out of a list *here* must be said with `downloads.took_out(source, songs)`, or it's asked about too.
+- The music folder has a marker file with this Seiðr's own id. Without it the disk isn't there, and nothing's downloaded or believed gone.
 - `Lists` gives it the built-in playlists and the kids' list, as `Fresh`. `client.native()` gives plain values, so what works
   out a built-in playlist needs a way to make its whole, strict answer a `Fresh`.
 - Changed the rules? `scripts/sync-mutants.py` breaks them on purpose and checks the made-up histories notice.
@@ -141,7 +150,8 @@ changed. `listed` and `seen` are for playlist history: only what the server itse
 | data `/secrets.keyring`, `/secrets.json` | `Secrets`: encrypted, or plain where there's no keyring |
 | data `/responses/<account key>/` | Last-seen replies, one file each, written beside and renamed |
 | cache `/visitors/` | The same for a visitor or a login being tried. Emptied at start, and when they go |
-| cache `/covers/` | 512 MB of pictures by server, id and size, never by address (`engine.covers`). B2 gives it the ones beside downloads |
+| cache `/covers/` | 512 MB of pictures by server, id and size, never by address (`engine.covers`). Ones beside downloads come first |
+| data `/music/`, `/covers/<pool>/` | Downloads: `<id>.<suffix>`, `<id>.part`; other servers' in `music/<pool>/`. Or `Seidr` in a folder somebody chose |
 | cache `/outside/` | Covers as files for other programs: 200 and 50 MB at most (`engine.cover_files`) |
 
 `engine.prefs` is a small table in the database: `Portable` (would suit another computer) and `Device` (wouldn't). Secrets go in neither.
