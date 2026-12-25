@@ -11,7 +11,7 @@ use seidr_i18n::tr;
 use super::{CardView, face, share_button};
 use crate::{
     browse::{go, pictures},
-    theme::{self, ArtLook, Mode, READ_AT, Tint},
+    theme::{self, ArtLook, Mode, READ_AT, Theme, Tint},
     window::Window,
 };
 
@@ -102,9 +102,9 @@ pub fn share(window: &Window, card: Card) {
         tint,
         async move {
             let (picture, look) = art(&card).await;
+            // The card's always dark; what's under it is in the dialog's own light.
+            let own = Tint::new(&look.look(Theme::mode()));
             let look = look.look(Mode::DARK);
-            // Its buttons are the card's colours.
-            let own = Tint::new(&look);
             own.add(&share);
             own.add(&lists);
             own.set(Some(1.0));
