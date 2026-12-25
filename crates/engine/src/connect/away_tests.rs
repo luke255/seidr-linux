@@ -278,7 +278,8 @@ async fn one_that_poses_as_her_own_device_is_sent_nothing() {
         a.connect.meet(&poser.connect);
         a.connect.cut_off();
         tokio::time::sleep(Duration::from_secs(1)).await;
-        assert!(poser.connect.visit().borrow().is_none() && a.connect.plays_on().borrow().is_some());
+        assert!(poser.connect.visit().borrow().is_none(), "sent the login, met: {met}");
+        assert!(a.connect.plays_on().borrow().is_some(), "taken for over, met: {met}");
         // The real one again, with nobody asked.
         a.connect.meet(&b.connect);
         a.connect.look(true);

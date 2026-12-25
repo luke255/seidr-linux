@@ -457,7 +457,7 @@ impl Connect {
             Ok(Some(line)) => line,
             Ok(None) => return Opened::No(None),
             // Somebody's signed in there since, so it isn't playing this any more.
-            Err(Trouble::Line(LineError::SignedInOrOut)) if resume => return Opened::Over(String::new()),
+            Err(Trouble::Line(LineError::SignedInOrOut)) if resume && peer.guest => return Opened::Over(String::new()),
             Err(e) => {
                 log::info!("couldn't reach a device to play on: {e}");
                 return Opened::No(Some(self.why(peer, &e)));
