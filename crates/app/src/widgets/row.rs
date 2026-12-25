@@ -150,7 +150,7 @@ impl Row {
         super::list::mark_opened(&row, Self::item);
         if let Some(swiped) = swiped {
             let (icon, can) = ("seidr-queue-symbolic", |item: &Item| !item.locked());
-            swipe::add(&row, Swipe { icon, class: "accent", both: false, can, does: swiped });
+            swipe::add(&row, Swipe { icon, class: "accent", both: false, can: std::rc::Rc::new(can), does: swiped });
         }
         if let Some(dragged) = dragged {
             swipe::can_drag(&row, dragged);
@@ -243,7 +243,7 @@ impl Row {
             people
         });
         if let Ok(engine) = crate::backend::engine() {
-            people.show(&users, &engine.listening.others().borrow());
+            people.show(&users, &|u| engine.listening.others().borrow().face(u));
         }
         people.widget.set_visible(!users.is_empty());
         let names = listening::names(&users);

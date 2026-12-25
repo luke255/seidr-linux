@@ -10,7 +10,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
-use seidr_core::connect::message::{Guest, OWN, SEEK_NEXT, SEEK_NEXT_ITEM, SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM, SESSION};
+use seidr_core::connect::message::{
+    Guest, OWN, Request, SEEK_NEXT, SEEK_NEXT_ITEM, SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM, SESSION,
+};
 use seidr_core::connect::{LineError, Message, Peer, RemoteOp, Secret as Password, State, json};
 use seidr_core::queue::remote::told_apart;
 use seidr_core::share::Member;
@@ -21,7 +23,7 @@ use super::wire::{Ear, Mouth, Trouble};
 use super::{Connect, Dialled, READ, Say, random, reachable, uuid};
 use crate::clock::boottime;
 use crate::db::Store;
-use crate::queue::Handed;
+use crate::queue::{Handed, Whose};
 use crate::remote::{Remote, repeat_of};
 use crate::session::Who;
 use crate::sound::{How, Player};
@@ -93,6 +95,8 @@ pub(super) struct Link {
     first: Mutex<Option<oneshot::Sender<Result<(), String>>>>,
     /// It's no use any more, whatever the socket says.
     dead: Notify,
+    /// Its session's been asked to end, and whoever asked takes the queue from here.
+    let_go: AtomicBool,
 }
 
 struct Line {
@@ -103,8 +107,9 @@ struct Line {
     /// Asked for while it was gone, for when it's back: only what still means the same by then.
     unsent: Vec<RemoteOp>,
     acks: Vec<(i64, oneshot::Sender<State>)>,
-    /// Who's joined the queue there, if it can be joined.
+    /// Who's joined the queue there, if it can be joined, and who's asking to.
     members: Option<Vec<Member>>,
+    requests: Vec<Request>,
 }
 
 impl Link {
@@ -135,8 +140,9 @@ impl Link {
         tokio::time::timeout(REQUEST, answer).await.ok()?.ok()
     }
 
-    fn members(&self) -> Vec<Member> {
-        lock(&self.line).members.clone().unwrap_or_default()
+    fn company(&self) -> (Vec<Member>, Vec<Request>) {
+        let line = lock(&self.line);
+        (line.members.clone().unwrap_or_default(), line.requests.clone())
     }
 
     /// Its queue as it's known here, to go on with elsewhere.
@@ -254,16 +260,21 @@ impl Connect {
 
     async fn move_to(self: &Arc<Self>, to: Option<Peer>) -> Moved {
         let Some(_moving) = Moving::new(self) else { return Moved::Not(None) };
+        let sharing = self.sharing();
+        if let Some(sharing) = &sharing {
+            // Somebody else's queue isn't this person's to move.
+            sharing.plays_here_now();
+        }
         let now = self.link();
         // Another of this person's devices has the queue, and this one shows it: it comes from there.
         let own = self.own();
         let shown = own.as_ref().filter(|o| o.is_following());
         let Some(to) = to else {
             if let Some(link) = now {
-                self.bring_back(&link, true).await;
+                self.bring_back(&link, true, true).await;
             }
             match (shown, &own) {
-                (Some(own), _) => drop(own.take()),
+                (Some(own), _) => drop(own.take(true)),
                 (None, Some(own)) => own.chose(),
                 _ => {}
             }
@@ -278,7 +289,12 @@ impl Connect {
             return Moved::Not(None);
         }
         self.away.connecting.send_replace(Some(to.id.clone()));
-        let company = now.as_ref().map(|l| l.members()).unwrap_or_default();
+        // Everyone in it goes along.
+        let company = match (shown, &sharing) {
+            (Some(own), _) => own.members(),
+            (None, Some(sharing)) => sharing.members().borrow().to_vec(),
+            _ => vec![],
+        };
         let next = match self.open(&to, uuid(random()), false, company).await {
             Opened::Yes(next) => next,
             Opened::Over(why) => return Moved::Not(Some(why)),
@@ -286,9 +302,16 @@ impl Connect {
         };
         // Nobody's sent to a device that can't be joined: they'd wait for a queue that never comes.
         let joinable = lock(&next.line).members.is_some();
-        let from = match &now {
-            Some(link) => self.let_go_of(link, joinable.then(|| to.id.clone())).await,
-            None => shown.and_then(|own| own.take()).or_else(|| self.p.queue.handed()),
+        let goes = joinable.then(|| to.id.clone());
+        let from = match (&now, shown) {
+            (Some(link), _) => self.let_go_of(link, goes).await,
+            (None, Some(own)) => own.take(false).or_else(|| self.p.queue.handed()),
+            (None, None) => {
+                if let Some(sharing) = &sharing {
+                    sharing.move_to(goes.as_deref());
+                }
+                self.p.queue.handed()
+            }
         };
         self.p.sound.pause(How::Fade);
         // Shown once it has the queue: till then there'd be nothing playing for a moment.
@@ -321,6 +344,8 @@ impl Connect {
             None
         };
         let live = again.as_ref().unwrap_or(link);
+        // It says it's over right after its answer, and that mustn't bring the queue back paused first.
+        link.let_go.store(true, Ordering::SeqCst);
         // Read first: letting go pauses it.
         let was_playing = live.remote.now().borrow().playing;
         let last = live.request(RemoteOp::Release { to }).await;
@@ -331,17 +356,35 @@ impl Connect {
         handed
     }
 
-    /// The music comes back here, from where it had got to.
-    async fn bring_back(self: &Arc<Self>, link: &Arc<Link>, play: bool) {
-        let handed = self.let_go_of(link, None).await;
+    /// The music comes back here, from where it had got to, and with `company` everyone in the queue with it.
+    async fn bring_back(self: &Arc<Self>, link: &Arc<Link>, play: bool, company: bool) {
+        let sharing = self.sharing().filter(|_| company);
+        let members = sharing.as_ref().map(|s| s.members().borrow().to_vec()).unwrap_or_default();
+        let handed = self.let_go_of(link, (!members.is_empty()).then(|| self.id.clone())).await;
         self.drop_link(link, handed.map(|h| Handed { play: h.play && play, ..h }));
+        if let Some(sharing) = sharing {
+            sharing.adopt(members);
+        }
+    }
+
+    /// Asks the device that plays this one's queue for something about who's in it. Only now: it means nothing later.
+    pub(crate) fn tell_host(&self, op: RemoteOp) {
+        if let Some(link) = self.link() {
+            _ = link.say(op);
+        }
+    }
+
+    fn mirror_company(&self, members: Vec<Member>, requests: Vec<Request>) {
+        if let Some(sharing) = self.sharing() {
+            sharing.mirror(members, requests);
+        }
     }
 
     /// The queue's to be here, wherever it plays, and paused: this device is joining somebody else's, or another of this
     /// person's has theirs.
     pub async fn put_away(self: &Arc<Self>) {
         if let Some(link) = self.link() {
-            self.bring_back(&link, false).await;
+            self.bring_back(&link, false, false).await;
         }
         self.p.sound.pause(How::Fade);
     }
@@ -354,12 +397,14 @@ impl Connect {
     /// Makes `next` the one this device controls.
     fn drive(self: &Arc<Self>, next: Arc<Link>) {
         let old = lock(&self.away.link).replace(next.clone());
-        self.p.queue.go_away(next.remote.clone(), next.remote.as_said(), true);
+        self.p.queue.go_away(next.remote.clone(), next.remote.as_said(), Whose::Sent);
         self.away.active.send_replace(Some(next.peer.clone()));
         if let Some(account) = self.p.in_use.borrow().account.as_ref().and_then(|w| w.id()) {
             let casting = Casting { peer: next.peer.clone(), session: next.session.clone(), account: account.key() };
             self.p.prefs.set(Store::Device, CASTING, json::to_string(&casting).ok().as_deref());
         }
+        let (members, requests) = next.company();
+        self.mirror_company(members, requests);
         if next.is_gone() {
             // Already: nobody went back to it while it wasn't the one.
             self.lost(&next);
@@ -387,6 +432,7 @@ impl Connect {
             self.p.queue.come_back(with);
             self.away.active.send_replace(None);
             self.p.prefs.set(Store::Device, CASTING, None);
+            self.mirror_company(vec![], vec![]);
         }
         link.hang_up();
     }
@@ -475,9 +521,11 @@ impl Connect {
                     unsent: vec![],
                     acks: vec![],
                     members: None,
+                    requests: vec![],
                 }),
                 first: Mutex::new(Some(first)),
                 dead: Notify::new(),
+                let_go: AtomicBool::new(false),
             }
         });
         let Dialled { mouth, ear, .. } = line;
@@ -546,10 +594,15 @@ impl Connect {
         lock(&link.line).heard = boottime();
         match message {
             Message::State(state) => {
-                lock(&link.line).members = state.members.clone();
+                {
+                    let mut line = lock(&link.line);
+                    (line.members, line.requests) = (state.members.clone(), state.requests.clone());
+                }
                 let answer = State { queue: None, ..(*state).clone() };
                 if self.is_current(link) {
                     self.p.queue.mirror(|| link.remote.heard(*state));
+                    let (members, requests) = link.company();
+                    self.mirror_company(members, requests);
                 } else {
                     link.remote.heard(*state);
                 }
@@ -577,7 +630,7 @@ impl Connect {
     /// It's over there, on purpose: the music comes back here, paused. One that was meant for there and hadn't got there
     /// is what comes.
     fn ended(&self, link: &Arc<Link>, reason: &str) {
-        if !self.is_current(link) {
+        if !self.is_current(link) || link.let_go.load(Ordering::SeqCst) {
             return link.hang_up();
         }
         let meant = lock(&link.line).unsent.iter().find_map(|op| match op {

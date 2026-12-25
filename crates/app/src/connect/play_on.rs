@@ -17,6 +17,7 @@ use crate::{
     backend,
     browse::{Held, follow, go},
     theme::Theme,
+    together::{self, only_adds},
     window::Window,
 };
 
@@ -34,7 +35,10 @@ pub fn add(window: &Window) {
             }
         }
     };
-    let open = |window: &Window, _: &gio::SimpleAction, _: Option<&glib::Variant>| open(window);
+    let open = |window: &Window, _: &gio::SimpleAction, _: Option<&glib::Variant>| {
+        // Where somebody else's queue plays is theirs to say.
+        if window.state().in_anothers() { together::open(window) } else { open(window) }
+    };
     window.add_action_entries([
         gio::ActionEntry::builder("play-on").activate(open).build(),
         gio::ActionEntry::builder("volume-up").activate(press(true)).build(),
@@ -49,7 +53,7 @@ pub fn add(window: &Window) {
         let Some(window) = weak.upgrade() else { return };
         for name in ["volume-up", "volume-down"] {
             if let Some(action) = window.own_action(name) {
-                action.set_enabled(shown.steps.is_some());
+                action.set_enabled(shown.steps.is_some() && !window.state().only_adds());
             }
         }
     })
@@ -77,6 +81,16 @@ pub fn button() -> gtk::Button {
         follow(engine.connect.plays_on(), move |on| {
             let Some(button) = weak.upgrade() else { return };
             if on.is_some() { button.add_css_class("on") } else { button.remove_css_class("on") }
+        })
+        .for_good();
+        let weak = button.downgrade();
+        follow(engine.sharing.joined(), move |joined| {
+            let Some(button) = weak.upgrade() else { return };
+            // Not here's to say. An action of its own would switch it on again.
+            button.set_action_name(joined.is_none().then_some("win.play-on"));
+            if joined.is_some() {
+                button.set_sensitive(false);
+            }
         })
         .for_good();
     }
@@ -156,13 +170,14 @@ pub fn volume() -> adw::Clamp {
     all.add_controller(wheel);
     if let Ok(engine) = backend::engine() {
         let weak = all.downgrade();
-        let last = Cell::new(None::<Steps>);
+        let last = Cell::new((None::<Steps>, false));
         follow(engine.queue.watch(), move |shown| {
             let Some(all) = weak.upgrade() else { return };
-            if last.replace(shown.steps) == shown.steps {
+            let shows = shown.steps.is_some() && !only_adds();
+            if last.replace((shown.steps, shows)) == (shown.steps, shows) {
                 return;
             }
-            all.set_visible(shown.steps.is_some());
+            all.set_visible(shows);
             let Some(steps) = shown.steps else { return };
             max.set(steps.max);
             scale.set_visible(!steps.only);

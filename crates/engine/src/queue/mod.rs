@@ -12,9 +12,11 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use seidr_core::connect::{self, text::same_user};
 use seidr_core::queue::{self, Context, Hid, Keys, Place};
 use seidr_core::server::AccountId;
 use seidr_core::server::model::Song;
+use seidr_core::share::rules::{KidAnswer, kid_may_add};
 use tokio::sync::{broadcast, watch};
 
 use crate::accounts::Theirs;
@@ -25,7 +27,7 @@ use crate::sound::{How, Item, Line, News, Now, Player, Repeat, Sound, Spot, Step
 use crate::status::ServerStatus;
 use crate::{Boxed, Pace, Task, Worker, lock};
 
-pub(crate) use away::Handed;
+pub(crate) use away::{CantDo, Guest, Handed, Whose};
 pub(crate) use remote::Replace;
 use store::{Files, Job};
 
@@ -316,10 +318,19 @@ impl Queue {
 
     /// Plays `songs`, from `first` or, with none chosen, the first of them (a random one, shuffled). `shuffle`: None
     /// leaves it as it was, as clicking a song does. What's been added by hand stays next. Songs that can't play here
-    /// now are left out. False if that's all of them.
+    /// now are left out. False if that's all of them. For a kid in somebody else's queue it adds the one that was chosen.
     pub fn start(&self, songs: &[Song], first: Option<usize>, from: &Context, shuffle: Option<bool>) -> bool {
+        let guest = self.guest();
+        if let Some(guest) = guest.as_ref().filter(|g| g.limited) {
+            let Some(song) = first.and_then(|f| songs.get(f)) else {
+                (guest.say)(CantDo::OnlyAdd);
+                return false;
+            };
+            return self.add(std::slice::from_ref(song)) > 0;
+        }
         let known = self.sound.songs();
-        let online = self.status.online();
+        // In somebody's queue it's their device that plays, and knows what it can.
+        let online = self.status.online() || guest.is_some();
         let fits = |s: &Song| !s.locked && known.may_have(&s.id) && (online || known.file(&s.id).is_some());
         let client = self.clients.now().ok();
         let owner = self.owner();
@@ -331,9 +342,10 @@ impl Queue {
             if !i.queue.start(all, first, shuffle, &mut below) {
                 return (false, Tell::Nothing);
             }
-            i.client = client;
-            i.owner = owner;
-            i.queue.hide(|s| self.keeps_out(s));
+            if guest.is_none() {
+                (i.client, i.owner) = (client, owner);
+                i.queue.hide(|s| self.keeps_out(s));
+            }
             (true, Tell::Load { from: 0.0, play: !i.queue.is_empty() })
         });
         if started && shuffle.is_some() {
@@ -343,23 +355,41 @@ impl Queue {
     }
 
     /// Adds to the end of "Next in queue", or as the queue itself, paused, if there's none. How many were: a kid's
-    /// unapproved songs aren't.
+    /// unapproved songs aren't, nor more than they may have in somebody else's queue.
     pub fn add(&self, songs: &[Song]) -> usize {
         let known = self.sound.songs();
         let songs: Vec<Song> = songs.iter().filter(|s| !s.locked && known.may_have(&s.id)).cloned().collect();
         if songs.is_empty() {
             return 0;
         }
+        let guest = self.guest();
+        if let Some(guest) = guest.as_ref().filter(|g| g.limited) {
+            // Whoever's queue it is goes by what's there when it arrives. This is so the kid hears about it.
+            let shown = self.shown();
+            let queue: Vec<_> = shown.queue.entries().iter().map(|e| connect::QueueEntry::clone(e)).collect();
+            let at = shown.queue.at().unwrap_or(0);
+            let no = songs.iter().find_map(|s| match kid_may_add(&queue, at, &guest.user, &s.id) {
+                KidAnswer::Ok => None,
+                KidAnswer::AlreadyThere => Some(CantDo::AlreadyThere),
+                KidAnswer::TooMany => Some(CantDo::TooMany),
+            });
+            if let Some(no) = no {
+                (guest.say)(no);
+                return 0;
+            }
+        }
         let client = self.clients.now().ok();
         let owner = self.owner();
         self.change(|i, _| {
-            let added = i.keys.added(&songs, None);
+            let added = i.keys.added(&songs, guest.as_ref().map(|g| g.user.as_str()));
             let first = i.queue.is_empty();
             i.queue.add(added);
-            if first {
-                (i.client, i.owner) = (client, owner);
+            if guest.is_none() {
+                if first {
+                    (i.client, i.owner) = (client, owner);
+                }
+                i.queue.hide(|s| self.keeps_out(s));
             }
-            i.queue.hide(|s| self.keeps_out(s));
             (songs.len(), if first { Tell::Load { from: 0.0, play: false } } else { Tell::Line })
         })
     }
@@ -375,20 +405,30 @@ impl Queue {
 
     /// Puts the entry `key` where `to` is, or at the end with none. The current song plays on.
     pub fn shift(&self, key: &str, to: Option<&str>) -> bool {
-        self.edit(|q| q.shift(key, to))
+        !self.only_adds() && self.edit(|q| q.shift(key, to))
     }
 
-    /// Never the current one.
+    /// Never the current one. A kid in somebody else's queue can only take out their own.
     pub fn remove(&self, key: &str) -> bool {
+        if let Some(guest) = self.guest().filter(|g| g.limited) {
+            let shown = self.shown();
+            let by = shown.queue.place(key).and_then(|i| shown.queue.entries()[i].by.as_deref());
+            if !by.is_some_and(|by| same_user(by, &guest.user)) {
+                return !self.only_adds();
+            }
+        }
         self.edit(|q| q.remove(key))
     }
 
     /// Takes out what was added by hand.
     pub fn clear_added(&self) -> bool {
-        self.edit(queue::Queue::clear_added)
+        !self.only_adds() && self.edit(queue::Queue::clear_added)
     }
 
     pub fn cycle_repeat(&self) {
+        if self.only_adds() {
+            return;
+        }
         self.edit(|q| {
             q.cycle_repeat();
             true
@@ -396,7 +436,9 @@ impl Queue {
     }
 
     pub fn set_repeat(&self, to: Repeat) {
-        self.edit(|q| std::mem::replace(&mut q.repeat, to) != to);
+        if !self.only_adds() {
+            self.edit(|q| std::mem::replace(&mut q.repeat, to) != to);
+        }
     }
 
     pub fn set_shuffle(&self, on: bool) {
@@ -409,6 +451,9 @@ impl Queue {
     }
 
     fn shuffle(&self, on: bool, fresh: bool) {
+        if self.only_adds() {
+            return;
+        }
         if self.player().shuffles(on) {
             return self.change(|i, _| (i.queue.shuffle = on, Tell::Shown));
         }
@@ -423,6 +468,9 @@ impl Queue {
 
     /// Goes to `key` and plays it. What's passed over is earlier now.
     pub fn play_at(&self, key: &str) {
+        if self.only_adds() {
+            return;
+        }
         if self.shown.borrow().queue.current().is_some_and(|e| e.key == key) {
             // Back to its start, which isn't another play of it.
             self.seek(0.0);
@@ -440,15 +488,22 @@ impl Queue {
 
     /// At the end of the queue, plays its last song again.
     pub fn play(&self) {
-        self.player().play(How::Fade);
+        if !self.only_adds() {
+            self.player().play(How::Fade);
+        }
     }
 
     pub fn pause(&self) {
-        self.player().pause(How::Fade);
+        if !self.only_adds() {
+            self.player().pause(How::Fade);
+        }
     }
 
     /// Plays, if it was paused.
     pub fn next(&self) {
+        if self.only_adds() {
+            return;
+        }
         let going = {
             let i = lock(&self.inside);
             i.going.is_some() && i.away.is_none()
@@ -463,7 +518,7 @@ impl Queue {
 
     /// Back to the song's start, or the one before if it's only just begun. Paused, it stays so.
     pub fn previous(&self) {
-        if self.player().previous() {
+        if self.only_adds() || self.player().previous() {
             return;
         }
         let at = self.spot().map_or(0.0, |s| s.at);
@@ -481,6 +536,9 @@ impl Queue {
 
     /// Seconds into the song, played yet or not.
     pub fn seek(&self, to: f64) {
+        if self.only_adds() {
+            return;
+        }
         let shown = self.shown.borrow().clone();
         // A little before the end, so there's an end to hear.
         let most = shown.length.map_or(f64::MAX, |l| (l - 0.5).max(0.0));
@@ -513,7 +571,7 @@ impl Queue {
     pub fn rules_changed(&self) {
         self.change(|i, player| {
             // Another device's queue is another's to go over, if it wasn't sent from here.
-            if i.away.as_ref().is_some_and(|a| !a.sent) {
+            if i.away.as_ref().is_some_and(|a| !a.is_sent()) {
                 return ((), Tell::Nothing);
             }
             i.due = true;

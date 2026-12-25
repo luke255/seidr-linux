@@ -180,6 +180,9 @@ button.clean.on { color: var(--warning-color); }
 .people.over { margin: 6px; }
 .people.over > avatar { box-shadow: 0 1px 3px rgb(0 0 0 / 45%); }
 cover.corner { margin: 6px; border-radius: 6px; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 90%), 0 2px 5px rgb(0 0 0 / 45%); }
+.company { padding: 4px 12px; border-radius: 9999px; color: var(--accent-color); }
+.join-requests { padding: 6px 24px 24px; }
+.join-requests > separator { margin: 24px 0; }
 .locked-song { opacity: 0.38; }
 .listening-strip { margin: 0 8px 12px; padding: 10px 14px; border-radius: 12px; }
 .listening-details { padding: 6px 18px 18px; }

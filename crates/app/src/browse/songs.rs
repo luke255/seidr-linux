@@ -92,10 +92,11 @@ impl Songs {
                 }
             }
         };
-        let (song, online) = (mark(Rc::downgrade(&songs)), mark(Rc::downgrade(&songs)));
+        let [song, online, joined] = [0; 3].map(|_| mark(Rc::downgrade(&songs)));
         let song = playing.connect_song_notify(move |_| song());
         let online = state.connect_online_notify(move |_| online());
-        songs.going.replace(vec![(playing.upcast(), song), (state.upcast(), online)]);
+        let joined = state.connect_in_anothers_notify(move |_| joined());
+        songs.going.replace(vec![(playing.upcast(), song), (state.clone().upcast(), online), (state.upcast(), joined)]);
         if let Ok(engine) = backend::engine() {
             let changed = mark(Rc::downgrade(&songs));
             songs.downloads.replace(Some(follow(engine.downloads.watch(), move |_| changed())));
@@ -150,7 +151,8 @@ impl Songs {
     /// Which one's playing, here or by somebody else, which are here, and which can be played.
     fn mark(&self) {
         let Some(state) = self.window.upgrade().map(|w| w.state()) else { return };
-        let (now, online) = (state.playing().song(), state.online());
+        // In somebody else's queue it isn't this computer that plays them.
+        let (now, online) = (state.playing().song(), state.online() || state.in_anothers());
         let here = backend::engine().map(|e| e.downloads.shown()).unwrap_or_default();
         let (songs, places) = (self.songs.borrow(), self.places.borrow());
         let mut listeners = HashMap::<&str, Vec<Listener>>::new();
@@ -209,7 +211,9 @@ impl Songs {
 
     /// All of them, from the one there.
     pub fn play_at(&self, place: usize) {
-        play::from_here(&self.songs.borrow(), place, self.from.borrow().clone());
+        if let Some(window) = self.window.upgrade() {
+            play::from_here(&window, &self.songs.borrow(), place, self.from.borrow().clone());
+        }
     }
 
     pub fn play_all(&self, shuffle: bool) {

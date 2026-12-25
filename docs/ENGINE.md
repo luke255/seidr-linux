@@ -198,6 +198,21 @@ through a `Remote`, or copy it once it can't be reached. `asks_about()` before a
 - `leave` and quitting say the last word, and nothing is written after it, or the next device would wait for one that's gone.
 - A test that counts playlists or writes turns it off: `own.set_on(false)`.
 
+## Sharing a queue
+
+`engine.sharing` (Android's ShareSession; the rules and note formats are `core::share`): somebody else in this queue, or this device in
+theirs. Asking, being let in and leaving are notes in public `Seidr: Queue` playlists, each written only by its owner; ops go over a direct
+line when there is one (`share` lines, `core::share`), and by the server otherwise.
+
+- **A direct line counts only after the guest's first message**, which has to come within 10 s: the handshake alone doesn't prove whose key it is.
+- The queue is the host's: a guest drives it with a `Remote`, so nothing sounds here and `Player::is_here` is false. What the guest had is
+  put away before and comes back after, whichever way it ends.
+- **The host decides what a kid gets**: a kid's note says so, songs they may not hear reach them without title or picture, and they can only
+  add (`KidRules::queued`) and take their own back. Clean mode is on while one's there. The kid's own device refuses the rest as well.
+- The members go along when the host plays on another device (`move_to`, `adopt`); a device being driven never answers for them.
+- Locks, in this order: `host.now`, `own`'s, `sharing`'s, the queue's, the remote's, what's asked of it. Never send on a `watch` in a statement that borrows it.
+- `asks.rs` is who's asking, for the app: `requests()`, then `answer(session, bool)`. `near()` is who has the app open on this network.
+
 ## Errors
 
 One `Error` (in core), used by what to do: `out_of_reach()` (no connection, a time limit, a proxy's 502-504, a web page, a reply cut

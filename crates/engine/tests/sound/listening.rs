@@ -6,6 +6,7 @@ use std::time::Duration;
 use seidr_core::listening::{DeviceStatus, PLAY, STOP, StatusList};
 use seidr_core::queue::Context;
 use seidr_core::server::Login;
+use seidr_core::share::notes::VERSION;
 use seidr_engine::Engine;
 use seidr_engine::testing::{Answer, Asked, Server, until};
 
@@ -133,7 +134,7 @@ async fn others_hear_what_plays_and_nothing_once_its_private() {
     play(&e, LONG);
     until("told", || state(&there, "ann") == is(PLAY, LONG)).await;
     let said = says(&there, "ann").unwrap().remove(0);
-    assert_eq!((said.kind.as_str(), said.playlist.as_deref(), said.join), ("computer", Some("p1"), 0));
+    assert_eq!((said.kind.as_str(), said.playlist.as_deref(), said.join), ("computer", Some("p1"), VERSION));
     assert!(said.until > said.at + 60_000 && said.until <= said.at + 64_000, "{said:?}");
     assert!(!there.lock().unwrap().lists[0].comment.contains("Mine"), "only the playlist's id");
     until("announced", || reports(&s) == ["playing"]).await;

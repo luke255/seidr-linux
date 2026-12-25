@@ -1617,3 +1617,119 @@ PLY-114	built	D2-visualiser(a3)	As VIS-001 and VIS-002: driven in the hidden ses
 PLY-116	built	D2-visualiser(a3)	engine sound tap in the mixer, before volume and fades, which never waits; 6 s heard with the visualiser on had no gap
 PLY-166	built	D2-visualiser(a3)	pages.rs LyricsPage: Lines::new(.., false), the saved nudge from engine.offsets; seen following. A nudged song not tried
 SET-085	built	D2-visualiser(a3)	C1-connect did devices and reports; presets now too: backend.rs vis.pack.came(), once per coming to the front
+SET-148	built	C5-together	README Privacy and the AppStream text list them; C5 adds no address: only the server and Seiðr on this network. Not run for a day behind a proxy; D1's and D4's parts come with them
+SET-149	built	C5-together	README's table has every hidden list, who can read it and how to stop it. Lists deleted meanwhile are made again: ShareNote's and own.rs's writes on error 70. Not all deleted by hand
+SHR-064	built	C5-together	driver, two sessions: the people button, accent while in company; hidden with nobody else's list. together/mod.rs button()
+SHR-065	built	C5-together	driver, two sessions: list with picture, name and device; Asking and Cancel. Whoever only Bluetooth finds is D4's
+SHR-066	built	C5-together	Text in together/dialog.rs when the list's empty; the list and its emptying driven
+SHR-067	built	C5-together	engine connect/share_tests.rs on_the_same_network...: only a device mDNS sees (connect.around(), by id). Bluetooth is D4's
+SHR-068	built	C5-together	sharing.rs is_allowed and whose; engine connect/share_tests.rs joining_a_kids_music...; the guest account has no button (driver)
+SHR-069	built	C5-together	driver, two sessions: Asking <name> with Cancel; engine connect/share_tests.rs someone_let_in_drives_it_and_their_own_waits
+SHR-070	built	C5-together	sharing.rs ask() lets everyone go first; answer() stops its own request
+SHR-071	built	C5-together	engine connect/share_tests.rs turned_away_or_never_answered (2 min, fifty times shorter). Asking by Bluetooth is D4's
+SHR-072	built	C5-together	driver, two sessions: Not now; engine connect/share_tests.rs turned_away_or_never_answered
+SHR-073	built	C5-together	driver, two sessions: red on the row in the dialog; a toast otherwise is in together/mod.rs, not seen
+SHR-074	built	C5-together	sharing.rs ask(): offline says share_no_reach's text without asking. Not driven; Bluetooth is D4's
+SHR-075	built	C5-together	dialog.rs open() says it if there's no engine; in one process it can't be made to happen
+SHR-076	built	C5-together	driver, two sessions: both texts, Not now and Let in, Escape does nothing. Several at once not driven
+SHR-077	built	C5-together	driver, two sessions: minimised: a notification with Let in and Not now; Let in answered it without opening
+SHR-078	built	C5-together	driver, two sessions: withdrawn once answered; the same code for one that's withdrawn or times out (requests.rs)
+SHR-079	built	C5-together	requests.rs asks again when the window stops being the active one; seen when minimised with one waiting
+SHR-080	built	C5-together	engine connect/share_tests.rs only_whoever_asks_for_this_queue_is_asked_about
+SHR-081	built	C5-together	driver, two sessions: <name> joined your queue; engine connect/share_tests.rs someone_let_in...; next time asks again
+SHR-082	built	C5-together	driver, two sessions: Listening with alice, also at 360 px; click opens the dialog. Names of more than two are core's
+SHR-083	built	C5-together	driver, two sessions: In your queue, Remove with toasts at both ends; Stop sharing: engine connect/share_tests.rs let_go_by_whoevers_queue_it_is
+SHR-084	built	C5-together	driver, two sessions: Listening with <host>, Leave; Ctrl+D (Play on) opens it too
+SHR-085	built	C5-together	driver, two sessions: the dialog closes once let in
+SHR-086	built	C5-together	driver, two sessions: Now Playing opens, toast You're in <name>'s queue now over it
+SHR-087	built	C5-together	engine connect/share_tests.rs someone_let_in..., his_own_queue_is_there_after_a_crash_or_another_account; driver: back after Leave, paused
+SHR-088	built	C5-together	driver, two sessions: Play on and the visualiser greyed out for a guest; shield and last queue hidden
+SHR-089	built	C5-together	engine connect/share_tests.rs music_that_comes_here_takes_it_out_of_the_other_queue
+SHR-090	built	C5-together	driver, two sessions: MPRIS drives the host's; a kid's Can* are false
+SHR-091	built	C5-together	driver, two sessions: Leave, toast at the host; engine connect/share_tests.rs someone_let_in...
+SHR-092	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue_it_is; the second look after 1.5 s is in sharing.rs, by the clock
+SHR-093	built	C5-together	driver, two sessions: Remove; engine connect/share_tests.rs let_go_by_whoevers_queue_it_is
+SHR-094	built	C5-together	sharing.rs: 8 min by Instant, which stops in sleep. Not waited for in a test
+SHR-095	built	C5-together	sharing.rs: 6 s, 60 min and 8 min (core share rules' times). Not waited for in a test
+SHR-096	built	C5-together	sharing.rs: the beat each minute on the 3 s tick, without a ring; core rules ported
+SHR-097	built	C5-together	engine connect/share_tests.rs joining_a_kids_music_and_music_thats_anyones
+SHR-100	built	C5-together	core share/notes.rs with Android's vectors; engine connect/share_tests.rs rooms() reads every list
+SHR-101	built	C5-together	core share/notes.rs; engine connect/share_tests.rs only_whoever_asks...: who it is comes from the list's owner
+SHR-102	built	C5-together	core share/notes.rs, vectors. The Bluetooth tag is None until D4
+SHR-103	built	C5-together	connect.shared_state(BEFORE, AFTER): 10 and 80; core's window with vectors
+SHR-104	built	C5-together	shared_state says ready while buffering (one function with own.rs)
+SHR-105	built	C5-together	sharing.rs compares notes as core's rule does, 3 s
+SHR-106	built	C5-together	engine connect/share_tests.rs on_the_same_network_theres_a_line...: straight over it, the server's copy later
+SHR-107	built	C5-together	sharing.rs's tick: 20 s with the event stream, 4 s without, 45 s when only findable
+SHR-108	built	C5-together	engine connect/share_tests.rs someone_let_in... ends with no list left; offline, it's noted and swept once back
+SHR-109	built	C5-together	engine connect/share_tests.rs his_own_queue_is_there_after_a_crash_or_another_account; own-queue notes are left
+SHR-110	built	C5-together	sharing.rs: error 70 when writing makes a new list, once
+SHR-111	built	C5-together	sharing.rs ignores a lower rev; forgotten on a move (engine connect/share_tests.rs they_come_along_when_it_moves)
+SHR-112	built	C5-together	core share rules position_at, ported tests; the guest's scrubber follows (driver)
+SHR-113	built	C5-together	core by_key and vectors; engine connect/share_tests.rs someone_let_in...: skips land once
+SHR-114	built	C5-together	asks.rs said(), at most 200; engine connect/share_tests.rs someone_let_in...
+SHR-115	built	C5-together	engine connect/share_tests.rs someone_let_in...: added, moved and removed by key
+SHR-116	built	C5-together	engine connect/share_tests.rs someone_let_in...; driver: seek, pause and skip from the guest. Stop is passed on nowhere
+SHR-117	built	C5-together	engine connect/share_tests.rs someone_let_in...: the host reorders, the guest shows the same order
+SHR-118	built	C5-together	engine connect/share_tests.rs a_queue_started_with_no_signal...; driver: the guest's slider is the host's volume
+SHR-119	built	C5-together	remote.rs shows it at once and falls back; its own tests (C2)
+SHR-120	built	C5-together	driver, two sessions: the adder's picture on both devices, rows aligned; engine connect/share_tests.rs someone_let_in...
+SHR-121	built	C5-together	browse/songs.rs: online() || in_anothers(). Not driven offline
+SHR-122	built	C5-together	Share::NoSignal, and its own words for a computer. Not driven; the host's rule is in sharing.rs
+SHR-123	built	C5-together	engine connect/share_tests.rs a_play_counts_for_everyone_once
+SHR-124	built	C5-together	core rule with vectors, used by sharing.rs
+SHR-125	built	C5-together	The last 60 are read whenever the note is (engine connect/share_tests.rs a_play_counts_for_everyone_once); a real sleep not tried
+SHR-126	built	C5-together	driver, two sessions: no shuffle, repeat, shield or handles; Pause says You can only add songs; engine connect/share_tests.rs a_kid_may_only_add_whats_approved
+SHR-127	built	C5-together	driver, two sessions: clicking a song adds it, Added to queue; engine connect/share_tests.rs a_kid_may_only_add...
+SHR-128	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add_whats_approved: on the kid's device and again at the host
+SHR-129	built	C5-together	core turns, Android's cases; engine connect/share_tests.rs a_kid_may_only_add...
+SHR-130	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add_whats_approved; core KidRules::queued
+SHR-131	built	C5-together	driver, two sessions: Waiting for approval in the kid's queue; engine connect/share_tests.rs a_kid_isnt_told_the_name_of_what_isnt_approved
+SHR-132	built	C5-together	driver, two sessions: Clean mode is on, at the host; engine connect/share_tests.rs a_kid_may_only_add...
+SHR-133	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add...: off once they've gone; the 2 min after a restart is code only
+SHR-134	built	C5-together	engine connect/share_tests.rs joining_a_kids_music_and_music_thats_anyones
+SHR-135	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves, they_come_along_to_another_of_her_devices. Casting is D1's
+SHR-136	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: found again, and no message
+SHR-137	built	C5-together	away.rs: members None there means nobody's sent and the queue's no longer shared. No such device to test with
+SHR-138	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: asked there, answered and removed from here
+SHR-139	built	C5-together	engine connect/share_tests.rs on_the_same_network_theres_a_line_and_only_for_those_let_in
+SHR-140	built	C5-together	engine connect/share_tests.rs on_the_same_network_theres_a_line_and_only_for_those_let_in: a stranger's is hung up on
+SHR-141	built	C5-together	engine connect/share_tests.rs on_the_same_network...: Ended(left), then 2 s. The same over Bluetooth is D4's
+LIB-041	built	C5-together	Sharing's Hook is between Listening now's and the one queue's (engine wiring)
+PLY-094	built	C5-together	driver, two sessions: Listen together under Nothing playing; engine connect/share_tests.rs they_come_along_to_another...
+PLY-113	built	C5-together	driver, two sessions: the button, its colour, and the line with pictures
+PLY-149	built	C5-together	driver, two sessions: the adder's picture at the end of the row
+PLY-162	built	C5-together	driver, two sessions: as SHR-126; remove only on their own songs
+PLY-163	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add_whats_approved: both messages
+SET-086	built	C5-together	live.keep() while a queue's shared, asked for, joined or could be joined; the rest was done
+SYN-186	built	C5-together	driver, two sessions: as SHR-077 and SHR-078
+ACC-061	built	C5-together	driver, two sessions: in the dialog, requests, queue rows and the line
+ACC-109	built	C5-together	engine connect/share_tests.rs joining_a_kids_music...: a joiner of a kid's music adds only what's approved there
+ACC-126	built	C5-together	driver, two sessions: nothing to join or share for the guest; the rest was done
+ACC-133	built	C5-together	driver, two sessions: comes on with its toast; goes off: engine connect/share_tests.rs a_kid_may_only_add...
+CON-025	built	C5-together	engine connect/share_tests.rs on_the_same_network_theres_a_line...
+CON-032	built	C5-together	driver, two sessions: Play on is greyed out; Ctrl+D opens Listening together
+CON-062	built	C5-together	engine connect/share_tests.rs music_that_comes_here...: put_away() before joining
+CON-064	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves
+CON-065	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves
+CON-090	built	C5-together	engine connect/share_tests.rs joining_a_kids_music_and_music_thats_anyones
+CON-091	built	C5-together	engine connect/share_tests.rs joining_a_kids_music_and_music_thats_anyones: open lets anyone in
+SHR-003	built	C5-together	Listening now, then sharing.look_again if a queue matters here, then own (engine wiring)
+SHR-005	built	C5-together	engine connect/share_tests.rs music_that_comes_here...: kept open while in a queue; sharing.rs keeper
+SHR-006	built	C5-together	sharing.rs is_cheap: not metered, or not on battery (/sys/class/power_supply). Not tried on a laptop's battery
+SHR-022	built	C5-together	engine connect/share_tests.rs others_see_it_can_be_joined; tests/sound/listening.rs
+SHR-035	built	C5-together	driver, two sessions: beside Listening now, once a listener's can be joined. Bluetooth is D4's
+SHR-054	built	C5-together	driver, two sessions: asked as the kid from the details; Asking, Cancel. Bluetooth is D4's
+SHR-055	built	C5-together	driver, two sessions: the details close once let in
+SHR-061	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue_it_is (private). Bluetooth's hanging up is D4's
+SHR-182	built	C5-together	engine connect/share_tests.rs they_come_along_to_another_of_her_devices
+SHR-185	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: whoever plays is asked. Casting is D1's
+SHR-186	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue_it_is, his_own_queue_is_there_after...; Closing Bluetooth is D4's
+LIB-119	blocked	C5-together	Job D4 (Bluetooth). Done: the button beside Listening now, driven
+LIB-232	blocked	C5-together	Waiting for an LMS to try. Done: the rest; an empty comment is no note, so nobody's found to join there
+SHR-036	blocked	C5-together	Job D4 (Bluetooth): nobody's found by it yet. together::button(true) is the button
+SHR-020	blocked	C5-together	Job D1 (Cast). Done: in somebody's queue, or with the music on another Seiðr, this one says stopped
+LIB-169	blocked	C5-together	Job D3 (Share as picture: WRP-083, 095 to 100). Done: all the others, in order; driven
+LIB-189	blocked	C5-together	Job D3 (Share as picture). Done: the rest; driven
+PLY-095	blocked	C5-together	Job D3 (Share as picture). Done: the rest
+SMT-089	blocked	C5-together	Job D3 (Share as picture). Done: the rest

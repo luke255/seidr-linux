@@ -14,10 +14,10 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::Duration;
 
-use seidr_core::connect::message::{COMPUTER, ENDED, READY};
+use seidr_core::connect::message::COMPUTER;
 use seidr_core::connect::{Message, Peer, QueueEntry, RemoteOp, State};
 use seidr_core::listening::PAUSED_MS;
 use seidr_core::queue::Entry;
@@ -25,11 +25,11 @@ use seidr_core::queue::remote::told_apart;
 use seidr_core::server::AccountId;
 use seidr_core::server::model::Playlist;
 use seidr_core::share::own::{self, AFTER, BEFORE, MAX_SET, Mine, Verdict, WATCHED_MS, Where};
-use seidr_core::share::rules::{by_key, window};
-use seidr_core::share::{Hold, NumberedOp, OwnAsk, OwnNote, ShareOp, SharedState};
+use seidr_core::share::{Hold, Member, NumberedOp, OwnAsk, OwnNote, ShareOp};
 use tokio::sync::{Notify, broadcast, watch};
 
 use crate::accounts::Theirs;
+use crate::asks::{self, Asked};
 use crate::bus::Hook;
 use crate::clock::{boottime, now_ms};
 use crate::connect::{Connect, Say};
@@ -37,11 +37,12 @@ use crate::db::{Prefs, Store, own_by_id};
 use crate::engine::Pace;
 use crate::listing::Listing;
 use crate::live::{Keeper, Live};
-use crate::queue::{Handed, Queue};
-use crate::remote::{Remote, mode, repeat_of};
+use crate::queue::{Handed, Queue, Whose};
+use crate::remote::{Remote, repeat_of};
 use crate::server::Clients;
 use crate::session::{InUse, Who};
 use crate::share_box::ShareBox;
+use crate::sharing::Sharing;
 use crate::sleep::SleepTimer;
 use crate::sound::News;
 use crate::status::ServerStatus;
@@ -86,13 +87,6 @@ pub(crate) struct Parts {
     pub sleep: Arc<SleepTimer>,
     pub work: Worker,
     pub pace: Pace,
-}
-
-/// Asked of the device that's shown, and not done yet as far as anybody knows here.
-#[derive(Default)]
-struct Asked {
-    seq: i64,
-    ops: Vec<NumberedOp>,
 }
 
 /// The device whose queue is shown here.
@@ -159,6 +153,7 @@ pub struct Own {
     following: watch::Sender<bool>,
     news: Notify,
     dirty: Notify,
+    sharing: OnceLock<Weak<Sharing>>,
     /// Worth telling the devices nearby straight away.
     urgent: AtomicBool,
     /// A listing would tell something here.
@@ -211,6 +206,7 @@ impl Own {
             following: watch::Sender::default(),
             news: Notify::new(),
             dirty: Notify::new(),
+            sharing: OnceLock::new(),
             urgent: AtomicBool::default(),
             wanted: AtomicBool::default(),
         });
@@ -226,6 +222,32 @@ impl Own {
             work.spawn(self.clone().tell()),
             work.spawn(self.clone().tick()),
         ]
+    }
+
+    /// Who's in the queue besides, which is this one's to move and to take in.
+    pub(crate) fn shares_with(&self, sharing: &Arc<Sharing>) {
+        // Once: there's one of each.
+        _ = self.sharing.set(Arc::downgrade(sharing));
+    }
+
+    fn sharing(&self) -> Option<Arc<Sharing>> {
+        self.sharing.get()?.upgrade()
+    }
+
+    /// Whoever's in the queue that's shown, at the device that has it.
+    pub(crate) fn members(&self) -> Vec<Member> {
+        self.members_of(&lock(&self.inside))
+    }
+
+    fn members_of(&self, i: &Inside) -> Vec<Member> {
+        let last = i.following.as_ref().and_then(|f| f.last.as_ref());
+        last.and_then(|n| n.hold.as_ref()).map(|h| h.members.clone()).unwrap_or_default()
+    }
+
+    fn adopt(&self, them: Vec<Member>) {
+        if let Some(sharing) = self.sharing() {
+            sharing.adopt(them);
+        }
     }
 
     /// One queue on all of this person's devices, as far as this one goes.
@@ -263,14 +285,17 @@ impl Own {
     }
 
     /// Whose queue it is. Not the guest account's, which is whoever's visiting, nor music that anyone may join in with
-    /// (Home Assistant's, on several TVs at once).
+    /// (Home Assistant's, on several TVs at once), nor while this device's in somebody else's.
     fn whose(&self, i: &Inside) -> Option<Who> {
+        if self.sharing().is_some_and(|s| s.in_anothers()) {
+            return None;
+        }
         let who = self.p.in_use.borrow().now().cloned()?;
         let open = who.id().is_none() && self.p.connect.visit().borrow().as_ref().is_none_or(|v| v.open);
         (!who.login.guest && !open && self.is_on() && i.left.as_ref() != Some(&who)).then_some(who)
     }
 
-    fn changed(&self, urgent: bool) {
+    pub(crate) fn changed(&self, urgent: bool) {
         if urgent {
             self.urgent.store(true, Ordering::SeqCst);
         }
@@ -452,8 +477,8 @@ impl Own {
         // A paused queue here needn't go anywhere, unless it's at another device, or is the music someone sent.
         let elsewhere = self.p.connect.has_link() || self.p.in_use.borrow().account.is_none();
         if i.following.is_none() && (self.is_playing(i) || elsewhere) {
-            if winner.is_some() {
-                self.give_way(i);
+            if let Some(winner) = winner {
+                self.give_way(i, &winner);
             }
             return;
         }
@@ -468,10 +493,14 @@ impl Own {
         }
     }
 
-    /// The music's been started on another: it stops here.
-    fn give_way(&self, i: &mut Inside) {
+    /// The music's been started on another: it stops here, and whoever's in the queue goes there if it has them all.
+    fn give_way(&self, i: &mut Inside, to: &OwnNote) {
         log::info!("the music's on another device now");
         i.giving_way = true;
+        if let Some(sharing) = self.sharing() {
+            let took = to.hold.as_ref().is_some_and(|h| own::took(&sharing.members().borrow(), h));
+            sharing.move_to(took.then_some(to.device.as_str()));
+        }
         let Some(me) = self.me.upgrade() else { return };
         let gives = async move {
             if me.p.in_use.borrow().account.is_none() {
@@ -486,6 +515,11 @@ impl Own {
             me.changed(false);
         };
         self.p.work.spawn(gives).detach();
+    }
+
+    /// This device is joining somebody else's queue, so it shows none of this person's.
+    pub(crate) fn step_away(&self) {
+        self.step_aside(&mut lock(&self.inside));
     }
 
     // -- showing another's
@@ -509,7 +543,7 @@ impl Own {
         });
         i.played = false;
         self.update(i, n);
-        self.p.queue.go_away(remote.clone(), remote.as_said(), false);
+        self.p.queue.go_away(remote.clone(), remote.as_said(), Whose::Own);
         self.following.send_replace(true);
         self.changed(false);
     }
@@ -521,12 +555,7 @@ impl Own {
             return;
         }
         let ack = h.acks.get(&f.session).copied().unwrap_or(0);
-        let had = {
-            let mut asked = lock(&f.asked);
-            let had = asked.ops.len();
-            asked.ops.retain(|o| o.n > ack);
-            had != asked.ops.len()
-        };
+        let had = lock(&f.asked).done(ack);
         let s = &h.state;
         let known = f.last.as_ref().and_then(|l| l.hold.as_ref()).is_some_and(|l| l.state.entries == s.entries);
         let state = State {
@@ -583,42 +612,14 @@ impl Own {
         op: RemoteOp,
         before: &seidr_core::queue::Queue,
     ) -> Option<i64> {
-        let entries: Vec<QueueEntry> = before.entries().iter().map(|e| QueueEntry::clone(e)).collect();
-        let current = before.at().and_then(|at| i32::try_from(at).ok()).unwrap_or(0);
-        let mut said = by_key(&op, &entries, current, MAX_SET)?;
         // Whoever sends a song checks it's allowed.
-        if let ShareOp::Set { entries, .. } | ShareOp::Add { entries, .. } = &mut said {
-            entries.retain(|e| !self.p.queue.keeps_out(&e.song_id));
-            if entries.is_empty() {
-                return None;
-            }
-        }
-        let mut n = self.say(asked, session, said);
-        if let RemoteOp::SetQueue { play, repeat, .. } = op {
-            // Which it hasn't room for.
-            if let Some(m) = repeat.filter(|r| repeat_of(*r) != Some(before.repeat)) {
-                n = self.say(asked, session, ShareOp::Repeat { mode: m });
-            }
-            if let Some(play) = play {
-                n = self.say(asked, session, ShareOp::Play { play });
-            }
-        }
-        Some(n)
+        let all = asks::said(&op, before, MAX_SET, |song| self.p.queue.keeps_out(song));
+        all.into_iter().map(|op| self.say(asked, session, op)).last()
     }
 
     fn say(self: &Arc<Self>, asked: &Mutex<Asked>, session: &str, op: ShareOp) -> i64 {
         let plays = matches!(op, ShareOp::Play { play: true });
-        let n = {
-            let mut asked = lock(asked);
-            // Only the last level counts, unless each press does.
-            if matches!(op, ShareOp::Volume { step: 0, .. }) {
-                asked.ops.retain(|o| !matches!(o.o, ShareOp::Volume { step: 0, .. }));
-            }
-            asked.seq += 1;
-            let n = asked.seq;
-            asked.ops.push(NumberedOp { n, o: op });
-            n
-        };
+        let n = lock(asked).add(op);
         self.changed(true);
         if plays {
             let (me, session) = (Arc::downgrade(self), session.to_owned());
@@ -644,17 +645,18 @@ impl Own {
         }
         log::info!("the other device isn't answering");
         let device = f.name.clone();
-        self.take_from(&mut i, Some(true));
+        self.take_from(&mut i, Some(true), true);
         self.p.connect.say(&Say::OwnNoAnswer { device });
     }
 
     /// The queue this device shows comes here, from where it is, playing if it was. The other device stops when it hears.
-    /// None if it wasn't showing one.
-    pub(crate) fn take(&self) -> Option<Handed> {
-        self.take_from(&mut lock(&self.inside), None)
+    /// None if it wasn't showing one. `company`: whoever's in it comes too.
+    pub(crate) fn take(&self, company: bool) -> Option<Handed> {
+        self.take_from(&mut lock(&self.inside), None, company)
     }
 
-    fn take_from(&self, i: &mut Inside, play: Option<bool>) -> Option<Handed> {
+    fn take_from(&self, i: &mut Inside, play: Option<bool>, company: bool) -> Option<Handed> {
+        let with = if company { self.members_of(i) } else { vec![] };
         i.following.as_ref()?;
         let shown = self.p.queue.handed();
         let play = play.unwrap_or_else(|| shown.as_ref().is_some_and(|h| h.play));
@@ -668,6 +670,7 @@ impl Own {
         self.stop_following(i);
         self.p.queue.come_back(shown.clone());
         self.choose(i);
+        self.adopt(with);
         self.changed(true);
         shown
     }
@@ -690,9 +693,11 @@ impl Own {
             return;
         }
         i.about = Some(boottime());
+        let with = self.members_of(&i);
         self.keep_earlier(&i, &[]);
         self.step_aside(&mut i);
         self.choose(&mut i);
+        self.adopt(with);
         self.changed(true);
     }
 
@@ -753,15 +758,17 @@ impl Own {
             self.earlier.send_replace(false);
             return;
         };
-        if self.p.connect.sent_on() {
+        if self.p.connect.sent_on() || self.sharing().is_some_and(|s| s.in_anothers()) {
             return;
         }
         let now = self.p.queue.handed();
-        {
+        let with = {
             let mut i = lock(&self.inside);
+            let with = self.members_of(&i);
             i.about = Some(boottime());
             self.step_aside(&mut i);
-        }
+            with
+        };
         if self.p.connect.has_link() {
             self.p.connect.put_away().await;
         }
@@ -772,6 +779,7 @@ impl Own {
         self.p.queue.take_in(Handed { play: true, ..kept });
         i.about = Some(boottime());
         self.choose(&mut i);
+        self.adopt(with);
         self.changed(true);
         self.earlier.send_replace(now.is_some());
         self.p.queue.keep_earlier(&id, now.as_ref());
@@ -795,22 +803,12 @@ impl Own {
             for NumberedOp { o, .. } in todo {
                 if let ShareOp::Volume { volume, step } = o {
                     let told = i.sent.as_ref().and_then(|n| n.hold.as_ref()).map(|h| h.state.volume);
-                    self.set_volume(volume, step, told);
+                    self.p.connect.set_volume_of(&*self.p.queue.player(), volume, step, told);
                 } else {
-                    self.p.queue.carry_out(o);
+                    self.p.queue.carry_out(o, None);
                 }
             }
             self.changed(true);
-        }
-    }
-
-    fn set_volume(&self, volume: i32, step: i32, told: Option<i32>) {
-        let player = self.p.queue.player();
-        match player.now().borrow().steps {
-            Some(s) if !s.only && step == 0 => player.set_volume(f64::from(volume) / f64::from(s.max)),
-            Some(_) if step != 0 => player.press_volume(step > 0),
-            Some(_) => {}
-            None => self.p.connect.set_own_volume(volume, step, told),
         }
     }
 
@@ -843,44 +841,14 @@ impl Own {
         if !self.holds(i) || i.outranked || i.copied || i.chosen == 0 {
             return None;
         }
-        let q = self.p.queue.handed()?;
-        let shown = self.p.queue.shown();
-        let from = q.at.saturating_sub(BEFORE);
-        let near: Vec<QueueEntry> =
-            q.entries.iter().skip(from).take(BEFORE + AFTER + 1).map(|e| QueueEntry::clone(e)).collect();
-        let (entries, index) = window(&near, q.at - from, BEFORE, AFTER);
-        let (volume, max_volume, volume_steps) = match shown.steps {
-            Some(s) => (s.level, s.max, s.only),
-            None => self.p.connect.own_volume().map_or((0, 0, false), |(level, max)| (level, max, false)),
-        };
-        let play = playing.unwrap_or(q.play);
-        let position_ms = (q.from * 1000.0) as i64;
-        // The song's own, until the player knows.
-        let said = || q.entries.get(q.at).map_or(0, |e| i64::from(e.duration) * 1000);
-        let duration_ms = shown.length.map(|l| (l * 1000.0) as i64).filter(|l| *l > 0).unwrap_or_else(said);
-        let state = SharedState {
-            entries: entries.to_vec(),
-            index: i32::try_from(index).unwrap_or(0),
-            position_ms,
-            at: now,
-            duration_ms,
-            play,
-            // Loading comes and goes, and a queue that's only been put back is as good as ready.
-            playback: if i.ended { ENDED } else { READY },
-            repeat: mode(q.repeat),
-            shuffle: q.shuffle,
-            volume,
-            max_volume,
-            volume_steps,
-        };
+        let state = self.p.connect.shared_state(BEFORE, AFTER, playing, i.ended)?;
         let paused_at = if playing == Some(false) { 0 } else { i.paused_at };
         Some(Hold {
             chosen: i.chosen,
-            state,
-            until: own::until(play, paused_at, now, position_ms, duration_ms),
+            until: own::until(state.play, paused_at, now, state.position_ms, state.duration_ms),
             through: self.p.connect.plays_on().borrow().clone().map(|p| Peer { hosts: vec![], port: 0, ..p }),
-            // Nobody else can be in it yet (job C5).
-            members: vec![],
+            members: self.sharing().map(|s| s.members().borrow().to_vec()).unwrap_or_default(),
+            state,
             acks: i.acks.iter().cloned().collect(),
         })
     }

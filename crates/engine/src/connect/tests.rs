@@ -77,7 +77,11 @@ impl Device {
     }
 
     pub async fn sign_in(&self, url: &str, name: &str) {
-        self.accounts.sign_in(Login::new(url, name, "right"), false).await.expect("signs in");
+        self.sign_in_as(Login::new(url, name, "right")).await;
+    }
+
+    pub async fn sign_in_as(&self, login: Login) {
+        self.accounts.sign_in(login, false).await.expect("signs in");
         let who = self.in_use().borrow().account.clone().expect("in use");
         for i in 0.. {
             assert!(
