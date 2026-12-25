@@ -6,6 +6,8 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 - `../seidr` and `../seidr-tvos` are read-only, and other agents work there. Read Android's code from the frozen copy,
   `~/.cache/seidr-linux/android`, not the live repo. Never run git, gradle or anything that writes there.
 - Never contact Luke's real server, phones, TV, speakers or Home Assistant. Don't read `~/.config/seidr`.
+- Never install the Flatpak for Luke (`flatpak-builder --install`): his copy is updated only once its parts are checked. Build without
+  `--install`; if a row truly needs it installed, mark it for the final pass.
 - No remote, no push, nothing published. No `sudo`, `rpm-ostree` or host packages. Build with `tools/sdk.sh cargo …`.
 - Don't advertise `_seidr._tcp` or `_googlecast._tcp` on the network: real devices would list it. Use a test name.
 - Never name the streaming app the design follows; say "classic streaming apps".
