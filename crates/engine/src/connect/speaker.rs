@@ -95,7 +95,7 @@ impl Connect {
         let index = first.map_or(0, |f| h.entries[..f].iter().filter(|e| !out(&e.song_id)).count());
         let entries: Vec<_> = h.entries.iter().filter(|e| !out(&e.song_id)).cloned().collect();
         let same = entries.get(index).map(|e| &e.key) == at.as_ref();
-        (!entries.is_empty()).then(|| Handed { entries, at: index, from: if same { h.from } else { 0.0 }, ..h })
+        (!entries.is_empty()).then_some(Handed { entries, at: index, from: if same { h.from } else { 0.0 }, ..h })
     }
 
     /// The device stops, and this computer goes on without it. How it's to carry on elsewhere, or None within if there's
@@ -103,7 +103,7 @@ impl Connect {
     pub(super) fn let_go_of_cast(&self) -> Option<Option<Handed>> {
         let cast = lock(&self.away.cast).take()?;
         // Read first: letting go of it stops it.
-        let handed = self.p.queue.handed();
+        let handed = self.p.queue.handed_now();
         self.p.work.spawn(async move { cast.leave().await }).detach();
         Some(handed)
     }
@@ -123,7 +123,7 @@ impl Connect {
     /// The same, once the device has gone quiet: they're leaving, and what plays there is theirs.
     pub(super) async fn hush_cast(&self) {
         let Some(cast) = lock(&self.away.cast).take() else { return };
-        self.is_here_again(self.p.queue.handed(), false);
+        self.is_here_again(self.p.queue.handed_now(), false);
         cast.leave().await;
     }
 
@@ -139,7 +139,7 @@ impl Connect {
             now.take_if(|c| Arc::ptr_eq(c, cast))
         };
         if was.is_some() {
-            self.is_here_again(self.p.queue.handed(), false);
+            self.is_here_again(self.p.queue.handed_now(), false);
             self.say(&say);
         }
     }

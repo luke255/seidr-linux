@@ -97,6 +97,12 @@ struct Inside {
     items: BTreeMap<i32, String>,
     /// The entry that's on its way there.
     loading: Option<String>,
+    /// The loads and jumps with no answer yet, by their turn. While there's one from before the last, what's said may be
+    /// about that one, and of the same song.
+    asked: Vec<u32>,
+    /// The session that the last load takes the place of, whose last words may come after its answer. None once that load's
+    /// been answered: a device may use its number again.
+    replaces: Option<i64>,
     /// Which load it is: an older one's answer is nobody's business.
     turn: u32,
     /// Something was to be loaded while the line was down.
@@ -183,6 +189,16 @@ impl Inside {
         }
     }
 
+    /// The load or jump of `turn` has its answer. Whether that's the last one, with nothing heard of it before.
+    fn is_answered(&mut self, turn: u32) -> bool {
+        let last = turn == self.turn;
+        self.asked.retain(|t| *t != turn && !last);
+        if last {
+            self.replaces = None;
+        }
+        last && self.loading.is_some()
+    }
+
     fn at(&self) -> f64 {
         let at = self.unbound().max(0.0);
         self.length().map_or(at, |l| at.min(l))
@@ -238,6 +254,8 @@ impl Cast {
             status_since: Duration::ZERO,
             items: BTreeMap::new(),
             loading: None,
+            asked: Vec::new(),
+            replaces: None,
             turn: 0,
             owed: false,
             returning: false,
@@ -417,14 +435,15 @@ impl Cast {
         let mut window = vec![first];
         window.extend(self.items(i, &self.follow(i)));
         i.items.clear();
-        i.loading = Some(current.key.clone());
+        (i.loading, i.replaces) = (Some(current.key.clone()), self.link.session());
+        i.asked.push(i.turn);
         let (turn, one) = (i.turn, i.line.repeat == Repeat::One);
         // Answered once it plays, which can take a while.
         let wait = self.around.pace.of(LOAD);
         let answer = self.link.media_within(wait, |n| protocol::queue_load(n, &window, i.want, i.start, one));
         self.after(answer, move |me, said| {
             me.with(|me, i| {
-                if i.turn != turn || i.loading.is_none() {
+                if !i.is_answered(turn) {
                     return;
                 }
                 match said.as_ref().map(kind) {
@@ -433,9 +452,8 @@ impl Cast {
                         i.loading = None;
                         me.failed(i);
                     }
-                    Some(_) => {}
-                    // No word either way: where's it got to?
-                    None => me.after(me.link.media(protocol::get_status), |_, _| {}),
+                    // No word either way, or it came while others were in the way: where's it got to?
+                    _ => me.after(me.link.media(protocol::get_status), |_, _| {}),
                 }
             });
         });
@@ -548,9 +566,13 @@ impl Cast {
         if i.seeks > 0 && i.loading.is_none() && item == i.status.as_ref().and_then(|was| was.current_item_id) {
             s.current_time_s = before;
         }
+        if i.asked.iter().any(|t| *t != i.turn) {
+            i.replaces = Some(s.media_session_id);
+        }
+        let old = i.replaces == Some(s.media_session_id);
         (i.status, i.status_since) = (Some(s), boottime());
         let key = i.said_key().map(str::to_owned);
-        let loaded = real && key.is_some() && key == i.loading;
+        let loaded = real && key.is_some() && key == i.loading && !old;
         if loaded {
             i.loading = None;
             if let Some(round) = i.round.as_mut().filter(|r| !i.again && Some(&r.key) == key.as_ref()) {
@@ -675,15 +697,20 @@ impl Cast {
         let Some((item, session)) = there else { return self.load_window(i) };
         i.turn = i.turn.wrapping_add(1);
         let (turn, paused) = (i.turn, i.state() == "PAUSED");
-        i.loading = Some(key);
+        (i.loading, i.replaces) = (Some(key), None);
+        i.asked.push(turn);
         let answer = self.link.media(|n| protocol::queue_jump(n, session, item, at));
         if paused {
             self.tell_media(i, "PLAY");
         }
         self.after(answer, move |me, said| {
             me.with(|me, i| {
-                let went = said.as_ref().and_then(kind) == Some("MEDIA_STATUS");
-                if !went && i.turn == turn && i.loading.is_some() {
+                if !i.is_answered(turn) {
+                    return;
+                }
+                if said.as_ref().and_then(kind) == Some("MEDIA_STATUS") {
+                    me.after(me.link.media(protocol::get_status), |_, _| {});
+                } else {
                     me.load_window(i);
                 }
             });

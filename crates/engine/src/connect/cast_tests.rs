@@ -409,7 +409,12 @@ async fn a_kids_speaker_has_only_whats_approved() {
     let p = Pretend::start(1.0).await;
     // Paused, as this server's songs aren't any that this computer could play.
     e.queue.add(&from_server("axbc"));
-    casts(&e, &p).await;
+    until("what's approved is known", || e.queue.handed().is_some_and(|h| h.entries.len() == 3)).await;
+    // Its lists may be read again about now, and until they have been there's nothing to send.
+    until("known whose it is", || e.connect.posture.borrow().account().is_some()).await;
+    let peer = sees(&e, &p, "Kitchen");
+    let sent = async { while e.connect.play_on(Some(peer.clone())).await != Moved::Done {} };
+    tokio::time::timeout(Duration::from_secs(10), sent).await.expect("sent");
     until("only those", || p.songs() == "abc").await;
     let link = |kind: &str, id: &str| {
         let held = p.held()[0].url().to_owned();
@@ -444,13 +449,35 @@ async fn a_kids_speaker_has_only_whats_approved() {
     assert_eq!(status(x).await, Some(404));
 }
 
+// A second load of the same song, before the first has been heard of: what's said of the first isn't about the second.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_seek_while_its_loading_is_never_undone() {
+    let (_server, a, p) = speaker("xyz", 1.0).await;
+    casts(&a, &p).await;
+    until("there", || p.state() == "PLAYING").await;
+    for (song, to) in [("y", 17.0), ("z", 23.0)] {
+        a.queue.next();
+        a.queue.seek(to);
+        let mut heard = 0;
+        until("from there", || {
+            let at = a.queue.spot().map(|s| s.at);
+            assert!(at.is_some_and(|at| at >= to), "{song} at {at:?}");
+            // For a while longer: that's when the first one's answer comes.
+            heard +=
+                u32::from(p.songs().starts_with(song) && p.place() >= to && a.queue.player().now().borrow().playing);
+            heard > 30
+        })
+        .await;
+    }
+}
+
 // CON-138: quitting
 #[tokio::test(flavor = "multi_thread")]
 async fn quitting_stops_it_and_keeps_the_place() {
     let (_server, a, p) = speaker("xyz", 1.0).await;
     casts(&a, &p).await;
     a.queue.next();
-    until("there", || p.songs().starts_with('y') && p.state() == "PLAYING").await;
+    until("on to y", || p.songs().starts_with('y') && p.state() == "PLAYING").await;
     a.queue.seek(17.0);
     until("further on", || p.place() >= 17.0).await;
     let a = a.restarts("a").await;
@@ -459,6 +486,13 @@ async fn quitting_stops_it_and_keeps_the_place() {
     until("there", || a.queue.spot().is_some_and(|s| s.at >= 16.9)).await;
     assert!(current(&a) == "y" && !a.queue.shown().playing);
     assert!(a.connect.plays_on().borrow().is_none());
+    // Straight after a skip, it's the next one that's kept.
+    casts(&a, &p).await;
+    until("there again", || p.songs().starts_with('y')).await;
+    a.queue.next();
+    let a = a.restarts("a").await;
+    until("back", || queued(&a) == "xyz").await;
+    assert_eq!(current(&a), "z");
 }
 
 // CON-127, CON-047, CON-n2 in android-bugs.md: between speakers and other Seiðrs

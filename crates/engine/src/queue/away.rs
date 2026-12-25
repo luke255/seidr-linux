@@ -97,6 +97,14 @@ impl Queue {
         })
     }
 
+    /// The same, from a player that says at once which song it's on, as a Cast device's does: what's heard of it in the
+    /// background may be a skip behind.
+    pub(crate) fn handed_now(&self) -> Option<Handed> {
+        lock(&self.inside).going = None;
+        self.look();
+        self.handed()
+    }
+
     /// This computer's own while another's is shown, as [`Queue::handed`]; else the one that's here.
     pub(crate) fn at_home(&self) -> Option<Handed> {
         let i = lock(&self.inside);

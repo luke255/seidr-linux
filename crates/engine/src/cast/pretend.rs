@@ -419,6 +419,10 @@ impl Inner {
                     while let Ok(Some(m)) = deframer.next() {
                         let body = m.payload.as_deref().and_then(|p| serde_json::from_str::<Value>(p).ok());
                         let Some(body) = body else { continue };
+                        // What was said before this goes first, as a real one's line has an order.
+                        while let Ok(m) = said.try_recv() {
+                            if mouth.write_all(&m.frame().expect("small")).await.is_err() { return }
+                        }
                         let (back, news) = self.answer(&m, &body);
                         if let Some(back) = back
                             && mouth.write_all(&back.frame().expect("small")).await.is_err()

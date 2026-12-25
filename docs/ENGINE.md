@@ -185,7 +185,24 @@ here. Adverts, the device list and every line go by it. While it isn't known who
   time, dialled again by itself. `checked` is where kids' rules, Bad: Songs and clean mode leave songs out of what's sent.
 - `remote.rs` is any device that's driven by ops: it shows each at once, and goes back to what the device last said if that's not
   acknowledged in time. **Whoever plays counts the plays**, so nothing here does while it's elsewhere.
+- A Cast device is in the same list (`Peer::cast`) and goes through the same `play_on`: `speaker.rs`, and Google Cast below.
 - Kept: its id, whether anyone may play, the port and others' fingerprints in `Device`; the account's key and its own long-term one as secrets.
+
+## Google Cast
+
+A speaker can't look after a queue, so to `engine.queue` it's a `Player` like this computer's sound, not a device driven by ops: `sent_on()`
+is false and `casts_to()` has it. **This computer still answers for the queue, counts the plays and tells Listening now.**
+
+- `cast/link.rs` is the line (TLS, its certificate unchecked, as nowhere else), `cast/mod.rs` the player: the song that's on and the next
+  two are there, by queue key. What it reports within 2.5 s of a command, or while a seek is unanswered, doesn't undo it.
+  Nor does what it still says of a load that another has overtaken (`asked`, `replaces`). It moves at once and the queue hears a moment
+  later, so take the queue from it with `handed_now`.
+- `cast/relay.rs` gives it songs and covers, over plain HTTP on the address it was reached from. A new secret path for each session, only
+  what's in the queue, and `queue.keeps_out` asked at every request. The server's address and the login never leave.
+- `cast/pretend.rs` is a receiver for tests (`connect.meet_speaker`); `examples/cast_receiver.rs` is the same for a driver's session, and
+  refuses to run anywhere else. **Never look for `_googlecast._tcp` on the real network from a test.**
+- A real one: `SEIDR_TEST_CAST=host cargo test -p seidr-engine a_real_one -- --ignored --nocapture` only asks how it is. With
+  `SEIDR_TEST_CAST_URL` it plays that, at `SEIDR_TEST_CAST_VOLUME` (0.1).
 
 ## One queue for each person
 

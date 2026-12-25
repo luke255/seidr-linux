@@ -7,6 +7,8 @@ use seidr_core::listening::{DeviceStatus, PLAY, STOP, StatusList};
 use seidr_core::queue::Context;
 use seidr_core::server::Login;
 use seidr_engine::Engine;
+use seidr_engine::cast::pretend::Pretend;
+use seidr_engine::connect::Moved;
 use seidr_engine::testing::{Answer, Asked, Server, until};
 
 use crate::plays::{LONG, Rig, SHORT, sign_in, songs};
@@ -153,6 +155,36 @@ async fn others_hear_what_plays_and_nothing_once_its_private() {
     assert!(says(&there, "ann").is_none() && reports(&s).len() == 3);
     e.listening.set_private(false);
     until("back", || state(&there, "ann").is_some_and(|s| s.0 == PLAY)).await;
+}
+
+// CON-140, SHR-020. The speaker can't tell anybody, so this computer does.
+#[tokio::test(flavor = "multi_thread")]
+async fn on_a_speaker_its_told_by_this_computer_and_through_what() {
+    let (s, there) = world().await;
+    let rig = Rig::new();
+    let e = started(&rig);
+    sign_in(&e, &s, "ann").await;
+    let speaker = Pretend::start(1.0).await;
+    e.connect.meet_speaker(speaker.found("k", "Kitchen", ("Nest Mini", "2052")));
+    // Not before the account's key is worked out: that's slow on purpose, and the song's file is only 3 s.
+    let mut devices = e.connect.devices();
+    let listed = devices.wait_for(|all| all.iter().any(|p| p.cast));
+    _ = tokio::time::timeout(Duration::from_secs(40), listed).await.expect("listed");
+    let kitchen = devices.borrow().iter().find(|p| p.cast).cloned().unwrap();
+    play(&e, LONG);
+    until("told", || state(&there, "ann") == is(PLAY, LONG)).await;
+    let me = says(&there, "ann").unwrap().remove(0).name;
+    assert_eq!(e.connect.play_on(Some(kitchen)).await, Moved::Done);
+    let through = || says(&there, "ann")?.pop().filter(|d| d.name == me && d.state == PLAY)?.output;
+    let told = async {
+        while !through().is_some_and(|o| o.kind == "speaker" && o.name.as_deref() == Some("Kitchen")) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(40), told).await.expect("through it");
+    assert_eq!(says(&there, "ann").unwrap().len(), 1, "one entry");
+    assert_eq!(e.connect.play_on(None).await, Moved::Done);
+    until("here again", || state(&there, "ann") == is(PLAY, LONG) && through().is_none_or(|o| o.name.is_none())).await;
 }
 
 // SHR-014 to SHR-016, 023, 024. Each is told as themselves.

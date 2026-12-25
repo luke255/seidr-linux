@@ -5,7 +5,7 @@ uncommitted work it held). **All by reading: nothing was run, built or reproduce
 `app/src/main/java/eu/bradshaw/seidr/`. An id such as SYN-n1 is item 1 of the bug list in `SYN.notes.md`; it isn't a feature row.
 
 Of 77 items: **48 confirmed by reading** (47 distinct: ACC-n7 and SET-n6 are the same), **24 ruled out** (by design, can't
-happen today, or only a comment or document), **5 uncertain**. Four more turned up on the way (at the end).
+happen today, or only a comment or document), **5 uncertain**. Four more turned up on the way (at the end), and three while Cast was ported (marked D1).
 
 "Confirmed" means the code does it. How often it happens is a judgement, given where it matters.
 
@@ -105,6 +105,9 @@ relies on that to stop calling `reportPlayback`. So "not Subsonic" needs an erro
 | ACC-n7, SET-n6 | `data/Settings.kt:624-629` | `HTTPS://host` can't connect (it becomes `http://HTTPS://host`) | Ignore case |
 | CON-n6 | `connect/ConnectProtocol.kt:648-659`, `connect/Connect.kt:389`, `connect/ConnectSession.kt:720` | A device that has since signed in or out: "couldn't reach" and retries, never the message written for it | Send a refusal before closing |
 | CON-n2 | `cast/CastPlayer.kt:124-126`, `connect/ConnectSession.kt:202,291,521` | Moving from Cast to another Seiðr: the shuffle button may be wrong | Send `shuffle` |
+| D1 | `cast/CastPlayer.kt:320-322, 452, 462` | A pause pressed, or the queue emptied, while a song loads on a speaker goes to the session that's ending: it plays anyway | Send it once the load has answered (Linux does) |
+| D1 | `cast/CastPlayer.kt:168-169, 566-570` | Skipping and then seeking before it has loaded: the first load's report is taken for the second's, so the bar shows the start for a moment | Count a report only once the earlier loads are answered (Linux does) |
+| D1 | `cast/CastPlayer.kt:554-560` | A jump the speaker refuses leaves the song loading: nobody looks at the answer | Load it afresh (Linux does) |
 | CON-n3 | `connect/Connect.kt:456,475-485,583` | A TV playing for a guest, with Let anyone play here off, vanishes from its owner's Play on list until it ends | Advertise something while there's a session |
 | VIS-n5 | `ui/screens/VisualiserSettingsScreen.kt:55`; the warning is only at `NowPlayingScreen.kt:427-438` | Preview flashes with no warning first. Needs loved or hidden presets on a device where the visualiser was never opened | Ask in the activity, whoever opens it |
 | VIS-n1 | `vis/VisEngine.kt:213-219` | A loved preset too heavy for the device keeps coming back and stuttering | Leave hidden ones out of `loved` |
