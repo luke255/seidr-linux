@@ -250,6 +250,7 @@ pub struct Sound {
     shared: Arc<Shared>,
     around: Arc<Surroundings>,
     outputs: Mutex<Option<outputs::Watch>>,
+    output_kind: watch::Sender<outputs::Kind>,
     pause_for_others: Arc<AtomicBool>,
     prefs: Prefs,
     pub quality: Arc<quality::Quality>,
@@ -291,6 +292,7 @@ impl Sound {
             shared: shared.clone(),
             around: around.clone(),
             outputs: Mutex::default(),
+            output_kind: watch::Sender::default(),
             pause_for_others: Arc::new((prefs.get(Store::Device, FOR_OTHERS).as_deref() == Some("true")).into()),
             prefs,
             quality,
@@ -304,7 +306,7 @@ impl Sound {
                 return;
             }
             if real && let Some(s) = here.upgrade() {
-                let watch = outputs::Watch::start(&tag, s.orders.clone(), s.pause_for_others.clone());
+                let watch = outputs::Watch::start(&tag, s.orders.clone(), s.pause_for_others.clone(), s.output_kind.clone());
                 *lock(&s.outputs) = watch;
             }
             let means = Means { worker, kept: Kept::open(streams), speed, pace };
@@ -335,6 +337,11 @@ impl Sound {
         if self.around.even_out.swap(on, SeqCst) != on {
             self.order(Cmd::Levels);
         }
+    }
+
+    /// Headphones or Bluetooth, for whoever's told where the music comes out. None: this computer's own speaker.
+    pub fn output_kind(&self) -> watch::Receiver<Option<&'static str>> {
+        self.output_kind.subscribe()
     }
 
     /// Whether to pause when another app starts playing.

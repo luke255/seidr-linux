@@ -24,6 +24,7 @@ use crate::history::History;
 use crate::http::{Http, Limits, system_tls};
 use crate::kids::{self, Kids};
 use crate::library::{self, Library, Plays, ToPlay};
+use crate::listening::{self, Listening, Others};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
 use crate::lock;
@@ -140,6 +141,7 @@ pub(crate) struct Seat {
     pub clients: Arc<Clients>,
     listing: Arc<Listing>,
     library: Arc<Library>,
+    others: Arc<watch::Sender<Arc<Others>>>,
     live: Live,
     plays: Arc<Plays>,
     choices: Arc<Choices>,
@@ -181,6 +183,7 @@ impl Seat {
         if self.in_use.borrow().now() != before.now() {
             self.listing.clear();
             self.library.switched();
+            self.others.send_replace(Arc::default());
             self.plays.look();
             self.choices.look();
             if self.in_use.borrow().now().is_none() {
@@ -220,6 +223,8 @@ pub struct Engine {
     /// Kids' rules, and clean mode.
     pub kids: Arc<Kids>,
     pub library: Arc<Library>,
+    /// Who else is listening to what, and what this computer tells them.
+    pub listening: Arc<Listening>,
     /// Everything, unfiltered: never to show somebody. Pages have `library`.
     pub listing: Arc<Listing>,
     pub live: Live,
@@ -253,6 +258,7 @@ impl Drop for Engine {
     fn drop(&mut self) {
         self.queue.finish();
         if let Some(r) = self.runtime.take() {
+            self.listening.finish(&r);
             r.shutdown_background();
         }
     }
@@ -355,7 +361,9 @@ impl Engine {
         going.extend(live.start(&in_use.subscribe(), &wakes.subscribe()));
         let plays = Arc::new(Plays::new(db.clone(), in_use.subscribe()));
         let choices = Arc::new(Choices::new(prefs.clone(), in_use.subscribe()));
+        let others = Arc::new(watch::Sender::default());
         let seat = Arc::new(Seat {
+            others: others.clone(),
             in_use,
             clients: clients.clone(),
             listing: listing.clone(),
@@ -498,6 +506,24 @@ impl Engine {
         // Before the queue: another device is told why its music stops, not that the queue's empty.
         accounts.join_first(connect.clone());
         going.extend(connect.start());
+        let listening = Listening::new(listening::Parts {
+            others,
+            clients: clients.clone(),
+            in_use: seat.in_use.subscribe(),
+            library: library.clone(),
+            listing: listing.clone(),
+            queue: queue.clone(),
+            sound: sound.clone(),
+            scrobbles: scrobbles.clone(),
+            synced: synced.clone(),
+            connect: connect.clone(),
+            status: status.clone(),
+            prefs: prefs.clone(),
+            bus: bus.clone(),
+            work: work.clone(),
+            pace,
+        });
+        going.extend(listening.start());
         let sleep = SleepTimer::new(pace);
         going.push(sleep.start(&queue, &work));
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
@@ -522,6 +548,7 @@ impl Engine {
             http,
             kids,
             library,
+            listening,
             listing,
             live,
             prefs,

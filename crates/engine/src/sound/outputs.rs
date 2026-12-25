@@ -17,11 +17,16 @@ use libpulse_binding::operation;
 use libpulse_binding::time::MicroSeconds;
 use seidr_core::sound::outputs::{Others, Output, Sounds, Stream, Unplugged};
 
+use tokio::sync::watch;
+
 use super::mixer::Cmd;
 
 /// The property that marks our own stream.
 pub(super) const TAG: &str = "seidr.stream";
 const AGAIN: Duration = Duration::from_secs(5);
+
+/// What the others are told of where the sound goes ([`Output::kind`]). As it was, while there's no sound.
+pub(super) type Kind = Option<&'static str>;
 
 /// Goes on for as long as this lives.
 pub(super) struct Watch {
@@ -29,13 +34,13 @@ pub(super) struct Watch {
 }
 
 impl Watch {
-    pub fn start(tag: &str, orders: Sender<Cmd>, others: Arc<AtomicBool>) -> Option<Watch> {
+    pub fn start(tag: &str, orders: Sender<Cmd>, others: Arc<AtomicBool>, kind: watch::Sender<Kind>) -> Option<Watch> {
         let alive = Arc::new(());
         let (tag, here) = (tag.to_owned(), Arc::downgrade(&alive));
         let run = move || {
             let mut unplugged = Unplugged::default();
             while here.strong_count() > 0 {
-                if follow(&tag, &here, &orders, &others, &mut unplugged).is_none() {
+                if follow(&tag, &here, &orders, &others, &kind, &mut unplugged).is_none() {
                     log::debug!("the sound server can't be watched just now");
                 }
                 std::thread::sleep(AGAIN);
@@ -52,6 +57,7 @@ fn follow(
     alive: &Weak<()>,
     orders: &Sender<Cmd>,
     for_others: &AtomicBool,
+    kind: &watch::Sender<Kind>,
     unplugged: &mut Unplugged,
 ) -> Option<()> {
     let mut main = Mainloop::new()?;
@@ -72,6 +78,10 @@ fn follow(
         if changed.replace(false) || others.waiting() {
             let sounds = look(&mut main, &context, tag)?;
             let now = crate::clock::boottime().as_millis() as i64;
+            if let Some(ours) = sounds.ours() {
+                let is = ours.kind();
+                kind.send_if_modified(|k| std::mem::replace(k, is) != is);
+            }
             if unplugged.look(now, &sounds) {
                 let _ = orders.send(Cmd::Unplugged);
             }
@@ -103,7 +113,9 @@ fn look(main: &mut Mainloop, context: &Context, tag: &str) -> Option<Sounds> {
         let name = |n: &Option<std::borrow::Cow<'_, str>>| n.as_deref().unwrap_or_default().to_owned();
         let empty = s.ports.iter().filter(|p| p.available == PortAvailable::No).map(|p| name(&p.name)).collect();
         let port = s.active_port.as_ref().map(|p| name(&p.name));
-        put.borrow_mut().0.push((s.index, Output { name: name(&s.name), port, empty }));
+        let form = s.proplist.get_str("device.form_factor").unwrap_or_default();
+        let bluetooth = s.proplist.get_str("device.bus").as_deref() == Some("bluetooth");
+        put.borrow_mut().0.push((s.index, Output { name: name(&s.name), port, empty, form, bluetooth }));
     });
     let (put, tag) = (all.clone(), tag.to_owned());
     let streams = ask.get_sink_input_info_list(move |r| {
