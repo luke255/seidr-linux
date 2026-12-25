@@ -6,7 +6,7 @@ use std::{cell::RefCell, rc::Rc};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 
-use super::{card::Card, item::Item, row::Row};
+use super::{card::Card, item::Item, row::Row, swipe::Swiped};
 use crate::{nav, page::Page};
 
 /// The ⋮ menu for an item, made when it's asked for. `None`, or no entries, for no menu.
@@ -19,6 +19,8 @@ pub struct ListOptions {
     /// Scrolls away with the rows: a playlist's picture and buttons, say.
     pub header: Option<gtk::Widget>,
     pub menu: Option<MenuFor>,
+    /// What swiping a row to the right does, or the middle button: a song joins the queue.
+    pub swiped: Option<Swiped>,
     /// What pressing a row does. Without it, opens the page its item names.
     pub activate: Option<Activate>,
     /// The items are lists of their own, each under the `heading` of its first, if it has one: an album's discs.
@@ -68,14 +70,14 @@ fn parts(cell: &glib::Object) -> Option<(&gtk::ListItem, gtk::Box, Row)> {
 
 /// Rows, in a list as long as you like. Goes in a page with `set_body`.
 pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::ListView {
-    let ListOptions { header, menu, activate, headings } = options;
+    let ListOptions { header, menu, swiped, activate, headings } = options;
     let factory = gtk::SignalListItemFactory::new();
     // A cell keeps the same child for good: GTK 4.24 crashes on End if one's swapped while it's being filled. So the header
     // goes into whichever cell shows it, over that cell's row.
     factory.connect_setup(move |_, cell| {
         if let Some(cell) = cell.downcast_ref::<gtk::ListItem>() {
             let place = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            place.append(&Row::new(menu.clone()));
+            place.append(&Row::new(menu.clone(), swiped.clone()));
             cell.set_selectable(false);
             cell.set_child(Some(&place));
         }
@@ -88,9 +90,8 @@ pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::List
         cell.set_focusable(item.is_some());
         row.set_visible(item.is_some());
         row.set_item(item.as_ref());
-        if let Some(item) = item {
-            cell.set_accessible_label(&item.title());
-            cell.set_accessible_description(&item.subtitle());
+        if item.is_some() {
+            row.name(cell);
         } else if let Some(top) = &top {
             if let Some(old) = top.parent().and_downcast::<gtk::Box>() {
                 old.remove(top);
@@ -219,9 +220,8 @@ pub(super) fn cards(menu: Option<MenuFor>, fixed: bool) -> gtk::SignalListItemFa
     factory.connect_bind(|_, cell| {
         let Some(cell) = cell.downcast_ref::<gtk::ListItem>() else { return };
         if let (Some(card), Some(item)) = (cell.child().and_downcast::<Card>(), cell.item().and_downcast::<Item>()) {
-            cell.set_accessible_label(&item.title());
-            cell.set_accessible_description(&item.subtitle());
             card.set_item(Some(&item));
+            card.name(cell);
         }
     });
     factory.connect_unbind(|_, cell| {

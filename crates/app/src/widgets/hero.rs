@@ -113,6 +113,9 @@ mod imp {
         let mut child = words.first_child();
         while let Some(widget) = child {
             if let Some(label) = widget.downcast_ref::<gtk::Label>() {
+                if label.has_css_class("kind") {
+                    label.set_visible(!narrow && !label.label().is_empty());
+                }
                 label.set_xalign(if narrow { 0.5 } else { 0.0 });
                 label.set_justify(if narrow { gtk::Justification::Center } else { gtk::Justification::Left });
             } else if widget.is::<gtk::Button>() {
@@ -136,6 +139,8 @@ glib::wrapper! {
 pub struct Hero {
     pub widget: Beside,
     pub cover: Cover,
+    /// What it is, over its name while there's room: "Artist".
+    pub kind: gtk::Label,
     pub title: gtk::Label,
     /// Whose album it is, which opens them.
     pub by: gtk::Button,
@@ -163,6 +168,9 @@ impl Hero {
                 .css_classes([class])
                 .build()
         };
+        let kind = text("dimmed");
+        kind.add_css_class("kind");
+        kind.set_visible(false);
         let title = text("title-1");
         title.set_lines(3);
         title.set_ellipsize(pango::EllipsizeMode::End);
@@ -174,11 +182,12 @@ impl Hero {
         words.set_orientation(gtk::Orientation::Vertical);
         words.set_spacing(6);
         words.set_valign(gtk::Align::Center);
+        words.append(&kind);
         words.append(&title);
         words.append(&by);
         words.append(&about);
         words.append(&buttons);
-        Self { widget, cover, title, by, about, buttons }
+        Self { widget, cover, kind, title, by, about, buttons }
     }
 
     /// Pressing the picture does something: `does` is what, for a tooltip.

@@ -92,6 +92,7 @@ impl PlayerBar {
         }
 
         let scale = gtk::Scale::builder().hexpand(true).draw_value(false).css_classes(["seek"]).build();
+        scale.update_property(&[gtk::accessible::Property::Label(tr!(nav_now_playing))]);
         let (passed, left) = (gtk::Label::new(None), gtk::Label::new(None));
         for l in [&passed, &left] {
             l.add_css_class("numeric");

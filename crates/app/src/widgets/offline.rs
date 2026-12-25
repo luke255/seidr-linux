@@ -75,6 +75,25 @@ pub fn pill(state: &State) -> gtk::Revealer {
     revealer
 }
 
+/// What there still is, at the top of a page.
+pub fn note(state: &State, words: &str) -> gtk::Revealer {
+    let label = gtk::Label::builder().label(words).wrap(true).xalign(0.0).hexpand(true).build();
+    let card = gtk::Box::builder().spacing(12).css_classes(["card", "note"]).build();
+    card.append(&gtk::Image::from_icon_name("seidr-cloud-off-symbolic"));
+    card.append(&label);
+    let note = gtk::Revealer::builder().child(&card).build();
+    follow(
+        state,
+        &note,
+        glib::clone!(
+            #[weak]
+            note,
+            move |offline| note.set_reveal_child(offline)
+        ),
+    );
+    note
+}
+
 /// A page's title, with "Offline" under it while `narrow` (there's no side bar to say so).
 pub fn title(state: &State, title: &gtk::Label, narrow: &gtk::Widget) -> gtk::Box {
     let words = label();

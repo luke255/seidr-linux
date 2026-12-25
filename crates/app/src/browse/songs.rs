@@ -21,6 +21,7 @@ use crate::{
     widgets::{
         item::Item,
         list::{Activate, MenuFor},
+        swipe::Swiped,
     },
     window::Window,
 };
@@ -132,6 +133,17 @@ impl Songs {
                 }
             }
         }
+    }
+
+    /// For a row that's swiped.
+    pub fn swiped(self: &Rc<Self>) -> Swiped {
+        let this = Rc::downgrade(self);
+        Rc::new(move |item| {
+            let Some(this) = this.upgrade() else { return };
+            if let Some((song, window)) = this.song(item).zip(this.window.upgrade()) {
+                play::queue(&window, &song);
+            }
+        })
     }
 
     pub fn song(&self, item: &Item) -> Option<Song> {

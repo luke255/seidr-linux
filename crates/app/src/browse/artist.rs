@@ -70,10 +70,16 @@ pub fn artist(window: &Window, id: &str) -> Page {
     let page = Page::new(window, tr!(search_kind_artist));
     let hero = Hero::new();
     hero.cover.set_round(true);
+    hero.kind.set_label(tr!(search_kind_artist));
     hero.cover.set_icon("avatar-default-symbolic");
     let popular = Songs::new(window);
     let menu = popular.menu(&page);
-    let options = ListOptions { menu: Some(menu), activate: Some(popular.activate()), ..ListOptions::default() };
+    let options = ListOptions {
+        menu: Some(menu),
+        swiped: Some(popular.swiped()),
+        activate: Some(popular.activate()),
+        ..ListOptions::default()
+    };
     let list = list::rows(&popular.first(), options);
     let title = gtk::Label::builder()
         .label(tr!(artist_popular))

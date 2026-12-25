@@ -1,6 +1,9 @@
 //! A playlist's page, and a built-in one's.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 use gtk::prelude::*;
 use seidr_core::{
@@ -30,6 +33,7 @@ struct PlaylistPage {
     id: String,
     base: Rc<Collection>,
     orders: Orders,
+    ordered: Cell<Option<SongOrder>>,
     shown: RefCell<Load<Playlist>>,
 }
 
@@ -44,7 +48,7 @@ pub fn playlist(window: &Window, id: &str) -> Page {
                 this.choose(sort);
             }
         });
-        PlaylistPage { id: id.to_owned(), base, orders, shown: RefCell::new(Load::Loading) }
+        PlaylistPage { id: id.to_owned(), base, orders, ordered: Cell::default(), shown: RefCell::new(Load::Loading) }
     });
     this.orders.button.set_visible(false);
     this.base.hero.buttons.append(&this.orders.button);
@@ -160,6 +164,7 @@ impl PlaylistPage {
         let Some(p) = shown.ready() else { return };
         let order = self.order();
         self.orders.show_songs(order);
+        let another = self.ordered.replace(Some(order)).is_some_and(|before| before != order);
         self.orders.button.set_visible(p.entry.len() > 1);
         let keys = songs::keys(&p.entry);
         let places = order.sort(&p.entry, compare_names);
@@ -173,6 +178,9 @@ impl PlaylistPage {
             counts: Some(p.id.clone()),
         };
         self.base.songs.show(songs, &lines, &[], from);
+        if another {
+            self.base.to_top();
+        }
     }
 }
 

@@ -6,7 +6,10 @@ use gtk::{gio, prelude::*};
 use seidr_core::{
     load::Page as Which,
     route::Tab,
-    server::model::{Album, Artist},
+    server::{
+        Error,
+        model::{Album, Artist},
+    },
     sort::{ArtistSort, Listed, PlaylistSort, artist_plays},
     star::Starrable,
 };
@@ -22,7 +25,7 @@ use crate::{
     page::Page,
     screens,
     state::Kind,
-    widgets::{item::Item, shelf},
+    widgets::{item::Item, offline, shelf},
     window::Window,
 };
 
@@ -61,6 +64,7 @@ struct Shown {
 pub fn home(window: &Window) -> Page {
     let page = Page::new(window, screens::title(Tab::Home));
     let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["home"]).build();
+    body.append(&offline::note(&window.state(), tr!(home_offline)));
     let row = |title: &str, see_all: Option<&str>| {
         let store = gio::ListStore::new::<Item>();
         body.append(&shelf::new(title, &store, see_all, None));
@@ -76,8 +80,6 @@ pub fn home(window: &Window) -> Page {
         years: row(tr!(wrapped_past), None),
     };
     page.set_body(&body);
-    // Its rows appear as each arrives, so it never says it's loading, nor that it failed.
-    page.loader().ready();
 
     let this = Rc::new(Home {
         page: page.downgrade(),
@@ -121,9 +123,10 @@ fn load(this: &Rc<Home>, quiet: bool) {
     let library = engine.library.clone();
     // Each shows itself when it's in.
     let lists = engine.spawn(async move {
-        library.refresh_playlists().await.ok();
+        let playlists = library.refresh_playlists().await;
         library.refresh_stars().await;
         library.refresh_stock().await;
+        playlists.map(drop)
     });
     let ask = |order: &'static str, size: u32| {
         let library = engine.library.clone();
@@ -134,9 +137,15 @@ fn load(this: &Rc<Home>, quiet: bool) {
     let artists = engine.spawn(async move { library.artists(false).await });
     let weak = Rc::downgrade(this);
     this.going.load(async move {
-        let tell = |f: &dyn Fn(&Home)| weak.upgrade().map(|this| f(&this));
-        if let Ok(new) = new.await {
-            tell(&|this| this.shown.borrow_mut().new.clone_from(&new));
+        let tell = |f: &dyn Fn(&Home)| {
+            weak.upgrade().inspect(|this| {
+                f(this);
+                this.look(None);
+            })
+        };
+        let new = new.await;
+        if let Ok(new) = &new {
+            tell(&|this| this.shown.borrow_mut().new.clone_from(new));
         }
         tell(&Home::newest);
         if let Ok(played) = played.await {
@@ -147,13 +156,14 @@ fn load(this: &Rc<Home>, quiet: bool) {
             tell(&|this| this.shown.borrow_mut().artists = artists.clone());
         }
         tell(&Home::artists);
-        lists.await;
-        tell(&|this| {
+        let failed = lists.await.err().and(new.err());
+        if let Some(this) = weak.upgrade() {
             this.shown.borrow_mut().loaded = true;
+            this.look(failed.as_ref());
             if let Some(page) = this.page.upgrade() {
                 page.set_refreshing(false);
             }
-        });
+        }
     });
 }
 
@@ -162,6 +172,25 @@ fn cards(albums: &[Album]) -> Vec<Line> {
 }
 
 impl Home {
+    /// Its rows show as each arrives. With none yet it's loading; with none at all it says why.
+    fn look(&self, failed: Option<&Error>) {
+        let Some(page) = self.page.upgrade() else { return };
+        let r = &self.rows;
+        let any = [&r.playlists, &r.starred, &r.shared, &r.new, &r.albums, &r.artists, &r.years]
+            .iter()
+            .any(|row| row.n_items() > 0);
+        let kid = self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Kid);
+        match failed {
+            _ if any => page.loader().ready(),
+            Some(why) => page.loader().failed(why),
+            None if !self.shown.borrow().loaded => {}
+            None => {
+                let words = if kid { tr!(home_kid_empty) } else { tr!(library_empty) };
+                page.loader().empty("audio-x-generic-symbolic", words, "", None);
+            }
+        }
+    }
+
     fn newest(&self) {
         line::refresh(&self.rows.new, &cards(&self.shown.borrow().new), Size::Card);
     }
@@ -226,6 +255,7 @@ impl Home {
         };
         let lines: Vec<Line> = stars.iter().filter_map(|star| line(&star.what)).collect();
         line::refresh(&self.rows.starred, &lines, Size::Card);
+        self.look(None);
     }
 
     fn years(&self) {

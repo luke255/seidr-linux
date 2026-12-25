@@ -13,9 +13,7 @@ SET-134	blocked	check-F1	Nothing in the app uses it: no Reporting screen, and th
 SET-135	built	F1-i18n	nav_home removed from a copy's fr.po: cargo test fails (fr: no nav_home) and so does tools/i18n/check.sh; selftest.py breaks po files 12 ways and each is noticed
 SET-135	checked	check-F1	nav_home taken out of fr.po in a scratch copy: check.sh fails, and git push with the hook on is refused; the same with it left empty. CI runs the same script but has never run (SET-151)
 SET-136	blocked	F1-i18n	Waiting for a download notification and the background portal to exist, and for the build to run 'i18n.py metadata'. Done: any thread's first text is already in the right language (environment.rs); .desktop, AppStream and portal reason (background_reason) translated
-SET-137	blocked	check-F1	Nothing calls compare_names or sort_by_name: there's no list in the app yet, so 'lists follow the language's order' can't be seen. The rule works: a scratch build that sorts names put Åsa after Zara in Swedish, before Émile in English; zh_CN by pinyin, zh_HK by strokes. Needs the first list (A5) to use it
 LIB-226	blocked	F1-skeleton	The login page is job A2's. Done: crates/app/src/banner.rs (Android's wordmark as SVG in the GResources, drawn as shapes) shows on the first window; f1/5-200.png is crisp at 200%
-LIB-227	blocked	F1-skeleton	No screen shows a length or size yet. Done: core format::duration (75:12) and format::Size in 1024s, tests minutes_run_past_59 and sizes_count_in_1024s; the units need tr! strings where they're shown
 SET-116	built	F1-skeleton	core version.rs: VersionsTest's codes and refusals ported (its GitHub release picker isn't: Flatpak updates the app); betas become type=development and 1.2.0~beta.N in AppStream, which would sort -beta.N after its release (xtask test)
 SET-116	checked	check-F1	Compared the Rust tests with VersionsTest.kt: every code and refusal is there. RELEASE changed to 98 in a scratch copy: the test fails. As 0.2.0-beta.1, xtask wrote 0.2.0~beta.1, type development; release.sh refused 0.1.0 once v0.2.0-beta.1 was tagged
 SET-117	built	F1-skeleton	f1/3-whatsnew.png: 0.1.0 (this version), from the menu, with no network permission; CHANGELOG.md is compiled in, so it can't fail to be read; also in About's What's New
@@ -37,12 +35,9 @@ SET-145	blocked	check-F1	Had no line in this file. No `demo` cargo feature or id
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
 LIB-203	blocked	A4-colours	Waiting for accounts and settings sync (A2, B7), for the phone following and Red when signed out. Done: all 18 choices, their dark colours equal to Android's own code in every role (vectors/palette/palette.txt), seen in the gallery
 LIB-204	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Done: in the gallery, changing GNOME's accent blue, green, slate, purple changed the app each time without a restart; slate stays grey; no accent gives Red
-LIB-205	blocked	A4-colours	Waiting for Home and album pages (A5). Done: in the gallery Neutral is plain #121212 beside a page in its cover's colours
 LIB-207	built	A4-colours	core palette tests every_choice_can_be_read and the_choices_are_androids_to_the_bit: 16 choices x 36 roles equal to Android's own Palette.kt run on a JVM
 LIB-208	built	A4-colours	core palette tests red_art_gets_red_not_salmon, the_choices_are_androids_to_the_bit
 LIB-209	built	A4-colours	core palette tests extremes_are_black_and_white, lighter_tones_are_brighter, lch_round_trips, the_maths_is_androids (vectors recorded from Android's code)
-LIB-210	blocked	A4-colours	Waiting for Home and album pages (A5) to put beside a phone. Done: the wash and the cover gradient, drawn in snapshot(), seen in the gallery
-LIB-211	blocked	A4-colours	Waiting for album and playlist pages (A5) and the server-is-back signal. Done: TintedPage fades over 1.2 s, at once when the cover's colours are already known; failures aren't remembered
 LIB-212	blocked	A4-colours	Waiting for album pages and the bar over them (A5, A4-shell), and Sysprof on them. Done: 12 steps with the wash drawn every frame; 6 late frames of 916 in ten fades of a 30-row page in the gallery, hidden session, amdgpu
 LIB-213	built	A4-colours	72 covers through GTK's decoder against an emulation of Android's (libjpeg quarter size, then bilinear), not a phone: both hues within 5 degrees on 67 of 71 coloured ones; 04 is 11 off, 15's background 16, 43 swaps its two colours, 68 picks another. Same pixels in give the same colours (20,000 pictures)
 LIB-214	built	A4-colours	core palette tests dominant_hue_wins, vivid_colour_beats_slightly_larger_muted_one, monochrome_art_keeps_app_theme, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
@@ -55,7 +50,6 @@ LIB-220	built	A4-colours	core palette tests vivid_foreground_is_the_accent, port
 LIB-221	built	A4-colours	core palette tests faces_dont_take_both_colours, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-222	built	A4-colours	core palette tests two_muted_colours_use_both, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-223	built	A4-colours	core palette tests dark_art_gives_darker_wash, art_schemes_stay_readable, muted_art_gets_muted_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
-LIB-224	blocked	A4-colours	Waiting for an album page (A5) to open. Done: core test monochrome_scheme_is_grey_and_readable; grey pages seen in the gallery, dark and light
 SET-011	blocked	A4-colours	Waiting for accounts, stored settings and sync (A2, B7). Done: the 18 keys, an unknown one read as system
 SET-012	blocked	A4-colours	Waiting for Preferences (B7) to hold it. Done: theme::ColourPicker, in the gallery: Tab in, arrows move the choice, the name and the app follow; dark and light
 SET-013	blocked	A4-colours	Waiting for the window (A4-shell) to call theme::install at startup and wrap pages in TintedPage. Also the stored and synced value (B7). Done: follows the accent live; with no accent System is hidden and Red ticked, seen in the gallery
@@ -80,7 +74,6 @@ LIB-018	built	A1-client	tests/navidrome.rs (real 0.66.0) songs_covers_and_lyrics
 LIB-019	built	A1-client	engine server/tests.rs media_addresses; tests/navidrome.rs (real 0.66.0) timeOffset gives a shorter MP3. When to use it is A3's
 LIB-020	built	A1-client	engine server/tests.rs whether_the_server_can_convert (ten replies); tests/navidrome.rs (real 0.66.0) yes
 LIB-021	built	A1-client	client.download, tied to its login; tests/navidrome.rs (real 0.66.0) same bytes as the file
-LIB-022	blocked	A1-client	Waiting for A5: no page asks for covers at the row's sizes yet. Done: addresses that stay the same across a restart, and Covers keeps them by server, id and size; engine server/tests.rs media_addresses, covers_are_kept_by_id_and_size_not_by_address
 LIB-023	built	A1-client	engine server/tests.rs lyrics_are_looked_for_twice_and_remembered; Android's vectors (core tests/vectors_server.rs); tests/navidrome.rs (real 0.66.0) timed and none. The caller says whether a kid may (B6)
 LIB-025	built	A1-client	engine server/tests.rs a_token_that_runs_out_is_replaced_once. Navidrome's own secret wasn't changed under it
 LIB-026	built	A1-client	engine server/tests.rs the_whole_play_log_or_nothing; core native.rs a_short_page_is_an_error_not_a_short_list
@@ -100,9 +93,6 @@ LIB-039	built	A1-client	engine tests.rs everything_changed: one sync, one reload
 LIB-040	blocked	A1-client	Waiting for C3's Listening now to add a Hook. Done: the event calls Hook::listening; engine tests.rs our_own_lists
 LIB-041	blocked	A1-client	Waiting for C3, C5 and C4 to add their Hooks. Done: the order, and one listing after 500 ms if nobody wants it; engine tests.rs our_own_lists; tests/navidrome.rs (real 0.66.0) a list rung by Björn reaches alice
 LIB-042	blocked	A1-client	Waiting for A5's pages, B1's sync and B6's lists to listen. Done: edits announced, syncs batched for 1 s, listing fetched; engine tests.rs a_playlist_and_loves_changed_elsewhere
-LIB-043	blocked	A1-client	Waiting for the Library (A1, LIB-049 on) to hold loves and add Hook::stars, and A5's Home. Done: twelve loves make one fetch, Loved syncs only if they changed; same test, and heard from a real Navidrome
-LIB-044	blocked	A1-client	Waiting for A5's pages. Done: core load.rs Page::waits and engine.reloads(page); engine tests.rs pages_reload_once_a_burst_is_over
-LIB-045	blocked	A1-client	Waiting for A5's pages. Done: core load.rs Load::reloaded, with tests; dropping a Task cancels the older load
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
@@ -118,7 +108,6 @@ SET-142	built	A1-client	core address.rs, with OlderAndroidTest's ten cases
 LIB-049	blocked	A1-library	Waiting for A5's lists and search and B3's picker. Done: core shelf.rs, the one filter library.playlists() gives; our_own_messages_never_show, one_still_being_made_or_made_twice_doesnt_show; Wrapped! rules in core wrapped.rs against vectors/wrapped/stats.json
 LIB-050	blocked	A1-library	Waiting for the switches (B7), pages (A5) and kids' lists (B6). Done: library.set_show, kept per person, and set_kid_rules, both at once; switches_apply_at_once_and_are_each_persons_own, kids_bad_and_others_private_lists_each_have_a_switch
 LIB-051	blocked	A1-library	Waiting for A5 and D3 (Past years). Done: library.playlists(), wrapped() and the short name on its page; shelf.rs this_years_wrapped_shows_until_february
-LIB-052	blocked	A1-library	Waiting for A5's shelves and subtitles. Done: shelf::is_others, library.is_others
 LIB-053	blocked	A1-library	Waiting for B6 to load the lists and be checked; till then such logins are refused. Done: core kids.rs with KidRulesTest and vectors/library/kids.json; every Library answer goes through it, and Engine::client refuses; library/tests.rs without_rules_a_kid_sees_nothing, a_kid_sees_what_the_rules_allow, a_kids_or_guests_login_is_refused_everywhere_else
 LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_kids_lists_are_as_long_as_anybodys, and the numbers asked for in a_kid_sees_what_the_rules_allow
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
@@ -126,7 +115,6 @@ LIB-056	blocked	A1-library	Waiting for B1 to call library.warm() after each sync
 LIB-057	blocked	A1-library	Waiting for A5's pages and B2's badges. Done: read off the main thread on signing in; library/tests.rs what_was_seen_is_there_at_once_with_no_server
 LIB-059	blocked	A1-library	Waiting for A5's hearts and B4's Loved page. Done: library.loved() and loved_songs(); library/tests.rs a_heart_changes_at_once_and_goes_back_if_it_fails; real Navidrome, the_library
 LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
-LIB-061	blocked	A1-library	Waiting for A5's star button. Done: library.set_starred; library/tests.rs stars (put back offline; Loved's stays, and survives a restart); each kind on a real Navidrome, the_library
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	blocked	A1-library	The button is A5's. Done: library.can_star_playlists; library/tests.rs a_server_that_isnt_navidrome_cant_star_playlists
 LIB-064	blocked	A1-library	Waiting for B4 to say what goes in them (library.set_stock_maker). Done: when they're made, kept, dropped and hidden; library/tests.rs built_in_playlists
@@ -135,12 +123,10 @@ LIB-066	built	A1-library	library.search, never kept (server/screens.rs); library
 LIB-067	built	A1-library	library.top_songs; library/tests.rs searches_and_an_artists_best_known: ten by name, and a failure gives none
 LIB-068	blocked	A1-library	Waiting for A3 and A5 to call engine.plays.record, A5's order, and B7 to bring devices together with take. Done: library/tests.rs when_playlists_were_played
 LIB-069	built	A1-library	Left out on purpose: DECISIONS #13
-LIB-070	blocked	A1-library	Waiting for A5's lists to call i18n order.rs, as SET-137. Done: NameOrderTest, and vectors/library/sorting.json's names in sorts_as_android_does
 SET-097	blocked	A1-library	The warning is A2's login page. Done: core address::is_private with PlainHttpTest's addresses, and engine http::exposed(url), which looks the name up off the main thread; tests.rs only_plain_http_over_the_internet_is_exposed
 SET-102	blocked	A1-library	Waiting for B1 to sync what's asked for. Done: a burst within 1 s makes one ask; engine tests.rs everything_changed and a_playlist_and_loves_changed_elsewhere
 SET-103	blocked	A1-library	Waiting for A5's pages (engine.reloads) and A3 (Hook::music, for ReplayGain every 10 minutes). Done: albums and artists forgotten, and new kid rules announced only if they differ; library/tests.rs
 SET-144	blocked	A1-library	Waiting for B1 (sync dry run, replay), B3 (conflicts, offline edits) and B4 (built-in playlists). Done: tests/navidrome.rs, nine tests on a throwaway Navidrome that scripts/test-server.sh starts, skipped without it; it never uses anyone's own server or ~/.config/seidr
-LIB-043	blocked	A1-library	Now waiting only for A5's Home. The library holds loves and answers Hook::stars; library/tests.rs hears_of_loves_from_elsewhere, a_list_that_was_on_its_way_doesnt_undo_a_love
 SYN-001	built	B1-rules	sync_store.rs a_shared_song_is_one_download_and_a_claim_each: playlist and album share b in real SQLite: 1 download row, 2 claim rows
 SYN-002	built	B1-rules	core an_unknown_type_fails_and_keeps_what_it_has (zzz fails, its file stays); sync_store.rs: the same playlist for two people is two rows; ids by SourceType::source_id, STARRED_ID
 SYN-003	blocked	B1-rules	Waiting for the downloader (B2) to put files in a folder per pool. Done: rows keyed by pool; sync_store.rs two_servers_songs_with_the_same_id_are_kept_apart. Pending plays have no table here: whoever does plays adds it
@@ -218,7 +204,6 @@ LIB-087	built	A4-shell	gallery in the driver: under 600sp the tabs go to the bot
 LIB-088	built	A4-shell	gallery in the driver: side bar with labels at 800 and up
 LIB-089	built	A4-shell	gallery in the driver: from 920sp the list stays beside the page, its row marked; a second click replaces; resizing with a page open keeps it
 LIB-090	built	A4-shell	gallery in the driver: Go to album from the queue closes the queue and Now Playing
-LIB-091	blocked	A4-shell	Waiting for A5: the real Library page. Built: win.library::albums from See all, tried in the gallery
 LIB-092	blocked	A4-shell	Waiting for A2: real accounts. Built: another account id throws every page away, starts at Home and closes Settings; tried in the gallery
 LIB-093	blocked	A4-shell	Waiting for B2 (Downloads page) and A3 (MPRIS Raise, the notifications). Built: app.now-playing and app.open-downloads, which make the window if it's closed; not pressed yet
 LIB-094	built	A4-shell	A covered window is child-invisible; Now Playing open and paused uses 0.4% CPU
@@ -234,8 +219,6 @@ LIB-103	built	A4-shell	gallery in the driver: two quick messages: only the secon
 LIB-104	built	A4-shell	gallery in the driver: Undo pressed, and undone; 5 s, high priority
 LIB-105	blocked	A4-shell	Waiting for B1 and B3: real edits. Built: Toasts::edited with Android's words for applied, queued, conflict and failed; each shown in the gallery but queued and conflict
 LIB-106	built	A4-shell	gallery in the driver: spinner, failure, Try again, nothing there; waits 300 ms before a spinner
-LIB-107	blocked	A4-shell	Waiting for A5: pages that load. Built: F5, Ctrl+R and Refresh reach the page that's showing, with a small spinner in its header. No pull by touch (optional in the row)
-LIB-108	blocked	A4-shell	Waiting for A2: nobody can sign in yet, so it's not been seen with a real server. Built: titles, and Offline in the side bar, or under the title when narrow, after a second; follows the engine's status
 LIB-201	built	A4-shell	core/art_pages.rs with Android's ArtPagesTest ported; swiping the cover changes the song. The screen it sits in is A6's
 LIB-202	built	A4-shell	theme::install at startup and every page in a TintedPage; gallery looked at light and dark, coloured page beside a plain one, switched live
 LIB-225	built	A4-shell	12px on highlights, art inside 12 less the padding (style.css)
@@ -442,7 +425,134 @@ PLY-045	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::remove, t
 PLY-046	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::clear_added, tested
 PLY-047	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::play_at, tested
 PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
-PLY-056	blocked	A3-sound	Waiting for the player bar (A6). Done: Shown.playing, and Play at the end of the queue
 PLY-061	blocked	A3-sound	Waiting for reports and kids (B6), Connect and Cast. Done: Queue::set_blocked, rules_changed, tested on this computer
 PLY-064	blocked	A3-sound	Waiting for Connect
 PLY-065	blocked	A3-sound	Waiting for the pass that deletes (B1). Done: Queue::current_song
+LIB-022	built	A5-pages	pages ask at Row 120, Card 300/600, Page 600, Full 1600 (browse/pictures.rs)
+LIB-043	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
+LIB-044	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
+LIB-045	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
+LIB-052	built	A5-pages	Shared shelf and 'by Björn' on Home and in Library
+LIB-061	built	A5-pages	star on an album reached the server; offline it went back with Couldn't reach the server
+LIB-070	built	A5-pages	Library's artists by Name in Swedish: Åsa Öberg after Various Artists; in English beside A
+LIB-071	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
+LIB-072	blocked	A5-pages	Waiting for B4 to fill the built-in playlists. Done: core sort.rs tests built_in_ones_head…, loved_goes_where…; the row takes them from library.stock() and is seen with ordinary ones
+LIB-073	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
+LIB-074	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
+LIB-075	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
+LIB-076	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
+LIB-077	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
+LIB-078	built	A5-pages	driver on nd.py as alice: button names the order and its direction; menu ticks it, seen on a playlist and in Library
+LIB-079	built	A5-pages	engine choices.rs, one set per account; grid, order and recent searches came back after a restart in the driver
+LIB-091	built	A5-pages	See all on Home opened Library's Playlists in Recent order
+LIB-107	built	A5-pages	F5 on a page asked the server again (nd.py requests)
+LIB-108	built	A5-pages	signed in to nd.py: Offline in the side bar, and under the title when narrow
+LIB-109	built	A5-pages	driver on nd.py as alice: back, star, and the title only once the big one has scrolled away; no ⋮ until something's in it (B2, B3, D3)
+LIB-110	blocked	A5-pages	Waiting for C3 (Listening now) and D3 (the banner). Done: the other rows in order, empty ones left out
+LIB-111	built	A5-pages	driver on nd.py as alice: See all and two arrows; none on Starred and Past years
+LIB-112	blocked	A5-pages	Waiting for B4 to fill the built-in playlists. Done: core sort.rs tests built_in_ones_head…, loved_goes_where…; the row takes them from library.stock() and is seen with ordinary ones
+LIB-113	blocked	A5-pages	Waiting for B4 to fill the built-in playlists. Done: core sort.rs tests built_in_ones_head…, loved_goes_where…; the row takes them from library.stock() and is seen with ordinary ones
+LIB-114	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
+LIB-115	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
+LIB-116	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
+LIB-117	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
+LIB-118	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
+LIB-119	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
+LIB-120	blocked	A5-pages	Waiting for D3 (the banner). Done: Past years, seen with Wrapped! 2025
+LIB-121	built	A5-pages	driver on nd.py as alice: server refused and offline: the note is on top and rows keep what they had. A starred playlist is missing after an offline restart (the engine doesn't keep playlist stars)
+LIB-122	blocked	A5-pages	Waiting for B6: kids can't sign in yet. Done: home.rs says it when nothing at all comes for a kid
+LIB-123	built	A5-pages	driver on nd.py as alice: a playlist made on the server came without F5; one just played moved to the front
+LIB-124	built	A5-pages	shelf.rs keeps a row at its start (items_changed); the playlist just played was there first. Late rows not timed
+LIB-125	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
+LIB-126	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
+LIB-127	blocked	A5-pages	Waiting for B2 (downloads). Done: Playlists, Artists, Albums and Shared, sliding when they don't fit
+LIB-128	blocked	A5-pages	Waiting for B2 (downloads). Done: Playlists, Artists, Albums and Shared, sliding when they don't fit
+LIB-129	built	A5-pages	driver on nd.py as alice: Shared shows for alice, with Björn's Party on Home; the guest waits for B6's login
+LIB-130	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
+LIB-131	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
+LIB-132	built	A5-pages	driver on nd.py as alice: typing anywhere opens it, 'ju' finds albums by title and artist, Escape clears it
+LIB-133	blocked	A5-pages	Waiting for B2 (Nothing downloaded here yet). Done: Nothing matches "qqq", seen; Nothing here yet
+LIB-134	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
+LIB-135	built	A5-pages	driver on nd.py as alice: lists come by themselves; engine.reloads and Try again per tab (failure not forced)
+LIB-136	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-137	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
+LIB-138	blocked	A5-pages	Waiting for B2 (downloads). Done: Playlists, Artists, Albums and Shared, sliding when they don't fit
+LIB-139	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
+LIB-140	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
+LIB-141	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
+LIB-142	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
+LIB-143	built	A5-pages	core find.rs tests an_exact_name_beats…, a_locked_song_is_never_on_top; Harbour Lights on top for 'ha'
+LIB-144	built	A5-pages	search.rs: from the result pressed, as Search: <query>; not pressed in the driver
+LIB-145	built	A5-pages	core searches_are_kept_newest_first_and_once; 'ha' came back with Clear and a clock after Enter
+LIB-146	built	A5-pages	driver on nd.py as alice: No results for "zzz"; offline says Couldn't reach the server, with Try again
+LIB-147	built	A5-pages	driver on nd.py as alice: beside at 1280, above at 360, and at 200 % text
+LIB-148	blocked	A5-pages	Waiting for A6: Play and Shuffle open Now Playing once that layer has a view (play::all asks for it already). Done: both buttons
+LIB-149	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
+LIB-150	blocked	A5-pages	Waiting for B2 (the Download switch)
+LIB-151	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
+LIB-152	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
+LIB-153	blocked	A5-pages	Waiting for B4 (choosing and framing pictures)
+LIB-154	built	A5-pages	nothing with no entries: no page has a ⋮ yet, a locked song has none
+LIB-155	built	A5-pages	driver on nd.py as alice: a mosaic over everything, Escape closes; fades (sheets.rs), 1600 px copy after the 600. 24 px round it, seen on Harbour Lights
+LIB-156	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
+LIB-157	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
+LIB-158	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
+LIB-159	blocked	A5-pages	Waiting for B1 to act on it. Done: opening one calls bus.sync_source
+LIB-160	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
+LIB-161	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
+LIB-162	built	A5-pages	driver on nd.py as alice: Popular numbered, covers, album under; more than 5 not seen, the server gives 2
+LIB-163	built	A5-pages	test albums_go_by_kind_and_the_newest_is_first; Albums seen, singles and Appears on not (none on the server)
+LIB-164	built	A5-pages	driver on nd.py as alice: Shuffle on Juniper Vale played; with no popular songs not tried
+LIB-165	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
+LIB-166	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
+LIB-167	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
+LIB-168	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-169	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-170	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-171	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-172	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-173	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-174	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-175	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-176	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-177	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-178	blocked	A5-pages	Waiting for B4 (choosing and framing pictures)
+LIB-179	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
+LIB-180	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
+LIB-181	blocked	A5-pages	Waiting for D3. Done: no star, ranked order, short name
+LIB-182	built	A5-pages	driver on nd.py as alice: three songs added elsewhere to an open playlist: 33 songs, in place. A rename alone sends no event from Navidrome: it comes with the next look
+LIB-183	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
+LIB-184	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
+LIB-185	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
+LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
+LIB-187	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
+LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button does it too (not pressed). Dragging onto the queue is A6's page
+LIB-189	blocked	A5-pages	Waiting for B3 (Add to playlist, Remove), D3, B4 and B6 (Report). Done: Love, Add to queue, Go to album, Go to artist
+LIB-190	blocked	A5-pages	Waiting for B6 (reports)
+LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
+LIB-192	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-193	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-194	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-195	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
+LIB-196	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
+LIB-197	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
+LIB-198	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
+LIB-199	blocked	A5-pages	Waiting for B2 (covers beside downloads). Done: the 512 MB cache, then the server
+LIB-200	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
+LIB-205	built	A5-pages	Home and album pages side by side in the driver: wash on Home, the cover's colours on the album
+LIB-210	built	A5-pages	Home and album pages side by side in the driver: wash on Home, the cover's colours on the album
+LIB-211	built	A5-pages	album and playlist pages take their cover's colours; server's back tries again (pictures::colour)
+LIB-224	built	A5-pages	The Quiet Room is grey, buttons too
+LIB-227	blocked	A5-pages	Waiting for B2, the first screen with a size. Done: lengths on songs and pages; core tests minutes_run_past_59 and sizes
+LIB-233	built	A5-pages	driver on nd.py as alice: rows with a slow server; loader, Try again when everything fails (home.rs look, failure not forced on a first load)
+LIB-234	blocked	A5-pages	Waiting for B3 (playlist editing)
+PLY-056	built	A5-pages	the bar's button is Pause at once, Play when paused; Next, seeking and Pause pressed in the driver
+SET-049	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, and the row in Settings → Library behind Advanced
+SET-057	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
+SET-058	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
+SET-059	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
+SET-060	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
+SET-061	built	A5-pages	engine choices.rs, one set per account; grid, order and recent searches came back after a restart in the driver
+SET-062	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
+SET-063	built	A5-pages	engine choices.rs, one set per account; grid, order and recent searches came back after a restart in the driver
+SET-137	built	A5-pages	Library's artists by Name in Swedish: Åsa Öberg after Various Artists; in English beside A

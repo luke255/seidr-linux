@@ -5,7 +5,12 @@ use std::cell::{OnceCell, RefCell};
 use gtk::{glib, pango, prelude::*, subclass::prelude::*};
 use seidr_i18n::tr;
 
-use super::{cover::Cover, item::Item, list::MenuFor};
+use super::{
+    cover::Cover,
+    item::Item,
+    list::MenuFor,
+    swipe::{self, Swiped},
+};
 
 /// The cover's size in a row.
 const COVER: i32 = 48;
@@ -56,7 +61,7 @@ glib::wrapper! {
 }
 
 impl Row {
-    pub fn new(menu_for: Option<MenuFor>) -> Self {
+    pub fn new(menu_for: Option<MenuFor>, swiped: Option<Swiped>) -> Self {
         let row: Self = glib::Object::builder().property("spacing", 12).build();
         row.add_css_class("item-row");
 
@@ -118,6 +123,9 @@ impl Row {
             imp::Parts { cover, number, playing, title, subtitle, second, badge, trailing, menu, locked, has_menu };
         row.imp().parts.set(parts).ok();
         super::list::mark_opened(&row, Self::item);
+        if let Some(swiped) = swiped {
+            swipe::add(&row, "seidr-queue-symbolic", swiped);
+        }
         row
     }
 
@@ -173,6 +181,15 @@ impl Row {
             item.connect_available_notify(update.clone()),
             item.connect_locked_notify(update),
         ]);
+    }
+
+    /// Its name to a screen reader, for as long as it shows this item.
+    pub fn name(&self, cell: &gtk::ListItem) {
+        let Some(item) = self.item() else { return };
+        for (from, to) in [("title", "accessible-label"), ("subtitle", "accessible-description")] {
+            let binding = item.bind_property(from, cell, to).sync_create().build();
+            self.imp().bindings.borrow_mut().push(binding);
+        }
     }
 
     fn update(&self, item: &Item) {
