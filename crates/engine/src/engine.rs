@@ -19,6 +19,8 @@ use crate::library::{self, Library, Plays};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
 use crate::lock;
+use crate::offsets::Offsets;
+use crate::online_lyrics::OnlineLyrics;
 use crate::queue::Queue;
 use crate::reach::Reach;
 use crate::secrets::{Keys, Secrets};
@@ -66,6 +68,8 @@ pub struct Setup {
     pub keys: Arc<dyn Keys>,
     /// Which computer this is. None if it can't be told.
     pub machine: Option<String>,
+    /// Where lyrics are looked up, when somebody asks for that.
+    pub lyrics_site: url::Url,
 }
 
 impl Setup {
@@ -82,6 +86,7 @@ impl Setup {
             output: None,
             keys,
             machine,
+            lyrics_site: url::Url::parse(crate::online_lyrics::SITE).expect("an address"),
         }
     }
 }
@@ -195,6 +200,9 @@ pub struct Engine {
     #[cfg_attr(not(test), allow(dead_code, reason = "sync's (job B1)"))]
     pub(crate) listing: Arc<Listing>,
     pub live: Live,
+    /// How far lyrics are nudged.
+    pub offsets: Arc<Offsets>,
+    pub online_lyrics: Arc<OnlineLyrics>,
     pub plays: Arc<Plays>,
     pub choices: Arc<Choices>,
     pub prefs: Prefs,
@@ -224,7 +232,7 @@ impl Drop for Engine {
 
 impl Engine {
     pub fn start(setup: Setup) -> Result<Engine, StartError> {
-        let Setup { dirs, agent, tls, limits, pace, app_id, output, keys, machine } = setup;
+        let Setup { dirs, agent, tls, limits, pace, app_id, output, keys, machine, lyrics_site } = setup;
         private_dir(&dirs.data)?;
         private_dir(&dirs.cache)?;
         // Left by a visitor when Seiðr was killed.
@@ -333,11 +341,17 @@ impl Engine {
         let accounts = Accounts::start(&db, machine.as_deref(), secrets, seat.clone(), work.clone())
             .map_err(|e| StartError::Db(e.into()))?;
         accounts.join(queue.clone());
+        let offsets = Offsets::new(prefs.clone(), clients.clone(), work.clone());
+        accounts.join(offsets.clone());
+        let lyrics = dirs.cache.join("lyrics");
+        let online_lyrics = Arc::new(OnlineLyrics::new(http.clone(), lyrics, lyrics_site, work.clone()));
         Ok(Engine {
             accounts,
             bus,
             clients,
             covers,
+            offsets,
+            online_lyrics,
             plays,
             choices,
             db,

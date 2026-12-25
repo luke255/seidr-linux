@@ -25,6 +25,8 @@ pub struct Chosen {
     pub songs: SongOrder,
     /// By playlist, only where it's not `songs`.
     each: BTreeMap<String, String>,
+    /// Looks for missing lyrics online without asking.
+    pub look_up_lyrics: bool,
     /// Newest first.
     pub searches: Vec<String>,
 }
@@ -39,6 +41,7 @@ impl Default for Chosen {
             shared: false,
             songs: SongOrder::FIRST,
             each: BTreeMap::new(),
+            look_up_lyrics: false,
             searches: vec![],
         }
     }
@@ -58,6 +61,7 @@ const GRID: &str = "library_grid";
 const SHARED: &str = "library_shared";
 const SONGS: &str = "playlist_sort_default";
 const EACH: &str = "playlist_sorts";
+const LYRICS: &str = "lyrics_lookup";
 const SEARCHES: &str = "recent_searches";
 
 pub struct Choices {
@@ -116,6 +120,10 @@ impl Choices {
         self.set_json(EACH, &each);
     }
 
+    pub fn set_look_up_lyrics(&self, on: bool) {
+        self.set(LYRICS, on.then_some("true"));
+    }
+
     /// A search that was made, or whose result was used.
     pub fn searched(&self, query: &str) {
         self.set_json(SEARCHES, &find::remember(&self.now().searches, query));
@@ -149,6 +157,7 @@ impl Choices {
             shared: get(SHARED).as_deref() == Some("true"),
             songs: get(SONGS).and_then(|k| SongOrder::of(&k)).unwrap_or(SongOrder::FIRST),
             each: get(EACH).and_then(|j| serde_json::from_str(&j).ok()).unwrap_or_default(),
+            look_up_lyrics: get(LYRICS).as_deref() == Some("true"),
             searches: get(SEARCHES).and_then(|j| serde_json::from_str(&j).ok()).unwrap_or_default(),
         };
         self.now.send_if_modified(|now| {
