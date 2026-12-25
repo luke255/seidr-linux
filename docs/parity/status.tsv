@@ -1148,3 +1148,25 @@ LIB-171	checked	check-files	Drive: removed and renamed offline, kill -9, changed
 SYN-133	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
 SYN-156	checked	check-files	Drive: answer lost or hung after the server had done it, killed too: add and remove done once. 502: waits and goes; code 50: says so
 SYN-132	checked	check-files	Drive: answer lost or hung after the server had done it, killed too: add and remove done once. 502: waits and goes; code 50: says so
+SYN-022	checked	check-files	Drive: Download on for a 200-song playlist: all 200 came, each the same as the server's
+SYN-158	checked	check-files	Drive: three played offline, kill -9, back: each sent with its own time. With an answer lost that one was counted twice, as Android would
+PLY-068	checked	check-files	Drive: three played offline, kill -9, back: each sent with its own time. With an answer lost that one was counted twice, as Android would
+PLY-067	checked	check-files	Drive: three played offline, kill -9, back: each sent with its own time. With an answer lost that one was counted twice, as Android would
+SYN-159	checked	check-files	Drive: one of three waiting plays refused with code 70: dropped, the one after it still arrived. A wrong password not tried
+SYN-160	checked	check-files	Drive, with a keyring: alice's play offline, switched to Björn, restarted: sent once as alice, his as him
+SYN-189	checked	check-files	Drive: signing out offline with an edit waiting says 1 change will be lost; edits, claims and versions went, Björn's stayed
+SMT-036	checked	check-files	Drive: rules changed elsewhere while editing: asked, nothing written; Load theirs loaded them
+SMT-037	checked	check-files	Drive: rules changed elsewhere while editing: asked, nothing written; Load theirs loaded them
+SMT-038	checked	check-files	Drive: a save's answer lost: said so, stayed open, Save again wrote nothing twice
+SMT-044	checked	check-files	Drive: rules can't be fetched: nothing deleted; else deleted and undone with the same rules
+SMT-052	checked	check-files	Drive: deleted elsewhere: in the list; an empty listing marked 24 as deleted, and the next good one took it back
+SMT-060	checked	check-files	Drive: an earlier version's rules restored: the server has them
+SMT-062	checked	check-files	Drive: one deleted elsewhere brought back with its songs in order, and gone from the list
+SMT-063	checked	check-files	Drive: one deleted elsewhere brought back with its songs in order, and gone from the list
+SET-051	checked	check-files	Drive: one deleted elsewhere brought back with its songs in order, and gone from the list
+SMT-132	checked	check-files	Drive: folder of five, the third name refused: all five in it. Renamed and deleted with kill -9 half-way: every name put right at the next start
+SMT-142	checked	check-files	Drive: folder of five, the third name refused: all five in it. Renamed and deleted with kill -9 half-way: every name put right at the next start
+SMT-133	checked	check-files	Drive: a folder made from Move to folder, then shared: its playlist too. Stopping sharing not tried
+SMT-139	checked	check-files	Drive: a folder made from Move to folder, then shared: its playlist too. Stopping sharing not tried
+SMT-140	checked	check-files	Drive: folder deleted, server gone before the names, kill -9: all five playlists kept, renamed at the next start
+SMT-141	checked	check-files	Drive: the only one in a shared folder deleted: folder went, Undo brought both. If another device had added one, the folder stays, but Undo makes a second folder beside it
