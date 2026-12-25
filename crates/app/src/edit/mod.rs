@@ -48,7 +48,8 @@ pub fn kind(p: &Playlist) -> Kind {
     let others = library.is_others(p);
     // A server marks other people's read-only as well, so theirs is smart only if its rules say so.
     let smart = p.readonly && !wrapped && (!others || library.pictures().borrow().smart.contains(&p.id));
-    Kind { others, smart, wrapped }
+    let folder = library.folders().borrow().is_folder(&p.id);
+    Kind { others, smart, wrapped, folder }
 }
 
 pub fn rights(window: &Window, p: &Playlist) -> Rights {

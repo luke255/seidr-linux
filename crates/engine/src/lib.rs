@@ -19,6 +19,7 @@ pub mod db;
 pub mod downloads;
 pub mod editor;
 mod engine;
+pub mod history;
 pub mod http;
 pub mod library;
 pub mod limits;

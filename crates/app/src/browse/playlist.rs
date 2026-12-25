@@ -174,7 +174,7 @@ impl PlaylistPage {
         let (shown, Ok(engine)) = (self.shown.borrow(), backend::engine()) else { return };
         let Some(p) = shown.ready() else { return };
         let base = &self.base;
-        let Kind { others, smart, wrapped } = edit::kind(p);
+        let Kind { others, smart, wrapped, folder: _ } = edit::kind(p);
         let pictures = engine.library.pictures().borrow().clone();
         let by = p.owner.as_deref().filter(|_| others).map(|owner| tr!(playlist_by_owner, owner)).unwrap_or_default();
         let [songs, approved, length] = collection::facts(p.song_count, &p.entry, p.duration, base.kid());

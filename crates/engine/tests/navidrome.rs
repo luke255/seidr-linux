@@ -15,7 +15,7 @@ use seidr_core::star::Starrable;
 use seidr_core::stock::Stock;
 use seidr_engine::accounts::{NotIn, Stage};
 use seidr_engine::bus::{Change, Edited, Hook, SyncAsk};
-use seidr_engine::editor::Outcome;
+use seidr_engine::editor::{Outcome, Saved};
 use seidr_engine::http::{Http, Limits};
 use seidr_engine::library::Library;
 use seidr_engine::secrets::{Keys, NoKey};
@@ -295,6 +295,59 @@ async fn changes_playlists_and_makes_its_own() {
     for which in [Stock::Anthems, Stock::Rediscover] {
         assert!(!e.library.stock_songs(which).await.unwrap().is_empty(), "{which:?}");
     }
+}
+
+// SMT-036 to SMT-042, SMT-061, SMT-127 to SMT-143
+#[tokio::test]
+async fn smart_rules_and_folders() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "alice").await;
+    let (c, e) = (app.client(), &app.engine);
+    until("Navidrome", || e.library.pictures().borrow().native).await;
+    let rules = |text: Value| text.as_object().unwrap().clone();
+    let year = |y: i32| rules(json!({"all": [{"gt": {"year": y}}], "sort": "-year,+title", "limit": 5}));
+    let smart = e.editor.create_smart("Nytt", year(1900)).await.unwrap();
+    assert!(!c.strict.playlist(&smart).await.unwrap().entry.is_empty());
+    let seen = e.editor.rules(&smart).await.unwrap();
+    assert_eq!(seen.rules, year(1900), "as they were sent");
+    let saved = e.editor.save_rules(&smart, seen.rules.clone(), year(2990), Some("Nyare".into())).await.unwrap();
+    assert!(matches!(&saved, Saved::Done(r) if r.name == "Nyare" && r.rules == year(2990)));
+    assert!(matches!(e.editor.save_rules(&smart, seen.rules, year(5), None).await, Ok(Saved::Conflict(_))));
+    let empty = e.editor.save_rules(&smart, year(2990), rules(json!({"all": []})), None).await;
+    assert!(matches!(empty, Err(Error::NativeRefused(_))), "{empty:?}");
+    let first = e.history.versions(c.who(), &smart).pop().unwrap();
+    assert!(matches!(e.editor.restore_rules(&smart, &first).await, Ok(Saved::Done(r)) if r.name == "Nytt"));
+
+    let listed = e.library.folders();
+    let one = e.editor.create("Ett", vec![]).await.unwrap();
+    let outer = e.editor.create_folder("Ytter", vec![smart.clone(), one.clone()], true, None).await.unwrap();
+    let inner = e.editor.create_folder("Inner", vec![one.clone()], false, Some(outer.clone())).await.unwrap();
+    until("in it", || listed.borrow().path(&one).as_deref() == Some("Ytter › Inner")).await;
+    let name = async |id: &str| c.strict.playlist(id).await.unwrap().name.clone();
+    assert_eq!((name(&one).await.as_str(), name(&smart).await.as_str()), ("Ytter - Inner - Ett", "Ytter - Nytt"));
+    assert_eq!(e.library.playlist(&one).await.unwrap().name, "Ett");
+    // It plays as what's in it, once the server has worked that out.
+    assert_eq!(e.editor.rename(&outer, "Yttre").await, Outcome::Applied);
+    assert_eq!(e.editor.share(&outer, true).await, Outcome::Applied);
+    assert_eq!(e.editor.combine(&inner, true).await, Outcome::Applied);
+    until("combined", || !listed.borrow().is_plain(&inner)).await;
+    assert_eq!(name(&one).await, "Yttre - Inner - Ett");
+    assert!(c.strict.playlist(&one).await.unwrap().public);
+    // The last one out takes the folder with it, and Undo makes it again.
+    let gone = e.editor.delete(&one).await.unwrap().unwrap();
+    assert!(c.strict.playlist(&inner).await.unwrap_err().not_found());
+    let again = e.editor.undelete(gone).await.unwrap();
+    assert_eq!(name(&again).await, "Yttre - Inner - Ett");
+    let mut left = listed.borrow().descendants(&outer);
+    assert_eq!(left.len(), 3);
+    assert_eq!(e.editor.delete_folder(&outer).await, Outcome::Applied);
+    assert_eq!(name(&smart).await, "Nytt");
+    left.retain(|id| !listed.borrow().is_folder(id));
+    for id in left {
+        e.editor.delete(&id).await.unwrap();
+    }
+    let names: Vec<_> = c.strict.playlists().await.unwrap().iter().map(|p| p.name.clone()).collect();
+    assert!(!names.iter().any(|n| n.contains("Inner") || n.contains("Yttre") || n == "Nytt"), "{names:?}");
 }
 
 // LIB-018 to LIB-023, SET-098

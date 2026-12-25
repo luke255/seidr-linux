@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 
 pub use seidr_core::load::Change;
 use seidr_core::server::model::Playlist;
+use seidr_core::server::native;
 use tokio::sync::broadcast::{self, error::RecvError};
 
 use crate::server::Client;
@@ -74,6 +75,9 @@ pub trait Hook: Send + Sync {
 
     /// The server gave one of `who`'s own playlists, whole.
     fn seen(&self, _who: &Who, _playlist: &Playlist) {}
+
+    /// Navidrome's own listing of `who`'s playlists, which has the rules of the smart ones.
+    fn rules(&self, _who: &Who, _all: &[native::Playlist]) {}
 
     /// These playlists changed: they may be a kid's lists, or clean mode's.
     fn playlists(&self, _ids: &[String]) {}

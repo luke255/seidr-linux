@@ -8,7 +8,7 @@ use super::{Error, Secret, Why, same_user};
 type Object = Map<String, Value>;
 
 /// A playlist, with what Subsonic leaves out.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Playlist {
     pub id: String,
     pub name: String,
