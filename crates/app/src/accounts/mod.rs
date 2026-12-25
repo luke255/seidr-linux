@@ -229,10 +229,11 @@ fn wear(state: &State, engine: &Engine, who: Option<&AccountId>) {
     Theme::get().set_key(&match who {
         Some(_) => get(THEME).unwrap_or_else(|| "system".into()),
         // Their music, their colour.
-        None => match &*engine.connect.visit().borrow() {
-            Some(visit) => visit.theme.clone().unwrap_or_else(|| "system".into()),
-            None => NOBODYS_THEME.into(),
-        },
+        None => {
+            let visit = engine.connect.visit();
+            let theirs = visit.borrow().as_ref().and_then(|v| v.theme.clone());
+            theirs.unwrap_or_else(|| NOBODYS_THEME.into())
+        }
     });
     let advanced = get(ADVANCED).as_deref() == Some("true");
     if state.advanced() != advanced {
