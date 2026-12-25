@@ -306,6 +306,29 @@ async fn his_own_queue_is_there_after_a_crash_or_another_account() {
     until("swept up", || !lock(&lists).contains_key("p99")).await;
 }
 
+/// It's made first, and then says what it has: another device of his that's just started may look in between.
+// SHR-109
+#[tokio::test(flavor = "multi_thread")]
+async fn a_list_that_was_only_just_made_is_left_alone() {
+    let (server, lists) = server().await;
+    let b = timed("b");
+    let blank = List { name: names::QUEUE.into(), owner: "bob".into(), ..List::default() };
+    let ask = Ask { device: b.connect.id().into(), ..asking(&b, "s", vec![]) };
+    let left = ShareNote { v: VERSION, room: None, ask: Some(ask) }.to_comment().expect("a comment");
+    lock(&lists).extend([
+        ("made".to_owned(), blank.clone()),
+        ("old".to_owned(), blank.clone()),
+        ("mine".to_owned(), List { comment: left, ..blank }),
+    ]);
+    b.sign_in(&server.url(), "bob").await;
+    until("swept up", || !lock(&lists).contains_key("mine")).await;
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    lock(&lists).get_mut("made").expect("still there").comment = "seidr-own1:something".into();
+    until("left by one that stopped there", || !lock(&lists).contains_key("old")).await;
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert!(lock(&lists).contains_key("made"));
+}
+
 // SHR-005, SHR-062, SHR-089, CON-062
 #[tokio::test(flavor = "multi_thread")]
 async fn music_that_comes_here_takes_it_out_of_the_other_queue() {

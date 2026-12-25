@@ -87,6 +87,8 @@ const GOODBYE: Duration = Duration::from_secs(2);
 const SETTLE: Duration = Duration::from_secs(120);
 /// Quitting waits this long for the others to be told.
 const QUIT: Duration = Duration::from_millis(1500);
+/// A list that has said nothing for this long was left by a device that stopped there.
+const JUST_MADE: Duration = Duration::from_secs(60);
 
 /// Someone whose queue could be joined: they're playing, on a device that can share it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -291,6 +293,39 @@ fn plays(s: &SharedState) -> bool {
 
 fn who_is_in(members: &[Member]) -> impl Iterator<Item = (&str, bool)> {
     members.iter().map(|m| (m.session.as_str(), m.ok))
+}
+
+/// A list that says nothing, as the server has it: its id, and when it last changed.
+#[derive(PartialEq, Eq)]
+struct Blank(String, Option<String>);
+
+impl Blank {
+    fn of(p: &Playlist) -> Blank {
+        Blank(p.id.clone(), p.changed.clone())
+    }
+}
+
+/// This person's own lists for queues.
+async fn lists_of(client: &Client) -> Result<Vec<Playlist>, seidr_core::server::Error> {
+    let me = &client.who().login.username;
+    let mine = |p: &&Playlist| is_share_list(&p.name) && p.owner.as_deref().is_some_and(|o| same_user(o, me));
+    Ok(client.strict.playlists().await?.iter().filter(mine).cloned().collect())
+}
+
+/// Those of `blank` that nothing's come of since.
+async fn sweep_blank(client: &Client, blank: &[Blank]) -> Result<(), seidr_core::server::Error> {
+    for p in lists_of(client).await? {
+        if trim(p.comment.as_deref().unwrap_or_default()).is_empty() && blank.contains(&Blank::of(&p)) {
+            sweep_away(client, &p.id).await;
+        }
+    }
+    Ok(())
+}
+
+async fn sweep_away(client: &Client, list: &str) {
+    if let Err(e) = client.strict.delete_playlist(list).await {
+        log::info!("a list that was left can't be deleted: {e}");
+    }
 }
 
 /// It's charging, or never needs to, as far as the system says.
@@ -703,34 +738,51 @@ impl Sharing {
         self.sweeping.send_modify(|n| *n += 1);
         let client = self.p.clients.of(&who);
         let sweep = async move {
-            let _one = Counts(&me.sweeping);
-            if let Err(e) = me.sweep_up(&client).await {
-                log::info!("couldn't clear up after a shared queue: {e}");
-                lock(&me.inside).untidy = true;
+            let swept = {
+                let _one = Counts(&me.sweeping);
+                me.sweep_up(&client).await
+            };
+            let blank = match swept {
+                Ok(blank) if blank.is_empty() => return,
+                Ok(blank) => blank,
+                Err(e) => {
+                    log::info!("couldn't clear up after a shared queue: {e}");
+                    lock(&me.inside).untidy = true;
+                    return;
+                }
+            };
+            let wait = me.p.pace.of(JUST_MADE);
+            let me = Arc::downgrade(&me);
+            tokio::time::sleep(wait).await;
+            if me.upgrade().is_none_or(|me| me.who().as_ref() != Some(client.who())) {
+                return;
+            }
+            if let Err(e) = sweep_blank(&client, &blank).await {
+                log::info!("couldn't clear up a list that says nothing: {e}");
             }
         };
         self.p.work.spawn(sweep).detach();
     }
 
-    async fn sweep_up(&self, client: &Client) -> Result<(), seidr_core::server::Error> {
-        let me = &client.who().login.username;
-        for p in client.strict.playlists().await?.iter() {
-            let mine = p.owner.as_deref().is_some_and(|o| same_user(o, me));
-            if !is_share_list(&p.name) || !mine {
+    /// Those of this person's that say nothing are left alone for now, and given back: a list is made before it says
+    /// anything, so one may be another of their devices' that's doing that right now.
+    async fn sweep_up(&self, client: &Client) -> Result<Vec<Blank>, seidr_core::server::Error> {
+        let mut blank = vec![];
+        for p in lists_of(client).await? {
+            let comment = p.comment.as_deref().unwrap_or_default();
+            if trim(comment).is_empty() {
+                blank.push(Blank::of(&p));
                 continue;
             }
-            let comment = p.comment.as_deref().unwrap_or_default();
             let note = ShareNote::from_comment(comment);
             let device = note
                 .as_ref()
                 .and_then(|n| n.ask.as_ref().map(|a| &a.device).or_else(|| n.room.as_ref().map(|r| &r.device)));
-            if (trim(comment).is_empty() || device.is_some_and(|d| d == self.p.connect.id()))
-                && let Err(e) = client.strict.delete_playlist(&p.id).await
-            {
-                log::info!("a list that was left can't be deleted: {e}");
+            if device.is_some_and(|d| d == self.p.connect.id()) {
+                sweep_away(client, &p.id).await;
             }
         }
-        Ok(())
+        Ok(blank)
     }
 
     // -- direct lines (the same notes, over the network)
