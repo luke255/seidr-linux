@@ -266,6 +266,20 @@ async fn sent_to_a_third_it_answers_and_is_shown_by_both() {
     c.left().await;
 }
 
+/// Its queue may be a moment behind whose it is, and till then the last device's is all there is to read.
+#[tokio::test(flavor = "multi_thread")]
+async fn one_whose_queue_is_on_its_way_doesnt_give_way() {
+    let (server, _lists, a, b) = two("xyz").await;
+    let c = timed("c");
+    let mut sent = Sender::call(&b, &b.sees(&c).await, guest(&server.url(), "ann", "s")).await;
+    c.visits().await;
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    assert!(c.connect.visit().borrow().is_some());
+    sent.ask(set(&["u", "v"], true)).await;
+    until("plays there, and nowhere else", || sounds(&c) && !sounds(&a) && !sounds(&b)).await;
+    assert_eq!(queued(&c), "uv");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_guests_music_that_anyone_may_join_is_nobodys_queue() {
     let (server, lists) = server().await;

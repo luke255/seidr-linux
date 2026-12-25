@@ -465,6 +465,10 @@ impl Own {
 
     /// Another device's queue is the one that counts: `to` is to be shown here, or copied.
     fn stand_back(&self, i: &mut Inside, to: Option<(OwnNote, bool)>, now: i64) {
+        if self.p.connect.awaits_queue() {
+            // It's the last device's that counts until the one that was sent here is in, and that one's meant to go on here.
+            return;
+        }
         if !std::mem::replace(&mut i.outranked, true) {
             self.changed(false);
         }

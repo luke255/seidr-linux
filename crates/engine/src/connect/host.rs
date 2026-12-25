@@ -150,6 +150,11 @@ impl Connect {
         self.host.visit.subscribe()
     }
 
+    /// Another device is playing here, and hasn't sent its queue yet.
+    pub(crate) fn awaits_queue(&self) -> bool {
+        self.host.visit.borrow().as_ref().is_some_and(|v| v.queues == 0)
+    }
+
     /// Someone here has had enough of it.
     pub fn disconnect(&self) {
         let Some(me) = self.me.upgrade() else { return };
