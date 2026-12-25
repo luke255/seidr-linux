@@ -1,6 +1,5 @@
 //! The library against a fake server.
 
-use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -15,6 +14,7 @@ use serde_json::{Value, json};
 
 use super::{Making, StockMaker};
 use crate::bus::{Change, Hook, LOVED, SyncAsk};
+use crate::db::{Store, own};
 use crate::server::Client;
 use crate::server::tests::{account, alice};
 use crate::session::Who;
@@ -540,16 +540,20 @@ async fn stars() {
     l.set_starred(Starrable::Stock(Stock::Loved), true).await.expect("no server needed");
     assert_eq!(ids()[0], "starred:starred");
     let who = alice(&server.url());
-    l.take_stock_stars(
-        &who,
-        &BTreeMap::from([("loved".into(), None), ("next".into(), Some("2027-01-01T00:00:00Z".into()))]),
-    );
+    // Another device's word, put there by settings sync.
+    let (prefs, key) = (rig.engine.prefs.clone(), own("stock_stars", &who));
+    prefs.set(Store::Portable, &key, Some(r#"{"next":"2027-01-01T00:00:00Z"}"#));
+    l.look_again_at_own();
     assert_eq!(ids()[0], "Two");
+    l.set_starred(Starrable::Stock(Stock::Loved), true).await.expect("ours");
+    let kept = prefs.get(Store::Portable, &key).expect("kept");
+    assert!(kept.contains("next") && kept.contains("loved"), "one from a newer Seiðr is kept");
     let Rig { engine, dir } = rig;
     drop((l, engine));
     let rig = start(dir);
     rig.engine.sign_in_as(Some(who)).expect("in");
-    assert!(rig.engine.library.stock_stars().contains_key("next"), "one from a newer Seiðr is kept");
+    let stars = rig.engine.library.stars().borrow().iter().map(|s| s.what.id().to_owned()).collect::<Vec<_>>();
+    assert!(stars.contains(&"starred:starred".to_owned()));
 }
 
 // LIB-063

@@ -54,15 +54,20 @@ impl Chosen {
     }
 }
 
-const PLAYLISTS: &str = "playlists_sort";
-const ALBUMS: &str = "album_sort";
-const ARTISTS: &str = "artist_sort";
-const GRID: &str = "library_grid";
+pub(crate) const PLAYLISTS: &str = "playlists_sort";
+pub(crate) const ALBUMS: &str = "album_sort";
+pub(crate) const ARTISTS: &str = "artist_sort";
+pub(crate) const GRID: &str = "library_grid";
 const SHARED: &str = "library_shared";
-const SONGS: &str = "playlist_sort_default";
-const EACH: &str = "playlist_sorts";
-const LYRICS: &str = "lyrics_lookup";
+pub(crate) const SONGS: &str = "playlist_sort_default";
+pub(crate) const EACH: &str = "playlist_sorts";
+pub(crate) const LYRICS: &str = "lyrics_lookup";
 const SEARCHES: &str = "recent_searches";
+
+/// Off is written out too: it's a choice, and their other devices hear of it.
+pub(crate) fn word(on: bool) -> &'static str {
+    if on { "true" } else { "false" }
+}
 
 pub struct Choices {
     prefs: Prefs,
@@ -97,7 +102,7 @@ impl Choices {
     }
 
     pub fn set_grid(&self, on: bool) {
-        self.set(GRID, on.then_some("true"));
+        self.set(GRID, Some(word(on)));
     }
 
     pub fn set_shared(&self, on: bool) {
@@ -111,17 +116,23 @@ impl Choices {
     /// How `playlist` shows its songs. One that's no different from `usual` isn't kept, so that the playlist follows it when
     /// it changes.
     pub fn set_of(&self, playlist: &str, order: SongOrder, usual: SongOrder) {
-        let mut each = self.now().each.clone();
-        if order == usual {
-            each.remove(playlist);
-        } else {
-            each.insert(playlist.to_owned(), order.key());
-        }
-        self.set_json(EACH, &each);
+        let Some(who) = self.in_use.borrow().now().cloned() else { return };
+        let known = self.now().each.clone();
+        self.prefs.edit(Store::Portable, &own(EACH, &who), |now| {
+            // What another device just said may not be in `now()` yet. One that can't be read isn't all of them gone.
+            let mut each = now.map_or_else(BTreeMap::new, |j| serde_json::from_str(j).unwrap_or(known));
+            if order == usual {
+                each.remove(playlist);
+            } else {
+                each.insert(playlist.to_owned(), order.key());
+            }
+            serde_json::to_string(&each).ok()
+        });
+        self.look();
     }
 
     pub fn set_look_up_lyrics(&self, on: bool) {
-        self.set(LYRICS, on.then_some("true"));
+        self.set(LYRICS, Some(word(on)));
     }
 
     /// A search that was made, or whose result was used.

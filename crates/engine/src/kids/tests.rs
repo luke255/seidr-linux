@@ -89,6 +89,10 @@ impl World {
                 Some((id, l)) => Answer::ok(&format!(r#""playlist":{}"#, show(id, l, true))),
                 None => Answer::refused(70, "not found"),
             },
+            // Settings sync's own, which has tests of its own.
+            "createPlaylist" if a.field("name").is_some_and(|n| n == seidr_core::names::SETTINGS) => {
+                Answer::refused(0, "No")
+            }
             "createPlaylist" => {
                 self.made += 1;
                 let (id, name) = (format!("new{}", self.made), a.field("name").unwrap_or_default());

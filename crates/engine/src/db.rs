@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use rusqlite::{Connection, OptionalExtension, params};
+use tokio::sync::watch;
 
 use seidr_core::server::AccountId;
 
@@ -109,7 +110,7 @@ pub enum Store {
 }
 
 impl Store {
-    fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Store::Portable => "settings",
             Store::Device => "device",
@@ -119,7 +120,11 @@ impl Store {
 
 /// Small settings, by name. A person's own end in `:<their AccountId>` ([`own`]): the same name on two servers is two people.
 #[derive(Clone)]
-pub struct Prefs(Db);
+pub struct Prefs {
+    db: Db,
+    /// Moves when one that would suit another computer is set.
+    touched: watch::Sender<u32>,
+}
 
 /// The name of a setting that's `who`'s own. A visitor's and a login being tried are never anybody's here.
 pub fn own(name: &str, who: &Who) -> String {
@@ -135,12 +140,16 @@ pub fn own_by_id(name: &str, id: &AccountId) -> String {
 
 impl Prefs {
     pub fn new(db: Db) -> Prefs {
-        Prefs(db)
+        Prefs { db, touched: watch::Sender::default() }
+    }
+
+    pub(crate) fn touched(&self) -> watch::Receiver<u32> {
+        self.touched.subscribe()
     }
 
     pub fn get(&self, store: Store, key: &str) -> Option<String> {
         let sql = "SELECT value FROM pref WHERE store = ? AND key = ?";
-        let got = self.0.with(|c| c.query_row(sql, params![store.name(), key], |r| r.get(0)).optional());
+        let got = self.db.with(|c| c.query_row(sql, params![store.name(), key], |r| r.get(0)).optional());
         got.unwrap_or_else(|e| {
             log::warn!("can't read {key}: {e}");
             None
@@ -149,7 +158,35 @@ impl Prefs {
 
     /// None takes it away, back to its default.
     pub fn set(&self, store: Store, key: &str, value: Option<&str>) {
-        let done = self.0.with(|c| match value {
+        self.set_quietly(store, key, value);
+        if store == Store::Portable {
+            self.touched.send_modify(|n| *n = n.wrapping_add(1));
+        }
+    }
+
+    /// Makes it something else by what it is, with nothing able to change it in between.
+    pub fn edit(&self, store: Store, key: &str, f: impl FnOnce(Option<&str>) -> Option<String>) {
+        let done = self.db.with(|c| {
+            let tx = c.transaction()?;
+            let sql = "SELECT value FROM pref WHERE store = ? AND key = ?";
+            let now: Option<String> = tx.query_row(sql, params![store.name(), key], |r| r.get(0)).optional()?;
+            match f(now.as_deref()) {
+                Some(v) => tx.execute("INSERT OR REPLACE INTO pref VALUES (?, ?, ?)", params![store.name(), key, v])?,
+                None => tx.execute("DELETE FROM pref WHERE store = ? AND key = ?", params![store.name(), key])?,
+            };
+            tx.commit()
+        });
+        if let Err(e) = done {
+            log::warn!("can't save {key}: {e}");
+        }
+        if store == Store::Portable {
+            self.touched.send_modify(|n| *n = n.wrapping_add(1));
+        }
+    }
+
+    /// For settings sync's own, which isn't something somebody chose.
+    pub(crate) fn set_quietly(&self, store: Store, key: &str, value: Option<&str>) {
+        let done = self.db.with(|c| match value {
             Some(v) => c.execute("INSERT OR REPLACE INTO pref VALUES (?, ?, ?)", params![store.name(), key, v]),
             None => c.execute("DELETE FROM pref WHERE store = ? AND key = ?", params![store.name(), key]),
         });

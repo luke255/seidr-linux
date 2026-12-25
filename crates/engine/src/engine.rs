@@ -10,7 +10,7 @@ use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
 
 use crate::accounts::Accounts;
-use crate::avatars::Avatars;
+use crate::avatars::{self, Avatars};
 use crate::bus::{Bus, Edited, SyncAsk};
 use crate::choices::Choices;
 use crate::client_cert::ClientCert;
@@ -40,6 +40,7 @@ use crate::sound::quality::Quality;
 use crate::sound::{Output, Sound};
 use crate::status::ServerStatus;
 use crate::stock_source::StockSource;
+use crate::synced::{self, Synced};
 use crate::task::{Task, Worker};
 
 /// Changes come in bursts: an event, then the listing.
@@ -223,6 +224,8 @@ pub struct Engine {
     /// Plays music on this computer.
     pub sound: Arc<Sound>,
     pub status: Arc<ServerStatus>,
+    /// Settings that follow a person to their other devices.
+    pub synced: Arc<Synced>,
     seat: Arc<Seat>,
     networks: watch::Sender<u32>,
     wakes: watch::Sender<u32>,
@@ -372,11 +375,32 @@ impl Engine {
             dir: dirs.data.join("kids"),
         });
         kids.follow(&queue, &accounts);
-        // Before the queue, which goes by what they may play. It has nothing to put away.
         accounts.join(kids.clone());
+        // Before the queue, which goes by what they may play. It has nothing to put away.
         accounts.join(queue.clone());
         let pictures = dirs.data.join("avatars");
-        let avatars = Avatars::new(pictures, clients.clone(), listing.clone(), prefs.clone(), work.clone())?;
+        let synced = Synced::new(synced::Parts {
+            db: db.clone(),
+            prefs: prefs.clone(),
+            clients: clients.clone(),
+            in_use: seat.in_use.subscribe(),
+            choices: choices.clone(),
+            library: library.clone(),
+            plays: plays.clone(),
+            status: status.clone(),
+            bus: bus.clone(),
+            work: work.clone(),
+            pace,
+        });
+        going.extend(synced.start(&accounts));
+        let avatars = Avatars::new(avatars::Parts {
+            dir: pictures,
+            clients: clients.clone(),
+            listing: listing.clone(),
+            prefs: prefs.clone(),
+            synced: synced.clone(),
+            work: work.clone(),
+        })?;
         accounts.join(avatars.clone());
         going.push(work.spawn(avatars.clone().run()));
         let offsets = Offsets::new(prefs.clone(), clients.clone(), work.clone());
@@ -468,6 +492,7 @@ impl Engine {
             sleep,
             sound,
             status,
+            synced,
             seat,
             networks,
             wakes,

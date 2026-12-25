@@ -17,7 +17,7 @@ use crate::server::Seen;
 use crate::session::Who;
 use crate::sync_store::Account;
 
-const STOCK_STARS: &str = "stock_stars";
+pub(crate) const STOCK_STARS: &str = "stock_stars";
 /// Tries at a list no love landed in the middle of.
 const TRIES: u32 = 3;
 
@@ -77,6 +77,11 @@ impl Hearts {
         let saved = who.and_then(|w| prefs.get(Store::Portable, &own(STOCK_STARS, w)));
         let stock = saved.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
         Hearts { stock, ..Hearts::default() }
+    }
+
+    /// The built-in playlists', as they're kept now.
+    pub(super) fn stars_from(&mut self, kept: Hearts) {
+        self.stock = kept.stock;
     }
 
     /// From the last-seen copy, unless something newer's here.
@@ -278,38 +283,20 @@ impl Library {
         if who.login.guest {
             return Err(Error::ReadOnly);
         }
-        if on {
-            s.hearts.stock.insert(stock.key().to_owned(), now());
-        } else {
-            s.hearts.stock.remove(stock.key());
-        }
-        self.save_stock_stars(&who, &s.hearts.stock);
+        self.p.prefs.edit(Store::Portable, &own(STOCK_STARS, &who), |kept| {
+            // Settings sync may have changed what's kept since.
+            if let Some(kept) = kept.and_then(|k| serde_json::from_str(k).ok()) {
+                s.hearts.stock = kept;
+            }
+            if on {
+                s.hearts.stock.insert(stock.key().to_owned(), now());
+            } else {
+                s.hearts.stock.remove(stock.key());
+            }
+            Some(serde_json::to_string(&s.hearts.stock).expect("words only"))
+        });
         self.publish_hearts(&s);
         Ok(())
-    }
-
-    fn save_stock_stars(&self, who: &Who, stars: &BTreeMap<String, String>) {
-        let json = serde_json::to_string(stars).expect("words only");
-        self.p.prefs.set(Store::Portable, &own(STOCK_STARS, who), Some(&json));
-    }
-
-    /// The built-in playlists' stars, by key, for settings sync.
-    pub fn stock_stars(&self) -> BTreeMap<String, String> {
-        self.state().hearts.stock.clone()
-    }
-
-    /// What `who`'s other devices say of them: when each was starred, or None for not.
-    pub fn take_stock_stars(&self, who: &Who, changes: &BTreeMap<String, Option<String>>) {
-        self.land(who, |s| {
-            for (key, at) in changes {
-                match at {
-                    Some(at) => _ = s.hearts.stock.insert(key.clone(), at.clone()),
-                    None => _ = s.hearts.stock.remove(key),
-                }
-            }
-            self.save_stock_stars(who, &s.hearts.stock);
-            self.publish_hearts(s);
-        });
     }
 
     async fn write(self: &Arc<Self>, what: Thing, on: bool) -> Result<(), Error> {

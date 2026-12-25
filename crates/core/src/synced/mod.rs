@@ -182,6 +182,14 @@ fn without_plays(set: &Set) -> Set {
     set
 }
 
+/// Whether any version in `comment` is from a newer Seiðr, even one whose settings this one can't read: then it's not to be
+/// written over, and nothing's taken from it.
+pub fn from_newer(comment: &str) -> bool {
+    let newer =
+        |line: &str| Value::parse(line).is_ok_and(|d| d.get("v").and_then(Value::as_long) > Some(VERSION.into()));
+    comment.split(['\n', '\r']).any(newer)
+}
+
 /// Both together, the newer of each; `first`'s when they're from the same moment.
 pub fn merge(first: &Set, second: &Set) -> Set {
     let mut out = first.clone();

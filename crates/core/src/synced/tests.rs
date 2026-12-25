@@ -116,6 +116,13 @@ fn a_newer_format_isnt_written_over() {
 }
 
 #[test]
+fn a_newer_format_is_known_even_when_it_cant_be_read() {
+    let newer = r#"{"v":2,"set":["another","shape"]}"#;
+    assert!(from_newer(newer) && from_newer(&format!("{{\"v\":1,\"set\":{{}}}}\n{newer}")));
+    assert!(!from_newer("") && !from_newer("hello") && !from_newer(r#"{"v":1,"at":1,"set":{}}"#));
+}
+
+#[test]
 fn a_profile_list_from_before_settings_has_a_picture() {
     assert!(has_picture(None) && has_picture(Some("")));
     assert!(!has_picture(Some(r#"{"v":1,"at":1,"set":{"theme":{"v":"red","t":4}}}"#)));

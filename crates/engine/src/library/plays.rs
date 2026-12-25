@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use rusqlite::params;
+use rusqlite::{Transaction, params};
 use seidr_core::server::AccountId;
 use tokio::sync::watch;
 
@@ -19,6 +19,13 @@ fn user_key(who: &Who) -> String {
 
 /// Playlist ids, or a built-in one's key, to when (ms since 1970).
 pub type LastPlayed = HashMap<String, i64>;
+
+/// The newest time wins.
+pub(crate) fn note_play(tx: &Transaction<'_>, user: &str, playlist: &str, at: i64) -> rusqlite::Result<()> {
+    let sql = "INSERT INTO playlist_play VALUES (?, ?, ?)
+               ON CONFLICT DO UPDATE SET at = excluded.at WHERE excluded.at > at";
+    tx.prepare_cached(sql)?.execute(params![user, playlist, at]).map(|_| ())
+}
 
 pub struct Plays {
     db: Db,
@@ -61,11 +68,7 @@ impl Plays {
         let done = self.db.with(|c| {
             let tx = c.transaction()?;
             for (playlist, at) in plays {
-                tx.prepare_cached(
-                    "INSERT INTO playlist_play VALUES (?, ?, ?)
-                     ON CONFLICT DO UPDATE SET at = excluded.at WHERE excluded.at > at",
-                )?
-                .execute(params![user, playlist, at])?;
+                note_play(&tx, &user, playlist, *at)?;
             }
             tx.commit()
         });

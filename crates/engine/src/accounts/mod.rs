@@ -268,7 +268,7 @@ impl Accounts {
         self.now.send_if_modified(|now| std::mem::replace(&mut now.stage, stage.clone()) != stage);
     }
 
-    fn account(&self, id: &AccountId) -> Option<Account> {
+    pub(crate) fn account(&self, id: &AccountId) -> Option<Account> {
         self.look().account(id).cloned()
     }
 

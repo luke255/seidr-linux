@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use seidr_core::names::PROFILE;
+use seidr_core::names::{PROFILE, SETTINGS};
 use seidr_core::server::Login;
 use seidr_core::sync::Source;
 use serde_json::json;
@@ -57,6 +57,10 @@ impl World {
     fn answer(&mut self, a: &Asked) -> Answer {
         let user = a.field("u").unwrap_or_default();
         let writes = ["updatePlaylist", "createPlaylist", "deletePlaylist"].contains(&a.what());
+        // Settings sync's own (what's been played), which has tests of its own.
+        if self.mood == Mood::Well && a.field("name").as_deref() == Some(SETTINGS) {
+            return Answer::refused(0, "No");
+        }
         match self.mood {
             Mood::Down | Mood::DownAfter(0) => return Answer::hang_up(),
             Mood::WrongPassword => return Answer::refused(40, "Wrong username or password"),
@@ -81,7 +85,9 @@ impl World {
             let count = l.songs.len();
             let entry = l.songs.iter().take(count.saturating_sub(short)).map(|s| json!({"id": s, "title": s}));
             let entry: Vec<_> = if whole { entry.collect() } else { vec![] };
-            json!({"id": id, "name": l.name, "owner": if l.name == PROFILE { "luke" } else { "Luke" }, "public": l.public,
+            // Settings sync has nothing to add to the one there.
+            let says = (l.name == PROFILE).then_some(r#"{"v":1,"at":1,"set":{"picture":{"v":true,"t":1}}}"#);
+            json!({"id": id, "name": l.name, "comment": says, "owner": if l.name == PROFILE { "luke" } else { "Luke" }, "public": l.public,
                 "songCount": count, "changed": seidr_core::server::md5(&format!("{:?}{}", l.songs, l.name)), "entry": entry})
         };
         match a.what() {
@@ -161,7 +167,7 @@ impl Rig {
         let mut world = World::default();
         world.lists.insert("p".into(), List { name: "P".into(), songs: songs("abc"), public: false });
         world.lists.insert("q".into(), List { name: "Q".into(), songs: songs("xy"), public: true });
-        world.lists.insert("own".into(), List { name: PROFILE.into(), songs: vec![], public: false });
+        world.lists.insert("own".into(), List { name: PROFILE.into(), songs: vec![], public: true });
         let world = Arc::new(Mutex::new(world));
         let w = world.clone();
         let server = Server::start(move |a| lock(&w).answer(a)).await;

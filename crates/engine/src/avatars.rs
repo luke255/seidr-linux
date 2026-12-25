@@ -8,30 +8,39 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Weak};
 
-use seidr_core::connect::json::Value;
 use seidr_core::faces::{Face, faces, profiles};
 use seidr_core::server::model::Playlist;
-use seidr_core::server::{AccountId, Error, PlaylistChange};
-use seidr_core::synced::{Comment, List, PICTURE, Setting, has_picture, read};
+use seidr_core::server::{AccountId, Error};
+use seidr_core::synced::{List, has_picture};
 use tokio::sync::{Mutex, watch};
 
 use crate::accounts::Theirs;
-use crate::clock::now_ms;
 use crate::db::{Prefs, Store, own_by_id};
 use crate::listing::Listing;
-use crate::server::{Client, Clients, private_dir};
+use crate::server::{Clients, private_dir};
 use crate::session::Who;
+use crate::synced::Synced;
 use crate::{Boxed, Worker};
 
 /// The cover id of the copy here. It changes with the picture.
 const COVER: &str = "avatar";
 const SIZE: u32 = 600;
 
+pub(crate) struct Parts {
+    pub dir: PathBuf,
+    pub clients: Arc<Clients>,
+    pub listing: Arc<Listing>,
+    pub prefs: Prefs,
+    pub synced: Arc<Synced>,
+    pub work: Worker,
+}
+
 pub struct Avatars {
     dir: PathBuf,
     clients: Arc<Clients>,
     listing: Arc<Listing>,
     prefs: Prefs,
+    synced: Arc<Synced>,
     work: Worker,
     /// Moves when one here does.
     news: watch::Sender<u32>,
@@ -41,16 +50,11 @@ pub struct Avatars {
 }
 
 impl Avatars {
-    pub(crate) fn new(
-        dir: PathBuf,
-        clients: Arc<Clients>,
-        listing: Arc<Listing>,
-        prefs: Prefs,
-        work: Worker,
-    ) -> io::Result<Arc<Avatars>> {
+    pub(crate) fn new(p: Parts) -> io::Result<Arc<Avatars>> {
+        let Parts { dir, clients, listing, prefs, synced, work } = p;
         private_dir(&dir)?;
         let (news, turn) = (watch::Sender::default(), Mutex::default());
-        Ok(Arc::new_cyclic(|me| Avatars { dir, clients, listing, prefs, work, news, turn, me: me.clone() }))
+        Ok(Arc::new_cyclic(|me| Avatars { dir, clients, listing, prefs, synced, work, news, turn, me: me.clone() }))
     }
 
     pub fn news(&self) -> watch::Receiver<u32> {
@@ -163,6 +167,8 @@ impl Avatars {
     async fn put(self: Arc<Self>, who: &Who, jpeg: Vec<u8>) -> Result<(), Error> {
         let Some(id) = who.id() else { return Ok(()) };
         let _turn = self.turn.lock().await;
+        // Settings sync writes on the same list, and may be about to make it.
+        let Some(turn) = self.synced.turn(id).await else { return Ok(()) };
         let client = self.clients.of(who);
         let all = client.strict.playlists().await?.into_inner();
         let found = profiles(&all, &who.login.username).first().map(|p| (*p).clone());
@@ -175,7 +181,7 @@ impl Avatars {
         };
         let done = async {
             client.native()?.set_picture(&list.id, &jpeg).await?;
-            say(&client, &list, true).await
+            self.synced.say_picture(&client, &turn, &list.id, true).await
         };
         if let Err(e) = done.await {
             // Without a picture it would stand for a blank one.
@@ -186,6 +192,7 @@ impl Avatars {
             }
             return Err(e);
         }
+        drop(turn);
         let all = client.strict.playlists().await.map(|l| l.into_inner()).unwrap_or_default();
         let cover = profiles(&all, &who.login.username).first().and_then(|p| p.cover_art.clone());
         self.keep(id, jpeg, cover).await;
@@ -196,12 +203,14 @@ impl Avatars {
     async fn take_away(self: Arc<Self>, who: &Who) -> Result<(), Error> {
         let Some(id) = who.id() else { return Ok(()) };
         let _turn = self.turn.lock().await;
+        // Settings sync writes on the same list, and may be about to make it.
+        let Some(turn) = self.synced.turn(id).await else { return Ok(()) };
         let client = self.clients.of(who);
         let all = client.strict.playlists().await?.into_inner();
         let mine = profiles(&all, &who.login.username);
         // The playlist stays: it has their colour too.
         if let Some(list) = mine.first() {
-            say(&client, list, false).await?;
+            self.synced.say_picture(&client, &turn, &list.id, false).await?;
         }
         for list in mine {
             client.native()?.remove_picture(&list.id).await?;
@@ -215,21 +224,6 @@ impl Avatars {
         let listing = self.listing.clone();
         self.work.spawn(async move { drop(listing.refresh().await) }).detach();
     }
-}
-
-/// Writes in the profile whether it has a picture, leaving the rest as it is.
-async fn say(client: &Client, list: &Playlist, has: bool) -> Result<(), Error> {
-    let was = list.comment.as_deref().and_then(Comment::parse);
-    if was.as_ref().is_some_and(Comment::too_new) {
-        log::info!("the profile is from a newer version");
-        return Ok(());
-    }
-    let mut set = was.as_ref().map(|c| c.now.set.clone()).unwrap_or_default();
-    let past = read(List::Profile, list.comment.as_deref()).get(PICTURE).map_or(0, |p| p.at).saturating_add(1);
-    set.insert(PICTURE.into(), Setting::new(Value::bool(has), now_ms().max(past)));
-    let comment = Some(Comment::next(was.as_ref(), set, now_ms()).write());
-    let change = PlaylistChange { comment, public: Some(List::Profile.public()), ..PlaylistChange::default() };
-    client.strict.update_playlist(&list.id, &change).await
 }
 
 /// Whole, or as it was.

@@ -31,10 +31,13 @@ use tokio::sync::watch;
 pub use by_name::ToPlay;
 pub use pictures::Pictures;
 pub use plays::Plays;
+pub(crate) use plays::note_play;
 pub use stars::Loved;
+pub(crate) use stars::STOCK_STARS;
 pub use stock::{Making, StockMaker};
 
 use crate::bus::{Bus, Change, Hook};
+use crate::choices::word;
 use crate::clock::boottime;
 use crate::covers::Covers;
 use crate::db::{Db, Prefs, Store, own};
@@ -115,9 +118,9 @@ impl State {
     }
 }
 
-const KIDS: &str = "show_kids_playlists";
-const BAD: &str = "show_bad_playlists";
-const OTHERS_PRIVATE: &str = "others_private_playlists";
+pub(crate) const KIDS: &str = "show_kids_playlists";
+pub(crate) const BAD: &str = "show_bad_playlists";
+pub(crate) const OTHERS_PRIVATE: &str = "others_private_playlists";
 
 /// None: a grown-up's login, which sees everything. A kid's always has some, if only ones that allow nothing.
 fn rules_for(who: &Who, state: &State) -> Option<Arc<KidRules>> {
@@ -257,10 +260,25 @@ impl Library {
     pub fn set_show(&self, show: Show) {
         let mut s = self.state();
         let Some(who) = &s.who else { return };
-        for (name, on) in [(KIDS, show.kids), (BAD, show.bad), (OTHERS_PRIVATE, show.others_private)] {
-            self.p.prefs.set(Store::Portable, &own(name, who), on.then_some("true"));
+        let was = s.show;
+        let all = [(KIDS, was.kids, show.kids), (BAD, was.bad, show.bad)];
+        for (name, was, on) in all.into_iter().chain([(OTHERS_PRIVATE, was.others_private, show.others_private)]) {
+            // Only what's been changed: the rest may still be the default, which isn't a choice.
+            if was != on {
+                self.p.prefs.set(Store::Portable, &own(name, who), Some(word(on)));
+            }
         }
         s.show = show;
+        self.publish_playlists(&s);
+    }
+
+    /// Settings sync has changed what's kept for whoever's in use: the switches and the built-in playlists' stars.
+    pub(crate) fn look_again_at_own(&self) {
+        let mut s = self.state();
+        let State { show, hearts, .. } = State::of(s.who.as_ref(), &self.p.prefs);
+        s.hearts.stars_from(hearts);
+        s.show = show;
+        self.publish_hearts(&s);
         self.publish_playlists(&s);
     }
 

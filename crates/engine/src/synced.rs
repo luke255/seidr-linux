@@ -1,0 +1,753 @@
+//! Settings that follow a person to their other devices, in the comments of their two hidden playlists: what's in them and
+//! who wins is `seidr_core::synced`. Android's `SettingsSync.kt`.
+//!
+//! The settings stay where they are ([`local`] reads them, [`take`] writes them). This compares them with the copy of the
+//! lists it last saw, kept beside them with changes not sent yet, so nothing that sets one has to know about it, and what's
+//! set offline goes up later. The server's side arrives with every playlist listing.
+//!
+//! **To sync something more**, add it to [`SWITCHES`] or [`WORDS`], or to [`local`], [`take`] and [`is_ours`]. What's about this
+//! computer doesn't belong here, and nothing secret does: an admin can read everybody's playlists.
+//!
+//! **What's kept, compared and taken is one transaction** ([`Synced::bring`]). Half of it done would look like something
+//! chosen here just now, and be sent to every device.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
+use std::time::Duration;
+
+use rusqlite::{OptionalExtension, Transaction, params};
+use seidr_core::connect::json::Value;
+use seidr_core::faces::key as same_name;
+use seidr_core::server::model::Playlist;
+use seidr_core::server::{AccountId, Error, PlaylistChange};
+use seidr_core::synced::{
+    Comment, Doc, List, PICTURE, PLAYED, Set, Setting, THEME, VERSION, changes, from_newer, merge, note, plays,
+    plays_value, read,
+};
+use tokio::sync::watch;
+use tokio::time::timeout;
+
+use crate::accounts::{Accounts, Theirs};
+use crate::bus::{Bus, Hook};
+use crate::choices::{self, Choices};
+use crate::clock::now_ms;
+use crate::db::{Db, Prefs, Store, own_by_id};
+use crate::engine::Pace;
+use crate::library::{self, Library, Plays};
+use crate::server::{Client, Clients};
+use crate::session::{InUse, Who};
+use crate::status::ServerStatus;
+use crate::{Boxed, Task, Worker, lock};
+
+/// `theme`, as `theme_here`: this computer keeps a colour of its own for them.
+const THEME_HERE: &str = "theme_here";
+const ADVANCED: &str = "advanced_settings";
+/// The years of the Wrapped!s they've watched, as JSON.
+const WATCHED: &str = "wrapped_seen";
+
+/// True or false: the synced name, the one here, and whether that says the opposite.
+const SWITCHES: [(&str, &str, bool); 7] = [
+    ("library_grid", choices::GRID, false),
+    ("share_listening", crate::scrobbles::SHARES, false),
+    ("others_private_playlists", library::OTHERS_PRIVATE, false),
+    ("hide_kids_playlists", library::KIDS, true),
+    ("hide_bad_playlists", library::BAD, true),
+    ("lyrics_lookup", choices::LYRICS, false),
+    (ADVANCED, ADVANCED, false),
+];
+/// Text, by the same name here.
+const WORDS: [&str; 5] = [THEME, choices::PLAYLISTS, choices::ALBUMS, choices::ARTISTS, choices::SONGS];
+/// Then a playlist's id: how it shows its songs.
+const SORT: &str = "sort.";
+/// Then a built-in playlist's key.
+const STAR: &str = "star.";
+/// Then a year.
+const WRAPPED: &str = "wrapped.";
+
+/// Someone trying out colours has finished.
+const SETTLE: Duration = Duration::from_millis(1500);
+/// For their devices on the same Wi-Fi.
+const SOON: Duration = Duration::from_millis(300);
+
+const LISTS: [List; 2] = [List::Profile, List::Settings];
+
+/// Each list's title, and its comment with just the current version (`connect::Message::Synced`).
+pub type Said = BTreeMap<String, String>;
+
+pub(crate) struct Parts {
+    pub db: Db,
+    pub prefs: Prefs,
+    pub clients: Arc<Clients>,
+    pub in_use: watch::Receiver<InUse>,
+    pub choices: Arc<Choices>,
+    pub library: Arc<Library>,
+    pub plays: Arc<Plays>,
+    pub status: Arc<ServerStatus>,
+    pub bus: Arc<Bus>,
+    pub work: Worker,
+    pub pace: Pace,
+}
+
+pub struct Synced {
+    p: Parts,
+    accounts: OnceLock<Weak<Accounts>>,
+    /// Who's changing an account's lists. A picture does too, so it takes this as well.
+    turns: Mutex<HashMap<AccountId, Arc<tokio::sync::Mutex<()>>>>,
+    /// Something here may not be on the server.
+    touched: watch::Sender<u32>,
+    /// Something was taken from another device.
+    news: watch::Sender<u32>,
+    /// For the devices nearby, and what they last heard from here or said.
+    say: watch::Sender<Option<(AccountId, Said)>>,
+    told: Mutex<Option<(AccountId, [Set; 2])>>,
+    /// The lists written since the start. One that then has nothing to read is on a server that keeps no comments (LMS).
+    wrote: Mutex<HashSet<String>>,
+    me: Weak<Synced>,
+}
+
+/// An account's turn, for as long as it's held.
+pub(crate) type Turn = tokio::sync::OwnedMutexGuard<()>;
+
+/// A list's settings, here and elsewhere put together.
+struct Both {
+    set: Set,
+    /// Something here was changed to match.
+    took: bool,
+}
+
+impl Synced {
+    pub(crate) fn new(p: Parts) -> Arc<Synced> {
+        Arc::new_cyclic(|me| Synced {
+            p,
+            accounts: OnceLock::new(),
+            turns: Mutex::default(),
+            touched: watch::Sender::default(),
+            news: watch::Sender::default(),
+            say: watch::Sender::default(),
+            told: Mutex::default(),
+            wrote: Mutex::default(),
+            me: me.clone(),
+        })
+    }
+
+    pub(crate) fn start(self: &Arc<Self>, accounts: &Arc<Accounts>) -> [Task<()>; 2] {
+        let _ = self.accounts.set(Arc::downgrade(accounts));
+        accounts.join(self.clone());
+        self.p.bus.hook(self.clone());
+        let (me, mut status) = (self.clone(), self.p.status.watch());
+        let back = async move {
+            let mut returns = status.borrow_and_update().returns;
+            while status.changed().await.is_ok() {
+                let now = status.borrow_and_update().returns;
+                if std::mem::replace(&mut returns, now) != now {
+                    me.touch();
+                }
+            }
+        };
+        [self.p.work.spawn(self.clone().send()), self.p.work.spawn(back)]
+    }
+
+    /// Something of somebody's was changed by another device: their colour, say, or Advanced settings.
+    pub fn news(&self) -> watch::Receiver<u32> {
+        self.news.subscribe()
+    }
+
+    /// What this person's other devices nearby should hear at once, over Connect: each change, and only changes. The
+    /// server's copy is for the rest, and for later.
+    pub fn to_say(&self) -> watch::Receiver<Option<(AccountId, Said)>> {
+        self.say.subscribe()
+    }
+
+    fn touch(&self) {
+        self.touched.send_modify(|n| *n = n.wrapping_add(1));
+    }
+
+    /// Whoever's in use, if theirs are synced. The guest account is whoever's visiting.
+    fn now(&self) -> Option<Who> {
+        self.p.in_use.borrow().now().filter(|w| w.id().is_some() && !w.login.guest).cloned()
+    }
+
+    fn turn_of(&self, id: &AccountId) -> Arc<tokio::sync::Mutex<()>> {
+        lock(&self.turns).entry(id.clone()).or_default().clone()
+    }
+
+    /// None once they've signed out: it's nobody's then, and must stay gone.
+    pub(crate) async fn turn(&self, id: &AccountId) -> Option<Turn> {
+        let turn = self.turn_of(id).lock_owned().await;
+        let accounts = self.accounts.get().and_then(Weak::upgrade)?;
+        accounts.account(id).map(|_| turn)
+    }
+
+    /// Follows what's chosen here: tells the devices nearby soon, and the server once it's settled.
+    async fn send(self: Arc<Self>) {
+        let (mut prefs, mut plays, mut touched) =
+            (self.p.prefs.touched(), self.p.plays.watch(), self.touched.subscribe());
+        let mut in_use = self.p.in_use.clone();
+        // Never fails: this holds what sends all four.
+        let mut change = async || {
+            tokio::select! {
+                _ = prefs.changed() => {}
+                _ = plays.changed() => {}
+                _ = touched.changed() => {}
+                _ = in_use.changed() => {}
+            }
+        };
+        loop {
+            change().await;
+            loop {
+                if timeout(self.p.pace.of(SOON), change()).await.is_ok() {
+                    continue;
+                }
+                self.tell().await;
+                if timeout(self.p.pace.of(SETTLE - SOON), change()).await.is_err() {
+                    break;
+                }
+            }
+            if let Some(who) = self.now() {
+                self.sync_if_unsent(&who).await;
+            }
+        }
+    }
+
+    async fn tell(&self) {
+        let Some(id) = self.now().and_then(|w| w.id().cloned()) else { return };
+        let Some(_turn) = self.turn(&id).await else { return };
+        let now = match (self.bring(&id, List::Profile, None), self.bring(&id, List::Settings, None)) {
+            (Ok(profile), Ok(settings)) => [profile.set, settings.set],
+            (Err(e), _) | (_, Err(e)) => return log::warn!("the settings can't be read: {e}"),
+        };
+        let was = lock(&self.told).replace((id.clone(), now.clone()));
+        // Nothing new to say on starting, or on somebody else arriving.
+        if was.is_some_and(|(who, was)| who == id && was != now) {
+            let said = LISTS.into_iter().zip(now).filter(|(_, set)| !set.is_empty());
+            let said = said.map(|(list, set)| (list.title().to_owned(), written(set))).collect();
+            self.say.send_replace(Some((id, said)));
+        }
+    }
+
+    /// From another device of whoever's in use, over the Wi-Fi.
+    pub async fn heard(&self, said: &Said) {
+        let Some(id) = self.now().and_then(|w| w.id().cloned()) else { return };
+        let Some(_turn) = self.turn(&id).await else { return };
+        let mut now: [Set; 2] = Default::default();
+        let mut took = false;
+        for (now, list) in now.iter_mut().zip(LISTS) {
+            let comment = said.get(list.title()).filter(|c| !from_newer(c));
+            let theirs = comment.map(|c| read(list, Some(c)));
+            let both = match self.bring(&id, list, theirs.as_ref()) {
+                Ok(both) => both,
+                Err(e) => return log::warn!("settings heard nearby aren't kept: {e}"),
+            };
+            took |= both.took;
+            // The other one is telling the server, unless there's more to say than it knows.
+            if theirs.as_ref() == Some(&both.set) {
+                self.sent(&id, list, &both.set);
+            }
+            *now = both.set;
+        }
+        // They needn't be told that again.
+        lock(&self.told).replace((id, now));
+        self.show(took);
+        self.touch();
+    }
+
+    // -- this device's copy
+
+    /// The copy of `list` with what's been chosen here since, those with their time from now, so a later one elsewhere still
+    /// wins; and with `theirs`, whose newer ones are taken. Only during the account's turn.
+    fn bring(&self, id: &AccountId, list: List, theirs: Option<&Set>) -> rusqlite::Result<Both> {
+        self.p.db.with(|c| {
+            let tx = c.transaction()?;
+            let kept = pref(&tx, Store::Portable, &own_by_id(copy_name(list), id))?;
+            let known = kept.as_deref().and_then(Comment::parse).map(|c| c.now.set);
+            let have = local(&tx, id)?;
+            let here = pref(&tx, Store::Device, &own_by_id(THEME_HERE, id))?.as_deref() == Some("true");
+            let ours = |name: &str| is_ours(list, name) && !(here && name == THEME);
+            let first = known.is_none();
+            let now = note(&known.unwrap_or_default(), &have, ours, now_ms(), first);
+            let (set, took) = match theirs {
+                None => (now, false),
+                Some(theirs) => {
+                    let both = merge(theirs, &now);
+                    let changes = changes(&have, &both, ours);
+                    if !changes.is_empty() {
+                        log::info!("from another device: {}", changes.keys().cloned().collect::<Vec<_>>().join(", "));
+                    }
+                    let took = take(&tx, id, &changes)?;
+                    (both, took)
+                }
+            };
+            let copy = written(set.clone());
+            if kept.as_ref() != Some(&copy) {
+                put(&tx, Store::Portable, &own_by_id(copy_name(list), id), Some(&copy))?;
+            }
+            tx.commit()?;
+            Ok(Both { set, took })
+        })
+    }
+
+    /// Whoever's in use sees what was taken.
+    fn show(&self, took: bool) {
+        if took {
+            self.p.choices.look();
+            self.p.library.look_again_at_own();
+            self.p.plays.look();
+            self.news.send_modify(|n| *n = n.wrapping_add(1));
+        }
+    }
+
+    fn sent(&self, id: &AccountId, list: List, set: &Set) {
+        self.p.prefs.set_quietly(Store::Portable, &own_by_id(sent_name(list), id), Some(&written(set.clone())));
+    }
+
+    async fn sync_if_unsent(&self, who: &Who) {
+        let Some(id) = who.id().filter(|_| !who.login.guest) else { return };
+        let Some(turn) = self.turn(id).await else { return };
+        let unsent = LISTS.into_iter().any(|list| {
+            let now = self.bring(id, list, None).map(|b| b.set);
+            let sent = self.p.prefs.get(Store::Portable, &own_by_id(sent_name(list), id));
+            now.is_ok_and(|set| !set.is_empty() && sent != Some(written(set)))
+        });
+        drop(turn);
+        if unsent {
+            self.sync(who).await;
+        }
+    }
+
+    // -- the server's
+
+    /// Brings `who`'s, here and on the server, together. What couldn't be sent waits for the next time.
+    pub async fn sync(&self, who: &Who) {
+        let Some(id) = who.id().filter(|_| !who.login.guest) else { return };
+        let Some(_turn) = self.turn(id).await else { return };
+        if let Err(e) = self.exchange(&self.p.clients.of(who), id).await {
+            log::info!("settings not synced: {e}");
+        }
+    }
+
+    async fn exchange(&self, client: &Client, id: &AccountId) -> Result<(), Error> {
+        let all = client.strict.playlists().await?.into_inner();
+        let [profile, settings] = LISTS.map(|list| self.exchange_one(client, id, list, mine(&all, client, list)));
+        // One that fails doesn't keep the other.
+        let (profile, settings) = (profile.await, settings.await);
+        profile.and(settings)
+    }
+
+    async fn exchange_one(
+        &self,
+        client: &Client,
+        id: &AccountId,
+        list: List,
+        found: Vec<&Playlist>,
+    ) -> Result<(), Error> {
+        if found.iter().any(|p| p.comment.as_deref().is_some_and(from_newer)) {
+            log::info!("{} is from a newer version", list.title());
+            return Ok(());
+        }
+        // Two devices may each have made one: they're put together in the oldest.
+        for extra in found.iter().skip(1) {
+            let theirs = read(list, extra.comment.as_deref());
+            let both = self.bring(id, list, Some(&theirs)).map_err(cant)?;
+            self.show(both.took);
+        }
+        self.write(client, id, list, found.first().copied()).await?;
+        // A profile can be the one with the picture, so those stay. So does one that couldn't be read.
+        let taken =
+            |p: &Playlist| p.comment.as_deref().is_none_or(|c| c.trim().is_empty() || Comment::parse(c).is_some());
+        for extra in found.iter().skip(1).filter(|p| list == List::Settings && taken(p)) {
+            client.strict.delete_playlist(&extra.id).await?;
+        }
+        Ok(())
+    }
+
+    async fn write(&self, client: &Client, id: &AccountId, list: List, there: Option<&Playlist>) -> Result<(), Error> {
+        let theirs = there.map(|p| read(list, p.comment.as_deref()));
+        let both = self.bring(id, list, theirs.as_ref()).map_err(cant)?;
+        self.show(both.took);
+        let was = there.and_then(|p| p.comment.as_deref()).and_then(Comment::parse);
+        let same = was.as_ref().is_some_and(|w| w.now.set == both.set);
+        // Never chose anything: no list is made for that.
+        if both.set.is_empty() {
+            return Ok(());
+        }
+        // A profile from before there were settings may not be public.
+        let done = same && there.is_some_and(|p| p.public == list.public());
+        let blank = |p: &Playlist| p.comment.as_deref().is_none_or(|c| c.trim().is_empty());
+        let lost = there.is_some_and(|p| blank(p) && lock(&self.wrote).contains(&p.id));
+        if !done && !lost {
+            self.send_comment(client, list, there, was.as_ref(), both.set.clone()).await?;
+        }
+        self.sent(id, list, &both.set);
+        Ok(())
+    }
+
+    async fn send_comment(
+        &self,
+        client: &Client,
+        list: List,
+        there: Option<&Playlist>,
+        was: Option<&Comment>,
+        set: Set,
+    ) -> Result<(), Error> {
+        let to = match there {
+            Some(p) => p.id.clone(),
+            None => {
+                let made = client.strict.create_playlist(list.title(), &[]).await?;
+                made.ok_or(Error::Incomplete("no id"))?.id
+            }
+        };
+        let comment = Some(Comment::next(was, set, now_ms()).write());
+        let change = PlaylistChange { comment, public: Some(list.public()), ..PlaylistChange::default() };
+        if let Err(e) = client.strict.update_playlist(&to, &change).await {
+            // An empty profile stands for a picture.
+            if there.is_none()
+                && let Err(e) = client.strict.delete_playlist(&to).await
+            {
+                log::info!("an empty {} is left: {e}", list.title());
+            }
+            return Err(e);
+        }
+        lock(&self.wrote).insert(to.clone());
+        client.strict.ring(&to).await;
+        Ok(())
+    }
+
+    /// Writes in `profile`, the list of whoever `client` is, whether it has a picture, leaving the rest as it is. During
+    /// their turn.
+    pub(crate) async fn say_picture(
+        &self,
+        client: &Client,
+        _turn: &Turn,
+        profile: &str,
+        has: bool,
+    ) -> Result<(), Error> {
+        let Some(id) = client.who().id() else { return Ok(()) };
+        // As it is now: sending the picture may have taken a while.
+        let all = client.strict.playlists().await?.into_inner();
+        let there = all.iter().find(|p| p.id == profile).ok_or(Error::Incomplete("the profile"))?;
+        let comment = there.comment.as_deref();
+        if comment.is_some_and(from_newer) {
+            log::info!("the profile is from a newer version");
+            return Ok(());
+        }
+        let both = self.bring(id, List::Profile, Some(&read(List::Profile, comment))).map_err(cant)?;
+        self.show(both.took);
+        let mut set = both.set;
+        let past = set.get(PICTURE).map_or(0, |p| p.at).saturating_add(1);
+        set.insert(PICTURE.into(), Setting::new(Value::bool(has), now_ms().max(past)));
+        let was = comment.and_then(Comment::parse);
+        self.send_comment(client, List::Profile, Some(there), was.as_ref(), set.clone()).await?;
+        // Only now: one that failed mustn't be said later.
+        self.bring(id, List::Profile, Some(&set)).map_err(cant)?;
+        self.sent(id, List::Profile, &set);
+        Ok(())
+    }
+
+    /// Another device's change comes in with the listing, whatever asked for that.
+    async fn listed(&self, who: &Who, all: &[Playlist]) {
+        let Some(id) = who.id().filter(|_| !who.login.guest) else { return };
+        let client = self.p.clients.of(who);
+        let lists = LISTS.map(|list| (list, mine(all, &client, list)));
+        if lists.iter().all(|(_, found)| found.is_empty()) {
+            return;
+        }
+        let Some(_turn) = self.turn(id).await else { return };
+        for (list, found) in lists {
+            let readable = found.iter().filter(|p| !p.comment.as_deref().is_some_and(from_newer));
+            for p in readable {
+                let theirs = read(list, p.comment.as_deref());
+                match self.bring(id, list, Some(&theirs)) {
+                    Ok(both) => {
+                        self.show(both.took);
+                        if found.len() == 1 && both.set == theirs {
+                            self.sent(id, list, &both.set);
+                        }
+                    }
+                    Err(e) => log::warn!("settings from another device aren't kept: {e}"),
+                }
+            }
+        }
+        // There may be more here than it had.
+        self.touch();
+    }
+
+    // -- only on this device
+
+    /// Whether this computer keeps a colour of its own for them, rather than the one they have everywhere.
+    pub fn theme_here(&self, id: &AccountId) -> bool {
+        self.p.prefs.get(Store::Device, &own_by_id(THEME_HERE, id)).as_deref() == Some("true")
+    }
+
+    /// Off again, they get back the one they have everywhere, if there is one.
+    pub async fn set_theme_here(&self, id: &AccountId, here: bool) {
+        let Some(_turn) = self.turn(id).await else { return };
+        // While it still counts.
+        let all = self.bring(id, List::Profile, None);
+        let everywhere = all.as_ref().ok().and_then(|b| b.set.get(THEME)).map(|t| t.value.clone());
+        let done = self.p.db.with(|c| {
+            let tx = c.transaction()?;
+            if let Some(theme) = everywhere.filter(|_| !here) {
+                take(&tx, id, &[(THEME.to_owned(), Some(theme).filter(|t| !t.is_null()))].into())?;
+            }
+            put(&tx, Store::Device, &own_by_id(THEME_HERE, id), here.then_some("true"))?;
+            tx.commit()
+        });
+        if let Err(e) = done {
+            log::warn!("can't save where the colour's for: {e}");
+        }
+        self.show(true);
+        self.touch();
+    }
+
+    // -- Wrapped!
+
+    /// The years whoever's in use has watched, here or on another device.
+    pub fn watched(&self) -> BTreeSet<i32> {
+        let Some(who) = self.p.in_use.borrow().now().cloned() else { return BTreeSet::new() };
+        let years = who.id().and_then(|id| self.p.prefs.get(Store::Portable, &own_by_id(WATCHED, id)));
+        years.and_then(|y| serde_json::from_str(&y).ok()).unwrap_or_default()
+    }
+
+    pub fn watch_wrapped(&self, year: i32) {
+        let who = self.p.in_use.borrow().now().cloned();
+        if let Some(id) = who.as_ref().and_then(Who::id) {
+            self.p.prefs.edit(Store::Portable, &own_by_id(WATCHED, id), |now| Some(with_years(now, &[year])));
+        }
+    }
+}
+
+fn with_years(now: Option<&str>, more: &[i32]) -> String {
+    let mut years: BTreeSet<i32> = now.and_then(|y| serde_json::from_str(y).ok()).unwrap_or_default();
+    years.extend(more);
+    serde_json::to_string(&years).expect("numbers only")
+}
+
+/// `list`s of whoever `client` is, the oldest first: that's the one that counts. One without an owner isn't known to be theirs.
+fn mine<'a>(all: &'a [Playlist], client: &Client, list: List) -> Vec<&'a Playlist> {
+    let me = same_name(&client.who().login.username);
+    let is_mine = |p: &&Playlist| {
+        List::of(&p.name) == Some(list) && p.owner.as_deref().is_some_and(|owner| same_name(owner) == me)
+    };
+    let mut mine: Vec<_> = all.iter().filter(is_mine).collect();
+    mine.sort_by(|a, b| (&a.created, &a.id).cmp(&(&b.created, &b.id)));
+    mine
+}
+
+fn copy_name(list: List) -> &'static str {
+    if list == List::Profile { "synced_profile" } else { "synced_settings" }
+}
+
+fn sent_name(list: List) -> &'static str {
+    if list == List::Profile { "synced_profile_sent" } else { "synced_settings_sent" }
+}
+
+/// Just this version, as its comment would be.
+fn written(set: Set) -> String {
+    Comment { now: Doc { v: VERSION, at: 0, set }, before: vec![] }.write()
+}
+
+fn cant(e: rusqlite::Error) -> Error {
+    log::warn!("the settings can't be read or kept: {e}");
+    Error::Incomplete("the settings here")
+}
+
+// -- the settings themselves
+
+/// Whether this version speaks for `name`, in that list. Not for the picture (`Avatars` says), or what a newer one added.
+fn is_ours(list: List, name: &str) -> bool {
+    let known = SWITCHES.iter().any(|(synced, ..)| *synced == name)
+        || WORDS.contains(&name)
+        || name == PLAYED
+        || name.starts_with(SORT)
+        || name.starts_with(STAR)
+        || year(name).is_some();
+    known && (list == List::Profile) == (name == THEME)
+}
+
+fn year(name: &str) -> Option<i32> {
+    name.strip_prefix(WRAPPED)?.parse().ok()
+}
+
+fn pref(tx: &Transaction<'_>, store: Store, key: &str) -> rusqlite::Result<Option<String>> {
+    tx.prepare_cached("SELECT value FROM pref WHERE store = ? AND key = ?")?
+        .query_row(params![store.name(), key], |r| r.get(0))
+        .optional()
+}
+
+fn put(tx: &Transaction<'_>, store: Store, key: &str, value: Option<&str>) -> rusqlite::Result<()> {
+    match value {
+        Some(v) => tx.execute("INSERT OR REPLACE INTO pref VALUES (?, ?, ?)", params![store.name(), key, v])?,
+        None => tx.execute("DELETE FROM pref WHERE store = ? AND key = ?", params![store.name(), key])?,
+    };
+    Ok(())
+}
+
+type Named = BTreeMap<String, String>;
+
+/// A setting that's many: names to words, as JSON. One that can't be read is made again from what was last `known`: gone, it
+/// would look like all of it had been taken back.
+fn named(tx: &Transaction<'_>, id: &AccountId, name: &str, prefix: &str) -> rusqlite::Result<Named> {
+    let key = &own_by_id(name, id);
+    let Some(json) = pref(tx, Store::Portable, key)? else { return Ok(Named::new()) };
+    if let Ok(all) = serde_json::from_str(&json) {
+        return Ok(all);
+    }
+    let copy = pref(tx, Store::Portable, &own_by_id(copy_name(List::Settings), id))?;
+    let known = copy.as_deref().and_then(Comment::parse).map(|c| c.now.set);
+    let words = known
+        .iter()
+        .flatten()
+        .filter_map(|(name, s)| Some((name.strip_prefix(prefix)?.to_owned(), s.value.as_word()?.to_owned())));
+    let all: Named = words.collect();
+    log::warn!("{name} was damaged");
+    put(tx, Store::Portable, key, Some(&serde_json::to_string(&all).expect("words only")))?;
+    Ok(all)
+}
+
+/// What they've chosen, as it is here, by its synced name. Only choices: what's still the default isn't there.
+fn local(tx: &Transaction<'_>, id: &AccountId) -> rusqlite::Result<BTreeMap<String, Value<'static>>> {
+    let mut out = BTreeMap::new();
+    for (name, here, opposite) in SWITCHES {
+        let on = match pref(tx, Store::Portable, &own_by_id(here, id))?.as_deref() {
+            Some("true") => true,
+            Some("false") => false,
+            _ => continue,
+        };
+        out.insert(name.to_owned(), Value::bool(on != opposite));
+    }
+    for name in WORDS {
+        if let Some(word) = pref(tx, Store::Portable, &own_by_id(name, id))? {
+            out.insert(name.to_owned(), Value::text(word));
+        }
+    }
+    for (here, prefix) in [(choices::EACH, SORT), (library::STOCK_STARS, STAR)] {
+        let all = named(tx, id, here, prefix)?;
+        out.extend(all.into_iter().map(|(name, word)| (format!("{prefix}{name}"), Value::text(word))));
+    }
+    let years = pref(tx, Store::Portable, &own_by_id(WATCHED, id))?;
+    let years: BTreeSet<i32> = years.and_then(|y| serde_json::from_str(&y).ok()).unwrap_or_default();
+    out.extend(years.into_iter().map(|year| (format!("{WRAPPED}{year}"), Value::bool(true))));
+    let mut found = tx.prepare_cached("SELECT playlist, at FROM playlist_play WHERE user = ?")?;
+    let played = found.query_map([id.id()], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<BTreeMap<_, _>, _>>()?;
+    if !played.is_empty() {
+        out.insert(PLAYED.into(), plays_value(&played));
+    }
+    Ok(out)
+}
+
+/// Makes `changes` theirs here: None is back to the default. A value of the wrong kind is ignored. Whether anything was.
+fn take(
+    tx: &Transaction<'_>,
+    id: &AccountId,
+    changes: &BTreeMap<String, Option<Value<'static>>>,
+) -> rusqlite::Result<bool> {
+    let before = tx.query_row("SELECT total_changes()", [], |r| r.get::<_, i64>(0))?;
+    for (name, value) in changes {
+        if let Some((_, here, opposite)) = SWITCHES.iter().find(|(synced, ..)| synced == name) {
+            let on = match value {
+                None => None,
+                Some(Value::Bare(b)) if b == "true" => Some(true),
+                Some(Value::Bare(b)) if b == "false" => Some(false),
+                Some(_) => continue,
+            };
+            let word = on.map(|on| if on != *opposite { "true" } else { "false" });
+            put(tx, Store::Portable, &own_by_id(here, id), word)?;
+        } else if WORDS.contains(&name.as_str()) {
+            match value {
+                None => put(tx, Store::Portable, &own_by_id(name, id), None)?,
+                Some(Value::Text(word)) => put(tx, Store::Portable, &own_by_id(name, id), Some(word))?,
+                Some(_) => {}
+            }
+        }
+    }
+    for (here, prefix) in [(choices::EACH, SORT), (library::STOCK_STARS, STAR)] {
+        let key = own_by_id(here, id);
+        let mut all = named(tx, id, here, prefix)?;
+        let before = all.clone();
+        for (name, value) in changes {
+            let Some(name) = name.strip_prefix(prefix) else { continue };
+            match value {
+                None => _ = all.remove(name),
+                Some(Value::Text(word)) => _ = all.insert(name.to_owned(), word.to_string()),
+                Some(_) => {}
+            }
+        }
+        if all != before {
+            put(tx, Store::Portable, &key, Some(&serde_json::to_string(&all).expect("words only")))?;
+        }
+    }
+    // It only ever adds.
+    let years: Vec<i32> = changes.iter().filter(|(_, v)| v.is_some()).filter_map(|(name, _)| year(name)).collect();
+    if !years.is_empty() {
+        let key = own_by_id(WATCHED, id);
+        let now = pref(tx, Store::Portable, &key)?;
+        put(tx, Store::Portable, &key, Some(&with_years(now.as_deref(), &years)))?;
+    }
+    if let Some(Some(played)) = changes.get(PLAYED) {
+        for (playlist, at) in plays(played) {
+            library::note_play(tx, &id.id(), &playlist, at)?;
+        }
+    }
+    Ok(tx.query_row("SELECT total_changes()", [], |r| r.get::<_, i64>(0))? != before)
+}
+
+impl Hook for Synced {
+    fn listed(&self, who: &Who, all: &[Playlist]) {
+        let hidden = |p: &&Playlist| List::of(&p.name).is_some();
+        let (me, who, all) = (self.me.clone(), who.clone(), all.iter().filter(hidden).cloned().collect::<Vec<_>>());
+        if !all.is_empty() {
+            self.p
+                .work
+                .spawn(async move {
+                    if let Some(me) = me.upgrade() {
+                        me.listed(&who, &all).await;
+                    }
+                })
+                .detach();
+        }
+    }
+
+    /// Their name, settings and picture.
+    fn after_sync<'a>(&'a self, client: &'a Arc<Client>, _now: bool) -> Boxed<'a, ()> {
+        Box::pin(async move {
+            if let Some(accounts) = self.accounts.get().and_then(Weak::upgrade) {
+                accounts.refresh(client.who()).await;
+            }
+        })
+    }
+}
+
+impl Theirs for Synced {
+    /// What they chose a moment ago needn't wait until they're back.
+    fn leave(&self, who: &Who) -> Boxed<'_, ()> {
+        let (me, who) = (self.me.clone(), who.clone());
+        let last = async move {
+            if let Some(me) = me.upgrade() {
+                me.sync_if_unsent(&who).await;
+            }
+        };
+        self.p.work.spawn(last).detach();
+        Box::pin(async {})
+    }
+
+    fn refresh(&self, who: &Who) -> Boxed<'_, ()> {
+        let who = who.clone();
+        Box::pin(async move { self.sync(&who).await })
+    }
+
+    /// The server's lists stay, and their choices give way to those when they sign in again.
+    fn forget(&self, id: &AccountId) -> Boxed<'_, ()> {
+        let id = id.clone();
+        Box::pin(async move {
+            let _turn = self.turn_of(&id).lock_owned().await;
+            for list in LISTS {
+                for name in [copy_name(list), sent_name(list)] {
+                    self.p.prefs.set_quietly(Store::Portable, &own_by_id(name, &id), None);
+                }
+            }
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests;
