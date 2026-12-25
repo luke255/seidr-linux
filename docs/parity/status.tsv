@@ -1446,6 +1446,7 @@ CON-045	built	C2-connect	driver: the other screen takes the theme; hue and neutr
 CON-046	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent; kids/tests.rs
 CON-046	checked	check-connect	What a pretend TV was sent: a kid's mix of 30 arrived as the 2 approved songs; Alice's 200 as 198, both of Bad: Songs left out
 CON-047	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent
+CON-047	checked	check-connect	Alice's 204 songs on a pretend TV: clean mode on left it 21, all approved; off again, the rest were put back round them
 CON-048	built	C2-connect	driver: MPRIS, Now Playing and the queue drive it; engine connect/away_tests.rs
 CON-049	built	C2-connect	engine remote.rs tests; 5 s, then what it last said
 CON-050	built	C2-connect	engine remote.rs tests
@@ -1642,6 +1643,7 @@ SET-148	built	C5-together	README Privacy and the AppStream text list them; C5 ad
 SET-149	built	C5-together	README's table has every hidden list, who can read it and how to stop it. Lists deleted meanwhile are made again: ShareNote's and own.rs's writes on error 70. Not all deleted by hand
 SHR-064	built	C5-together	driver, two sessions: the people button, accent while in company; hidden with nobody else's list. together/mod.rs button()
 SHR-065	built	C5-together	driver, two sessions: list with picture, name and device; Asking and Cancel. Whoever only Bluetooth finds is D4's
+SHR-065	checked	check-connect	Kid (cc-a) asked Alice (cc-b) through Listening now: her dialog, Let in, "joined", Now Playing opened with "You're in alice's queue now"
 SHR-066	built	C5-together	Text in together/dialog.rs when the list's empty; the list and its emptying driven
 SHR-067	built	C5-together	engine connect/share_tests.rs on_the_same_network...: only a device mDNS sees (connect.around(), by id). Bluetooth is D4's
 SHR-068	built	C5-together	sharing.rs is_allowed and whose; engine connect/share_tests.rs joining_a_kids_music...; the guest account has no button (driver)
@@ -1653,18 +1655,22 @@ SHR-073	built	C5-together	driver, two sessions: red on the row in the dialog; a 
 SHR-074	built	C5-together	sharing.rs ask(): offline says share_no_reach's text without asking. Not driven; Bluetooth is D4's
 SHR-075	built	C5-together	dialog.rs open() says it if there's no engine; in one process it can't be made to happen
 SHR-076	built	C5-together	driver, two sessions: both texts, Not now and Let in, Escape does nothing. Several at once not driven
+SHR-076	checked	check-connect	Kid (cc-a) asked Alice (cc-b) through Listening now: her dialog, Let in, "joined", Now Playing opened with "You're in alice's queue now"
 SHR-077	built	C5-together	driver, two sessions: minimised: a notification with Let in and Not now; Let in answered it without opening
 SHR-078	built	C5-together	driver, two sessions: withdrawn once answered; the same code for one that's withdrawn or times out (requests.rs)
 SHR-079	built	C5-together	requests.rs asks again when the window stops being the active one; seen when minimised with one waiting
 SHR-080	built	C5-together	engine connect/share_tests.rs only_whoever_asks_for_this_queue_is_asked_about
 SHR-081	built	C5-together	driver, two sessions: <name> joined your queue; engine connect/share_tests.rs someone_let_in...; next time asks again
+SHR-081	checked	check-connect	Kid (cc-a) asked Alice (cc-b) through Listening now: her dialog, Let in, "joined", Now Playing opened with "You're in alice's queue now"
 SHR-082	built	C5-together	driver, two sessions: Listening with alice, also at 360 px; click opens the dialog. Names of more than two are core's
 SHR-083	built	C5-together	driver, two sessions: In your queue, Remove with toasts at both ends; Stop sharing: engine connect/share_tests.rs let_go_by_whoevers_queue_it_is
 SHR-084	built	C5-together	driver, two sessions: Listening with <host>, Leave; Ctrl+D (Play on) opens it too
 SHR-085	built	C5-together	driver, two sessions: the dialog closes once let in
 SHR-086	built	C5-together	driver, two sessions: Now Playing opens, toast You're in <name>'s queue now over it
+SHR-086	checked	check-connect	Kid (cc-a) asked Alice (cc-b) through Listening now: her dialog, Let in, "joined", Now Playing opened with "You're in alice's queue now"
 SHR-087	built	C5-together	engine connect/share_tests.rs someone_let_in..., his_own_queue_is_there_after_a_crash_or_another_account; driver: back after Leave, paused
 SHR-088	built	C5-together	driver, two sessions: Play on and the visualiser greyed out for a guest; shield and last queue hidden
+SHR-088	checked	check-connect	Kid in Alice's queue: Play on and Visualiser off; Next and Pause say "You can only add songs to this queue" and Alice's music went on
 SHR-089	built	C5-together	engine connect/share_tests.rs music_that_comes_here_takes_it_out_of_the_other_queue
 SHR-090	built	C5-together	driver, two sessions: MPRIS drives the host's; a kid's Can* are false
 SHR-091	built	C5-together	driver, two sessions: Leave, toast at the host; engine connect/share_tests.rs someone_let_in...
@@ -1701,12 +1707,17 @@ SHR-123	built	C5-together	engine connect/share_tests.rs a_play_counts_for_everyo
 SHR-124	built	C5-together	core rule with vectors, used by sharing.rs
 SHR-125	built	C5-together	The last 60 are read whenever the note is (engine connect/share_tests.rs a_play_counts_for_everyone_once); a real sleep not tried
 SHR-126	built	C5-together	driver, two sessions: no shuffle, repeat, shield or handles; Pause says You can only add songs; engine connect/share_tests.rs a_kid_may_only_add_whats_approved
+SHR-126	checked	check-connect	Kid in Alice's queue: Play on and Visualiser off; Next and Pause say "You can only add songs to this queue" and Alice's music went on
 SHR-127	built	C5-together	driver, two sessions: clicking a song adds it, Added to queue; engine connect/share_tests.rs a_kid_may_only_add...
+SHR-127	checked	check-connect	Kid clicked four songs in a list: three "Added to queue", the fourth "That's enough for now…"; Alice's Next in queue held three
 SHR-128	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add_whats_approved: on the kid's device and again at the host
+SHR-128	checked	check-connect	Kid clicked four songs in a list: three "Added to queue", the fourth "That's enough for now…"; Alice's Next in queue held three
 SHR-129	built	C5-together	core turns, Android's cases; engine connect/share_tests.rs a_kid_may_only_add...
 SHR-130	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add_whats_approved; core KidRules::queued
 SHR-131	built	C5-together	driver, two sessions: Waiting for approval in the kid's queue; engine connect/share_tests.rs a_kid_isnt_told_the_name_of_what_isnt_approved
+SHR-131	checked	check-connect	Alice played what isn't approved: the kid's queue, bar, MPRIS and Listening now say "Waiting for approval", with no picture or album
 SHR-132	built	C5-together	driver, two sessions: Clean mode is on, at the host; engine connect/share_tests.rs a_kid_may_only_add...
+SHR-132	checked	check-connect	Letting the kid in turned clean mode on at Alice's and went to the next approved song
 SHR-133	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add...: off once they've gone; the 2 min after a restart is code only
 SHR-134	built	C5-together	engine connect/share_tests.rs joining_a_kids_music_and_music_thats_anyones
 SHR-135	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves, they_come_along_to_another_of_her_devices. Casting is D1's
