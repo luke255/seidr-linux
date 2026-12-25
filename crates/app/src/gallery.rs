@@ -270,6 +270,7 @@ pub fn page(window: &Window, route: &Route) -> Page {
                 let item = song(i);
                 item.set_cover(None::<gdk::Paintable>);
                 item.set_number(i as u32 + 1);
+                item.set_icon("");
                 item.set_subtitle(if i % 5 == 0 { "" } else { by });
                 item.set_playing(i == 2);
                 item
@@ -482,9 +483,13 @@ fn piece_page(window: &Window, piece: &str) -> Page {
                 }),
                 make(6, "No picture", |_| {}),
                 make(4, "No second line", |i| i.set_subtitle("")),
-                make(5, "By number", |i| i.set_number(7)),
+                make(5, "By number", |i| {
+                    i.set_number(7);
+                    i.set_icon("");
+                }),
                 make(5, "By number, playing", |i| {
                     i.set_number(8);
+                    i.set_icon("");
                     i.set_playing(true);
                 }),
                 make(7, "An artist", |i| i.set_round(true)),

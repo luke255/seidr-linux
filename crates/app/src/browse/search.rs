@@ -124,6 +124,8 @@ pub fn search(window: &Window) -> Page {
         entry,
         move || {
             entry.grab_focus();
+            // Another search takes the place of the last.
+            entry.select_region(0, -1);
         }
     ));
 

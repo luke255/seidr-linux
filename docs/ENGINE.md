@@ -104,6 +104,12 @@ The rules are `core::sync` (read its top first); nothing starts a pass yet. For 
 - The app's `outside/` has MPRIS, `--play`, the desktop's search, and staying on with the window closed. Each asks
   `core::outside::song` at every press, so nothing gets past a lock. Another app never gets an address on the server.
 
+## Lyrics
+
+`engine.library` has the server's. Only when it has none: `engine.online_lyrics` (lrclib.net, asked first unless
+`choices.look_up_lyrics`; tests give `Setup.lyrics_site`, never the real one). `engine.offsets` keeps the timing nudges as bookmarks
+the phones read: `set` sends at once, and **a sync pass calls `offsets.sync()` before the engine** (SYN-068), which nothing does yet.
+
 ## Errors
 
 One `Error` (in core), used by what to do: `out_of_reach()` (no connection, a time limit, a proxy's 502-504, a web page, a reply cut

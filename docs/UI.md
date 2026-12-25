@@ -63,6 +63,9 @@ Every page handles **all** of these:
 | A picture | `Cover`: square, or `round` for an artist |
 | "You're offline", and what there still is | `offline::note` at the top |
 | The big cover you can swipe | `CoverPager`, fed by `core::art_pages` |
+| How far a song's got | `Scrubber`: wavy, seeks once it's let go of. Move it from a frame clock with `core::song_clock` |
+| Synced lyrics | `now_playing/lines.rs`, `Lines::new(.., interactive)`: false only follows, for the visualiser |
+| A song dragged from a list | `ListOptions::dragged`; `widgets::swipe::drop_songs` takes them |
 | "Removed", with Undo | `window.toasts().edited(..)`, or `say`. One at a time, over whatever's in front |
 | Settings | `Preferences::add(Part, &row, Shown)` in `preferences::fill`: every row says whether it's Advanced |
 | A question | `adw::AlertDialog`; what can't be undone is `Destructive` and never the default |

@@ -350,6 +350,21 @@ impl Window {
             .build();
         whole.add_bottom_bar(bar.widget());
         whole.add_bottom_bar(&bottom_tabs);
+        // With nothing in it, its edge would still show.
+        let playing = self.state().playing();
+        let needed = glib::clone!(
+            #[weak]
+            whole,
+            #[weak]
+            playing,
+            #[weak(rename_to = window)]
+            self,
+            move || whole.set_reveal_bottom_bars(playing.queued() || window.narrow())
+        );
+        needed();
+        let again = needed.clone();
+        playing.connect_queued_notify(move |_| again());
+        self.connect_narrow_notify(move |_| needed());
 
         let sheets = Sheets::new(&whole);
         // For what's outside any page: the sheets.

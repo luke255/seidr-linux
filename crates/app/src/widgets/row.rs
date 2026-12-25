@@ -200,7 +200,8 @@ impl Row {
         let Some(parts) = self.imp().parts.get() else { return };
         let (number, playing) = (item.number(), item.playing());
         parts.number.set_label(&number.to_string());
-        parts.cover.set_visible(number == 0 || !item.cover_id().is_empty());
+        // A numbered one has a picture only if it says what stands in for one.
+        parts.cover.set_visible(number == 0 || !item.icon().is_empty());
         parts.number.set_visible(number != 0 && !playing);
         parts.playing.set_visible(number != 0 && playing);
         parts.locked.set_visible(item.locked());
