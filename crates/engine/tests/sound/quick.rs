@@ -451,6 +451,58 @@ fn a_song_streamed_lately_isnt_fetched_again() {
     assert_eq!((d.asked(), stretches(&t).last().expect("sound").1), (once, s[2]));
 }
 
+/// Its size is known from the start then, which has GStreamer look at the end of some kinds before the beginning.
+#[test]
+fn a_kept_song_plays_from_its_start_whatever_kind_it_is() {
+    let mut wrong = vec![];
+    for (kind, args, rate) in [
+        ("opus", &["-c:a", "libopus", "-b:a", "192k"][..], 48000),
+        ("ogg", &["-c:a", "libvorbis", "-q:a", "8"], 44100),
+        ("mp3", &["-b:a", "256k"], 44100),
+        ("flac", &[], 44100),
+        ("m4a", &["-c:a", "aac", "-b:a", "256k"], 44100),
+    ] {
+        toned(&files(), &format!("whole.{kind}"), rate, 2, 0.0, 12.0, args);
+        let d = Desk::new();
+        let mut asked = 0;
+        // From the server, from the copy that's kept of it, and downloaded.
+        for from in ["ok", "ok", "file"] {
+            d.told.lock().expect("told").clear();
+            let before = d.paper.taken().data.len();
+            d.play(&[&format!("{from}/whole.{kind}")]);
+            let t = d.end();
+            let heard = t.data[before..].iter().filter(|v| v.abs() > 1e-4).count() as f64 / 2.0 / f64::from(rate);
+            // The tone crosses nothing now and then.
+            if !(11.5..12.1).contains(&heard) {
+                wrong.push(format!("{kind}, {from}: {heard:.2} s"));
+            }
+            // Only the first time.
+            assert!(asked == 0 || asked == d.asked().len(), "{kind}: {:?}", d.asked());
+            asked = d.asked().len();
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
+/// Whether the server's slow to say how long the file is, or it's known at once.
+#[test]
+fn an_ogg_stream_starts_and_seeks_to_the_sample() {
+    toned(&files(), "whole.opus", 48000, 2, 0.0, 12.0, &["-c:a", "libopus", "-b:a", "192k"]);
+    for from in ["kbps=2000", "ok"] {
+        let d = Desk::new();
+        d.load(d.line(&[&format!("{from}/whole.opus")]), 0, 5.0, true);
+        d.then(1.0, |p| p.seek(9.0));
+        let t = d.end();
+        let last = t.data.iter().rposition(|v| v.abs() > 1e-4).expect("sound") / 2;
+        // One second of it from 5, then three from 9.
+        assert!((3.9..4.1).contains(&(last as f64 / 48000.0)), "{from}: {last}");
+        for (frame, at) in [(24_000, 5.5), (last - 48_000, 11.0)] {
+            let (off, left) = analyse::shift(&t.data, 48000, frame, 2000, at, 1500);
+            assert!(off.abs() < 2 && left < 0.05, "{from}, at {at}: {off} frames out, {left:.4} left over");
+        }
+    }
+}
+
 // PLY-028 to 031.
 #[test]
 fn saving_data_streams_an_mp3_and_a_seek_asks_for_another() {
