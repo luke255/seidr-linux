@@ -52,7 +52,15 @@ mod imp {
     }
 
     #[glib::derived_properties]
-    impl ObjectImpl for Page {}
+    impl ObjectImpl for Page {
+        /// What a page keeps going hangs on its actions, and widgets of its own hold on to those: without this it would go
+        /// on after the page, changing widgets whose surroundings are gone.
+        fn dispose(&self) {
+            for name in self.actions.list_actions() {
+                self.actions.remove_action(&name);
+            }
+        }
+    }
     impl WidgetImpl for Page {}
 
     impl NavigationPageImpl for Page {
