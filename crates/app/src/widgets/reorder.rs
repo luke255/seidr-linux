@@ -49,10 +49,6 @@ impl Reorder {
         }
     }
 
-    pub fn is_held(&self) -> bool {
-        self.held.borrow().is_some()
-    }
-
     fn listen(self: &Rc<Self>, view: &gtk::ListView) {
         let keys = gtk::EventControllerKey::builder().propagation_phase(gtk::PropagationPhase::Capture).build();
         let weak = Rc::downgrade(self);

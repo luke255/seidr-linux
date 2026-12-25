@@ -213,10 +213,12 @@ impl TabPane {
         self.opened.get() && (is_held(self.top()) || self.shut())
     }
 
-    /// This page goes, wherever it is.
-    pub fn remove(&self, page: &Page) {
+    /// Its page goes, wherever it is.
+    pub fn remove(&self, route: &Route) {
         let mut pages: Vec<adw::NavigationPage> = self.beside.navigation_stack().iter().flatten().collect();
-        let Some(i) = pages.iter().position(|p| p == page.upcast_ref::<adw::NavigationPage>()) else { return };
+        let is_it =
+            |p: &adw::NavigationPage| p.downcast_ref::<Page>().is_some_and(|p| p.route().as_ref() == Some(route));
+        let Some(i) = pages.iter().position(is_it) else { return };
         match (pages.len(), i + 1 == pages.len()) {
             (1, _) => _ = self.shut(),
             (_, true) => _ = self.beside.pop(),

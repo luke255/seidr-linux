@@ -12,6 +12,7 @@ use seidr_core::{
     cover_id,
     load::{Load, Page as Which},
     rights::{Kind, Rights},
+    route::Route,
     server::{
         Error,
         model::{Playlist, Song},
@@ -41,8 +42,9 @@ struct PlaylistPage {
     ordered: Cell<Option<SongOrder>>,
     shown: RefCell<Load<Playlist>>,
     rights: Cell<Rights>,
-    /// Its part of the page's menu, and what that says.
+    /// Its parts of the page's menu (deleting it is the last), and what they say.
     menu: gio::Menu,
+    last: gio::Menu,
     entries: RefCell<Vec<(&'static str, &'static str)>>,
     shared: gio::SimpleAction,
     moving: RefCell<Option<Moving>>,
@@ -77,12 +79,14 @@ pub fn playlist(window: &Window, id: &str) -> Page {
             shown: RefCell::new(Load::Loading),
             rights: Cell::default(),
             menu: gio::Menu::new(),
+            last: gio::Menu::new(),
             entries: RefCell::default(),
             shared: gio::SimpleAction::new_stateful("share", None, &false.to_variant()),
             moving: RefCell::default(),
-            cancel: gtk::Button::builder().label(tr!(common_cancel)).visible(false).build(),
+            cancel: gtk::Button::builder().label(tr!(common_cancel)).can_shrink(true).visible(false).build(),
             done: gtk::Button::builder()
                 .label(tr!(playlist_done))
+                .can_shrink(true)
                 .css_classes(["suggested-action"])
                 .visible(false)
                 .build(),
@@ -220,18 +224,16 @@ impl PlaylistPage {
         .collect();
         if *self.entries.borrow() != entries {
             self.menu.remove_all();
-            let last = gio::Menu::new();
+            self.last.remove_all();
             for (label, action) in &entries {
-                let part = if *action == "delete" { &last } else { &self.menu };
+                let part = if *action == "delete" { &self.last } else { &self.menu };
                 part.append(Some(label), Some(&format!("playlist.{action}")));
-            }
-            if last.n_items() > 0 {
-                self.menu.append_section(None, &last);
             }
             if self.entries.borrow().is_empty()
                 && let Some((_, menu)) = self.base.more()
             {
                 menu.append_section(None, &self.menu);
+                menu.append_section(None, &self.last);
             }
             self.entries.replace(entries);
         }
@@ -269,12 +271,11 @@ impl PlaylistPage {
         action("no-picture", |this| this.with(|window, p| edit::remove_picture(window, &p.id)));
         action("copy", |this| this.with(|window, p| edit::copy(window, &p.id, &p.name)));
         action("delete", |this| {
-            let page = this.base.page.clone();
             this.with(|window, p| {
-                let weak = window.downgrade();
+                let (weak, route) = (window.downgrade(), Route::Playlist(p.id.clone()));
                 edit::delete(window, &p.id, &p.name, move || {
-                    if let Some((window, page)) = weak.upgrade().zip(page.upgrade()) {
-                        window.close_page(&page);
+                    if let Some(window) = weak.upgrade() {
+                        window.close_page(&route);
                     }
                 });
             });
@@ -602,7 +603,6 @@ impl StockPage {
         let [count, approved, length] = collection::facts(songs.len() as u32, songs, seconds, base.kid());
         let facts = if songs.is_empty() { String::new() } else { line::dotted([about, &count, &approved, &length]) };
         base.say(title, &facts);
-        base.star(Starrable::Stock(self.which));
         let lines: Vec<Line> = songs.iter().zip(songs::keys(songs)).map(|(s, key)| line::song(key, s, true)).collect();
         let from = From { name: title.into(), counts: Some(self.which.key().into()), ..From::default() };
         base.songs.show(songs.to_vec(), &lines, &[], from);
@@ -612,5 +612,6 @@ impl StockPage {
             played => (SourceType::Stock, played.key()),
         };
         base.offer(Source::new(kind, id, title));
+        base.star(Starrable::Stock(self.which));
     }
 }

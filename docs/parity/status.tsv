@@ -100,17 +100,17 @@ SET-099	built	A1-client	As LIB-009
 SET-104	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
 SET-141	built	A1-client	limits.rs (OlderAndroidTest ported) and http Reply::up_to. The certificate file itself is A2's
 SET-142	built	A1-client	core address.rs, with OlderAndroidTest's ten cases
-LIB-049	blocked	A1-library	Waiting for A5's lists and search and B3's picker. Done: core shelf.rs, the one filter library.playlists() gives; our_own_messages_never_show, one_still_being_made_or_made_twice_doesnt_show; Wrapped! rules in core wrapped.rs against vectors/wrapped/stats.json
+LIB-049	built	B34-playlists	library.playlists() feeds lists, search and edit/picker.rs; core shelf.rs tests
 LIB-050	blocked	A1-library	Waiting for the switches (B7), pages (A5) and kids' lists (B6). Done: library.set_show, kept per person, and set_kid_rules, both at once; switches_apply_at_once_and_are_each_persons_own, kids_bad_and_others_private_lists_each_have_a_switch
 LIB-051	blocked	A1-library	Waiting for A5 and D3 (Past years). Done: library.playlists(), wrapped() and the short name on its page; shelf.rs this_years_wrapped_shows_until_february
 LIB-053	blocked	A1-library	Waiting for B6 to load the lists and be checked; till then such logins are refused. Done: core kids.rs with KidRulesTest and vectors/library/kids.json; every Library answer goes through it, and Engine::client refuses; library/tests.rs without_rules_a_kid_sees_nothing, a_kid_sees_what_the_rules_allow, a_kids_or_guests_login_is_refused_everywhere_else
 LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_kids_lists_are_as_long_as_anybodys, and the numbers asked for in a_kid_sees_what_the_rules_allow
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
-LIB-059	blocked	A1-library	Waiting for A5's hearts and B4's Loved page. Done: library.loved() and loved_songs(); library/tests.rs a_heart_changes_at_once_and_goes_back_if_it_fails; real Navidrome, the_library
+LIB-059	built	B34-playlists	library/tests.rs a_heart_changes_at_once_and_goes_back_if_it_fails; Loved page driven
 LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	blocked	A1-library	The button is A5's. Done: library.can_star_playlists; library/tests.rs a_server_that_isnt_navidrome_cant_star_playlists
-LIB-064	blocked	A1-library	Waiting for B4 to say what goes in them (library.set_stock_maker). Done: when they're made, kept, dropped and hidden; library/tests.rs built_in_playlists
+LIB-064	built	B34-playlists	library/tests.rs built_in_playlists; stock_source.rs tests; core stock.rs
 LIB-065	blocked	A1-library	Waiting for B5's history to add its Hook. Done: Hook::listed and seen, only for what the server itself said; library/tests.rs history_hears_of_what_the_server_says_and_nothing_else
 LIB-066	built	A1-library	library.search, never kept (server/screens.rs); library/tests.rs searches_and_an_artists_best_known and a_kids_lists_are_as_long_as_anybodys; real Navidrome, the_library
 LIB-067	built	A1-library	library.top_songs; library/tests.rs searches_and_an_artists_best_known: ten by name, and a failure gives none
@@ -153,7 +153,7 @@ LIB-101	built	A4-shell	Opening a sheet moves the keyboard into it, out of any te
 LIB-102	built	A4-shell	gallery in the driver: long press by touch opens the menu, nothing chosen on release
 LIB-103	built	A4-shell	gallery in the driver: two quick messages: only the second shows; one from Now Playing shows over it
 LIB-104	built	A4-shell	gallery in the driver: Undo pressed, and undone; 5 s, high priority
-LIB-105	blocked	A4-shell	Waiting for B1 and B3: real edits. Built: Toasts::edited with Android's words for applied, queued, conflict and failed; each shown in the gallery but queued and conflict
+LIB-105	built	B34-playlists	Toasts::edited; applied, queued and conflict driven
 LIB-106	built	A4-shell	gallery in the driver: spinner, failure, Try again, nothing there; waits 300 ms before a spinner
 LIB-201	built	A4-shell	core/art_pages.rs with Android's ArtPagesTest ported; swiping the cover changes the song. The screen it sits in is A6's
 LIB-202	built	A4-shell	theme::install at startup and every page in a TintedPage; gallery looked at light and dark, coloured page beside a plain one, switched live
@@ -363,7 +363,7 @@ LIB-052	built	A5-pages	Shared shelf and 'by Björn' on Home and in Library
 LIB-061	built	A5-pages	star on an album reached the server; offline it went back with Couldn't reach the server
 LIB-070	built	A5-pages	Library's artists by Name in Swedish: Åsa Öberg after Various Artists; in English beside A
 LIB-071	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
-LIB-072	blocked	A5-pages	Waiting for B4 to fill the built-in playlists. Done: core sort.rs tests built_in_ones_head…, loved_goes_where…; the row takes them from library.stock() and is seen with ordinary ones
+LIB-072	built	B34-playlists	core sort.rs tests; all four seen in place in Library
 LIB-073	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
 LIB-074	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
 LIB-075	built	A5-pages	core sort.rs, LibrarySortTest ported (recent_is_last_played…, songs_in_every_order_both_ways, choosing_the_same_order_turns_it_round); menus in Library and playlists used in the driver
@@ -377,8 +377,8 @@ LIB-108	built	A5-pages	signed in to nd.py: Offline in the side bar, and under th
 LIB-109	built	A5-pages	driver on nd.py as alice: back, star, and the title only once the big one has scrolled away; no ⋮ until something's in it (B2, B3, D3)
 LIB-110	blocked	A5-pages	Waiting for C3 (Listening now) and D3 (the banner). Done: the other rows in order, empty ones left out
 LIB-111	built	A5-pages	driver on nd.py as alice: See all and two arrows; none on Starred and Past years
-LIB-112	blocked	A5-pages	Waiting for B4 to fill the built-in playlists. Done: core sort.rs tests built_in_ones_head…, loved_goes_where…; the row takes them from library.stock() and is seen with ordinary ones
-LIB-113	blocked	A5-pages	Waiting for B4 to fill the built-in playlists. Done: core sort.rs tests built_in_ones_head…, loved_goes_where…; the row takes them from library.stock() and is seen with ordinary ones
+LIB-112	built	B34-playlists	core sort.rs tests; all four seen in place in Library
+LIB-113	built	B34-playlists	core sort.rs tests; all four seen in place in Library
 LIB-114	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-115	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-116	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
@@ -397,7 +397,7 @@ LIB-130	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a ne
 LIB-132	built	A5-pages	driver on nd.py as alice: typing anywhere opens it, 'ju' finds albums by title and artist, Escape clears it
 LIB-134	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
 LIB-135	built	A5-pages	driver on nd.py as alice: lists come by themselves; engine.reloads and Try again per tab (failure not forced)
-LIB-136	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-136	built	B34-playlists	Ctrl+N and + in Library; driven
 LIB-137	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
 LIB-139	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
 LIB-140	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
@@ -411,7 +411,7 @@ LIB-147	built	A5-pages	driver on nd.py as alice: beside at 1280, above at 360, a
 LIB-148	built	A6-player	driver: Play and Shuffle open Now Playing
 LIB-151	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
 LIB-152	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
-LIB-153	blocked	A5-pages	Waiting for B4 (choosing and framing pictures)
+LIB-153	blocked	B34-playlists	Waiting for A2 (profile pictures). Done: the framing (edit::Framer)
 LIB-154	built	A5-pages	nothing with no entries: no page has a ⋮ yet, a locked song has none
 LIB-155	built	A5-pages	driver on nd.py as alice: a mosaic over everything, Escape closes; fades (sheets.rs), 1600 px copy after the 600. 24 px round it, seen on Harbour Lights
 LIB-156	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
@@ -423,17 +423,17 @@ LIB-163	built	A5-pages	test albums_go_by_kind_and_the_newest_is_first; Albums se
 LIB-164	built	A5-pages	driver on nd.py as alice: Shuffle on Juniper Vale played; with no popular songs not tried
 LIB-166	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-167	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
-LIB-168	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-169	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-170	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-171	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-172	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-173	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-174	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-175	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-176	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-177	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-178	blocked	A5-pages	Waiting for B4 (choosing and framing pictures)
+LIB-168	built	B34-playlists	core rights.rs tests; own and other people's menus seen
+LIB-169	blocked	B34-playlists	Waiting for C5 (Share as picture), A2 (profile picture) and B5 (Edit rules, Earlier versions). Done: the other nine, in order; driven
+LIB-170	built	B34-playlists	edit/mod.rs; driven, undo too
+LIB-171	built	B34-playlists	edit/mod.rs; driven, undo too
+LIB-172	built	B34-playlists	playlist.rs, widgets/reorder.rs; driven with the mouse and keys, leaving too
+LIB-173	built	B34-playlists	widgets/reorder.rs: Alt+Up/Down, announced; driven
+LIB-174	built	B34-playlists	playlist.rs, widgets/reorder.rs; driven with the mouse and keys, leaving too
+LIB-175	built	B34-playlists	edit/mod.rs; driven, undo too
+LIB-176	built	B34-playlists	edit/mod.rs; driven, undo too
+LIB-177	built	B34-playlists	edit/mod.rs copy; tests/navidrome.rs changes_playlists_and_makes_its_own; not driven in the app
+LIB-178	built	B34-playlists	edit/picture.rs; driven
 LIB-179	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
 LIB-180	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
 LIB-181	blocked	A5-pages	Waiting for D3. Done: no star, ranked order, short name
@@ -443,12 +443,12 @@ LIB-184	built	A5-pages	driver on nd.py as alice: rows, current one in accent wit
 LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-187	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
 LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button too; dragged onto the player bar it queued (A6)
-LIB-189	blocked	A5-pages	Waiting for B3 (Add to playlist, Remove), D3, B4 and B6 (Report). Done: Love, Add to queue, Go to album, Go to artist
+LIB-189	blocked	B34-playlists	Waiting for B6 (Report a problem), C5 (Share as picture) and A2 (profile picture). Done: the rest; driven
 LIB-190	blocked	A5-pages	Waiting for B6 (reports)
 LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
-LIB-192	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-193	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-194	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-192	built	B34-playlists	edit/picker.rs, edit/mod.rs add; driven
+LIB-193	built	B34-playlists	edit/picker.rs, edit/mod.rs add; driven
+LIB-194	built	B34-playlists	edit/picker.rs, edit/mod.rs add; driven
 LIB-195	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
 LIB-196	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
 LIB-197	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
@@ -459,7 +459,7 @@ LIB-210	built	A5-pages	Home and album pages side by side in the driver: wash on 
 LIB-211	built	A5-pages	album and playlist pages take their cover's colours; server's back tries again (pictures::colour)
 LIB-224	built	A5-pages	The Quiet Room is grey, buttons too
 LIB-233	built	A5-pages	driver on nd.py as alice: rows with a slow server; loader, Try again when everything fails (home.rs look, failure not forced on a first load)
-LIB-234	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-234	built	B34-playlists	playlist.rs offer: no Reorder when songs are hidden; not driven as a kid
 PLY-056	built	A5-pages	the bar's button is Pause at once, Play when paused; Next, seeking and Pause pressed in the driver
 PLY-066	built	A3-plays	engine tests/sound/plays.rs a_play_is_time_really_heard_once_for_each_start; core plays.rs
 PLY-067	built	A3-plays	plays.rs, the same test. Drive: the time sent is when it began
@@ -504,7 +504,7 @@ PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it
 PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
 PLY-093	built	A6-player	driver: album, playlist and artist names
 PLY-094	blocked	A6-player	Waiting for C2 (Listening together) and C1 (disconnect). Done: Nothing playing
-PLY-095	blocked	A6-player	Waiting for B3 (add to playlist, report), C2 (private listening), C5 (share picture), accounts' pictures. Done: the rest, sleep timer too
+PLY-095	blocked	B34-playlists	Waiting for B6 (report), C2 (private listening), C5 (share picture), A2 (profile picture). Done: the rest, Add to playlist and the sleep timer too
 PLY-096	built	A6-player	driver
 PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
 PLY-098	built	A6-player	core art_pages (Android's tests), seen sliding; skip mid-slide not tried
@@ -581,14 +581,14 @@ ACC-005	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_k
 ACC-006	built	B2-downloads	downloads compared through Theirs::downloads; a second address not driven
 ACC-007	built	B2-downloads	folders.rs, music/<pool>/; a second server not driven
 ACC-009	blocked	B2-downloads	Waiting for B6, B7 and C1. Done: the hook, live events, lists, queue, sync, lyrics timing
-ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
+ACC-010	built	B34-playlists	editor/tests.rs: edits stay with the account that made them; passes and downloads too
 ACC-033	blocked	B2-downloads	Waiting for B5, B7 and C1. Done: downloads, claims, edits, plays, lyrics timing, login; driven
 LIB-042	blocked	B2-downloads	Waiting for B6 (kids' and clean mode lists). Done: edits announced, a downloaded one syncs, listing fetched
 LIB-056	built	B2-downloads	library.warm after each pass; driven offline
 LIB-057	built	B2-downloads	library/tests.rs what_was_seen_is_there_at_once_with_no_server; marks seen
 LIB-093	built	B2-downloads	driven: the storage notification opened Downloads from no window; Now Playing's action not pressed
 LIB-127	built	B2-downloads	driven: Downloaded filter in all three tabs, and Nothing downloaded here yet
-LIB-128	blocked	B2-downloads	Waiting for B4 (built-in lists in Library). Done: playlists, albums and artists, driven
+LIB-128	built	B34-playlists	driven with the built-in lists in it
 LIB-131	built	B2-downloads	download marks; seen on songs, playlists and albums, not on an artist's page
 LIB-133	built	B2-downloads	driven: Downloaded filter in all three tabs, and Nothing downloaded here yet
 LIB-138	built	B2-downloads	strip driven, opens Downloads
@@ -615,7 +615,7 @@ SET-101	blocked	B2-downloads	Waiting for B6, B7 and D3. Done: lyrics timing firs
 SET-102	built	B2-downloads	a burst is one ask, and passes follow it; engine tests.rs everything_changed
 SET-128	built	B2-downloads	i18n check: every string in 25 languages
 SET-136	built	B2-downloads	notifications and portal reason go through tr!; seen in English only
-SET-144	blocked	B2-downloads	Waiting for B3 (conflicts, offline edits) and B4 (built-in playlists). Done: tests/navidrome.rs; sync itself driven against a throwaway Navidrome
+SET-144	built	B34-playlists	tests/navidrome.rs; offline edits, conflicts and sync driven against a throwaway Navidrome
 SYN-003	built	B2-downloads	sync_store.rs tests, migration 6
 SYN-004	built	B2-downloads	sync_store.rs tests, migration 6
 SYN-005	built	B2-downloads	sync_store.rs tests, migration 6
@@ -662,21 +662,21 @@ SYN-055	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_em
 SYN-056	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
 SYN-057	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
 SYN-058	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
-SYN-059	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
-SYN-060	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
-SYN-061	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
-SYN-062	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
-SYN-063	blocked	B2-downloads	Waiting for B4 (built-in lists) and B6 (approved songs). Rule done: core::sync tests
+SYN-059	built	B34-playlists	passes.rs Built::stock; core::sync tests
+SYN-060	built	B34-playlists	passes.rs Built::stock; core::sync tests
+SYN-061	built	B34-playlists	passes.rs Built::stock; core::sync tests
+SYN-062	built	B34-playlists	passes.rs Built::stock; core::sync tests
+SYN-063	blocked	B34-playlists	Waiting for B6 (approved songs). Done: built-in lists; core::sync tests
 SYN-064	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 SYN-065	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 SYN-066	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-067	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
-SYN-068	blocked	B2-downloads	Waiting for B3 (edits first), B6 (kids' lists) and D3 (Wrapped!). Done: plays, lyrics timing, engine, downloads, retry; Hook::before_sync and after_sync
+SYN-068	blocked	B34-playlists	Waiting for B6 (kids' lists) and D3 (Wrapped!). Done: edits first, plays, lyrics timing, engine, downloads, retry; Hook::before_sync and after_sync
 SYN-079	blocked	B2-downloads	Waiting for A2 (certificates), which asks with bus.sync(SyncAsk::All)
 SYN-080	built	B2-downloads	library.rs refresh asks for a pass; not pressed
 SYN-081	built	B2-downloads	Dropped: no such permission on Linux
 SYN-082	built	B2-downloads	45 min timer (not waited out); Run in background switch and --background driven, portal answered in the driver
-SYN-083	blocked	B2-downloads	Waiting for B3 (edits) and D3 (Wrapped!). Done: everybody else's plays and downloads every 45 minutes, not waited out
+SYN-083	blocked	B34-playlists	Waiting for D3 (Wrapped!). Done: everybody else's edits, plays and downloads every 45 minutes, not waited out
 SYN-084	built	B2-downloads	one retry after a minute, when there is a network; downloads/tests.rs the_server_goes_away_and_comes_back
 SYN-085	built	B2-downloads	passes.rs guarded: a panic ends only that pass; not provoked
 SYN-086	built	B2-downloads	downloads/tests.rs a_sign_out_waits_for_no_server; driven: files gone
@@ -764,3 +764,77 @@ SYN-075	blocked	B2-downloads	Waiting for B6 (kids' lists)
 SYN-076	built	B2-downloads	the listing on coming back and every minute, moved ones announced (A1); not timed against downloads
 SYN-077	built	B2-downloads	reach.rs; downloads/tests.rs the_server_goes_away_and_comes_back; driven
 SYN-078	built	B2-downloads	Downloads::arrive; driven, signing in and switching
+SMT-065	built	B34-playlists	line.rs built_in, playlist.rs StockPage; driven
+SMT-066	built	B34-playlists	line.rs built_in, playlist.rs StockPage; driven
+SMT-067	built	B34-playlists	playlist.rs StockPage::only; not driven with a love from elsewhere
+SMT-068	built	B34-playlists	stock_source.rs tests; core stock.rs
+SMT-069	built	B34-playlists	stock_source.rs tests; core stock.rs
+SMT-070	built	B34-playlists	stock_source.rs tests; core stock.rs
+SMT-071	built	B34-playlists	stock_source.rs tests; core stock.rs
+SMT-072	built	B34-playlists	stock_source.rs tests; core stock.rs
+SMT-073	built	B34-playlists	stock_source.rs tests; core stock.rs
+SMT-074	built	B34-playlists	stock_source.rs tests; core stock.rs
+SMT-075	built	B34-playlists	stock_source.rs tests; core stock.rs
+SMT-076	built	B34-playlists	library.rs, home.rs through line.rs built_in; core sort.rs tests; driven
+SMT-077	built	B34-playlists	library.rs, home.rs through line.rs built_in; core sort.rs tests; driven
+SMT-078	built	B34-playlists	library/tests.rs built_in_playlists; stock_source.rs tests; core stock.rs
+SMT-079	built	B34-playlists	library/tests.rs built_in_playlists; stock_source.rs tests; core stock.rs
+SMT-080	built	B34-playlists	playlist.rs StockPage; driven
+SMT-081	built	B34-playlists	playlist.rs StockPage; driven
+SMT-082	built	B34-playlists	playlist.rs StockPage; driven
+SMT-083	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
+SMT-084	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
+SMT-085	built	B34-playlists	Starrable::Stock; star button on each page
+SMT-086	blocked	B34-playlists	Waiting for the job with settings sync (C). Done: the stars' keys and times
+SMT-088	built	B34-playlists	cover.rs sign, style.css; light and dark seen
+SMT-089	blocked	B34-playlists	Waiting for C5 (Share as picture) and A2 (profile picture)
+SMT-090	blocked	B34-playlists	Waiting for B6 (kids' rules). Done: the maker takes a rule and fills up from further down (stock_source.rs `allowed`)
+SMT-091	built	B34-playlists	line.rs built_in; not driven as the guest
+SMT-092	built	B34-playlists	stock_source.rs Hook::music
+SMT-109	built	B34-playlists	library/pictures.rs; tests/navidrome.rs changes_playlists_and_makes_its_own
+SMT-110	built	B34-playlists	library/pictures.rs; tests/navidrome.rs changes_playlists_and_makes_its_own
+SMT-111	built	B34-playlists	picture set, page coloured, removed: driven
+SMT-112	built	B34-playlists	picture set, page coloured, removed: driven
+SMT-113	built	B34-playlists	picture set, page coloured, removed: driven
+SMT-114	built	B34-playlists	edit/picture.rs a_photo_is_turned_shrunk_and_placed; upload driven
+SMT-115	built	B34-playlists	edit/picture.rs a_photo_is_turned_shrunk_and_placed; upload driven
+SMT-116	built	B34-playlists	edit/frame.rs; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
+SMT-117	built	B34-playlists	edit/frame.rs; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
+SMT-118	built	B34-playlists	edit/frame.rs; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
+SMT-119	built	B34-playlists	edit/frame.rs; core picture_frame.rs tests; keys, Fill and Fit driven, pinch not
+SMT-120	built	B34-playlists	edit/picture.rs a_photo_is_turned_shrunk_and_placed; upload driven
+SMT-121	built	B34-playlists	edit/picture.rs place; success driven. A failure keeps the framing, on purpose
+SMT-122	blocked	B34-playlists	Waiting for A2 (profile pictures). Done: edit::Framer's `round`, in the gallery
+SMT-123	blocked	B34-playlists	Waiting for B6 (kids' rules)
+SMT-124	built	B34-playlists	library/pictures.rs; tests/navidrome.rs changes_playlists_and_makes_its_own
+SMT-126	built	B34-playlists	tools/i18n/check.sh
+SYN-131	built	B34-playlists	editor.rs, edit/mod.rs; editor/tests.rs; each message driven
+SYN-132	built	B34-playlists	editor.rs, edit/mod.rs; editor/tests.rs; each message driven
+SYN-133	built	B34-playlists	editor.rs, edit/mod.rs; editor/tests.rs; each message driven
+SYN-134	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-135	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-136	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-137	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-138	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-139	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-140	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-141	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-142	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-143	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; add, remove and undo driven
+SYN-144	built	B34-playlists	editor/tests.rs; saved and refused orders both driven
+SYN-145	built	B34-playlists	Not in the app, as on Android; core's rule against vectors_library.rs
+SYN-146	built	B34-playlists	editor/tests.rs; saved and refused orders both driven
+SYN-147	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; rename, new, share, delete and undo driven
+SYN-148	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; rename, new, share, delete and undo driven
+SYN-149	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; rename, new, share, delete and undo driven
+SYN-150	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; rename, new, share, delete and undo driven
+SYN-151	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; rename, new, share, delete and undo driven
+SYN-152	built	B34-playlists	editor/tests.rs; tests/navidrome.rs changes_playlists_and_makes_its_own; rename, new, share, delete and undo driven
+SYN-153	built	B34-playlists	editor.rs, editor/tests.rs
+SYN-154	built	B34-playlists	editor/tests.rs; removed and added offline, killed, back online: each sent once
+SYN-155	built	B34-playlists	editor/tests.rs; removed and added offline, killed, back online: each sent once
+SYN-156	built	B34-playlists	editor/tests.rs; removed and added offline, killed, back online: each sent once
+SYN-157	built	B34-playlists	editor/tests.rs; removed and added offline, killed, back online: each sent once
+SYN-158	built	B34-playlists	Built by an earlier job: scrobbles.rs; tests/sound/plays.rs
+SYN-159	built	B34-playlists	Built by an earlier job: scrobbles.rs; tests/sound/plays.rs
+SYN-160	built	B34-playlists	editor/tests.rs an_edit_is_whoevers_made_it_and_goes_with_them; scrobbles.rs

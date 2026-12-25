@@ -187,6 +187,14 @@ impl Page {
     /// Somebody wants to leave while it's held.
     pub fn on_leave(&self, f: impl Fn() + 'static) {
         self.action("leave", f);
+        // The navigation view around it swallows these when it can't go back.
+        let asks = gtk::CallbackAction::new(|page, _| match page.downcast_ref::<Self>() {
+            Some(page) if !page.can_pop() && page.ask("leave", None) => glib::Propagation::Stop,
+            _ => glib::Propagation::Proceed,
+        });
+        let keys = gtk::ShortcutController::new();
+        keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string("Escape|<Alt>Left|Back"), Some(asks)));
+        self.add_controller(keys);
     }
 
     /// Something in place of the title: Search's box. Once. "Offline" then goes on a line of its own.

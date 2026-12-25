@@ -172,10 +172,10 @@ impl Window {
         }
     }
 
-    /// The page goes, wherever it is: what it showed isn't there any more.
-    pub fn close_page(&self, page: &Page) {
+    /// Its page goes, in any tab: what it showed isn't there any more.
+    pub fn close_page(&self, route: &Route) {
         if let Some(shell) = self.imp().shell.get() {
-            shell.panes.iter().for_each(|pane| pane.remove(page));
+            shell.panes.iter().for_each(|pane| pane.remove(route));
         }
     }
 

@@ -20,9 +20,11 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
   Setting an account with another id throws every page away and starts again.
 - **Opening a page:** `nav::open(&widget, "album:123")`, or an action `nav.open::album:123` on a button or menu. The names are
   `core::route::Route`. Whatever covers the page closes by itself. `win.library::albums` is See all.
+- **Something to lose on a page?** `page.hold(true)`, and `page.on_leave(..)` asks. Back, Escape and opening another go through it.
+- **A page's ⋮:** `Collection::more()` has the menu; add a section of your own.
 - **A new page:** a `Route`, and its arm in `screens::page`. A tab's first page: `screens::first`.
-- Actions other jobs add to the window: `play-pause`, `next`, `previous`, `seek` (f64), `who`, `new-playlist`, `sign-in-device`,
-  `sign-out`. Their buttons and shortcuts are there, and off until the action exists.
+- Actions other jobs add to the window: `play-pause`, `next`, `previous`, `seek` (f64), `who`, `sign-in-device`, `sign-out`.
+  Their buttons and shortcuts are there, and off until the action exists.
 
 **Before the app** (`accounts/`): the picker, Log in, the keyring's page and "can't start" take the app's place, never cover it.
 `engine.accounts` says which (`Stage`); `accounts::follow` draws it with `Window::show_start`. Still to come there: the code's page
@@ -66,6 +68,11 @@ Every page handles **all** of these:
 | How far a song's got | `Scrubber`: wavy, seeks once it's let go of. Move it from a frame clock with `core::song_clock` |
 | Synced lyrics | `now_playing/lines.rs`, `Lines::new(.., interactive)`: false only follows, for the visualiser |
 | A song dragged from a list | `ListOptions::dragged`; `widgets::swipe::drop_songs` takes them |
+| Songs dropped on a row or card | `ListOptions::dropped`: which take them, and what then |
+| Rows that are moved about | `Reorder`, over the list and its store: a handle on each, and Alt+Up and Down |
+| A picture placed in a square or circle | `edit::Framer` |
+| A built-in playlist's sign for a cover | `Item`'s `sign` with its `icon` |
+| Changing a playlist | `edit::…`: asks, sends, says how it went, with Undo. `edit::rights` is who may do what |
 | "Removed", with Undo | `window.toasts().edited(..)`, or `say`. One at a time, over whatever's in front |
 | Settings | `Preferences::add(Part, &row, Shown)` in `preferences::fill`: every row says whether it's Advanced |
 | A question | `adw::AlertDialog`; what can't be undone is `Destructive` and never the default |

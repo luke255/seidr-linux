@@ -68,9 +68,21 @@ files are; `companions.rs` covers and lyrics beside them.
 - **A pass that would delete more than half of someone's downloads (50 at least, over a day) holds them and asks** (`core::sync::ask`,
   `downloads.answer`). Whatever's taken out of a list *here* must be said with `downloads.took_out(source, songs)`, or it's asked about too.
 - The music folder has a marker file with this Seiðr's own id. Without it the disk isn't there, and nothing's downloaded or believed gone.
-- `Lists` gives it the built-in playlists and the kids' list, as `Fresh`. `client.native()` gives plain values, so what works
-  out a built-in playlist needs a way to make its whole, strict answer a `Fresh`.
+- `Lists` gives it the built-in playlists (`stock_source.rs`, by `core::stock`) and the kids' list, as `Fresh`. `client.native()`
+  gives plain values: `Fresh::from_whole` is only for what's been checked to be all of it.
 - Changed the rules? `scripts/sync-mutants.py` breaks them on purpose and checks the made-up histories notice.
+
+## Editing playlists
+
+`engine.editor` is the only thing that changes a playlist's songs or name, always as the account that asked, going by the server's list
+as it is now. The rules are `core::sync::edits`. The page's own list is never the truth: afterwards it's fetched again.
+
+- Out of reach: adding, removing and renaming wait in `pending_edit` (`Outcome::Queued`) and go first in the next pass, in order.
+  Everything else needs the server, and says so. A refusal is dropped; a login to put right keeps them.
+- **A write that may have landed** (`Error::maybe_done`) is marked `tried`, with how the playlist looked before, so the next go
+  can see whether it did rather than do it twice.
+- Reordering and undoing a removal are the only ones that send a whole list, and only over the exact list that was seen.
+- Its picture: `library.set_picture`. Which have one, and whether the server takes them: `library.pictures()`.
 
 ## The queue
 

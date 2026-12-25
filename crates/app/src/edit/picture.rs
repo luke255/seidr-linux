@@ -212,8 +212,9 @@ fn place(window: &Window, playlist: String, picture: Picture) {
     body.append(&keys);
     body.append(&failed);
 
-    let cancel = gtk::Button::with_label(tr!(playlist_cancel));
-    let save = gtk::Button::builder().label(tr!(playlist_save)).css_classes(["suggested-action"]).build();
+    let cancel = gtk::Button::builder().label(tr!(playlist_cancel)).can_shrink(true).build();
+    let save =
+        gtk::Button::builder().label(tr!(playlist_save)).can_shrink(true).css_classes(["suggested-action"]).build();
     let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
     header.pack_start(&cancel);
     header.pack_end(&save);
