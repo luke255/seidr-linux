@@ -35,6 +35,7 @@ use crate::sound::evenly::Evenly;
 use crate::sound::quality::Quality;
 use crate::sound::{Output, Sound};
 use crate::status::ServerStatus;
+use crate::stock_source::StockSource;
 use crate::task::{Task, Worker};
 
 /// Changes come in bursts: an event, then the listing.
@@ -295,6 +296,9 @@ impl Engine {
             work: work.clone(),
             pace,
         });
+        let stock = Arc::new(StockSource::default());
+        bus.hook(stock.clone());
+        library.set_stock_maker(stock);
         let reach = Reach {
             clients: clients.clone(),
             status: status.clone(),

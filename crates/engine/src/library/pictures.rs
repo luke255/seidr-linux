@@ -16,10 +16,13 @@ pub struct Pictures {
     /// These show it; the rest are a mosaic of their covers.
     pub own: Arc<BTreeSet<String>>,
     pub smart: Arc<BTreeSet<String>>,
+    /// The server takes them (Navidrome 0.61 or later).
+    pub takes: bool,
 }
 
 const OWN: &str = "playlist_pictures";
 const SMART: &str = "smart_playlists";
+const TAKES: &str = "takes_pictures";
 
 impl Pictures {
     /// As last seen, so a page opens offline as it was.
@@ -28,7 +31,15 @@ impl Pictures {
             let ids = who.and_then(|w| prefs.get(Store::Device, &own(name, w)));
             Arc::new(ids.and_then(|ids| serde_json::from_str(&ids).ok()).unwrap_or_default())
         };
-        Pictures { own: kept(OWN), smart: kept(SMART) }
+        let takes = who.is_some_and(|w| prefs.get(Store::Device, &own(TAKES, w)).is_some());
+        Pictures { own: kept(OWN), smart: kept(SMART), takes }
+    }
+
+    fn keep(&self, who: &Who, prefs: &Prefs) {
+        for (name, ids) in [(OWN, &self.own), (SMART, &self.smart)] {
+            prefs.set(Store::Device, &own(name, who), serde_json::to_string(&**ids).ok().as_deref());
+        }
+        prefs.set(Store::Device, &own(TAKES, who), self.takes.then_some("1"));
     }
 }
 
@@ -52,7 +63,7 @@ impl Library {
                 let ids = |keep: fn(&seidr_core::server::native::Playlist) -> bool| {
                     Arc::new(all.list.iter().filter(|p| keep(p)).map(|p| p.id.clone()).collect())
                 };
-                Pictures { own: ids(|p| p.has_picture), smart: ids(|p| p.rules.is_some()) }
+                Pictures { own: ids(|p| p.has_picture), smart: ids(|p| p.rules.is_some()), takes: all.takes_pictures }
             }
             Err(Error::NotNavidrome) => Pictures::default(),
             Err(e) => return Err(e),
@@ -62,13 +73,38 @@ impl Library {
             if s.pictures == found {
                 return;
             }
-            for (name, ids) in [(OWN, &found.own), (SMART, &found.smart)] {
-                let ids = serde_json::to_string(&**ids).ok();
-                self.p.prefs.set(Store::Device, &own(name, who), ids.as_deref());
-            }
+            found.keep(who, &self.p.prefs);
             s.pictures = found;
             self.publish_pictures(s);
         });
+        Ok(())
+    }
+
+    /// Makes `jpeg` the playlist's picture, or with None, takes its own off so that the mosaic shows again.
+    pub async fn set_picture(&self, playlist: &str, jpeg: Option<&[u8]>) -> Result<(), Error> {
+        let client = self.client()?;
+        if client.who().login.guest {
+            return Err(Error::ReadOnly);
+        }
+        match jpeg {
+            Some(jpeg) => client.native()?.set_picture(playlist, jpeg).await?,
+            None => client.native()?.remove_picture(playlist).await?,
+        }
+        self.land(client.who(), |s| {
+            let ids = Arc::make_mut(&mut s.pictures.own);
+            if jpeg.is_some() {
+                ids.insert(playlist.to_owned())
+            } else {
+                ids.remove(playlist)
+            };
+            s.pictures.keep(client.who(), &self.p.prefs);
+            self.publish_pictures(s);
+        });
+        // Its cover id moves with it: every screen and download follows from that.
+        self.p.bus.edited(playlist);
+        if let Err(e) = self.refresh_playlists().await {
+            log::info!("listing not fetched after a new picture: {e}");
+        }
         Ok(())
     }
 }

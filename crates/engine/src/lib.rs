@@ -33,6 +33,7 @@ pub mod session;
 pub mod sleep;
 pub mod sound;
 pub mod status;
+mod stock_source;
 pub mod sync_server;
 pub mod sync_store;
 mod task;

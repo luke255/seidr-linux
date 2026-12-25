@@ -343,6 +343,8 @@ async fn what_was_seen_is_there_at_once_with_no_server() {
     assert_eq!(stock.borrow().get(&Stock::Anthems).map(|s| s.len()), Some(1));
     let pictures = l.pictures().borrow().clone();
     assert!(pictures.own.contains("One") && pictures.smart.contains("One"));
+    assert!(l.set_picture("One", None).await.is_err());
+    assert_eq!(*l.pictures().borrow(), pictures, "nothing's changed");
 }
 
 // LIB-056
@@ -592,7 +594,6 @@ async fn built_in_playlists() {
     let mut server = serve(World::new()).await;
     let rig = settled(&server).await;
     let l = &rig.engine.library;
-    assert_eq!(l.stock_songs(Stock::Hot).await, Err(Error::NotNavidrome), "nothing makes them yet");
     let maker = Arc::new(Maker::new(&["ok", "x"]));
     l.set_stock_maker(maker.clone());
     l.refresh_stock().await;
