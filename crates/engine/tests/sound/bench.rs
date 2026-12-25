@@ -9,7 +9,7 @@ use seidr_core::server::{AccountId, Login};
 use seidr_engine::http::Limits;
 use seidr_engine::session::Who;
 use seidr_engine::sound::testing::{Paper, Taken};
-use seidr_engine::sound::{Block, Ear, How, Item, Line, News, Output, Player, Repeat, Songs, Sound, Spot};
+use seidr_engine::sound::{Block, Ear, How, Item, Line, News, Output, Player, Songs, Sound, Spot};
 use seidr_engine::testing::FakeKeys;
 use seidr_engine::{Dirs, Engine, Pace, Setup};
 
@@ -106,7 +106,7 @@ impl Bench {
     }
 
     pub fn of(&self, items: Vec<Item>) -> Line {
-        Line { items: items.into(), repeat: Repeat::Off, client: self.engine.client().ok() }
+        Line { items: items.into(), client: self.engine.client().ok(), ..Line::default() }
     }
 
     pub fn load(&self, line: Line, at: usize, from: f64, play: bool) {

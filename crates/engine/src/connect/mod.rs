@@ -6,6 +6,9 @@
 //! line that's answered go by it. While it isn't known whose this computer is ([`Key::Unknown`]) nothing's advertised and
 //! callers wait: never as anybody's by mistake.
 
+mod away;
+#[cfg(test)]
+mod away_tests;
 mod host;
 mod near;
 #[cfg(test)]
@@ -37,6 +40,7 @@ use crate::sound::Sound;
 use crate::synced::Synced;
 use crate::{Boxed, Pace, Task, Worker, clock, lock};
 
+pub use away::Moved;
 pub use host::Visit;
 use near::{Heard, Near, Scopes};
 pub use wire::Trouble;
@@ -71,6 +75,13 @@ pub enum Say {
     Lost {
         device: String,
         why: String,
+    },
+    /// It's too old to be played on.
+    UpdateFirst {
+        device: String,
+    },
+    LostConnection {
+        device: String,
     },
     OtherAccount {
         device: String,
@@ -237,6 +248,8 @@ pub struct Connect {
     near: Near,
     port: watch::Sender<u16>,
     looking: watch::Sender<bool>,
+    /// Looking, and the network can't be asked.
+    deaf: watch::Sender<bool>,
     /// Everything that's advertised nearby, by its full name, whoever's it is.
     found: Mutex<BTreeMap<String, (Found, Scopes)>>,
     devices: watch::Sender<Arc<[Peer]>>,
@@ -247,6 +260,7 @@ pub struct Connect {
     check: watch::Sender<Option<Arc<Check>>>,
     messages: watch::Sender<String>,
     host: host::Host,
+    away: away::Away,
 }
 
 impl Connect {
@@ -270,6 +284,7 @@ impl Connect {
             near: Near::default(),
             port: watch::Sender::new(0),
             looking: watch::Sender::new(false),
+            deaf: watch::Sender::new(false),
             found: Mutex::default(),
             devices: watch::Sender::new([].into()),
             around: watch::Sender::default(),
@@ -279,16 +294,18 @@ impl Connect {
             check: watch::Sender::default(),
             messages: watch::Sender::default(),
             host: host::Host::default(),
+            away: away::Away::default(),
         })
     }
 
-    pub(crate) fn start(self: &Arc<Self>) -> [Task<()>; 4] {
+    pub(crate) fn start(self: &Arc<Self>) -> [Task<()>; 5] {
         let work = &self.p.work;
         [
             work.spawn(self.clone().follow()),
             work.spawn(self.clone().listen()),
             work.spawn(self.clone().look_around()),
             work.spawn(self.clone().report()),
+            work.spawn(self.clone().mind_the_line()),
         ]
     }
 
@@ -428,7 +445,8 @@ impl Connect {
             if settled {
                 self.advertise(&posture, port_now, &mut said).await;
             }
-            let welcomes = (posture.open && posture.key != Key::Unknown && port_now > 0).then(|| self.named());
+            let open = posture.open && posture.key != Key::Unknown && port_now > 0;
+            let welcomes = (open && (!self.p.nearby || self.near.works())).then(|| self.named());
             self.welcomes.send_if_modified(|w| std::mem::replace(w, welcomes.clone()) != welcomes);
             tokio::select! {
                 r = accounts.changed() => if r.is_err() { return },
@@ -549,6 +567,11 @@ impl Connect {
         self.around.subscribe()
     }
 
+    /// There's no way to look for devices on this computer now.
+    pub fn cant_look(&self) -> watch::Receiver<bool> {
+        self.deaf.subscribe()
+    }
+
     /// Whether anybody can see the window. Others are only looked for while they can.
     pub fn look(&self, looking: bool) {
         self.looking.send_if_modified(|l| std::mem::replace(l, looking) != looking);
@@ -563,6 +586,7 @@ impl Connect {
             let wanted = |p: &Posture| p.account().is_some() && !p.visited;
             let on = *looking.borrow_and_update() && wanted(&posture.borrow_and_update());
             let browsing = if on && self.p.nearby { self.near.browse() } else { None };
+            self.deaf.send_replace(on && self.p.nearby && browsing.is_none());
             loop {
                 let heard = async {
                     match &browsing {
@@ -859,18 +883,27 @@ impl Connect {
 /// First to hear, so whoever plays here is told before their queue's emptied.
 impl Theirs for Connect {
     fn leave(&self, who: &Who) -> Boxed<'_, ()> {
-        if who.id().is_some() {
-            *lock(&self.leaving) = Some(who.clone());
-            // Every line was made under their key.
-            self.posture.send_modify(|p| p.key = Key::Unknown);
-        }
-        self.let_go();
-        Box::pin(async {})
+        let who = who.clone();
+        Box::pin(async move {
+            if who.id().is_some() {
+                // While their key's still good.
+                if let Some(me) = self.me.upgrade() {
+                    me.leave_away().await;
+                }
+                *lock(&self.leaving) = Some(who);
+                // Every line was made under their key.
+                self.posture.send_modify(|p| p.key = Key::Unknown);
+            }
+            self.let_go();
+        })
     }
 
-    fn arrive(&self, _who: &Who) {
+    fn arrive(&self, who: &Who) {
         lock(&self.leaving).take();
         self.again.notify_one();
+        if let Some(me) = self.me.upgrade() {
+            me.pick_up(who);
+        }
     }
 
     fn forget(&self, id: &AccountId) -> Boxed<'_, ()> {

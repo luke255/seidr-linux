@@ -9,9 +9,8 @@ use crate::sound::testing::Paper;
 use crate::testing::{Answer, Asked, FakeKeys, Server, until};
 use crate::{Dirs, Engine, Setup};
 
-/// Three seconds of nothing.
-fn song() -> Vec<u8> {
-    let (rate, data) = (8000u32, vec![0u8; 3 * 16000]);
+pub(super) fn silence(secs: usize) -> Vec<u8> {
+    let (rate, data) = (8000u32, vec![0u8; secs * 16000]);
     let mut all = b"RIFF".to_vec();
     all.extend((36 + data.len() as u32).to_le_bytes());
     all.extend(b"WAVEfmt ");
@@ -26,23 +25,24 @@ fn song() -> Vec<u8> {
     all
 }
 
-fn answer(a: &Asked) -> Answer {
+pub(super) fn answer(a: &Asked) -> Answer {
     let (salt, token) = (a.field("s").unwrap_or_default(), a.field("t").unwrap_or_default());
     match a.what() {
         "login" => Answer::json(r#"{"token":"t"}"#),
         _ if token != seidr_core::server::md5(&format!("right{salt}")) => {
             Answer::refused(40, "Wrong username or password")
         }
-        "stream" | "download" => Answer::new(200, "audio/wav", song()),
+        "stream" | "download" => Answer::new(200, "audio/wav", silence(3)),
         "getPlaylists" => Answer::ok(r#""playlists":{}"#),
         _ => Answer::ok(""),
     }
 }
 
-struct Device {
+pub(super) struct Device {
     e: Engine,
-    paper: Paper,
-    _dir: tempfile::TempDir,
+    pub paper: Paper,
+    dir: Arc<tempfile::TempDir>,
+    keys: Arc<FakeKeys>,
 }
 
 impl std::ops::Deref for Device {
@@ -52,21 +52,31 @@ impl std::ops::Deref for Device {
     }
 }
 
-fn device(name: &str) -> Device {
-    let dir = tempfile::tempdir().expect("folder");
+pub(super) fn device(name: &str) -> Device {
+    started(name, Arc::new(tempfile::tempdir().expect("folder")), FakeKeys::open())
+}
+
+fn started(name: &str, dir: Arc<tempfile::TempDir>, keys: Arc<FakeKeys>) -> Device {
     let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
     let paper = Paper::default();
     let output = Some(paper.pen());
     let machine = Some(name.to_owned());
-    let setup =
-        Setup { limits: quick(), pace: Pace(50), machine, output, ..Setup::new(dirs, "test", FakeKeys::open()) };
+    let setup = Setup { limits: quick(), pace: Pace(50), machine, output, ..Setup::new(dirs, "test", keys.clone()) };
     let e = Engine::start(setup).expect("starts");
     e.connect.set_name(name);
-    Device { e, paper, _dir: dir }
+    Device { e, paper, dir, keys }
 }
 
 impl Device {
-    async fn sign_in(&self, url: &str, name: &str) {
+    /// Seiðr's quit there, and started again.
+    pub async fn restarts(self, name: &str) -> Device {
+        let Device { e, dir, keys, .. } = self;
+        e.accounts.secrets().settled().await;
+        drop(e);
+        started(name, dir, keys)
+    }
+
+    pub async fn sign_in(&self, url: &str, name: &str) {
         self.accounts.sign_in(Login::new(url, name, "right"), false).await.expect("signs in");
         let who = self.in_use().borrow().account.clone().expect("in use");
         for i in 0.. {
@@ -82,13 +92,13 @@ impl Device {
         }
     }
 
-    async fn ready(&self) {
+    pub async fn ready(&self) {
         until("known whose it is", || self.connect.posture.borrow().key != Key::Unknown && self.connect.port() > 0)
             .await;
     }
 
     /// `other`, as this one sees it.
-    async fn sees(&self, other: &Device) -> Peer {
+    pub async fn sees(&self, other: &Device) -> Peer {
         self.ready().await;
         other.ready().await;
         self.connect.meet(&other.connect);
@@ -96,12 +106,12 @@ impl Device {
         self.connect.devices().borrow().iter().find(|p| p.id == id).cloned().expect("listed")
     }
 
-    async fn visits(&self) -> Visit {
+    pub async fn visits(&self) -> Visit {
         until("visited", || self.connect.visit().borrow().is_some()).await;
         self.connect.visit().borrow().clone().expect("visited")
     }
 
-    async fn left(&self) {
+    pub async fn left(&self) {
         until("nobody's playing here", || self.connect.visit().borrow().is_none()).await;
         until("nor in use", || self.in_use().borrow().visitor.is_none()).await;
     }

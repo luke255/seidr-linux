@@ -143,7 +143,8 @@ impl Prefs {
         Prefs { db, touched: watch::Sender::default() }
     }
 
-    pub(crate) fn touched(&self) -> watch::Receiver<u32> {
+    /// Counts up each time anything here changes, whoever changes it.
+    pub fn touched(&self) -> watch::Receiver<u32> {
         self.touched.subscribe()
     }
 

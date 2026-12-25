@@ -4,6 +4,7 @@
 //! The list is `core::queue`, whose rules these are. The player says which song it's got to, and it's the one that's
 //! right about that, but it may still be on its way there: [`Inside::going`].
 
+mod away;
 mod remote;
 mod store;
 
@@ -20,10 +21,11 @@ use crate::accounts::Theirs;
 use crate::db::{Prefs, Store, own_by_id};
 use crate::server::{Client, Clients};
 use crate::session::Who;
-use crate::sound::{How, Item, Line, News, Now, Player, Repeat, Sound, Spot};
+use crate::sound::{How, Item, Line, News, Now, Player, Repeat, Sound, Spot, Steps};
 use crate::status::ServerStatus;
 use crate::{Boxed, Pace, Task, Worker, lock};
 
+pub(crate) use away::Handed;
 pub(crate) use remote::Replace;
 use store::{Files, Job};
 
@@ -45,6 +47,8 @@ pub struct Shown {
     pub waiting: bool,
     /// The current song's length in seconds, if it's known.
     pub length: Option<f64>,
+    /// The volume of the device it plays on, if that's another one.
+    pub steps: Option<Steps>,
 }
 
 struct Inside {
@@ -55,7 +59,10 @@ struct Inside {
     client: Option<Arc<Client>>,
     /// Where the player's just been sent. Until it says it's there, whatever else it says is older.
     going: Option<String>,
-    blocked: Option<Blocked>,
+    /// It's played on another device: what's above is that one's queue, and nothing of it's kept here.
+    away: Option<away::Away>,
+    /// What may be in it has changed, and it's still to be gone over.
+    due: bool,
 }
 
 pub struct Queue {
@@ -63,6 +70,7 @@ pub struct Queue {
     shown: watch::Sender<Shown>,
     player: watch::Sender<Arc<dyn Player>>,
     news: broadcast::Sender<News>,
+    blocked: Mutex<Option<Blocked>>,
     /// Asked what's downloaded, and what's allowed.
     sound: Arc<Sound>,
     status: Arc<ServerStatus>,
@@ -99,7 +107,9 @@ impl Inside {
         };
         Line {
             items: self.queue.entries().iter().map(item).collect(),
+            entries: self.queue.entries().into(),
             repeat: self.queue.repeat,
+            shuffle: self.queue.shuffle,
             client: self.client.clone(),
         }
     }
@@ -119,13 +129,15 @@ impl Queue {
             owner: None,
             client: None,
             going: None,
-            blocked: None,
+            away: None,
+            due: false,
         };
         Arc::new(Queue {
             inside: Mutex::new(inside),
             shown: watch::Sender::default(),
             player: watch::Sender::new(sound.clone()),
             news: broadcast::Sender::new(64),
+            blocked: Mutex::default(),
             sound,
             status,
             clients,
@@ -207,11 +219,6 @@ impl Queue {
         self.player().spot()
     }
 
-    /// Another player takes over, or this computer's again. Whoever swaps them stops one and loads the other.
-    pub fn set_player(&self, to: Arc<dyn Player>) {
-        self.player.send_replace(to);
-    }
-
     /// The song sync mustn't delete, played or paused.
     pub fn current_song(&self) -> Option<String> {
         self.shown.borrow().queue.current().map(|e| e.song_id.clone())
@@ -250,11 +257,12 @@ impl Queue {
             let known = i.queue.current().map(|e| f64::from(e.duration)).filter(|d| *d > 0.0);
             let length = now.length.filter(|_| here).or(known);
             let playing = now.playing && !i.queue.is_empty();
-            let same = !changed && (s.playing, s.waiting, s.length) == (playing, now.waiting, length);
+            let same =
+                !changed && (s.playing, s.waiting, s.length, s.steps) == (playing, now.waiting, length, now.steps);
             if changed {
                 s.queue = Arc::new(i.queue.clone());
             }
-            (s.playing, s.waiting, s.length) = (playing, now.waiting && playing, length);
+            (s.playing, s.waiting, s.length, s.steps) = (playing, now.waiting && playing, length, now.steps);
             !same
         });
     }
@@ -265,6 +273,10 @@ impl Queue {
         let mut now = player.now().borrow().clone();
         let mut i = lock(&self.inside);
         self.catch_up(&mut i, &now);
+        if i.going.is_some() {
+            // It hasn't got to the last one yet, so whether it plays is what it was told, not what it says.
+            now.playing = self.shown.borrow().playing;
+        }
         let (out, tell) = f(&mut i, &*player);
         // The player may take a moment to be there, and a place that's lost isn't found again.
         let sent = match &tell {
@@ -288,6 +300,11 @@ impl Queue {
                 }
             }
             Tell::Shown => {}
+        }
+        if let Some(theirs) = player.theirs() {
+            // It couldn't be told.
+            i.believe(theirs);
+            now = player.now().borrow().clone();
         }
         self.show(&i, &now, true);
         self.save_at(&i, true, sent);
@@ -315,7 +332,7 @@ impl Queue {
             }
             i.client = client;
             i.owner = owner;
-            i.queue.hide(|s| self.is_blocked(i.blocked.as_ref(), s));
+            i.queue.hide(|s| self.keeps_out(s));
             (true, Tell::Load { from: 0.0, play: !i.queue.is_empty() })
         });
         if started && shuffle.is_some() {
@@ -341,7 +358,7 @@ impl Queue {
             if first {
                 (i.client, i.owner) = (client, owner);
             }
-            i.queue.hide(|s| self.is_blocked(i.blocked.as_ref(), s));
+            i.queue.hide(|s| self.keeps_out(s));
             (songs.len(), if first { Tell::Load { from: 0.0, play: false } } else { Tell::Line })
         })
     }
@@ -391,6 +408,9 @@ impl Queue {
     }
 
     fn shuffle(&self, on: bool, fresh: bool) {
+        if self.player().shuffles(on) {
+            return self.change(|i, _| (i.queue.shuffle = on, Tell::Shown));
+        }
         self.edit(|q| {
             q.set_shuffle(on, fresh, &mut below);
             true
@@ -433,6 +453,9 @@ impl Queue {
 
     /// Back to the song's start, or the one before if it's only just begun. Paused, it stays so.
     pub fn previous(&self) {
+        if self.player().previous() {
+            return;
+        }
         let at = self.spot().map_or(0.0, |s| s.at);
         self.change(|i, player| match i.queue.previous(at).map(|e| e.key.clone()) {
             Some(key) => {
@@ -462,13 +485,16 @@ impl Queue {
 
     // -- songs that are kept out
 
-    fn is_blocked(&self, too: Option<&Blocked>, song: &str) -> bool {
+    /// Whether `song` mustn't be played now, here or by what's sent from here: it isn't on the kid's list or clean mode's,
+    /// or it's been reported.
+    pub(crate) fn keeps_out(&self, song: &str) -> bool {
+        let too = lock(&self.blocked).clone();
         too.is_some_and(|b| b(song)) || !self.sound.songs().allowed(song)
     }
 
     /// What's kept out besides what isn't allowed: songs reported as bad.
     pub fn set_blocked(&self, to: Option<Blocked>) {
-        lock(&self.inside).blocked = to;
+        *lock(&self.blocked) = to;
         self.rules_changed();
     }
 
@@ -476,19 +502,31 @@ impl Queue {
     /// it moves on to the next.
     pub fn rules_changed(&self) {
         self.change(|i, player| {
-            let blocked = i.blocked.clone();
-            let blocked = |s: &str| self.is_blocked(blocked.as_ref(), s);
-            let empty = i.queue.is_empty();
-            let back = i.queue.unhide(blocked);
-            let tell = match i.queue.hide(blocked) {
-                Some(Hid::Current) => Tell::Load { from: 0.0, play: player.now().borrow().playing },
-                Some(Hid::TheRest) if !i.queue.is_empty() => Tell::Load { from: 0.0, play: false },
-                _ if back && empty => Tell::Load { from: 0.0, play: false },
-                None if !back => Tell::Nothing,
-                _ => Tell::Line,
-            };
-            ((), tell)
+            // Another device's queue is another's to go over, if it wasn't sent from here.
+            if i.away.as_ref().is_some_and(|a| !a.sent) {
+                return ((), Tell::Nothing);
+            }
+            i.due = true;
+            ((), self.go_over(i, player))
         });
+    }
+
+    /// Takes out what may not be in it, and puts back what may again. Another device's queue only once that's done all it
+    /// was asked: till then the one here may be an old one, and [`Queue::mirror`] asks again.
+    fn go_over(&self, i: &mut Inside, player: &dyn Player) -> Tell {
+        if player.is_behind() {
+            return Tell::Nothing;
+        }
+        let blocked = |s: &str| self.keeps_out(s);
+        let empty = i.queue.is_empty();
+        let back = std::mem::take(&mut i.due) && i.queue.unhide(blocked);
+        match i.queue.hide(blocked) {
+            Some(Hid::Current) => Tell::Load { from: 0.0, play: player.now().borrow().playing },
+            Some(Hid::TheRest) if !i.queue.is_empty() => Tell::Load { from: 0.0, play: false },
+            _ if back && empty => Tell::Load { from: 0.0, play: false },
+            None if !back => Tell::Nothing,
+            _ => Tell::Line,
+        }
     }
 
     // -- keeping it
@@ -499,7 +537,7 @@ impl Queue {
 
     fn keep_shuffle(&self) {
         let i = lock(&self.inside);
-        if let Some(id) = &i.owner {
+        if let Some(id) = i.owner.as_ref().filter(|_| i.away.is_none()) {
             self.prefs.set(Store::Device, &own_by_id(SHUFFLE, id), i.queue.shuffle.then_some("true"));
         }
     }
@@ -516,7 +554,8 @@ impl Queue {
     }
 
     fn save_at(&self, i: &Inside, whole: bool, place: Option<Place>) {
-        let Some(id) = &i.owner else { return };
+        // Away, it's the one that waits here that's kept, as it was.
+        let Some(id) = i.owner.as_ref().filter(|_| i.away.is_none()) else { return };
         let gone = i.queue.is_empty() && i.queue.hidden().is_empty();
         let queue = whole.then(|| (!gone).then(|| i.queue.saved()));
         self.files.keep(Job { key: id.key(), queue, place });
@@ -557,6 +596,8 @@ impl Theirs for Queue {
 
     fn leave(&self, _who: &Who) -> Boxed<'_, ()> {
         Box::pin(async {
+            // Whoever sent it away has brought it back by now.
+            self.come_back(None);
             {
                 let mut i = lock(&self.inside);
                 let player = self.player();
@@ -585,7 +626,7 @@ impl Theirs for Queue {
                 found.shuffle = shuffle;
             }
             (i.queue, i.owner, i.client) = (found, Some(id.clone()), Some(client));
-            if i.queue.hide(|s| self.is_blocked(i.blocked.as_ref(), s)).is_some_and(|h| h != Hid::Others) {
+            if i.queue.hide(|s| self.keeps_out(s)).is_some_and(|h| h != Hid::Others) {
                 at = 0.0;
             }
             if i.queue.is_empty() { ((), Tell::Shown) } else { ((), Tell::Load { from: at, play: false }) }

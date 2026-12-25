@@ -67,7 +67,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     println!("         {title} is {}", song.id);
                     items.push(Item { key: title.into(), song: song.id, ..Item::default() });
                 }
-                let line = Line { items: items.into(), repeat: Repeat::Off, client: Some(client.clone()) };
+                let line = Line { items: items.into(), client: Some(client.clone()), ..Line::default() };
                 sound.load(line, 0, 0.0, true);
             }
             "wait" => {

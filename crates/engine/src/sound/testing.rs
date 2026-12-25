@@ -66,6 +66,13 @@ impl Paper {
         self.0.moved.notify_all();
     }
 
+    /// Lets it write this many seconds more, without waiting for that.
+    pub fn go_on(&self, secs: f64) {
+        let mut page = lock(&self.0.page);
+        page.gate = page.gate.min(page.taken.upto + 1_000_000_000).saturating_add((secs * 1e9) as u64);
+        self.0.moved.notify_all();
+    }
+
     /// Stops it where it is, and says where that is, in seconds.
     pub fn hold(&self) -> f64 {
         let mut page = lock(&self.0.page);

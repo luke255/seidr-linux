@@ -3,15 +3,71 @@
 
 use std::sync::Arc;
 
-use super::{Entry, Hid, Queue};
-use crate::connect::QueueEntry;
+use super::{Entry, Hid, Queue, hidden};
+use crate::connect::{QueueEntry, RemoteOp};
 use crate::sound::next::Repeat;
 
 fn place(n: i32) -> Option<usize> {
     usize::try_from(n).ok()
 }
 
+fn number(n: usize) -> i32 {
+    i32::try_from(n).unwrap_or(i32::MAX)
+}
+
+/// What to ask of a device whose queue is `old`, so that it's `new`, one after the other. What it plays, `current`, isn't
+/// touched. Songs that only moved together, as one that's dragged does, are asked for as that.
+pub fn changes(old: &[Entry], new: &[Entry], current: Option<&str>) -> Vec<RemoteOp> {
+    let keys = |all: &[Entry]| all.iter().map(|e| e.key.clone()).collect::<Vec<_>>();
+    let (was, is) = (keys(old), keys(new));
+    if let Some(op) = moved(&was, &is, current) {
+        return vec![op];
+    }
+    fn text(all: &[String]) -> Vec<&str> {
+        all.iter().map(String::as_str).collect()
+    }
+    let mut ops = vec![];
+    for e in hidden::edits(&text(&was), &text(&is), current) {
+        if e.from < e.to {
+            ops.push(RemoteOp::Remove { from: number(e.from), to: number(e.to) });
+        }
+        if e.new_from < e.new_to {
+            let entries = new[e.new_from..e.new_to].iter().map(|e| QueueEntry::clone(e)).collect();
+            ops.push(RemoteOp::Add { index: number(e.from), entries });
+        }
+    }
+    ops
+}
+
+/// The one move that makes `is` of `was`, if there is one: what differs between them has changed places as two blocks.
+fn moved(was: &[String], is: &[String], current: Option<&str>) -> Option<RemoteOp> {
+    if was.len() != is.len() {
+        return None;
+    }
+    let start = was.iter().zip(is).take_while(|(a, b)| a == b).count();
+    let end = was.len() - was[start..].iter().rev().zip(is[start..].iter().rev()).take_while(|(a, b)| a == b).count();
+    let (a, b) = (was.get(start..end)?, is.get(start..end)?);
+    let at = a.iter().position(|k| Some(k) == b.first()).filter(|at| *at > 0)?;
+    if a[at..] != b[..a.len() - at] || a[..at] != b[a.len() - at..] {
+        return None;
+    }
+    let (first, second) = (at, a.len() - at);
+    let holds = |block: &[String]| block.iter().any(|k| Some(k.as_str()) == current);
+    // The shorter one's what was moved, unless it's playing.
+    Some(if (first <= second || holds(&a[at..])) && !holds(&a[..at]) {
+        RemoteOp::Move { from: number(start), to: number(start + first), new_index: number(start + second) }
+    } else {
+        RemoteOp::Move { from: number(start + first), to: number(end), new_index: number(start) }
+    })
+}
+
 impl Queue {
+    /// Another device's queue, as it says it is. What's hidden here isn't touched.
+    pub fn take_over(&mut self, all: Vec<Entry>, at: i32) {
+        self.entries = all;
+        self.at = place(at).unwrap_or(0).min(self.entries.len().saturating_sub(1));
+    }
+
     /// Another queue altogether, at `at` or as near as there is. It's in the order it's to be played in, and what's shuffled
     /// is known by each one's `ctx_index`.
     pub fn replace(&mut self, all: Vec<QueueEntry>, at: i32) {
@@ -72,6 +128,18 @@ impl Queue {
     }
 }
 
+/// Each with a key of its own: the second of two gets its place added.
+pub fn told_apart(all: Vec<QueueEntry>) -> Vec<Entry> {
+    let mut seen = std::collections::HashSet::new();
+    let apart = |(i, mut e): (usize, QueueEntry)| {
+        if !seen.insert(e.key.clone()) {
+            e.key = format!("{}#{i}", e.key);
+        }
+        Arc::new(e)
+    };
+    all.into_iter().enumerate().map(apart).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,6 +156,45 @@ mod tests {
 
     fn is(q: &Queue) -> (String, Option<&str>) {
         (q.entries().iter().map(|e| e.song_id.as_str()).collect(), q.current().map(|e| e.song_id.as_str()))
+    }
+
+    fn carried_out(old: &str, new: &str, current: &str) -> (String, usize) {
+        let mut q = queue(old, 0);
+        q.moved_to(&format!("{current}|1"));
+        let playing = q.current().map(|e| e.key.clone());
+        let to = told_apart(entries(new));
+        let ops = changes(q.entries(), &to, playing.as_deref());
+        for op in &ops {
+            match op.clone() {
+                RemoteOp::Add { index, entries } => q.insert(index, entries),
+                RemoteOp::Remove { from, to } => assert_eq!(q.remove_range(from, to), Some(Hid::Others), "{old} {new}"),
+                RemoteOp::Move { from, to, new_index } => assert!(q.move_range(from, to, new_index), "{old} {new}"),
+                other => panic!("{other:?}"),
+            }
+        }
+        assert_eq!(q.current().map(|e| e.key.clone()), playing, "{old} {new}");
+        (q.entries().iter().map(|e| e.song_id.as_str()).collect(), ops.len())
+    }
+
+    #[test]
+    fn another_device_is_asked_for_what_changed() {
+        assert_eq!(carried_out("abcde", "abcde", "b"), ("abcde".into(), 0));
+        // One that's dragged, either way, and the one that plays standing still.
+        assert_eq!(carried_out("abcdef", "abdefc", "b"), ("abdefc".into(), 1));
+        assert_eq!(carried_out("abcdef", "abfcde", "b"), ("abfcde".into(), 1));
+        assert_eq!(carried_out("abcd", "bacd", "a"), ("bacd".into(), 1));
+        assert_eq!(carried_out("abcd", "bacd", "b"), ("bacd".into(), 1));
+        assert_eq!(carried_out("abc", "abxyc", "a"), ("abxyc".into(), 1));
+        assert_eq!(carried_out("abcde", "bde", "b"), ("bde".into(), 2));
+        for new in ["cfbeda", "ceadbf", "c", "xcy", "fedcba"] {
+            assert_eq!(carried_out("abcdef", new, "c").0, new);
+        }
+    }
+
+    #[test]
+    fn a_key_thats_there_twice_is_told_apart() {
+        let all = told_apart(entries("aba"));
+        assert_eq!(all.iter().map(|e| e.key.as_str()).collect::<Vec<_>>(), ["a|1", "b|1", "a|1#2"]);
     }
 
     #[test]

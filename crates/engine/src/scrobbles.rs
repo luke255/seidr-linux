@@ -24,7 +24,7 @@ use crate::session::{Kind, Who};
 use crate::sound::{News, Player, Sound};
 use crate::{Boxed, Pace, Task, Worker};
 
-/// `false` is private listening. One person's, and synced (job C2 has the switch).
+/// `false` is private listening. One person's, and synced.
 pub const SHARES: &str = "share_listening";
 /// Plays that still wait are tried this often, besides at every sync.
 const AGAIN: Duration = Duration::from_secs(15 * 60);
@@ -101,6 +101,13 @@ impl Scrobbles {
             return who.login.is_kid();
         }
         self.prefs.get(Store::Portable, &own_by_id(SHARES, id)).as_deref() != Some("false")
+    }
+
+    /// Lets others see what `who` plays from now on, or doesn't. Not for a kid or the guest.
+    pub fn share(&self, who: &Who, on: bool) {
+        if let Some(id) = who.id().filter(|_| !who.login.is_kid() && !who.login.guest) {
+            self.prefs.set(Store::Portable, &own_by_id(SHARES, id), Some(if on { "true" } else { "false" }));
+        }
     }
 
     /// What the device that sent the music said: private or not.

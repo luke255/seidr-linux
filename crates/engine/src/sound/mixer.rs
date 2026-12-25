@@ -1145,6 +1145,7 @@ impl Mixer {
             key,
             playing: self.playing,
             waiting: self.playing && (self.dry.is_some() || self.need > 0.0),
+            steps: None,
         };
         // Each playing of a song is news once, when it's first heard.
         let news = heard.filter(|h| h.0 != 0 && h.0 != self.shown).zip(now.song.clone());

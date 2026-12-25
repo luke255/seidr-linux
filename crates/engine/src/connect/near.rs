@@ -77,6 +77,11 @@ impl Near {
         }
     }
 
+    /// Whether anything can be said or heard on the network at all.
+    pub fn works(&self) -> bool {
+        self.daemon().is_some()
+    }
+
     pub fn withdraw(&self) {
         let mut state = lock(&self.0);
         if let (Some(daemon), Some(up)) = (&state.daemon, &state.up) {

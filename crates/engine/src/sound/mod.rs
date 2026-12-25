@@ -27,6 +27,7 @@ use std::time::Duration;
 
 pub use kept::Kept;
 pub use output::{Block, Ear, Output, Sink, System, pulse};
+use seidr_core::queue::Entry;
 use seidr_core::sound::fade;
 pub use seidr_core::sound::next::Repeat;
 use tokio::sync::{broadcast, watch};
@@ -59,7 +60,11 @@ pub struct Item {
 #[derive(Clone, Default)]
 pub struct Line {
     pub items: Arc<[Item]>,
+    /// The same as another device is told of them.
+    pub entries: Arc<[Entry]>,
     pub repeat: Repeat,
+    /// Only for another device's button: the order's in the list already.
+    pub shuffle: bool,
     /// Whose music it is, for as long as this queue lasts. Without one only files play.
     pub client: Option<Arc<Client>>,
 }
@@ -96,6 +101,18 @@ pub struct Now {
     pub waiting: bool,
     /// The song's length in seconds, the file's own if it says.
     pub length: Option<f64>,
+    /// Another device's volume. None for this computer, which has [`Player::volume`], and one that has none to set.
+    pub steps: Option<Steps>,
+}
+
+/// A volume in the steps of the device it's of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Steps {
+    pub level: i32,
+    /// Never 0.
+    pub max: i32,
+    /// It can't be set, only nudged ([`Player::press_volume`]), and `level` may be a stand-in.
+    pub only: bool,
 }
 
 /// Where it is, at the moment it's asked.
@@ -198,6 +215,37 @@ pub trait Player: Send + Sync {
     fn set_volume(&self, to: f64);
     /// The last `frames` heard, for the visualiser. None if this player can't say.
     fn audible(&self, frames: usize) -> Option<Heard>;
+
+    // What only a player on another device does.
+
+    /// One step up or down.
+    fn press_volume(&self, _up: bool) {}
+    /// The Previous button, where the device has its own rule for it. False: it hasn't.
+    fn previous(&self) -> bool {
+        false
+    }
+    /// Shuffles, or undoes it. False: the queue's to be given to it in its new order.
+    fn shuffles(&self, _on: bool) -> bool {
+        false
+    }
+    /// Its queue as it really is, if it couldn't be told of the last change.
+    fn theirs(&self) -> Option<Theirs> {
+        None
+    }
+    /// It hasn't done all it was asked yet, so its queue as it's known here may be an old one.
+    fn is_behind(&self) -> bool {
+        false
+    }
+}
+
+/// Another device's queue, as it said it is.
+#[derive(Clone, Debug, Default)]
+pub struct Theirs {
+    pub entries: Arc<[Entry]>,
+    pub at: i32,
+    /// None: not known since it was last changed here.
+    pub shuffle: Option<bool>,
+    pub repeat: Repeat,
 }
 
 /// What's known about songs that isn't on the server. Asked each time one's opened, from the mixer's thread, so it has to

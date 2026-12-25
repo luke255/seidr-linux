@@ -17,7 +17,6 @@ use seidr_core::connect::volume::{Action, Link, Output};
 use seidr_core::connect::{Handshake, Message, QueueEntry, RemoteOp, State, Takes, VolumeRules, With};
 use seidr_core::queue::Entry;
 use seidr_core::server::{Login, Secret};
-use seidr_core::sound::next::Repeat;
 use tokio::net::TcpStream;
 use tokio::sync::{Notify, broadcast, mpsc, watch};
 
@@ -25,6 +24,7 @@ use super::wire::{Ear, Mouth, Trouble, random, shake};
 use super::{Answer, CHECK, Connect, Key, Posture, Request, Say, ShownCode, Up, deadline, is_wrong};
 use crate::accounts::NotIn;
 use crate::queue::{Replace, Shown};
+use crate::remote::{mode, repeat_of};
 use crate::session::Who;
 use crate::sound::{News, Player};
 use crate::{clock, lock};
@@ -621,11 +621,7 @@ impl Connect {
                 () if shown.waiting => BUFFERING,
                 () => READY,
             },
-            repeat: match shown.queue.repeat {
-                Repeat::Off => 0,
-                Repeat::One => 1,
-                Repeat::All => 2,
-            },
+            repeat: mode(shown.queue.repeat),
             shuffle: shown.queue.shuffle,
             volume: volume.unwrap_or(0),
             max_volume: volume.map_or(0, |_| VOLUME_STEPS),
@@ -637,15 +633,6 @@ impl Connect {
 /// The grown-up who signed them in. Blank means it isn't a kid's.
 pub(super) fn kid_of(name: Option<String>) -> Option<String> {
     name.map(|n| n.trim().to_owned()).filter(|n| !n.is_empty())
-}
-
-fn repeat_of(mode: i32) -> Option<Repeat> {
-    match mode {
-        0 => Some(Repeat::Off),
-        1 => Some(Repeat::One),
-        2 => Some(Repeat::All),
-        _ => None,
-    }
 }
 
 fn seconds(ms: i64) -> f64 {
