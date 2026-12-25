@@ -255,7 +255,6 @@ ACC-024	built	A2-accounts	driver: foot of the sidebar when wide, header when nar
 ACC-025	blocked	B6-kids	Waiting for C1 (Sign in a device). Done: the card, kid and guest wording
 ACC-026	built	A2-accounts	driver: Settings, Switch account
 ACC-027	built	A2-accounts	driver: switched on with two accounts, relaunch asks
-ACC-028	built	A2-accounts	opens() tested in every order; driver: code after a restart, after 5 min away, and while music plays
 ACC-029	built	A2-accounts	DECISIONS #8: 110 s minimised across a suspend not asked, 305 s asked (driver); a real suspend only by CLOCK_BOOTTIME tests
 ACC-030	built	A2-accounts	switched off, closed while playing: silent and gone; opened again: asks (driver)
 ACC-031	built	B6-kids	As before; engine kids/tests.rs a_kid_is_added_once_checked: signing in again leaves Bob a kid
@@ -976,3 +975,4 @@ SMT-102	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits
 SMT-103	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-104	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-105	built	B6-reports	reports.rs: the block asks who is in use, and isn't for a visitor. Untested until C1 plays for one
+ACC-028	blocked	check-logins	Keys get past a code. Locked, 5 min minimised or restarted: at the code page Ctrl+Right plays the queue aloud (then MPRIS shows and controls it), Ctrl+L stars a song, Ctrl+N makes a playlist, Ctrl+Shift+K turns clean mode off; Ctrl+N on the picker too. outside/mod.rs attend and love, window.rs look_open
