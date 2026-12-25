@@ -237,13 +237,17 @@ impl Downloads {
             self.p.bus.sync_source(&source.id);
             return true;
         }
+        self.switch_off(account, &source.id)
+    }
+
+    fn switch_off(self: &Arc<Self>, account: Account, source: &str) -> bool {
         // At once, whatever a pass is waiting for: it finds the source gone, and adds nothing to it.
-        if let Err(e) = account.remove_source(&source.id) {
-            log::error!("{} can't be switched off: {e}", source.id);
+        if let Err(e) = account.remove_source(source) {
+            log::error!("{source} can't be switched off: {e}");
             return false;
         }
         self.changed();
-        let (me, source) = (self.clone(), source.id.clone());
+        let (me, source) = (self.clone(), source.to_owned());
         let tidy = async move {
             let mut files = me.files.lock().await;
             let report = switch_off(&mut files, &account, &source, &me.around(false));
@@ -256,6 +260,20 @@ impl Downloads {
         };
         self.p.work.spawn(tidy).detach();
         true
+    }
+
+    /// `who` has deleted it from the server, here.
+    pub(crate) fn deleted(self: &Arc<Self>, who: &Who, source: &str) {
+        if let Some(account) = self.having(who, source) {
+            self.switch_off(account, source);
+        }
+    }
+
+    /// `who`'s account, if they have `source` switched on.
+    fn having(&self, who: &Who, source: &str) -> Option<Account> {
+        let id = who.id()?;
+        let account = Account::new(self.p.db.clone(), &id.id(), id.pool());
+        account.sources().is_ok_and(|all| all.iter().any(|s| s.id == source)).then_some(account)
     }
 
     /// Sync now: everything that's switched on, whole.
@@ -292,14 +310,17 @@ impl Downloads {
         }
     }
 
-    /// They've taken `songs` out of a playlist here, by its source id, or changed what all of it is (None): see
+    /// `who` has taken `songs` out of a playlist here, by its source id, or changed what all of it is (None): see
     /// [`Account::took_out`].
-    pub fn took_out(&self, source: &str, songs: Option<&[String]>) {
-        let who = self.p.in_use.borrow().account.clone();
-        let Some(id) = who.as_ref().and_then(Who::id) else { return };
-        if let Err(e) = Account::new(self.p.db.clone(), &id.id(), id.pool()).took_out(source, songs) {
+    pub fn took_out(&self, who: &Who, source: &str, songs: Option<&[String]>) {
+        if let Some(Err(e)) = self.having(who, source).map(|a| a.took_out(source, songs)) {
             log::warn!("an edit made here isn't noted: {e}");
         }
+    }
+
+    /// How many edits wait has changed.
+    pub(crate) fn edits_changed(&self) {
+        self.changed();
     }
 
     // -- the lookups

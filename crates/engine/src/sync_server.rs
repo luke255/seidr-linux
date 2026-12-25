@@ -3,7 +3,8 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use seidr_core::server::{Error, model::Song};
+use seidr_core::server::Error;
+use seidr_core::server::model::{Playlist, Song};
 use seidr_core::sync::{AlbumFetch, FetchError, PlaylistFetch, PlaylistInfo, ServerTrack, StrictReply, SyncServer};
 
 use crate::server::{Client, Clients, Fresh};
@@ -63,6 +64,10 @@ fn failed(e: Error) -> FetchError {
     if e.not_found() { FetchError::NotFound } else { FetchError::Failed(e.to_string()) }
 }
 
+pub(crate) fn fetched(p: Playlist) -> PlaylistFetch {
+    PlaylistFetch { name: p.name, changed: p.changed, song_count: p.song_count as usize, tracks: tracks(p.entry) }
+}
+
 fn tracks(songs: Vec<Song>) -> Vec<ServerTrack> {
     songs.into_iter().map(track).collect()
 }
@@ -88,7 +93,7 @@ impl<W: Fn() -> Option<Who> + Sync, L: Lists> SyncServer for AccountServer<W, L>
 
     async fn playlist_listing(&self) -> Result<Fresh<Vec<PlaylistInfo>>, FetchError> {
         let lists = self.client()?.strict.playlists().await.map_err(failed)?;
-        let info = |p: seidr_core::server::model::Playlist| PlaylistInfo {
+        let info = |p: Playlist| PlaylistInfo {
             id: p.id,
             changed: p.changed,
             song_count: p.song_count as usize,
@@ -98,13 +103,7 @@ impl<W: Fn() -> Option<Who> + Sync, L: Lists> SyncServer for AccountServer<W, L>
     }
 
     async fn playlist(&self, id: &str) -> Result<Fresh<PlaylistFetch>, FetchError> {
-        let list = self.client()?.strict.playlist(id).await.map_err(failed)?;
-        Ok(list.map(|p| PlaylistFetch {
-            name: p.name,
-            changed: p.changed,
-            song_count: p.song_count as usize,
-            tracks: tracks(p.entry),
-        }))
+        Ok(self.client()?.strict.playlist(id).await.map_err(failed)?.map(fetched))
     }
 
     async fn album(&self, id: &str) -> Result<Fresh<AlbumFetch>, FetchError> {

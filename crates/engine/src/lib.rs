@@ -15,6 +15,7 @@ pub mod cover_files;
 pub mod covers;
 pub mod db;
 pub mod downloads;
+pub mod editor;
 mod engine;
 pub mod http;
 pub mod library;
