@@ -29,6 +29,8 @@ pub struct Line {
     /// No menu, in a list where others have one.
     pub menuless: bool,
     pub heading: String,
+    /// All of it's here, or on its way.
+    pub here: bool,
 }
 
 impl Line {
@@ -133,6 +135,19 @@ impl Item {
         item
     }
 
+    fn is_badged(&self) -> bool {
+        !self.badge().is_empty()
+    }
+
+    /// Its small icon and what that means, or none.
+    pub fn put_badge(&self, badge: Option<(&str, &str)>) {
+        let (icon, label) = badge.unwrap_or_default();
+        if self.badge() != icon {
+            self.set_badge(icon);
+            self.set_badge_label(label);
+        }
+    }
+
     /// Only what's different: a row on screen redraws for each.
     pub fn say(&self, line: &Line, size: Size) {
         fn put<T: PartialEq + ?Sized>(now: &T, new: &T, set: impl FnOnce()) {
@@ -149,6 +164,9 @@ impl Item {
         put(&self.locked(), &line.locked, || self.set_locked(line.locked));
         put(&self.opens(), &line.opens, || self.set_opens(line.opens.as_str()));
         put(&self.menuless(), &line.menuless, || self.set_menuless(line.menuless));
+        if line.here != self.is_badged() {
+            self.put_badge(line.here.then_some(("seidr-downloaded-symbolic", tr!(library_downloaded))));
+        }
         put(&self.heading(), &line.heading, || self.set_heading(line.heading.as_str()));
         let (now, new) = (self.cover_id(), line.cover.clone().unwrap_or_default());
         if now != new {

@@ -30,7 +30,7 @@ cover.round { border-radius: 9999px; }
 .item-row > cover { border-radius: 4px; }
 .item-row > cover.round { border-radius: 9999px; }
 .item-row.playing label:first-child { color: var(--accent-color); }
-.item-row .badge { -gtk-icon-size: 12px; }
+.item-row .badge, .item-card .badge { -gtk-icon-size: 12px; }
 .item-row.unavailable > cover,
 .item-row.unavailable > label,
 .item-row.unavailable > box,
@@ -54,6 +54,7 @@ hero .by.beside:dir(rtl) { margin-right: -12px; }
 .part-heading { margin: 12px 8px 6px; }
 .part-heading.outside { margin: 12px 20px 0; }
 .more { margin: 0 8px; }
+.download-strip { margin: 6px 18px; padding: 9px 12px; }
 .filter:not(:checked):not(:hover) { background: none; }
 .full-art { padding: 24px; }
 .note { margin: 12px 18px; padding: 12px; }

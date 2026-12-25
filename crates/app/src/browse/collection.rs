@@ -5,13 +5,14 @@ use std::{cell::RefCell, rc::Rc};
 
 use adw::prelude::*;
 use gtk::glib;
-use seidr_core::{load, route::Route, server::model::Song};
+use seidr_core::{load, route::Route, server::model::Song, sync::Source};
 use seidr_engine::bus::Edited;
 use seidr_i18n::tr;
 
-use super::{Going, Held, full_art, go, line, pictures, songs::Songs, star};
+use super::{Going, Held, follow, full_art, go, line, pictures, songs::Songs, star};
 use crate::{
     backend,
+    downloads::DownloadSwitch,
     page::Page,
     state::Kind,
     theme,
@@ -35,6 +36,7 @@ pub struct Collection {
     covers: RefCell<(Vec<String>, Option<Held>)>,
     colour: RefCell<(Option<String>, Option<Held>)>,
     starred: RefCell<Option<Held>>,
+    download: RefCell<Option<Rc<DownloadSwitch>>>,
 }
 
 impl Collection {
@@ -79,7 +81,16 @@ impl Collection {
             covers: RefCell::default(),
             colour: RefCell::default(),
             starred: RefCell::default(),
+            download: RefCell::default(),
         });
+        if let Ok(engine) = backend::engine() {
+            let weak = Rc::downgrade(&this);
+            this.going.keep(follow(engine.downloads.watch(), move |_| {
+                if let Some(this) = weak.upgrade() {
+                    this.mark();
+                }
+            }));
+        }
         let weak = Rc::downgrade(&this);
         this.hero.on_cover(tr!(collection_show_art), move || {
             let Some(this) = weak.upgrade() else { return };
@@ -113,7 +124,30 @@ impl Collection {
         self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Kid)
     }
 
+    /// Whether all of it's here, whoever asked for it.
+    fn mark(&self) {
+        let Ok(engine) = backend::engine() else { return };
+        let here = engine.downloads.shown();
+        self.hero.here.set_visible(self.songs.all(|s| here.is_here(&s.id)));
+    }
+
+    /// Puts Download in the page's menu, or follows a new name. Not for the guest account.
+    pub fn offer(&self, source: Source) {
+        if let Some(there) = &*self.download.borrow() {
+            return there.is_now(source);
+        }
+        let (Some(window), Some(page)) = (self.window.upgrade(), self.page.upgrade()) else { return };
+        if window.state().kind() != Some(Kind::Guest)
+            && let Some(switch) = DownloadSwitch::new(&window, source)
+        {
+            page.add_button(&switch.button);
+            self.download.replace(Some(switch));
+        }
+    }
+
+    /// After the songs have been put in.
     pub fn can_play(&self, songs: &[Song]) {
+        self.mark();
         for button in &self.buttons {
             button.set_sensitive(songs.iter().any(|s| !s.locked));
         }

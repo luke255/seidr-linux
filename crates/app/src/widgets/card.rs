@@ -18,7 +18,7 @@ mod imp {
         pub item: RefCell<Option<Item>>,
         pub bindings: RefCell<Vec<glib::Binding>>,
         pub handler: RefCell<Option<glib::SignalHandlerId>>,
-        pub parts: OnceCell<(Cover, gtk::Label, gtk::Label)>,
+        pub parts: OnceCell<(Cover, gtk::Label, gtk::Label, gtk::Image)>,
     }
 
     #[glib::object_subclass]
@@ -68,7 +68,12 @@ impl Card {
             .build();
         let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3).build();
         words.append(&title);
-        words.append(&subtitle);
+        subtitle.set_hexpand(true);
+        let badge = gtk::Image::builder().css_classes(["badge", "accent"]).build();
+        let second = gtk::Box::builder().spacing(6).build();
+        second.append(&badge);
+        second.append(&subtitle);
+        words.append(&second);
         let clamp = adw::Clamp::builder().child(&words).build();
         if fixed {
             // However long the title, no wider than the cover.
@@ -91,7 +96,7 @@ impl Card {
         if let Some(menu_for) = menu_for {
             super::list::add_pointer_menu(&card, menu_for, |card| card.item());
         }
-        card.imp().parts.set((cover, title, subtitle)).ok();
+        card.imp().parts.set((cover, title, subtitle, badge)).ok();
         super::list::mark_opened(&card, Self::item);
         card
     }
@@ -118,7 +123,7 @@ impl Card {
             old.disconnect(handler);
             old.hidden();
         }
-        let (Some(item), Some((cover, title, subtitle))) = (item, imp.parts.get()) else { return };
+        let (Some(item), Some((cover, title, subtitle, badge))) = (item, imp.parts.get()) else { return };
         imp.item.replace(Some(item.clone()));
         item.shown();
         let bind = |from, to: &gtk::Widget, prop| item.bind_property(from, to, prop).sync_create().build();
@@ -128,6 +133,12 @@ impl Card {
             bind("cover", cover.upcast_ref(), "paintable"),
             bind("icon", cover.upcast_ref(), "icon"),
             bind("round", cover.upcast_ref(), "round"),
+            bind("badge", badge.upcast_ref(), "icon-name"),
+            bind("badge-label", badge.upcast_ref(), "tooltip-text"),
+            item.bind_property("badge", badge, "visible")
+                .transform_to(|_, icon: String| Some(!icon.is_empty()))
+                .sync_create()
+                .build(),
         ]);
         // An artist's name goes under the middle of a round picture.
         let align = if item.round() { (0.5, gtk::Justification::Center) } else { (0.0, gtk::Justification::Left) };

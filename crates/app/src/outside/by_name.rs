@@ -24,6 +24,7 @@ pub fn handle(app: &adw::Application) {
         app.add_main_option(name, glib::Char::from(0), glib::OptionFlags::NONE, kind, about, value);
     };
     option("play", glib::OptionArg::None, tr!(option_play), None);
+    option("background", glib::OptionArg::None, tr!(settings_run_in_background), None);
     option("", glib::OptionArg::StringArray, "", Some("[…]"));
     app.connect_handle_local_options(|app, options| {
         if options.contains("play") {
@@ -33,6 +34,17 @@ pub fn handle(app: &adw::Application) {
                 return ControlFlow::Break(glib::ExitCode::FAILURE);
             }
             app.activate_action("play", Some(&words.to_variant()));
+        }
+        if options.contains("background") {
+            // What the desktop starts when they log in. If there's a Seiðr already, or it isn't wanted any more, that's all.
+            if let Err(e) = app.register(gio::Cancellable::NONE) {
+                eprintln!("seidr: {e}");
+                return ControlFlow::Break(glib::ExitCode::FAILURE);
+            }
+            if app.is_remote() || !backend::engine().is_ok_and(|e| super::runs(&e)) {
+                return ControlFlow::Break(glib::ExitCode::SUCCESS);
+            }
+            super::background::QUIET.set(true);
         }
         ControlFlow::Continue(())
     });

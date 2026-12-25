@@ -4715,3 +4715,93 @@ msgstr "Стільниця не дозволяє Seiðr працювати у ф
 msgctxt "desktop_play"
 msgid "Play"
 msgstr "Слухати"
+
+#. A setting on the Downloads page: the folder downloaded songs are kept in.
+#: linux
+msgctxt "downloads_where"
+msgid "Where music is kept"
+msgstr "Де зберігається музика"
+
+#. Where music is kept, when no other folder has been chosen.
+#: linux
+msgctxt "downloads_where_usual"
+msgid "In Seiðr's own folder"
+msgstr "У власній папці Seiðr"
+
+#. A button beside where music is kept, and the title of the folder chooser it opens.
+#: linux
+msgctxt "downloads_where_choose"
+msgid "Choose a folder"
+msgstr "Вибрати папку"
+
+#. A button that puts the music back in the app's own folder.
+#: linux
+msgctxt "downloads_where_back"
+msgid "Use Seiðr's own folder"
+msgstr "Використовувати папку Seiðr"
+
+#. Shown under where music is kept while the songs move to another folder.
+#: linux
+msgctxt "downloads_moving"
+msgid "Moving the songs…"
+msgstr "Пісні переміщуються…"
+
+#. Choosing a folder for music didn't work. {error} is the system's own reason.
+#: linux
+#, python-brace-format
+msgctxt "downloads_where_failed"
+msgid "That folder can't be used: {error}"
+msgstr "Цю папку не можна використати: {error}"
+
+#. The folder chosen for music is on a disk that isn't connected.
+#: linux
+msgctxt "downloads_no_folder"
+msgid "The folder with the music isn't there"
+msgstr "Папка з музикою недоступна"
+
+#. Under 'The folder with the music isn't there'.
+#: linux
+msgctxt "downloads_no_folder_hint"
+msgid "Downloads wait until its disk is back. Nothing was removed."
+msgstr "Завантаження зачекають, доки диск не повернеться. Нічого не вилучено."
+
+#. The question before many downloaded songs are deleted, because the server no longer lists them.
+#: linux
+msgctxt "downloads_ask_text"
+msgid "The server no longer has them in what you've downloaded. If its music is only missing for now, keep them."
+msgstr "На сервері їх більше немає в тому, що ви завантажили. Якщо музика зникла лише на якийсь час, залиште їх."
+
+#. {names} is a list of the playlists and albums the songs are in.
+#: linux
+#, python-brace-format
+msgctxt "downloads_ask_from"
+msgid "From: {names}"
+msgstr "З: {names}"
+
+#. The button that keeps the downloaded songs.
+#: linux
+msgctxt "downloads_ask_keep"
+msgid "Keep them"
+msgstr "Залишити"
+
+#. A switch in Settings, off at first.
+#: linux
+msgctxt "settings_run_in_background"
+msgid "Run in background"
+msgstr "Працювати у фоні"
+
+#. Under 'Run in background'.
+#: linux
+msgctxt "settings_run_in_background_hint"
+msgid "Starts when you log in, and keeps downloads up to date with the window closed"
+msgstr "Запускається під час входу в систему й оновлює завантажене із закритим вікном"
+
+#. The question before many downloaded songs are deleted, because the server no longer lists them.
+#: linux
+#, python-brace-format
+msgctxt "downloads_ask_title"
+msgid "Delete {count} downloaded song?"
+msgid_plural "Delete {count} downloaded songs?"
+msgstr[0] "Видалити {count} завантажену пісню?"
+msgstr[1] "Видалити {count} завантажені пісні?"
+msgstr[2] "Видалити {count} завантажених пісень?"

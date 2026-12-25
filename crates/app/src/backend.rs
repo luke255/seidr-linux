@@ -13,7 +13,7 @@ use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
-use crate::{accounts, config, outside, player, state::State, window::Window};
+use crate::{accounts, config, downloads, outside, player, state::State, window::Window};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -101,7 +101,12 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
                 let looking = w.is_mapped() && !w.is_suspended();
                 e.live.look(looking);
                 // On Wayland nobody says a window's minimised, only that it's out of sight.
-                if looking { e.accounts.came() } else { e.accounts.went() }
+                if looking {
+                    e.accounts.came();
+                    e.downloads.came();
+                } else {
+                    e.accounts.went();
+                }
             }
         });
     };
@@ -117,6 +122,7 @@ pub fn attend(window: &Window) {
     follow_status(&window.state());
     accounts::follow(window);
     player::attend(window);
+    downloads::ask::attend(window);
     if let Ok(engine) = engine() {
         engine.live.look(window.is_mapped() && !window.is_suspended());
     }

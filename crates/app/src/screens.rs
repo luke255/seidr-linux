@@ -6,7 +6,7 @@ use seidr_core::{
 };
 use seidr_i18n::tr;
 
-use crate::{browse, page::Page, window::Window};
+use crate::{browse, downloads, page::Page, window::Window};
 
 pub fn title(tab: Tab) -> &'static str {
     match tab {
@@ -47,7 +47,7 @@ pub fn page(window: &Window, route: &Route) -> Page {
         Route::Artist(id) => browse::artist(window, id),
         Route::Playlist(id) => browse::playlist(window, id),
         Route::Stock(key) if Stock::of(key).is_some() => browse::stock(window, Stock::of(key).expect("just seen")),
-        Route::Downloads => not_built(window, tr!(downloads_title)),
+        Route::Downloads => downloads::page(window),
         Route::DeletedPlaylists => not_built(window, tr!(deleted_playlists)),
         _ => not_built(window, ""),
     }

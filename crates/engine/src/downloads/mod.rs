@@ -29,6 +29,7 @@ pub use shown::{Here, Line, Other, Shown, Stuck};
 
 use crate::accounts::{Accounts, Theirs};
 use crate::bus::{Bus, SyncAsk};
+use crate::clock::{self, boottime};
 use crate::covers::SavedCovers;
 use crate::db::{Db, Prefs, Store};
 use crate::engine::Pace;
@@ -41,13 +42,15 @@ use crate::sound::Songs;
 use crate::status::ServerStatus;
 use crate::sync_store::{self, Account, Edits, Pool, Versions};
 use crate::task::{Task, Worker};
-use crate::{Boxed, clock, lock};
+use crate::{Boxed, lock};
 use folders::{Folders, Remover};
 
 /// On unless it's switched off: this computer's, for everybody on it.
 const UNMETERED_ONLY: &str = "wifi_only";
 /// Reading the tables again for the window can wait this long for more to change.
 const GATHER: Duration = Duration::from_millis(250);
+/// A window coming into sight starts a pass at most this often.
+const COMES: Duration = Duration::from_secs(60);
 
 /// How syncing's going, for the account in use.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -99,6 +102,8 @@ pub struct Downloads {
     /// Asked for by the player's thread.
     paths: RwLock<Paths>,
     companions: companions::Asked,
+    /// When a window last came into sight, by [`boottime`].
+    seen: Mutex<Duration>,
     /// By server and song: how long a whole file was that wasn't as long as its list said.
     odd: Mutex<HashMap<(String, String), u64>>,
     stale: Notify,
@@ -124,6 +129,7 @@ impl Downloads {
             stuck: Mutex::default(),
             paths: RwLock::default(),
             companions: companions::Asked::default(),
+            seen: Mutex::new(boottime()),
             odd: Mutex::default(),
             stale: Notify::new(),
             shown: watch::Sender::default(),
@@ -151,6 +157,17 @@ impl Downloads {
 
     // -- for the window
 
+    /// Somebody's looking again. Windows come and go far more often than there's anything new.
+    pub fn came(&self) {
+        let now = boottime();
+        let before = std::mem::replace(&mut *lock(&self.seen), now);
+        if now.saturating_sub(before) >= self.p.pace.of(COMES) {
+            self.p.bus.sync(SyncAsk::All);
+        } else {
+            *lock(&self.seen) = before;
+        }
+    }
+
     pub fn watch(&self) -> watch::Receiver<Arc<Shown>> {
         self.shown.subscribe()
     }
@@ -163,9 +180,10 @@ impl Downloads {
         self.syncing.subscribe()
     }
 
-    /// Bytes there's room for. None: the folder isn't there. Waits on the disk.
-    pub fn free(&self) -> Option<u64> {
-        self.folders.free()
+    /// Bytes there's room for. None: the folder isn't there.
+    pub async fn look_for_room(&self) -> Option<u64> {
+        let folders = self.folders.clone();
+        self.p.work.blocking(move || folders.free()).await
     }
 
     pub fn only_unmetered(&self) -> bool {

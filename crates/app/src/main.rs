@@ -10,6 +10,7 @@ mod backend;
 mod banner;
 mod browse;
 mod config;
+mod downloads;
 #[cfg(feature = "gallery")]
 mod gallery;
 mod nav;
@@ -69,7 +70,9 @@ fn main() -> glib::ExitCode {
     });
     app.connect_shutdown(|_| backend::stop());
     app.connect_activate(|app| {
-        show(app);
+        if !outside::starts_quietly(app) {
+            show(app);
+        }
     });
     #[cfg(devel)]
     if std::env::args().nth(1).as_deref() == Some(accounts::stdin::OPTION) {

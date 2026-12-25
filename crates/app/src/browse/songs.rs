@@ -7,16 +7,17 @@ use std::{
 };
 
 use gtk::{gio, glib, prelude::*};
-use seidr_core::{route::Route, server::model::Song};
+use seidr_core::{route::Route, server::model::Song, sync::DownloadState};
 use seidr_i18n::tr;
 
 use super::{
+    Held, follow,
     line::{self, Line},
     pictures::Size,
     play,
 };
 use crate::{
-    backend,
+    backend, downloads,
     state::Kind,
     widgets::{
         item::Item,
@@ -35,6 +36,7 @@ pub struct Songs {
     places: RefCell<HashMap<String, usize>>,
     from: RefCell<play::From>,
     going: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
+    downloads: RefCell<Option<Held>>,
 }
 
 impl Drop for Songs {
@@ -65,6 +67,7 @@ impl Songs {
             places: RefCell::default(),
             from: RefCell::default(),
             going: RefCell::default(),
+            downloads: RefCell::default(),
         });
         songs.parts.append(&gio::ListStore::new::<Item>());
         let state = window.state();
@@ -80,6 +83,10 @@ impl Songs {
         let song = playing.connect_song_notify(move |_| song());
         let online = state.connect_online_notify(move |_| online());
         songs.going.replace(vec![(playing.upcast(), song), (state.upcast(), online)]);
+        if let Ok(engine) = backend::engine() {
+            let changed = mark(Rc::downgrade(&songs));
+            songs.downloads.replace(Some(follow(engine.downloads.watch(), move |_| changed())));
+        }
         songs
     }
 
@@ -90,6 +97,12 @@ impl Songs {
 
     pub fn is_empty(&self) -> bool {
         self.songs.borrow().is_empty()
+    }
+
+    /// Whether there are any, and all are so.
+    pub fn all(&self, is: impl Fn(&Song) -> bool) -> bool {
+        let songs = self.songs.borrow();
+        !songs.is_empty() && songs.iter().all(is)
     }
 
     /// `songs` in the order they show, what each row says, and the headings with the place each starts at.
@@ -114,10 +127,11 @@ impl Songs {
         self.mark();
     }
 
-    /// Which one's playing, and which can be played.
+    /// Which one's playing, which are here, and which can be played.
     fn mark(&self) {
         let Some(state) = self.window.upgrade().map(|w| w.state()) else { return };
         let (now, online) = (state.playing().song(), state.online());
+        let here = backend::engine().map(|e| e.downloads.shown()).unwrap_or_default();
         let (songs, places) = (self.songs.borrow(), self.places.borrow());
         for part in self.parts.iter::<glib::Object>().flatten().filter_map(|p| p.downcast::<gio::ListStore>().ok()) {
             for item in part.iter::<Item>().flatten() {
@@ -126,8 +140,9 @@ impl Songs {
                 if item.playing() != playing {
                     item.set_playing(playing);
                 }
-                // With no server, only what's downloaded plays; there are no downloads yet.
-                let available = online && !song.locked;
+                let state = here.songs.get(&song.id).map(|h| h.state);
+                item.put_badge(state.map(downloads::badge));
+                let available = !song.locked && (online || state == Some(DownloadState::Done));
                 if item.available() != available {
                     item.set_available(available);
                 }

@@ -18,11 +18,13 @@ use seidr_engine::Engine;
 use seidr_engine::accounts::Stage;
 use seidr_engine::clock::boottime;
 
-pub use background::{can as can_carry_on, carries_on, look_again as ask_again, set_carries_on};
+pub use background::{
+    can as can_carry_on, carries_on, look_again as ask_again, runs, set_carries_on, set_runs, starts_quietly,
+};
 pub use by_name::handle as handle_options;
 pub use search::export as export_search;
 
-use crate::{backend, window::Window};
+use crate::{backend, downloads, window::Window};
 
 /// How long a paused song can be gone on with past a lock, and how long a paused Seiðr with no window stays.
 const PAUSED: Duration = Duration::from_secs(10 * 60);
@@ -45,6 +47,7 @@ pub fn start(app: &adw::Application) {
     OUTSIDE.with(|o| o.controls.replace(controls));
     background::start(app, &engine);
     by_name::start(app);
+    downloads::ask::start(app, &engine);
     let love = gio::ActionEntry::builder("love").activate(|_: &adw::Application, _, _| love()).build();
     app.add_action_entries([love]);
     // Before any of it's drawn: whether it may be shown depends on when it was paused.

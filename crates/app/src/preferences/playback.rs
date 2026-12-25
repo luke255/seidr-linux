@@ -8,14 +8,30 @@ use gtk::glib;
 use seidr_engine::Engine;
 use seidr_i18n::tr;
 
-use super::{Part, Preferences, Shown, switch};
-use crate::{backend, outside};
+use super::{Part, Preferences, Shown, link, switch};
+use crate::{backend, outside, state::Kind};
 
 pub fn fill(preferences: &Preferences) {
     let Ok(engine) = backend::engine() else { return };
+    if preferences.state.kind() != Some(Kind::Guest) {
+        let downloads =
+            link(tr!(settings_downloads_storage), tr!(settings_downloads_storage_hint), "folder-download-symbolic");
+        downloads.connect_activated(glib::clone!(
+            #[weak(rename_to = dialog)]
+            preferences.dialog,
+            move |_| {
+                dialog.close();
+                if let Some(app) = gtk::gio::Application::default() {
+                    app.activate_action("open-downloads", None);
+                }
+            }
+        ));
+        preferences.add(Part::Playback, &downloads, Shown::Always);
+    }
     preferences.add(Part::Playback, &even_out(&engine), Shown::Advanced);
     preferences.add(Part::Playback, &save_data(&engine), Shown::Advanced);
     preferences.add(Part::Playback, &in_background(&engine), Shown::Advanced);
+    preferences.add(Part::Playback, &runs(&engine), Shown::Advanced);
     let others = switch(tr!(settings_pause_others), tr!(settings_pause_others_hint), "media-playback-pause-symbolic");
     others.set_active(engine.sound.pauses_for_others());
     let engine = Rc::downgrade(&engine);
@@ -107,6 +123,37 @@ fn save_data(engine: &Rc<Engine>) -> adw::SwitchRow {
                 return;
             }
         }
+    });
+    row
+}
+
+/// Seiðr itself, from logging in. It's put back if the desktop won't have it.
+fn runs(engine: &Rc<Engine>) -> adw::SwitchRow {
+    let row = switch(
+        tr!(settings_run_in_background),
+        tr!(settings_run_in_background_hint),
+        "preferences-system-time-symbolic",
+    );
+    row.set_active(outside::runs(engine));
+    let weak = Rc::downgrade(engine);
+    row.connect_active_notify(move |row| {
+        let (Some(engine), Some(app)) =
+            (weak.upgrade(), gtk::gio::Application::default().and_downcast::<adw::Application>())
+        else {
+            return;
+        };
+        let (on, row) = (row.is_active(), row.downgrade());
+        if on == outside::runs(&engine) {
+            return;
+        }
+        glib::spawn_future_local(async move {
+            if !outside::set_runs(&app, &engine, on).await
+                && let Some(row) = row.upgrade()
+            {
+                row.set_active(false);
+                row.set_subtitle(tr!(settings_background_refused));
+            }
+        });
     });
     row
 }

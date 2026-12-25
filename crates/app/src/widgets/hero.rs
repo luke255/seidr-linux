@@ -6,6 +6,8 @@ use std::cell::Cell;
 use adw::prelude::*;
 use gtk::{glib, pango, subclass::prelude::*};
 
+use seidr_i18n::tr;
+
 use super::cover::Cover;
 
 /// Narrower than this (its own pane, not the window; in `sp`), the picture goes on top.
@@ -118,6 +120,11 @@ mod imp {
                 }
                 label.set_xalign(if narrow { 0.5 } else { 0.0 });
                 label.set_justify(if narrow { gtk::Justification::Center } else { gtk::Justification::Left });
+            } else if let Some(line) = widget.downcast_ref::<gtk::Box>() {
+                line.set_halign(if narrow { gtk::Align::Center } else { gtk::Align::Start });
+                if let Some(label) = line.first_child().and_downcast::<gtk::Label>() {
+                    label.set_justify(if narrow { gtk::Justification::Center } else { gtk::Justification::Left });
+                }
             } else if widget.is::<gtk::Button>() {
                 widget.set_halign(if narrow { gtk::Align::Center } else { gtk::Align::Start });
                 // Its words in line with the others', not its edge.
@@ -146,6 +153,8 @@ pub struct Hero {
     pub by: gtk::Button,
     /// Whose it is, how many songs, how long.
     pub about: gtk::Label,
+    /// All its songs are here. Hidden until told.
+    pub here: gtk::Image,
     /// Add buttons here. The first is what the page is for (Play, Shuffle): `suggested-action`, and the page's `set_main`.
     pub buttons: adw::WrapBox,
 }
@@ -176,6 +185,15 @@ impl Hero {
         title.set_ellipsize(pango::EllipsizeMode::End);
         title.set_accessible_role(gtk::AccessibleRole::Heading);
         let about = text("dimmed");
+        let here = gtk::Image::builder()
+            .icon_name("seidr-downloaded-symbolic")
+            .tooltip_text(tr!(common_downloaded))
+            .css_classes(["accent"])
+            .visible(false)
+            .build();
+        let line = gtk::Box::builder().spacing(6).halign(gtk::Align::Start).build();
+        line.append(&about);
+        line.append(&here);
         let by = gtk::Button::builder().css_classes(["flat", "by"]).halign(gtk::Align::Start).visible(false).build();
         let buttons = adw::WrapBox::builder().child_spacing(12).line_spacing(12).margin_top(12).build();
         let words = &widget.imp().words;
@@ -185,9 +203,9 @@ impl Hero {
         words.append(&kind);
         words.append(&title);
         words.append(&by);
-        words.append(&about);
+        words.append(&line);
         words.append(&buttons);
-        Self { widget, cover, kind, title, by, about, buttons }
+        Self { widget, cover, kind, title, by, about, here, buttons }
     }
 
     /// Pressing the picture does something: `does` is what, for a tooltip.

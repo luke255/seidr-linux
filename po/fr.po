@@ -4715,3 +4715,93 @@ msgstr "Votre bureau ne laisse pas Seiðr fonctionner en arrière-plan : la musi
 msgctxt "desktop_play"
 msgid "Play"
 msgstr "Lire"
+
+#. A setting on the Downloads page: the folder downloaded songs are kept in.
+#: linux
+msgctxt "downloads_where"
+msgid "Where music is kept"
+msgstr "Emplacement de la musique"
+
+#. Where music is kept, when no other folder has been chosen.
+#: linux
+msgctxt "downloads_where_usual"
+msgid "In Seiðr's own folder"
+msgstr "Dans le dossier de Seiðr"
+
+#. A button beside where music is kept, and the title of the folder chooser it opens.
+#: linux
+msgctxt "downloads_where_choose"
+msgid "Choose a folder"
+msgstr "Choisir un dossier"
+
+#. A button that puts the music back in the app's own folder.
+#: linux
+msgctxt "downloads_where_back"
+msgid "Use Seiðr's own folder"
+msgstr "Utiliser le dossier de Seiðr"
+
+#. Shown under where music is kept while the songs move to another folder.
+#: linux
+msgctxt "downloads_moving"
+msgid "Moving the songs…"
+msgstr "Déplacement des titres…"
+
+#. Choosing a folder for music didn't work. {error} is the system's own reason.
+#: linux
+#, python-brace-format
+msgctxt "downloads_where_failed"
+msgid "That folder can't be used: {error}"
+msgstr "Impossible d'utiliser ce dossier : {error}"
+
+#. The folder chosen for music is on a disk that isn't connected.
+#: linux
+msgctxt "downloads_no_folder"
+msgid "The folder with the music isn't there"
+msgstr "Le dossier de la musique est introuvable"
+
+#. Under 'The folder with the music isn't there'.
+#: linux
+msgctxt "downloads_no_folder_hint"
+msgid "Downloads wait until its disk is back. Nothing was removed."
+msgstr "Les téléchargements attendent le retour du disque. Rien n'a été supprimé."
+
+#. The question before many downloaded songs are deleted, because the server no longer lists them.
+#: linux
+msgctxt "downloads_ask_text"
+msgid "The server no longer has them in what you've downloaded. If its music is only missing for now, keep them."
+msgstr "Le serveur ne les a plus dans ce que vous avez téléchargé. Si sa musique ne manque que pour le moment, gardez-les."
+
+#. {names} is a list of the playlists and albums the songs are in.
+#: linux
+#, python-brace-format
+msgctxt "downloads_ask_from"
+msgid "From: {names}"
+msgstr "De : {names}"
+
+#. The button that keeps the downloaded songs.
+#: linux
+msgctxt "downloads_ask_keep"
+msgid "Keep them"
+msgstr "Les garder"
+
+#. A switch in Settings, off at first.
+#: linux
+msgctxt "settings_run_in_background"
+msgid "Run in background"
+msgstr "Exécuter en arrière-plan"
+
+#. Under 'Run in background'.
+#: linux
+msgctxt "settings_run_in_background_hint"
+msgid "Starts when you log in, and keeps downloads up to date with the window closed"
+msgstr "Démarre à l'ouverture de session et garde les téléchargements à jour, fenêtre fermée"
+
+#. The question before many downloaded songs are deleted, because the server no longer lists them.
+#: linux
+#, python-brace-format
+msgctxt "downloads_ask_title"
+msgid "Delete {count} downloaded song?"
+msgid_plural "Delete {count} downloaded songs?"
+msgstr[0] "Supprimer {count} titre téléchargé ?"
+msgstr[1] "Supprimer {count} titres téléchargés ?"
+msgstr[2] "Supprimer {count} titres téléchargés ?"

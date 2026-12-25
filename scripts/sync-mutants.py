@@ -43,7 +43,7 @@ MUTANTS = [
      "root.exists() || private_dir(root).is_ok()"),
 ]
 # What the made-up histories don't come to has tests of its own.
-OTHERS = {CORE + "ask.rs": "sync::tests"}
+OTHERS = {CORE + "ask.rs": "sync::tests", "rows-kept-as-done": "sync_store::"}
 
 names = sys.argv[1:]
 todo = [m for m in MUTANTS if not names or m[0] in names]
@@ -78,7 +78,7 @@ for name, file, find, put in todo:
     if text.count(find) != 1:
         sys.exit(f"{name}: {find!r} is there {text.count(find)} times, not once: put the mutant right")
     path.write_text(text.replace(find, put))
-    caught, why = run("downloads::" if file.startswith(LOADS) else OTHERS.get(file, "made_up_histories"))
+    caught, why = run("downloads::" if file.startswith(LOADS) else OTHERS.get(name, OTHERS.get(file, "made_up_histories")))
     path.write_text(text)
     print(f"{'caught' if caught else 'MISSED'}  {name:26} {why}", flush=True)
     missed += [] if caught else [name]

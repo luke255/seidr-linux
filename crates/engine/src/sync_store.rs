@@ -991,6 +991,28 @@ mod tests {
         seidr_core::sync::sweep(&mut Files::new(Never), &a, &FakeAround::default()).expect_err("no claims to go by");
     }
 
+    /// Stopped between the file and its row, it'd play as downloaded with nothing there.
+    #[test]
+    fn a_file_is_no_longer_downloaded_before_it_goes() {
+        struct Looks(Pool);
+        impl FileRemover for Looks {
+            fn remove(&mut self, file: &Doomed) -> Result<(), String> {
+                let row = self.0.download(file.track()).expect("reads").expect("still there");
+                assert_eq!(row.state, DownloadState::Queued);
+                Ok(())
+            }
+        }
+        let (db, server) = (db(), FakeServer::default());
+        server.now().playlist("p", "a");
+        let luke = Account::new(db.clone(), "main|luke", "main");
+        luke.switch_on(&playlist("p")).expect("on");
+        sync(&server, "luke", &luke);
+        complete_all(&luke);
+        let mut files = Files::new(Looks(Pool::new(db, "main")));
+        let report = switch_off(&mut files, &luke, "playlist:p", &FakeAround::default()).expect("done");
+        assert_eq!(report.deleted, ["a"]);
+    }
+
     #[test]
     fn edits_wait_in_order_and_are_their_owners() {
         let db = db();
