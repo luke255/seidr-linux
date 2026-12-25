@@ -354,6 +354,7 @@ impl Page {
             if let Some(remove) = handle.prev_sibling() {
                 remove.set_visible(!self.window.upgrade().is_some_and(|w| w.narrow()));
                 remove.set_can_target(part != Part::Now);
+                remove.update_state(&[gtk::accessible::State::Hidden(part == Part::Now)]);
                 if part == Part::Now { remove.add_css_class("never") } else { remove.remove_css_class("never") }
             }
         }
