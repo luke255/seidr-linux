@@ -19,10 +19,11 @@ pub struct ServerStatus {
 }
 
 /// A server that answers some requests and fails others seems to come and go many times a second. Each return has
-/// everything asked for again, so without a wait between them that never ends.
+/// everything asked for again, so without a wait that never ends. A few are let through at once: networks do flicker.
 struct Flaps {
     wait: Duration,
-    counted: Option<Duration>,
+    /// When the last few were.
+    counted: [Option<Duration>; 3],
     /// It came back again too soon to count, so that's still to be said.
     owed: bool,
 }
@@ -34,7 +35,7 @@ impl Default for ServerStatus {
             network: AtomicBool::new(true),
             here: AtomicBool::new(false),
             doubts: watch::Sender::new(0),
-            flaps: Mutex::new(Flaps { wait: Duration::from_secs(30), counted: None, owed: false }),
+            flaps: Mutex::new(Flaps { wait: Duration::from_secs(30), counted: [None; 3], owed: false }),
         }
     }
 }
@@ -70,9 +71,10 @@ impl ServerStatus {
 
     fn counts(&self) -> bool {
         let (mut f, now) = (self.flaps(), boottime());
-        f.owed = f.counted.is_some_and(|at| now.saturating_sub(at) < f.wait);
+        f.owed = f.counted[0].is_some_and(|at| now.saturating_sub(at) < f.wait);
         if !f.owed {
-            f.counted = Some(now);
+            f.counted.rotate_left(1);
+            f.counted[2] = Some(now);
         }
         !f.owed
     }
@@ -86,7 +88,7 @@ impl ServerStatus {
         // Before `flaps`: a change holds the status while it asks for them.
         let online = self.online();
         let f = self.flaps();
-        let due = f.counted.unwrap_or_default() + f.wait;
+        let due = f.counted[0].unwrap_or_default() + f.wait;
         (f.owed && online).then(|| due.saturating_sub(boottime()))
     }
 
@@ -151,14 +153,14 @@ mod tests {
             s.failed();
             s.answered();
         }
-        assert_eq!(s.now().returns, 1);
+        assert_eq!(s.now().returns, 3);
         assert!(s.online() && s.owes().is_some_and(|d| d > Duration::from_secs(20)));
         s.pay();
-        assert_eq!(s.now().returns, 1, "not yet");
+        assert_eq!(s.now().returns, 3, "not yet");
         s.set_wait(Duration::ZERO);
         s.pay();
         s.pay();
-        assert_eq!((s.now().returns, s.owes()), (2, None), "the last of them, once");
+        assert_eq!((s.now().returns, s.owes()), (4, None), "the last of them, once");
     }
 
     #[test]
