@@ -723,7 +723,6 @@ SYN-112	built	B2-downloads	downloads/tests.rs nothing_comes_over_a_metered_conne
 SYN-113	built	B2-downloads	downloads/tests.rs nothing_comes_over_a_metered_connection_until_its_allowed; driven
 SYN-114	built	B2-downloads	driven: refused and offline, back to queued and resumed
 SYN-115	built	B2-downloads	retry_all_failed at each pass; downloads/tests.rs a_size_the_list_has_wrong_every_time_is_taken_the_second
-SYN-116	built	B2-downloads	DECISIONS 6: own folder or a chosen one; driven through the file chooser and back
 SYN-117	built	B2-downloads	folders.rs a_songs_files_go_and_nobody_elses
 SYN-118	built	B2-downloads	driven: offline and refused, downloaded playlist played
 SYN-119	built	B2-downloads	driven: offline and refused, downloaded playlist played
@@ -746,7 +745,6 @@ SYN-165	built	B2-downloads	core downloads.rs, Android's tests ported
 SYN-166	built	B2-downloads	core downloads.rs, Android's tests ported
 SYN-167	built	B2-downloads	driven: marks, labels and switch followed the downloads
 SYN-168	built	B2-downloads	driven: marks, labels and switch followed the downloads
-SYN-169	built	B2-downloads	driven: marks, labels and switch followed the downloads
 SYN-170	built	B2-downloads	Dropped: GNOME asks nothing
 SYN-171	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-172	built	B2-downloads	Downloads page driven, wide and at 360 px
@@ -767,7 +765,6 @@ SYN-186	blocked	B2-downloads	Waiting for C5 (shared queues)
 SYN-187	built	B2-downloads	Replaced: Flatpak updates it
 SYN-188	built	B2-downloads	Dropped: nothing freezes it
 SYN-189	built	B2-downloads	DECISIONS 20: driven, the dialog counted 2 and they were deleted; plays too
-SYN-190	built	B2-downloads	core ask.rs; downloads/tests.rs a_lot_going_at_once_is_asked_about; driven: dialog and notification, Keep and Delete
 SYN-069	built	B2-downloads	every trigger below asks by bus.sync
 SYN-070	built	B2-downloads	downloads/tests.rs every_start_is_followed_by_a_pass; driven, 10 starts of 10; on coming back once a minute at most, not watched
 SYN-071	built	B2-downloads	the pages call bus.sync_source, and it is ignored when not downloaded; not driven
@@ -1086,3 +1083,46 @@ SMT-142	built	B5-smart	tests_native a_move_cut_short_anywhere_loses_nothing, a_r
 SMT-143	built	B5-smart	tests_native a_folder_is_looked_at_again_after_a_change_inside
 SMT-144	built	B5-smart	As a smart playlist's; its short name from library.playlists(). Not driven
 SMT-145	built	B5-smart	edit/folders.rs can_make, core rights.rs; as a kid: neither shown
+SYN-001	checked	check-files	Drive: Björn by a second address and alice, 25 songs in common: one server, nothing fetched twice, a claim each
+SYN-064	checked	check-files	Drive: Björn by a second address and alice, 25 songs in common: one server, nothing fetched twice, a claim each
+ACC-006	checked	check-files	Drive: Björn by a second address and alice, 25 songs in common: one server, nothing fetched twice, a claim each
+SYN-010	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-039	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-040	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-042	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-048	checked	check-files	Drive: web page, 502, no wrapper, empty body, {}, code 0, half a list, no listing: 318 claims and 199 files untouched each time
+SYN-041	checked	check-files	Drive: missing from the listing but loads, emptied by one reply only, album with no songs or two of six: nothing went
+SYN-016	checked	check-files	Drive: missing from the listing but loads, emptied by one reply only, album with no songs or two of six: nothing went
+SYN-046	checked	check-files	Drive: missing from the listing but loads, emptied by one reply only, album with no songs or two of six: nothing went
+SYN-047	checked	check-files	Drive: missing from the listing but loads, emptied by one reply only, album with no songs or two of six: nothing went
+SYN-055	checked	check-files	Drive: one empty Loved answer: 24 claims stayed
+SYN-024	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-034	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-058	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-018	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-019	checked	check-files	Drive: 151 songs taken out on the server: exactly those went, not the ones Loved or Hot claimed; one unloved as well then went
+SYN-035	checked	check-files	Drive: a downloaded playlist deleted elsewhere while it played: two files went at once, the playing one on Next
+SYN-037	checked	check-files	Drive: a downloaded playlist deleted elsewhere while it played: two files went at once, the playing one on Next
+PLY-065	checked	check-files	Drive: a downloaded playlist deleted elsewhere while it played: two files went at once, the playing one on Next
+SYN-029	checked	check-files	Drive: a file changed on the server came again, byte for byte the same as the server's
+SYN-104	checked	check-files	Drive: a file changed on the server came again, byte for byte the same as the server's
+SYN-093	checked	check-files	Drive: kill -9 five times while downloading; went on with bytes=2000000- and 2097152-, every file equal to the server's by md5
+SYN-097	checked	check-files	Drive: kill -9 five times while downloading; went on with bytes=2000000- and 2097152-, every file equal to the server's by md5
+SYN-012	checked	check-files	Drive: kill -9 after 20 of 104 deletions: the rest went at the next start, all 95 wanted files right
+SYN-005	checked	check-files	Drive: kill -9 after 20 of 104 deletions: the rest went at the next start, all 95 wanted files right
+SYN-098	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
+SYN-099	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
+SYN-101	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
+SYN-102	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
+SYN-105	checked	check-files	Drive, on a 340 MB tmpfs of its own: stopped at the reserve, said so, nothing deleted
+SYN-038	checked	check-files	Drive, on a 340 MB tmpfs of its own: stopped at the reserve, said so, nothing deleted
+SYN-108	checked	check-files	Drive, on a 340 MB tmpfs of its own: stopped at the reserve, said so, nothing deleted
+SYN-065	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
+SYN-067	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
+SYN-087	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
+ACC-005	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
+SYN-014	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
+ACC-010	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
+SYN-116	blocked	check-files	Drive: kill -9 between the two settings written as another folder is chosen (folders.rs set_roots): both then name the old folder, and at the next start move_one deletes every downloaded song as already copied
+SYN-169	blocked	check-files	Drive: Download off and on again while a pass waits for the server: once it's over it's off, and all its songs are deleted (mod.rs switch_off removes the source a second time)
+SYN-190	blocked	check-files	Drive: server loses most files, playlist's own time unmoved: any unforced pass withdraws the question; Delete and Keep them then do nothing (engine.rs: a waiting source counts as Unchanged)
