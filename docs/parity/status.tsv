@@ -1122,9 +1122,9 @@ SYN-087	checked	check-files	Drive: Björn signed out while his pass hung: within
 ACC-005	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
 SYN-014	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
 ACC-010	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
-SYN-116	blocked	check-files	Drive: kill -9 between the two settings written as another folder is chosen (folders.rs set_roots): both then name the old folder, and at the next start move_one deletes every downloaded song as already copied
-SYN-169	blocked	check-files	Drive: Download off and on again while a pass waits for the server: once it's over it's off, and all its songs are deleted (mod.rs switch_off removes the source a second time)
-SYN-190	blocked	check-files	Drive: server loses most files, playlist's own time unmoved: any unforced pass withdraws the question, and Delete then does nothing (engine.rs: a waiting source counts as Unchanged)
+SYN-116	blocked	check-files	fixed in fbea5b1 and 6e6f750, to be checked again. Was: Drive: kill -9 between the two settings written as another folder is chosen (folders.rs set_roots): both then name the old folder, and at the next start move_one deletes every downloaded song as already copied
+SYN-169	blocked	check-files	fixed in 882e265, to be checked again. Was: Drive: Download off and on again while a pass waits for the server: once it's over it's off, and all its songs are deleted (mod.rs switch_off removes the source a second time)
+SYN-190	blocked	check-files	fixed in 725f0b3, to be checked again. Was: Drive: server loses most files, playlist's own time unmoved: any unforced pass withdraws the question, and Delete then does nothing (engine.rs: a waiting source counts as Unchanged)
 SYN-131	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
 SYN-134	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
 SYN-135	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
@@ -1168,4 +1168,4 @@ SMT-133	checked	check-files	Drive: a folder made from Move to folder, then share
 SMT-139	checked	check-files	Drive: a folder made from Move to folder, then shared: its playlist too. Stopping sharing not tried
 SMT-140	checked	check-files	Drive: folder deleted, server gone before the names, kill -9: all five playlists kept, renamed at the next start
 SMT-141	checked	check-files	Drive: the only one in a shared folder deleted: folder went, Undo brought both. If another device had added one, the folder stays, but Undo makes a second folder beside it
-SYN-160	blocked	check-files	Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
+SYN-160	blocked	check-files	fixed in 3e29687, to be checked again. Was: Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
