@@ -564,14 +564,14 @@ async fn a_visitor_takes_the_place_of_whoevers_here() {
     assert_eq!((now.borrow().stage.clone(), now.borrow().in_use.clone()), (Stage::Visitor, None));
     assert_eq!(joined.take(), ["leave main|ann"]);
     assert!(e.in_use().borrow().now().is_some_and(|w| w.kind == crate::session::Kind::Visitor));
-    e.accounts.visitor_left();
+    e.accounts.visitor_left().await;
     assert_eq!(now.borrow().stage, PICKER);
     // Not if somebody has begun to type.
     e.accounts.make_way(Login::new(s.url(), "carol", "right")).await;
     e.accounts.add();
     let mut watching = e.accounts.watch();
     watching.wait_for(|n| matches!(n.stage, Stage::LogIn(_))).await.expect("the form");
-    e.accounts.visitor_left();
+    e.accounts.visitor_left().await;
     assert!(matches!(now.borrow().stage, Stage::LogIn(_)));
 }
 

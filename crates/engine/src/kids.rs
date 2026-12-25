@@ -245,7 +245,8 @@ impl Kids {
 
     fn write(&self, who: &Who, lists: &KidLists) {
         let gone = lock(&self.gone);
-        if gone.contains(&prefix(who)) {
+        // Nothing of a visitor's stays.
+        if who.is_passing() || gone.contains(&prefix(who)) {
             return;
         }
         let file = self.file(who);

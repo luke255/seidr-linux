@@ -1,0 +1,134 @@
+//! Being found and finding others: mDNS, with `mdns-sd`. It runs beside Avahi, needs no permission, and notices by itself
+//! when the network changes. What an advert says, and what one that's heard means, is `core::connect::discovery`'s.
+
+use std::net::IpAddr;
+use std::sync::Mutex;
+use std::time::Duration;
+
+use mdns_sd::{IfKind, IfPredicate, Receiver, ScopedIp, ServiceDaemon, ServiceEvent, ServiceInfo};
+use seidr_core::connect::discovery::{Found, SERVICE, instance};
+use tokio::time::Instant;
+
+use crate::lock;
+
+/// A goodbye is said twice, the second time a moment later: it would take a new advert back.
+const GOODBYE: Duration = Duration::from_millis(300);
+/// Networks only this computer is on: containers' and virtual machines'.
+const INSIDE: [&str; 5] = ["veth", "br-", "docker", "podman", "virbr"];
+
+fn kind() -> String {
+    format!("{SERVICE}.local.")
+}
+
+#[derive(Default)]
+struct State {
+    daemon: Option<ServiceDaemon>,
+    /// The advert that's up, by its full name.
+    up: Option<String>,
+    down: Option<Instant>,
+}
+
+#[derive(Default)]
+pub(super) struct Near(Mutex<State>);
+
+/// Which network each address that only works on one is on.
+pub(super) type Scopes = Vec<(IpAddr, u32)>;
+
+/// What's become of a device's advert.
+pub(super) enum Heard {
+    Is(String, Found, Scopes),
+    Gone(String),
+}
+
+impl Near {
+    /// Started when it's first needed. None if it can't be, which is tried again next time.
+    fn daemon(&self) -> Option<ServiceDaemon> {
+        let mut state = lock(&self.0);
+        if state.daemon.is_none() {
+            let started = ServiceDaemon::new().and_then(|d| {
+                let inside = IfPredicate::new(|i| INSIDE.iter().any(|name| i.name.starts_with(name)));
+                d.disable_interface(IfKind::Predicate(inside))?;
+                d.disable_interface(vec![IfKind::LoopbackV4, IfKind::LoopbackV6])?;
+                Ok(d)
+            });
+            state.daemon = started.inspect_err(|e| log::warn!("can't be found nearby, or find anyone: {e}")).ok();
+        }
+        state.daemon.clone()
+    }
+
+    /// Puts the advert up, or changes what it says.
+    pub async fn advertise(&self, id: &str, port: u16, txt: &[(&'static str, String)]) {
+        let Some(daemon) = self.daemon() else { return };
+        let down = lock(&self.0).down.take();
+        if let Some(down) = down {
+            tokio::time::sleep_until(down + GOODBYE).await;
+        }
+        // Its host needs a name of its own, whatever the computer's called.
+        let host = format!("seidr-{id}.local.");
+        let up = ServiceInfo::new(&kind(), &instance(id), &host, "", port, txt)
+            .map(ServiceInfo::enable_addr_auto)
+            .and_then(|info| {
+                let name = info.get_fullname().to_owned();
+                daemon.register(info).map(|()| name)
+            });
+        match up {
+            Ok(name) => lock(&self.0).up = Some(name),
+            Err(e) => log::warn!("can't be found nearby: {e}"),
+        }
+    }
+
+    pub fn withdraw(&self) {
+        let mut state = lock(&self.0);
+        if let (Some(daemon), Some(up)) = (&state.daemon, &state.up) {
+            // Nobody waits to hear how it went.
+            _ = daemon.unregister(up);
+            state.down = Some(Instant::now());
+            state.up = None;
+        }
+    }
+
+    pub fn browse(&self) -> Option<Receiver<ServiceEvent>> {
+        let found = self.daemon()?.browse(&kind());
+        found.inspect_err(|e| log::warn!("can't look for devices: {e}")).ok()
+    }
+
+    pub fn stop_browsing(&self) {
+        if let Some(daemon) = &lock(&self.0).daemon {
+            _ = daemon.stop_browse(&kind());
+        }
+    }
+}
+
+impl Drop for Near {
+    fn drop(&mut self) {
+        if let Some(daemon) = lock(&self.0).daemon.take() {
+            // It says goodbye for the advert, which the end of the program would cut short.
+            if let Ok(done) = daemon.shutdown() {
+                _ = done.recv_timeout(GOODBYE);
+            }
+        }
+    }
+}
+
+pub(super) fn read(event: ServiceEvent) -> Option<Heard> {
+    match event {
+        ServiceEvent::ServiceResolved(s) => {
+            let txt = s.txt_properties.iter().map(|p| {
+                let value = String::from_utf8_lossy(p.val().unwrap_or_default()).into_owned();
+                (p.key().to_owned(), value)
+            });
+            let mut addresses: Vec<_> = s.addresses.iter().map(ScopedIp::to_ip_addr).collect();
+            addresses.sort_unstable();
+            let scope = |a: &ScopedIp| match a {
+                ScopedIp::V6(a) if a.addr().is_unicast_link_local() => {
+                    Some((IpAddr::V6(*a.addr()), a.scope_id().index))
+                }
+                _ => None,
+            };
+            let scopes = s.addresses.iter().filter_map(scope).collect();
+            Some(Heard::Is(s.fullname.clone(), Found { txt: txt.collect(), addresses, port: s.port }, scopes))
+        }
+        ServiceEvent::ServiceRemoved(_, name) => Some(Heard::Gone(name)),
+        _ => None,
+    }
+}

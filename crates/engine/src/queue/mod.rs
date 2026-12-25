@@ -4,6 +4,7 @@
 //! The list is `core::queue`, whose rules these are. The player says which song it's got to, and it's the one that's
 //! right about that, but it may still be on its way there: [`Inside::going`].
 
+mod remote;
 mod store;
 
 use std::path::PathBuf;
@@ -23,6 +24,7 @@ use crate::sound::{How, Item, Line, News, Now, Player, Repeat, Sound, Spot};
 use crate::status::ServerStatus;
 use crate::{Boxed, Pace, Task, Worker, lock};
 
+pub(crate) use remote::Replace;
 use store::{Files, Job};
 
 /// How often the place in a song is written while it plays.

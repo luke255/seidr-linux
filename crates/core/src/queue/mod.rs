@@ -5,6 +5,7 @@
 //! song: only whoever drives the player moves it.
 
 pub mod hidden;
+mod remote;
 mod saved;
 #[cfg(test)]
 mod tests;

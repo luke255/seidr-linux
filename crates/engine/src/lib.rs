@@ -13,6 +13,7 @@ mod check_a1_nd;
 pub mod choices;
 pub mod client_cert;
 pub mod clock;
+pub mod connect;
 pub mod cover_files;
 pub mod covers;
 pub mod db;

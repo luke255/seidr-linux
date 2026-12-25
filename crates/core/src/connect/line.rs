@@ -324,7 +324,11 @@ impl Handshake {
                     (GUEST, Takes { guests: true, near: false, .. }) => Stage::GuestCalled,
                     (SHARE, Takes { key_of, .. }) => Stage::ShareCalled(key_of),
                     (MEET, Takes { near: true, .. }) => Stage::MetCalled,
-                    (ACCOUNT | GUEST, Takes { near: false, .. }) => return Err(LineError::SignedInOrOut),
+                    (ACCOUNT | GUEST, Takes { near: false, .. }) => {
+                        // Told by the wrong magic, which says so to every version (Android hangs up: CON-n6).
+                        self.out.extend(if &magic == ACCOUNT { GUEST } else { ACCOUNT });
+                        return Err(LineError::SignedInOrOut);
+                    }
                     _ => return Err(LineError::NotSeidr),
                 };
                 Ok(Next::Again)
