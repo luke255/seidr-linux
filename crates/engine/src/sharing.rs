@@ -684,12 +684,18 @@ impl Sharing {
         }
         let Some(note) = self.note(&i) else { return };
         let numbered = Self::numbered(&mut i, note.clone());
-        let Inside { lines, near, .. } = &mut *i;
+        let Inside { lines, near, members, .. } = &mut *i;
+        let turned_away = |session: &String| members.iter().any(|m| m.session == *session && !m.ok);
         // Whoever's still waiting to be let in hears nothing of it.
-        for (_, line) in lines.iter_mut().filter(|(session, _)| !near.knocks.contains_key(*session)) {
+        for (session, line) in lines.iter_mut().filter(|(session, _)| !near.knocks.contains_key(*session)) {
             if !line.told.as_ref().is_some_and(|told| same(told, &note)) {
                 line.told = Some(note.clone());
-                line.out.send_modify(|o| o.note = Some(numbered.clone()));
+                // A no is the last they hear of this queue.
+                let last = turned_away(session);
+                line.out.send_modify(|o| {
+                    o.note = Some(numbered.clone());
+                    o.leaving |= last;
+                });
             }
         }
     }
@@ -833,7 +839,8 @@ impl Sharing {
         let (n, mut out) = {
             let mut i = lock(&self.inside);
             let wanted = if hosted {
-                i.members.iter().any(|m| m.session == session && m.ok) || i.near.knocks.contains_key(session)
+                // Or already told no, and yet to hear it.
+                i.members.iter().any(|m| m.session == session) || i.near.knocks.contains_key(session)
             } else {
                 i.guest.as_ref().is_some_and(|g| g.ask.session == session)
                     || i.asking.as_ref().is_some_and(|a| a.ask.session == session)

@@ -39,6 +39,8 @@ const DEVICE: &str = "org.bluez.Device1";
 const ADVERTS: &str = "org.bluez.LEAdvertisingManager1";
 const OBJECTS: &str = "org.freedesktop.DBus.ObjectManager";
 
+/// Where our adverts are, on the bus.
+const OURS: &str = "/eu/bradshaw/seidr";
 /// BlueZ answers at once, or not at all.
 const REPLY: Duration = Duration::from_secs(10);
 /// After something BlueZ wouldn't do.
@@ -425,7 +427,9 @@ impl Bluetooth {
             Some(address) => zbus::connection::Builder::address(address.as_str()),
             None => zbus::connection::Builder::system(),
         };
-        let bus = to.method_timeout(REPLY).build().await?;
+        // With something of ours there from the start, it's listening once this is done. Otherwise zbus begins at the first
+        // advert, without waiting, and BlueZ's asking what's in it can go unheard.
+        let bus = to.serve_at(OURS, zbus::fdo::ObjectManager).method_timeout(REPLY).build().await?;
         let signals = || MatchRule::builder().msg_type(Type::Signal);
         let named = signals()
             .sender("org.freedesktop.DBus")
@@ -674,7 +678,7 @@ impl Bluetooth {
         psm: u8,
     ) -> zbus::Result<Advertised> {
         let data = advert(psm, &host.0).ok_or_else(|| zbus::Error::Failure("not a tag".into()))?;
-        let path = format!("/eu/bradshaw/seidr/advert{}", self.count.fetch_add(1, Ordering::Relaxed));
+        let path = format!("{OURS}/advert{}", self.count.fetch_add(1, Ordering::Relaxed));
         let gone = Arc::new(AtomicBool::default());
         let every = if host.1 { EAGER } else { CALM };
         let ad = Ad { data, every, gone: gone.clone(), nudge: self.nudge.clone() };

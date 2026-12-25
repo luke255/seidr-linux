@@ -154,16 +154,17 @@ async fn turned_away_given_up_or_hung_up_on() {
     a.sharing.answer(&session, false);
     until("told no", || said(&b) == r#"Share(Declined, "ann")"#).await;
     until("no lists", || notes(&lists) == 0 && a.sharing.members().borrow().is_empty()).await;
-    assert_eq!(waits(), 0);
+    assert!(waits() == 0 && sounds(&b));
 
     signal(&mut server, &[&a, &b], false).await;
     asks(&b);
     until("asked", || waits() == 1).await;
     let session = a.sharing.requests().borrow()[0].session.clone();
     a.sharing.answer(&session, false);
-    until("told no", || said(&b) == r#"Share(Declined, "ann")"#).await;
+    // It still says so from before, so this is the one that shows.
+    until("told no", || b.sharing.asking().borrow().is_none()).await;
+    assert_eq!(said(&b), r#"Share(Declined, "ann")"#);
     until("forgotten", || a.sharing.lines() == 0 && a.sharing.members().borrow().is_empty()).await;
-    assert!(sounds(&b) && b.sharing.asking().borrow().is_none());
 
     asks(&b);
     until("asked", || waits() == 1).await;
