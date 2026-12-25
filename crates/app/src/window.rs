@@ -14,8 +14,9 @@ use seidr_i18n::tr;
 use crate::{
     about,
     accounts::{self, Start},
-    config, nav,
+    config, nav, now_playing,
     page::Page,
+    play_queue,
     player_bar::PlayerBar,
     preferences, screens,
     sheets::{Layer, Sheets},
@@ -125,6 +126,10 @@ impl Window {
         self.imp().shell.get().map(|shell| shell.bar.end().clone())
     }
 
+    pub fn player_bar(&self) -> Option<gtk::Revealer> {
+        self.imp().shell.get().map(|shell| shell.bar.widget().clone())
+    }
+
     /// Made-up music, for looking at.
     pub fn is_gallery(&self) -> bool {
         self.imp().gallery.get()
@@ -195,6 +200,17 @@ impl Window {
     pub fn open_sheet(&self, layer: Layer) {
         if let Some(shell) = self.imp().shell.get() {
             shell.sheets.open(layer);
+        }
+    }
+
+    pub fn top_sheet(&self) -> Option<Layer> {
+        self.imp().shell.get().and_then(|shell| shell.sheets.top())
+    }
+
+    /// One's been opened or closed.
+    pub fn connect_sheets_changed(&self, f: impl Fn() + 'static) {
+        if let Some(shell) = self.imp().shell.get() {
+            shell.sheets.connect_changed(move |_| f());
         }
     }
 
@@ -371,6 +387,8 @@ impl Window {
         }
         self.connect_current_breakpoint_notify(Self::arrange);
         self.arrange();
+        now_playing::add(self);
+        play_queue::add(self);
     }
 
     fn arrange(&self) {

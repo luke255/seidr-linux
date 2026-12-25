@@ -9,7 +9,7 @@ use super::{
     cover::Cover,
     item::Item,
     list::MenuFor,
-    swipe::{self, Swiped},
+    swipe::{self, Dragged, Swipe, Swiped},
 };
 
 /// The cover's size in a row.
@@ -61,7 +61,7 @@ glib::wrapper! {
 }
 
 impl Row {
-    pub fn new(menu_for: Option<MenuFor>, swiped: Option<Swiped>) -> Self {
+    pub fn new(menu_for: Option<MenuFor>, swiped: Option<Swiped>, dragged: Option<Dragged>) -> Self {
         let row: Self = glib::Object::builder().property("spacing", 12).build();
         row.add_css_class("item-row");
 
@@ -124,7 +124,11 @@ impl Row {
         row.imp().parts.set(parts).ok();
         super::list::mark_opened(&row, Self::item);
         if let Some(swiped) = swiped {
-            swipe::add(&row, "seidr-queue-symbolic", swiped);
+            let (icon, can) = ("seidr-queue-symbolic", |item: &Item| !item.locked());
+            swipe::add(&row, Swipe { icon, class: "accent", both: false, can, does: swiped });
+        }
+        if let Some(dragged) = dragged {
+            swipe::can_drag(&row, dragged);
         }
         row
     }

@@ -44,6 +44,8 @@ impl App {
         glib::Object::builder()
             .property("application-id", config::APP_ID)
             .property("resource-base-path", config::RESOURCES)
+            // For `screensaver-active`.
+            .property("register-session", true)
             .build()
     }
 }

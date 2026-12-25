@@ -58,6 +58,7 @@ impl Collection {
                 header: Some(hero.widget.clone().upcast()),
                 menu: Some(menu),
                 swiped: Some(songs.swiped()),
+                dragged: Some(songs.dragged()),
                 activate: Some(songs.activate()),
                 headings,
             },

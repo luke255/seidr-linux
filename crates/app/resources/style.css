@@ -131,3 +131,47 @@ button.face .plus > * {
   animation: breathe 2.2s ease-in-out 12;
 }
 @keyframes breathe { 50% { opacity: 0.3; } }
+
+/* Now Playing. */
+scrubber { color: var(--accent-color); border-radius: 9999px; }
+scrubber:focus-visible { outline: 2px solid var(--accent-color); outline-offset: -4px; }
+stage .artist { color: color-mix(in srgb, currentColor 75%, transparent); font-size: 1.15em; margin-top: 4px; }
+stage .song { padding-top: 18px; }
+stage .under { padding: 18px 0 6px; }
+stage .buttons { padding-top: 18px; }
+stage .buttons button { min-width: 44px; min-height: 44px; -gtk-icon-size: 20px; }
+stage .buttons button:checked { background: none; }
+button.on, stage .buttons button:checked { color: var(--accent-color); }
+.transport { border-radius: 9999px; margin: 8px 0; background-color: color-mix(in srgb, currentColor 10%, transparent); }
+.transport button { min-width: 84px; min-height: 56px; border-radius: 9999px; -gtk-icon-size: 22px; }
+.transport button.play { min-width: 72px; min-height: 72px; margin: -8px 0; -gtk-icon-size: 28px; }
+stage.short .song { padding-top: 0; }
+stage.short .under { padding: 0; }
+stage.short .buttons { padding-top: 0; }
+stage.short .transport button { min-height: 40px; }
+stage.short .transport button.play { min-width: 52px; min-height: 52px; margin: -6px 0; }
+stage.short .buttons button { min-height: 36px; min-width: 36px; }
+
+lyrics button.line {
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 1.65em;
+  font-weight: 800;
+  opacity: 0.45;
+  transition: opacity 250ms ease-out;
+}
+lyrics button.line.past { opacity: 0.7; }
+lyrics button.line.now { opacity: 1; }
+lyrics button.line.plain { opacity: 1; font-size: 1.25em; font-weight: 600; padding: 3px 12px; }
+/* They move by themselves all the time, which isn't worth a scroll bar. */
+.follows > scrollbar.overlay-indicator:not(.hovering) { opacity: 0; }
+stage.short lyrics button.line { font-size: 1.3em; padding: 4px 12px; }
+box.timing { padding: 9px 12px; border-radius: 12px; }
+
+/* The queue. */
+.queue .part-heading { margin: 18px 8px 6px; }
+.queue .earlier { opacity: 0.5; }
+.queue .lifted { border-radius: 12px; background-color: color-mix(in srgb, currentColor 14%, transparent); }
+.queue .handle { padding: 12px; }
+.queue button.remove { opacity: 0; }
+.queue row:hover button.remove:not(.never), .queue row:focus-within button.remove:not(.never) { opacity: 1; }

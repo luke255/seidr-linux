@@ -58,7 +58,7 @@ impl OnlineLyrics {
                 .flatten()
                 .filter_map(|f| Some((f.metadata().ok()?.modified().ok()?, f.path())))
                 .collect();
-            all.sort_by(|a, b| b.0.cmp(&a.0));
+            all.sort_by_key(|(when, _)| std::cmp::Reverse(*when));
             all.iter().skip(MOST).try_for_each(|(_, old)| std::fs::remove_file(old))
         };
         if let Err(e) = self.work.blocking(keep).await {

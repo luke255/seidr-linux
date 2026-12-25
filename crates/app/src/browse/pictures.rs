@@ -20,6 +20,8 @@ pub enum Size {
     Row,
     Card,
     Page,
+    /// Now Playing's.
+    Playing,
     Full,
 }
 
@@ -30,7 +32,8 @@ impl Size {
             Size::Card if sharp() => 600,
             Size::Card => 300,
             Size::Page => 600,
-            Size::Full => 1600,
+            Size::Playing if !sharp() => theme::READ_AT,
+            Size::Playing | Size::Full => 1600,
         }
     }
 }

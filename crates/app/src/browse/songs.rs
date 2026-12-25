@@ -21,7 +21,7 @@ use crate::{
     widgets::{
         item::Item,
         list::{Activate, MenuFor},
-        swipe::Swiped,
+        swipe::{Dragged, Swiped},
     },
     window::Window,
 };
@@ -175,53 +175,74 @@ impl Songs {
 
     /// The menu, and what its entries do, which `within` (the list, or what's around it) answers to.
     pub fn menu(self: &Rc<Self>, within: &impl IsA<gtk::Widget>) -> MenuFor {
-        let actions = gio::SimpleActionGroup::new();
-        let on = |name: &str, f: fn(&Window, &Song)| {
-            let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
-            let this = Rc::downgrade(self);
-            action.connect_activate(move |_, key| {
-                let Some((this, key)) = this.upgrade().zip(key.and_then(|k| k.str())) else { return };
-                let song = this.places.borrow().get(key).and_then(|i| this.songs.borrow().get(*i).cloned());
-                if let Some((song, window)) = song.zip(this.window.upgrade()) {
-                    f(&window, &song);
-                }
-            });
-            actions.add_action(&action);
+        let this = Rc::downgrade(self);
+        let find = move |key: &str| {
+            let this = this.upgrade()?;
+            let place = this.places.borrow().get(key).copied()?;
+            this.songs.borrow().get(place).cloned()
         };
-        on("love", love);
-        on("queue", play::queue);
-        within.insert_action_group("song", Some(&actions));
-
+        if let Some(window) = self.window.upgrade() {
+            answer_menu(within, &window, find);
+        }
         let this = Rc::downgrade(self);
         Rc::new(move |item| {
             let this = this.upgrade()?;
             let song = this.song(item).filter(|s| !s.locked)?;
-            let guest = this.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Guest);
-            let part = gio::Menu::new();
-            let add = |label: &str, action: &str, target: &str| {
-                let entry = gio::MenuItem::new(Some(label), None);
-                entry.set_action_and_target_value(Some(action), Some(&target.to_variant()));
-                part.append_item(&entry);
-            };
-            if !guest {
-                let label = if is_loved(&song.id) { tr!(menu_unlove) } else { tr!(menu_love) };
-                add(label, "song.love", &item.key());
-            }
-            add(tr!(menu_add_to_queue), "song.queue", &item.key());
-            if let Some(id) = &song.album_id {
-                add(tr!(menu_go_to_album), "nav.open", &Route::Album(id.clone()).to_string());
-            }
-            if let Some(id) = &song.artist_id {
-                add(tr!(menu_go_to_artist), "nav.open", &Route::Artist(id.clone()).to_string());
-            }
             let menu = gio::Menu::new();
-            menu.append_section(Some(&song.title), &part);
+            menu.append_section(Some(&song.title), &entries(&this.window.upgrade()?, &song, &item.key()));
             Some(menu)
         })
     }
+
+    /// For a row that's dragged.
+    pub fn dragged(self: &Rc<Self>) -> Dragged {
+        let this = Rc::downgrade(self);
+        Rc::new(move |item| this.upgrade()?.song(item).filter(|s| !s.locked))
+    }
 }
 
-fn is_loved(song: &str) -> bool {
+/// `within` does what [`entries`] asks. `find` gives a song by the key it was made with.
+pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl Fn(&str) -> Option<Song> + 'static) {
+    let actions = gio::SimpleActionGroup::new();
+    let find = Rc::new(find);
+    let on = |name: &str, f: fn(&Window, &Song)| {
+        let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
+        let (window, find) = (window.downgrade(), find.clone());
+        action.connect_activate(move |_, key| {
+            let song = key.and_then(|k| find(k.str()?));
+            if let Some((song, window)) = song.zip(window.upgrade()) {
+                f(&window, &song);
+            }
+        });
+        actions.add_action(&action);
+    };
+    on("love", love);
+    on("queue", play::queue);
+    within.insert_action_group("song", Some(&actions));
+}
+
+/// What can be done with a song, wherever it is.
+pub fn entries(window: &Window, song: &Song, key: &str) -> gio::Menu {
+    let part = gio::Menu::new();
+    let add = |label: &str, action: &str, target: &str| {
+        let entry = gio::MenuItem::new(Some(label), None);
+        entry.set_action_and_target_value(Some(action), Some(&target.to_variant()));
+        part.append_item(&entry);
+    };
+    if window.state().kind() != Some(Kind::Guest) {
+        add(if is_loved(&song.id) { tr!(menu_unlove) } else { tr!(menu_love) }, "song.love", key);
+    }
+    add(tr!(menu_add_to_queue), "song.queue", key);
+    if let Some(id) = &song.album_id {
+        add(tr!(menu_go_to_album), "nav.open", &Route::Album(id.clone()).to_string());
+    }
+    if let Some(id) = &song.artist_id {
+        add(tr!(menu_go_to_artist), "nav.open", &Route::Artist(id.clone()).to_string());
+    }
+    part
+}
+
+pub fn is_loved(song: &str) -> bool {
     backend::engine().is_ok_and(|e| e.library.loved().borrow().songs.contains(song))
 }
 

@@ -231,6 +231,7 @@ impl Search {
                 header: Some(self.top.whole.clone().upcast()),
                 menu: Some(self.songs.menu(page)),
                 swiped: Some(self.songs.swiped()),
+                dragged: Some(self.songs.dragged()),
                 activate: Some(Box::new(move |item| {
                     if let Some(this) = weak.upgrade() {
                         this.press(item);

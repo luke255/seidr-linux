@@ -351,8 +351,7 @@ fn collection(window: &Window, title: &str, about: &str, art: usize, items: gio:
                     window.toasts().say(&format!("Playing {}", item.title()));
                 }
             })),
-            swiped: None,
-            headings: false,
+            ..Default::default()
         },
     );
     page.set_body(&items);

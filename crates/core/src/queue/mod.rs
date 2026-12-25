@@ -14,7 +14,7 @@ use std::ops::Range;
 use std::sync::Arc;
 
 use crate::connect::QueueEntry;
-use crate::server::model::Song;
+use crate::server::model::{ReplayGain, Song};
 use crate::sound::next::Repeat;
 
 pub use hidden::Hidden;
@@ -87,6 +87,27 @@ impl Keys {
     pub fn added(&mut self, songs: &[Song], by: Option<&str>) -> Vec<QueueEntry> {
         let one = |song| QueueEntry { user: true, by: by.map(Into::into), ..self.entry(song) };
         songs.iter().map(one).collect()
+    }
+}
+
+/// As much of the song as its place in the queue knows, to queue it again.
+pub fn song(e: &QueueEntry) -> Song {
+    let gain = |g: Option<f32>| g.map(Into::into);
+    Song {
+        id: e.song_id.clone(),
+        title: e.title.clone(),
+        artist: Some(e.artist.clone()).filter(|a| !a.is_empty()),
+        album: Some(e.album.clone()).filter(|a| !a.is_empty()),
+        album_id: e.album_id.clone(),
+        artist_id: e.artist_id.clone(),
+        cover_art: e.cover_art.clone(),
+        duration: e.duration.max(0) as u32,
+        replay_gain: Some(ReplayGain {
+            track_gain: gain(e.track_gain),
+            album_gain: gain(e.album_gain),
+            ..ReplayGain::default()
+        }),
+        ..Song::default()
     }
 }
 
