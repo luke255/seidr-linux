@@ -201,7 +201,7 @@ async fn what_one_device_chooses_the_others_have() {
     desk.e.choices.set_of("p1", SongOrder::FIRST, SongOrder::FIRST);
     desk.e.library.set_starred(Starrable::Stock(Stock::Loved), false).await.expect("ours");
     phone.e.choices.set_playlists(PlaylistSort::Name);
-    // One may write over the other: the server tells every open app of each, and they list again.
+    // One may write over the other: the server tells every open app of each, and they list again. That alone puts it right.
     for _ in 0..50 {
         desk.hear().await;
         phone.hear().await;
@@ -365,6 +365,20 @@ async fn a_server_that_keeps_no_comments_is_left_alone() {
     }
     assert_eq!((world.server.count("updatePlaylist"), world.server.count("createPlaylist")), (1, 1));
     assert!(desk.e.choices.now().grid && desk.e.choices.now().albums == AlbumSort::Year);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn one_emptied_since_is_written_again() {
+    let world = World::new().await;
+    let desk = Device::new(&world).await;
+    desk.e.choices.set_grid(true);
+    until("it's sent", || world.word(List::Settings, "library_grid").is_some()).await;
+    // It's seen there first.
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    desk.hear().await;
+    world.say(List::Settings, "");
+    desk.hear().await;
+    until("it's back", || world.word(List::Settings, "library_grid").as_deref() == Some("true")).await;
 }
 
 // ACC-151, SET-014

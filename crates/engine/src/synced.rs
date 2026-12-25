@@ -102,6 +102,9 @@ pub struct Synced {
     told: Mutex<Option<(AccountId, [Set; 2])>>,
     /// The lists written since the start. One that then has nothing to read is on a server that keeps no comments (LMS).
     wrote: Mutex<HashSet<String>>,
+    /// What each list said when it was last found without something from here. Once for each: a server that keeps less than
+    /// it's given isn't asked forever.
+    short: Mutex<HashMap<String, Set>>,
     me: Weak<Synced>,
 }
 
@@ -126,6 +129,7 @@ impl Synced {
             say: watch::Sender::default(),
             told: Mutex::default(),
             wrote: Mutex::default(),
+            short: Mutex::default(),
             me: me.clone(),
         })
     }
@@ -372,13 +376,25 @@ impl Synced {
         }
         // A profile from before there were settings may not be public.
         let done = same && there.is_some_and(|p| p.public == list.public());
-        let blank = |p: &Playlist| p.comment.as_deref().is_none_or(|c| c.trim().is_empty());
-        let lost = there.is_some_and(|p| blank(p) && lock(&self.wrote).contains(&p.id));
+        there.into_iter().for_each(|p| self.seen(p));
+        let lost = there.is_some_and(|p| lock(&self.wrote).contains(&p.id));
         if !done && !lost {
             self.send_comment(client, list, there, was.as_ref(), both.set.clone()).await?;
         }
         self.sent(id, list, &both.set);
         Ok(())
+    }
+
+    /// A server that keeps comments shows what was written; one emptied after that is written again.
+    fn seen(&self, p: &Playlist) {
+        if p.comment.as_deref().is_some_and(|c| !c.trim().is_empty()) {
+            lock(&self.wrote).remove(&p.id);
+        }
+    }
+
+    /// Whether a list without something from here should be written again: another device wrote over it, or emptied it.
+    fn misses(&self, p: &Playlist, theirs: Set) -> bool {
+        !lock(&self.wrote).contains(&p.id) && lock(&self.short).insert(p.id.clone(), theirs.clone()) != Some(theirs)
     }
 
     async fn send_comment(
@@ -453,6 +469,7 @@ impl Synced {
         }
         let Some(_turn) = self.turn(id).await else { return };
         for (list, found) in lists {
+            found.iter().for_each(|p| self.seen(p));
             let readable = found.iter().filter(|p| !p.comment.as_deref().is_some_and(from_newer));
             for p in readable {
                 let theirs = read(list, p.comment.as_deref());
@@ -461,6 +478,9 @@ impl Synced {
                         self.show(both.took);
                         if found.len() == 1 && both.set == theirs {
                             self.sent(id, list, &both.set);
+                            lock(&self.short).remove(&p.id);
+                        } else if found.len() == 1 && self.misses(p, theirs) {
+                            self.p.prefs.set_quietly(Store::Portable, &own_by_id(sent_name(list), id), None);
                         }
                     }
                     Err(e) => log::warn!("settings from another device aren't kept: {e}"),

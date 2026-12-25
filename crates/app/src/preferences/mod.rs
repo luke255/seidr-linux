@@ -152,6 +152,12 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
     // Tab goes to the colours themselves.
     colour.set_focusable(false);
     preferences.add(Part::Appearance, &colour, Shown::Always);
+    // The guest's goes nowhere else anyway.
+    if preferences.state.kind() != Some(Kind::Guest)
+        && let Some(here) = accounts::theme_here_row()
+    {
+        preferences.add(Part::Appearance, &here, Shown::Advanced);
+    }
     preferences.add(Part::Library, &browse::usual_order_row(), Shown::Advanced);
     if !preferences.state.kind().is_some_and(Kind::is_limited)
         && let Ok(engine) = backend::engine()
@@ -165,6 +171,13 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
             }
         });
         preferences.add(Part::Library, &look_up, Shown::Advanced);
+        // It may be switched on another device.
+        let weak = look_up.downgrade();
+        preferences.keep(browse::follow(engine.choices.watch(), move |now| {
+            if let Some(row) = weak.upgrade() {
+                row.set_active(now.look_up_lyrics);
+            }
+        }));
     }
     if preferences.state.kind() == Some(Kind::GrownUp) {
         lists::hide_kids(preferences);

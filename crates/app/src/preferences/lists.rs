@@ -53,12 +53,16 @@ fn add(preferences: &Rc<Preferences>, which: Which) {
     let again = look.clone();
     row.connect_active_notify(move |row| again(row));
     let weak = row.downgrade();
-    let going = follow(engine.listing.watch(), move |_| {
-        if let Some(row) = weak.upgrade() {
+    let again = Rc::new(move || {
+        if let (Some(row), Ok(engine)) = (weak.upgrade(), backend::engine()) {
+            // Another device may have switched it.
+            row.set_active(*of(&mut engine.library.show()) != hides);
             look(&row);
         }
     });
-    preferences.keep(going);
+    let news = again.clone();
+    preferences.keep(follow(engine.listing.watch(), move |_| again()));
+    preferences.keep(follow(engine.synced.news(), move |_| news()));
 }
 
 /// The kids', which go in their part.

@@ -66,7 +66,7 @@ pub fn follow(window: &Window) {
         }
     };
     let (mut now, mut unprotected) = (engine.accounts.watch(), engine.accounts.secrets().unprotected());
-    let mut pictures = engine.avatars.news();
+    let news = [engine.avatars.news(), engine.synced.news()];
     DRAWN.with(|d| d.take());
     let engine = Rc::downgrade(&engine);
     let state = window.state().downgrade();
@@ -81,13 +81,16 @@ pub fn follow(window: &Window) {
             }
         }
     });
-    let weak = window.downgrade();
-    glib::spawn_future_local(async move {
-        while pictures.changed().await.is_ok() {
-            let Some(window) = weak.upgrade() else { return };
-            draw(&window);
-        }
-    });
+    // A picture of theirs, or a colour chosen on another device.
+    for mut news in news {
+        let weak = window.downgrade();
+        glib::spawn_future_local(async move {
+            while news.changed().await.is_ok() {
+                let Some(window) = weak.upgrade() else { return };
+                draw(&window);
+            }
+        });
+    }
     let window = window.downgrade();
     glib::spawn_future_local(async move {
         loop {
@@ -243,6 +246,21 @@ pub fn keep_theme(key: &str) {
     if let Some(window) = app.and_then(|app| app.active_window()).and_downcast::<Window>() {
         draw(&window);
     }
+}
+
+/// "Only on this device": this computer has a colour of its own for them.
+pub fn theme_here_row() -> Option<adw::SwitchRow> {
+    let engine = backend::engine().ok()?;
+    let id = engine.accounts.watch().borrow().in_use.clone()?;
+    let row = switch(tr!(settings_theme_here), tr!(settings_theme_here_hint), "computer-symbolic");
+    row.set_active(engine.synced.theme_here(&id));
+    let engine = Rc::downgrade(&engine);
+    row.connect_active_notify(move |row| {
+        let Some(engine) = engine.upgrade() else { return };
+        let (synced, id, here) = (engine.synced.clone(), id.clone(), row.is_active());
+        engine.spawn(async move { synced.set_theme_here(&id, here).await }).detach();
+    });
+    Some(row)
 }
 
 pub fn keep_advanced(on: bool) {
