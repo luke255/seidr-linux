@@ -37,6 +37,8 @@ pub struct Counted {
     pub at: i64,
 }
 
+type Heard = (broadcast::Receiver<News>, watch::Receiver<crate::sound::Now>);
+
 struct Waiting {
     row: i64,
     song: String,
@@ -121,19 +123,23 @@ impl Scrobbles {
         bus: &Bus,
     ) -> [Task<()>; 2] {
         let _ = self.accounts.set(Arc::downgrade(accounts));
-        let count = self.work.spawn(self.clone().count(Arc::downgrade(sound), Arc::downgrade(queue)));
+        let count = self.count_for(sound, queue);
         let catch_up = self.catch_up_always(bus);
         // Now there's somebody to hear who's here.
         accounts.join(self.clone());
         [count, catch_up]
     }
 
-    /// Follows this computer's player, whatever the queue's being played on: another device counts its own.
-    async fn count(self: Arc<Self>, sound: Weak<Sound>, queue: Weak<Queue>) {
-        let (mut news, mut state) = match sound.upgrade() {
-            Some(s) => (s.news(), s.now()),
-            None => return,
-        };
+    /// Counts what `player` plays of the queue: this computer's own, and a Cast device, which can't. Another Seiðr counts
+    /// its own.
+    pub(crate) fn count_for<P: Player + 'static>(self: &Arc<Self>, player: &Arc<P>, queue: &Arc<Queue>) -> Task<()> {
+        // From now on: what's said before the task has begun counts too.
+        let heard = (player.news(), player.now());
+        self.work.spawn(self.clone().count(Arc::downgrade(player), heard, Arc::downgrade(queue)))
+    }
+
+    async fn count<P: Player>(self: Arc<Self>, sound: Weak<P>, heard: Heard, queue: Weak<Queue>) {
+        let (mut news, mut state) = heard;
         let mut now: Option<Now> = None;
         loop {
             // How long until it counts, if it goes on playing.

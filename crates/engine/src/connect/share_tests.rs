@@ -15,6 +15,8 @@ use super::*;
 use crate::sharing::Someone;
 use crate::testing::{Server, until};
 
+mod casting;
+
 pub(super) fn rooms(lists: &Lists) -> Vec<Room> {
     let all = lock(lists);
     all.values().filter(|l| l.name == names::QUEUE).filter_map(|l| ShareNote::from_comment(&l.comment)?.room).collect()

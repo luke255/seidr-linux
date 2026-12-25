@@ -98,7 +98,8 @@ def read_po(path):
             header = fields["msgstr"]
             continue
         e.name, e.en, e.plural = fields["msgctxt"], fields.get("msgid", ""), fields.get("msgid_plural")
-        e.to = [v for k, v in fields.items() if k.startswith("msgstr")]
+        # An entry added by hand may have none.
+        e.to = [v for k, v in fields.items() if k.startswith("msgstr")] or [""]
         if e.name in entries: fail(f"{path.name}: {e.name} twice")
         entries[e.name] = e
     return header, entries

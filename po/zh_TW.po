@@ -4949,6 +4949,12 @@ msgctxt "licences_projectm_by"
 msgid "The projectM team. Shipped unmodified; its source is on GitHub"
 msgstr "projectM 團隊。未經修改隨附，原始碼位於 GitHub"
 
+#. Small print in Play on, under the list of speakers and TVs (Google Cast). They get their music from this computer, so it stops if the computer sleeps, as when its lid is closed.
+#: linux
+msgctxt "cast_stays_on"
+msgid "Speakers and TVs get their music from this computer. It stops if the computer sleeps, for example when you close its lid."
+msgstr "喇叭和電視從這部電腦取得音樂。如果電腦進入睡眠狀態（例如闔上螢幕時），音樂會停止。"
+
 #. In the menu under Share, for a picture somebody's made to share: puts it on the clipboard.
 #: linux
 msgctxt "picture_copy"

@@ -9,6 +9,8 @@
 mod away;
 #[cfg(test)]
 mod away_tests;
+#[cfg(test)]
+mod cast_tests;
 mod host;
 mod near;
 #[cfg(test)]
@@ -17,6 +19,7 @@ mod near_tests;
 mod own_tests;
 #[cfg(test)]
 mod share_tests;
+mod speaker;
 #[cfg(test)]
 mod tests;
 mod wire;
@@ -38,6 +41,7 @@ use tokio::sync::{Notify, oneshot, watch};
 use crate::accounts::{Accounts, NotIn, Stage, Theirs};
 use crate::db::{Prefs, Store};
 use crate::kids::Kids;
+use crate::library::Library;
 use crate::own::Own;
 use crate::queue::Queue;
 use crate::scrobbles::Scrobbles;
@@ -102,6 +106,18 @@ pub enum Say {
     },
     Unreachable {
         device: String,
+    },
+    /// A Cast device.
+    CantCast {
+        device: String,
+    },
+    /// Someone else plays there now.
+    CastTaken {
+        device: String,
+    },
+    CantPlay {
+        device: String,
+        song: String,
     },
     /// This one: someone pressed Disconnect.
     Disconnected {
@@ -275,6 +291,7 @@ pub(crate) struct Parts {
     pub clients: Arc<Clients>,
     pub queue: Arc<Queue>,
     pub sound: Arc<Sound>,
+    pub library: Arc<Library>,
     pub kids: Arc<Kids>,
     pub synced: Arc<Synced>,
     pub scrobbles: Arc<Scrobbles>,
@@ -305,6 +322,8 @@ pub struct Connect {
     deaf: watch::Sender<bool>,
     /// Everything that's advertised nearby, by its full name, whoever's it is.
     found: Mutex<BTreeMap<String, (Found, Scopes)>>,
+    /// The same of Cast devices.
+    speakers: Mutex<BTreeMap<String, (Found, Scopes)>>,
     devices: watch::Sender<Arc<[Peer]>>,
     around: watch::Sender<BTreeSet<String>>,
     welcomes: watch::Sender<Option<String>>,
@@ -341,6 +360,7 @@ impl Connect {
             looking: watch::Sender::new(false),
             deaf: watch::Sender::new(false),
             found: Mutex::default(),
+            speakers: Mutex::default(),
             devices: watch::Sender::new([].into()),
             around: watch::Sender::default(),
             welcomes: watch::Sender::default(),
@@ -439,6 +459,9 @@ impl Connect {
         let theirs = found.values().filter_map(|(f, _)| Some(f.nearby(&self.id)?.name));
         all.extend(theirs.map(|name| (name, "<device>")));
         drop(found);
+        let speakers = lock(&self.speakers);
+        all.extend(speakers.values().filter_map(|(f, _)| Some((f.cast()?.name, "<device>"))));
+        drop(speakers);
         all.extend(self.host.names());
         all.retain(|(name, _)| !name.trim().is_empty());
         all
@@ -647,7 +670,7 @@ impl Connect {
 
     // -- the others
 
-    /// Devices to play on: this account's own, and those that take guests ([`Peer::guest`]). A name that's empty isn't known.
+    /// Devices to play on: this account's own, and those that take guests ([`Peer::guest`]), then the Cast ones. A name that's empty isn't known.
     pub fn devices(&self) -> watch::Receiver<Arc<[Peer]>> {
         self.devices.subscribe()
     }
@@ -678,15 +701,22 @@ impl Connect {
             let browsing = if on && self.p.nearby { self.near.browse() } else { None };
             self.deaf.send_replace(on && self.p.nearby && browsing.is_none());
             loop {
-                let heard = async {
-                    match &browsing {
-                        Some(b) => b.recv_async().await.ok(),
-                        None => std::future::pending().await,
+                let heard = |which: usize| {
+                    let browsing = &browsing;
+                    async move {
+                        match browsing {
+                            Some(b) => b[which].recv_async().await.ok(),
+                            None => std::future::pending().await,
+                        }
                     }
                 };
                 tokio::select! {
-                    event = heard => match event {
-                        Some(event) => near::read(event).into_iter().for_each(|h| self.hear(h)),
+                    event = heard(0) => match event {
+                        Some(event) => near::read(event).into_iter().for_each(|h| self.hear(&self.found, h)),
+                        None => break,
+                    },
+                    event = heard(1) => match event {
+                        Some(event) => near::read(event).into_iter().for_each(|h| self.hear(&self.speakers, h)),
                         None => break,
                     },
                     r = looking.changed() => if r.is_err() { return } else { break },
@@ -703,15 +733,16 @@ impl Connect {
             if browsing.is_some() {
                 self.near.stop_browsing();
                 lock(&self.found).clear();
+                lock(&self.speakers).clear();
                 self.judge();
             }
         }
     }
 
-    fn hear(&self, heard: Heard) {
+    fn hear(&self, among: &Mutex<BTreeMap<String, (Found, Scopes)>>, heard: Heard) {
         match heard {
-            Heard::Is(name, found, scopes) => drop(lock(&self.found).insert(name, (found, scopes))),
-            Heard::Gone(name) => drop(lock(&self.found).remove(&name)),
+            Heard::Is(name, found, scopes) => drop(lock(among).insert(name, (found, scopes))),
+            Heard::Gone(name) => drop(lock(among).remove(&name)),
         }
         self.judge();
     }
@@ -721,9 +752,15 @@ impl Connect {
         let tag = self.posture.borrow().account().map(AccountKey::tag);
         let found = lock(&self.found);
         let around = found.values().filter_map(|(f, _)| Some(f.nearby(&self.id)?.id)).collect();
-        let devices = found.values().filter_map(|(f, s)| Some(reachable(f.device(&self.id, tag.as_deref())?, s)));
-        let (devices, _) = listed(devices.collect(), vec![], &[], |a, b| a.cmp(b));
-        drop(found);
+        let devices = found.values().filter_map(|(f, _)| f.device(&self.id, tag.as_deref())).collect();
+        let speakers = lock(&self.speakers);
+        let cast: Vec<_> = speakers.values().filter_map(|(f, _)| f.cast()).filter(|_| tag.is_some()).collect();
+        let here = if cast.is_empty() { vec![] } else { own_addresses() };
+        let (mut devices, cast) = listed(devices, cast, &here, |a, b| a.cmp(b));
+        devices.extend(cast);
+        let scopes: Scopes = found.values().chain(speakers.values()).flat_map(|(_, s)| s.iter().copied()).collect();
+        let devices: Vec<_> = devices.into_iter().map(|p| reachable(p, &scopes)).collect();
+        drop((found, speakers));
         self.around.send_if_modified(|a| std::mem::replace(a, around) != *a);
         let devices: Arc<[Peer]> = devices.into();
         self.devices.send_if_modified(|d| std::mem::replace(d, devices.clone()) != devices);
@@ -735,7 +772,13 @@ impl Connect {
         let said = other.txt(&other.posture.borrow());
         let txt = said.into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
         let found = Found { txt, addresses: vec![std::net::Ipv4Addr::LOCALHOST.into()], port: other.port() };
-        self.hear(Heard::Is(other.id.clone(), found, vec![]));
+        self.hear(&self.found, Heard::Is(other.id.clone(), found, vec![]));
+    }
+
+    /// The same for a Cast device, or a pretend one.
+    #[cfg(any(test, feature = "testing"))]
+    pub fn meet_speaker(&self, found: Found) {
+        self.hear(&self.speakers, Heard::Is(format!("{:?}", found.txt), found, vec![]));
     }
 
     /// As if `other`'s code had been compared before.
@@ -1139,6 +1182,12 @@ fn reachable(mut peer: Peer, scopes: &Scopes) -> Peer {
     peer
 }
 
+/// This computer's, on every network it's on.
+fn own_addresses() -> Vec<String> {
+    let all = if_addrs::get_if_addrs().inspect_err(|e| log::warn!("this computer's addresses can't be read: {e}"));
+    all.unwrap_or_default().iter().map(|i| i.ip().to_string()).collect()
+}
+
 /// A new key pair. Not every 32 bytes are one.
 fn fresh() -> Identity {
     loop {
@@ -1149,7 +1198,7 @@ fn fresh() -> Identity {
 }
 
 /// An address as [`Peer::hosts`] has it, which may name its network's number after a `%`.
-fn address(host: &str, port: i32) -> Option<SocketAddr> {
+pub(crate) fn address(host: &str, port: i32) -> Option<SocketAddr> {
     let port = u16::try_from(port).ok()?;
     match host.split_once('%') {
         Some((ip, scope)) => Some(SocketAddrV6::new(ip.parse().ok()?, port, 0, scope.parse().ok()?).into()),
@@ -1158,7 +1207,7 @@ fn address(host: &str, port: i32) -> Option<SocketAddr> {
 }
 
 /// On every address, or only this computer's own. If the port that was chosen is taken, any that's free: better than none.
-async fn bind(nearby: bool, fixed: Option<u16>) -> Option<TcpListener> {
+pub(crate) async fn bind(nearby: bool, fixed: Option<u16>) -> Option<TcpListener> {
     let hosts: &[&str] = if nearby { &["[::]", "0.0.0.0"] } else { &["127.0.0.1"] };
     for port in fixed.into_iter().chain([0]) {
         for host in hosts {

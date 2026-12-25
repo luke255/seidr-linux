@@ -264,7 +264,9 @@ impl Listening {
         let stopped = self.stopped(at);
         let (queue, sound) = (&self.p.queue, &self.p.sound);
         // What plays on another device is that one's to tell, and a queue that's still somebody else's isn't theirs.
-        let elsewhere = !std::ptr::addr_eq(Arc::as_ptr(&queue.player()), Arc::as_ptr(sound));
+        // But a Cast device plays this one's, and can't tell.
+        let through = self.p.connect.casts_to();
+        let elsewhere = through.is_none() && !std::ptr::addr_eq(Arc::as_ptr(&queue.player()), Arc::as_ptr(sound));
         if idle || elsewhere || !is_same(queue.client().as_ref().map(|c| c.who()), Some(who)) {
             return Some(stopped);
         }
@@ -274,7 +276,10 @@ impl Listening {
         let position = queue.spot().filter(|s| s.key == entry.key).map_or(0, |s| ms(s.at));
         let state = if shown.playing { PLAY } else { PAUSE };
         Some(DeviceStatus {
-            output: sound.output_kind().borrow().map(|kind| Output { kind: kind.into(), name: None }),
+            output: match through {
+                Some(p) => Some(Output { kind: p.kind, name: Some(p.name) }),
+                None => sound.output_kind().borrow().map(|kind| Output { kind: kind.into(), name: None }),
+            },
             song: Some(entry.song_id.clone()),
             playlist: entry.ctx_playlist.clone(),
             state: state.into(),

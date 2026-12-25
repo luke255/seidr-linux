@@ -21,6 +21,7 @@ use tokio::sync::{Notify, mpsc, oneshot, watch};
 
 use super::wire::{Ear, Mouth, Trouble};
 use super::{Connect, Dialled, READ, Say, random, reachable, uuid};
+use crate::cast::Cast;
 use crate::clock::boottime;
 use crate::db::Store;
 use crate::queue::{Handed, Whose};
@@ -65,8 +66,10 @@ struct Casting {
 #[derive(Default)]
 pub(super) struct Away {
     link: Mutex<Option<Arc<Link>>>,
+    /// The Cast device it plays on. Never at the same time as `link`.
+    pub(super) cast: Mutex<Option<Arc<Cast>>>,
     /// Where the music plays, if that isn't here.
-    active: watch::Sender<Option<Peer>>,
+    pub(super) active: watch::Sender<Option<Peer>>,
     connecting: watch::Sender<Option<String>>,
     /// The music's on its way from one device to another.
     moving: AtomicBool,
@@ -215,8 +218,9 @@ impl Connect {
         self.link().is_some_and(|l| l.version >= OWN)
     }
 
+    /// It was sent somewhere: another Seiðr, or a Cast device.
     pub(crate) fn has_link(&self) -> bool {
-        self.link().is_some()
+        self.link().is_some() || self.cast().is_some()
     }
 
     pub(crate) fn is_moving(&self) -> bool {
@@ -273,6 +277,7 @@ impl Connect {
             if let Some(link) = now {
                 self.bring_back(&link, true, true).await;
             }
+            self.end_cast(true);
             match (shown, &own) {
                 (Some(own), _) => drop(own.take(true)),
                 (None, Some(own)) => own.chose(),
@@ -289,6 +294,9 @@ impl Connect {
             return Moved::Not(None);
         }
         self.away.connecting.send_replace(Some(to.id.clone()));
+        if to.cast {
+            return self.cast_on(to).await;
+        }
         // Everyone in it goes along.
         let company = match (shown, &sharing) {
             (Some(own), _) => own.members(),
@@ -310,7 +318,7 @@ impl Connect {
                 if let Some(sharing) = &sharing {
                     sharing.move_to(goes.as_deref());
                 }
-                self.p.queue.handed()
+                self.let_go_of_cast().unwrap_or_else(|| self.p.queue.handed())
             }
         };
         self.p.sound.pause(How::Fade);
@@ -333,7 +341,7 @@ impl Connect {
 
     /// Ends the session `link` is for, which carries on at the device `to`: how it's to carry on there. With the line
     /// down it's dialled again first, or it would go on playing.
-    async fn let_go_of(self: &Arc<Self>, link: &Arc<Link>, to: Option<String>) -> Option<Handed> {
+    pub(super) async fn let_go_of(self: &Arc<Self>, link: &Arc<Link>, to: Option<String>) -> Option<Handed> {
         let again = if link.is_gone() {
             let peer = self.whereabouts(&link.peer);
             match self.open(&peer, link.session.clone(), true, vec![]).await {
@@ -386,6 +394,7 @@ impl Connect {
         if let Some(link) = self.link() {
             self.bring_back(&link, false, false).await;
         }
+        self.end_cast(false);
         self.p.sound.pause(How::Fade);
     }
 
@@ -424,17 +433,24 @@ impl Connect {
 
     /// Stops controlling `link`. The queue comes back here as `with`, or as it was when it was sent.
     fn drop_link(&self, link: &Arc<Link>, with: Option<Handed>) {
+        if self.forget_link(link) {
+            self.p.queue.come_back(with);
+            self.away.active.send_replace(None);
+        }
+    }
+
+    /// The same, with its queue going elsewhere. False if it wasn't the one any more.
+    pub(super) fn forget_link(&self, link: &Arc<Link>) -> bool {
         let was = {
             let mut now = lock(&self.away.link);
             now.take_if(|l| Arc::ptr_eq(l, link))
         };
         if was.is_some() {
-            self.p.queue.come_back(with);
-            self.away.active.send_replace(None);
             self.p.prefs.set(Store::Device, CASTING, None);
             self.mirror_company(vec![], vec![]);
         }
         link.hang_up();
+        was.is_some()
     }
 
     // -- the line
@@ -850,6 +866,7 @@ impl Connect {
     /// Somebody else is coming in, or they're signing out: what plays elsewhere stops, and its queue's theirs here again,
     /// paused, so it's kept with the rest.
     pub(super) async fn leave_away(self: &Arc<Self>) {
+        self.hush_cast().await;
         let Some(link) = self.link() else { return };
         let handed = if link.is_gone() {
             let let_go = self.let_go_of(&link, None);

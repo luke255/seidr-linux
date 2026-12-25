@@ -137,6 +137,14 @@ impl Queue {
         })
     }
 
+    /// The same, from a player that says at once which song it's on, as a Cast device's does: what's heard of it in the
+    /// background may be a skip behind.
+    pub(crate) fn handed_now(&self) -> Option<Handed> {
+        lock(&self.inside).going = None;
+        self.look();
+        self.handed()
+    }
+
     /// This computer's own while another's is shown, as [`Queue::handed`]; else the one that's here.
     pub(crate) fn at_home(&self) -> Option<Handed> {
         let i = lock(&self.inside);
@@ -266,6 +274,18 @@ impl Queue {
             };
             ((), self.start_over(i, from, play))
         });
+    }
+
+    /// `handed` plays through `player`, which is given it as this computer's own would be.
+    pub(crate) fn play_through(&self, player: Arc<dyn Player>, handed: &Handed) {
+        let theirs = Theirs {
+            entries: handed.entries.clone().into(),
+            at: i32::try_from(handed.at).unwrap_or(0),
+            shuffle: Some(handed.shuffle),
+            repeat: handed.repeat,
+        };
+        self.go_away(player, theirs, Whose::Sent);
+        self.change(|i, _| ((), self.start_over(i, handed.from, handed.play)));
     }
 
     /// `handed` is this computer's queue now, whatever it had.
