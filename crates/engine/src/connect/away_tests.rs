@@ -3,12 +3,15 @@
 use std::collections::HashSet;
 
 use seidr_core::connect::RemoteOp;
+use seidr_core::connect::message::{QueueEntry, READY, State};
 use seidr_core::queue::Context;
 use seidr_core::server::model::Song;
 
 use super::away::Moved;
 use super::tests::{Device, answer, device, silence};
 use super::*;
+use crate::queue::Whose;
+use crate::remote::Remote;
 use crate::sound::Player;
 use crate::testing::{Answer, Asked, Server, until};
 
@@ -309,4 +312,28 @@ async fn a_strangers_device_is_asked_about_once() {
     assert_eq!(a.connect.play_on(None).await, Moved::Done);
     b.left().await;
     assert_eq!(a.connect.play_on(Some(peer)).await, Moved::Done);
+}
+
+/// Whoever changes the queue next may be the first to see that the other device has gone on.
+// CON-049
+#[tokio::test(flavor = "multi_thread")]
+async fn what_it_has_gone_on_to_is_shown_whoever_sees_it_first() {
+    let a = device("a");
+    let ids: String = ('a'..='z').collect();
+    let entry = |id: char| QueueEntry { duration: 100, ..QueueEntry::new(format!("{id}|1"), id, id) };
+    let said = State {
+        queue: Some(ids.chars().map(entry).collect()),
+        play_when_ready: true,
+        playback_state: READY,
+        ..State::default()
+    };
+    let remote = Arc::new(Remote::new(Box::new(|_, _| Some(1)), Duration::from_secs(60), false));
+    remote.heard(said);
+    a.queue.go_away(remote.clone(), remote.as_said(), Whose::Own);
+    for id in ids.chars().skip(1) {
+        remote.next();
+        // Nothing to take out.
+        assert!(!a.queue.remove("none"));
+        until("shown", || current(&a) == id.to_string()).await;
+    }
 }
