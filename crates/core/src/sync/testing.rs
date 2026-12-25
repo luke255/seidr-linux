@@ -307,6 +307,11 @@ struct Rows {
     /// Owner, pool, source, track.
     claims: BTreeSet<(String, String, String, String)>,
     downloads: Vec<(String, Download)>,
+    held: BTreeMap<String, Held>,
+    /// Owner, track, when.
+    lost: Vec<(String, String, i64)>,
+    /// Owner, source, track.
+    by_hand: BTreeSet<(String, String, String)>,
 }
 
 /// In memory, and as simple as can be.
@@ -334,6 +339,12 @@ pub struct FakeStore {
 }
 
 impl FakeStore {
+    /// The person takes `songs` out of `source` themselves.
+    pub fn take_out(&self, source: &str, songs: &str) {
+        let marks = songs.split(' ').map(|s| (self.owner.clone(), source.into(), s.into()));
+        self.rows().by_hand.extend(marks);
+    }
+
     fn rows(&self) -> MutexGuard<'_, Rows> {
         lock(&self.home.0)
     }
@@ -448,6 +459,41 @@ impl SyncStore for FakeStore {
         let mut r = self.rows();
         r.claims.retain(|c| c.0 != self.owner || c.2 != source);
         r.sources.retain(|(o, s)| *o != self.owner || s.id != source);
+        Ok(())
+    }
+
+    fn held(&self) -> Result<Option<Held>, StoreError> {
+        Ok(self.rows().held.get(&self.owner).cloned())
+    }
+
+    fn set_held(&self, held: Option<&Held>) -> Result<(), StoreError> {
+        let mut r = self.rows();
+        match held {
+            Some(h) => r.held.insert(self.owner.clone(), h.clone()),
+            None => r.held.remove(&self.owner),
+        };
+        Ok(())
+    }
+
+    fn lost_since(&self, since: i64) -> Result<HashSet<String>, StoreError> {
+        Ok(self.rows().lost.iter().filter(|l| l.0 == self.owner && l.2 >= since).map(|l| l.1.clone()).collect())
+    }
+
+    fn note_lost(&self, songs: &BTreeSet<String>, now: i64, since: i64) -> Result<(), StoreError> {
+        let mut r = self.rows();
+        r.lost.retain(|l| l.2 >= since);
+        r.lost.extend(songs.iter().map(|s| (self.owner.clone(), s.clone(), now)));
+        Ok(())
+    }
+
+    fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError> {
+        let r = self.rows();
+        Ok(r.by_hand.iter().filter(|b| b.0 == self.owner && b.1 == source).map(|b| b.2.clone()).collect())
+    }
+
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>) -> Result<(), StoreError> {
+        let done = |s: &String| s.is_empty() || songs.contains(s);
+        self.rows().by_hand.retain(|b| b.0 != self.owner || b.1 != source || !done(&b.2));
         Ok(())
     }
 }

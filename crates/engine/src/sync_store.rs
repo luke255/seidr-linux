@@ -4,12 +4,12 @@
 //! Sources, claims, edits and versions are one person's (`owner`, an account's id). Downloads are a server's (`pool`),
 //! whoever wants them. **What's deleted goes by [`PoolStore::claimed`], which looks at everyone's claims in the pool.**
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, Params, Row, Transaction, params};
 use seidr_core::sync::{
-    ClaimChange, Doomed, Download, DownloadState, FetchRecord, Gone, PoolStore, ServerTrack, Source, SourceType,
-    StoreError, SyncStore,
+    Answer, ClaimChange, Doomed, Download, DownloadState, FetchRecord, Gone, Held, PoolStore, ServerTrack, Source,
+    SourceType, StoreError, SyncStore,
 };
 
 use crate::db::Db;
@@ -80,6 +80,36 @@ CREATE TABLE playlist_version (
 ) STRICT;
 CREATE INDEX playlist_version_by_playlist ON playlist_version (owner, playlist_id);
 ";
+
+/// `held_deletion`: what a pass wants to know before it takes most of somebody's songs. `sync_lost`: songs that went without
+/// asking. `by_hand`: songs somebody took out of a source here (an empty id is all of it). `signed_out`: accounts whose
+/// downloads are to go, in case Seiðr's stopped before they have.
+pub(crate) const SCHEMA_2: &str = "
+CREATE TABLE held_deletion (
+    owner TEXT PRIMARY KEY,
+    songs TEXT NOT NULL,
+    sources TEXT NOT NULL,
+    since INTEGER NOT NULL,
+    answer TEXT CHECK (answer IN ('delete', 'keep')),
+    answered_at INTEGER
+) STRICT, WITHOUT ROWID;
+CREATE TABLE sync_lost (
+    owner TEXT NOT NULL,
+    track_id TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    PRIMARY KEY (owner, track_id)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE by_hand (
+    owner TEXT NOT NULL,
+    source_id TEXT NOT NULL,
+    track_id TEXT NOT NULL,
+    at INTEGER NOT NULL,
+    PRIMARY KEY (owner, source_id, track_id)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE signed_out (owner TEXT PRIMARY KEY) STRICT, WITHOUT ROWID;
+";
+
+const DAY_MS: i64 = 24 * 60 * 60 * 1000;
 
 fn failed(e: rusqlite::Error) -> StoreError {
     StoreError(format!("database: {e}"))
@@ -174,6 +204,12 @@ impl Pool {
             .with(|c| c.execute(sql, params![state.as_str(), error, now, self.pool, track]))
             .map(drop)
             .map_err(failed)
+    }
+
+    /// Its file has gone, and nobody asked for that.
+    pub fn fetch_again(&self, track: &str) -> Result<(), StoreError> {
+        let sql = "UPDATE download SET state = 'queued', path = NULL, bytes_done = 0 WHERE pool = ? AND track_id = ?";
+        self.db.with(|c| c.execute(sql, [&self.pool, track])).map(drop).map_err(failed)
     }
 
     pub fn set_progress(&self, track: &str, bytes: i64) -> Result<(), StoreError> {
@@ -290,23 +326,31 @@ impl PoolStore for Account {
     }
 }
 
+const SOURCE: &str =
+    "SELECT id, type, server_id, name, changed, enabled, last_full_fetch, cover_art FROM offline_source";
+
+fn source(r: &Row<'_>) -> rusqlite::Result<Source> {
+    Ok(Source {
+        id: r.get(0)?,
+        kind: SourceType::of(&r.get::<_, String>(1)?),
+        server_id: r.get(2)?,
+        name: r.get(3)?,
+        changed: r.get(4)?,
+        enabled: r.get(5)?,
+        last_full_fetch: r.get(6)?,
+        cover_art: r.get(7)?,
+    })
+}
+
+/// Everybody's from one server.
+pub(crate) fn sources_of(db: &Db, pool: &str) -> Result<Vec<Source>, StoreError> {
+    db.with(|c| all(c, &format!("{SOURCE} WHERE pool = ?"), [pool], source)).map_err(failed)
+}
+
 impl SyncStore for Account {
     fn sources(&self) -> Result<Vec<Source>, StoreError> {
-        let sql = "SELECT id, type, server_id, name, changed, enabled, last_full_fetch, cover_art
-            FROM offline_source WHERE owner = ? ORDER BY rowid";
-        let read = |r: &Row<'_>| {
-            Ok(Source {
-                id: r.get(0)?,
-                kind: SourceType::of(&r.get::<_, String>(1)?),
-                server_id: r.get(2)?,
-                name: r.get(3)?,
-                changed: r.get(4)?,
-                enabled: r.get(5)?,
-                last_full_fetch: r.get(6)?,
-                cover_art: r.get(7)?,
-            })
-        };
-        self.db().with(|c| all(c, sql, [&self.owner], read)).map_err(failed)
+        let sql = format!("{SOURCE} WHERE owner = ? ORDER BY rowid");
+        self.db().with(|c| all(c, &sql, [&self.owner], source)).map_err(failed)
     }
 
     fn claims(&self, source: &str) -> Result<HashSet<String>, StoreError> {
@@ -374,7 +418,91 @@ impl SyncStore for Account {
         whole(self.db(), |tx| {
             // By name, rather than counting on the foreign key.
             tx.execute("DELETE FROM claim WHERE owner = ? AND source_id = ?", [&self.owner, source])?;
+            tx.execute("DELETE FROM by_hand WHERE owner = ? AND source_id = ?", [&self.owner, source])?;
             tx.execute("DELETE FROM offline_source WHERE owner = ? AND id = ?", [&self.owner, source]).map(drop)
+        })
+    }
+
+    fn held(&self) -> Result<Option<Held>, StoreError> {
+        let sql = "SELECT songs, sources, since, answer, answered_at FROM held_deletion WHERE owner = ?";
+        let lines = |s: String| s.lines().map(String::from).collect::<Vec<_>>();
+        let read = |r: &Row<'_>| {
+            let answer = match r.get::<_, Option<String>>(3)?.as_deref() {
+                Some("delete") => Some(Answer::Delete),
+                Some(_) => Some(Answer::Keep),
+                None => None,
+            };
+            Ok(Held {
+                songs: lines(r.get(0)?).into_iter().collect(),
+                from: lines(r.get(1)?),
+                since: r.get(2)?,
+                answer: answer.zip(r.get(4)?),
+            })
+        };
+        self.db().with(|c| c.query_row(sql, [&self.owner], read).optional()).map_err(failed)
+    }
+
+    fn set_held(&self, held: Option<&Held>) -> Result<(), StoreError> {
+        let sql = "INSERT OR REPLACE INTO held_deletion VALUES (?, ?, ?, ?, ?, ?)";
+        self.db()
+            .with(|c| match held {
+                None => c.execute("DELETE FROM held_deletion WHERE owner = ?", [&self.owner]),
+                Some(h) => {
+                    let songs = h.songs.iter().map(String::as_str).collect::<Vec<_>>().join("\n");
+                    let from = h.from.iter().map(|n| n.replace('\n', " ")).collect::<Vec<_>>().join("\n");
+                    let answer = h.answer.map(|(a, _)| if a == Answer::Delete { "delete" } else { "keep" });
+                    let at = h.answer.map(|(_, at)| at);
+                    c.execute(sql, params![self.owner, songs, from, h.since, answer, at])
+                }
+            })
+            .map(drop)
+            .map_err(failed)
+    }
+
+    fn lost_since(&self, since: i64) -> Result<HashSet<String>, StoreError> {
+        let sql = "SELECT track_id FROM sync_lost WHERE owner = ? AND at >= ?";
+        self.db().with(|c| all(c, sql, params![self.owner, since], |r| r.get(0))).map_err(failed)
+    }
+
+    fn note_lost(&self, songs: &BTreeSet<String>, now: i64, since: i64) -> Result<(), StoreError> {
+        whole(self.db(), |tx| {
+            tx.execute("DELETE FROM sync_lost WHERE at < ?", [since])?;
+            let mut s = tx.prepare_cached("INSERT OR REPLACE INTO sync_lost VALUES (?, ?, ?)")?;
+            songs.iter().try_for_each(|t| s.execute(params![self.owner, t, now]).map(drop))
+        })
+    }
+
+    fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError> {
+        // An edit can wait a long time for the server. A mark on a whole source says too much to last.
+        let sql = "SELECT track_id FROM by_hand WHERE owner = ? AND source_id = ?
+            AND at > ? - CASE track_id WHEN '' THEN ? ELSE ? END";
+        let with = params![self.owner, source, crate::clock::now_ms(), DAY_MS, 30 * DAY_MS];
+        self.db().with(|c| all(c, sql, with, |r| r.get(0))).map_err(failed)
+    }
+
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>) -> Result<(), StoreError> {
+        whole(self.db(), |tx| {
+            let sql = "DELETE FROM by_hand WHERE owner = ? AND source_id = ? AND track_id = ?";
+            let mut s = tx.prepare_cached(sql)?;
+            s.execute([&self.owner, source, ""])?;
+            songs.iter().try_for_each(|t| s.execute([&self.owner, source, t]).map(drop))
+        })
+    }
+}
+
+impl Account {
+    /// The person has taken `songs` out of `source` here, so a sync that lets go of them needn't ask. **Every edit made on this
+    /// computer says so**, or taking out enough of them brings up the question about a server that has lost its music.
+    /// `None`: they changed what the whole list is (a smart playlist's rules, an earlier version put back).
+    pub fn took_out(&self, source: &str, songs: Option<&[String]>) -> Result<(), StoreError> {
+        let whole_list = [String::new()];
+        whole(self.db(), |tx| {
+            let mut s = tx.prepare_cached("INSERT OR REPLACE INTO by_hand VALUES (?, ?, ?, ?)")?;
+            let now = crate::clock::now_ms();
+            songs
+                .unwrap_or(&whole_list)
+                .iter()
+                .try_for_each(|t| s.execute(params![self.owner, source, t, now]).map(drop))
         })
     }
 }
@@ -389,9 +517,42 @@ pub fn owners(db: &Db) -> Result<Vec<String>, StoreError> {
 /// **Not for a login that couldn't be read**: that's nobody signing out.
 pub fn forget_owner(db: &Db, owner: &str) -> Result<(), StoreError> {
     whole(db, |tx| {
-        tx.execute("DELETE FROM claim WHERE owner = ?", [owner])?;
-        tx.execute("DELETE FROM offline_source WHERE owner = ?", [owner]).map(drop)
+        for table in ["claim", "offline_source", "held_deletion", "sync_lost", "by_hand", "signed_out"] {
+            tx.execute(&format!("DELETE FROM {table} WHERE owner = ?"), [owner])?;
+        }
+        Ok(())
     })
+}
+
+/// Every server there's a song from, or a row for one.
+pub fn pools(db: &Db) -> Result<Vec<String>, StoreError> {
+    db.with(|c| all(c, "SELECT DISTINCT pool FROM download", [], |r| r.get(0))).map_err(failed)
+}
+
+/// Up to `most` finished downloads from `pool`, any of them: their ids and sizes.
+pub fn sample(db: &Db, pool: &str, most: usize) -> Result<Vec<(String, u64)>, StoreError> {
+    let sql = "SELECT track_id, size FROM download WHERE pool = ? AND state = 'done' AND size > 0
+        ORDER BY random() LIMIT ?";
+    let read = |r: &Row<'_>| Ok((r.get(0)?, u64::try_from(r.get::<_, i64>(1)?).unwrap_or(0)));
+    db.with(|c| all(c, sql, params![pool, i64::try_from(most).unwrap_or(i64::MAX)], read)).map_err(failed)
+}
+
+/// Where each song that's here is, by server and song: a version that's being replaced too.
+pub(crate) fn paths(db: &Db) -> Result<Vec<(String, String, String)>, StoreError> {
+    let sql = "SELECT pool, track_id, path FROM download WHERE path IS NOT NULL";
+    db.with(|c| all(c, sql, [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))).map_err(failed)
+}
+
+/// Whatever failed gets another go, whoever it's for.
+pub fn retry_all_failed(db: &Db) -> Result<(), StoreError> {
+    db.with(|c| c.execute("UPDATE download SET state = 'queued', error = NULL WHERE state = 'failed'", []))
+        .map(drop)
+        .map_err(failed)
+}
+
+/// Accounts that have signed out, and may still have downloads here.
+pub fn signed_out(db: &Db) -> Result<Vec<String>, StoreError> {
+    db.with(|c| all(c, "SELECT owner FROM signed_out", [], |r| r.get(0))).map_err(failed)
 }
 
 /// What's still to download, oldest first, with its pool: whoever it's for, on every server.
@@ -475,6 +636,13 @@ impl Edits {
         };
         let rows: Vec<_> = self.db.with(|c| all(c, sql, [&self.owner], read)).map_err(failed)?;
         Ok(rows.into_iter().flatten().collect())
+    }
+
+    /// Those this version can't read as well.
+    pub fn count(&self) -> Result<usize, StoreError> {
+        let sql = "SELECT COUNT(*) FROM pending_edit WHERE owner = ?";
+        let n: i64 = self.db.with(|c| c.query_row(sql, [&self.owner], |r| r.get(0))).map_err(failed)?;
+        Ok(usize::try_from(n).unwrap_or(0))
     }
 
     pub fn done(&self, id: i64) -> Result<(), StoreError> {
@@ -745,6 +913,11 @@ mod tests {
         assert!(a.downloads().expect("reads").iter().map(|d| &d.track.id).eq(&songs));
         server.now().edit("p", Vec::clear);
         sync(&server, "luke", &a);
+        assert_eq!((count(&db, "claim"), a.held().expect("reads").expect("asked").songs.len()), (5000, 5000));
+        let agreed = Held { answer: Some((Answer::Delete, 0)), ..a.held().expect("reads").expect("asked") };
+        a.set_held(Some(&agreed)).expect("saved");
+        assert_eq!(a.held().expect("reads"), Some(agreed));
+        sync(&server, "luke", &a);
         assert_eq!((count(&db, "claim"), count(&db, "download"), count(&db, "offline_source")), (0, 0, 1));
     }
 
@@ -763,6 +936,33 @@ mod tests {
         db.with(|c| c.execute_batch("DROP TRIGGER stop")).expect("dropped");
         a.remove_source("playlist:p").expect("removed");
         assert_eq!((count(&db, "claim"), count(&db, "offline_source")), (0, 0));
+    }
+
+    #[test]
+    fn what_goes_unasked_and_what_was_done_here_are_remembered() {
+        let db = db();
+        let (luke, sam) = (Account::new(db.clone(), "main|luke", "main"), Account::new(db.clone(), "main|sam", "main"));
+        let songs = |s: &str| set(s).into_iter().collect::<BTreeSet<_>>();
+        luke.note_lost(&songs("a b"), 100, 0).expect("noted");
+        luke.note_lost(&songs("b c"), 200, 0).expect("noted");
+        assert_eq!(luke.lost_since(150).expect("reads"), set("b c"));
+        assert_eq!(sam.lost_since(0).expect("reads"), set(""));
+        sam.note_lost(&songs("z"), 300, 150).expect("noted");
+        assert_eq!(luke.lost_since(0).expect("reads"), set("b c"));
+
+        luke.took_out("playlist:p", Some(&["a".into(), "b".into()])).expect("noted");
+        luke.took_out("playlist:p", None).expect("noted");
+        luke.took_out("playlist:q", Some(&["a".into()])).expect("noted");
+        assert_eq!(luke.by_hand("playlist:p").expect("reads").len(), 3);
+        luke.by_hand_done("playlist:p", &songs("a")).expect("done");
+        assert_eq!(luke.by_hand("playlist:p").expect("reads"), set("b"));
+        assert_eq!(luke.by_hand("playlist:q").expect("reads"), set("a"));
+        // One about a whole list doesn't last.
+        luke.took_out("playlist:p", None).expect("noted");
+        db.with(|c| c.execute("UPDATE by_hand SET at = at - 90000000", [])).expect("aged");
+        assert_eq!(luke.by_hand("playlist:p").expect("reads"), set("b"));
+        forget_owner(&db, "main|luke").expect("forgotten");
+        assert_eq!((count(&db, "by_hand"), count(&db, "sync_lost")), (0, 1));
     }
 
     #[test]
@@ -855,14 +1055,28 @@ mod tests {
 
     /// A row or more in every table, as each version of the tables would have had them. A new version adds its own; the
     /// ones before stay as they are.
-    const FULL: [&str; 1] = ["
+    const FULL: [&str; 2] = [
+        "
         INSERT INTO offline_source VALUES ('main|o''neil', 'playlist:p', 'main', 'playlist', 'p', 'P', 'v1', 1, 5, 'c');
         INSERT INTO claim VALUES ('main|o''neil', 'playlist:p', 'a', 'main');
         INSERT INTO download VALUES
             ('main', 'a', 'done', '/a.flac', 9, 'flac', 9, NULL, 'A', 'B', 'C', 'al', 'ar', 'mf', 71, 6);
         INSERT INTO pending_edit VALUES (7, 'main|o''neil', 'p', 'remove', 'a', 3, NULL, 8);
         INSERT INTO playlist_version VALUES (4, 'main|o''neil', 'p', 'P', 'a', 1, 2, '{}');
-    "];
+    ",
+        "
+        INSERT INTO offline_source VALUES ('main|o''neil', 'playlist:p', 'main', 'playlist', 'p', 'P', 'v1', 1, 5, 'c');
+        INSERT INTO claim VALUES ('main|o''neil', 'playlist:p', 'a', 'main');
+        INSERT INTO download VALUES
+            ('main', 'a', 'done', '/a.flac', 9, 'flac', 9, NULL, 'A', 'B', 'C', 'al', 'ar', 'mf', 71, 6);
+        INSERT INTO pending_edit VALUES (7, 'main|o''neil', 'p', 'remove', 'a', 3, NULL, 8);
+        INSERT INTO playlist_version VALUES (4, 'main|o''neil', 'p', 'P', 'a', 1, 2, '{}');
+        INSERT INTO held_deletion VALUES ('main|o''neil', 'a', 'P', 1, 'keep', 2);
+        INSERT INTO sync_lost VALUES ('main|o''neil', 'b', 3);
+        INSERT INTO by_hand VALUES ('main|o''neil', 'playlist:p', 'a', 4);
+        INSERT INTO signed_out VALUES ('main|sam');
+    ",
+    ];
 
     #[test]
     fn every_older_database_opens_with_everything_in_it() {

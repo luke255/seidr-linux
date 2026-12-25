@@ -37,7 +37,7 @@ pub use stock::{Making, StockMaker};
 use crate::bus::{Bus, Change, Hook};
 use crate::clock::boottime;
 use crate::covers::Covers;
-use crate::db::{Prefs, Store, own};
+use crate::db::{Db, Prefs, Store, own};
 use crate::engine::Pace;
 use crate::listing::Listing;
 use crate::server::{Client, Clients, Seen};
@@ -78,6 +78,7 @@ pub(crate) struct Parts {
     pub covers: Arc<Covers>,
     pub status: Arc<ServerStatus>,
     pub bus: Arc<Bus>,
+    pub db: Db,
     pub prefs: Prefs,
     pub work: Worker,
     pub pace: Pace,

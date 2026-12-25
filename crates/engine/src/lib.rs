@@ -14,6 +14,7 @@ pub mod clock;
 pub mod cover_files;
 pub mod covers;
 pub mod db;
+pub mod downloads;
 mod engine;
 pub mod http;
 pub mod library;

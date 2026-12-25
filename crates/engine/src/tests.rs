@@ -217,7 +217,7 @@ async fn everything_changed() {
     let (mut syncs, mut changes) = (rig.engine.bus.syncs(), rig.engine.bus.changes());
     let lists = fake.server.count("getPlaylists");
     fake.say("refreshResource", r#"{"*":"*"}"#);
-    until("a listing", || fake.server.count("getPlaylists") == lists + 1).await;
+    until("a listing", || fake.server.count("getPlaylists") > lists).await;
     assert_eq!(all(&mut syncs).await, [SyncAsk::All]);
     assert_eq!(all(&mut changes).await, [Change::Music]);
     assert_eq!(ear.take(), ["music"]);

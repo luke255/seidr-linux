@@ -63,7 +63,11 @@ impl List {
             last_used = excluded.last_used, spelling = excluded.spelling";
         let row =
             params![a.id.id(), a.id.pool(), a.url, a.username, a.kid_of, a.guest, a.locked, a.last_used, a.spelling];
-        self.0.with(|c| c.execute(sql, row).map(drop))
+        self.0.with(|c| {
+            // They're back before their downloads have gone, and may keep them.
+            c.execute("DELETE FROM signed_out WHERE owner = ?", [a.id.id()])?;
+            c.execute(sql, row).map(drop)
+        })
     }
 
     /// All of them at once, and nobody's in use if it was one of them. What's theirs alone in the database goes too.
@@ -72,6 +76,8 @@ impl List {
             let tx = c.transaction()?;
             for id in going.iter().map(|a| a.id.id()) {
                 tx.execute("DELETE FROM account WHERE id = ?", [&id])?;
+                // Their downloads take longer, and must go even if Seiðr's stopped first.
+                tx.execute("INSERT OR IGNORE INTO signed_out VALUES (?)", [&id])?;
                 tx.execute("DELETE FROM pref WHERE store = 'device' AND key = ? AND value = ?", [IN_USE, &id])?;
                 tx.execute("DELETE FROM playlist_play WHERE user = ?", [&id])?;
                 // Not LIKE: a name can have a % in it.
@@ -91,9 +97,11 @@ impl List {
         self.0.with(|c| c.execute("INSERT OR REPLACE INTO server_address VALUES (?, ?)", [url_key, pool]).map(drop))
     }
 
-    /// Every pool there's ever been here.
+    /// Every pool there's ever been here. One with downloads counts whatever's happened to its address, or another server
+    /// would be taken for it, and its songs for that one's.
     pub fn pools(&self) -> Done<BTreeSet<String>> {
-        let sql = "SELECT pool FROM server_address UNION SELECT pool FROM account";
+        let sql = "SELECT pool FROM server_address UNION SELECT pool FROM account UNION SELECT pool FROM download
+            UNION SELECT pool FROM offline_source";
         self.0.with(|c| c.prepare(sql)?.query_map([], |r| r.get(0))?.collect())
     }
 
@@ -105,7 +113,8 @@ impl List {
             let was = device(&tx, MACHINE)?;
             let elsewhere = was.as_ref().is_some_and(|was| was != machine);
             if elsewhere {
-                // Whatever else is about the computer goes here as well: downloads (job B2), Connect's key (job C1).
+                // Whatever else is about the computer goes here as well: Connect's key (job C1). Downloads stay: whoever
+                // signs in to that server again has them (`pools`).
                 tx.execute_batch(
                     "DELETE FROM pref WHERE store = 'device'; DELETE FROM account; DELETE FROM server_address;",
                 )?;

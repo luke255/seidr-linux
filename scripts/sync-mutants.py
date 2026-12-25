@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Breaks sync on purpose, one way at a time, in a scratch copy, and checks that the made-up histories notice each. Run it after
-changing crates/core/src/sync or crates/engine/src/sync_store.rs. A few minutes. usage: sync-mutants.py [NAME…]"""
+changing crates/core/src/sync, or crates/engine/src/sync_store.rs or downloads/. A few minutes. usage: sync-mutants.py [NAME…]"""
 import os
 import pathlib
 import shutil
@@ -10,6 +10,7 @@ import sys
 root = pathlib.Path(__file__).resolve().parent.parent
 copy = root / "target/mutants"
 CORE, SQL = "crates/core/src/sync/", "crates/engine/src/sync_store.rs"
+LOADS = "crates/engine/src/downloads/"
 
 # Name, file, what to look for (there exactly once), what to put there.
 MUTANTS = [
@@ -19,7 +20,7 @@ MUTANTS = [
     ("gone-on-one-signal", CORE + "trust.rs", "!self.0.contains_key(&source.server_id) && *asked == FetchError::NotFound",
      "*asked != FetchError::Failed(String::new())"),
     ("album-gone-at-once", CORE + "engine.rs", 'Ok(_) => Outcome::Failed("album not-found was not repeatable".into()),',
-     "Ok(_) => Outcome::Gone(Gone::album(source, &first, &first).expect(\"gone\")),"),
+     "Ok(_) => Outcome::Gone(Vanished::album(source, &first, &first).expect(\"gone\")),"),
     ("error-is-gone", CORE + "trust.rs", "(*first == FetchError::NotFound && *second == FetchError::NotFound)",
      "(*first == FetchError::NotFound || *second == FetchError::NotFound)"),
     ("playing-ignored", CORE + "planner.rs", "} else if playing.contains(id) {", "} else if playing.contains(id) && row.path.is_none() {"),
@@ -34,7 +35,15 @@ MUTANTS = [
      "                    store.fetched(std::slice::from_ref(&record))?;\n                    records.push(record);"),
     ("rows-kept-as-done", SQL, "SET state = 'queued', bytes_done = 0 WHERE", "SET bytes_done = 0 WHERE"),
     ("gone-rows-come-back", CORE + "engine.rs", "claimed.contains(&r.track.id) && !again", "!again"),
+    ("never-asks", CORE + "ask.rs", "let most = going >= MANY && ", "let most = going > 100_000 && "),
+    ("agreed-to-more", CORE + "ask.rs", "Answer::Delete => covered,", "Answer::Delete => true,"),
+    ("lands-unwanted", LOADS + "run.rs", "now.filter(|_| wanted)", "now.filter(|_| wanted || true)"),
+    ("two-halves", LOADS + "fetch.rs", "n.of == of(row) && !n.version.is_empty()", "n.of.len() < 99"),
+    ("unplugged-is-empty", LOADS + "folders.rs", "if root == self.usual { private_dir(root).is_ok() } else { self.is_marked(root) }",
+     "root.exists() || private_dir(root).is_ok()"),
 ]
+# What the made-up histories don't come to has tests of its own.
+OTHERS = {CORE + "ask.rs": "sync::tests"}
 
 names = sys.argv[1:]
 todo = [m for m in MUTANTS if not names or m[0] in names]
@@ -69,7 +78,7 @@ for name, file, find, put in todo:
     if text.count(find) != 1:
         sys.exit(f"{name}: {find!r} is there {text.count(find)} times, not once: put the mutant right")
     path.write_text(text.replace(find, put))
-    caught, why = run("made_up_histories")
+    caught, why = run("downloads::" if file.startswith(LOADS) else OTHERS.get(file, "made_up_histories"))
     path.write_text(text)
     print(f"{'caught' if caught else 'MISSED'}  {name:26} {why}", flush=True)
     missed += [] if caught else [name]

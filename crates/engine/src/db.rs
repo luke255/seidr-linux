@@ -28,11 +28,13 @@ const MIGRATIONS: &[&str] = &[
     // 5: plays the server hasn't had yet (`scrobbles`): whose, and when it was, in ms.
     "CREATE TABLE pending_scrobble (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, song_id TEXT NOT NULL, time INTEGER NOT NULL);
      CREATE INDEX pending_scrobble_owner ON pending_scrobble (owner, time);",
+    // 6: asking before a sync deletes most of what somebody has, and who has signed out.
+    crate::sync_store::SCHEMA_2,
 ];
 
 /// The versions that changed sync's tables: its tests open a full database of each.
 #[cfg(test)]
-pub(crate) const SYNC_VERSIONS: [usize; 1] = [3];
+pub(crate) const SYNC_VERSIONS: [usize; 2] = [3, 6];
 
 #[derive(Debug)]
 pub enum DbError {

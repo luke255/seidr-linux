@@ -15,6 +15,7 @@ use crate::choices::Choices;
 use crate::cover_files::CoverFiles;
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
+use crate::downloads::{self, Downloads};
 use crate::http::{Http, Limits, system_tls};
 use crate::library::{self, Library, Plays, ToPlay};
 use crate::listing::Listing;
@@ -192,6 +193,8 @@ pub struct Engine {
     /// Covers for other programs.
     pub cover_files: Arc<CoverFiles>,
     pub db: Db,
+    /// Offline sync, and the songs that are here.
+    pub downloads: Arc<Downloads>,
     /// Even out volume.
     pub evenly: Arc<Evenly>,
     pub http: Arc<Http>,
@@ -276,6 +279,7 @@ impl Engine {
             covers: covers.clone(),
             status: status.clone(),
             bus: bus.clone(),
+            db: db.clone(),
             prefs: prefs.clone(),
             work: work.clone(),
             pace,
@@ -343,6 +347,28 @@ impl Engine {
         accounts.join(queue.clone());
         let scrobbles = Scrobbles::new(db.clone(), prefs.clone(), clients.clone(), work.clone(), pace);
         going.extend(scrobbles.start(&accounts, &sound, &queue, &bus));
+        let downloads = Downloads::new(
+            downloads::Parts {
+                db: db.clone(),
+                prefs: prefs.clone(),
+                clients: clients.clone(),
+                accounts: Arc::downgrade(&accounts),
+                queue: Arc::downgrade(&queue),
+                scrobbles: scrobbles.clone(),
+                library: library.clone(),
+                status: status.clone(),
+                bus: bus.clone(),
+                in_use: seat.in_use.subscribe(),
+                work: work.clone(),
+                pace,
+            },
+            &dirs.data,
+        );
+        sound.set_songs(downloads.clone());
+        covers.set_saved(downloads.clone());
+        // Listening before anybody arrives, whose first pass is asked for then.
+        going.extend(downloads.start());
+        accounts.join(downloads.clone());
         let sleep = SleepTimer::new(pace);
         going.push(sleep.start(&queue, &work));
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
@@ -355,6 +381,7 @@ impl Engine {
             plays,
             choices,
             db,
+            downloads,
             evenly,
             http,
             library,

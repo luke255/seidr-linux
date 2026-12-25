@@ -15,6 +15,7 @@ use crate::bus::LOVED;
 use crate::db::{Prefs, Store};
 use crate::server::Seen;
 use crate::session::Who;
+use crate::sync_store::Account;
 
 const STOCK_STARS: &str = "stock_stars";
 /// Tries at a list no love landed in the middle of.
@@ -258,6 +259,13 @@ impl Library {
     /// even if whoever asked stops waiting. A downloaded Loved follows.
     pub async fn set_loved(self: &Arc<Self>, song: &str, on: bool) -> Result<(), Error> {
         self.write(Thing::Song(song.to_owned()), on).await?;
+        if !on && let Some(id) = self.state().who.as_ref().and_then(Who::id) {
+            // Their own doing, so sync doesn't ask about it.
+            let account = Account::new(self.p.db.clone(), &id.id(), id.pool());
+            if let Err(e) = account.took_out(LOVED, Some(&[song.to_owned()])) {
+                log::warn!("a song unloved here isn't noted: {e}");
+            }
+        }
         self.p.bus.sync_source(LOVED);
         Ok(())
     }

@@ -10,6 +10,7 @@ pub mod changelog;
 pub mod connect;
 pub mod cover_cache;
 pub mod cover_id;
+pub mod downloads;
 pub mod events;
 pub mod find;
 pub mod format;

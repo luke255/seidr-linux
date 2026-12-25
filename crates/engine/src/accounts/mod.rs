@@ -502,6 +502,18 @@ impl Accounts {
         Some(Who::account(id.clone(), self.account(id)?.login(password)))
     }
 
+    /// The same, with the password fetched if the keyring's open already. It never asks for anything.
+    pub(crate) async fn who_quietly(&self, id: &AccountId) -> Option<Who> {
+        if *self.secrets.keyring().borrow() == Keyring::Open
+            && !lock(&self.passwords).contains_key(id)
+            && let Ok(Some(password)) = self.secrets.get(&login_name(id)).await
+            && self.account(id).is_some()
+        {
+            lock(&self.passwords).insert(id.clone(), password);
+        }
+        self.who(id)
+    }
+
     // -- the one way who's in use changes
 
     /// False: somebody has asked for something else since, or it can't be.
@@ -565,13 +577,7 @@ impl Accounts {
         let me = self.clone();
         let all = async move {
             for a in me.look().accounts.iter() {
-                if *me.secrets.keyring().borrow() == Keyring::Open
-                    && !lock(&me.passwords).contains_key(&a.id)
-                    && let Ok(Some(password)) = me.secrets.get(&login_name(&a.id)).await
-                {
-                    lock(&me.passwords).insert(a.id.clone(), password);
-                }
-                if let Some(who) = me.who(&a.id) {
+                if let Some(who) = me.who_quietly(&a.id).await {
                     me.refresh(&who).await;
                 }
             }
