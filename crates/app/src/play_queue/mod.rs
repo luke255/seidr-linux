@@ -23,6 +23,7 @@ use crate::{
         pictures::Size,
         play, songs,
     },
+    clean,
     sheets::Layer,
     widgets::{
         item::Item,
@@ -172,10 +173,12 @@ impl Page {
         let repeat = modes::repeat(|| edit(|q| q.cycle_repeat()));
         header.pack_end(&repeat);
         header.pack_end(&shuffle);
+        header.pack_end(&clean::button(window));
         page.shuffle.set(shuffle).ok();
         page.repeat.set(repeat).ok();
         let whole = adw::ToolbarView::builder().content(&stack).build();
         whole.add_top_bar(&header);
+        whole.add_top_bar(&clean::banner(window));
 
         page.make_rows();
         page.listen();

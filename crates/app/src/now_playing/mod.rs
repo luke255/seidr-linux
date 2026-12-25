@@ -28,7 +28,7 @@ use self::{awake::Awake, lyrics::Pane, place::Place, pulse::Pulse, rest::Rest, s
 use crate::{
     backend,
     browse::{Held, follow, go, pictures},
-    clock,
+    clean, clock,
     sheets::Layer,
     state::{Kind, State},
     theme::{self, ArtLook, TintedPage},
@@ -165,6 +165,7 @@ impl NowPlaying {
         over.set_label(tr!(player_playing_from));
         where_from.append(&over);
         where_from.append(&from);
+        where_from.append(&clean::pill(window));
         let header = adw::HeaderBar::builder().title_widget(&where_from).css_classes(["flat"]).build();
         header.pack_start(&close_button());
 

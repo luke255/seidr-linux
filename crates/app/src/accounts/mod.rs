@@ -7,6 +7,7 @@
 pub mod certificate;
 mod code;
 mod keyring;
+mod kids;
 mod lock;
 mod login;
 mod pad;
@@ -264,6 +265,7 @@ pub fn ask_who() {
     }
 }
 
+pub use login::words;
 pub use sign_out::ask as ask_to_sign_out;
 
 /// The Accounts part of Settings.
@@ -288,6 +290,9 @@ pub fn fill(preferences: &Rc<Preferences>, kind: Option<Kind>) {
             }
         });
         preferences.add(Part::Accounts, &ask, Shown::Always);
+    }
+    if kind == Some(Kind::GrownUp) {
+        kids::fill(preferences);
     }
 }
 

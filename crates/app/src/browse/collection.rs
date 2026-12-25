@@ -120,9 +120,9 @@ impl Collection {
         }
     }
 
-    /// Whether a kid's looking.
+    /// Whether a kid's looking, or the guest.
     pub fn kid(&self) -> bool {
-        self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Kid)
+        self.window.upgrade().and_then(|w| w.state().kind()).is_some_and(Kind::is_limited)
     }
 
     /// Whether all of it's here, whoever asked for it.

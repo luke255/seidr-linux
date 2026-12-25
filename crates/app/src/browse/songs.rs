@@ -18,7 +18,7 @@ use super::{
 };
 use crate::{
     accounts::picture,
-    backend, downloads,
+    backend, downloads, reports,
     state::Kind,
     widgets::{
         item::Item,
@@ -221,7 +221,7 @@ impl Songs {
 pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl Fn(&str) -> Option<Song> + 'static) {
     let actions = gio::SimpleActionGroup::new();
     let find = Rc::new(find);
-    let on = |name: &str, f: fn(&Window, &Song)| {
+    let on = |name: &str, f: Box<dyn Fn(&Window, &Song)>| {
         let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
         let (window, find) = (window.downgrade(), find.clone());
         action.connect_activate(move |_, key| {
@@ -232,8 +232,11 @@ pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl F
         });
         actions.add_action(&action);
     };
-    on("love", love);
-    on("queue", play::queue);
+    on("love", Box::new(love));
+    on("queue", Box::new(play::queue));
+    for (name, kind) in reports::actions() {
+        on(&name, Box::new(move |window, song| reports::toggle(window, kind, &song.id)));
+    }
     within.insert_action_group("song", Some(&actions));
 }
 
@@ -256,6 +259,9 @@ pub fn entries(window: &Window, song: &Song, key: &str) -> gio::Menu {
         add(tr!(menu_go_to_artist), "nav.open", &Route::Artist(id.clone()).to_string());
     }
     if let Some(entry) = picture::entry(window, song.cover_art.as_deref()) {
+        part.append_item(&entry);
+    }
+    if let Some(entry) = reports::entry(&song.id, key) {
         part.append_item(&entry);
     }
     part

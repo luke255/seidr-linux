@@ -206,9 +206,8 @@ pub struct Engine {
     /// Kids' rules, and clean mode.
     pub kids: Arc<Kids>,
     pub library: Arc<Library>,
-    /// Everything, unfiltered. Pages have `library`.
-    #[cfg_attr(not(test), allow(dead_code, reason = "sync's (job B1)"))]
-    pub(crate) listing: Arc<Listing>,
+    /// Everything, unfiltered: never to show somebody. Pages have `library`.
+    pub listing: Arc<Listing>,
     pub live: Live,
     /// How far lyrics are nudged.
     pub offsets: Arc<Offsets>,

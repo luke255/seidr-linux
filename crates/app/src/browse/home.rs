@@ -179,7 +179,7 @@ impl Home {
         let any = [&r.playlists, &r.starred, &r.shared, &r.new, &r.albums, &r.artists, &r.years]
             .iter()
             .any(|row| row.n_items() > 0);
-        let kid = self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Kid);
+        let kid = self.window.upgrade().and_then(|w| w.state().kind()).is_some_and(Kind::is_limited);
         match failed {
             _ if any => page.loader().ready(),
             Some(why) => page.loader().failed(why),

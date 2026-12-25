@@ -13,6 +13,8 @@
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-lyrics-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-playing-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-queue-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-shield-on-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-shield-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-trophy-symbolic.svg</file>
   </gresource>
 </gresources>

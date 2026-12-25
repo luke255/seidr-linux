@@ -13,6 +13,13 @@ pub enum Kind {
     Guest,
 }
 
+impl Kind {
+    /// Goes by the kids' rules: a kid, or the guest.
+    pub fn is_limited(self) -> bool {
+        self != Self::GrownUp
+    }
+}
+
 /// Whoever's using the app.
 #[derive(Clone, Debug, glib::Boxed)]
 #[boxed_type(name = "SeidrAccount", nullable)]

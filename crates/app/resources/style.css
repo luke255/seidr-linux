@@ -129,6 +129,24 @@ button.face .plus > * {
 .code-pad.off { opacity: 0.4; }
 .code-key { font-size: 1.6em; font-weight: normal; }
 .asking { padding: 24px; }
+/* Clean mode has a colour of its own: it's not to be left on by accident. */
+button.clean.on { color: var(--warning-color); }
+.clean-banner {
+  margin: 6px 12px;
+  padding: 10px 8px 10px 16px;
+  border-radius: 16px;
+  color: var(--warning-fg-color);
+  background-color: var(--warning-bg-color);
+}
+.clean-pill {
+  min-height: 0;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: smaller;
+  color: var(--warning-fg-color);
+  background-color: var(--warning-bg-color);
+}
 .ready-pill {
   padding: 6px 14px;
   border-radius: 9999px;
