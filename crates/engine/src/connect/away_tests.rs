@@ -151,7 +151,8 @@ async fn it_goes_back_to_a_line_thats_lost() {
     // Someone there has had enough.
     b.connect.disconnect();
     until("told", || a.connect.plays_on().borrow().is_none()).await;
-    assert!(a.connect.messages().borrow().starts_with("Disconnected"));
+    // Said a moment after the queue's back.
+    until("why", || a.connect.messages().borrow().starts_with("Disconnected")).await;
     assert_eq!((queued(&a), current(&a), a.queue.shown().playing), ("xyz".into(), "y".into(), false));
 }
 
