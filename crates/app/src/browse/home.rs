@@ -113,13 +113,14 @@ pub fn home(window: &Window) -> Page {
             }
         }
     };
-    let (a, b, c, d, e, f) = (
+    let (a, b, c, d, e, f, g) = (
         again(Home::playlists),
         again(Home::playlists),
         again(Home::playlists),
         again(Home::playlists),
         again(Home::starred),
         again(Home::years),
+        again(Home::playlists),
     );
     let going = &this.going;
     going.keep(follow(library.playlists(), move |_| a()));
@@ -128,6 +129,7 @@ pub fn home(window: &Window) -> Page {
     going.keep(follow(library.loved(), move |_| d()));
     going.keep(follow(library.stars(), move |_| e()));
     going.keep(follow(library.wrapped(), move |_| f()));
+    going.keep(follow(library.folders(), move |_| g()));
     collection::keep_fresh(&page, &this, |this| &this.going, Which::Home, None, load);
     page
 }
@@ -231,17 +233,20 @@ impl Home {
         let Ok(engine) = backend::engine() else { return };
         let library = &engine.library;
         let Some(all) = library.playlists().borrow().clone() else { return };
-        let (others, own): (Vec<_>, Vec<_>) = all.iter().cloned().partition(|p| library.is_others(p));
+        let folders = library.folders().borrow().clone();
+        // What's in a folder is on its page.
+        let top = all.iter().filter(|p| folders.parent(&p.id).is_none()).cloned();
+        let (others, own): (Vec<_>, Vec<_>) = top.partition(|p| library.is_others(p));
         // The guest account has none of its own, so theirs are everybody else's.
         let guest = self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Guest);
         let (first, second) = if guest { (others, vec![]) } else { (own, others) };
-        let (stock, played) = (line::built_in(library, guest), engine.plays.watch().borrow().clone());
+        let (stock, played) = (line::built_in(library, guest), folders.last_played(&engine.plays.watch().borrow()));
         let loved = library.loved().borrow().newest.clone();
         let built: Vec<_> = stock.keys().copied().collect();
         let lines = |playlists: &[_], built: &[_]| -> Vec<Line> {
             let sorted = PlaylistSort::Recent.sort(playlists, &played, built, loved.as_deref(), compare_names);
             let line = |l: &Listed| match l {
-                Listed::Server(p) => line::playlist(p, library.is_others(p)),
+                Listed::Server(p) => line::playlist(p, library.is_others(p), &folders),
                 Listed::BuiltIn(s) => line::stock(*s, stock[s]),
             };
             sorted.iter().take(MANY).map(line).collect()
@@ -257,12 +262,13 @@ impl Home {
         let library = &engine.library;
         let playlists = library.playlists().borrow().clone().unwrap_or_default();
         let (stock, stars) = (line::built_in(library, false), library.stars().borrow().clone());
+        let folders = library.folders().borrow().clone();
         let line = |what: &Starrable| match what {
             Starrable::Album(a) => Some(line::album(a, a.artist_line().to_owned())),
             Starrable::Artist(a) => Some(line::artist(a, tr!(search_kind_artist).to_owned())),
             // One that's hidden, or gone, isn't here either.
             Starrable::Playlist(id) => {
-                playlists.iter().find(|p| p.id == *id).map(|p| line::playlist(p, library.is_others(p)))
+                playlists.iter().find(|p| p.id == *id).map(|p| line::playlist(p, library.is_others(p), &folders))
             }
             Starrable::Stock(s) => stock.get(s).map(|count| line::stock(*s, *count)),
         };
@@ -273,7 +279,8 @@ impl Home {
 
     fn years(&self) {
         let Ok(engine) = backend::engine() else { return };
-        let lines: Vec<Line> = engine.library.past_years().iter().map(|w| line::playlist(&w.playlist, false)).collect();
+        let (years, folders) = (engine.library.past_years(), engine.library.folders().borrow().clone());
+        let lines: Vec<Line> = years.iter().map(|w| line::playlist(&w.playlist, false, &folders)).collect();
         line::refresh(&self.rows.years, &lines, Size::Card);
     }
 }

@@ -304,7 +304,7 @@ fn smart_rules() {
                 let problem = match got.problem(None) {
                     Some(smart::Problem::EmptyGroup) => json!("EMPTY_GROUP"),
                     Some(smart::Problem::BadLimit) => json!("BAD_LIMIT"),
-                    Some(smart::Problem::Blank) => panic!("{c}"),
+                    Some(smart::Problem::Blank(_)) => panic!("{c}"),
                     None => Value::Null,
                 };
                 assert_eq!(problem, c["problem"], "{c}");

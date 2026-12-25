@@ -17,6 +17,7 @@ mod edit;
 mod framing;
 #[cfg(feature = "gallery")]
 mod gallery;
+mod history;
 mod nav;
 mod now_playing;
 mod outside;
@@ -30,6 +31,7 @@ mod reports;
 mod screens;
 mod sheets;
 mod shortcuts;
+mod smart;
 mod state;
 mod tab_pane;
 mod theme;
@@ -57,7 +59,14 @@ fn main() -> glib::ExitCode {
     app.connect_startup(|app| {
         backend::start(app);
         app.add_action_entries([
-            gio::ActionEntry::builder("quit").activate(|app: &adw::Application, _, _| app.quit()).build(),
+            gio::ActionEntry::builder("quit")
+                .activate(|app: &adw::Application, _, _| {
+                    let asks = |window: gtk::Window| window.downcast::<window::Window>().is_ok_and(|w| w.asks_first());
+                    if !app.windows().into_iter().any(asks) {
+                        app.quit();
+                    }
+                })
+                .build(),
             // For notifications: they open the window if it's closed.
             gio::ActionEntry::builder("now-playing")
                 .activate(|app: &adw::Application, _, _| {

@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use gtk::{gio, prelude::*};
 use seidr_core::{
     cover_id,
+    folders::Tree,
     route::Route,
     server::model::{Album, Artist, Playlist, Song},
     stock::Stock,
@@ -97,12 +98,23 @@ pub fn songs(count: usize) -> String {
     tr!(library_songs, count = count)
 }
 
-/// `others`: whose it is goes first.
-pub fn playlist(p: &Playlist, others: bool) -> Line {
+pub fn playlists(count: usize) -> String {
+    tr!(folder_playlists, count = count)
+}
+
+/// What a playlist has in it: songs, or for a folder how many playlists, and songs too if it plays as one.
+pub fn contents(p: &Playlist, folders: &Tree) -> String {
+    let inside = if folders.is_folder(&p.id) { playlists(folders.children(&p.id).len()) } else { String::new() };
+    let all = if folders.is_plain(&p.id) { String::new() } else { songs(p.song_count as usize) };
+    dotted([inside.as_str(), &all])
+}
+
+/// `others`: whose it is goes first. Then the folders it's in.
+pub fn playlist(p: &Playlist, others: bool, folders: &Tree) -> Line {
     let by = p.owner.as_deref().filter(|_| others).map(|owner| tr!(library_by_owner, owner)).unwrap_or_default();
     Line {
-        subtitle: dotted([by.as_str(), &songs(p.song_count as usize)]),
-        cover: p.cover_art.clone(),
+        subtitle: dotted([by.as_str(), &folders.path(&p.id).unwrap_or_default(), &contents(p, folders)]),
+        cover: folders.cover(&p.id).or_else(|| p.cover_art.clone()),
         ..Line::opening(Route::Playlist(p.id.clone()), &p.name)
     }
 }
@@ -272,7 +284,10 @@ mod tests {
         assert_eq!((line.subtitle.as_str(), line.trailing.as_str()), ("A · L", "75:12"));
         assert_eq!(song("k".into(), &Song { duration: 0, ..s }, false).trailing, "");
         let p = Playlist { song_count: 1, owner: Some("bob".into()), ..Playlist::default() };
-        let said = seidr_i18n::in_language("en", || (playlist(&p, false).subtitle, playlist(&p, true).subtitle));
+        let said = seidr_i18n::in_language("en", || {
+            let none = Tree::default();
+            (playlist(&p, false, &none).subtitle, playlist(&p, true, &none).subtitle)
+        });
         assert_eq!((said.0.as_str(), said.1.as_str()), ("1 song", "by bob · 1 song"));
     }
 }

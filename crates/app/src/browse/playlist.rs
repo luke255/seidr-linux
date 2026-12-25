@@ -17,7 +17,7 @@ use seidr_core::{
         Error,
         model::{Playlist, Song},
     },
-    sort::{SongOrder, SongSort},
+    sort::{Listed, SongOrder, SongSort},
     star::Starrable,
     stock::Stock,
     sync::{Source, SourceType},
@@ -30,10 +30,16 @@ use super::{
     follow,
     line::{self, Line},
     orders::Orders,
+    pictures,
     play::From,
     songs,
 };
-use crate::{backend, edit, page::Page, window::Window};
+use crate::{
+    backend, edit,
+    page::Page,
+    widgets::{fit, item::Item, tiles},
+    window::Window,
+};
 
 struct PlaylistPage {
     id: String,
@@ -42,11 +48,16 @@ struct PlaylistPage {
     ordered: Cell<Option<SongOrder>>,
     shown: RefCell<Load<Playlist>>,
     rights: Cell<Rights>,
-    /// Its parts of the page's menu (deleting it is the last), and what they say.
+    /// Its parts of the page's menu (its earlier versions and deleting it are the last), and what they say.
     menu: gio::Menu,
     last: gio::Menu,
     entries: RefCell<Vec<(&'static str, &'static str)>>,
     shared: gio::SimpleAction,
+    combined: gio::SimpleAction,
+    /// A folder's playlists.
+    inside: gio::ListStore,
+    /// Library's Downloaded filter, there while it's on.
+    only: gtk::ToggleButton,
     moving: RefCell<Option<Moving>>,
     cancel: gtk::Button,
     done: gtk::Button,
@@ -82,16 +93,21 @@ pub fn playlist(window: &Window, id: &str) -> Page {
             last: gio::Menu::new(),
             entries: RefCell::default(),
             shared: gio::SimpleAction::new_stateful("share", None, &false.to_variant()),
-            moving: RefCell::default(),
-            cancel: gtk::Button::builder().label(tr!(common_cancel)).can_shrink(true).visible(false).build(),
-            done: gtk::Button::builder()
-                .label(tr!(playlist_done))
-                .can_shrink(true)
-                .css_classes(["suggested-action"])
-                .visible(false)
+            combined: gio::SimpleAction::new_stateful("combine", None, &false.to_variant()),
+            inside: gio::ListStore::new::<Item>(),
+            only: gtk::ToggleButton::builder()
+                .label(tr!(library_downloaded))
+                .css_classes(["filter"])
+                .halign(gtk::Align::Start)
+                .margin_start(8)
                 .build(),
+            moving: RefCell::default(),
+            cancel: fit::button(tr!(common_cancel), "window-close-symbolic"),
+            done: fit::button(tr!(playlist_done), "object-select-symbolic"),
         }
     });
+    this.done.add_css_class("suggested-action");
+    this.show_ways_out(false);
     this.listen(&page);
     this.orders.button.set_visible(false);
     this.base.hero.buttons.append(&this.orders.button);
@@ -106,6 +122,17 @@ pub fn playlist(window: &Window, id: &str) -> Page {
     let (order, look) = (again(PlaylistPage::list), again(PlaylistPage::say));
     this.base.going.keep(follow(engine.choices.watch(), move |_| order()));
     this.base.going.keep(follow(engine.library.pictures(), move |_| look()));
+    this.base.under.append(&this.only);
+    this.base.under.append(&tiles::new(tr!(library_tab_playlists), &this.inside));
+    window.state().bind_property("only-downloaded", &this.only, "active").sync_create().bidirectional().build();
+    window.state().bind_property("only-downloaded", &this.only, "visible").sync_create().build();
+    let (inside, whole) = (again(PlaylistPage::show_inside), again(PlaylistPage::all));
+    let (filtered, here, ordered) = (inside.clone(), inside.clone(), inside.clone());
+    this.only.connect_active_notify(move |_| filtered());
+    this.base.going.keep(follow(engine.library.folders(), move |_| whole()));
+    this.base.going.keep(follow(engine.library.playlists(), move |_| inside()));
+    this.base.going.keep(follow(engine.downloads.watch(), move |_| here()));
+    this.base.going.keep(follow(engine.choices.watch(), move |_| ordered()));
     collection::keep_fresh(&page, &this, |this| &this.base.going, Which::Other, Some(id.to_owned()), load);
     page
 }
@@ -169,18 +196,69 @@ impl PlaylistPage {
         }
     }
 
+    fn all(&self) {
+        self.say();
+        self.list();
+    }
+
+    fn is_plain(&self) -> bool {
+        backend::engine().is_ok_and(|e| e.library.folders().borrow().is_plain(&self.id))
+    }
+
+    /// A folder's playlists, in Library's order.
+    fn show_inside(&self) {
+        let Ok(engine) = backend::engine() else { return };
+        let library = &engine.library;
+        let folders = library.folders().borrow().clone();
+        self.base.under.set_visible(folders.is_folder(&self.id));
+        let all = library.playlists().borrow().clone().unwrap_or_default();
+        let inside: Vec<Playlist> =
+            all.iter().filter(|p| folders.parent(&p.id) == Some(self.id.as_str())).cloned().collect();
+        let (here, songs) = (engine.downloads.shown(), library.playlist_songs().borrow().clone());
+        let only = self.only.is_active();
+        let played = folders.last_played(&engine.plays.watch().borrow());
+        let sorted = engine.choices.now().playlists.sort(&inside, &played, &[], None, compare_names);
+        let lines: Vec<Line> = sorted
+            .into_iter()
+            .filter_map(|l| match l {
+                Listed::Server(p) => Some(p),
+                Listed::BuiltIn(_) => None,
+            })
+            .map(|p| {
+                let on = here.source(&SourceType::Playlist.source_id(&p.id)).is_some();
+                let whole = on || songs.get(&p.id).is_some_and(|ids| here.has_all(ids.iter()));
+                let subtitle = line::contents(&p, &folders);
+                Line { subtitle, here: whole, ..line::playlist(&p, false, &folders) }
+            })
+            .filter(|line| !only || line.here || folders.is_folder(line.opens.trim_start_matches("playlist:")))
+            .collect();
+        line::refresh(&self.inside, &lines, pictures::Size::Card);
+    }
+
     /// Everything but the songs.
     fn say(&self) {
         let (shown, Ok(engine)) = (self.shown.borrow(), backend::engine()) else { return };
         let Some(p) = shown.ready() else { return };
         let base = &self.base;
-        let Kind { others, smart, wrapped, folder: _ } = edit::kind(p);
+        let Kind { others, smart, wrapped, folder } = edit::kind(p);
+        let folders = engine.library.folders().borrow().clone();
+        let plain = folders.is_plain(&p.id);
         let pictures = engine.library.pictures().borrow().clone();
         let by = p.owner.as_deref().filter(|_| others).map(|owner| tr!(playlist_by_owner, owner)).unwrap_or_default();
         let [songs, approved, length] = collection::facts(p.song_count, &p.entry, p.duration, base.kid());
+        let [songs, approved, length] = if plain { <[String; 3]>::default() } else { [songs, approved, length] };
+        let path = folders.path(&p.id).unwrap_or_default();
+        let inside = line::playlists(folders.children(&p.id).len());
         let facts = [
             by.as_str(),
-            if smart { tr!(smart_badge) } else { "" },
+            &path,
+            if folder {
+                &inside
+            } else if smart {
+                tr!(smart_badge)
+            } else {
+                ""
+            },
             if !others && p.public { tr!(playlist_shared) } else { "" },
             &songs,
             &approved,
@@ -190,7 +268,7 @@ impl PlaylistPage {
         let own = p.cover_art.as_deref().filter(|_| pictures.own.contains(&p.id));
         let covers = match own {
             Some(own) => vec![own.to_owned()],
-            None => cover_id::mosaic(&p.entry, p.cover_art.as_deref()),
+            None => cover_id::mosaic(&p.entry, folders.cover(&p.id).or_else(|| p.cover_art.clone()).as_deref()),
         };
         base.picture(covers, own);
         let source = Source::new(SourceType::Playlist, &p.id, &p.name);
@@ -198,11 +276,13 @@ impl PlaylistPage {
         if !wrapped && *engine.library.can_star_playlists().borrow() {
             base.star(Starrable::Playlist(p.id.clone()));
         }
-        self.offer(p, &pictures);
+        base.set_plays(!plain);
+        self.combined.set_state(&(!plain).to_variant());
+        self.offer(p, &pictures, folder);
     }
 
     /// What can be done with it, in the page's menu.
-    fn offer(&self, p: &Playlist, pictures: &Pictures) {
+    fn offer(&self, p: &Playlist, pictures: &Pictures, folder: bool) {
         let Some(window) = self.base.window.upgrade() else { return };
         let can = edit::rights(&window, p);
         self.rights.set(can);
@@ -211,13 +291,18 @@ impl PlaylistPage {
         let whole = p.entry.len() == p.song_count as usize;
         let own = pictures.own.contains(&p.id);
         let entries: Vec<_> = [
-            (can.share, tr!(playlist_share), "share"),
+            (can.share, if folder { tr!(folder_share) } else { tr!(playlist_share) }, "share"),
+            (can.shelve && folder, tr!(folder_combine), "combine"),
+            (can.shelve && folder, tr!(folder_add), "add"),
+            (can.shelve && pictures.native, tr!(folder_move), "move"),
+            (can.rules, tr!(smart_edit_rules), "rules"),
             (can.rename, tr!(playlist_rename), "rename"),
             (can.songs && whole && p.entry.len() > 1, tr!(playlist_reorder), "reorder"),
             (can.picture && pictures.taken, tr!(playlist_picture_change), "picture"),
             (can.picture && pictures.taken && own, tr!(playlist_picture_remove), "no-picture"),
             (can.copy, tr!(playlist_save_copy), "copy"),
-            (can.delete, tr!(playlist_delete), "delete"),
+            (can.history, tr!(playlist_history), "history"),
+            (can.delete, if folder { tr!(folder_delete) } else { tr!(playlist_delete) }, "delete"),
         ]
         .into_iter()
         .filter(|(can, ..)| *can)
@@ -227,7 +312,7 @@ impl PlaylistPage {
             self.menu.remove_all();
             self.last.remove_all();
             for (label, action) in &entries {
-                let part = if *action == "delete" { &self.last } else { &self.menu };
+                let part = if ["history", "delete"].contains(action) { &self.last } else { &self.menu };
                 part.append(Some(label), Some(&format!("playlist.{action}")));
             }
             if self.entries.borrow().is_empty()
@@ -266,6 +351,14 @@ impl PlaylistPage {
         };
         let action = |name: &str, f: fn(&Rc<Self>)| does(&gio::SimpleAction::new(name, None), f);
         does(&self.shared, |this| this.with(|window, p| edit::share(window, &p.id, !p.public)));
+        does(&self.combined, |this| {
+            let plain = this.is_plain();
+            this.with(|window, p| edit::folders::combine(window, &p.id, plain));
+        });
+        action("add", |this| this.with(|window, p| edit::folders::add(window, &p.id, &p.name)));
+        action("move", |this| this.with(|window, p| edit::folders::choose(window, &p.id)));
+        action("rules", |this| this.with(|window, p| window.open(&Route::SmartRules(p.id.clone()))));
+        action("history", |this| this.with(|window, p| window.open(&Route::PlaylistHistory(p.id.clone()))));
         action("rename", |this| this.with(|window, p| edit::rename(window, &p.id, &p.name)));
         action("reorder", Self::start_moving);
         action("picture", |this| this.with(|window, p| edit::pick(window, &p.id)));
@@ -273,6 +366,9 @@ impl PlaylistPage {
         action("copy", |this| this.with(|window, p| edit::copy(window, &p.id, &p.name)));
         action("delete", |this| {
             this.with(|window, p| {
+                if edit::kind(p).folder {
+                    return edit::folders::delete(window, &p.id, &p.name);
+                }
                 let (weak, route) = (window.downgrade(), Route::Playlist(p.id.clone()));
                 edit::delete(window, &p.id, &p.name, move || {
                     if let Some(window) = weak.upgrade() {
@@ -352,11 +448,15 @@ impl PlaylistPage {
         self.base.to_first_song();
     }
 
+    fn show_ways_out(&self, on: bool) {
+        self.cancel.set_visible(on);
+        self.done.set_visible(on);
+    }
+
     fn show_moving(&self, on: bool) {
         self.base.set_moving(on);
         self.orders.button.set_sensitive(!on);
-        self.cancel.set_visible(on);
-        self.done.set_visible(on);
+        self.show_ways_out(on);
         self.done.set_sensitive(true);
         if let Some(page) = self.base.page.upgrade() {
             page.hold(on);
@@ -450,6 +550,10 @@ impl PlaylistPage {
         let Some(p) = shown.ready() else { return };
         if self.still_moving(p) {
             return;
+        }
+        if self.is_plain() {
+            self.orders.button.set_visible(false);
+            return self.base.songs.show(vec![], &[], &[], From::default());
         }
         let moving = self.moving.borrow().is_some();
         let order = if moving { SongOrder::CUSTOM } else { self.order() };

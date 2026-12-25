@@ -233,6 +233,14 @@ impl Library {
         self.playlists.subscribe()
     }
 
+    /// The id and name of every playlist the server lists for them, hidden ones too, as it has them. For rules.
+    pub fn every_name(&self) -> Vec<(String, String)> {
+        let who = self.state().who.clone();
+        let listed = self.p.listing.now().filter(|l| who.as_ref() == Some(&l.who));
+        let names = listed.map(|l| l.playlists.iter().map(|p| (p.id.clone(), p.name.clone())).collect());
+        names.unwrap_or_default()
+    }
+
     /// Which of [`Self::playlists`] are folders, and what's in them. **It has the names the server has.**
     pub fn folders(&self) -> watch::Receiver<Arc<Tree>> {
         self.folders.subscribe()

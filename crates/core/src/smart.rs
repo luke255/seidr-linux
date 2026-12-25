@@ -360,13 +360,13 @@ pub struct SortKey {
 /// Sorts at random. It isn't a field.
 pub const RANDOM: &str = "random";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Problem {
     /// Navidrome refuses one (422).
     EmptyGroup,
     BadLimit,
-    /// A rule with no text to look for.
-    Blank,
+    /// The rule there has no text to look for.
+    Blank(Vec<usize>),
 }
 
 /// A whole set of rules.
@@ -444,10 +444,10 @@ impl Criteria {
             return Some(Problem::BadLimit);
         }
         let mut there = before.map(|b| b.root.blanks()).unwrap_or_default();
-        for blank in self.root.blanks() {
-            match there.iter().position(|b| *b == blank) {
+        for (path, blank) in self.root.blanks() {
+            match there.iter().position(|(_, b)| *b == blank) {
                 Some(at) => drop(there.swap_remove(at)),
-                None => return Some(Problem::Blank),
+                None => return Some(Problem::Blank(path)),
             }
         }
         None
@@ -506,8 +506,16 @@ impl Group {
         found
     }
 
-    fn blanks(&self) -> Vec<&Rule> {
-        self.rules().into_iter().filter(|r| r.is_blank()).collect()
+    fn blanks(&self) -> Vec<(Vec<usize>, &Rule)> {
+        let mut found = vec![];
+        for (i, node) in self.items.iter().enumerate() {
+            match node {
+                Node::Group(g) => found.extend(g.blanks().into_iter().map(|(p, r)| ([vec![i], p].concat(), r))),
+                Node::Rule(r) if r.is_blank() => found.push((vec![i], r)),
+                _ => {}
+            }
+        }
+        found
     }
 
     fn has_empty(&self) -> bool {
@@ -642,7 +650,7 @@ mod tests {
         assert_eq!(emptied.problem(None), Some(Problem::EmptyGroup));
         assert_eq!(Criteria { limit: Some(0), ..c.clone() }.problem(None), Some(Problem::BadLimit));
         // SMT-046: a new one with nothing to look for matches everything.
-        assert_eq!(Criteria::starter().problem(None), Some(Problem::Blank));
+        assert_eq!(Criteria::starter().problem(None), Some(Problem::Blank(vec![0])));
     }
 
     // SMT-046 and 047
@@ -653,7 +661,7 @@ mod tests {
         now.root.append(&[], rock());
         assert_eq!(now.problem(Some(&before)), None);
         now.root.append(&[], Node::Rule(Rule { test: "contains".into(), field: "title".into(), value: json!("") }));
-        assert_eq!(now.problem(Some(&before)), Some(Problem::Blank));
+        assert_eq!(now.problem(Some(&before)), Some(Problem::Blank(vec![2])));
         let mut now = before.clone();
         now.set_limit(Some(-1));
         assert_eq!(now.problem(Some(&before)), Some(Problem::BadLimit));

@@ -218,7 +218,13 @@ fn show_all_of(header: &gtk::Widget, view: &gtk::ListView) {
     focus.connect_enter(glib::clone!(
         #[weak]
         view,
-        move |_| view.scroll_to(0, gtk::ListScrollFlags::NONE, None)
+        move |_| {
+            // `tiles` shows its own.
+            let focus = view.root().and_then(|root| root.focus());
+            if focus.is_none_or(|focus| focus.ancestor(gtk::FlowBox::static_type()).is_none()) {
+                view.scroll_to(0, gtk::ListScrollFlags::NONE, None);
+            }
+        }
     ));
     header.add_controller(focus);
 }

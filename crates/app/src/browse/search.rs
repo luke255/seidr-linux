@@ -3,6 +3,7 @@
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
+    sync::Arc,
     time::Duration,
 };
 
@@ -10,6 +11,7 @@ use adw::prelude::*;
 use gtk::{gio, glib, pango};
 use seidr_core::{
     find::{self, Top},
+    folders::Tree,
     route::Tab,
     server::{
         Error,
@@ -448,7 +450,9 @@ impl Search {
         self.songs.show(result.song.clone(), &lines, &[(0, heading(Kind::Songs))], from);
         part(Kind::Artists, &self.artists, result.artist.iter().map(|a| line::artist(a, line::albums(a))).collect());
         part(Kind::Albums, &self.albums, result.album.iter().map(|a| line::album(a, line::by_and_year(a))).collect());
-        part(Kind::Playlists, &self.playlists, playlists.iter().map(|p| line::playlist(p, false)).collect());
+        let folders = folders();
+        let lines = playlists.iter().map(|p| line::playlist(p, false, &folders)).collect();
+        part(Kind::Playlists, &self.playlists, lines);
 
         match find::top(result, playlists, query).filter(|_| kind == Kind::All) {
             Some(top) => self.show_top(top, result, playlists),
@@ -481,12 +485,14 @@ impl Search {
                 self.top.show(&line, &kind, Ok(line.opens.clone()));
             }
             Top::Playlist(i) => {
-                let line = line::playlist(&playlists[i], false);
-                self.top.show(
-                    &line,
-                    &tr!(search_kind_playlist, count = playlists[i].song_count),
-                    Ok(line.opens.clone()),
-                );
+                let (p, folders) = (&playlists[i], folders());
+                let line = line::playlist(p, false, &folders);
+                let kind = if folders.is_folder(&p.id) {
+                    line.subtitle.clone()
+                } else {
+                    tr!(search_kind_playlist, count = p.song_count)
+                };
+                self.top.show(&line, &kind, Ok(line.opens.clone()));
             }
             Top::Song(i) => {
                 let s = &result.song[i];
@@ -520,4 +526,8 @@ impl Search {
             None => {}
         }
     }
+}
+
+fn folders() -> Arc<Tree> {
+    backend::engine().map(|e| e.library.folders().borrow().clone()).unwrap_or_default()
 }

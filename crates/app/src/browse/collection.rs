@@ -31,6 +31,8 @@ pub struct Collection {
     pub page: glib::WeakRef<Page>,
     pub window: glib::WeakRef<Window>,
     pub hero: Hero,
+    /// Under the hero, over the songs, and scrolls away with them.
+    pub under: gtk::Box,
     pub songs: Rc<Songs>,
     list: glib::WeakRef<gtk::ListView>,
     pub going: Going,
@@ -61,10 +63,16 @@ impl Collection {
         }
         let items: gio::ListModel = if headings { songs.parts.clone().upcast() } else { songs.first().upcast() };
         let menu = songs.menu(&page);
+        let (whole, under) = (
+            gtk::Box::new(gtk::Orientation::Vertical, 0),
+            gtk::Box::builder().orientation(gtk::Orientation::Vertical).visible(false).build(),
+        );
+        whole.append(&hero.widget);
+        whole.append(&under);
         let list = list::rows(
             &items,
             ListOptions {
-                header: Some(hero.widget.clone().upcast()),
+                header: Some(whole.upcast()),
                 menu: Some(menu),
                 swiped: Some(songs.swiped()),
                 dragged: Some(songs.dragged()),
@@ -85,6 +93,7 @@ impl Collection {
             page: page.downgrade(),
             window: window.downgrade(),
             hero,
+            under,
             songs,
             list: list.downgrade(),
             going: Going::default(),
@@ -181,6 +190,13 @@ impl Collection {
             self.more.set((button, menu)).ok();
         }
         self.more.get()
+    }
+
+    /// Whether it plays at all: a folder that only keeps its playlists together doesn't.
+    pub fn set_plays(&self, plays: bool) {
+        for button in &self.buttons {
+            button.set_visible(plays);
+        }
     }
 
     /// The songs are being moved about: nothing else can be done meanwhile.

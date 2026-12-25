@@ -8,9 +8,22 @@ use crate::window::Window;
 
 /// `then` gets the name with nothing round it, never blank. Enter does as `confirm` does.
 pub fn ask(window: &Window, title: &str, now: &str, confirm: &str, then: impl Fn(&Window, String) + 'static) {
+    ask_with(window, title, now, confirm, &[], then);
+}
+
+/// With `more` to choose under the name.
+pub fn ask_with(
+    window: &Window,
+    title: &str,
+    now: &str,
+    confirm: &str,
+    more: &[gtk::Widget],
+    then: impl Fn(&Window, String) + 'static,
+) {
     let entry = adw::EntryRow::builder().title(tr!(menu_playlist_name)).text(now).activates_default(true).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     list.append(&entry);
+    more.iter().for_each(|row| list.append(row));
     let dialog = adw::AlertDialog::builder()
         .heading(title)
         .extra_child(&list)

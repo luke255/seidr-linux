@@ -4866,3 +4866,27 @@ msgstr "Imágenes"
 msgctxt "clean_off_said"
 msgid "Clean mode is off"
 msgstr "El modo apto está desactivado"
+
+#. Title of a question: saving a smart playlist's rules, which were changed by another app or device meanwhile
+#: linux
+msgctxt "smart_conflict_title"
+msgid "These rules changed elsewhere"
+msgstr "Estas reglas cambiaron en otro lugar"
+
+#. Under smart_conflict_title. Overwrite and Load theirs are the two buttons
+#: linux
+msgctxt "smart_conflict_body"
+msgid "Overwrite saves yours in their place. Load theirs drops what you changed here."
+msgstr "Sobrescribir guarda las tuyas en su lugar. Cargar las otras descarta lo que cambiaste aquí."
+
+#. Button: save my rules over those changed elsewhere
+#: linux
+msgctxt "smart_overwrite"
+msgid "Overwrite"
+msgstr "Sobrescribir"
+
+#. Button: show the rules as they were changed elsewhere, and drop mine
+#: linux
+msgctxt "smart_load_theirs"
+msgid "Load theirs"
+msgstr "Cargar las otras"
