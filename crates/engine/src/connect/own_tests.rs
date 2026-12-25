@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use seidr_core::connect::message::Guest;
+use seidr_core::listening::{StatusList, is_status_list};
 use seidr_core::names;
 use seidr_core::queue::Context;
 use seidr_core::share::{OwnNote, ShareOp};
@@ -48,7 +49,13 @@ pub(super) async fn server() -> (Server, Lists) {
                 Answer::ok(&format!(r#""playlists":{}"#, serde_json::json!({ "playlist": all })))
             }
             "getPlaylist" => match lists.get(&field("id")).filter(|l| seen(l)) {
-                Some(l) => Answer::ok(&format!(r#""playlist":{}"#, one(&field("id"), l, true))),
+                Some(l) => {
+                    let answer = Answer::ok(&format!(r#""playlist":{}"#, one(&field("id"), l, true)));
+                    // Long enough that two devices on it which write it at once have both read it before either does.
+                    let on_it = StatusList::from_comment(&l.comment).map_or(0, |l| l.devices.len());
+                    let slow = is_status_list(&l.name) && on_it > 1;
+                    if slow { answer.after(Duration::from_millis(60)) } else { answer }
+                }
                 None => Answer::refused(70, "Not there"),
             },
             "createPlaylist" => {

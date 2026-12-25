@@ -352,12 +352,15 @@ impl Listening {
         }
     }
 
-    /// Tells the server, if it's news. No status: this device leaves the list, and the list goes if no other's on it.
+    /// Tells the server, if it's news. No status: they don't share any more, on any of their devices, so the list goes.
     async fn say(&self, told: &mut Told, status: Option<DeviceStatus>) -> Result<(), Error> {
         if !told.is_news(status.as_ref()) {
             return Ok(());
         }
-        let done = self.write(told, status.as_ref()).await;
+        let done = match &status {
+            Some(status) => self.write(told, status).await,
+            None => self.take_down(told).await,
+        };
         if let Err(e) = done {
             log::info!("the others aren't told: {e}");
             return Err(e);
@@ -369,8 +372,21 @@ impl Listening {
         Ok(())
     }
 
+    /// The list goes whole, with whatever's on it. The device that plays their music hears of it in the same moment, and if
+    /// each took only itself off, the last to write would put the other back. What's gone can't be written to.
+    async fn take_down(&self, told: &mut Told) -> Result<(), Error> {
+        let client = told.client.clone();
+        told.list = None;
+        let Some(id) = self.find(&client, &client.who().login.username).await? else { return Ok(()) };
+        match client.strict.delete_playlist(&id).await {
+            // Another of their devices was first.
+            Err(e) if e.not_found() => Ok(()),
+            done => done,
+        }
+    }
+
     /// Read, change, write back.
-    async fn write(&self, told: &mut Told, status: Option<&DeviceStatus>) -> Result<(), Error> {
+    async fn write(&self, told: &mut Told, status: &DeviceStatus) -> Result<(), Error> {
         let client = told.client.clone();
         let (server, me) = (&client.strict, &client.who().login.username);
         // The list may have been deleted since it was found: then another's found or made, once.
@@ -381,7 +397,6 @@ impl Listening {
             };
             let id = match known {
                 Some(id) => id,
-                None if status.is_none() => return Ok(()),
                 None => match server.create_playlist(NAME, &[]).await? {
                     Some(made) => made.id,
                     None => self.find(&client, me).await?.ok_or(Error::Incomplete("no id"))?,
@@ -394,12 +409,7 @@ impl Listening {
             };
             told.list = Some(id.clone());
             let all = list.comment.as_deref().and_then(StatusList::from_comment).unwrap_or_default();
-            let all = all.with_device(self.p.connect.id(), status.cloned(), now_ms());
-            if status.is_none() && all.devices.is_empty() {
-                server.delete_playlist(&id).await?;
-                told.list = None;
-                return Ok(());
-            }
+            let all = all.with_device(self.p.connect.id(), Some(status.clone()), now_ms());
             let comment = all.to_comment().map_err(|_| Error::Incomplete("a comment"))?;
             let public = (!list.public).then_some(true);
             let change = PlaylistChange { public, comment: Some(comment), ..PlaylistChange::default() };

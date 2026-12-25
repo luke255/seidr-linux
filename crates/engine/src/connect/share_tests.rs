@@ -1,7 +1,7 @@
 //! Queues that several people are in (`sharing`), each person on a computer of their own with a server between them.
 
 use seidr_core::connect::message::Guest;
-use seidr_core::listening::StatusList;
+use seidr_core::listening::{NAME, StatusList};
 use seidr_core::names;
 use seidr_core::queue::Context;
 use seidr_core::share::notes::{Ask, Member, VERSION};
@@ -597,4 +597,32 @@ async fn others_see_it_can_be_joined() {
     meet(&b, &a).await;
     assert_eq!(b.sharing.near().iter().map(|s| s.user.as_str()).collect::<Vec<_>>(), ["ann"]);
     assert!(a.sharing.near().is_empty());
+}
+
+/// The device that plays it and the one that sent it there both take it off the list, at the same moment.
+// SHR-062
+#[tokio::test(flavor = "multi_thread")]
+async fn private_listening_while_it_plays_elsewhere_leaves_nothing_behind() {
+    let (server, lists) = server().await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let to = a.sees(&b).await;
+    let shown = || {
+        let all = lock(&lists);
+        let theirs = all.values().filter(|l| l.name == NAME);
+        let devices = theirs.filter_map(|l| StatusList::from_comment(&l.comment)).flat_map(|l| l.devices);
+        devices.filter(|(_, d)| d.song.is_some()).map(|(id, _)| id).collect::<Vec<_>>()
+    };
+    assert!(play(&a, "xyz"));
+    until("told of", || shown() == [a.connect.id()]).await;
+    assert_eq!(a.connect.play_on(Some(to)).await, Moved::Done);
+    for _ in 0..3 {
+        until("told of there", || shown().iter().any(|id| id == b.connect.id())).await;
+        a.listening.set_private(true);
+        until("private there too", || b.connect.visit().borrow().as_ref().is_some_and(|v| v.private)).await;
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        assert_eq!(shown(), Vec::<String>::new());
+        assert!(sounds(&b));
+        a.listening.set_private(false);
+    }
 }
