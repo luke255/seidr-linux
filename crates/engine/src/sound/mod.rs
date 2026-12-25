@@ -339,12 +339,8 @@ impl Sound {
     /// Nothing's touched, GStreamer included, until something's played.
     pub(crate) fn start(with: Start) -> Arc<Sound> {
         let Start { worker, status, quality, prefs, speed, streams, pace, app_id, output } = with;
-        let around = Arc::new(Surroundings {
-            status,
-            quality,
-            songs: RwLock::new(Arc::new(NoSongs)),
-            even_out: false.into(),
-        });
+        let around =
+            Arc::new(Surroundings { status, quality, songs: RwLock::new(Arc::new(NoSongs)), even_out: false.into() });
         let others = Arc::new((prefs.get(Store::Device, FOR_OTHERS).as_deref() == Some("true")).into());
         Sound::run(Around { worker, speed, pace, app_id }, around, prefs, others, Some(streams), output)
     }

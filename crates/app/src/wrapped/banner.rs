@@ -4,7 +4,6 @@ use adw::prelude::*;
 use seidr_core::{
     route::Route,
     wrapped::{
-        Wrapped,
         scene::Scene,
         year::{CREAM, look},
     },
@@ -19,8 +18,7 @@ fn css(c: Argb) -> String {
     format!("#{r:02x}{g:02x}{b:02x}")
 }
 
-pub fn banner(w: &Wrapped) -> gtk::Widget {
-    let (year, title) = (i32::from(w.year), w.playlist.name.as_str());
+pub fn banner(year: i32, title: &str, playlist: &str) -> gtk::Widget {
     let look = look(year);
     let words = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -58,10 +56,16 @@ pub fn banner(w: &Wrapped) -> gtk::Widget {
         .css_classes(["wrapped-banner"])
         .overflow(gtk::Overflow::Hidden)
         .action_name("nav.open")
-        .action_target(&Route::Playlist(w.playlist.id.clone()).to_string().to_variant())
+        .action_target(&Route::Playlist(playlist.to_owned()).to_string().to_variant())
         .build();
     button.update_property(&[gtk::accessible::Property::Label(&format!("{title}. {}", tr!(wrapped_year_in_music)))]);
-    adw::Clamp::builder().maximum_size(560).tightening_threshold(560).child(&button).css_classes(["wrapped-banner-place"]).build().upcast()
+    adw::Clamp::builder()
+        .maximum_size(560)
+        .tightening_threshold(560)
+        .child(&button)
+        .css_classes(["wrapped-banner-place"])
+        .build()
+        .upcast()
 }
 
 /// A background in one of the year's colours.

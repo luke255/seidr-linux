@@ -200,7 +200,18 @@ pub fn column(pieces: Vec<Piece>, gap: f32, middle: bool, rtl: bool) -> Piece {
         let mut y = 0.0;
         for p in &pieces {
             let spare = w - p.w;
-            p.draw_at(s, if middle { spare / 2.0 } else if rtl { spare } else { 0.0 }, y, t);
+            p.draw_at(
+                s,
+                if middle {
+                    spare / 2.0
+                } else if rtl {
+                    spare
+                } else {
+                    0.0
+                },
+                y,
+                t,
+            );
             y += p.h + gap;
         }
     })
@@ -221,10 +232,6 @@ pub fn row(pieces: Vec<Piece>, gap: f32, rtl: bool) -> Piece {
 
 /// Where a picture will be, once it's here.
 pub type Art = Rc<dyn Fn() -> Option<gdk::Paintable>>;
-
-pub fn no_art() -> Art {
-    Rc::new(|| None)
-}
 
 /// A square picture, or `icon` in its place.
 pub fn picture(art: Art, side: f32, radius: f32, shadow: f32, icon: &'static str) -> Piece {

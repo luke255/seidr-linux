@@ -89,6 +89,12 @@ pub(crate) struct Parts {
     pub work: Worker,
 }
 
+#[cfg(feature = "demo")]
+fn below(n: usize) -> usize {
+    n / 3
+}
+
+#[cfg(not(feature = "demo"))]
 fn below(n: usize) -> usize {
     let mut bytes = [0; 8];
     getrandom::fill(&mut bytes).expect("the system's random numbers");

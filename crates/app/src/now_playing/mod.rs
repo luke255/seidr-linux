@@ -25,7 +25,7 @@ use seidr_engine::{db::Store, queue::Shown};
 use seidr_i18n::tr;
 
 pub use self::awake::Awake;
-use self::{ lyrics::Pane, place::Place, pulse::Pulse, rest::Rest, stage::Stage};
+use self::{lyrics::Pane, place::Place, pulse::Pulse, rest::Rest, stage::Stage};
 use crate::{
     backend,
     browse::{Held, follow, go, pictures},

@@ -60,3 +60,5 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["ring",
 [features]
 # The fake server (`testing`), for other crates' tests.
 testing = []
+# Shuffles the same way each time, for `seidr`'s feature of that name.
+demo = []

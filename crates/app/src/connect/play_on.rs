@@ -282,11 +282,24 @@ async fn pulse(this: Weak<PlayOn>) {
     }
 }
 
+#[cfg(not(feature = "demo"))]
+fn this_name(engine: &seidr_engine::Engine) -> String {
+    engine.connect.name().borrow().clone()
+}
+
+#[cfg(feature = "demo")]
+fn this_name(_: &seidr_engine::Engine) -> String {
+    crate::demo::NAME.to_owned()
+}
+
 impl PlayOn {
     fn look(self: &Rc<Self>) {
         let Ok(engine) = backend::engine() else { return };
         let on = active();
+        #[cfg(not(feature = "demo"))]
         let mut others: Vec<Peer> = engine.connect.devices().borrow().to_vec();
+        #[cfg(feature = "demo")]
+        let mut others = crate::demo::devices();
         // One that it plays on is there, whatever the network says.
         if let Some(on) = on.clone().filter(|on| !others.iter().any(|p| p.id == on.id)) {
             others.push(on);
@@ -306,7 +319,7 @@ impl PlayOn {
         let failed = self.failed.borrow();
         for Row { peer, row, image, busy, tick } in self.rows.borrow().iter() {
             let (is_on, kind, name) = match peer {
-                None => (on.is_none(), "computer", engine.connect.name().borrow().clone()),
+                None => (on.is_none(), "computer", this_name(&engine)),
                 Some(p) => (id(on.as_ref()) == Some(&p.id), p.kind.as_str(), named(&p.name).to_owned()),
             };
             let goes = peer.is_some() && connecting.as_deref() == id(peer.as_ref());

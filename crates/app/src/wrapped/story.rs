@@ -22,8 +22,9 @@ use super::{
     Moving, card,
     pages::{self, ALBUM, Arts, Pages, artist_key, song_by, song_key},
     paint::Backdrop,
-    reader, text_scale,
+    reader,
     text::Piece,
+    text_scale,
 };
 use crate::{
     backend,
@@ -60,7 +61,11 @@ pub fn rule(class: &str, body: &str) {
         let provider = gtk::CssProvider::new();
         provider.load_from_string(&format!(".{class} {{ {body} }}"));
         if let Some(display) = gdk::Display::default() {
-            gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
+            gtk::style_context_add_provider_for_display(
+                &display,
+                &provider,
+                gtk::STYLE_PROVIDER_PRIORITY_APPLICATION + 2,
+            );
         }
         rules.insert(class.to_owned(), provider);
     });
@@ -361,7 +366,8 @@ impl Story {
             .build();
         // What's bare of it moves the window.
         let bare = gtk::WindowHandle::builder().child(&title).hexpand(true).build();
-        let sound = gtk::ToggleButton::builder().css_classes(["flat", "circular"]).tooltip_text(tr!(wrapped_music)).build();
+        let sound =
+            gtk::ToggleButton::builder().css_classes(["flat", "circular"]).tooltip_text(tr!(wrapped_music)).build();
         let close = gtk::Button::builder()
             .icon_name("window-close-symbolic")
             .tooltip_text(tr!(common_close))
@@ -596,7 +602,8 @@ impl Story {
                 wanted.extend(cover.map(|c| (artist_key(t), c.to_owned())));
             }
             if let Some(id) = stats.top_albums.first().and_then(|t| t.id.clone()) {
-                let from_song = songs.iter().find(|s| s.album_id.as_ref() == Some(&id)).and_then(|s| s.cover_art.clone());
+                let from_song =
+                    songs.iter().find(|s| s.album_id.as_ref() == Some(&id)).and_then(|s| s.cover_art.clone());
                 let cover = match from_song {
                     Some(cover) => Some(cover),
                     None => {
@@ -687,7 +694,7 @@ impl Story {
         }
         let c = self.canvas.imp();
         let before = c.at.replace(to);
-        c.from.set(Some((before, 0.0)).filter(|_| !self.still && before != to));
+        c.from.set((!self.still && before != to).then_some((before, 0.0)));
         c.clock.set(if self.still { STILL } else { 0.0 });
         self.fade_summary();
         self.look_at_card(false);

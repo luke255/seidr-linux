@@ -73,7 +73,10 @@ fn hours(minutes: i64) -> Option<String> {
 
 /// The best month: the earliest, if two are as good.
 fn best(months: &[(i8, i64)]) -> Option<(i8, i64)> {
-    months.iter().copied().fold(None, |best, m| if best.is_some_and(|b: (i8, i64)| b.1 >= m.1) { best } else { Some(m) })
+    months
+        .iter()
+        .copied()
+        .fold(None, |best, m| if best.is_some_and(|b: (i8, i64)| b.1 >= m.1) { best } else { Some(m) })
 }
 
 impl Pages {
@@ -267,7 +270,8 @@ impl Pages {
         let (loud, plain) = (self.loud(), rgba(self.look.accents[0].colour(), 1.0));
         let bars = all.iter().enumerate().map(|(i, &(month, minutes))| {
             let (top, share) = (month == best, minutes as f32 / most as f32);
-            let letter = Style::new(13.0, 0.0, pango::Weight::Bold, rgba(CREAM, if top { 1.0 } else { 0.75 })).centred();
+            let letter =
+                Style::new(13.0, 0.0, pango::Weight::Bold, rgba(CREAM, if top { 1.0 } else { 0.75 })).centred();
             let letter = self.letters.text(&dates::letter(self.look.year as i16, month), letter, Some(each));
             let high = 170.0 - 6.0 - letter.h;
             let bar = Piece::new(each, high, move |s, t| {
@@ -309,7 +313,8 @@ impl Pages {
             let room = w - 30.0 - 12.0 - 26.0;
             let name = self.letters.text(&g.name, style, None);
             let name = if name.w > room { self.letters.text(&g.name, style, Some(room)) } else { name };
-            let (sides, colour) = (if rtl { [26.0, 5.0, 12.0, 5.0] } else { [12.0, 5.0, 26.0, 5.0] }, self.look.bright[i % 4]);
+            let (sides, colour) =
+                (if rtl { [26.0, 5.0, 12.0, 5.0] } else { [12.0, 5.0, 26.0, 5.0] }, self.look.bright[i % 4]);
             let name = name.pad(sides);
             let (wide, tall) = (name.w, name.h);
             let ribbon = Piece::new(wide, tall, move |s, t| {
@@ -427,9 +432,8 @@ impl Pages {
 
 /// The cover of the first of `songs` that's by them, for one without a picture of their own.
 pub fn song_by<'a>(songs: &'a [Song], t: &Top) -> Option<&'a str> {
-    let same = |s: &&Song| {
-        (t.id.is_some() && s.artist_id == t.id) || s.artist_line().to_lowercase() == t.name.to_lowercase()
-    };
+    let same =
+        |s: &&Song| (t.id.is_some() && s.artist_id == t.id) || s.artist_line().to_lowercase() == t.name.to_lowercase();
     songs.iter().find(same)?.cover_art.as_deref()
 }
 

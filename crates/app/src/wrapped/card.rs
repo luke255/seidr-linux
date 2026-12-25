@@ -86,7 +86,13 @@ impl Card<'_> {
             let mut pieces: Vec<Piece> = parts.iter().map(|part| part(each)).collect();
             // Both from the top.
             let h = pieces.iter().map(|p| p.h).fold(0.0, f32::max);
-            pieces = pieces.into_iter().map(|p| { let room = h - p.h; p.pad([0.0, 0.0, 0.0, room]) }).collect();
+            pieces = pieces
+                .into_iter()
+                .map(|p| {
+                    let room = h - p.h;
+                    p.pad([0.0, 0.0, 0.0, room])
+                })
+                .collect();
             row(pieces, 16.0, self.letters.rtl)
         };
         let mut rows = vec![];

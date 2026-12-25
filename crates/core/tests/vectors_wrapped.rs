@@ -34,9 +34,8 @@ fn every_years_look() {
             let ends = bits(&[r.a[0], r.a[1], r.b[0], r.b[1], r.width]);
             format!("{ends} {} {}", u8::from(r.tail), all(&r.colours))
         };
-        let flake = |f: &year::Flake| {
-            format!("{} {}", bits(&[f.x, f.y, f.size, f.turn, f.fall, f.spin]), hex(f.colour))
-        };
+        let flake =
+            |f: &year::Flake| format!("{} {}", bits(&[f.x, f.y, f.size, f.turn, f.fall, f.spin]), hex(f.colour));
         let mut got = json!({
             "year": l.year,
             "ground": hex(l.ground),

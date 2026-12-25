@@ -42,7 +42,8 @@ mod imp {
             backdrop.draw(snapshot, w, h, 1.0, self.seconds.get());
             if let Some((veil, year)) = self.veil.get() {
                 let ground = look(year).ground;
-                let stops = [gsk::ColorStop::new(0.0, rgba(ground, veil[0])), gsk::ColorStop::new(1.0, rgba(ground, veil[1]))];
+                let stops =
+                    [gsk::ColorStop::new(0.0, rgba(ground, veil[0])), gsk::ColorStop::new(1.0, rgba(ground, veil[1]))];
                 let foot = graphene::Point::new(0.0, h);
                 snapshot.append_linear_gradient(
                     &graphene::Rect::new(0.0, 0.0, w, h),

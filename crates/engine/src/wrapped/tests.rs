@@ -25,6 +25,8 @@ fn at(s: &str) -> i64 {
     s.parse::<Timestamp>().expect("a time").as_millisecond()
 }
 
+type Meanwhile = Box<dyn FnOnce(&mut World) + Send>;
+
 struct World {
     lists: Vec<Value>,
     /// None: a server without one.
@@ -38,7 +40,7 @@ struct World {
     refuses_picture: Option<(&'static str, u16)>,
     made: u32,
     /// Happens once, at the first look at the log.
-    meanwhile: Option<Box<dyn FnOnce(&mut World) + Send>>,
+    meanwhile: Option<Meanwhile>,
 }
 
 fn pl(id: &str, comment: Option<&str>, created: &str) -> Value {
@@ -85,8 +87,10 @@ impl World {
             }
             (_, ["api", "song"]) => {
                 let ids = a.query.iter().filter(|(n, _)| n == "id").map(|(_, id)| id);
-                let song = |id: &String| json!({"id": id, "title": format!("Song {id}"), "artist": "A", "albumId": "al",
-                    "album": "Al", "albumArtist": "A", "genre": "Rock", "duration": 240.0});
+                let song = |id: &String| {
+                    json!({"id": id, "title": format!("Song {id}"), "artist": "A", "albumId": "al",
+                    "album": "Al", "albumArtist": "A", "genre": "Rock", "duration": 240.0})
+                };
                 Answer::json(json!(ids.map(song).collect::<Vec<_>>()).to_string())
             }
             ("POST", ["api", "playlist"]) => {
@@ -109,7 +113,9 @@ impl World {
                 self.pictures.insert((*id).into(), drawn.trim().into());
                 Answer::json("{}")
             }
-            (_, ["api", "playlist"]) => Answer::json(json!(self.lists.iter().map(|p| self.native(p)).collect::<Vec<_>>()).to_string()),
+            (_, ["api", "playlist"]) => {
+                Answer::json(json!(self.lists.iter().map(|p| self.native(p)).collect::<Vec<_>>()).to_string())
+            }
             (_, ["api", "playlist", id]) => match index(&self.lists, id) {
                 Some(n) => Answer::json(self.native(&self.lists[n]).to_string()),
                 None => Answer::status(404),
@@ -332,7 +338,9 @@ async fn no_log_no_plays_or_the_guest_means_none() {
 async fn a_failure_leaves_nothing_behind_and_is_tried_again_later() {
     let b = Bench::new().await;
     let d = b.device();
-    for path in ["/rest/getPlaylists.view", "/api/scrobble", "/api/song", "/rest/updatePlaylist.view", "/rest/getPlaylist.view"] {
+    for path in
+        ["/rest/getPlaylists.view", "/api/scrobble", "/api/song", "/rest/updatePlaylist.view", "/rest/getPlaylist.view"]
+    {
         b.w().broken = Some(path);
         assert!(d.run().await.is_err(), "{path}");
         assert!(b.w().lists.is_empty(), "{path}");

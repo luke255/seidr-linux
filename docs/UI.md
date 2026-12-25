@@ -5,6 +5,7 @@ them all, in every state, with made-up music:
 
 ```sh
 tools/sdk.sh cargo build -p seidr --features gallery    # then run target/debug/seidr in tests/drive (docs/TESTING.md)
+tools/sdk.sh cargo build -p seidr --features demo       # for pictures: what's different each time is fixed (`demo.rs`)
 ```
 
 A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/gallery.sh` fails on one that isn't used there.
@@ -86,6 +87,9 @@ something that outlives it) has to hold it weakly.
 | Songs dropped on a row or card | `ListOptions::dropped`: which take them, and what then |
 | Rows that are moved about | `Reorder`, over the list and its store: a handle on each, and Alt+Up and Down |
 | A picture placed in a square or circle | `framing::choose`, `ask`, then `render` |
+| Something that goes on moving | `wrapped::Moving`: stops when it's covered, scrolled away or minimised, or animations are off |
+| A picture somebody can copy, save or drag out | `picture_card::CardView` and `share_button`; the dialog is `picture_card::share` |
+| A Wrapped!'s cover | Nothing to do: `pictures` draws ids from `wrapped::cover::id` (`line::playlist` gives them), and `Cover` moves them |
 | A built-in playlist's sign for a cover | `Item`'s `sign` with its `icon` |
 | Changing a playlist | `edit::…`: asks, sends, says how it went, with Undo. `edit::rights` is who may do what |
 | "Removed", with Undo | `window.toasts().edited(..)`, or `say`. One at a time, over whatever's in front |

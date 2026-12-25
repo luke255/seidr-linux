@@ -165,7 +165,7 @@ pub fn share_button(view: &CardView, say: impl Fn(&str) + 'static, done: impl Fn
         .direction(gtk::ArrowType::Up)
         .css_classes(["share-picture"])
         .build();
-    let (say, done): (Rc<dyn Fn(&str)>, Rc<dyn Fn()>) = (Rc::new(say), Rc::new(done));
+    let (say, done) = (Rc::new(say), Rc::new(done));
     let busy = Rc::new(Cell::new(false));
     let actions = gio::SimpleActionGroup::new();
     for (name, saves) in [("copy", false), ("save", true)] {

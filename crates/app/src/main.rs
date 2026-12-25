@@ -13,6 +13,8 @@ mod clean;
 mod clock;
 mod config;
 mod connect;
+#[cfg(feature = "demo")]
+mod demo;
 mod downloads;
 mod edit;
 mod framing;

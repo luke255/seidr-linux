@@ -201,7 +201,10 @@ fn shown(engine: &Engine, now: &Now, a: &accounts::Account) -> state::Account {
     state::Account {
         id: a.id.id(),
         name: a.name().to_owned(),
+        #[cfg(not(feature = "demo"))]
         server: Some(a.server().to_owned()),
+        #[cfg(feature = "demo")]
+        server: Some(crate::demo::HOST.to_owned()),
         kind,
         picture: picture::of(engine, a),
         colour: colour(engine, now, a),

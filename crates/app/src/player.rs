@@ -167,6 +167,8 @@ impl Bar {
         if self.sought.replace(false) && (spot.at - playing.position()).abs() > 1.0 {
             return;
         }
+        #[cfg(feature = "demo")]
+        let spot = seidr_engine::sound::Spot { at: crate::demo::position(playing.duration()), ..spot };
         playing.set_position(spot.at);
     }
 

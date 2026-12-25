@@ -22,7 +22,8 @@ fn heart(side: f32) -> Piece {
     let all = graphene::Rect::new(0.0, 0.0, side, side);
     Piece::new(side, side, move |s, _| {
         s.push_rounded_clip(&gsk::RoundedRect::from_rect(all, 12.0));
-        let stops = [gsk::ColorStop::new(0.0, rgba(scheme.primary, 1.0)), gsk::ColorStop::new(1.0, rgba(scheme.tertiary, 1.0))];
+        let stops =
+            [gsk::ColorStop::new(0.0, rgba(scheme.primary, 1.0)), gsk::ColorStop::new(1.0, rgba(scheme.tertiary, 1.0))];
         s.append_linear_gradient(&all, &graphene::Point::zero(), &graphene::Point::new(side, side), &stops);
         sign(s, "seidr-heart-symbolic", side * 0.4, side * 0.3, rgba(scheme.on_primary, 1.0));
         s.pop();
@@ -36,7 +37,15 @@ struct Face<'a> {
 }
 
 impl Face<'_> {
-    fn words(&self, text: &str, size: f32, line: f32, weight: pango::Weight, colour: Argb, w: f32, lines: i32) -> Piece {
+    fn words(
+        &self,
+        text: &str,
+        (size, line): (f32, f32),
+        weight: pango::Weight,
+        colour: Argb,
+        w: f32,
+        lines: i32,
+    ) -> Piece {
         self.letters.text(text, Style::new(size, line, weight, rgba(colour, 1.0)).lines(lines), Some(w))
     }
 
@@ -45,13 +54,22 @@ impl Face<'_> {
         let (c, s) = (self.card, &self.look.scheme);
         let pick = |a: f32, b: f32| if small { a } else { b };
         let (heavy, bold, plain) = (pango::Weight::Heavy, pango::Weight::Bold, pango::Weight::Normal);
-        let title = self.words(&c.title, pick(20.0, 26.0), pick(24.0, 30.0), heavy, s.on_surface, w, if small { 3 } else { 2 });
+        let title = self.words(
+            &c.title,
+            (pick(20.0, 26.0), pick(24.0, 30.0)),
+            heavy,
+            s.on_surface,
+            w,
+            if small { 3 } else { 2 },
+        );
         let mut all = vec![title];
         if let Some(line) = &c.line {
-            all.push(self.words(line, pick(15.0, 18.0), pick(19.0, 22.0), bold, s.primary, w, 1).top(4.0));
+            all.push(self.words(line, (pick(15.0, 18.0), pick(19.0, 22.0)), bold, s.primary, w, 1).top(4.0));
         }
         if let Some(facts) = &c.facts {
-            all.push(self.words(facts, pick(12.0, 14.0), pick(16.0, 18.0), plain, s.on_surface_variant, w, 1).top(2.0));
+            all.push(
+                self.words(facts, (pick(12.0, 14.0), pick(16.0, 18.0)), plain, s.on_surface_variant, w, 1).top(2.0),
+            );
         }
         column(all, 0.0, false, self.letters.rtl)
     }
@@ -61,13 +79,19 @@ impl Face<'_> {
         let s = &self.look.scheme;
         let (size, line, first) = if plain { (19.0, 24.0, 30.0) } else { (17.0, 22.0, 26.0) };
         let room = w - first;
-        let mut words =
-            vec![self.words(&top.title, size, line, pango::Weight::Bold, s.on_surface, room, if plain { 2 } else { 1 })];
+        let mut words = vec![self.words(
+            &top.title,
+            (size, line),
+            pango::Weight::Bold,
+            s.on_surface,
+            room,
+            if plain { 2 } else { 1 },
+        )];
         if let Some(artist) = &top.artist {
-            words.push(self.words(artist, 13.0, 17.0, pango::Weight::Normal, s.on_surface_variant, room, 1));
+            words.push(self.words(artist, (13.0, 17.0), pango::Weight::Normal, s.on_surface_variant, room, 1));
         }
         let words = column(words, 0.0, false, self.letters.rtl);
-        let rank = self.words(&number(place as u64), size, line, pango::Weight::Heavy, s.primary, first, 1);
+        let rank = self.words(&number(place as u64), (size, line), pango::Weight::Heavy, s.primary, first, 1);
         let under = words.h - rank.h;
         row(vec![rank.pad([0.0, 0.0, 0.0, under]), words], 0.0, self.letters.rtl)
     }

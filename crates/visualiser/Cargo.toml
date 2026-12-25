@@ -10,6 +10,10 @@ links = "projectM-4"
 [lints]
 workspace = true
 
+[features]
+# The same presets in the same order each time, for `seidr`'s feature of that name.
+demo = []
+
 [dependencies]
 # OpenGL's functions as the driver gives them, with their types. No C, and nothing else comes with it.
 glow = "0.18"

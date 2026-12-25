@@ -115,7 +115,8 @@ async fn the_queue_makes_way_and_comes_back() {
     assert_eq!(r.e.queue.shown().queue.entries(), queue.entries());
     // Nothing's been said of the story's songs.
     let told = r.server.asked();
-    let of_story = |a: &&crate::testing::Asked| a.what() != "stream" && a.field("id").is_some_and(|i| i.starts_with('s'));
+    let of_story =
+        |a: &&crate::testing::Asked| a.what() != "stream" && a.field("id").is_some_and(|i| i.starts_with('s'));
     assert_eq!(told.iter().find(of_story).map(|a| a.what().to_owned()), None);
 }
 

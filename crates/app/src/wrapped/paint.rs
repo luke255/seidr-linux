@@ -146,7 +146,11 @@ fn wave(s: &gtk::Snapshot, look: &Look, at: &WaveAt, t: f32) {
                 while x <= to + 5.0 * unit {
                     let ripple = 0.85 + 0.15 * (t * 2.0 + x / unit * 0.03).sin();
                     let up = tall / 2.0 * look.swell(x / step) * ripple * share;
-                    if x == from { path.move_to(x, y + up) } else { path.line_to(x, y + up) }
+                    if x == from {
+                        path.move_to(x, y + up)
+                    } else {
+                        path.line_to(x, y + up)
+                    }
                     x += 5.0 * unit;
                 }
             }
@@ -278,7 +282,8 @@ impl Backdrop {
             let (a, full) = (end(strip.from), end(strip.to));
             // Its colours belong to its whole length.
             let (b, cut) = (along(a, full, p), p.min(1.0));
-            let part: Vec<_> = stops.iter().map(|s| gsk::ColorStop::new((s.offset() / cut).min(1.0), *s.color())).collect();
+            let part: Vec<_> =
+                stops.iter().map(|s| gsk::ColorStop::new((s.offset() / cut).min(1.0), *s.color())).collect();
             ribbon(s, a, b, strip.width, strip.tail, if cut < 1.0 { &part } else { stops });
         }
         let falls = self.scene.falls_in();

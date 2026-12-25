@@ -105,8 +105,7 @@ impl Look {
     /// The page of a year's Wrapped!: that year's own, and dark whatever the desktop's like.
     pub fn wrapped(year: &year::Look, high_contrast: bool) -> Self {
         let hue = year.ground_hue;
-        let seed =
-            Seed { secondary_hue: hue, neutral_hue: hue, neutral_chroma: 24.0, ..Seed::new(year.accent_hue()) };
+        let seed = Seed { secondary_hue: hue, neutral_hue: hue, neutral_chroma: 24.0, ..Seed::new(year.accent_hue()) };
         // The usual dark ones sit on a darker page than this, so whatever lies on it goes up a little.
         let tone = |l| Argb::lch(l, 34.0, hue);
         let mut scheme = Scheme {

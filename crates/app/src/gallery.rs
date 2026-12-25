@@ -11,12 +11,14 @@ use seidr_core::{
     palette::Format,
     route::{Route, Tab},
     server::{Error, Why},
+    wrapped::{Stats, Top},
 };
 use seidr_i18n::tr;
 
 use crate::{
     nav,
     page::Page,
+    picture_card::{CardView, Drawn},
     preferences::{self, Part, Preferences, Shown},
     screens,
     sheets::Layer,
@@ -36,6 +38,7 @@ use crate::{
         shelf, switcher, tiles,
     },
     window::Window,
+    wrapped,
 };
 
 const ALBUMS: [(&str, &str); 16] = [
@@ -400,6 +403,7 @@ fn pieces(window: &Window) -> Page {
         ("failed", "Failed, and works the second time"),
         ("empty", "Nothing there"),
         ("rows", "Rows in every state"),
+        ("wrapped", "Wrapped! in every year's look"),
     ] {
         let row = adw::ActionRow::builder().title(title).activatable(true).build();
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
@@ -464,6 +468,26 @@ fn pieces(window: &Window) -> Page {
     page
 }
 
+fn numbers() -> Stats {
+    let top = |names: &[&str]| -> Vec<Top> {
+        let one = |n: &&str| Top { id: None, name: (*n).to_owned(), artist: None, plays: Some(12) };
+        names.iter().map(one).collect()
+    };
+    Stats {
+        from: None,
+        to: None,
+        finished: true,
+        minutes: Some(21600),
+        genres: Some(11),
+        top_songs: top(&SONGS[..5]),
+        top_artists: top(&["Åsa Öberg", "The Tin Men", "Nadia Okafor", "王小明", "Neon Harbour"]),
+        top_albums: vec![],
+        top_genres: top(&["Folk", "Electronic"]),
+        months: vec![],
+        top_day: None,
+    }
+}
+
 fn piece_page(window: &Window, piece: &str) -> Page {
     let page = Page::new(window, piece);
     match piece {
@@ -478,6 +502,33 @@ fn piece_page(window: &Window, piece: &str) -> Page {
             });
             page.set_body(&gtk::Button::builder().label("There it is.").halign(gtk::Align::Center).build());
             after(&page, 500, |page| page.loader().failed(&Error::OutOfReach { why: Why::Connect, sent: false }));
+        }
+        "wrapped" => {
+            let years = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).margin_top(18).build();
+            for year in 2020..=2031 {
+                let row = adw::WrapBox::builder().child_spacing(18).line_spacing(18).align(0.5).build();
+                let cover = Cover::new(160);
+                cover.set_paintable(Some(wrapped::cover::YearCover::new(year)));
+                row.append(&cover);
+                let banner = wrapped::banner::banner(year, &format!("Wrapped! {year}"), "0");
+                banner.set_size_request(420, -1);
+                row.append(&banner);
+                let card = CardView::new();
+                card.set_size_request(320, 160);
+                let node = wrapped::card::summary(year, &numbers(), Rc::new(|| None), true);
+                let drawn = |node| Drawn {
+                    node,
+                    size: wrapped::card::size(true),
+                    radius: 16.0,
+                    name: format!("Wrapped-{year}"),
+                    about: String::new(),
+                };
+                card.set_card(node.map(drawn));
+                row.append(&card);
+                years.append(&row);
+            }
+            page.set_body(&years);
+            page.loader().ready();
         }
         "empty" => {
             page.loader().empty("audio-x-generic-symbolic", tr!(downloads_nothing), tr!(downloads_nothing_hint), None)

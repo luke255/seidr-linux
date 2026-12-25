@@ -25,6 +25,12 @@ async fn listening() -> Option<bool> {
     Some(said?.child_value(0).n_children() > 0)
 }
 
-async fn call(bus: &gio::DBusConnection, name: &str, path: &str, interface: &str, method: &str) -> Option<glib::Variant> {
+async fn call(
+    bus: &gio::DBusConnection,
+    name: &str,
+    path: &str,
+    interface: &str,
+    method: &str,
+) -> Option<glib::Variant> {
     bus.call_future(Some(name), path, interface, method, None, None, gio::DBusCallFlags::NONE, 2000).await.ok()
 }

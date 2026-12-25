@@ -115,7 +115,7 @@ impl Maker {
         let last = self.recall(MAKING, id).and_then(|text| {
             let mut words = text.split(' ');
             let same = words.next()?.parse() == Ok(year);
-            Some((Verdict::read(words.next()?)?, words.next()?.parse::<i64>().ok()?)).filter(|_| same)
+            if same { Some((Verdict::read(words.next()?)?, words.next()?.parse::<i64>().ok()?)) } else { None }
         });
         let verdict = last.map_or(Verdict::Trying, |l| l.0);
         // A clock put back doesn't stop it for good.
@@ -206,8 +206,7 @@ impl Maker {
         let plays = nd.plays_since(start).await?;
         let counted = plays.iter().filter(|p| (start..end).contains(&p.at));
         let songs: Vec<String> = counted.map(|p| p.song.clone()).collect::<BTreeSet<_>>().into_iter().collect();
-        let tracks: HashMap<String, Track> =
-            nd.tracks(&songs).await?.into_iter().map(|t| (t.id.clone(), t)).collect();
+        let tracks: HashMap<String, Track> = nd.tracks(&songs).await?.into_iter().map(|t| (t.id.clone(), t)).collect();
         Ok(making::make(year, &plays, &tracks, all_year, &zone))
     }
 

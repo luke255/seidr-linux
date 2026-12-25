@@ -353,7 +353,10 @@ impl Home {
             return;
         }
         self.invitation.set_visible(new.is_some());
-        adw::prelude::BinExt::set_child(&self.invitation, new.map(|w| wrapped::banner::banner(&w)).as_ref());
+        adw::prelude::BinExt::set_child(
+            &self.invitation,
+            new.map(|w| wrapped::banner::banner(w.year.into(), &w.playlist.name, &w.playlist.id)).as_ref(),
+        );
     }
 
     fn years(&self) {

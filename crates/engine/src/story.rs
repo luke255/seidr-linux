@@ -99,10 +99,7 @@ impl StoryMusic {
         let online = self.p.status.online();
         let known = self.p.sound.songs();
         let plays = |s: &&Song| {
-            who.is_some()
-                && !s.locked
-                && !self.p.queue.keeps_out(&s.id)
-                && (online || known.file(&s.id).is_some())
+            who.is_some() && !s.locked && !self.p.queue.keeps_out(&s.id) && (online || known.file(&s.id).is_some())
         };
         let gain = |g: Option<f64>| g.map(|g| g as f32);
         // Without albums: each is levelled by itself.

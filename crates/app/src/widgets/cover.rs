@@ -215,7 +215,11 @@ impl Cover {
         if let Some(year) = self.paintable().and_downcast::<YearCover>() {
             year.set_spill(spill);
             self.set_overflow(if spill.is_some() { gtk::Overflow::Visible } else { gtk::Overflow::Hidden });
-            if spill.is_some() { self.add_css_class("bare") } else { self.remove_css_class("bare") }
+            if spill.is_some() {
+                self.add_css_class("bare")
+            } else {
+                self.remove_css_class("bare")
+            }
             self.queue_draw();
         }
     }

@@ -279,6 +279,9 @@ mod tests {
         assert_eq!(Scene::of(Page::Intro).wave(360.0, 640.0), Some(0.7));
         assert_eq!(Scene::of(Page::Minutes).wave(1280.0, 800.0), Some(0.86));
         assert_eq!(Scene::of(Page::Genres).wave(1280.0, 800.0), None);
-        assert_eq!((Scene::Hung.plain(0.5, 0.5), Scene::Hung.plain(0.02, 0.5), Scene::Card.plain(0.5, 0.5)), (0.15, 1.0, 1.0));
+        assert_eq!(
+            (Scene::Hung.plain(0.5, 0.5), Scene::Hung.plain(0.02, 0.5), Scene::Card.plain(0.5, 0.5)),
+            (0.15, 1.0, 1.0)
+        );
     }
 }

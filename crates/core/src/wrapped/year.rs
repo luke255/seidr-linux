@@ -170,7 +170,7 @@ impl Look {
             y: (dice.next() * SIDE) as f32,
             size: (8.0 + dice.next() * 14.0) as f32,
             colour: bright[i % 4],
-            turn: (dice.next() * 6.28) as f32,
+            turn: (dice.next() * ROUND) as f32,
             fall: (8.0 + dice.next() * 14.0) as f32,
             spin: ((0.3 + dice.next() * 0.8) * if i % 2 == 0 { 1.0 } else { -1.0 }) as f32,
         });
@@ -205,6 +205,10 @@ struct Line {
     blend: (Accent, Accent),
     tail: bool,
 }
+
+/// Android's nearly whole turn, for the same picture there and here.
+#[allow(clippy::approx_constant)]
+const ROUND: f64 = 6.28;
 
 fn line(a: [f64; 2], b: [f64; 2], width: f64, blend: (Accent, Accent)) -> Line {
     Line { a, b, width, blend, tail: true }
@@ -341,7 +345,11 @@ fn upright(&[p, o, y, s, b]: &[Accent; 5], dice: &mut Dice) -> Vec<Line> {
         };
         let up = dice.next() < 0.5;
         let l = 95.0 + dice.next() * 105.0;
-        if up { to(404.0, 404.0 - l, i) } else { to(196.0, 196.0 + l, i) }
+        if up {
+            to(404.0, 404.0 - l, i)
+        } else {
+            to(196.0, 196.0 + l, i)
+        }
         // Longer either side of the year.
         let end = if !(140.0..=450.0).contains(&x) { 440.0 + dice.next() * 110.0 } else { 536.0 + dice.next() * 20.0 };
         to(640.0, end, i + 1);
