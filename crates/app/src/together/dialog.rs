@@ -63,7 +63,7 @@ struct Page {
 }
 
 pub fn open(window: &Window) {
-    let Ok(engine) = backend::engine() else { return };
+    let Ok(engine) = backend::engine() else { return window.toasts().say(tr!(connect_playback_not_ready)) };
     let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).build();
     body.set_margin_top(6);
     body.set_margin_bottom(18);
