@@ -215,6 +215,18 @@ impl Queue {
         });
     }
 
+    /// `handed` plays through `player`, which is given it as this computer's own would be.
+    pub(crate) fn play_through(&self, player: Arc<dyn Player>, handed: &Handed) {
+        let theirs = Theirs {
+            entries: handed.entries.clone().into(),
+            at: i32::try_from(handed.at).unwrap_or(0),
+            shuffle: Some(handed.shuffle),
+            repeat: handed.repeat,
+        };
+        self.go_away(player, theirs, true);
+        self.change(|i, _| ((), self.start_over(i, handed.from, handed.play)));
+    }
+
     /// `handed` is this computer's queue now, whatever it had.
     pub(crate) fn take_in(&self, handed: Handed) {
         let client = self.clients.now().ok();

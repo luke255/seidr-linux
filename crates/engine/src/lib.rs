@@ -10,6 +10,7 @@ pub mod bus;
 mod check_a1;
 #[cfg(test)]
 mod check_a1_nd;
+pub mod cast;
 pub mod choices;
 pub mod client_cert;
 pub mod clock;

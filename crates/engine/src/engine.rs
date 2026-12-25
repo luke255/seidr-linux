@@ -291,6 +291,10 @@ impl Engine {
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        // First, so the queue's kept as far as it had got there.
+        if let Some(r) = &self.runtime {
+            self.connect.finish(r);
+        }
         self.own.goodbye();
         self.queue.finish();
         if let Some(r) = self.runtime.take() {
@@ -543,6 +547,7 @@ impl Engine {
             clients: clients.clone(),
             queue: queue.clone(),
             sound: sound.clone(),
+            library: library.clone(),
             kids: kids.clone(),
             synced: synced.clone(),
             scrobbles: scrobbles.clone(),
