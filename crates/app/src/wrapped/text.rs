@@ -93,11 +93,18 @@ impl Type {
         self.text(text, Style { size, line: size * 1.15, lines: 1, ..style }, Some(width))
     }
 
-    /// How big `text` can be.
+    /// How big `text` can be. Asked again at each size it comes to: small letters are wider for their height.
     pub fn fits(&self, text: &str, style: Style, width: f32) -> f32 {
-        let (_, whole) = self.layout(text, &style).extents();
-        let part = width / (whole.width() as f32 / UNIT + 1.0);
-        style.size * part.clamp(0.45, 1.0)
+        let mut size = style.size;
+        for _ in 0..4 {
+            let (_, whole) = self.layout(text, &Style { size, ..style }).extents();
+            let part = width / (whole.width() as f32 / UNIT + 1.0);
+            if part >= 1.0 {
+                break;
+            }
+            size *= part;
+        }
+        size.max(style.size * 0.45)
     }
 }
 

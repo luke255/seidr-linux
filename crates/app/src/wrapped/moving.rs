@@ -48,14 +48,19 @@ impl Moving {
         };
         let (mapped, setting) = (look.clone(), look.clone());
         let weak = Rc::downgrade(&this);
-        widget.connect_map(move |widget| {
+        let begin = move |widget: &gtk::Widget| {
             if let (Some(this), Some(window)) = (weak.upgrade(), widget.root().and_downcast::<gtk::Window>()) {
                 let look = look.clone();
                 let handler = window.connect_suspended_notify(move |_| look());
                 this.window.replace(Some((window, handler)));
             }
             mapped();
-        });
+        };
+        // It may be on screen already.
+        if widget.is_mapped() {
+            begin(widget);
+        }
+        widget.connect_map(begin);
         let weak = Rc::downgrade(&this);
         widget.connect_unmap(move |_| {
             if let Some(this) = weak.upgrade() {
