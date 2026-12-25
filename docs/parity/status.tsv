@@ -420,10 +420,10 @@ PLY-063	built	A3-sound	core: three edits at most; sound/queue.rs: 5,000 songs, 5
 PLY-020	built	A3-plays	Flatpak in the drive: closed while playing it plays on, MPRIS too; closed paused, or with the setting off, it quits. The queue came back each time
 PLY-041	blocked	A3-sound	Waiting for one queue per person (own devices). Queue::start is where it asks
 PLY-042	blocked	A3-sound	Waiting for the pages: toast, dragging. Done: Queue::add (sound/queue.rs)
-PLY-044	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::shift, tested
-PLY-045	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::remove, tested
-PLY-046	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::clear_added, tested
-PLY-047	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::play_at, tested
+PLY-044	built	A6-player	driver: handle drag and Alt+Up/Down in the queue; focus follows
+PLY-045	built	A6-player	driver: button, swipe both ways, menu and Delete
+PLY-046	built	A6-player	driver: Clear queue empties Next in queue only
+PLY-047	built	A6-player	driver: click on a row, and a cover swipe
 PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
 PLY-061	blocked	A3-sound	Waiting for reports and kids (B6), Connect and Cast. Done: Queue::set_blocked, rules_changed, tested on this computer
 PLY-064	blocked	A3-sound	Waiting for Connect
@@ -486,7 +486,7 @@ LIB-144	built	A5-pages	search.rs: from the result pressed, as Search: <query>; n
 LIB-145	built	A5-pages	core searches_are_kept_newest_first_and_once; 'ha' came back with Clear and a clock after Enter
 LIB-146	built	A5-pages	driver on nd.py as alice: No results for "zzz"; offline says Couldn't reach the server, with Try again
 LIB-147	built	A5-pages	driver on nd.py as alice: beside at 1280, above at 360, and at 200 % text
-LIB-148	blocked	A5-pages	Waiting for A6: Play and Shuffle open Now Playing once that layer has a view (play::all asks for it already). Done: both buttons
+LIB-148	built	A6-player	driver: Play and Shuffle open Now Playing
 LIB-149	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
 LIB-150	blocked	A5-pages	Waiting for B2 (the Download switch)
 LIB-151	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
@@ -526,7 +526,7 @@ LIB-184	built	A5-pages	driver on nd.py as alice: rows, current one in accent wit
 LIB-185	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
 LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-187	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
-LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button does it too (not pressed). Dragging onto the queue is A6's page
+LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button too; dragged onto the player bar it queued (A6)
 LIB-189	blocked	A5-pages	Waiting for B3 (Add to playlist, Remove), D3, B4 and B6 (Report). Done: Love, Add to queue, Go to album, Go to artist
 LIB-190	blocked	A5-pages	Waiting for B6 (reports)
 LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
@@ -552,8 +552,8 @@ PLY-067	built	A3-plays	plays.rs, the same test. Drive: the time sent is when it 
 PLY-068	built	A3-plays	Four tests in plays.rs. Drive: counted offline, killed, started again offline: sent once when back, with its own time
 PLY-069	built	A3-plays	plays.rs private_listening_reports_nothing_and_still_counts; drive: submission=false at each song. Job C2 has the switch
 PLY-070	blocked	A3-plays	Waiting for shared queues (D). Done: scrobbles.counted() tells them, scrobbles.log() is for each device
-PLY-071	blocked	A3-plays	Waiting for A6: Now Playing's menu. Done: engine.sleep, tests/sound/sleep.rs a_timed_stop_fades_and_pauses_on_time
-PLY-072	blocked	A3-plays	Waiting for A6: Now Playing's menu. Done: sleep.watch() says when, and none from the last fade on; same test
+PLY-071	built	A6-player	driver: menu, 30 min, toast with the time over the artwork
+PLY-072	built	A6-player	driver: Stops at 01:25 in the menu, Turn off, gone after
 PLY-073	built	A3-plays	sleep.rs during_the_fade_play_goes_on_next_plays_and_a_seek_stays_paused
 PLY-074	built	A3-plays	sleep.rs the_end_of_the_song_is_the_one_that_plays_then
 PLY-075	blocked	A3-plays	Waiting for another player (C1's Connect, Cast): its pause_at_end pauses as the next begins. Done: the timer goes with whichever player there is
@@ -564,12 +564,12 @@ PLY-079	built	A3-plays	core cover_cache.rs, Android's tests; drive: artUrl once 
 PLY-080	built	A3-plays	Drive: artUrl is a file:// in the cache folder, from the Flatpak too
 PLY-081	built	A3-plays	library/tests.rs from_outside_the_window_a_kids_rules_count_too: none before the lists, none for what is not approved
 PLY-082	built	A3-plays	Drive: Ctrl+L starred the current song on the server. The heart itself is the player bar's and Now Playing's
-PLY-083	blocked	A3-plays	Waiting for A6: Now Playing. Done: Raise brings the window up (drive) and calls app.now-playing, which A6 fills
+PLY-083	built	A6-player	driver: MPRIS Raise opens Now Playing with Play focused
 PLY-084	built	A3-plays	Drive: --play with Seiðr closed went on where it was. The launcher's Play is that command; the menu itself wasn't clicked
 PLY-085	built	A3-plays	core outside.rs, Android's tests, asked at every press. Not tried in the app with a PIN
 PLY-088	built	A3-plays	by_name.rs and library/tests.rs; drive: --play with a name; in the Flatpak, the search provider's calls gave albums with covers and played one. Not seen in GNOME's own overview: the drive's doesn't load it
-PLY-090	blocked	A3-plays	Waiting for A6: Now Playing and the queue without a mouse, 10 s on its seek bar. Done: drive: Ctrl+Left and Ctrl+Right from a grid, and left alone in Search's box; listed in the shortcuts
-PLY-161	blocked	A3-plays	Waiting for a queue taken up from another device (C1) and A6's queue page
+PLY-090	built	A6-player	driver: Tab through all of Now Playing and back; arrows seek 10 s; Alt+Down and Delete in the queue
+PLY-161	blocked	A6-player	Waiting for C1: a queue taken up from another device
 SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
 SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
 SET-030	blocked	A3-plays	Waiting for the one queue on all devices (C1): nothing to switch yet
@@ -586,3 +586,81 @@ SET-061	built	A5-pages	engine choices.rs, one set per account; grid, order and r
 SET-062	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
 SET-063	built	A5-pages	engine choices.rs, one set per account; grid, order and recent searches came back after a restart in the driver
 SET-137	built	A5-pages	Library's artists by Name in Swedish: Åsa Öberg after Various Artists; in English beside A
+PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it. Swipe down and flick: sheets.rs
+PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
+PLY-093	built	A6-player	driver: album, playlist and artist names
+PLY-094	blocked	A6-player	Waiting for C2 (Listening together) and C1 (disconnect). Done: Nothing playing
+PLY-095	blocked	A6-player	Waiting for B3 (add to playlist, report), C2 (private listening), C5 (share picture), accounts' pictures. Done: the rest, sleep timer too
+PLY-096	built	A6-player	driver
+PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
+PLY-098	built	A6-player	core art_pages (Android's tests), seen sliding; skip mid-slide not tried
+PLY-099	built	A6-player	core art_pages, Android's tests
+PLY-100	built	A6-player	driver: light and dark; grey for a black cover
+PLY-101	built	A6-player	theme TintedPage at 1320 ms, with the pager
+PLY-102	built	A6-player	now_playing at_once(), 1.5 s; not tried by hiding the window
+PLY-103	built	A6-player	theme colour cache; not tried with a failing cover
+PLY-104	blocked	A6-player	Waiting for B2 (the downloaded cover). Done: 900 px, placeholder
+PLY-105	built	A6-player	driver: sleep timer messages at the foot of the artwork
+PLY-106	built	A6-player	driver; next hidden at the end, its room kept
+PLY-107	built	A6-player	driver: rolls, flat on pause, click seeks
+PLY-108	built	A6-player	driver
+PLY-109	built	A6-player	driver: Left took 10 s off; Down moves on
+PLY-110	built	A6-player	core song_clock with tests
+PLY-111	blocked	A6-player	Waiting for C1
+PLY-112	blocked	A6-player	Waiting for C1
+PLY-113	blocked	A6-player	Waiting for C2
+PLY-114	blocked	A6-player	Waiting for D2
+PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
+PLY-117	built	A6-player	driver: Escape goes back to Now Playing
+PLY-118	blocked	A6-player	Waiting for B6
+PLY-119	blocked	A6-player	Waiting for C2
+PLY-120	blocked	A6-player	Waiting for C2
+PLY-121	built	A6-player	driver: portal Inhibit(idle) while playing, closed on pause (dbus-monitor)
+PLY-122	built	A6-player	awake.rs: a hold each; same call as PLY-121
+PLY-123	built	A6-player	driver: rested at 2 min; wakes on the pointer
+PLY-124	built	A6-player	driver: sides swapped after 5 min and stayed so awake. Stacked it moved within the minute
+PLY-125	built	A6-player	rest.rs with core quiet_at tests; not watched
+PLY-126	built	A6-player	driver: the pointer only woke it; Space too, without pausing
+PLY-127	built	A6-player	driver: button, stays on over songs, none, failed
+PLY-128	built	A6-player	engine library tests; driver: last seen shown offline
+PLY-129	built	A6-player	core lyrics tests
+PLY-130	blocked	A6-player	Waiting for B6, before which no kid can sign in. Done: library.lyrics goes by their rules, and online is never offered
+PLY-131	built	A6-player	driver
+PLY-132	built	A6-player	core lyrics_path, Android's tests
+PLY-133	built	A6-player	driver
+PLY-134	built	A6-player	lines.rs; wheel stop not timed
+PLY-135	built	A6-player	core lyrics, Android's tests
+PLY-136	built	A6-player	core lyrics tests; none in the test music shows one long enough
+PLY-137	built	A6-player	driver
+PLY-138	built	A6-player	driver: touch strip with ruler, Reset; popover and Alt+Up/Down for mouse and keys
+PLY-139	blocked	A6-player	Waiting for B2: a sync pass must call engine.offsets.sync() (SYN-068). Done: sent at once, deleted at zero, dropped on sign-out, open views follow; tests
+PLY-140	built	A6-player	engine offsets tests
+PLY-141	built	A6-player	driver: question, Not now closes the lyrics, Just this once tried once behind the firewall
+PLY-142	built	A6-player	lyrics.rs; the setting seen. Never let near the real site
+PLY-143	built	A6-player	engine online_lyrics tests against a local stand-in
+PLY-144	built	A6-player	core online_lyrics tests
+PLY-145	built	A6-player	engine online_lyrics tests
+PLY-146	built	A6-player	driver: failed with its button; none found: engine test
+PLY-147	built	A6-player	driver: opens with the last one just above
+PLY-148	built	A6-player	play_queue/mod.rs; the button is PLY-161
+PLY-149	blocked	A6-player	Waiting for C2 (who added it). Done: the rest
+PLY-150	blocked	A6-player	Waiting for C1 (a visitor's rows). Done: the menu with Remove, none on the current
+PLY-151	built	A6-player	driver: both ways
+PLY-152	built	A6-player	driver: by the handle
+PLY-153	built	A6-player	Alt+Up/Down on the row instead of lifting (the row allows it): driver
+PLY-154	built	A6-player	driver: focus goes to the next row, or what plays
+PLY-155	built	A6-player	core queue tests; rows by key
+PLY-156	built	A6-player	driver: ring, Hold to reshuffle, Reshuffled, order changed. Held Enter too
+PLY-157	built	A6-player	driver: all three
+PLY-158	blocked	A6-player	Waiting for B6
+PLY-159	blocked	A6-player	Waiting for B6
+PLY-160	blocked	A6-player	Waiting for C2
+PLY-162	blocked	A6-player	Waiting for B6 and C2
+PLY-163	blocked	A6-player	Waiting for B6 and C2
+PLY-164	blocked	A6-player	Waiting for C1
+PLY-165	built	A6-player	driver: Play, and Now playing's row; back to the bar on closing
+PLY-166	blocked	A6-player	Waiting for D2. Done: now_playing/lines.rs Lines::new(.., false) only follows
+SET-028	built	A6-player	driver: switch, kept, behind Advanced; settings search finds and shows it
+SET-050	blocked	A6-player	Waiting for B7 (settings sync). Done: per person, behind Advanced
+SET-087	built	A6-player	backend.rs watches ScreenSaver, 3 s; not tried with a real one
+SET-143	blocked	A6-player	Waiting for C2
