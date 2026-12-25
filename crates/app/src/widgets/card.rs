@@ -133,6 +133,7 @@ impl Card {
             bind("cover", cover.upcast_ref(), "paintable"),
             bind("icon", cover.upcast_ref(), "icon"),
             bind("round", cover.upcast_ref(), "round"),
+            bind("sign", cover.upcast_ref(), "sign"),
             bind("badge", badge.upcast_ref(), "icon-name"),
             bind("badge-label", badge.upcast_ref(), "tooltip-text"),
             item.bind_property("badge", badge, "visible")

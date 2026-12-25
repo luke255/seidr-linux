@@ -15,8 +15,16 @@ fn name(kind: Report) -> &'static str {
     }
 }
 
-/// None while reporting's off. `key` is what `song.report-…` gets.
-pub fn entry(song: &str, key: &str) -> Option<gio::MenuItem> {
+/// The end of a song's menu, while reporting's on. `key` is what the menu's other entries are given.
+pub fn end(menu: &gio::Menu, song: &str, key: &str) {
+    if let Some(entry) = entry(song, key) {
+        let part = gio::Menu::new();
+        part.append_item(&entry);
+        menu.append_section(None, &part);
+    }
+}
+
+fn entry(song: &str, key: &str) -> Option<gio::MenuItem> {
     let now = backend::engine().ok()?.reports.now();
     if !now.on {
         return None;

@@ -1,10 +1,13 @@
 //! Choosing a picture and framing it as a square: a person's own here, and playlists' (job B4). Drag to move it, scroll or
 //! pinch to zoom, or Fill and Fit; from the keyboard, arrows, plus and minus. Android's `PictureCrop.kt`.
 
-use std::{cell::Cell, rc::Rc};
+use std::{cell::Cell, io::Cursor, rc::Rc};
 
 use adw::{prelude::*, subclass::prelude::*};
-use gtk::{cairo, gdk, gdk_pixbuf, gio, glib, graphene, gsk};
+use gtk::{cairo, gdk, gio, glib, graphene, gsk};
+use image::{
+    DynamicImage, ExtendedColorType, ImageDecoder, ImageReader, codecs::jpeg::JpegEncoder, metadata::Orientation,
+};
 use seidr_core::picture_frame::PictureFrame;
 use seidr_i18n::tr;
 
@@ -40,28 +43,30 @@ impl Picked {
 }
 
 /// The right way up, and no bigger than there's use for, so a huge photo isn't held whole.
-fn decode(bytes: &glib::Bytes) -> Result<gdk::Texture, glib::Error> {
-    let loader = gdk_pixbuf::PixbufLoader::new();
-    loader.connect_size_prepared(|loader, width, height| {
-        let mut smaller = 1;
-        while width.min(height) / (smaller * 2) >= SIDE {
-            smaller *= 2;
-        }
-        if smaller > 1 {
-            loader.set_size(width / smaller, height / smaller);
-        }
-    });
-    let read = loader.write_bytes(bytes);
-    // Closed even if it failed, as it complains otherwise.
-    let closed = loader.close();
-    read.and(closed)?;
-    let none = || glib::Error::new(gdk::TextureError::CorruptImage, "no picture in it");
-    let picture = loader.pixbuf().ok_or_else(none)?;
-    let picture = picture.apply_embedded_orientation().unwrap_or(picture);
-    let format = if picture.has_alpha() { gdk::MemoryFormat::R8g8b8a8 } else { gdk::MemoryFormat::R8g8b8 };
-    let (width, height, row) = (picture.width(), picture.height(), picture.rowstride());
-    let pixels = picture.read_pixel_bytes();
-    Ok(gdk::MemoryTexture::new(width, height, format, &pixels, row.unsigned_abs() as usize).upcast())
+fn decode(file: &glib::Bytes) -> Result<gdk::Texture, glib::Error> {
+    let read = match read(file) {
+        Some(read) => read,
+        // The kinds that only the system knows, like a phone's HEIC.
+        None => return gdk::Texture::from_bytes(file),
+    };
+    let (w, h, side) = (read.width(), read.height(), SIDE.unsigned_abs());
+    let mut by = 0;
+    while w.min(h) >> (by + 1) >= side {
+        by += 1;
+    }
+    let read = if by > 0 { read.thumbnail_exact(w >> by, h >> by) } else { read }.into_rgba8();
+    let (width, height, row) = (read.width() as i32, read.height() as i32, read.width() as usize * 4);
+    let pixels = glib::Bytes::from_owned(read.into_raw());
+    Ok(gdk::MemoryTexture::new(width, height, gdk::MemoryFormat::R8g8b8a8, &pixels, row).upcast())
+}
+
+/// Not with gdk-pixbuf: it reads and saves through helper programs, which only start where there's a Flatpak portal.
+fn read(file: &[u8]) -> Option<DynamicImage> {
+    let mut decoder = ImageReader::new(Cursor::new(file)).with_guessed_format().ok()?.into_decoder().ok()?;
+    let turned = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let mut read = DynamicImage::from_decoder(decoder).ok()?;
+    read.apply_orientation(turned);
+    Some(read)
 }
 
 /// `picked` placed as `frame`, as a JPEG.
@@ -103,9 +108,10 @@ fn draw(picked: &Picked, frame: PictureFrame) -> Result<Vec<u8>, Box<dyn std::er
     let side = usize::try_from(SIDE)?;
     let rgb: Vec<u8> =
         data.chunks(row).flat_map(|r| r[..side * 4].chunks(4)).flat_map(|p| [p[2], p[1], p[0]]).collect();
-    let rgb = glib::Bytes::from_owned(rgb);
-    let picture = gdk_pixbuf::Pixbuf::from_bytes(&rgb, gdk_pixbuf::Colorspace::Rgb, false, 8, SIDE, SIDE, SIDE * 3);
-    Ok(picture.save_to_bufferv("jpeg", &[("quality", "90")])?)
+    let mut jpeg = Vec::new();
+    let side = SIDE.unsigned_abs();
+    JpegEncoder::new_with_quality(&mut jpeg, 90).encode(&rgb, side, side, ExtendedColorType::Rgb8)?;
+    Ok(jpeg)
 }
 
 type Said = Box<dyn Fn(PictureFrame)>;
@@ -365,8 +371,9 @@ pub fn ask(
 ) {
     let framing = Framing::new(picked, round, title);
     let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
-    let cancel = gtk::Button::with_label(tr!(playlist_cancel));
-    let keep = gtk::Button::builder().label(tr!(playlist_save)).css_classes(["suggested-action"]).build();
+    let cancel = gtk::Button::builder().label(tr!(playlist_cancel)).can_shrink(true).build();
+    let keep =
+        gtk::Button::builder().label(tr!(playlist_save)).can_shrink(true).css_classes(["suggested-action"]).build();
     header.pack_start(&cancel);
     header.pack_end(&keep);
 
@@ -403,6 +410,10 @@ pub fn ask(
         .build();
     all.append(&framing);
     all.append(&ways);
+    let keys =
+        gtk::Label::builder().label(tr!(edit_picture_keys)).wrap(true).css_classes(["caption", "dimmed"]).build();
+    keys.set_justify(gtk::Justification::Center);
+    all.append(&keys);
     let view = adw::ToolbarView::builder().content(&all).build();
     view.add_top_bar(&header);
     let dialog = adw::Dialog::builder()
@@ -436,7 +447,7 @@ pub fn ask(
 pub async fn choose(over: &impl IsA<gtk::Widget>, title: &str, say: impl Fn(&str)) -> Option<Picked> {
     let pictures = gtk::FileFilter::new();
     pictures.add_mime_type("image/*");
-    pictures.set_name(Some(title));
+    pictures.set_name(Some(tr!(edit_pictures)));
     let filters = gio::ListStore::new::<gtk::FileFilter>();
     filters.append(&pictures);
     let files = gtk::FileDialog::builder().title(title).modal(true).filters(&filters).build();
@@ -453,4 +464,54 @@ pub async fn choose(over: &impl IsA<gtk::Widget>, title: &str, say: impl Fn(&str
         say(tr!(playlist_picture_unreadable));
     }
     picked
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Red on the left, blue on the right, as a JPEG that says it was taken with the camera on its side.
+    fn photo(width: i32, height: i32, turned: Option<u8>) -> Vec<u8> {
+        let row = |x: i32| if x < width / 2 { [255, 0, 0] } else { [0, 0, 255] };
+        let rows: Vec<u8> = (0..height).flat_map(|_| (0..width).flat_map(row)).collect();
+        let mut file = Vec::new();
+        let (w, h) = (width as u32, height as u32);
+        JpegEncoder::new(&mut file).encode(&rows, w, h, ExtendedColorType::Rgb8).expect("saves");
+        if let Some(way) = turned {
+            let mut exif = b"\xff\xe1\x00\x22Exif\0\0MM\0\x2a\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0".to_vec();
+            exif.extend([way, 0, 0, 0, 0, 0, 0]);
+            file.splice(2..2, exif);
+        }
+        file
+    }
+
+    fn colour(jpeg: &[u8], x: u32, y: u32) -> [u8; 3] {
+        let p = read(jpeg).expect("reads").into_rgb8();
+        assert_eq!(p.dimensions(), (1200, 1200));
+        p.get_pixel(x, y).0
+    }
+
+    // SMT-114, SMT-115, SMT-119, SMT-120
+    #[test]
+    fn a_photo_is_turned_shrunk_and_placed() {
+        assert!(read(b"no picture").is_none() && read(b"").is_none() && read(&photo(9, 9, None)[..60]).is_none());
+        let sized = |file: Vec<u8>| decode(&glib::Bytes::from_owned(file)).expect("reads");
+        let p = sized(photo(5000, 2600, None));
+        assert_eq!((p.width(), p.height()), (2500, 1300), "its short side is still 1200 or more");
+        let texture = sized(photo(1600, 800, Some(6)));
+        assert_eq!((texture.width(), texture.height()), (800, 1600), "as it was taken");
+        let red = |c: [u8; 3]| c[0] > 200 && c[2] < 60;
+        let blue = |c: [u8; 3]| c[2] > 200 && c[0] < 60;
+        let grey = |c: [u8; 3]| c.iter().all(|c| c.abs_diff(0x80) < 8);
+
+        let p = Picked { texture, colours: [Argb::WHITE, Argb(0xff80_8080), Argb::BLACK] };
+        let side = f64::from(SIDE);
+        // Whole, with its left turned to the top: 600 across, in the middle.
+        let fit = draw(&p, PictureFrame::new(800, 1600, side).fit()).expect("draws");
+        assert!(red(colour(&fit, 600, 100)) && blue(colour(&fit, 600, 1100)));
+        assert!(grey(colour(&fit, 100, 600)) && grey(colour(&fit, 1100, 600)));
+        assert!(colour(&fit, 100, 5)[0] > 245 && colour(&fit, 1100, 1195)[0] < 10);
+        let fill = draw(&p, PictureFrame::new(800, 1600, side)).expect("draws");
+        assert!(red(colour(&fill, 5, 5)) && blue(colour(&fill, 1195, 1195)));
+    }
 }

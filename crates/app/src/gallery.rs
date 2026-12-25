@@ -30,6 +30,7 @@ use crate::{
         item::{Item, Picture},
         list::{self, ListOptions, MenuFor},
         offline,
+        reorder::Reorder,
         scrubber::Scrubber,
         shelf, switcher,
     },
@@ -502,8 +503,17 @@ fn piece_page(window: &Window, piece: &str) -> Page {
                 }),
                 make(7, "An artist", |i| i.set_round(true)),
                 make(8, SONGS[4], |i| i.set_subtitle(ALBUMS[2].0)),
+                make(6, "A built-in playlist", |i| {
+                    i.set_icon("seidr-compass-symbolic");
+                    i.set_sign(true);
+                }),
             ]);
-            page.set_body(&list::rows(&items, ListOptions { menu: Some(song_menu()), ..Default::default() }));
+            let list = list::rows(&items, ListOptions { menu: Some(song_menu()), ..Default::default() });
+            // They can all be moved, by the handle or with Alt and the arrows.
+            let reorder = Reorder::new(&list, &items);
+            reorder.set_on(true);
+            list.connect_destroy(move |_| reorder.set_on(false));
+            page.set_body(&list);
             page.loader().ready();
         }
     }

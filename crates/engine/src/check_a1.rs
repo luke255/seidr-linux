@@ -599,14 +599,14 @@ async fn the_real_waits() {
 // LIB-001, LIB-002, LIB-003
 #[tokio::test(flavor = "multi_thread")]
 async fn every_request_is_signed_under_the_path() {
-    let front = Front::start(|a| match a.what() {
-        "login" => Act::Say(200, "application/json", br#"{"token":"t"}"#.to_vec()),
-        "playlist" => Act::Say(200, "application/json", b"[]".to_vec()),
-        _ => plain(a),
-    })
-    .await;
     for path in ["/music", "/music/", "/a/b%20c/"] {
-        front.asked.lock().unwrap().clear();
+        // One each: the last one may still be asking.
+        let front = Front::start(|a| match a.what() {
+            "login" => Act::Say(200, "application/json", br#"{"token":"t"}"#.to_vec()),
+            "playlist" => Act::Say(200, "application/json", b"[]".to_vec()),
+            _ => plain(a),
+        })
+        .await;
         let app = app();
         app.engine.sign_in_as(Some(who(&format!("{}{path}", front.url), "Åsa +&="))).unwrap();
         let client = app.engine.client().unwrap();

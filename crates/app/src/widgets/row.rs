@@ -39,6 +39,7 @@ mod imp {
         pub trailing: gtk::Label,
         pub menu: gtk::MenuButton,
         pub locked: gtk::Image,
+        pub handle: gtk::Image,
         pub has_menu: bool,
     }
 
@@ -107,6 +108,13 @@ impl Row {
             .css_classes(["row-lock"])
             .visible(false)
             .build();
+        let handle = gtk::Image::builder()
+            .icon_name("list-drag-handle-symbolic")
+            .tooltip_text(tr!(common_drag_to_reorder))
+            .css_classes(["handle", "dimmed"])
+            .visible(false)
+            .build();
+        handle.set_cursor_from_name(Some("grab"));
         let has_menu = menu_for.is_some();
 
         for part in [cover.upcast_ref::<gtk::Widget>(), number.upcast_ref(), playing.upcast_ref()] {
@@ -116,11 +124,24 @@ impl Row {
         row.append(&trailing);
         row.append(&menu);
         row.append(&locked);
+        row.append(&handle);
         if let Some(menu_for) = menu_for {
             super::list::add_menu(&row, &menu, menu_for, |row| row.item());
         }
-        let parts =
-            imp::Parts { cover, number, playing, title, subtitle, second, badge, trailing, menu, locked, has_menu };
+        let parts = imp::Parts {
+            cover,
+            number,
+            playing,
+            title,
+            subtitle,
+            second,
+            badge,
+            trailing,
+            menu,
+            locked,
+            handle,
+            has_menu,
+        };
         row.imp().parts.set(parts).ok();
         super::list::mark_opened(&row, Self::item);
         if let Some(swiped) = swiped {
@@ -168,7 +189,9 @@ impl Row {
             there("trailing", parts.trailing.upcast_ref()),
             bind("cover", parts.cover.upcast_ref(), "paintable"),
             bind("icon", parts.cover.upcast_ref(), "icon"),
+            bind("movable", parts.handle.upcast_ref(), "visible"),
             bind("round", parts.cover.upcast_ref(), "round"),
+            bind("sign", parts.cover.upcast_ref(), "sign"),
             bind("badge", parts.badge.upcast_ref(), "icon-name"),
             there("badge", parts.badge.upcast_ref()),
             bind("badge-label", parts.badge.upcast_ref(), "tooltip-text"),
@@ -183,7 +206,8 @@ impl Row {
             item.connect_playing_notify(update.clone()),
             item.connect_number_notify(update.clone()),
             item.connect_available_notify(update.clone()),
-            item.connect_locked_notify(update),
+            item.connect_locked_notify(update.clone()),
+            item.connect_lifted_notify(update),
         ]);
     }
 
@@ -206,7 +230,7 @@ impl Row {
         parts.playing.set_visible(number != 0 && playing);
         parts.locked.set_visible(item.locked());
         parts.menu.set_visible(parts.has_menu && !item.locked() && !item.menuless());
-        for (class, on) in [("playing", playing), ("unavailable", !item.available())] {
+        for (class, on) in [("playing", playing), ("unavailable", !item.available()), ("lifted", item.lifted())] {
             if on {
                 self.add_css_class(class);
             } else {

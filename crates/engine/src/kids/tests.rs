@@ -256,6 +256,15 @@ async fn a_kid_has_what_their_own_grown_up_approved() {
     lock(&r.world).pictures.push("p".into());
     assert_eq!(e.kids.refresh().await, Ok(true));
     assert!(l.cover("pl-p_1", 100).await.is_ok());
+    // One given here counts at once.
+    lock(&r.world).pictures.push("own".into());
+    assert_eq!(l.cover("pl-own_1", 100).await, Err(Error::Hidden));
+    e.library.set_picture("own", Some(b"jpeg")).await.ok();
+    until("known", || {
+        e.kids.rules_of(&e.in_use().borrow().account.clone().unwrap()).is_some_and(|r| r.lists().pictures.len() == 2)
+    })
+    .await;
+    assert!(l.cover("pl-own_1", 100).await.is_ok());
 }
 
 // ACC-103, ACC-104, ACC-119, ACC-120
@@ -265,9 +274,10 @@ async fn only_a_whole_answer_counts_and_only_a_change_is_fetched() {
     let e = kit(&r).await;
     until("quiet", || e.downloads.syncing().borrow().last.is_some()).await;
     assert_eq!(e.kids.refresh().await, Ok(false));
-    let before = r.server.count("getPlaylist");
+    // Nothing's changed, so none is asked for. (Not counted: a pass may be asking for them too.)
+    lock(&r.world).broken = vec!["getPlaylist"];
     assert_eq!(e.kids.refresh().await, Ok(false));
-    assert_eq!(r.server.count("getPlaylist"), before, "nothing's changed");
+    lock(&r.world).broken = vec![];
 
     r.songs("ok", "abd");
     lock(&r.world).short = true;
@@ -438,8 +448,9 @@ async fn clean_mode_hides_and_gives_back() {
     choose(&e, "ann").await;
     until("still on", || queued(&e) == "xa").await;
     assert!(e.kids.clean().borrow().on && !e.kids.is_clean_for_kids());
+    // A refresh under way may be the one that puts them back, so not always before this returns.
     e.kids.clean_off();
-    assert_eq!(queued(&e), "cxya");
+    until("all back", || queued(&e) == "cxya").await;
     assert!(e.kids.clean_on(true).await && e.kids.is_clean_for_kids());
     choose(&e, "kit").await;
     assert!(!e.kids.clean_on(false).await, "never a kid's");

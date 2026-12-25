@@ -1,4 +1,4 @@
-//! Download, in the menu of a playlist's or an album's page. It says how far it's got.
+//! Download, a part of a page's menu. It says how far it's got.
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -15,8 +15,8 @@ use crate::{
 };
 
 pub struct DownloadSwitch {
-    /// The page's ⋮.
-    pub button: gtk::MenuButton,
+    /// Its part of a page's menu.
+    pub own: gio::Menu,
     menu: gio::Menu,
     /// "Use as profile picture", if it has a cover of its own.
     picture: gio::Menu,
@@ -27,7 +27,8 @@ pub struct DownloadSwitch {
 }
 
 impl DownloadSwitch {
-    pub fn new(window: &Window, source: Source) -> Option<Rc<Self>> {
+    /// `button` is the page's ⋮, which answers to it.
+    pub fn new(window: &Window, button: &gtk::MenuButton, source: Source) -> Option<Rc<Self>> {
         let engine = backend::engine().ok()?;
         let (menu, own, picture) = (gio::Menu::new(), gio::Menu::new(), gio::Menu::new());
         own.append_section(None, &menu);
@@ -35,14 +36,9 @@ impl DownloadSwitch {
         let action = gio::SimpleAction::new_stateful("switch", None, &false.to_variant());
         let actions = gio::SimpleActionGroup::new();
         actions.add_action(&action);
-        let button = gtk::MenuButton::builder()
-            .icon_name("view-more-symbolic")
-            .tooltip_text(tr!(common_more))
-            .menu_model(&own)
-            .build();
         button.insert_action_group("download", Some(&actions));
         let this = Rc::new(Self {
-            button,
+            own,
             menu,
             picture,
             action,

@@ -2,13 +2,17 @@
 
 use std::{
     cell::{Cell, RefCell},
+    collections::HashSet,
     rc::Rc,
 };
 
-use gtk::prelude::*;
+use adw::prelude::*;
+use gtk::{gdk, gio, glib};
 use seidr_core::{
     cover_id,
     load::{Load, Page as Which},
+    rights::{Kind, Rights},
+    route::Route,
     server::{
         Error,
         model::{Playlist, Song},
@@ -18,6 +22,7 @@ use seidr_core::{
     stock::Stock,
     sync::{Source, SourceType},
 };
+use seidr_engine::{editor::Outcome, library::Pictures};
 use seidr_i18n::{compare_names, tr};
 
 use super::{
@@ -28,7 +33,7 @@ use super::{
     play::From,
     songs,
 };
-use crate::{backend, page::Page, window::Window};
+use crate::{backend, edit, page::Page, window::Window};
 
 struct PlaylistPage {
     id: String,
@@ -36,6 +41,23 @@ struct PlaylistPage {
     orders: Orders,
     ordered: Cell<Option<SongOrder>>,
     shown: RefCell<Load<Playlist>>,
+    rights: Cell<Rights>,
+    /// Its parts of the page's menu (deleting it is the last), and what they say.
+    menu: gio::Menu,
+    last: gio::Menu,
+    entries: RefCell<Vec<(&'static str, &'static str)>>,
+    shared: gio::SimpleAction,
+    moving: RefCell<Option<Moving>>,
+    cancel: gtk::Button,
+    done: gtk::Button,
+}
+
+/// Its songs are being put in another order.
+struct Moving {
+    /// Their ids, as the server has them.
+    seen: Vec<String>,
+    /// It's been said that they changed elsewhere, so what comes next takes the place of what's here.
+    lost: bool,
 }
 
 pub fn playlist(window: &Window, id: &str) -> Page {
@@ -49,8 +71,28 @@ pub fn playlist(window: &Window, id: &str) -> Page {
                 this.choose(sort);
             }
         });
-        PlaylistPage { id: id.to_owned(), base, orders, ordered: Cell::default(), shown: RefCell::new(Load::Loading) }
+        PlaylistPage {
+            id: id.to_owned(),
+            base,
+            orders,
+            ordered: Cell::default(),
+            shown: RefCell::new(Load::Loading),
+            rights: Cell::default(),
+            menu: gio::Menu::new(),
+            last: gio::Menu::new(),
+            entries: RefCell::default(),
+            shared: gio::SimpleAction::new_stateful("share", None, &false.to_variant()),
+            moving: RefCell::default(),
+            cancel: gtk::Button::builder().label(tr!(common_cancel)).can_shrink(true).visible(false).build(),
+            done: gtk::Button::builder()
+                .label(tr!(playlist_done))
+                .can_shrink(true)
+                .css_classes(["suggested-action"])
+                .visible(false)
+                .build(),
+        }
     });
+    this.listen(&page);
     this.orders.button.set_visible(false);
     this.base.hero.buttons.append(&this.orders.button);
     let again = |what: fn(&PlaylistPage)| {
@@ -132,10 +174,8 @@ impl PlaylistPage {
         let (shown, Ok(engine)) = (self.shown.borrow(), backend::engine()) else { return };
         let Some(p) = shown.ready() else { return };
         let base = &self.base;
-        let (others, wrapped) = (engine.library.is_others(p), self.is_wrapped());
+        let Kind { others, smart, wrapped } = edit::kind(p);
         let pictures = engine.library.pictures().borrow().clone();
-        // A server marks other people's read-only as well, so theirs is smart only if its rules say so.
-        let smart = p.readonly && !wrapped && (!others || pictures.smart.contains(&p.id));
         let by = p.owner.as_deref().filter(|_| others).map(|owner| tr!(playlist_by_owner, owner)).unwrap_or_default();
         let [songs, approved, length] = collection::facts(p.song_count, &p.entry, p.duration, base.kid());
         let facts = [
@@ -158,13 +198,261 @@ impl PlaylistPage {
         if !wrapped && *engine.library.can_star_playlists().borrow() {
             base.star(Starrable::Playlist(p.id.clone()));
         }
+        self.offer(p, &pictures);
+    }
+
+    /// What can be done with it, in the page's menu.
+    fn offer(&self, p: &Playlist, pictures: &Pictures) {
+        let Some(window) = self.base.window.upgrade() else { return };
+        let can = edit::rights(&window, p);
+        self.rights.set(can);
+        self.shared.set_state(&p.public.to_variant());
+        // Some are hidden from a kid. Without those the order would be another playlist's.
+        let whole = p.entry.len() == p.song_count as usize;
+        let own = pictures.own.contains(&p.id);
+        let entries: Vec<_> = [
+            (can.share, tr!(playlist_share), "share"),
+            (can.rename, tr!(playlist_rename), "rename"),
+            (can.songs && whole && p.entry.len() > 1, tr!(playlist_reorder), "reorder"),
+            (can.picture && pictures.taken, tr!(playlist_picture_change), "picture"),
+            (can.picture && pictures.taken && own, tr!(playlist_picture_remove), "no-picture"),
+            (can.copy, tr!(playlist_save_copy), "copy"),
+            (can.delete, tr!(playlist_delete), "delete"),
+        ]
+        .into_iter()
+        .filter(|(can, ..)| *can)
+        .map(|(_, label, action)| (label, action))
+        .collect();
+        if *self.entries.borrow() != entries {
+            self.menu.remove_all();
+            self.last.remove_all();
+            for (label, action) in &entries {
+                let part = if *action == "delete" { &self.last } else { &self.menu };
+                part.append(Some(label), Some(&format!("playlist.{action}")));
+            }
+            if self.entries.borrow().is_empty()
+                && let Some((_, menu)) = self.base.more()
+            {
+                menu.append_section(None, &self.menu);
+                menu.append_section(None, &self.last);
+            }
+            self.entries.replace(entries);
+        }
+    }
+
+    /// Whether the menu has it: keys and the pointer go by the same rules.
+    fn offers(&self, action: &str) -> bool {
+        self.moving.borrow().is_none() && self.entries.borrow().iter().any(|(_, a)| *a == action)
+    }
+
+    /// `f` with the window and the playlist as it's shown.
+    fn with(&self, f: impl FnOnce(&Window, &Playlist)) {
+        let shown = self.shown.borrow().ready().cloned();
+        if let (Some(window), Some(p)) = (self.base.window.upgrade(), shown) {
+            f(&window, &p);
+        }
+    }
+
+    fn listen(self: &Rc<Self>, page: &Page) {
+        let actions = gio::SimpleActionGroup::new();
+        let does = |action: &gio::SimpleAction, f: fn(&Rc<Self>)| {
+            let weak = Rc::downgrade(self);
+            action.connect_activate(move |_, _| {
+                if let Some(this) = weak.upgrade() {
+                    f(&this);
+                }
+            });
+            actions.add_action(action);
+        };
+        let action = |name: &str, f: fn(&Rc<Self>)| does(&gio::SimpleAction::new(name, None), f);
+        does(&self.shared, |this| this.with(|window, p| edit::share(window, &p.id, !p.public)));
+        action("rename", |this| this.with(|window, p| edit::rename(window, &p.id, &p.name)));
+        action("reorder", Self::start_moving);
+        action("picture", |this| this.with(|window, p| edit::pick(window, &p.id)));
+        action("no-picture", |this| this.with(|window, p| edit::remove_picture(window, &p.id)));
+        action("copy", |this| this.with(|window, p| edit::copy(window, &p.id, &p.name)));
+        action("delete", |this| {
+            this.with(|window, p| {
+                let (weak, route) = (window.downgrade(), Route::Playlist(p.id.clone()));
+                edit::delete(window, &p.id, &p.name, move || {
+                    if let Some(window) = weak.upgrade() {
+                        window.close_page(&route);
+                    }
+                });
+            });
+        });
+        page.insert_action_group("playlist", Some(&actions));
+
+        let keys = gtk::ShortcutController::new();
+        let on = |key: &str, name: &'static str, f: fn(&Rc<Self>)| {
+            let weak = Rc::downgrade(self);
+            let does = gtk::CallbackAction::new(move |_, _| match weak.upgrade().filter(|this| this.offers(name)) {
+                Some(this) => {
+                    f(&this);
+                    glib::Propagation::Stop
+                }
+                None => glib::Propagation::Proceed,
+            });
+            keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string(key), Some(does)));
+        };
+        on("F2", "rename", |this| this.with(|window, p| edit::rename(window, &p.id, &p.name)));
+        on("<Control>v", "picture", |this| this.with(|window, p| edit::from_clipboard(window, &p.id)));
+        page.add_controller(keys);
+
+        // A picture's file, onto the picture.
+        let target = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
+        let weak = Rc::downgrade(self);
+        target.connect_accept(move |_, drop| {
+            drop.formats().contains_type(gdk::FileList::static_type())
+                && weak.upgrade().is_some_and(|this| this.offers("picture"))
+        });
+        let weak = Rc::downgrade(self);
+        target.connect_drop(move |_, files, _, _| {
+            let file = files.get::<gdk::FileList>().ok().and_then(|files| files.files().into_iter().next());
+            let Some((this, file)) = weak.upgrade().zip(file) else { return false };
+            this.with(|window, p| edit::from_file(window, &p.id, &file));
+            true
+        });
+        self.base.hero.cover.add_controller(target);
+
+        page.add_start(&self.cancel);
+        page.add_button(&self.done);
+        let weak = Rc::downgrade(self);
+        self.done.connect_clicked(move |_| {
+            if let Some(this) = weak.upgrade() {
+                this.save_order();
+            }
+        });
+        let leave = |weak: std::rc::Weak<Self>| {
+            move || {
+                if let Some(this) = weak.upgrade() {
+                    this.leave();
+                }
+            }
+        };
+        let cancel = leave(Rc::downgrade(self));
+        self.cancel.connect_clicked(move |_| cancel());
+        page.on_leave(leave(Rc::downgrade(self)));
+    }
+
+    // -- another order
+
+    fn start_moving(self: &Rc<Self>) {
+        let Some(seen) = self.shown.borrow().ready().map(ids) else { return };
+        if !self.offers("reorder") {
+            return;
+        }
+        // Moving them only means something in the playlist's own order, which it keeps.
+        if let Ok(engine) = backend::engine() {
+            engine.choices.set_of(&self.id, SongOrder::CUSTOM, self.usual());
+        }
+        self.list();
+        self.moving.replace(Some(Moving { seen, lost: false }));
+        self.show_moving(true);
+        self.base.to_first_song();
+    }
+
+    fn show_moving(&self, on: bool) {
+        self.base.set_moving(on);
+        self.orders.button.set_sensitive(!on);
+        self.cancel.set_visible(on);
+        self.done.set_visible(on);
+        self.done.set_sensitive(true);
+        if let Some(page) = self.base.page.upgrade() {
+            page.hold(on);
+        }
+    }
+
+    /// The songs' ids as they've been put.
+    fn order_now(&self) -> Vec<String> {
+        self.base.songs.first().iter().flatten().filter_map(|i| self.base.songs.song(&i)).map(|s| s.id).collect()
+    }
+
+    fn save_order(self: &Rc<Self>) {
+        let Some(seen) = self.moving.borrow().as_ref().map(|m| m.seen.clone()) else { return };
+        let (now, Some(window)) = (self.order_now(), self.base.window.upgrade()) else { return };
+        if now == seen {
+            return self.stop_moving();
+        }
+        self.done.set_sensitive(false);
+        let (weak, wanted) = (Rc::downgrade(self), now.clone());
+        edit::reorder(&window, &self.id, seen, now, move |outcome| {
+            let Some(this) = weak.upgrade().filter(|this| this.moving.borrow().is_some()) else { return };
+            match outcome {
+                Outcome::Applied => {
+                    // As it'll come back, so nothing jumps meanwhile.
+                    this.shown.replace_with(|shown| match std::mem::replace(shown, Load::Loading) {
+                        Load::Ready(p) if ids(&p) != wanted => Load::Ready(in_order(p, &wanted)),
+                        as_is => as_is,
+                    });
+                    this.stop_moving();
+                }
+                Outcome::Conflict => {
+                    if let Some(moving) = &mut *this.moving.borrow_mut() {
+                        moving.lost = true;
+                    }
+                    this.done.set_sensitive(true);
+                }
+                // The moves are still there to save another time.
+                _ => this.done.set_sensitive(true),
+            }
+        });
+    }
+
+    fn stop_moving(&self) {
+        self.moving.take();
+        self.show_moving(false);
+        self.list();
+    }
+
+    /// Back, or Cancel. Asks, if there's something to lose.
+    fn leave(self: &Rc<Self>) {
+        let moved = self.moving.borrow().as_ref().is_some_and(|m| m.seen != self.order_now());
+        let Some(window) = self.base.window.upgrade().filter(|_| moved) else { return self.stop_moving() };
+        let dialog = adw::AlertDialog::builder()
+            .heading(tr!(edit_order_leave))
+            .body(tr!(edit_order_leave_body))
+            .default_response("keep")
+            .close_response("keep")
+            .build();
+        dialog.add_responses(&[("keep", tr!(edit_order_keep)), ("discard", tr!(edit_order_discard))]);
+        dialog.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
+        let weak = Rc::downgrade(self);
+        dialog.connect_response(Some("discard"), move |_, _| {
+            if let Some(this) = weak.upgrade() {
+                this.stop_moving();
+            }
+        });
+        dialog.present(Some(&window));
+    }
+
+    /// Whether the moves made so far stand, though the playlist's come again.
+    fn still_moving(&self, p: &Playlist) -> bool {
+        let (came, now) = (ids(p), self.order_now());
+        let Some(moving) = &mut *self.moving.borrow_mut() else { return false };
+        // It's what was here, or what's just been saved.
+        let same = came == moving.seen || came == now;
+        let moved = now != moving.seen;
+        moving.seen = came;
+        if !same
+            && moved
+            && !std::mem::take(&mut moving.lost)
+            && let Some(window) = self.base.window.upgrade()
+        {
+            window.toasts().say(tr!(common_edit_conflict));
+        }
+        same
     }
 
     /// The songs, in the order chosen.
     fn list(&self) {
         let shown = self.shown.borrow();
         let Some(p) = shown.ready() else { return };
-        let order = self.order();
+        if self.still_moving(p) {
+            return;
+        }
+        let moving = self.moving.borrow().is_some();
+        let order = if moving { SongOrder::CUSTOM } else { self.order() };
         self.orders.show_songs(order);
         let another = self.ordered.replace(Some(order)).is_some_and(|before| before != order);
         self.orders.button.set_visible(p.entry.len() > 1);
@@ -181,10 +469,43 @@ impl PlaylistPage {
         };
         self.base.songs.show(songs, &lines, &[], from);
         self.base.can_play(&p.entry);
+        self.base.songs.on_remove(self.rights.get().songs.then(|| self.removes(p)));
+        if moving {
+            self.base.reorder.set_on(true);
+        }
         if another {
             self.base.to_top();
         }
     }
+}
+
+impl PlaylistPage {
+    /// Takes one out by its place in the playlist, whatever order the page has them in.
+    fn removes(&self, p: &Playlist) -> Rc<dyn Fn(&str)> {
+        let (window, id, name) = (self.base.window.clone(), p.id.clone(), p.name.clone());
+        let places: Vec<(String, String)> = songs::keys(&p.entry).into_iter().zip(ids(p)).collect();
+        Rc::new(move |key| {
+            let place = places.iter().position(|(k, _)| k == key);
+            if let Some((window, at)) = window.upgrade().zip(place) {
+                edit::remove(&window, &id, &name, &places[at].1, at);
+            }
+        })
+    }
+}
+
+fn ids(p: &Playlist) -> Vec<String> {
+    p.entry.iter().map(|s| s.id.clone()).collect()
+}
+
+/// The same songs, as `order` has their ids.
+fn in_order(mut p: Playlist, order: &[String]) -> Playlist {
+    let mut left = std::mem::take(&mut p.entry);
+    for id in order {
+        if let Some(i) = left.iter().position(|s| s.id == *id) {
+            p.entry.push(left.remove(i));
+        }
+    }
+    p
 }
 
 struct StockPage {
@@ -199,15 +520,21 @@ pub fn stock(window: &Window, which: Stock) -> Page {
     let Ok(engine) = backend::engine() else { return page };
     engine.bus.sync_source(which.source_id());
     base.hero.cover.set_icon(line::stock_icon(which));
+    base.hero.cover.set_sign(true);
     base.say(line::stock_title(which), "");
     let this = Rc::new(StockPage { which, base, shown: RefCell::new(Load::Loading) });
     if which == Stock::Loved {
         let weak = Rc::downgrade(&this);
-        this.base.going.keep(follow(engine.library.loved(), move |_| {
-            if let Some(this) = weak.upgrade().filter(|this| this.shown.borrow().ready().is_some()) {
+        this.base.going.keep(follow(engine.library.loved(), move |loved| {
+            if let Some(this) = weak.upgrade()
+                && this.only(&loved.songs)
+            {
                 load_stock(&this, true);
             }
         }));
+    } else if let Some(songs) = engine.library.stock().borrow().get(&which) {
+        // As last made, while it's made again.
+        this.show(Ok(songs.to_vec()), true);
     }
     collection::keep_fresh(&page, &this, |this| &this.base.going, Which::Other, None, load_stock);
     page
@@ -239,7 +566,7 @@ impl StockPage {
         let now = self.shown.replace(Load::Loading).reloaded(got, quiet);
         match &now {
             Load::Failed(why) => page.loader().failed(why),
-            Load::Ready(songs) if songs.is_empty() => {
+            Load::Ready(songs) if songs.is_empty() && self.which != Stock::Loved => {
                 let title = line::stock_title(self.which);
                 page.loader().empty(line::stock_icon(self.which), title, tr!(stock_empty), None);
             }
@@ -250,6 +577,18 @@ impl StockPage {
             Load::Loading => {}
         }
         self.shown.replace(now);
+    }
+
+    /// Leaves out what isn't loved any more. Whether there's one it hasn't got.
+    fn only(&self, loved: &HashSet<String>) -> bool {
+        let Load::Ready(mut songs) = self.shown.borrow().clone() else { return false };
+        let before = songs.len();
+        songs.retain(|s| loved.contains(&s.id));
+        let more = loved.iter().any(|id| !songs.iter().any(|s| s.id == *id));
+        if songs.len() != before {
+            self.show(Ok(songs), true);
+        }
+        more
     }
 
     fn fill(&self, songs: &[Song]) {
@@ -263,15 +602,19 @@ impl StockPage {
         };
         let seconds = songs.iter().map(|s| s.duration).sum();
         let [count, approved, length] = collection::facts(songs.len() as u32, songs, seconds, base.kid());
-        base.say(title, &line::dotted([about, &count, &approved, &length]));
-        base.star(Starrable::Stock(self.which));
+        let facts = if songs.is_empty() { String::new() } else { line::dotted([about, &count, &approved, &length]) };
+        base.say(title, &facts);
         let lines: Vec<Line> = songs.iter().zip(songs::keys(songs)).map(|(s, key)| line::song(key, s, true)).collect();
         let from = From { name: title.into(), counts: Some(self.which.key().into()), ..From::default() };
         base.songs.show(songs.to_vec(), &lines, &[], from);
         base.can_play(songs);
-        // The others can't be synced until something makes them afresh (job B4).
-        if self.which == Stock::Loved {
-            base.offer(Source::new(SourceType::Starred, "starred", title), None);
-        }
+        let (kind, id) = match self.which {
+            Stock::Loved => (SourceType::Starred, "starred"),
+            played => (SourceType::Stock, played.key()),
+        };
+        let mut covers = songs.iter().map(|s| s.cover_art.as_deref());
+        let cover = covers.next().flatten().filter(|one| self.which != Stock::Loved && covers.all(|c| c == Some(*one)));
+        base.offer(Source::new(kind, id, title), cover);
+        base.star(Starrable::Stock(self.which));
     }
 }

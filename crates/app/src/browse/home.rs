@@ -235,17 +235,14 @@ impl Home {
         // The guest account has none of its own, so theirs are everybody else's.
         let guest = self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Guest);
         let (first, second) = if guest { (others, vec![]) } else { (own, others) };
-        let (stock, played) = (library.stock().borrow().clone(), engine.plays.watch().borrow().clone());
+        let (stock, played) = (line::built_in(library, guest), engine.plays.watch().borrow().clone());
         let loved = library.loved().borrow().newest.clone();
-        let mut built: Vec<_> = stock.keys().copied().collect();
-        if guest {
-            built.clear();
-        }
+        let built: Vec<_> = stock.keys().copied().collect();
         let lines = |playlists: &[_], built: &[_]| -> Vec<Line> {
             let sorted = PlaylistSort::Recent.sort(playlists, &played, built, loved.as_deref(), compare_names);
             let line = |l: &Listed| match l {
                 Listed::Server(p) => line::playlist(p, library.is_others(p)),
-                Listed::BuiltIn(s) => line::stock(*s, stock.get(s).map(|songs| songs.len())),
+                Listed::BuiltIn(s) => line::stock(*s, stock[s]),
             };
             sorted.iter().take(MANY).map(line).collect()
         };
@@ -259,7 +256,7 @@ impl Home {
         let Ok(engine) = backend::engine() else { return };
         let library = &engine.library;
         let playlists = library.playlists().borrow().clone().unwrap_or_default();
-        let (stock, stars) = (library.stock().borrow().clone(), library.stars().borrow().clone());
+        let (stock, stars) = (line::built_in(library, false), library.stars().borrow().clone());
         let line = |what: &Starrable| match what {
             Starrable::Album(a) => Some(line::album(a, a.artist_line().to_owned())),
             Starrable::Artist(a) => Some(line::artist(a, tr!(search_kind_artist).to_owned())),
@@ -267,7 +264,7 @@ impl Home {
             Starrable::Playlist(id) => {
                 playlists.iter().find(|p| p.id == *id).map(|p| line::playlist(p, library.is_others(p)))
             }
-            Starrable::Stock(s) => stock.get(s).map(|songs| line::stock(*s, Some(songs.len()))),
+            Starrable::Stock(s) => stock.get(s).map(|count| line::stock(*s, *count)),
         };
         let lines: Vec<Line> = stars.iter().filter_map(|star| line(&star.what)).collect();
         line::refresh(&self.rows.starred, &lines, Size::Card);

@@ -10,7 +10,7 @@ use super::{
     card::Card,
     item::Item,
     row::Row,
-    swipe::{Dragged, Swiped},
+    swipe::{self, Dragged, Dropped, Swiped},
 };
 use crate::{nav, page::Page};
 
@@ -28,6 +28,10 @@ pub struct ListOptions {
     pub swiped: Option<Swiped>,
     /// The song a row is, to drag it onto the queue.
     pub dragged: Option<Dragged>,
+    /// What it does with a song dragged onto it: a playlist takes it in.
+    pub dropped: Option<Dropped>,
+    /// What the Delete key does to a row.
+    pub deleted: Option<Swiped>,
     /// What pressing a row does. Without it, opens the page its item names.
     pub activate: Option<Activate>,
     /// The items are lists of their own, each under the `heading` of its first, if it has one: an album's discs.
@@ -77,14 +81,18 @@ fn parts(cell: &glib::Object) -> Option<(&gtk::ListItem, gtk::Box, Row)> {
 
 /// Rows, in a list as long as you like. Goes in a page with `set_body`.
 pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::ListView {
-    let ListOptions { header, menu, swiped, dragged, activate, headings } = options;
+    let ListOptions { header, menu, swiped, dragged, dropped, deleted, activate, headings } = options;
     let factory = gtk::SignalListItemFactory::new();
     // A cell keeps the same child for good: GTK 4.24 crashes on End if one's swapped while it's being filled. So the header
     // goes into whichever cell shows it, over that cell's row.
     factory.connect_setup(move |_, cell| {
         if let Some(cell) = cell.downcast_ref::<gtk::ListItem>() {
             let place = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            place.append(&Row::new(menu.clone(), swiped.clone(), dragged.clone()));
+            let row = Row::new(menu.clone(), swiped.clone(), dragged.clone());
+            if let Some(dropped) = &dropped {
+                swipe::drop_on(&row, Row::item, dropped.clone());
+            }
+            place.append(&row);
             cell.set_selectable(false);
             cell.set_child(Some(&place));
         }
@@ -151,10 +159,33 @@ pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::List
     });
     space_plays(&view, on_a_row);
     menu_keys(&view);
+    if let Some(deleted) = deleted {
+        delete_key(&view, deleted);
+    }
     if let Some(header) = header {
         show_all_of(&header, &view);
     }
     view
+}
+
+fn delete_key(view: &gtk::ListView, does: Swiped) {
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(move |keys, key, _, held| {
+        let plain = held.difference(gdk::ModifierType::LOCK_MASK).is_empty();
+        if !plain || !matches!(key, gdk::Key::Delete | gdk::Key::KP_Delete) {
+            return glib::Propagation::Proceed;
+        }
+        let focus = keys.widget().and_then(|view| view.root()).and_then(|root| root.focus()).filter(on_a_row);
+        let row = focus.and_then(|cell| cell.first_child()?.first_child()).and_downcast::<Row>();
+        match row.and_then(|row| row.item()) {
+            Some(item) => {
+                does(&item);
+                glib::Propagation::Stop
+            }
+            None => glib::Propagation::Proceed,
+        }
+    });
+    view.add_controller(keys);
 }
 
 fn heading_over_each() -> gtk::SignalListItemFactory {
@@ -194,10 +225,10 @@ fn show_all_of(header: &gtk::Widget, view: &gtk::ListView) {
 
 /// Cards, as many across as fit.
 pub fn grid(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::GridView {
-    let ListOptions { menu, activate, .. } = options;
+    let ListOptions { menu, dropped, activate, .. } = options;
     let view = gtk::GridView::builder()
         .model(&gtk::NoSelection::new(Some(items.clone())))
-        .factory(&cards(menu, false))
+        .factory(&cards(menu, dropped, false))
         .single_click_activate(true)
         .tab_behavior(gtk::ListTabBehavior::Item)
         .min_columns(1)
@@ -216,12 +247,16 @@ pub fn grid(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::Grid
     view
 }
 
-pub(super) fn cards(menu: Option<MenuFor>, fixed: bool) -> gtk::SignalListItemFactory {
+pub(super) fn cards(menu: Option<MenuFor>, dropped: Option<Dropped>, fixed: bool) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
     factory.connect_setup(move |_, cell| {
         if let Some(cell) = cell.downcast_ref::<gtk::ListItem>() {
             cell.set_selectable(false);
-            cell.set_child(Some(&Card::new(menu.clone(), fixed)));
+            let card = Card::new(menu.clone(), fixed);
+            if let Some(dropped) = &dropped {
+                swipe::drop_on(&card, Card::item, dropped.clone());
+            }
+            cell.set_child(Some(&card));
         }
     });
     factory.connect_bind(|_, cell| {

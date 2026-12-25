@@ -33,6 +33,9 @@ mod imp {
         /// Stands in for the cover.
         #[property(get, set)]
         pub icon: RefCell<String>,
+        /// The icon is what it has for a picture: a built-in playlist.
+        #[property(get, set)]
+        pub sign: Cell<bool>,
         /// An artist.
         #[property(get, set)]
         pub round: Cell<bool>,
@@ -59,6 +62,11 @@ mod imp {
         /// Not approved for a kid: a padlock where the menu would be.
         #[property(get, set)]
         pub locked: Cell<bool>,
+        /// It has a handle to be moved by (`Reorder`), and it's being moved.
+        #[property(get, set)]
+        pub movable: Cell<bool>,
+        #[property(get, set)]
+        pub lifted: Cell<bool>,
         /// It has no menu, in a list where others do.
         #[property(get, set)]
         pub menuless: Cell<bool>,

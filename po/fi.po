@@ -4780,6 +4780,61 @@ msgid_plural "Delete {count} downloaded songs?"
 msgstr[0] "Poistetaanko {count} ladattu kappale?"
 msgstr[1] "Poistetaanko {count} ladattua kappaletta?"
 
+#. Read out by a screen reader when a song is moved with the keyboard. {title} is the song.
+#: linux
+#, python-brace-format
+msgctxt "edit_moved_to"
+msgid "{title}: {place} of {count}"
+msgstr "{title}: {place}/{count}"
+
+#. Keyboard shortcut: moves the song one place up, in the queue or a playlist.
+#: linux
+msgctxt "edit_move_up"
+msgid "Move up"
+msgstr "Siirrä ylös"
+
+#. Keyboard shortcut: moves the song one place down, in the queue or a playlist.
+#: linux
+msgctxt "edit_move_down"
+msgid "Move down"
+msgstr "Siirrä alas"
+
+#. Heading of a question, when leaving while songs in a playlist have been moved and not saved.
+#: linux
+msgctxt "edit_order_leave"
+msgid "Discard the new order?"
+msgstr "Hylätäänkö uusi järjestys?"
+
+#. Under 'Discard the new order?'.
+#: linux
+msgctxt "edit_order_leave_body"
+msgid "The songs you moved go back to where they were."
+msgstr "Siirtämäsi kappaleet palaavat paikoilleen."
+
+#. Button: gives up the new order of a playlist's songs.
+#: linux
+msgctxt "edit_order_discard"
+msgid "Discard"
+msgstr "Hylkää"
+
+#. Button: goes on moving a playlist's songs.
+#: linux
+msgctxt "edit_order_keep"
+msgid "Keep reordering"
+msgstr "Jatka järjestämistä"
+
+#. Under a picture that's being placed in its square frame.
+#: linux
+msgctxt "edit_picture_keys"
+msgid "Drag to move, scroll to zoom. Or use the arrow keys, + and -."
+msgstr "Siirrä vetämällä, zoomaa vierittämällä. Tai käytä nuolinäppäimiä, + ja -."
+
+#. In the file chooser: only show picture files.
+#: linux
+msgctxt "edit_pictures"
+msgid "Pictures"
+msgstr "Kuvat"
+
 #. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
 #: linux
 msgctxt "clean_off_said"

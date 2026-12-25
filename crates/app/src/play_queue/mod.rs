@@ -23,7 +23,7 @@ use crate::{
         pictures::Size,
         play, songs,
     },
-    clean,
+    clean, reports,
     sheets::Layer,
     widgets::{
         item::Item,
@@ -241,6 +241,7 @@ impl Page {
                 part.append_item(&entry);
                 menu.append_section(None, &part);
             }
+            reports::end(&menu, &song.id, &key);
             Some(menu)
         })
     }

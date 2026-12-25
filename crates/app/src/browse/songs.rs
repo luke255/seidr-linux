@@ -1,7 +1,7 @@
 //! The songs of a page: their rows, the one that's playing, what pressing one does, and their menu.
 
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::HashMap,
     rc::{Rc, Weak},
 };
@@ -18,7 +18,7 @@ use super::{
 };
 use crate::{
     accounts::picture,
-    backend, downloads, reports,
+    backend, downloads, edit, reports,
     state::Kind,
     widgets::{
         item::Item,
@@ -38,7 +38,13 @@ pub struct Songs {
     from: RefCell<play::From>,
     going: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
     downloads: RefCell<Option<Held>>,
+    /// Takes the row with this key out of the playlist, if that can be done.
+    removes: RefCell<Option<Removes>>,
+    /// They're being put in another order: pressing, swiping and dragging one does nothing.
+    pub moving: Cell<bool>,
 }
+
+type Removes = Rc<dyn Fn(&str)>;
 
 impl Drop for Songs {
     fn drop(&mut self) {
@@ -69,6 +75,8 @@ impl Songs {
             from: RefCell::default(),
             going: RefCell::default(),
             downloads: RefCell::default(),
+            removes: RefCell::default(),
+            moving: Cell::default(),
         });
         songs.parts.append(&gio::ListStore::new::<Item>());
         let state = window.state();
@@ -155,7 +163,7 @@ impl Songs {
     pub fn swiped(self: &Rc<Self>) -> Swiped {
         let this = Rc::downgrade(self);
         Rc::new(move |item| {
-            let Some(this) = this.upgrade() else { return };
+            let Some(this) = this.upgrade().filter(|this| !this.moving.get()) else { return };
             if let Some((song, window)) = this.song(item).zip(this.window.upgrade()) {
                 play::queue(&window, &song);
             }
@@ -170,7 +178,7 @@ impl Songs {
     pub fn activate(self: &Rc<Self>) -> Activate {
         let this = Rc::downgrade(self);
         Box::new(move |item| {
-            let Some(this) = this.upgrade() else { return };
+            let Some(this) = this.upgrade().filter(|this| !this.moving.get()) else { return };
             let place = this.places.borrow().get(&item.key()).copied();
             if let Some(place) = place {
                 this.play_at(place);
@@ -200,20 +208,62 @@ impl Songs {
         if let Some(window) = self.window.upgrade() {
             answer_menu(within, &window, find);
         }
+        let (actions, this) = (gio::SimpleActionGroup::new(), Rc::downgrade(self));
+        let remove = gio::SimpleAction::new("remove", Some(glib::VariantTy::STRING));
+        remove.connect_activate(move |_, key| {
+            if let Some((this, key)) = this.upgrade().zip(key.and_then(|k| k.str())) {
+                this.remove(key);
+            }
+        });
+        actions.add_action(&remove);
+        within.insert_action_group("row", Some(&actions));
         let this = Rc::downgrade(self);
         Rc::new(move |item| {
             let this = this.upgrade()?;
             let song = this.song(item).filter(|s| !s.locked)?;
             let menu = gio::Menu::new();
             menu.append_section(Some(&song.title), &entries(&this.window.upgrade()?, &song, &item.key()));
+            if this.removes.borrow().is_some() && !this.moving.get() {
+                let part = gio::Menu::new();
+                let entry = gio::MenuItem::new(Some(tr!(playlist_remove_from_this)), None);
+                entry.set_action_and_target_value(Some("row.remove"), Some(&item.key().to_variant()));
+                part.append_item(&entry);
+                menu.append_section(None, &part);
+            }
+            reports::end(&menu, &song.id, &item.key());
             Some(menu)
+        })
+    }
+
+    /// `f` takes a row out, or None: it isn't theirs to take from.
+    pub fn on_remove(&self, f: Option<Removes>) {
+        self.removes.replace(f);
+    }
+
+    fn remove(&self, key: &str) {
+        let removes = self.removes.borrow().clone().filter(|_| !self.moving.get());
+        if let Some(removes) = removes {
+            removes(key);
+        }
+    }
+
+    /// For the Delete key.
+    pub fn deleted(self: &Rc<Self>) -> Swiped {
+        let this = Rc::downgrade(self);
+        Rc::new(move |item| {
+            if let Some(this) = this.upgrade() {
+                this.remove(&item.key());
+            }
         })
     }
 
     /// For a row that's dragged.
     pub fn dragged(self: &Rc<Self>) -> Dragged {
         let this = Rc::downgrade(self);
-        Rc::new(move |item| this.upgrade()?.song(item).filter(|s| !s.locked))
+        Rc::new(move |item| {
+            let this = this.upgrade().filter(|this| !this.moving.get())?;
+            this.song(item).filter(|s| !s.locked)
+        })
     }
 }
 
@@ -235,6 +285,7 @@ pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl F
         actions.add_action(&action);
     };
     on("love", Box::new(love));
+    on("add", Box::new(edit::add_to_playlist));
     on("queue", Box::new(play::queue));
     for (name, kind) in reports::actions() {
         on(&name, Box::new(move |window, song| reports::toggle(window, kind, &song.id)));
@@ -252,6 +303,7 @@ pub fn entries(window: &Window, song: &Song, key: &str) -> gio::Menu {
     };
     if window.state().kind() != Some(Kind::Guest) {
         add(if is_loved(&song.id) { tr!(menu_unlove) } else { tr!(menu_love) }, "song.love", key);
+        add(tr!(menu_add_to_playlist), "song.add", key);
     }
     add(tr!(menu_add_to_queue), "song.queue", key);
     if let Some(id) = &song.album_id {
@@ -261,9 +313,6 @@ pub fn entries(window: &Window, song: &Song, key: &str) -> gio::Menu {
         add(tr!(menu_go_to_artist), "nav.open", &Route::Artist(id.clone()).to_string());
     }
     if let Some(entry) = picture::entry(window, song.cover_art.as_deref()) {
-        part.append_item(&entry);
-    }
-    if let Some(entry) = reports::entry(&song.id, key) {
         part.append_item(&entry);
     }
     part

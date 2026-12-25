@@ -1,10 +1,13 @@
 //! What an album's, a playlist's and a built-in playlist's page have in common: the picture, the facts, Play and Shuffle,
 //! and the songs. Also what keeps any page up to date.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{OnceCell, RefCell},
+    rc::Rc,
+};
 
 use adw::prelude::*;
-use gtk::glib;
+use gtk::{gio, glib};
 use seidr_core::{load, route::Route, server::model::Song, sync::Source};
 use seidr_engine::bus::Edited;
 use seidr_i18n::tr;
@@ -19,6 +22,7 @@ use crate::{
     widgets::{
         hero::Hero,
         list::{self, ListOptions},
+        reorder::Reorder,
     },
     window::Window,
 };
@@ -35,7 +39,10 @@ pub struct Collection {
     /// What the picture shows, and what's bringing it.
     covers: RefCell<(Vec<String>, Option<Held>)>,
     colour: RefCell<(Option<String>, Option<Held>)>,
-    starred: RefCell<Option<Held>>,
+    starred: RefCell<Option<(gtk::Button, Held)>>,
+    more: OnceCell<(gtk::MenuButton, gio::Menu)>,
+    /// Moves the songs about, for a playlist they can be moved in.
+    pub reorder: Rc<Reorder>,
     download: RefCell<Option<Rc<DownloadSwitch>>>,
 }
 
@@ -52,7 +59,7 @@ impl Collection {
         for button in &buttons {
             hero.buttons.append(button);
         }
-        let items: gtk::gio::ListModel = if headings { songs.parts.clone().upcast() } else { songs.first().upcast() };
+        let items: gio::ListModel = if headings { songs.parts.clone().upcast() } else { songs.first().upcast() };
         let menu = songs.menu(&page);
         let list = list::rows(
             &items,
@@ -61,10 +68,13 @@ impl Collection {
                 menu: Some(menu),
                 swiped: Some(songs.swiped()),
                 dragged: Some(songs.dragged()),
+                dropped: None,
+                deleted: Some(songs.deleted()),
                 activate: Some(songs.activate()),
                 headings,
             },
         );
+        let reorder = Reorder::new(&list, &songs.first());
         page.set_body(&list);
         page.title_is(&hero.title);
         match buttons.first() {
@@ -82,6 +92,8 @@ impl Collection {
             covers: RefCell::default(),
             colour: RefCell::default(),
             starred: RefCell::default(),
+            more: OnceCell::new(),
+            reorder,
             download: RefCell::default(),
         });
         if let Ok(engine) = backend::engine() {
@@ -120,6 +132,13 @@ impl Collection {
         }
     }
 
+    /// The keyboard on the first song.
+    pub fn to_first_song(&self) {
+        if let Some(list) = self.list.upgrade() {
+            list.scroll_to(1, gtk::ListScrollFlags::FOCUS, None);
+        }
+    }
+
     /// Whether a kid's looking, or the guest.
     pub fn kid(&self) -> bool {
         self.window.upgrade().and_then(|w| w.state().kind()).is_some_and(Kind::is_limited)
@@ -135,25 +154,55 @@ impl Collection {
     /// Puts Download in the page's menu, or follows a new name. Not for the guest account.
     /// `cover`: one of its own, which can be used as your picture.
     pub fn offer(&self, source: Source, cover: Option<&str>) {
-        let (Some(window), Some(page)) = (self.window.upgrade(), self.page.upgrade()) else { return };
+        let Some(window) = self.window.upgrade().filter(|w| w.state().kind() != Some(Kind::Guest)) else { return };
         if let Some(there) = &*self.download.borrow() {
             there.has_cover(&window, cover);
             return there.is_now(source);
         }
-        if window.state().kind() != Some(Kind::Guest)
-            && let Some(switch) = DownloadSwitch::new(&window, source)
+        if let Some((button, menu)) = self.more()
+            && let Some(switch) = DownloadSwitch::new(&window, button, source)
         {
             switch.has_cover(&window, cover);
-            page.add_button(&switch.button);
+            menu.append_section(None, &switch.own);
             self.download.replace(Some(switch));
         }
+    }
+
+    /// The page's ⋮ and its menu, there once something wants a part of it.
+    pub fn more(&self) -> Option<&(gtk::MenuButton, gio::Menu)> {
+        if self.more.get().is_none() {
+            let (page, menu) = (self.page.upgrade()?, gio::Menu::new());
+            let button = gtk::MenuButton::builder()
+                .icon_name("view-more-symbolic")
+                .tooltip_text(tr!(common_more))
+                .menu_model(&menu)
+                .build();
+            page.add_button(&button);
+            self.more.set((button, menu)).ok();
+        }
+        self.more.get()
+    }
+
+    /// The songs are being moved about: nothing else can be done meanwhile.
+    pub fn set_moving(&self, on: bool) {
+        self.songs.moving.set(on);
+        if let Some((star, _)) = &*self.starred.borrow() {
+            star.set_visible(!on);
+        }
+        if let Some((more, _)) = self.more.get() {
+            more.set_visible(!on);
+        }
+        for button in &self.buttons {
+            button.set_sensitive(!on && !self.songs.is_empty());
+        }
+        self.reorder.set_on(on);
     }
 
     /// After the songs have been put in.
     pub fn can_play(&self, songs: &[Song]) {
         self.mark();
         for button in &self.buttons {
-            button.set_sensitive(songs.iter().any(|s| !s.locked));
+            button.set_sensitive(!self.songs.moving.get() && songs.iter().any(|s| !s.locked));
         }
     }
 
@@ -181,7 +230,7 @@ impl Collection {
         }
         if let Some((button, held)) = star::button(&window, what) {
             page.add_button(&button);
-            self.starred.replace(Some(held));
+            self.starred.replace(Some((button, held)));
         }
     }
 }

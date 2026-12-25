@@ -13,6 +13,7 @@ mod clean;
 mod clock;
 mod config;
 mod downloads;
+mod edit;
 mod framing;
 #[cfg(feature = "gallery")]
 mod gallery;

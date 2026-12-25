@@ -39,7 +39,7 @@ impl Pictures {
         for (name, ids) in [(OWN, &self.own), (SMART, &self.smart)] {
             prefs.set(Store::Device, &own(name, who), serde_json::to_string(&**ids).ok().as_deref());
         }
-        prefs.set(Store::Device, &own(TAKEN, who), self.taken.then_some("true"));
+        prefs.set(Store::Device, &own(TAKEN, who), self.taken.then_some("1"));
     }
 }
 

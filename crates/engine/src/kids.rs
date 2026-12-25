@@ -5,6 +5,7 @@
 //! **Everything fails closed.** The lists come from one strict listing and are whole or an error, and until there are any, or
 //! while the last login's are still here, nothing's approved.
 
+use std::collections::HashSet;
 use std::io;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock, Weak};
@@ -112,6 +113,8 @@ pub struct Kids {
     clean: watch::Sender<Clean>,
     /// One at a time, so an older answer never lands on a newer one.
     fetching: tokio::sync::Mutex<()>,
+    /// Whose files have been deleted: a fetch that was under way mustn't write them again. Held while either is done.
+    gone: Arc<Mutex<HashSet<String>>>,
     queue: Mutex<Weak<Queue>>,
     accounts: Mutex<Weak<Accounts>>,
 }
@@ -136,6 +139,7 @@ impl Kids {
             playing: RwLock::default(),
             clean: watch::Sender::default(),
             fetching: tokio::sync::Mutex::default(),
+            gone: Arc::default(),
             queue: Mutex::default(),
             accounts: Mutex::default(),
         });
@@ -146,6 +150,19 @@ impl Kids {
     pub(crate) fn follow(&self, queue: &Arc<Queue>, accounts: &Arc<Accounts>) {
         *lock(&self.queue) = Arc::downgrade(queue);
         *lock(&self.accounts) = Arc::downgrade(accounts);
+        // A kid's own playlist may have a new picture, and it only shows once their rules know it's a chosen one.
+        let (me, mut edits) = (self.me.clone(), self.p.bus.edits());
+        self.p
+            .work
+            .spawn(async move {
+                while edits.next().await.is_some() {
+                    let Some(me) = me.upgrade() else { return };
+                    if me.p.in_use.borrow().account.as_ref().is_some_and(|w| w.login.is_limited()) {
+                        me.refresh_soon();
+                    }
+                }
+            })
+            .detach();
     }
 
     // -- what plays
@@ -227,6 +244,10 @@ impl Kids {
     }
 
     fn write(&self, who: &Who, lists: &KidLists) {
+        let gone = lock(&self.gone);
+        if gone.contains(&prefix(who)) {
+            return;
+        }
         let file = self.file(who);
         let put = || -> io::Result<()> {
             private_dir(&self.p.dir)?;
@@ -526,6 +547,7 @@ async fn fetch(client: &Client, listing: &[Playlist], saved: Option<&KidLists>) 
 impl Theirs for Kids {
     /// Before the queue's back, and before a page can ask: what was last seen counts at once.
     fn arrive(&self, who: &Who) {
+        lock(&self.gone).remove(&prefix(who));
         self.load(who);
         self.apply(who);
         // Whatever's come of it since.
@@ -535,8 +557,11 @@ impl Theirs for Kids {
     fn forget(&self, id: &AccountId) -> Boxed<'_, ()> {
         self.p.prefs.set(Store::Device, &own_by_id(CLEAN, id), None);
         self.p.prefs.set(Store::Device, &own_by_id(FOR_KIDS, id), None);
-        let (dir, key) = (self.p.dir.clone(), id.key());
+        lock(&self.loaded).take_if(|l| l.who.id() == Some(id));
+        let (dir, key, gone) = (self.p.dir.clone(), id.key(), self.gone.clone());
         Box::pin(self.p.work.blocking(move || {
+            let mut gone = lock(&gone);
+            gone.insert(key.clone());
             for file in std::fs::read_dir(dir).into_iter().flatten().flatten() {
                 if file.file_name().to_string_lossy().starts_with(&key) {
                     _ = std::fs::remove_file(file.path());

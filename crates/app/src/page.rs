@@ -31,6 +31,7 @@ mod imp {
         pub from: glib::WeakRef<gtk::Widget>,
         pub actions: gio::SimpleActionGroup,
         pub close: gtk::Button,
+        pub beside: Cell<bool>,
         /// The main menu's place, past every page's own buttons.
         pub last: adw::Bin,
         pub spinner: adw::Spinner,
@@ -172,6 +173,30 @@ impl Page {
         self.imp().header.pack_end(button);
     }
 
+    /// The same at the start.
+    pub fn add_start(&self, button: &impl IsA<gtk::Widget>) {
+        self.imp().header.pack_start(button);
+    }
+
+    /// Nobody leaves without `on_leave` being asked: there's something here they'd lose.
+    pub fn hold(&self, on: bool) {
+        self.set_can_pop(!on);
+        self.imp().close.set_visible(self.imp().beside.get() && !on);
+    }
+
+    /// Somebody wants to leave while it's held.
+    pub fn on_leave(&self, f: impl Fn() + 'static) {
+        self.action("leave", f);
+        // The navigation view around it swallows these when it can't go back.
+        let asks = gtk::CallbackAction::new(|page, _| match page.downcast_ref::<Self>() {
+            Some(page) if !page.can_pop() && page.ask("leave", None) => glib::Propagation::Stop,
+            _ => glib::Propagation::Proceed,
+        });
+        let keys = gtk::ShortcutController::new();
+        keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string("Escape|<Alt>Left|Back"), Some(asks)));
+        self.add_controller(keys);
+    }
+
     /// Something in place of the title: Search's box. Once. "Offline" then goes on a line of its own.
     pub fn set_title_widget(&self, widget: &impl IsA<gtk::Widget>) {
         let imp = self.imp();
@@ -277,7 +302,8 @@ impl Page {
 
     /// For a page beside its tab's list: it has nothing below it to go back to, so it gets a Back of its own.
     pub(crate) fn set_beside(&self, beside: bool) {
-        self.imp().close.set_visible(beside);
+        self.imp().beside.set(beside);
+        self.imp().close.set_visible(beside && self.can_pop());
     }
 
     /// Which page it is; a tab's first has none.

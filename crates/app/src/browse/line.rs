@@ -1,5 +1,7 @@
 //! What the server's things say in a row or on a card, and bringing a list up to date without it moving.
 
+use std::collections::BTreeMap;
+
 use gtk::{gio, prelude::*};
 use seidr_core::{
     cover_id,
@@ -7,6 +9,7 @@ use seidr_core::{
     server::model::{Album, Artist, Playlist, Song},
     stock::Stock,
 };
+use seidr_engine::library::Library;
 use seidr_i18n::tr;
 
 use super::pictures::{self, Size};
@@ -24,6 +27,8 @@ pub struct Line {
     pub cover: Option<String>,
     pub icon: &'static str,
     pub round: bool,
+    /// The icon's a built-in playlist's sign.
+    pub sign: bool,
     pub locked: bool,
     pub opens: String,
     /// No menu, in a list where others have one.
@@ -102,12 +107,23 @@ pub fn playlist(p: &Playlist, others: bool) -> Line {
     }
 }
 
-pub fn stock(which: Stock, count: Option<usize>) -> Line {
+/// Loved is there with nothing in it, and before anybody knows what is: then it's just its name.
+pub fn stock(which: Stock, count: usize) -> Line {
     Line {
-        subtitle: count.map(songs).unwrap_or_default(),
+        subtitle: if count > 0 { songs(count) } else { String::new() },
         icon: stock_icon(which),
+        sign: true,
         ..Line::opening(Route::Stock(which.key().to_owned()), stock_title(which))
     }
+}
+
+/// Those there are for whoever's here, and how many songs each has. Loved always is, and the guest account has none.
+pub fn built_in(library: &Library, guest: bool) -> BTreeMap<Stock, usize> {
+    if guest {
+        return BTreeMap::new();
+    }
+    let played = library.stock().borrow().iter().map(|(which, songs)| (*which, songs.len())).collect::<Vec<_>>();
+    [(Stock::Loved, library.loved().borrow().songs.len())].into_iter().chain(played).collect()
 }
 
 pub fn stock_title(which: Stock) -> &'static str {
@@ -124,7 +140,7 @@ pub fn stock_icon(which: Stock) -> &'static str {
         Stock::Loved => "seidr-heart-symbolic",
         Stock::Anthems => "seidr-trophy-symbolic",
         Stock::Hot => "seidr-flame-symbolic",
-        Stock::Rediscover => "document-open-recent-symbolic",
+        Stock::Rediscover => "seidr-compass-symbolic",
     }
 }
 
@@ -161,6 +177,7 @@ impl Item {
         put(&self.number(), &line.number, || self.set_number(line.number));
         put(self.icon().as_str(), line.icon, || self.set_icon(line.icon));
         put(&self.round(), &line.round, || self.set_round(line.round));
+        put(&self.sign(), &line.sign, || self.set_sign(line.sign));
         put(&self.locked(), &line.locked, || self.set_locked(line.locked));
         put(&self.opens(), &line.opens, || self.set_opens(line.opens.as_str()));
         put(&self.menuless(), &line.menuless, || self.set_menuless(line.menuless));

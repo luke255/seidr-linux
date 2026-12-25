@@ -35,6 +35,9 @@ subtle = "2.6"
 zeroize = { version = "1.9", features = ["derive"] }
 base64 = "0.23"
 flate2 = "1.1"
+# A picture someone picks is turned the way it was taken, shrunk and saved as a JPEG. GTK can't save one, and gdk-pixbuf only
+# through helper programs that need the Flatpak portal.
+image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 
 [workspace.lints.rust]
 # A crate that must have it (projectM, say) allows it in the one module that does, with a reason.
@@ -48,10 +51,20 @@ todo = "warn"
 undocumented_unsafe_blocks = "warn"
 unwrap_used = "warn"
 
+# Each worktree's target was 30 GB and more. Backtraces still have their lines.
+[profile.dev]
+debug = "line-tables-only"
+
 # A login's key takes 600,000 rounds: half a second unoptimised, for each test and each start of a debug build.
 [profile.dev.package.sha2]
 opt-level = 3
 [profile.dev.package.hmac]
+opt-level = 3
+
+# A big photo, in a debug build.
+[profile.dev.package.image]
+opt-level = 3
+[profile.dev.package.zune-jpeg]
 opt-level = 3
 
 [profile.release]
