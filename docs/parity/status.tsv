@@ -27,7 +27,6 @@ SET-150	built	F1-skeleton	f1/9-ack.png: About > Acknowledgements names Feishin a
 SET-150	checked	check-F1	Installed Flatpak, About > Acknowledgements, at 360 px: Feishin by jeffvli and pychromecast by Paulus Schoutsen, under 'Learned from, with none of their code used'. README's Credits names both and says the same
 SET-151	blocked	F1-skeleton	CI has never run: there's no remote (DECISIONS #1). Done: .github/workflows/check.yml, actions pinned by hash; scripts/hooks/pre-push stopped a failing test when run directly; scripts/check.sh includes tools/i18n/check.sh, not tried here with a translation missing
 SET-152	blocked	F1-skeleton	Publishing waits for DECISIONS #1, and scripts/release.sh refuses while it's open. Done, tried in a scratch copy: refuses a dirty tree, another branch, a version below a tagged beta, no entries, no date, list not reviewed; with all met it tags locally and never pushes
-LIB-229	blocked	check-F1	Had no line in this file. No projectM binding in crates/, only the prototype in prototypes/projectm: either F1 builds it or jobs.tsv gives it to D2
 SET-145	blocked	check-F1	Had no line in this file. No `demo` cargo feature or id exists; what it would fix in place (position, devices, shuffle) isn't built yet
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
 LIB-203	built	B7-settings	All 18, per person, Red when signed out; followed another device both ways in the drive
@@ -532,6 +531,7 @@ PLY-112	built	C1-connect	driver: Disconnect, no menu, the line
 PLY-113	blocked	C2-connect	Waiting for C5 (who added it). Playing on another device is there
 PLY-114	blocked	A6-player	Waiting for D2
 PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
+PLY-113	blocked	A6-player	Waiting for C2
 PLY-117	built	A6-player	driver: Escape goes back to Now Playing
 PLY-118	built	B6-kids	As ACC-127 to ACC-130
 PLY-119	built	C3-listening	driver: the pill under Playing from; a click opens the queue
@@ -579,7 +579,6 @@ PLY-162	blocked	B6-kids	Waiting for C5 (someone's queue)
 PLY-163	blocked	B6-kids	Waiting for C5 (someone's queue)
 PLY-164	built	C1-connect	driver: a menu with only Remove, which a narrow window needs; no song menu
 PLY-165	built	A6-player	driver: Play, and Now playing's row; back to the bar on closing
-PLY-166	blocked	A6-player	Waiting for D2. Done: now_playing/lines.rs Lines::new(.., false) only follows
 SET-028	built	A6-player	driver: switch, kept, behind Advanced; settings search finds and shows it
 SET-050	built	B7-settings	Per person, synced, behind Advanced; the row follows
 SET-087	built	A6-player	backend.rs watches ScreenSaver, 3 s; not tried with a real one
@@ -617,7 +616,6 @@ SET-038	built	B2-downloads	driven with a metered network
 SET-080	built	B2-downloads	Replaced: GNOME asks nothing
 SET-081	built	A2-accounts	certificate offer and link wait for any open question and each other, as the one about deleting does
 SET-084	built	B2-downloads	seen: Home at once with the server refusing
-SET-085	blocked	C1-connect	Waiting for D2 (presets). Done: devices, reports too
 SET-086	blocked	C1-connect	Waiting for C5 (shared queues). Done: discovery and live events stop, music, sync and downloads go on
 SET-098	built	B2-downloads	Covers::set_saved: beside downloads first; driven offline
 SET-101	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: own kids' lists, reports, name, settings and picture
@@ -1050,7 +1048,7 @@ SET-056	built	C3-listening	driver: the switch writes share_listening to Seidr: S
 ACC-166	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: synced.watched() and watch_wrapped(year), which only ever add
 SET-107	built	C1-connect	decision 2: Run in background starts it at login with no window, listening; no widget. Login start not tried here
 SET-110	blocked	B7-settings	Waiting for our Flatpak repository to be published (DECISIONS #1)
-SET-119	blocked	B7-settings	Waiting for D2's projectM, presets and textures, and the public address. Done: Seiðr, GTK, libadwaita, GStreamer and all 387 crates with their own texts, made by build-aux/licences.py and checked against Cargo.lock
+SET-119	blocked	B7-settings	Waiting for the public address. Done: Seiðr, GTK, libadwaita, GStreamer, projectM, presets, textures and all the crates with their own texts, made by build-aux/licences.py and checked against Cargo.lock
 SET-122	blocked	B7-settings	Waiting for the public address: website and issue link. Done: the About window, with troubleshooting details to copy
 SET-124	blocked	B7-settings	Waiting for the public address: Report an issue. Done and driven: Save wrote seidr-log.txt with the same text, cancelling nothing; Copy
 SET-126	built	C1-connect	logbook.rs: Playing for a guest too; the rest driven earlier
@@ -1484,3 +1482,138 @@ SHR-188	built	C4-queue	Own::at; the question closes when it stops following, rea
 SHR-189	built	C4-queue	engine connect/own_tests.rs it_comes_here… stays; not tried on a slow stream
 SHR-190	built	C4-queue	engine connect/own_tests.rs started_again…: 3, false, the song's own length, until long past
 SHR-191	built	C4-queue	Own joins the accounts first, then Connect, then the queue; Engine::drop says the last word before Connect goes; engine connect/own_tests.rs
+SHR-062	blocked	C3-listening	Job C2 (playing on another device): follow engine.listening.private()
+VIS-009	blocked	D2-visualiser(a3)	Job C2 (playing on another device). Ready for it: the card and pages follow engine.queue, the picture goes on over silence
+LIB-229	built	D2-visualiser(a3)	crates/visualiser/src/projectm.rs over libprojectM-4 4.1.8; test draws.rs it_draws_passes_over_what_wont_load_and_keeps_what_its_told, with the real library
+SET-017	built	D2-visualiser(a3)	preferences/visualiser.rs, Part::Visualiser and Shown::Advanced; driven in the hidden session: the row opens the page, and shows only with Advanced on
+SET-018	built	D2-visualiser(a3)	engine vis set_info, per person (test loved_and_hidden_are_each_persons_own); hint reworded for mouse and keys. Row seen; turning it off not tried in the running app
+SET-019	built	D2-visualiser(a3)	engine vis set_quality_first, per computer, own learned levels; tests quality_first_*. Row seen, its effect not tried in the running app
+SET-020	built	D2-visualiser(a3)	engine vis set_stats, on in development builds; driven in the hidden session: on shows "60/60 fps · 1280×768 · mesh 64×48 · blend on · level 0 · audio −103 ms", off hides it
+SET-021	built	D2-visualiser(a3)	Two lists by name, 50 and then See all; driven in the hidden session: Unlove, Unhide and a preview from the list, back to Settings after it. "Too heavy" rows and See all not seen
+SET-022	built	D2-visualiser(a3)	engine vis pack.delete; driven in the hidden session: the folder and the row went at once. Test by_itself_only_where_it_costs_nothing_and_nobody_deleted_it
+SET-023	built	D2-visualiser(a3)	Pref per computer; driven in the hidden session: asked the first time, not after a restart
+SET-024	built	D2-visualiser(a3)	B7 had it: preferences/mod.rs always "Playback and downloads", and a group with nothing to show is hidden (arrange). Read in the code, not seen as a guest
+VIS-001	built	D2-visualiser(a3)	now_playing/mod.rs, between Lyrics and Queue; visualiser/ask.rs asks presets, warning, then opens. driven in the hidden session in that order
+VIS-002	built	D2-visualiser(a3)	Action win.visualiser follows Player::is_here, false for any player but this computer's. Not tried with music playing elsewhere: needs C2
+VIS-003	built	D2-visualiser(a3)	DECISIONS #14: Layer::Visualiser fills the window, F11 full screen; driven in the hidden session at 360, 1280 and full screen, resized while on
+VIS-004	built	D2-visualiser(a3)	now_playing/awake.rs held while in sight (View::look_awake); the inhibitor itself was not looked at
+VIS-005	built	D2-visualiser(a3)	Close and Full screen show while the pointer moves and go after 2 s; driven in the hidden session
+VIS-006	built	D2-visualiser(a3)	View::back: page, then full screen if it made it so, then closed; driven in the hidden session with Escape
+VIS-007	built	D2-visualiser(a3)	visualiser/mod.rs show() says vis_pack_not_ready; opened without a pack it offers the download first, as VIS-117 asks
+VIS-008	built	D2-visualiser(a3)	View::follow_all closes it once engine.in_use is somebody else or nobody; the action is there for a visit too. Not tried with a guest's music
+VIS-010	built	D2-visualiser(a3)	One program, so nothing to connect to; driven in the hidden session: opened after a restart with the queue paused, Space played it
+VIS-011	built	D2-visualiser(a3)	ask.rs warn, Continue focused; driven in the hidden session
+VIS-012	built	D2-visualiser(a3)	Kept per computer once answered with Continue; driven in the hidden session over a restart
+VIS-014	built	D2-visualiser(a3)	ask.rs offer; driven in the hidden session, nothing asked of the network before Download
+VIS-015	built	D2-visualiser(a3)	ask.rs, worded "metered connection", from engine.status metered; not tried with one
+VIS-016	built	D2-visualiser(a3)	ask.rs wait: bar, percent and Close. Not seen moving: the session has no internet
+VIS-017	built	D2-visualiser(a3)	The pack is the engine's, the dialog only watches it (ask.rs wait); not tried in the running app, as above
+VIS-018	built	D2-visualiser(a3)	ask.rs wait goes on to the warning when ready, and does nothing once closed; not tried in the running app, as above
+VIS-019	built	D2-visualiser(a3)	Driven in the hidden session without internet: "The last download didn't finish." in red, with Download again
+VIS-020	built	D2-visualiser(a3)	pack.came() at start and on return; test by_itself_only_where_it_costs_nothing_and_nobody_deleted_it
+VIS-021	built	D2-visualiser(a3)	As SET-022; driven in the hidden session
+VIS-022	built	D2-visualiser(a3)	Test by_itself_only_where_it_costs_nothing_and_nobody_deleted_it: download() clears the mark
+VIS-023	built	D2-visualiser(a3)	pack.rs through http.public(): no certificate, no login; the commits in data/milkdrop/manifest.txt. Tested over a pretend server, never GitHub
+VIS-024	built	D2-visualiser(a3)	data/milkdrop/manifest.txt, made by scripts/milkdrop-manifest.py; test the_manifest_pins_two_repositories_and_every_file
+VIS-025	built	D2-visualiser(a3)	Tests hashes_are_gits (Android's vector) and one_wrong_file_spoils_it_and_nothing_stays
+VIS-026	built	D2-visualiser(a3)	Presets read from their zip, textures unpacked, in the data folder; test it_downloads_once_and_survives_a_restart
+VIS-027	built	D2-visualiser(a3)	Test one_wrong_file_spoils_it_and_nothing_stays; .part, marker last, renamed
+VIS-028	built	D2-visualiser(a3)	The id is of the manifest's lines, others are removed; test it_downloads_once_and_survives_a_restart
+VIS-029	built	D2-visualiser(a3)	pack.rs, shares and guesses as Android's; the figures have no test of their own
+VIS-030	built	D2-visualiser(a3)	core vis/run.rs, test each_comes_up_once_and_then_the_same_run_again
+VIS-031	built	D2-visualiser(a3)	Test loved_ones_come_up_25_times_as_often; hidden, too heavy and missing ones left out (Android's VIS-n1 and n2)
+VIS-032	built	D2-visualiser(a3)	projectm.rs, 30 s; projectM only asks
+VIS-033	built	D2-visualiser(a3)	projectm.rs, hard cuts from 20 s at sensitivity 2, off in previews; none waited for by ear
+VIS-034	built	D2-visualiser(a3)	render.rs load: 3 s, only when the level blends and it isn't asked for or a hard cut
+VIS-035	built	D2-visualiser(a3)	render.rs loads one, cut, before the first frame that's shown; the opening wasn't looked at frame by frame
+VIS-036	built	D2-visualiser(a3)	draws.rs it_draws_passes_over_what_wont_load_and_keeps_what_its_told, with a broken preset
+VIS-037	built	D2-visualiser(a3)	Test back_and_forward_again; driven in the hidden session: Next, then Previous came back to the loved one
+VIS-038	built	D2-visualiser(a3)	Driven in the hidden session: the flag hid it, cut to the next, page stayed up, message under it
+VIS-039	built	D2-visualiser(a3)	Test with_everything_hidden_it_stays_and_a_preview_is_alone; if it can't draw, "The visualiser couldn't start" and it closes (not provoked)
+VIS-040	built	D2-visualiser(a3)	render.rs: Ears.hear, then render; test each_look_hears_whats_new_and_a_pause_is_silence
+VIS-041	built	D2-visualiser(a3)	render.rs: a thread and channel of its own, the window only takes finished textures
+VIS-042	built	D2-visualiser(a3)	egl.rs: own desktop GL 3.3 context with a pbuffer as framebuffer 0, shared textures to GdkGLTexture; driven in the hidden session on the real card (radeonsi)
+VIS-043	built	D2-visualiser(a3)	projectm.rs: textures first, aspect on, 60 fps, asks only
+VIS-044	built	D2-visualiser(a3)	build-aux/projectm-module.yml: 4.1.8 unmodified, pinned by sha256, Release, shared; the same tarball as Android's copy
+VIS-045	built	D2-visualiser(a3)	projectm.rs load: the bytes as they are, NULs dropped; draws.rs
+VIS-046	built	D2-visualiser(a3)	core vis/pace.rs target, test sixty_a_second_on_any_screen; the screen's rate followed by screen.rs. Another monitor not tried
+VIS-047	built	D2-visualiser(a3)	Tests sixty_a_second_on_any_screen (72, 90, 120, 144 Hz) and nothing_is_caught_up_after_a_stall
+VIS-048	built	D2-visualiser(a3)	Nothing to build: the compositor decides
+VIS-049	built	D2-visualiser(a3)	core vis/autotune.rs, Android's table and tests
+VIS-050	built	D2-visualiser(a3)	Drawn at window x scale, stretched by GtkPicture; driven in the hidden session: 922×553 filling 1280×768, words sharp
+VIS-051	built	D2-visualiser(a3)	Tests settles_on_the_best_level_that_holds_60, gets_there_within_a_couple_of_seconds, a_preset_that_holds_up_the_desktop_drops_after_two_frames
+VIS-052	built	D2-visualiser(a3)	Test one_hitch_is_no_reason_to_drop, time_out_of_sight_isnt_slowness
+VIS-053	built	D2-visualiser(a3)	Tests climbs_back_up_after_a_heavy_preset, a_step_up_that_failed_isnt_tried_again_for_the_same_preset; seen stepping 6, 5, 4, 5 in the log
+VIS-054	built	D2-visualiser(a3)	Test keeps_its_size_when_the_sums_are_whats_slow
+VIS-055	built	D2-visualiser(a3)	Tests says_when_nothing_can_save_a_preset_but_not_at_once and what_was_learned_lasts_until_the_card_changes. Needs Luke's screen to see what it hides
+VIS-056	built	D2-visualiser(a3)	Tests a_preset_seen_before_starts_at_its_level, a_new_preset_starts_where_the_last_ones_settled
+VIS-057	built	D2-visualiser(a3)	Test what_was_learned_lasts_until_the_card_changes; render.rs remember()
+VIS-058	built	D2-visualiser(a3)	Tests six_of_ten_too_heavy_is_too_many, what_was_learned_lasts_until_the_card_changes. Never set off for real: needs Luke's screen
+VIS-059	built	D2-visualiser(a3)	DECISIONS #16: engine vis drawn_with forgets it for another card or driver; same test
+VIS-060	built	D2-visualiser(a3)	Tests quality_first_*; the switch is read as it opens
+VIS-062	built	D2-visualiser(a3)	As SET-020; fades in 0.2 s under a page
+VIS-063	built	D2-visualiser(a3)	Target, card, each preset with its time and cut or blend, levels and verdicts, in the log; seen there
+VIS-064	built	D2-visualiser(a3)	engine sound tap with running times, Ears takes what's heard now; readout said audio −78 to −120 ms. Bluetooth not tried; whether it looks in time needs Luke
+VIS-065	built	D2-visualiser(a3)	Test each_look_hears_whats_new_and_a_pause_is_silence
+VIS-066	built	D2-visualiser(a3)	Ears goes by the mixer's blocks and the place heard; driven in the hidden session over skips, no seek tried
+VIS-067	built	D2-visualiser(a3)	The mixer's own stereo floats, so every format is alike; surround is mixed down there, where Android takes two channels
+VIS-068	built	D2-visualiser(a3)	200 blocks, 2 s at any rate
+VIS-069	built	D2-visualiser(a3)	View::look_awake taps only in sight; leaving frees the thread: driven in the hidden session, none left after each close (it leaked before, fixed). Minimised not tried
+VIS-070	built	D2-visualiser(a3)	Tapped before the fades, volume and ReplayGain; not compared at a low volume in the running app
+VIS-071	built	D2-visualiser(a3)	Our own mixer decodes everything; nothing is passed through
+VIS-072	built	D2-visualiser(a3)	Driven in the hidden session: a click paused and played, two didn't
+VIS-073	built	D2-visualiser(a3)	DECISIONS #15; driven in the hidden session: double click full screen and back, a double tap cut to another preset and the music went on
+VIS-074	built	D2-visualiser(a3)	Driven in the hidden session: right click, and a finger held 0.9 s; Menu and Shift+F10 not tried
+VIS-075	built	D2-visualiser(a3)	Driven in the hidden session: swipes both ways and a click of the wheel turned one page each; a touchpad not tried
+VIS-076	built	D2-visualiser(a3)	Driven in the hidden session: the mouse dragged left went to the next song; the 32 px edge not tried
+VIS-077	built	D2-visualiser(a3)	Up and Down driven in the hidden session; repeats ignored (View::key)
+VIS-078	built	D2-visualiser(a3)	Right and Ctrl+Right driven in the hidden session; on a button the arrows move between them
+VIS-079	built	D2-visualiser(a3)	Space driven in the hidden session; Enter held or not, N and P are in View::key, listed in the shortcuts. Enter not tried
+VIS-080	built	D2-visualiser(a3)	MPRIS, as anywhere; it said Playing and Paused rightly with the visualiser up
+VIS-081	built	D2-visualiser(a3)	View::flash, 1.2 s; not caught in a picture
+VIS-082	built	D2-visualiser(a3)	View::skip and step; not looked at
+VIS-083	built	D2-visualiser(a3)	core vis Page::turn, test turns_through_every_page_and_none; driven in the hidden session
+VIS-084	built	D2-visualiser(a3)	Test passes_the_playlists_page_when_it_has_no_picture; View::look_picture goes to the song's
+VIS-085	built	D2-visualiser(a3)	Tests what_the_server_says_wins, no_playlist_no_page, kids_see_only_chosen_pictures
+VIS-086	built	D2-visualiser(a3)	pages.rs PlaylistPage; seen with Morning Mix's picture. One giving way to another not seen
+VIS-087	built	D2-visualiser(a3)	pages.rs Dots; seen with 6, as the playlist had a picture
+VIS-088	built	D2-visualiser(a3)	pages.rs PresetPage; seen. Under 520 px the name goes over the buttons, as it had no room
+VIS-089	built	D2-visualiser(a3)	Driven in the hidden session: loved with the heart, which had the focus, and unloved from Settings
+VIS-090	built	D2-visualiser(a3)	pages.rs TrackPage; seen wide at 1280 and stacked at 360
+VIS-091	built	D2-visualiser(a3)	Now Playing's own CoverPager; dragging the cover here not tried
+VIS-092	built	D2-visualiser(a3)	Lines::new(.., false); seen following, and "No lyrics for this song"
+VIS-093	built	D2-visualiser(a3)	pages.rs LyricsPage asks library.lyrics only, never the online lookup
+VIS-094	built	D2-visualiser(a3)	pages.rs QueuePage; seen at 1280, as many as fit
+VIS-095	built	D2-visualiser(a3)	pages.rs QueuePage; "Next from: Morning Mix" seen, the other two not
+VIS-096	built	D2-visualiser(a3)	render.rs and glyphs.rs, after projectM in the same frame; seen
+VIS-097	built	D2-visualiser(a3)	Android's shaders and motion, glyphs.rs and core vis/logo.rs; seen. Its look beside Android's needs Luke
+VIS-098	built	D2-visualiser(a3)	Test the_beat_is_the_bass_and_fades
+VIS-099	built	D2-visualiser(a3)	Driven in the hidden session: a finger held 5 s turned the eth into the circles; left out of the shortcuts
+VIS-100	built	D2-visualiser(a3)	Tests its_a_fixed_meter_whatever_came_before, each_band_lights_its_own_circle_at_any_sample_rate, silence_is_the_plain_logo_still
+VIS-101	built	D2-visualiser(a3)	Tests quiet_breaking_into_loud_is_one_drop_which_lands_back_in_place, a_steady_beat_or_music_after_a_pause_isnt_a_drop, a_breath_before_the_drop_doesnt_hide_it
+VIS-102	built	D2-visualiser(a3)	Android's shader; seen: three circles, white in the middle, outlined
+VIS-103	built	D2-visualiser(a3)	card.rs; seen, 80 px in a big window (that size not seen)
+VIS-104	built	D2-visualiser(a3)	Test the_card_shows_where_nothing_else_says_it
+VIS-105	built	D2-visualiser(a3)	card.rs slides by place in the queue, 1.32 s; not caught in a picture
+VIS-106	built	D2-visualiser(a3)	style.css .visualiser; seen over white, green and very busy presets. The halo was made stronger, as names were lost
+VIS-107	built	D2-visualiser(a3)	View::colour, the cover's accent on the heart, the lyrics and the queue's row; seen. The fade not looked at
+VIS-108	built	D2-visualiser(a3)	View::arrange: 24, or 48 from 1600×900
+VIS-109	built	D2-visualiser(a3)	pages.rs fill: only the preset's and the logo's pages have anything; not tried with an empty queue
+VIS-110	built	D2-visualiser(a3)	As SET-017
+VIS-111	built	D2-visualiser(a3)	As SET-018
+VIS-112	built	D2-visualiser(a3)	As SET-020
+VIS-113	built	D2-visualiser(a3)	As SET-021; sorted by i18n sort_by_name
+VIS-114	built	D2-visualiser(a3)	As SET-021; hidden by you wins (Chosen::all_hidden and by)
+VIS-115	built	D2-visualiser(a3)	engine vis unhide forgets its levels; test loved_and_hidden_are_each_persons_own
+VIS-116	built	D2-visualiser(a3)	Tests with_everything_hidden_it_stays_and_a_preview_is_alone, a_preview_keeps_to_its_one; seen from the list
+VIS-117	built	D2-visualiser(a3)	ask::open is the same way in for a preview: download, then warning, first; not tried unwarned
+VIS-118	built	D2-visualiser(a3)	Test loved_and_hidden_are_each_persons_own
+VIS-119	built	D2-visualiser(a3)	Test what_was_learned_lasts_until_the_card_changes; prefs of the computer's
+VIS-120	built	D2-visualiser(a3)	Test loved_and_hidden_are_each_persons_own
+VIS-121	built	D2-visualiser(a3)	README Credits, and preferences/licences.rs: projectM with the LGPL's text, presets and textures "shared freely"
+VIS-125	built	D2-visualiser(a3)	crates/visualiser has no GTK (scripts/check-deps.sh) and is drawn headless in tests/draws.rs
+VIS-126	built	D2-visualiser(a3)	Driven in the hidden session: still Playing after closing
+PLY-114	built	D2-visualiser(a3)	As VIS-001 and VIS-002: driven in the hidden session; greyed with music elsewhere not tried, needs C2
+PLY-116	built	D2-visualiser(a3)	engine sound tap in the mixer, before volume and fades, which never waits; 6 s heard with the visualiser on had no gap
+PLY-166	built	D2-visualiser(a3)	pages.rs LyricsPage: Lines::new(.., false), the saved nudge from engine.offsets; seen following. A nudged song not tried
+SET-085	built	D2-visualiser(a3)	C1-connect did devices and reports; presets now too: backend.rs vis.pack.came(), once per coming to the front

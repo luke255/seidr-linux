@@ -1,11 +1,11 @@
 //! Now Playing: the song that's on, over the whole window. `stage` places its parts, `lyrics` takes the cover's place when
 //! they're wanted, and `rest` is what becomes of it when it's left alone.
 
-mod awake;
-mod lines;
+pub mod awake;
+pub mod lines;
 mod lyrics;
 mod menu;
-mod place;
+pub mod place;
 mod pulse;
 mod rest;
 mod stage;
@@ -305,6 +305,7 @@ impl NowPlaying {
         if !visit {
             buttons.append(&play_on::button());
         }
+        buttons.append(&round("seidr-visualiser-symbolic", tr!(player_visualiser), "win.visualiser"));
         buttons.append(&queue_button());
         let controls = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["under"]).build();
         controls.append(&transport);

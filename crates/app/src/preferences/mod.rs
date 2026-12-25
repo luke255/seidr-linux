@@ -9,6 +9,7 @@ mod licences;
 mod lists;
 pub mod log;
 mod playback;
+pub mod visualiser;
 
 use std::cell::RefCell;
 
@@ -145,7 +146,7 @@ pub fn switch(title: &str, hint: &str, icon: &str) -> adw::SwitchRow {
 }
 
 /// Every job's rows.
-fn fill(preferences: &std::rc::Rc<Preferences>) {
+fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
     accounts::fill(preferences, preferences.state.kind());
     let picker = ColourPicker::default();
     picker.connect_chosen(accounts::keep_theme);
@@ -188,6 +189,7 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
     }
     lists::fill(preferences);
     playback::fill(preferences);
+    visualiser::fill(preferences, window);
     accounts::certificate::fill(preferences);
     let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
     news.connect_activated(glib::clone!(
@@ -219,6 +221,10 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
 }
 
 pub fn dialog(window: &Window) -> adw::PreferencesDialog {
+    make(window).0
+}
+
+fn make(window: &Window) -> (adw::PreferencesDialog, std::rc::Rc<Preferences>) {
     let state = window.state();
     let dialog = adw::PreferencesDialog::builder()
         .title(tr!(settings_title))
@@ -242,7 +248,7 @@ pub fn dialog(window: &Window) -> adw::PreferencesDialog {
         advanced: RefCell::default(),
         going: RefCell::default(),
     });
-    fill(&preferences);
+    fill(&preferences, window);
     #[cfg(feature = "gallery")]
     if window.is_gallery() {
         crate::gallery::fill_preferences(&preferences);
@@ -312,13 +318,14 @@ pub fn dialog(window: &Window) -> adw::PreferencesDialog {
         }
     ));
     let handlers = RefCell::new(Some([handler, left]));
+    let whole = preferences.clone();
     dialog.connect_closed(move |_| {
         preferences.going.take();
         for handler in handlers.take().into_iter().flatten() {
             state.disconnect(handler);
         }
     });
-    dialog
+    (dialog, whole)
 }
 
 /// The dialog's search finds what's behind Advanced settings, but pressing it there leaves it hidden.

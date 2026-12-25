@@ -14,6 +14,8 @@ Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android ap
 
 - `crates/core`: pure rules, with Android's tests ported beside them. `crates/engine`: does the work, no window.
   `crates/app`: GTK only, built in Rust code (no Blueprint); how screens are made: `docs/UI.md`. core and engine may never depend on GTK (`scripts/check-deps.sh`).
+- `crates/visualiser`: draws projectM's picture on a thread and GL context of its own; no GTK. `build-aux/projectm-module.yml`
+  builds the library for the Flatpak, `tools/projectm.sh` the same for `tools/sdk.sh`.
 - `crates/xtask`: the desktop file, AppStream metainfo and icons from `data/`, and the release gates.
 - **One place each:** the version, `Cargo.toml`; the app id, `data/app-id` (`config::APP_ID` in code; `.Devel` unless
   `SEIDR_PROFILE=release`); what's new, `CHANGELOG.md`.

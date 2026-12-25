@@ -6,7 +6,7 @@
 //! whatever was asked meanwhile; only the last of it counts.
 
 use std::collections::{HashMap, VecDeque};
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::{AtomicBool, Ordering::SeqCst};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, TryRecvError};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -44,7 +44,7 @@ const REOPENS: u32 = 20;
 /// Seconds that a changed gain takes in the middle of a song.
 const GLIDE: f32 = 0.05;
 /// How much the visualiser can look back on, in blocks.
-const TAP: usize = 150;
+const TAP: usize = 200;
 
 pub(super) enum Cmd {
     Load {
@@ -92,8 +92,9 @@ struct Mark {
 #[derive(Default)]
 struct Trail {
     marks: VecDeque<Mark>,
-    /// Sound before any volume, for the visualiser.
-    tap: VecDeque<Block>,
+    /// Sound before any volume, while the visualiser's listening. Each is shared, so reading them never keeps the mixer
+    /// waiting for a copy.
+    tap: VecDeque<Arc<Block>>,
     /// Where it was told to go last. It shows at once, though it's not heard yet.
     asked: Option<(u64, Spot)>,
     /// What was last heard, for while there's nothing to hear it by.
@@ -103,6 +104,7 @@ struct Trail {
 /// What anybody may read at any time.
 pub(super) struct Shared {
     trail: Mutex<Trail>,
+    tapped: AtomicBool,
     pub ear: Arc<dyn Ear>,
     pub now: watch::Sender<Now>,
     pub news: broadcast::Sender<News>,
@@ -112,6 +114,7 @@ impl Shared {
     pub fn new(ear: Arc<dyn Ear>) -> Shared {
         Shared {
             trail: Mutex::default(),
+            tapped: AtomicBool::default(),
             ear,
             now: watch::Sender::new(Now::default()),
             news: broadcast::Sender::new(256),
@@ -147,26 +150,43 @@ impl Shared {
         self.heard().map(|h| h.1)
     }
 
+    /// Whether anybody wants what's heard, before any volume.
+    pub fn tap(&self, on: bool) {
+        self.tapped.store(on, SeqCst);
+        if !on {
+            lock(&self.trail).tap.clear();
+        }
+    }
+
     /// The last `frames` heard, before any volume.
     pub fn audible(&self, frames: usize) -> Option<Heard> {
         let now = self.ear.heard()?;
-        let trail = lock(&self.trail);
-        let last = trail.tap.iter().rposition(|b| b.at <= now)?;
-        let Block { at, rate, data } = &trail.tap[last];
-        let upto = ((now - at) as u128 * u128::from(*rate) / 1_000_000_000) as usize;
-        let mut pieces = vec![&data[..(upto * 2).min(data.len())]];
-        let mut have = pieces[0].len();
-        // Back through what came before, at one rate: another starts afresh.
-        for b in trail.tap.range(..last).rev() {
-            if have >= frames * 2 || b.rate != *rate {
-                break;
+        let (rate, upto, blocks, ahead) = {
+            let trail = lock(&self.trail);
+            let last = trail.tap.iter().rposition(|b| b.at <= now)?;
+            let Block { at, rate, .. } = *trail.tap[last];
+            let upto = ((now - at) as u128 * u128::from(rate) / 1_000_000_000) as usize;
+            let mut blocks = vec![trail.tap[last].clone()];
+            let mut have = upto;
+            // Back through what came before, at one rate: another starts afresh.
+            for b in trail.tap.range(..last).rev() {
+                if have >= frames || b.rate != rate {
+                    break;
+                }
+                have += b.data.len() / 2;
+                blocks.push(b.clone());
             }
-            have += b.data.len();
-            pieces.push(&b.data);
-        }
-        let mut samples: Vec<f32> = pieces.into_iter().rev().flatten().copied().collect();
+            let newest =
+                trail.tap.back().map_or(0, |b| b.at + (b.data.len() as u64 / 2) * 1_000_000_000 / u64::from(b.rate));
+            (rate, upto, blocks, newest.saturating_sub(now))
+        };
+        let pieces = blocks.iter().enumerate().rev();
+        let mut samples: Vec<f32> = pieces
+            .flat_map(|(i, b)| if i == 0 { &b.data[..(upto * 2).min(b.data.len())] } else { &b.data[..] })
+            .copied()
+            .collect();
         samples.drain(..samples.len().saturating_sub(frames * 2));
-        Some(Heard { rate: *rate, samples, at: Duration::from_nanos(now) })
+        Some(Heard { rate, samples, at: Duration::from_nanos(now), ahead: Duration::from_nanos(ahead) })
     }
 
     fn say(&self, news: News) {
@@ -874,9 +894,10 @@ impl Mixer {
                     }
                 }
                 let at = self.clock;
-                {
+                if self.shared.tapped.load(SeqCst) {
+                    let block = Arc::new(Block { at, rate, data: raw });
                     let mut trail = lock(&self.shared.trail);
-                    trail.tap.push_back(Block { at, rate, data: raw });
+                    trail.tap.push_back(block);
                     while trail.tap.len() > TAP {
                         trail.tap.pop_front();
                     }

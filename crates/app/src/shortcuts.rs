@@ -65,6 +65,19 @@ const SECTIONS: &[(Msg, &[Shortcut])] = &[
             Shortcut { title: msg::common_back, keys: &["Escape", "<Alt>Left"], does: Elsewhere },
         ],
     ),
+    // Told of here, done by `visualiser::view`.
+    (
+        msg::player_visualiser,
+        &[
+            Shortcut { title: msg::vis_full_screen, keys: &["F11"], does: Elsewhere },
+            Shortcut { title: msg::vis_next_preset, keys: &["n"], does: Elsewhere },
+            Shortcut { title: msg::vis_previous_preset, keys: &["p"], does: Elsewhere },
+            Shortcut { title: msg::shortcuts_vis_next_page, keys: &["Up"], does: Elsewhere },
+            Shortcut { title: msg::shortcuts_vis_previous_page, keys: &["Down"], does: Elsewhere },
+            Shortcut { title: msg::player_previous, keys: &["Left"], does: Elsewhere },
+            Shortcut { title: msg::player_next, keys: &["Right"], does: Elsewhere },
+        ],
+    ),
 ];
 
 pub fn set(app: &adw::Application) {
