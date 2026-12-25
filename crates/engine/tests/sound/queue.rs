@@ -234,6 +234,9 @@ fn it_comes_back_as_it_was_and_asks_for_nothing() {
     b.until("the place", || q.spot().is_some_and(|s| (s.at - 0.15).abs() < 1e-6));
     std::thread::sleep(Duration::from_millis(200));
     assert!(b.asked().is_empty() && asked > 0, "nothing's asked for until it's played");
+    // Closed again without a note played, it still knows where.
+    let place = b.home.path().join(format!("data/queues/{}.place", b.who.id().unwrap().key()));
+    assert!(std::fs::read_to_string(place).unwrap().contains("0.15"));
     // Moved before it's ever been played, it starts there.
     q.seek(0.6);
     q.play();
