@@ -794,7 +794,7 @@ SMT-082	built	B34-playlists	playlist.rs StockPage; driven
 SMT-083	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
 SMT-084	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
 SMT-085	built	B34-playlists	Starrable::Stock; star button on each page
-SMT-086	blocked	B34-playlists	Waiting for the job with settings sync (C). Done: the stars' keys and times
+SMT-086	blocked	B34-playlists	Waiting for B7. Done: the stars' keys and times
 SMT-088	built	B34-playlists	cover.rs sign, style.css; light and dark seen
 SMT-089	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: Use as profile picture, when the songs have one cover between them
 SMT-090	blocked	B34-playlists	Waiting for B6 (kids' rules). Done: the maker takes a rule and fills up from further down (stock_source.rs `allowed`)
