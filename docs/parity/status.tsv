@@ -493,7 +493,7 @@ LIB-151	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs th
 LIB-152	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
 LIB-153	blocked	A5-pages	Waiting for B4 (choosing and framing pictures)
 LIB-154	built	A5-pages	nothing with no entries: no page has a ⋮ yet, a locked song has none
-LIB-155	built	A5-pages	driver on nd.py as alice: a mosaic over everything, Escape closes; fades (sheets.rs), 1600 px copy after the 600. The 24 px margin was added after and not looked at
+LIB-155	built	A5-pages	driver on nd.py as alice: a mosaic over everything, Escape closes; fades (sheets.rs), 1600 px copy after the 600. 24 px round it, seen on Harbour Lights
 LIB-156	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
 LIB-157	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
 LIB-158	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there

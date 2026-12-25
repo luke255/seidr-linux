@@ -29,7 +29,7 @@ use crate::{
         hero::Hero,
         item::{Item, Picture},
         list::{self, ListOptions, MenuFor},
-        shelf, switcher,
+        offline, shelf, switcher,
     },
     window::Window,
 };
@@ -197,6 +197,7 @@ fn home(window: &Window) -> Page {
     let page = Page::new(window, screens::title(Tab::Home));
     let whole = gtk::Box::builder().orientation(gtk::Orientation::Vertical).margin_bottom(18).build();
     let playlists = shelf::new(tr!(home_playlists), &store((0..8).map(playlist)), Some("win.library::playlists"), None);
+    whole.append(&offline::note(&window.state(), tr!(home_offline)));
     whole.append(&playlists);
     let albums = store((0..200).map(album));
     whole.append(&shelf::new(tr!(home_new), &albums, Some("win.library::albums"), Some(song_menu())));
@@ -350,6 +351,7 @@ fn collection(window: &Window, title: &str, about: &str, art: usize, items: gio:
                     window.toasts().say(&format!("Playing {}", item.title()));
                 }
             })),
+            swiped: None,
             headings: false,
         },
     );
