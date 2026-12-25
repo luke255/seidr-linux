@@ -126,6 +126,7 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
                     e.accounts.came();
                     e.downloads.came();
                     e.reports.came();
+                    e.vis.pack.came();
                     #[cfg(not(feature = "gallery"))]
                     if let Some(window) = w.downcast_ref() {
                         accounts::draw(window);

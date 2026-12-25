@@ -2826,6 +2826,7 @@ dependencies = [
  "seidr-core",
  "seidr-engine",
  "seidr-i18n",
+ "seidr-visualiser",
  "serde",
  "serde_json",
 ]

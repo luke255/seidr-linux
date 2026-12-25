@@ -14,6 +14,10 @@ fn main() {
     if devel {
         println!("cargo:rustc-cfg=devel");
     }
+    // Where projectM is, unless it's in the system's own place, as in a Flatpak (crates/visualiser/build.rs).
+    if let Ok(at) = env::var("DEP_PROJECTM_4_LIB") {
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{at}");
+    }
     println!("cargo:rustc-env=BUILD={}", commit().unwrap_or_default());
     glib_build_tools::compile_resources(&["resources"], "resources/seidr.gresource.xml", "seidr.gresource");
 }

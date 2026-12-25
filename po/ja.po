@@ -3043,11 +3043,6 @@ msgid "Shared freely; authors may ask for removal"
 msgstr "自由に共有。作者は削除を求めることができます"
 
 #: android/strings_settings.xml
-msgctxt "licences_projectm_by"
-msgid "The projectM team. Shipped unmodified; its source is in Seiðr's repository"
-msgstr "projectMチーム。改変せずに同梱。ソースはSeiðrのリポジトリにあります"
-
-#: android/strings_settings.xml
 msgctxt "licences_presets"
 msgid "MilkDrop presets (Cream of the Crop)"
 msgstr "MilkDropプリセット（Cream of the Crop）"
@@ -4886,3 +4881,40 @@ msgstr "ほかのデバイス用のポート"
 msgctxt "settings_connect_port_hint"
 msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
 msgstr "ほかのデバイスの Seiðr はここからこのデバイスに接続します。0 は空いている任意のポートです。ファイアウォールで許可する必要がある場合は番号を選んでください。"
+
+#. The button over the visualiser that fills the whole screen with it, and its entry in the list of keyboard shortcuts.
+#: linux
+msgctxt "vis_full_screen"
+msgid "Full screen"
+msgstr "全画面表示"
+
+#. The button over the visualiser that puts it back in its window.
+#: linux
+msgctxt "vis_leave_full_screen"
+msgid "Leave full screen"
+msgstr "全画面表示を終了"
+
+#. The visualiser was opened, but this computer's graphics can't show it.
+#: linux
+msgctxt "vis_failed"
+msgid "The visualiser couldn't start"
+msgstr "ビジュアライザーを開始できませんでした"
+
+#. In the list of keyboard shortcuts, under Visualiser. What's shown over the visualiser is a page: the song, the lyrics, the queue and so on. This goes on to the next.
+#: linux
+msgctxt "shortcuts_vis_next_page"
+msgid "Next page"
+msgstr "次のページ"
+
+#. In the list of keyboard shortcuts, under Visualiser: back to the page before. See Next page.
+#: linux
+msgctxt "shortcuts_vis_previous_page"
+msgid "Previous page"
+msgstr "前のページ"
+
+#. Under projectM, which draws the visualiser, in the list of what Seiðr includes. Shipped: it comes with the app.
+#. Android's English: The projectM team. Shipped unmodified; its source is in Seiðr's repository
+#: linux
+msgctxt "licences_projectm_by"
+msgid "The projectM team. Shipped unmodified; its source is on GitHub"
+msgstr "projectMチーム。改変せずに同梱。ソースはGitHubにあります"

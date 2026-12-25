@@ -3077,11 +3077,6 @@ msgid "Shared freely; authors may ask for removal"
 msgstr "Поширюється вільно; автори можуть попросити про вилучення"
 
 #: android/strings_settings.xml
-msgctxt "licences_projectm_by"
-msgid "The projectM team. Shipped unmodified; its source is in Seiðr's repository"
-msgstr "Команда projectM. Постачається без змін; вихідний код — у репозиторії Seiðr"
-
-#: android/strings_settings.xml
 msgctxt "licences_presets"
 msgid "MilkDrop presets (Cream of the Crop)"
 msgstr "Пресети MilkDrop (Cream of the Crop)"
@@ -4938,3 +4933,40 @@ msgstr "Порт для інших пристроїв"
 msgctxt "settings_connect_port_hint"
 msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
 msgstr "Через нього Seiðr на інших пристроях під’єднується до цього. 0 — будь-який вільний порт. Виберіть певний, якщо його має пропускати брандмауер."
+
+#. The button over the visualiser that fills the whole screen with it, and its entry in the list of keyboard shortcuts.
+#: linux
+msgctxt "vis_full_screen"
+msgid "Full screen"
+msgstr "На весь екран"
+
+#. The button over the visualiser that puts it back in its window.
+#: linux
+msgctxt "vis_leave_full_screen"
+msgid "Leave full screen"
+msgstr "Вийти з повноекранного режиму"
+
+#. The visualiser was opened, but this computer's graphics can't show it.
+#: linux
+msgctxt "vis_failed"
+msgid "The visualiser couldn't start"
+msgstr "Не вдалося запустити візуалізацію"
+
+#. In the list of keyboard shortcuts, under Visualiser. What's shown over the visualiser is a page: the song, the lyrics, the queue and so on. This goes on to the next.
+#: linux
+msgctxt "shortcuts_vis_next_page"
+msgid "Next page"
+msgstr "Наступна сторінка"
+
+#. In the list of keyboard shortcuts, under Visualiser: back to the page before. See Next page.
+#: linux
+msgctxt "shortcuts_vis_previous_page"
+msgid "Previous page"
+msgstr "Попередня сторінка"
+
+#. Under projectM, which draws the visualiser, in the list of what Seiðr includes. Shipped: it comes with the app.
+#. Android's English: The projectM team. Shipped unmodified; its source is in Seiðr's repository
+#: linux
+msgctxt "licences_projectm_by"
+msgid "The projectM team. Shipped unmodified; its source is on GitHub"
+msgstr "Команда projectM. Постачається без змін; вихідний код — на GitHub"

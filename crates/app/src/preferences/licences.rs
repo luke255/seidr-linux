@@ -15,6 +15,9 @@ const LGPL: &str = "LGPL-2.1.txt";
 const RUNTIME: [(&str, &str); 3] =
     [("GTK", "The GTK Team"), ("libadwaita", "Purism, the GNOME Project"), ("GStreamer", "The GStreamer Team")];
 
+/// Which `build-aux/projectm-module.yml` says.
+const PROJECTM: &str = "projectM 4.1.8";
+
 /// What `build-aux/licences.py` writes: name, version, licence, whose, and which of the texts.
 #[derive(serde::Deserialize)]
 struct Crates {
@@ -53,6 +56,15 @@ pub fn page(preferences: &Rc<Preferences>) -> adw::NavigationPage {
     let others = list();
     for (name, by) in RUNTIME {
         others.append(&row(name, "GNU LGPL 2.1", by, Rc::new(|| bundled(LGPL))));
+    }
+    // Unmodified, and a library of its own: its licence lets anybody put another in its place.
+    others.append(&row(PROJECTM, "GNU LGPL 2.1", tr!(licences_projectm_by), Rc::new(|| bundled(LGPL))));
+    // Downloaded by whoever uses the visualiser, and never part of the app.
+    for (name, by) in
+        [(tr!(licences_presets), tr!(licences_presets_by)), (tr!(licences_textures), tr!(licences_textures_by))]
+    {
+        let hint = format!("{} · {by}", tr!(licences_shared_freely));
+        others.append(&adw::ActionRow::builder().title(name).subtitle(hint).use_markup(false).build());
     }
     match serde_json::from_str::<Crates>(&bundled("crates.json")) {
         Ok(Crates { crates, texts }) => {

@@ -200,6 +200,10 @@ pub trait Player: Send + Sync {
     fn set_volume(&self, to: f64);
     /// The last `frames` heard, for the visualiser ([`Sound::tap`]). None if this player can't say.
     fn audible(&self, frames: usize) -> Option<Heard>;
+    /// It's this computer that makes the sound, which is all that the visualiser can draw.
+    fn is_here(&self) -> bool {
+        false
+    }
 }
 
 /// What's known about songs that isn't on the server. Asked each time one's opened, from the mixer's thread, so it has to
@@ -375,6 +379,10 @@ impl Drop for Sound {
 }
 
 impl Player for Sound {
+    fn is_here(&self) -> bool {
+        true
+    }
+
     fn load(&self, line: Line, at: usize, from: f64, play: bool) {
         self.order(Cmd::Load { line, at, from, play });
     }

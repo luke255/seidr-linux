@@ -21,6 +21,7 @@ jiff.workspace = true
 seidr-core.workspace = true
 seidr-engine.workspace = true
 seidr-i18n.workspace = true
+seidr-visualiser.workspace = true
 # A development build's sign-in from standard input.
 serde.workspace = true
 serde_json.workspace = true
