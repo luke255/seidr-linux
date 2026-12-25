@@ -1,4 +1,4 @@
-//! Download, in the menu of a playlist's or an album's page. It says how far it's got.
+//! Download, a part of a page's menu. It says how far it's got.
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -14,9 +14,7 @@ use crate::{
 };
 
 pub struct DownloadSwitch {
-    /// The page's ⋮.
-    pub button: gtk::MenuButton,
-    menu: gio::Menu,
+    pub menu: gio::Menu,
     action: gio::SimpleAction,
     source: RefCell<Source>,
     said: RefCell<String>,
@@ -24,20 +22,15 @@ pub struct DownloadSwitch {
 }
 
 impl DownloadSwitch {
-    pub fn new(window: &Window, source: Source) -> Option<Rc<Self>> {
+    /// `button` is the page's ⋮, which answers to it.
+    pub fn new(window: &Window, button: &gtk::MenuButton, source: Source) -> Option<Rc<Self>> {
         let engine = backend::engine().ok()?;
         let menu = gio::Menu::new();
         let action = gio::SimpleAction::new_stateful("switch", None, &false.to_variant());
         let actions = gio::SimpleActionGroup::new();
         actions.add_action(&action);
-        let button = gtk::MenuButton::builder()
-            .icon_name("view-more-symbolic")
-            .tooltip_text(tr!(common_more))
-            .menu_model(&menu)
-            .build();
         button.insert_action_group("download", Some(&actions));
         let this = Rc::new(Self {
-            button,
             menu,
             action,
             source: RefCell::new(source),

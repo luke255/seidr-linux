@@ -29,6 +29,7 @@ const SECTIONS: &[(Msg, &[Shortcut])] = &[
             Shortcut { title: msg::nav_search, keys: &["<Control>f"], does: Action("win.search") },
             Shortcut { title: msg::menu_new_playlist, keys: &["<Control>n"], does: Action("win.new-playlist") },
             Shortcut { title: msg::common_refresh, keys: &["<Control>r", "F5"], does: Action("win.refresh") },
+            Shortcut { title: msg::playlist_rename, keys: &["F2"], does: Elsewhere },
             Shortcut { title: msg::shortcuts_item_menu, keys: &["<Shift>F10", "Menu"], does: Elsewhere },
             Shortcut { title: msg::common_main_menu, keys: &["F10"], does: Elsewhere },
             Shortcut { title: msg::settings_title, keys: &["<Control>comma"], does: Action("win.settings") },
@@ -47,6 +48,8 @@ const SECTIONS: &[(Msg, &[Shortcut])] = &[
             Shortcut { title: msg::lyrics_earlier, keys: &["<Alt>Up"], does: Elsewhere },
             Shortcut { title: msg::lyrics_later, keys: &["<Alt>Down"], does: Elsewhere },
             Shortcut { title: msg::queue_remove, keys: &["Delete"], does: Elsewhere },
+            Shortcut { title: msg::edit_move_up, keys: &["<Alt>Up"], does: Elsewhere },
+            Shortcut { title: msg::edit_move_down, keys: &["<Alt>Down"], does: Elsewhere },
         ],
     ),
     (

@@ -4805,3 +4805,58 @@ msgid_plural "Delete {count} downloaded songs?"
 msgstr[0] "Удалить {count} скачанную песню?"
 msgstr[1] "Удалить {count} скачанные песни?"
 msgstr[2] "Удалить {count} скачанных песен?"
+
+#. Read out by a screen reader when a song is moved with the keyboard. {title} is the song.
+#: linux
+#, python-brace-format
+msgctxt "edit_moved_to"
+msgid "{title}: {place} of {count}"
+msgstr "{title}: {place} из {count}"
+
+#. Keyboard shortcut: moves the song one place up, in the queue or a playlist.
+#: linux
+msgctxt "edit_move_up"
+msgid "Move up"
+msgstr "Переместить вверх"
+
+#. Keyboard shortcut: moves the song one place down, in the queue or a playlist.
+#: linux
+msgctxt "edit_move_down"
+msgid "Move down"
+msgstr "Переместить вниз"
+
+#. Heading of a question, when leaving while songs in a playlist have been moved and not saved.
+#: linux
+msgctxt "edit_order_leave"
+msgid "Discard the new order?"
+msgstr "Отменить новый порядок?"
+
+#. Under 'Discard the new order?'.
+#: linux
+msgctxt "edit_order_leave_body"
+msgid "The songs you moved go back to where they were."
+msgstr "Перемещённые песни вернутся на свои места."
+
+#. Button: gives up the new order of a playlist's songs.
+#: linux
+msgctxt "edit_order_discard"
+msgid "Discard"
+msgstr "Отменить"
+
+#. Button: goes on moving a playlist's songs.
+#: linux
+msgctxt "edit_order_keep"
+msgid "Keep reordering"
+msgstr "Продолжить"
+
+#. Under a picture that's being placed in its square frame.
+#: linux
+msgctxt "edit_picture_keys"
+msgid "Drag to move, scroll to zoom. Or use the arrow keys, + and -."
+msgstr "Перетаскивайте, чтобы двигать, прокручивайте для масштаба. Или стрелки, + и -."
+
+#. In the file chooser: only show picture files.
+#: linux
+msgctxt "edit_pictures"
+msgid "Pictures"
+msgstr "Изображения"

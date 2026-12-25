@@ -8,6 +8,7 @@ pub mod item;
 pub mod list;
 pub mod loader;
 pub mod offline;
+pub mod reorder;
 pub mod row;
 pub mod scrubber;
 pub mod shelf;

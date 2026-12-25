@@ -16,6 +16,7 @@ gallery = []
 [dependencies]
 adw.workspace = true
 gtk.workspace = true
+image.workspace = true
 seidr-core.workspace = true
 seidr-engine.workspace = true
 seidr-i18n.workspace = true

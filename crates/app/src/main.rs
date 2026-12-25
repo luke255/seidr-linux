@@ -12,6 +12,7 @@ mod browse;
 mod clock;
 mod config;
 mod downloads;
+mod edit;
 #[cfg(feature = "gallery")]
 mod gallery;
 mod nav;

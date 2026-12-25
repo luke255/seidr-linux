@@ -14,14 +14,14 @@ use seidr_i18n::tr;
 use crate::{
     about,
     accounts::{self, Start},
-    config, nav, now_playing,
+    config, edit, nav, now_playing,
     page::Page,
     play_queue,
     player_bar::PlayerBar,
     preferences, screens,
     sheets::{Layer, Sheets},
     shortcuts,
-    state::State,
+    state::{Kind, State},
     tab_pane::TabPane,
     toasts::Toasts,
     whats_new,
@@ -169,6 +169,13 @@ impl Window {
         shell.sheets.close_all();
         if let Some(pane) = self.pane(self.tab()) {
             pane.push(route);
+        }
+    }
+
+    /// The page goes, wherever it is: what it showed isn't there any more.
+    pub fn close_page(&self, page: &Page) {
+        if let Some(shell) = self.imp().shell.get() {
+            shell.panes.iter().for_each(|pane| pane.remove(page));
         }
     }
 
@@ -570,6 +577,7 @@ impl Window {
             }),
             simple("now-playing", |window| window.open_sheet(Layer::NowPlaying)),
             simple("queue", |window| window.open_sheet(Layer::Queue)),
+            simple("new-playlist", edit::new_playlist),
             simple("settings", |window| preferences::dialog(window).present(Some(window))),
             simple("shortcuts", |window| shortcuts::dialog(window).present(Some(window))),
             simple("whats-new", |window| whats_new::dialog().present(Some(window))),
@@ -578,6 +586,13 @@ impl Window {
             simple("about", |window| about::dialog().present(Some(window))),
         ]);
         self.look_open();
+        // Nobody, or a guest, has none to make.
+        self.state().connect_account_notify(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |_| window.look_new()
+        ));
+        self.look_new();
         // Nothing in the queue, nothing to open.
         for name in ["now-playing", "queue"] {
             if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
@@ -594,6 +609,13 @@ impl Window {
                 }
             }
         ));
+    }
+
+    fn look_new(&self) {
+        let can = matches!(self.state().kind(), Some(Kind::GrownUp | Kind::Kid));
+        if let Some(action) = self.lookup_action("new-playlist").and_downcast::<gio::SimpleAction>() {
+            action.set_enabled(can);
+        }
     }
 
     /// The page's own search, or the Search tab.

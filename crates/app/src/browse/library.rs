@@ -12,7 +12,7 @@ use gtk::{gio, glib};
 use seidr_core::{
     find,
     load::{Load, Page as Which},
-    route::Tab,
+    route::{Route, Tab},
     server::{
         Error,
         model::{Album, Artist, Playlist},
@@ -31,7 +31,7 @@ use super::{
     pictures::Size,
 };
 use crate::{
-    backend, downloads,
+    backend, downloads, edit,
     page::Page,
     screens,
     state::Kind,
@@ -39,6 +39,7 @@ use crate::{
         item::Item,
         list::{self, ListOptions},
         loader::Loader,
+        swipe::Dropped,
         switcher,
     },
     window::Window,
@@ -110,6 +111,7 @@ struct Library {
     here: gtk::ToggleButton,
     shared: gtk::ToggleButton,
     grid: gtk::Button,
+    new: gtk::Button,
     /// Around the controls: as wide as what's under them.
     across: adw::Clamp,
     search: gtk::SearchBar,
@@ -161,6 +163,11 @@ pub fn library(window: &Window) -> Page {
                 .visible(false)
                 .build(),
             grid: gtk::Button::new(),
+            new: gtk::Button::builder()
+                .icon_name("list-add-symbolic")
+                .tooltip_text(tr!(library_create_playlist))
+                .action_name("win.new-playlist")
+                .build(),
             across: adw::Clamp::new(),
             search: gtk::SearchBar::builder()
                 .child(&adw::Clamp::builder().maximum_size(500).child(&entry).build())
@@ -302,6 +309,7 @@ impl Library {
             .tooltip_text(tr!(library_search_library))
             .build();
         page.add_button(&find);
+        page.add_button(&self.new);
         find.bind_property("active", &self.search, "search-mode-enabled").sync_create().bidirectional().build();
 
         let on = |f: fn(&Rc<Self>)| {
@@ -448,12 +456,33 @@ impl Library {
             }
             clamp.set_maximum_size(wide);
             clamp.set_tightening_threshold(wide);
+            let options = ListOptions { dropped: Some(self.takes_songs()), ..ListOptions::default() };
             if grid {
-                clamp.set_child(Some(&list::grid(&shelf.store, ListOptions::default())));
+                clamp.set_child(Some(&list::grid(&shelf.store, options)));
             } else {
-                clamp.set_child(Some(&list::rows(&shelf.store, ListOptions::default())));
+                clamp.set_child(Some(&list::rows(&shelf.store, options)));
             }
             shelf.scroller.set_child(Some(&clamp));
+        }
+    }
+
+    /// A song dragged from the page beside goes in a playlist of their own.
+    fn takes_songs(&self) -> Dropped {
+        let playlist = |item: &Item| match Route::parse(&item.opens()) {
+            Some(Route::Playlist(id)) => Some(id),
+            _ => None,
+        };
+        let (window, there) = (self.window.clone(), self.window.clone());
+        Dropped {
+            can: Rc::new(move |item| {
+                let own = window.upgrade().map(|w| edit::own_playlists(&w)).unwrap_or_default();
+                playlist(item).is_some_and(|id| own.iter().any(|p| p.id == id))
+            }),
+            take: Rc::new(move |item, song| {
+                if let Some((window, id)) = there.upgrade().zip(playlist(item)) {
+                    edit::add(&window, &id, &item.title(), &song.id);
+                }
+            }),
         }
     }
 
@@ -469,6 +498,7 @@ impl Library {
 
     fn show_shared(&self) {
         self.telling.set(true);
+        self.new.set_visible(!self.guest());
         self.shared.set_active(self.chosen.borrow().shared);
         self.telling.set(false);
         self.shared.set_visible(self.part() == Part::Playlists && !self.guest() && self.has_shared());

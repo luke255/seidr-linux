@@ -154,7 +154,11 @@ mod imp {
 
         fn set_sign(&self, sign: bool) {
             self.sign.set(sign);
-            if sign { self.obj().add_css_class("sign") } else { self.obj().remove_css_class("sign") }
+            if sign {
+                self.obj().add_css_class("sign")
+            } else {
+                self.obj().remove_css_class("sign")
+            }
             self.obj().queue_allocate();
         }
 

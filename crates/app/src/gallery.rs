@@ -15,13 +15,14 @@ use seidr_core::{
 use seidr_i18n::tr;
 
 use crate::{
+    edit::Framer,
     nav,
     page::Page,
     preferences::{self, Part, Preferences, Shown},
     screens,
     sheets::Layer,
     state::{Account, Kind},
-    theme,
+    theme::{self, Argb},
     toasts::Edit,
     widgets::{
         cover::Cover,
@@ -30,6 +31,7 @@ use crate::{
         item::{Item, Picture},
         list::{self, ListOptions, MenuFor},
         offline,
+        reorder::Reorder,
         scrubber::Scrubber,
         shelf, switcher,
     },
@@ -384,6 +386,7 @@ fn pieces(window: &Window) -> Page {
         ("failed", "Failed, and works the second time"),
         ("empty", "Nothing there"),
         ("rows", "Rows in every state"),
+        ("framer", "A picture being placed in its square, and in a circle"),
     ] {
         let row = adw::ActionRow::builder().title(title).activatable(true).build();
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
@@ -466,6 +469,17 @@ fn piece_page(window: &Window, piece: &str) -> Page {
         "empty" => {
             page.loader().empty("audio-x-generic-symbolic", tr!(downloads_nothing), tr!(downloads_nothing_hint), None)
         }
+        "framer" => {
+            let both = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(24).build();
+            for round in [false, true] {
+                if let Some(picture) = cover(2).and_downcast::<gdk::Texture>() {
+                    let behind = [Argb::WHITE, Argb(0xff80_8080), Argb::BLACK];
+                    both.append(&Framer::new(&picture, behind, round));
+                }
+            }
+            page.set_body(&adw::Clamp::builder().maximum_size(360).child(&both).build());
+            page.loader().ready();
+        }
         _ => {
             let make = |n: usize, title: &str, change: fn(&Item)| {
                 let item = song(n);
@@ -494,8 +508,17 @@ fn piece_page(window: &Window, piece: &str) -> Page {
                 }),
                 make(7, "An artist", |i| i.set_round(true)),
                 make(8, SONGS[4], |i| i.set_subtitle(ALBUMS[2].0)),
+                make(6, "A built-in playlist", |i| {
+                    i.set_icon("seidr-compass-symbolic");
+                    i.set_sign(true);
+                }),
             ]);
-            page.set_body(&list::rows(&items, ListOptions { menu: Some(song_menu()), ..Default::default() }));
+            let list = list::rows(&items, ListOptions { menu: Some(song_menu()), ..Default::default() });
+            // They can all be moved, by the handle or with Alt and the arrows.
+            let reorder = Reorder::new(&list, &items);
+            reorder.set_on(true);
+            list.connect_destroy(move |_| reorder.set_on(false));
+            page.set_body(&list);
             page.loader().ready();
         }
     }

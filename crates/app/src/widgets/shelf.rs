@@ -14,7 +14,7 @@ pub fn new(title: &str, items: &impl IsA<gio::ListModel>, see_all: Option<&str>,
     let view = gtk::ListView::builder()
         .orientation(gtk::Orientation::Horizontal)
         .model(&gtk::NoSelection::new(Some(items.clone())))
-        .factory(&list::cards(menu, true))
+        .factory(&list::cards(menu, None, true))
         .single_click_activate(true)
         .tab_behavior(gtk::ListTabBehavior::Item)
         .css_classes(["items", "cards", "shelf"])

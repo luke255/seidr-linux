@@ -28,6 +28,11 @@ fn make(window: &Window, route: &Route) -> Page {
     page
 }
 
+/// Whether it's to be asked before it goes, and it has been.
+fn is_held(page: Option<Page>) -> bool {
+    page.is_some_and(|page| !page.can_pop() && page.ask("leave", None))
+}
+
 /// Lets a finger's swipe through to the split view around it. libadwaita 1.10's back-button gesture resets itself on any touch,
 /// which GTK takes for handled, so a view inside another swallows every touch. Button 8 is all it's needed for.
 fn let_touch_through(view: &adw::NavigationView) {
@@ -127,7 +132,7 @@ impl TabPane {
 
     /// A page with nothing from before: for a start, or a different person.
     pub fn reset(self: &Rc<Self>) {
-        self.close();
+        self.shut();
         self.sweep();
         let Some(window) = self.window.upgrade() else { return };
         let first = screens::first(&window, self.tab);
@@ -158,10 +163,22 @@ impl TabPane {
         if !self.opened.get() {
             self.replace(route);
         } else if self.top().is_none_or(|top| top.route().as_ref() != Some(route))
-            && let Some(window) = self.window.upgrade()
+            && let Some(page) = self.make(route)
         {
-            self.beside.push(&make(&window, route));
+            self.beside.push(&page);
         }
+    }
+
+    fn make(&self, route: &Route) -> Option<Page> {
+        let page = make(&self.window.upgrade()?, route);
+        // The split view around it goes back too.
+        let holder = self.split.content()?.downgrade();
+        page.connect_can_pop_notify(move |page| {
+            if let Some(holder) = holder.upgrade() {
+                holder.set_can_pop(page.can_pop());
+            }
+        });
+        Some(page)
     }
 
     /// Opens a page from the first one, in place of any beside it.
@@ -170,13 +187,17 @@ impl TabPane {
         if self.opened.get() && alone && self.top().is_some_and(|top| top.route().as_ref() == Some(route)) {
             return;
         }
+        if self.opened.get() && is_held(self.top()) {
+            return;
+        }
         let Some(window) = self.window.upgrade() else { return };
         if let (Some(focus), Some(first)) = (gtk::prelude::GtkWindowExt::focus(&window), &*self.first.borrow())
             && focus.is_ancestor(first)
         {
             self.before.set(Some(&focus));
         }
-        self.beside.replace(&[make(&window, route).upcast()]);
+        let Some(page) = self.make(route) else { return };
+        self.beside.replace(&[page.upcast()]);
         self.opened.set(true);
         self.arrange();
         self.split.set_show_content(true);
@@ -184,11 +205,29 @@ impl TabPane {
 
     /// Whether there was a page to go back from.
     pub fn back(&self) -> bool {
-        self.opened.get() && (self.beside.pop() || self.close())
+        self.opened.get() && (is_held(self.top()) || self.beside.pop() || self.shut())
     }
 
     /// Back to the first page. Whether anything was open.
     pub fn close(&self) -> bool {
+        self.opened.get() && (is_held(self.top()) || self.shut())
+    }
+
+    /// This page goes, wherever it is.
+    pub fn remove(&self, page: &Page) {
+        let mut pages: Vec<adw::NavigationPage> = self.beside.navigation_stack().iter().flatten().collect();
+        let Some(i) = pages.iter().position(|p| p == page.upcast_ref::<adw::NavigationPage>()) else { return };
+        match (pages.len(), i + 1 == pages.len()) {
+            (1, _) => _ = self.shut(),
+            (_, true) => _ = self.beside.pop(),
+            _ => {
+                pages.remove(i);
+                self.beside.replace(&pages);
+            }
+        }
+    }
+
+    fn shut(&self) -> bool {
         if !self.opened.get() {
             return false;
         }
@@ -221,6 +260,7 @@ impl TabPane {
     fn arrange(&self) {
         if let (Some(holder), Some(page)) = (self.split.content(), self.beside.visible_page()) {
             holder.set_title(&page.title());
+            holder.set_can_pop(page.can_pop());
         }
         let two = self.wide.get() && self.opened.get();
         if self.split.is_collapsed() == two {

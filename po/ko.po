@@ -4753,3 +4753,58 @@ msgctxt "downloads_ask_title"
 msgid "Delete {count} downloaded song?"
 msgid_plural "Delete {count} downloaded songs?"
 msgstr[0] "다운로드한 {count}곡을 삭제할까요?"
+
+#. Read out by a screen reader when a song is moved with the keyboard. {title} is the song.
+#: linux
+#, python-brace-format
+msgctxt "edit_moved_to"
+msgid "{title}: {place} of {count}"
+msgstr "{title}: {count}곡 중 {place}번째"
+
+#. Keyboard shortcut: moves the song one place up, in the queue or a playlist.
+#: linux
+msgctxt "edit_move_up"
+msgid "Move up"
+msgstr "위로 이동"
+
+#. Keyboard shortcut: moves the song one place down, in the queue or a playlist.
+#: linux
+msgctxt "edit_move_down"
+msgid "Move down"
+msgstr "아래로 이동"
+
+#. Heading of a question, when leaving while songs in a playlist have been moved and not saved.
+#: linux
+msgctxt "edit_order_leave"
+msgid "Discard the new order?"
+msgstr "새 순서를 취소할까요?"
+
+#. Under 'Discard the new order?'.
+#: linux
+msgctxt "edit_order_leave_body"
+msgid "The songs you moved go back to where they were."
+msgstr "옮긴 곡이 원래 자리로 돌아갑니다."
+
+#. Button: gives up the new order of a playlist's songs.
+#: linux
+msgctxt "edit_order_discard"
+msgid "Discard"
+msgstr "취소하기"
+
+#. Button: goes on moving a playlist's songs.
+#: linux
+msgctxt "edit_order_keep"
+msgid "Keep reordering"
+msgstr "계속 정렬"
+
+#. Under a picture that's being placed in its square frame.
+#: linux
+msgctxt "edit_picture_keys"
+msgid "Drag to move, scroll to zoom. Or use the arrow keys, + and -."
+msgstr "끌어서 옮기고 스크롤해서 확대합니다. 화살표 키, +, -도 됩니다."
+
+#. In the file chooser: only show picture files.
+#: linux
+msgctxt "edit_pictures"
+msgid "Pictures"
+msgstr "사진"

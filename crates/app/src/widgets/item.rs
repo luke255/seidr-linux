@@ -62,6 +62,11 @@ mod imp {
         /// Not approved for a kid: a padlock where the menu would be.
         #[property(get, set)]
         pub locked: Cell<bool>,
+        /// It has a handle to be moved by (`Reorder`), and it's being moved.
+        #[property(get, set)]
+        pub movable: Cell<bool>,
+        #[property(get, set)]
+        pub lifted: Cell<bool>,
         /// It has no menu, in a list where others do.
         #[property(get, set)]
         pub menuless: Cell<bool>,

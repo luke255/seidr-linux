@@ -72,6 +72,11 @@ pub async fn read_texture(id: &str, texture: gdk::Texture, format: Format) -> Re
     Ok(look)
 }
 
+/// From a picture that's nobody's yet. Slow: not for the main thread.
+pub fn read_now(texture: &gdk::Texture) -> Result<ArtLook, glib::Error> {
+    look_of(texture, Format::Other)
+}
+
 async fn off_thread(
     work: impl FnOnce() -> Result<ArtLook, glib::Error> + Send + 'static,
 ) -> Result<ArtLook, glib::Error> {

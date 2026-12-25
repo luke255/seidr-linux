@@ -230,6 +230,8 @@ impl Search {
         let results = list::rows(
             parts,
             ListOptions {
+                dropped: None,
+                deleted: None,
                 header: Some(self.top.whole.clone().upcast()),
                 menu: Some(self.songs.menu(page)),
                 swiped: Some(self.songs.swiped()),

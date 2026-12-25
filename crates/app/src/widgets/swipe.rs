@@ -48,14 +48,40 @@ pub fn can_drag(row: &Row, song: Dragged) {
     row.add_controller(source);
 }
 
+/// What a row does with a song dragged onto it, and whether it takes any.
+#[derive(Clone)]
+pub struct Dropped {
+    pub can: Rc<dyn Fn(&Item) -> bool>,
+    pub take: Rc<Takes>,
+}
+
+type Takes = dyn Fn(&Item, &Song);
+
+/// A row or card takes songs, when what it's showing can.
+pub fn drop_on<W: IsA<gtk::Widget>>(row: &W, item_of: fn(&W) -> Option<Item>, Dropped { can, take }: Dropped) {
+    let item = move |row: &glib::WeakRef<W>| row.upgrade().and_then(|row| item_of(&row));
+    let (here, there) = (row.downgrade(), row.downgrade());
+    let target = drop_songs(row, move |song| {
+        if let Some(item) = item(&here) {
+            take(&item, song);
+        }
+    });
+    target.connect_accept(move |target, drop| {
+        drop.formats().contains_type(glib::BoxedAnyObject::static_type())
+            && target.actions().intersects(drop.actions())
+            && item(&there).is_some_and(|item| can(&item))
+    });
+}
+
 /// `on` takes a song dragged there.
-pub fn drop_songs(on: &impl IsA<gtk::Widget>, take: impl Fn(&Song) + 'static) {
+pub fn drop_songs(on: &impl IsA<gtk::Widget>, take: impl Fn(&Song) + 'static) -> gtk::DropTarget {
     let target = gtk::DropTarget::new(glib::BoxedAnyObject::static_type(), gdk::DragAction::COPY);
     target.connect_drop(move |_, value, _, _| {
         let Ok(song) = value.get::<glib::BoxedAnyObject>() else { return false };
         song.try_borrow::<Song>().inspect(|song| take(song)).is_ok()
     });
-    on.add_controller(target);
+    on.add_controller(target.clone());
+    target
 }
 
 /// This far does it.
