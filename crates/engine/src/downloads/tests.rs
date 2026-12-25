@@ -647,6 +647,27 @@ async fn the_music_moves_and_its_disk_goes_away() {
     assert_eq!(names(&disk.join("Seidr")), ["a.flac", "d.flac"]);
 }
 
+// SYN-116
+#[tokio::test]
+async fn a_disk_thats_too_small_says_so_and_they_can_go_back() {
+    let r = Rig::new().await;
+    let e = r.signed_in("luke").await;
+    switch(&e, "p", true);
+    all_here(&e, 3).await;
+    let disk = r.dir.path().join("disk");
+    e.downloads.folders.no_room.store(true, Ordering::SeqCst);
+    e.downloads.choose_folder(Some(disk.clone())).await.expect("chosen");
+    let full = || matches!(e.downloads.shown().stuck, Some(Stuck::Full(_)));
+    until("it says so", || e.downloads.shown().moving && full()).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(full(), "and goes on saying so");
+    assert!(["a", "b", "c"].iter().all(|s| e.downloads.file(s).is_some()));
+    e.downloads.folders.no_room.store(false, Ordering::SeqCst);
+    e.downloads.choose_folder(None).await.expect("back");
+    until("back", || !e.downloads.shown().moving && e.downloads.shown().stuck.is_none()).await;
+    assert_eq!((r.files().len(), e.downloads.folder(), r.server.count("download")), (3, None, 3));
+}
+
 #[tokio::test]
 async fn a_file_somebody_deleted_is_fetched_again() {
     let r = Rig::new().await;

@@ -41,6 +41,9 @@ pub(crate) struct Folders {
     now: RwLock<Roots>,
     /// By server, then by what they show: covers to stand in for another version of theirs.
     saved: Mutex<HashMap<String, HashMap<String, PathBuf>>>,
+    /// The new folder's on a disk with no room.
+    #[cfg(test)]
+    pub no_room: std::sync::atomic::AtomicBool,
 }
 
 #[derive(Clone, Debug)]
@@ -90,7 +93,15 @@ impl Folders {
         let get = |key| prefs.get(Store::Device, key);
         let path = |p: String| if p.is_empty() { usual.clone() } else { PathBuf::from(p) };
         let now = Roots { now: path(get(FOLDER).unwrap_or_default()), before: get(BEFORE).map(path) };
-        Folders { covers: data.join("covers"), usual, prefs, now: RwLock::new(now), saved: Mutex::default() }
+        Folders {
+            covers: data.join("covers"),
+            usual,
+            prefs,
+            now: RwLock::new(now),
+            saved: Mutex::default(),
+            #[cfg(test)]
+            no_room: std::sync::atomic::AtomicBool::default(),
+        }
     }
 
     fn roots(&self) -> Roots {
@@ -196,7 +207,7 @@ impl Folders {
     // -- another folder
 
     /// From now on songs go in `folder` (None: the usual one), and those there are move by themselves
-    /// ([`Folders::move_one`]). True if there's anything to move from.
+    /// ([`Folders::move_one`]). True if there's anything to move from. While they move there's only the way back.
     pub fn choose(&self, folder: Option<&Path>) -> io::Result<bool> {
         let r = self.roots();
         let to = folder.map_or_else(|| self.usual.clone(), |f| self.within(f));
@@ -205,7 +216,8 @@ impl Folders {
         }
         // Stuck half-way, one of the two disks gone for good, they may have another go.
         let whole = |root: &PathBuf| self.is_there(root);
-        if r.before.as_ref().is_some_and(whole) && whole(&r.now) {
+        let back = r.before.as_ref().is_some_and(|b| same(b, &to));
+        if !back && r.before.as_ref().is_some_and(whole) && whole(&r.now) {
             return Err(io::Error::new(ErrorKind::ResourceBusy, "still moving"));
         }
         if to != self.usual {
@@ -243,6 +255,10 @@ impl Folders {
         if fs::metadata(&to).is_ok_and(|m| m.len() == size) {
             return remove(&from).map(|()| true);
         }
+        #[cfg(test)]
+        if self.no_room.load(std::sync::atomic::Ordering::SeqCst) {
+            return Err(ErrorKind::StorageFull.into());
+        }
         if let Some(folder) = to.parent() {
             fs::create_dir_all(folder)?;
         }
@@ -266,6 +282,13 @@ impl Folders {
         sync_folder(&to);
         remove(&from)?;
         Ok(true)
+    }
+
+    /// The song's still in the old folder: somebody changed their mind, and it was passed already.
+    pub fn is_left(&self, rel: &str) -> bool {
+        let r = self.roots();
+        let old = r.before.filter(|_| is_ours(rel)).map(|b| b.join(rel));
+        old.is_some_and(|old| old.is_file() && !same(&old, &r.now.join(rel)))
     }
 
     /// Everything's been moved: the old folder keeps nothing of ours.

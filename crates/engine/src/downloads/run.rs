@@ -42,14 +42,12 @@ impl Downloads {
         loop {
             // One asked for while it runs is one more after it.
             self.fetch.notified().await;
-            if self.folders.is_moving() {
-                // A disk that was away or full, last time.
-                self.move_music().await;
-            }
+            // A disk that was away or full, last time.
+            let full = if self.folders.is_moving() { self.move_music().await } else { None };
             loop {
                 self.until_it_may().await;
                 let ended = self.run().await;
-                *lock(&self.stuck) = if let Ended::Stuck(why) = ended { Some(why) } else { None };
+                *lock(&self.stuck) = if let Ended::Stuck(why) = ended { Some(why) } else { full };
                 self.changed();
                 match ended {
                     Ended::Stopped => {}

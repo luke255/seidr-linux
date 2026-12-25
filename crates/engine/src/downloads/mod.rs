@@ -359,7 +359,10 @@ impl Downloads {
             let read = self.p.work.blocking(move || {
                 me.look_for_paths();
                 let shown = reader.read(&me.p.db, who.as_ref(), |song| me.p.kids.may_have(song), stuck);
-                let shown = Shown { moving: me.folders.is_moving(), ..shown };
+                let moving = me.folders.is_moving();
+                // With nothing to download too.
+                let full = stuck.filter(|s| moving && matches!(s, Stuck::Full(_)));
+                let shown = Shown { moving, stuck: shown.stuck.or(full), ..shown };
                 (reader, shown)
             });
             let now;
@@ -436,25 +439,36 @@ impl Downloads {
         self.fetch.notify_one();
     }
 
-    /// Song by song, each with the files locked, so playing and syncing go on in between.
-    async fn move_music(self: &Arc<Self>) {
-        if self.folders.is_moving() {
-            for (_, _, rel) in sync_store::paths(&self.p.db).unwrap_or_default() {
+    /// Song by song, each with the files locked, so playing and syncing go on in between. Some: why
+    /// it's stuck.
+    async fn move_music(self: &Arc<Self>) -> Option<Stuck> {
+        let songs = || sync_store::paths(&self.p.db).unwrap_or_default().into_iter().map(|(_, _, rel)| rel);
+        let _files = loop {
+            for rel in songs().filter(|_| self.folders.is_moving()) {
                 let _files = self.files.lock().await;
                 let folders = self.folders.clone();
                 match self.p.work.blocking(move || folders.move_one(&rel)).await {
                     Ok(_) => {}
                     Err(e) if folders::is_full(&e) => {
                         log::warn!("no room to move the music");
-                        *lock(&self.stuck) = Some(Stuck::Full(run::RESERVE));
-                        return self.changed();
+                        let full = Some(Stuck::Full(run::RESERVE));
+                        *lock(&self.stuck) = full;
+                        self.changed();
+                        return full;
                     }
                     // Next time. It plays from where it is.
-                    Err(e) => return log::warn!("the music can't be moved yet: {e}"),
+                    Err(e) => {
+                        log::warn!("the music can't be moved yet: {e}");
+                        return None;
+                    }
                 }
             }
-        }
-        let _files = self.files.lock().await;
+            let files = self.files.lock().await;
+            // They may have gone back meanwhile, for songs that were passed already.
+            if !songs().any(|rel| self.folders.is_left(&rel)) {
+                break files;
+            }
+        };
         self.folders.moved();
         // Some may not have come along: the old folder's disk is gone, or Seiðr's own was copied from another computer.
         if self.folders.ready() {
@@ -467,6 +481,7 @@ impl Downloads {
             }
         }
         self.changed();
+        None
     }
 
     /// Neither anybody's pass nor the server has to finish first: one that's going is cut short, and asked for again.
