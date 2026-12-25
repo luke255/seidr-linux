@@ -348,11 +348,10 @@ async fn a_login_isnt_sent_again_to_come_back() {
     let calls = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("a port");
     let txt = [("id", "tv"), ("n", "tv"), ("g", "1")].map(|(k, v)| (k.to_owned(), v.to_owned())).into();
     let at = vec![std::net::Ipv4Addr::LOCALHOST.into()];
-    a.connect.hear(Heard::Is(
-        "tv".into(),
-        Found { txt, addresses: at, port: calls.local_addr().expect("one").port() },
-        vec![],
-    ));
+    a.connect.hear(
+        &a.connect.found,
+        Heard::Is("tv".into(), Found { txt, addresses: at, port: calls.local_addr().expect("one").port() }, vec![]),
+    );
     let peer = a.connect.devices().borrow().first().cloned().expect("listed");
     assert!(a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
     let (moved, (first, ..)) = tokio::join!(a.connect.play_on(Some(peer)), async {
