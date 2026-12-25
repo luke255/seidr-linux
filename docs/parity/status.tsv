@@ -1308,6 +1308,7 @@ CON-105	built	C2-connect	driver: "laptop disconnected" shows as a toast
 CON-106	built	C1-connect	driver, two sessions on nd.py; with the window closed it notifies (not tried)
 CON-107	built	C1-connect	driver: the account card's button; hidden for the guest by kind
 CON-108	built	C1-connect	driver, two sessions on nd.py
+CON-108	checked	check-connect	A kid's cc-b signed in a pretend TV: "a kid's account: approved songs only", and the login sent says whose kid it is
 CON-109	built	C1-connect	sign_in.rs filters cast; no speakers are found before D1
 CON-110	built	C1-connect	driver: alice or kid, and the text changes with the choice. The guest not tried
 CON-110	checked	check-connect	From cc-b's Settings: said "It will sign in as alice, with your password". Not seen: the choice of kids, as none were set up on it
@@ -1452,7 +1453,7 @@ CON-046	checked	check-connect	What a pretend TV was sent: a kid's mix of 30 arri
 CON-047	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent
 CON-047	checked	check-connect	Alice's 204 songs on a pretend TV: clean mode on left it 21, all approved; off again, the rest were put back round them
 CON-048	built	C2-connect	driver: MPRIS, Now Playing and the queue drive it; engine connect/away_tests.rs
-CON-049	built	C2-connect	engine remote.rs tests; 5 s, then what it last said
+CON-049	blocked	check-connect	After a lost line comes back, Next can leave the old song on screen while the other device plays the next, until something else changes. Under load, away_tests it_goes_back_to_a_line_thats_lost ("shown"), 2 of 695 runs; none in 1106 with queue/mod.rs:278's dropped result shown at :291
 CON-050	built	C2-connect	engine remote.rs tests
 CON-051	built	C2-connect	core queue/remote.rs told_apart, tested
 CON-052	built	C2-connect	the volume keys stay the computer's; Ctrl+Up and Down, the slider and MPRIS set the other's: driver, docs/UI.md
@@ -1662,6 +1663,7 @@ SHR-065	checked	check-connect	Kid (cc-a) asked Alice (cc-b) through Listening no
 SHR-066	built	C5-together	Text in together/dialog.rs when the list's empty; the list and its emptying driven
 SHR-067	built	C5-together	engine connect/share_tests.rs on_the_same_network...: only a device mDNS sees (connect.around(), by id). Bluetooth is D4's
 SHR-068	built	C5-together	sharing.rs is_allowed and whose; engine connect/share_tests.rs joining_a_kids_music...; the guest account has no button (driver)
+SHR-068	checked	check-connect	Signed in as the server's guest: no Listen together button, no Ask to join under Alice in Listening now, and her song says "Waiting for approval"
 SHR-069	built	C5-together	driver, two sessions: Asking <name> with Cancel; engine connect/share_tests.rs someone_let_in_drives_it_and_their_own_waits
 SHR-070	built	C5-together	sharing.rs ask() lets everyone go first; answer() stops its own request
 SHR-071	built	C5-together	engine connect/share_tests.rs turned_away_or_never_answered (2 min, fifty times shorter). Asking by Bluetooth is D4's
@@ -1719,6 +1721,7 @@ SHR-116	built	C5-together	engine connect/share_tests.rs someone_let_in...; drive
 SHR-117	built	C5-together	engine connect/share_tests.rs someone_let_in...: the host reorders, the guest shows the same order
 SHR-118	built	C5-together	engine connect/share_tests.rs a_queue_started_with_no_signal...; driver: the guest's slider is the host's volume
 SHR-119	built	C5-together	remote.rs shows it at once and falls back; its own tests (C2)
+SHR-119	checked	check-connect	Network cut for both in a shared queue: the guest's Next showed at once and was carried out once back, same song and place on both
 SHR-120	built	C5-together	driver, two sessions: the adder's picture on both devices, rows aligned; engine connect/share_tests.rs someone_let_in...
 SHR-121	built	C5-together	browse/songs.rs: online() || in_anothers(). Not driven offline
 SHR-122	built	C5-together	Share::NoSignal, and its own words for a computer. Not driven; the host's rule is in sharing.rs
@@ -1735,11 +1738,13 @@ SHR-128	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add_whats
 SHR-128	checked	check-connect	Kid clicked four songs in a list: three "Added to queue", the fourth "That's enough for now…"; Alice's Next in queue held three
 SHR-129	built	C5-together	core turns, Android's cases; engine connect/share_tests.rs a_kid_may_only_add...
 SHR-130	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add_whats_approved; core KidRules::queued
+SHR-130	checked	check-connect	A forged note from the kid (replace the queue, add what isn't approved, skip, stop, silence, remove, shuffle, repeat, jump): the host did none of it and answered "approval"
 SHR-131	built	C5-together	driver, two sessions: Waiting for approval in the kid's queue; engine connect/share_tests.rs a_kid_isnt_told_the_name_of_what_isnt_approved
 SHR-131	checked	check-connect	Alice played what isn't approved: the kid's queue, bar, MPRIS and Listening now say "Waiting for approval", with no picture or album
 SHR-132	built	C5-together	driver, two sessions: Clean mode is on, at the host; engine connect/share_tests.rs a_kid_may_only_add...
 SHR-132	checked	check-connect	Letting the kid in turned clean mode on at Alice's and went to the next approved song
 SHR-133	built	C5-together	engine connect/share_tests.rs a_kid_may_only_add...: off once they've gone; the 2 min after a restart is code only
+SHR-133	checked	check-connect	The kid gone: clean mode off by itself. Alice's app killed with the kid in it: on again after the restart, and off two minutes later with no kid back
 SHR-134	built	C5-together	engine connect/share_tests.rs joining_a_kids_music_and_music_thats_anyones
 SHR-134	checked	check-connect	Alice in a kid's queue on the kid's own device: "Paper" played from search arrived without the song that isn't approved, and it couldn't be added
 SHR-135	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves, they_come_along_to_another_of_her_devices. Casting is D1's
