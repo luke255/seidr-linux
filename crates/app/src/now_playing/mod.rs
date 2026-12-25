@@ -30,7 +30,7 @@ use crate::{
     browse::{Held, follow, go, pictures},
     clean, clock,
     connect::{self, play_on},
-    private,
+    listening::private,
     sheets::Layer,
     state::{Kind, State},
     theme::{self, ArtLook, TintedPage},
@@ -228,7 +228,7 @@ impl NowPlaying {
             where_from.append(&from);
             let pills = gtk::Box::builder().spacing(6).halign(gtk::Align::Center).build();
             pills.append(&clean::pill(window));
-            pills.append(&private::pill(window));
+            pills.append(&private::pill());
             where_from.append(&pills);
         }
         let header = adw::HeaderBar::builder().title_widget(&where_from).css_classes(["flat"]).build();

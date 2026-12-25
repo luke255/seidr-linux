@@ -9,6 +9,7 @@ use seidr_core::server::model::{Album, Artist, SearchResult, Song};
 
 use super::{Library, ids};
 use crate::server::{FoundLyrics, Seen};
+use crate::session::Who;
 
 /// The most `getAlbumList2` gives.
 const PAGE: u32 = 500;
@@ -44,14 +45,10 @@ impl Library {
         }
     }
 
-    /// A song somebody's listening to. For a kid it's always there, but says only what they'd see of it elsewhere.
-    pub async fn heard(&self, id: &str) -> Result<Seen<Song>, Error> {
-        let client = self.client()?;
-        let song = client.screens.song(id).await?;
-        Ok(match self.rules(client.who()) {
-            None => song,
-            Some(rules) => song.map(|s| rules.heard(&s)),
-        })
+    /// A song somebody's listening to, as `who` may see it. For a kid it's always there, but says only what they'd see of
+    /// it elsewhere.
+    pub(crate) fn as_heard(&self, who: &Who, song: &Song) -> Song {
+        self.rules(who).map_or_else(|| song.clone(), |rules| rules.heard(song))
     }
 
     /// Everyone, from memory until `again` or the music changes.

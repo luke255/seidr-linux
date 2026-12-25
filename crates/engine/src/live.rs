@@ -94,6 +94,10 @@ impl Live {
         self.0.looked_at.send_if_modified(|l| std::mem::replace(l, looked_at) != looked_at);
     }
 
+    pub(crate) fn seen(&self) -> watch::Receiver<bool> {
+        self.0.looked_at.subscribe()
+    }
+
     /// For a queue that's shared or could be, one another device may control, and music with the window closed.
     pub fn keep(&self) -> Keeper {
         let count = self.0.keepers.borrow().clone();

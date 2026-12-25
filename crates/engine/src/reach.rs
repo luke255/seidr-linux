@@ -30,6 +30,7 @@ pub(crate) struct Reach {
 impl Reach {
     /// Everything that comes while one ping is going is answered by the next, so ten asks make one more.
     pub async fn run(mut self) {
+        self.status.set_wait(self.pace.of(AGAIN));
         let mut status = self.status.watch();
         let mut doubts = self.status.doubts();
         let mut returns = self.status.now().returns;
@@ -63,6 +64,7 @@ impl Reach {
             }
             look = false;
             let trying = now.network && !now.reachable && self.in_use.borrow().now().is_some();
+            let owes = self.status.owes();
             tokio::select! {
                 gone = self.in_use.changed() => {
                     if gone.is_err() { return }
@@ -73,6 +75,7 @@ impl Reach {
                 _ = self.networks.changed() => { self.settle().await; look = true }
                 _ = status.changed() => {}
                 () = tokio::time::sleep(self.pace.of(AGAIN)), if trying => look = true,
+                () = tokio::time::sleep(owes.unwrap_or_default()), if owes.is_some() => self.status.pay(),
             }
         }
     }

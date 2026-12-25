@@ -45,7 +45,7 @@ serde_json.workspace = true
 sha1 = "0.11"
 # Keepalive on a line to another device, which tokio can't set.
 socket2 = "0.6.7"
-tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 url.workspace = true
 
 [dev-dependencies]

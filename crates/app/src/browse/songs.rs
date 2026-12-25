@@ -8,6 +8,7 @@ use std::{
 
 use gtk::{gio, glib, prelude::*};
 use seidr_core::{route::Route, server::model::Song, sync::DownloadState};
+use seidr_engine::listening::Listener;
 use seidr_i18n::tr;
 
 use super::{
@@ -18,7 +19,7 @@ use super::{
 };
 use crate::{
     accounts::picture,
-    backend, downloads, edit, reports,
+    backend, downloads, edit, listening, reports,
     state::Kind,
     widgets::{
         item::Item,
@@ -38,6 +39,8 @@ pub struct Songs {
     from: RefCell<play::From>,
     going: RefCell<Vec<(glib::Object, glib::SignalHandlerId)>>,
     downloads: RefCell<Option<Held>>,
+    /// Whoever else is playing one of them.
+    listeners: RefCell<Vec<Listener>>,
     /// Takes the row with this key out of the playlist, if that can be done.
     removes: RefCell<Option<Removes>>,
     /// They're being put in another order: pressing, swiping and dragging one does nothing.
@@ -75,6 +78,7 @@ impl Songs {
             from: RefCell::default(),
             going: RefCell::default(),
             downloads: RefCell::default(),
+            listeners: RefCell::default(),
             removes: RefCell::default(),
             moving: Cell::default(),
         });
@@ -136,18 +140,35 @@ impl Songs {
         self.mark();
     }
 
-    /// Which one's playing, which are here, and which can be played.
+    pub fn set_listeners(&self, listeners: &[Listener]) {
+        if *self.listeners.borrow() != listeners {
+            self.listeners.replace(listeners.to_vec());
+            self.mark();
+        }
+    }
+
+    /// Which one's playing, here or by somebody else, which are here, and which can be played.
     fn mark(&self) {
         let Some(state) = self.window.upgrade().map(|w| w.state()) else { return };
         let (now, online) = (state.playing().song(), state.online());
         let here = backend::engine().map(|e| e.downloads.shown()).unwrap_or_default();
         let (songs, places) = (self.songs.borrow(), self.places.borrow());
+        let mut listeners = HashMap::<&str, Vec<Listener>>::new();
+        let all = self.listeners.borrow();
+        for l in all.iter() {
+            listeners.entry(&l.song_id).or_default().push(l.clone());
+        }
         for part in self.parts.iter::<glib::Object>().flatten().filter_map(|p| p.downcast::<gio::ListStore>().ok()) {
             for item in part.iter::<Item>().flatten() {
                 let Some(song) = places.get(&item.key()).and_then(|i| songs.get(*i)) else { continue };
                 let playing = !now.is_empty() && song.id == now;
                 if item.playing() != playing {
                     item.set_playing(playing);
+                }
+                let others =
+                    listeners.get(song.id.as_str()).map(|l| listening::users(l).join("\n")).unwrap_or_default();
+                if item.listeners() != others {
+                    item.set_listeners(others);
                 }
                 let state = here.songs.get(&song.id).map(|h| h.state);
                 item.put_badge(state.map(downloads::badge));

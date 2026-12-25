@@ -1,4 +1,4 @@
-//! Now Playing's ⋮ menu: the song's own, and the sleep timer.
+//! Now Playing's ⋮ menu: the song's own, the sleep timer and private listening.
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -7,7 +7,7 @@ use seidr_core::{queue, server::model::Song};
 use seidr_engine::sleep::{Sleep, SleepTimer};
 use seidr_i18n::tr;
 
-use crate::{backend, browse::songs, clock, private, reports, window::Window};
+use crate::{backend, browse::songs, clock, listening::private, reports, window::Window};
 
 /// `within` is what the button's in.
 pub fn button(window: &Window, within: &impl IsA<gtk::Widget>) -> gtk::MenuButton {
@@ -93,7 +93,9 @@ fn make(window: &Window, song: &Song) -> Option<gio::Menu> {
     }
     let part = gio::Menu::new();
     part.append_submenu(Some(&title), &sleep);
-    private::entry(window, &part);
+    if let Some(words) = private::entry() {
+        part.append(Some(words), Some("win.private-listening"));
+    }
     menu.append_section(None, &part);
     reports::end(&menu, &song.id, "");
     Some(menu)

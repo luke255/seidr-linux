@@ -5,6 +5,7 @@
 
 mod analyse;
 mod bench;
+mod listening;
 mod plays;
 mod queue;
 mod quick;

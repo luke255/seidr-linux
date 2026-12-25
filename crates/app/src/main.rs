@@ -19,6 +19,7 @@ mod framing;
 #[cfg(feature = "gallery")]
 mod gallery;
 mod history;
+mod listening;
 mod nav;
 mod now_playing;
 mod outside;
@@ -28,7 +29,6 @@ mod play_queue;
 mod player;
 mod player_bar;
 mod preferences;
-mod private;
 mod reports;
 mod screens;
 mod sheets;

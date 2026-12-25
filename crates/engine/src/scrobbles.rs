@@ -4,7 +4,6 @@
 //! wrong in between, quitting included, it's still there for the next sync. They're sent oldest first, each as the
 //! account it was for, whoever's in use by then. One request at a time: two at once could count a play twice.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
@@ -24,7 +23,7 @@ use crate::session::{Kind, Who};
 use crate::sound::{News, Player, Sound};
 use crate::{Boxed, Pace, Task, Worker};
 
-/// `false` is private listening. One person's, and synced.
+/// `false` is private listening. One person's, and synced: [`crate::listening`] has the switch.
 pub const SHARES: &str = "share_listening";
 /// Plays that still wait are tried this often, besides at every sync.
 const AGAIN: Duration = Duration::from_secs(15 * 60);
@@ -55,7 +54,7 @@ pub struct Scrobbles {
     arrived: watch::Sender<u32>,
     sending: tokio::sync::Mutex<()>,
     /// Whether whoever another device plays for here lets others see it.
-    visitor_shares: AtomicBool,
+    visitor_shares: watch::Sender<bool>,
     work: Worker,
     pace: Pace,
 }
@@ -82,7 +81,7 @@ impl Scrobbles {
             counted: broadcast::Sender::new(64),
             arrived: watch::Sender::new(0),
             sending: tokio::sync::Mutex::default(),
-            visitor_shares: AtomicBool::new(false),
+            visitor_shares: watch::Sender::new(false),
             work,
             pace,
         })
@@ -95,7 +94,7 @@ impl Scrobbles {
     /// Whether `who` lets others see what they play. A kid always does, and the guest never.
     pub fn shares(&self, who: &Who) -> bool {
         let Some(id) = who.id() else {
-            return who.kind == Kind::Visitor && self.visitor_shares.load(Ordering::Relaxed);
+            return who.kind == Kind::Visitor && *self.visitor_shares.borrow();
         };
         if who.login.is_kid() || who.login.guest {
             return who.login.is_kid();
@@ -103,16 +102,13 @@ impl Scrobbles {
         self.prefs.get(Store::Portable, &own_by_id(SHARES, id)).as_deref() != Some("false")
     }
 
-    /// Lets others see what `who` plays from now on, or doesn't. Not for a kid or the guest.
-    pub fn share(&self, who: &Who, on: bool) {
-        if let Some(id) = who.id().filter(|_| !who.login.is_kid() && !who.login.guest) {
-            self.prefs.set(Store::Portable, &own_by_id(SHARES, id), Some(if on { "true" } else { "false" }));
-        }
-    }
-
     /// What the device that sent the music said: private or not.
     pub(crate) fn let_visitor_share(&self, on: bool) {
-        self.visitor_shares.store(on, Ordering::Relaxed);
+        self.visitor_shares.send_if_modified(|s| std::mem::replace(s, on) != on);
+    }
+
+    pub(crate) fn visitor_shares(&self) -> watch::Receiver<bool> {
+        self.visitor_shares.subscribe()
     }
 
     // -- counting

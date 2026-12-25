@@ -25,6 +25,7 @@ pub mod http;
 pub mod kids;
 pub mod library;
 pub mod limits;
+pub mod listening;
 pub(crate) mod listing;
 pub mod live;
 pub mod logbook;

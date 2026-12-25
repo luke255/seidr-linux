@@ -2,6 +2,8 @@
 
 use std::collections::BTreeMap;
 
+use crate::listening::{BLUETOOTH, HEADPHONES};
+
 /// What the system said a moment apart belongs together: a stream's moved before its old output is gone, or after.
 const TOGETHER: i64 = 2000;
 /// A shorter sound is a notification that didn't say so.
@@ -15,6 +17,21 @@ pub struct Output {
     pub port: Option<String>,
     /// Sockets with nothing in them.
     pub empty: Vec<String>,
+    /// What the system says it is: `headphone`, `speaker`…
+    pub form: String,
+    pub bluetooth: bool,
+}
+
+impl Output {
+    /// What the others are told it is, if it isn't this computer's own speaker. Never its name.
+    pub fn kind(&self) -> Option<&'static str> {
+        let port = self.port.as_deref().unwrap_or_default().to_lowercase();
+        let on_ears = |s: &str| s.contains("headphone") || s.contains("headset");
+        if on_ears(&port) || on_ears(&self.form.to_lowercase()) {
+            return Some(HEADPHONES);
+        }
+        self.bluetooth.then_some(BLUETOOTH)
+    }
 }
 
 /// An app's sound.
@@ -33,6 +50,14 @@ pub struct Stream {
 pub struct Sounds {
     pub outputs: Vec<Output>,
     pub streams: Vec<Stream>,
+}
+
+impl Sounds {
+    /// Where our sound goes, once it's somewhere.
+    pub fn ours(&self) -> Option<&Output> {
+        let ours = self.streams.iter().find(|s| s.ours && !s.output.is_empty())?;
+        self.outputs.iter().find(|o| o.name == ours.output)
+    }
 }
 
 /// Notices that what our sound came out of has gone: headphones pulled out, a headset switched off. An output that's
@@ -101,12 +126,30 @@ mod tests {
     use super::*;
 
     fn output(name: &str, port: Option<&str>, empty: &[&str]) -> Output {
-        Output { name: name.into(), port: port.map(Into::into), empty: empty.iter().map(|e| (*e).into()).collect() }
+        Output {
+            name: name.into(),
+            port: port.map(Into::into),
+            empty: empty.iter().map(|e| (*e).into()).collect(),
+            ..Output::default()
+        }
     }
 
     fn on(outputs: &[Output], ours: &str) -> Sounds {
         let ours = Stream { id: 1, output: ours.into(), ours: true, playing: true, passing: false };
         Sounds { outputs: outputs.to_vec(), streams: vec![ours] }
+    }
+
+    // SHR-021, SET-143.
+    #[test]
+    fn whats_told_of_an_output_is_its_kind() {
+        let kind =
+            |port, form: &str, bluetooth| Output { form: form.into(), bluetooth, ..output("x", port, &[]) }.kind();
+        assert_eq!(kind(Some("analog-output-speaker"), "internal", false), None);
+        assert_eq!(kind(Some("analog-output-headphones"), "internal", false), Some("headphones"));
+        assert_eq!(kind(None, "headset", false), Some("headphones"));
+        assert_eq!(kind(Some("headphone-output"), "", true), Some("headphones"));
+        assert_eq!(kind(Some("speaker-output"), "portable", true), Some("bluetooth"));
+        assert_eq!(kind(Some("hdmi-output-0"), "", false), None);
     }
 
     #[test]

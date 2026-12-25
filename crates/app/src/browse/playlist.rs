@@ -133,6 +133,8 @@ pub fn playlist(window: &Window, id: &str) -> Page {
     this.base.going.keep(follow(engine.library.playlists(), move |_| inside()));
     this.base.going.keep(follow(engine.downloads.watch(), move |_| here()));
     this.base.going.keep(follow(engine.choices.watch(), move |_| ordered()));
+    let here = id.to_owned();
+    this.base.show_listeners(Rc::new(move |others| others.from_playlist(&here)));
     collection::keep_fresh(&page, &this, |this| &this.base.going, Which::Other, Some(id.to_owned()), load);
     page
 }

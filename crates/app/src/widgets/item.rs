@@ -73,6 +73,9 @@ mod imp {
         /// Over the first of a list's part, with `ListOptions::headings`.
         #[property(get, set)]
         pub heading: RefCell<String>,
+        /// Who else is listening to it, a name on each line: their pictures go before the menu.
+        #[property(get, set)]
+        pub listeners: RefCell<String>,
         pub picture: RefCell<Option<Picture>>,
         /// The picture on its way, for as long as somebody's looking.
         pub fetching: RefCell<Option<Box<dyn std::any::Any>>>,

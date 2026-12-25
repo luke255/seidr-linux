@@ -11,25 +11,36 @@ use super::{
 
 /// `see_all` is an action to run (`win.library::albums`) and gives the title a "See all" beside it.
 pub fn new(title: &str, items: &impl IsA<gio::ListModel>, see_all: Option<&str>, menu: Option<MenuFor>) -> gtk::Box {
-    let view = gtk::ListView::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .model(&gtk::NoSelection::new(Some(items.clone())))
-        .factory(&list::cards(menu, None, true))
-        .single_click_activate(true)
-        .tab_behavior(gtk::ListTabBehavior::Item)
-        .css_classes(["items", "cards", "shelf"])
-        .build();
-    view.update_property(&[gtk::accessible::Property::Label(title)]);
-    list::menu_keys(&view);
+    let view = view(items, &list::cards(menu, None, true));
     view.connect_activate(|view, position| {
         if let Some(item) = view.model().and_then(|m| m.item(position)).and_downcast::<Item>() {
             list::activate(view, &item, None);
         }
     });
+    around(title, &view, items, see_all)
+}
+
+/// The cards alone, for a row of another kind.
+pub fn view(items: &impl IsA<gio::ListModel>, cards: &gtk::SignalListItemFactory) -> gtk::ListView {
+    let view = gtk::ListView::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .model(&gtk::NoSelection::new(Some(items.clone())))
+        .factory(cards)
+        .single_click_activate(true)
+        .tab_behavior(gtk::ListTabBehavior::Item)
+        .css_classes(["items", "cards", "shelf"])
+        .build();
+    list::menu_keys(&view);
+    view
+}
+
+/// The title over `view`, and what goes with them.
+pub fn around(title: &str, view: &gtk::ListView, items: &impl IsA<gio::ListModel>, see_all: Option<&str>) -> gtk::Box {
+    view.update_property(&[gtk::accessible::Property::Label(title)]);
     let scroller = gtk::ScrolledWindow::builder()
         .vscrollbar_policy(gtk::PolicyType::Never)
         .hscrollbar_policy(gtk::PolicyType::External)
-        .child(&view)
+        .child(view)
         .build();
 
     let heading = gtk::Label::builder()

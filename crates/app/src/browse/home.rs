@@ -1,8 +1,13 @@
 //! Home: rows of what the server has, and nothing it would recommend.
 
-use std::{cell::RefCell, rc::Rc, sync::Arc};
+use std::{
+    cell::{Cell, OnceCell, RefCell},
+    rc::{Rc, Weak},
+    sync::Arc,
+    time::Duration,
+};
 
-use gtk::{gio, prelude::*};
+use gtk::{gio, glib, graphene, prelude::*};
 use seidr_core::{
     load::Page as Which,
     route::Tab,
@@ -21,7 +26,7 @@ use super::{
     pictures::Size,
 };
 use crate::{
-    backend,
+    backend, listening,
     page::Page,
     screens,
     state::Kind,
@@ -45,6 +50,8 @@ struct Home {
 }
 
 struct Rows {
+    /// Empty while nobody else is.
+    listening: gtk::Box,
     playlists: gio::ListStore,
     starred: gio::ListStore,
     shared: gio::ListStore,
@@ -84,8 +91,19 @@ pub fn home(window: &Window) -> Page {
         body.append(&shelf::new(title, &store, see_all, None));
         store
     };
+    let playlists = row(tr!(home_playlists), Some("win.library::playlists:recent"));
+    let home = Rc::new(OnceCell::<Weak<Home>>::new());
+    let (told, kept) = (home.clone(), Rc::new(KeepsStill::default()));
+    let listening = listening::row(move |body, done| {
+        kept.around(body, done);
+        if let Some(home) = told.get().and_then(Weak::upgrade).filter(|_| done) {
+            home.look(None);
+        }
+    });
+    body.append(&listening);
     let rows = Rows {
-        playlists: row(tr!(home_playlists), Some("win.library::playlists:recent")),
+        playlists,
+        listening,
         starred: row(tr!(home_starred), None),
         shared: row(tr!(library_shared), Some("win.library::shared:recent")),
         new: row(tr!(home_new), Some("win.library::albums:added")),
@@ -103,6 +121,7 @@ pub fn home(window: &Window) -> Page {
         going: Going::default(),
         shown: RefCell::default(),
     });
+    home.set(Rc::downgrade(&this)).ok();
     let Ok(engine) = backend::engine() else { return page };
     let library = &engine.library;
     let again = |what: fn(&Home)| {
@@ -184,6 +203,40 @@ fn load(this: &Rc<Home>, quiet: bool) {
     });
 }
 
+/// A row that comes or goes above what's being looked at leaves that where it is.
+#[derive(Default)]
+struct KeepsStill {
+    /// How long the page was before.
+    long: Cell<Option<f64>>,
+}
+
+impl KeepsStill {
+    fn around(&self, row: &gtk::Box, done: bool) {
+        let Some(view) = row.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>() else { return };
+        let Some(along) = view.vadjustment() else { return };
+        if !done {
+            let top = row.compute_point(&view, &graphene::Point::zero()).map(|p| p.y());
+            self.long.set(top.filter(|y| *y < 0.0).map(|_| along.upper()));
+            return;
+        }
+        let (Some(long), Some(all)) = (self.long.take(), view.child()) else { return };
+        let page = along.page_size();
+        let now = f64::from(all.measure(gtk::Orientation::Vertical, view.width()).1).max(page);
+        along.configure(along.value() + now - long, 0.0, now, along.step_increment(), along.page_increment(), page);
+        // It may turn out a little different once it's laid out.
+        let long = Cell::new(now);
+        let weak = view.downgrade();
+        let handler = along.connect_upper_notify(move |along| {
+            let before = long.replace(along.upper());
+            along.set_value(along.value() + along.upper() - before);
+            // It's being laid out right now, and that wouldn't be noticed.
+            let weak = weak.clone();
+            glib::idle_add_local_once(move || weak.upgrade().iter().for_each(gtk::Viewport::queue_allocate));
+        });
+        glib::timeout_add_local_once(Duration::from_millis(300), move || along.disconnect(handler));
+    }
+}
+
 fn cards(albums: &[Album]) -> Vec<Line> {
     albums.iter().take(MANY).map(|a| line::album(a, a.artist_line().to_owned())).collect()
 }
@@ -195,7 +248,8 @@ impl Home {
         let r = &self.rows;
         let any = [&r.playlists, &r.starred, &r.shared, &r.new, &r.albums, &r.artists, &r.years]
             .iter()
-            .any(|row| row.n_items() > 0);
+            .any(|row| row.n_items() > 0)
+            || r.listening.first_child().is_some_and(|row| row.is_visible());
         let kid = self.window.upgrade().and_then(|w| w.state().kind()).is_some_and(Kind::is_limited);
         self.nothing.set_visible(any && backend::engine().is_ok_and(|e| e.kids.nothing_approved()));
         match failed {

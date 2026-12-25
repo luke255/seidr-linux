@@ -23,7 +23,9 @@ use crate::{
         pictures::Size,
         play, songs,
     },
-    clean, private, reports,
+    clean,
+    listening::private,
+    reports,
     sheets::Layer,
     widgets::{
         item::Item,
@@ -222,7 +224,7 @@ impl Page {
         whole.add_top_bar(&header);
         whole.add_bottom_bar(&earlier());
         whole.add_top_bar(&clean::banner(window));
-        whole.add_top_bar(&private::banner(window));
+        whole.add_top_bar(&private::banner());
 
         page.make_rows();
         page.listen();

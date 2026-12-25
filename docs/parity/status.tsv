@@ -87,12 +87,12 @@ LIB-036	built	A1-client	engine tests.rs the same test; tests/navidrome.rs (real 
 LIB-037	built	A1-client	engine tests.rs a_scan_that_was_missed; tests/navidrome.rs (real 0.66.0) hears_what_others_do scans while hung up
 LIB-038	built	A1-client	engine tests.rs a_scan_that_ends; tests/navidrome.rs (real 0.66.0) a song taken away. Lists in memory and loudness hang on Hook::music
 LIB-039	built	A1-client	engine tests.rs everything_changed: one sync, one reload, one listing
-LIB-040	blocked	A1-client	Waiting for C3's Listening now to add a Hook. Done: the event calls Hook::listening; engine tests.rs our_own_lists
-LIB-041	blocked	A1-client	Waiting for C3, C5 and C4 to add their Hooks. Done: the order, and one listing after 500 ms if nobody wants it; engine tests.rs our_own_lists; tests/navidrome.rs (real 0.66.0) a list rung by Björn reaches alice
+LIB-040	built	C3-listening	driver: another person starting shows on Home within 4 s; engine tests/sound/listening.rs
+LIB-041	blocked	C3-listening	Waiting for C5 and C4 to add their Hooks. Done: Listening now's; the order, and one listing after 500 ms if nobody wants it; engine tests.rs our_own_lists
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
-LIB-232	blocked	B7-settings	Waiting for an LMS to try, and C3, C4 and C5, which write the notes it drops. Done: its web page for an API means not Navidrome; settings are written once and then left alone (synced/tests.rs)
+LIB-232	blocked	C3-listening	Waiting for an LMS to try, and C4 and C5, which write the notes it drops. Done: its web page for an API means not Navidrome; reportPlayback isn't asked again there; settings are written once and then left alone (synced/tests.rs)
 SET-074	built	A1-client	engine tests.rs a_restart_keeps_an_accounts_and_drops_a_visitors: same cover address after a restart
 SET-088	built	A1-client	engine tests.rs ten_asks_during_a_slow_ping_make_one_more
 SET-090	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back; hidden session: back within 32 s
@@ -379,7 +379,7 @@ LIB-091	built	A5-pages	See all on Home opened Library's Playlists in Recent orde
 LIB-107	built	A5-pages	F5 on a page asked the server again (nd.py requests)
 LIB-108	built	A5-pages	signed in to nd.py: Offline in the side bar, and under the title when narrow
 LIB-109	built	A5-pages	driver on nd.py as alice: back, star, and the title only once the big one has scrolled away; no ⋮ until something's in it (B2, B3, D3)
-LIB-110	blocked	A5-pages	Waiting for C3 (Listening now) and D3 (the banner). Done: the other rows in order, empty ones left out
+LIB-110	blocked	C3-listening	Waiting for D3 (the banner). Done: the other rows in order, Listening now too, empty ones left out
 LIB-111	built	A5-pages	driver on nd.py as alice: See all and two arrows; none on Starred and Past years
 LIB-112	built	B34-playlists	core sort.rs tests; all four seen in place in Library
 LIB-113	built	B34-playlists	core sort.rs tests; all four seen in place in Library
@@ -387,8 +387,8 @@ LIB-114	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists 
 LIB-115	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-116	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-117	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
-LIB-118	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
-LIB-119	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
+LIB-118	built	C3-listening	driver: cards, click and right click as SHR-037 to SHR-045. One for everybody sharing a queue is core's (cards), seen once C5 makes one
+LIB-119	blocked	C3-listening	Jobs C5 (joining) and D4 (Bluetooth). The row's title is shelf::around in listening/row.rs
 LIB-120	blocked	A5-pages	Waiting for D3 (the banner). Done: Past years, seen with Wrapped! 2025
 LIB-121	built	A5-pages	driver on nd.py as alice: server refused and offline: the note is on top and rows keep what they had. A starred playlist is missing after an offline restart (the engine doesn't keep playlist stars)
 LIB-122	built	B6-kids	As ACC-116
@@ -421,7 +421,7 @@ LIB-155	built	A5-pages	driver on nd.py as alice: a mosaic over everything, Escap
 LIB-156	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
 LIB-157	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
 LIB-158	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
-LIB-160	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
+LIB-160	built	C3-listening	driver: the strip and two pictures on Dimma's row, on Björn's Party and on Älvdans; read out as the names
 LIB-162	built	A5-pages	driver on nd.py as alice: Popular numbered, covers, album under; more than 5 not seen, the server gives 2
 LIB-163	built	A5-pages	test albums_go_by_kind_and_the_newest_is_first; Albums seen, singles and Appears on not (none on the server)
 LIB-164	built	A5-pages	driver on nd.py as alice: Shuffle on Juniper Vale played; with no popular songs not tried
@@ -512,7 +512,7 @@ PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it
 PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
 PLY-093	built	A6-player	driver: album, playlist and artist names
 PLY-094	blocked	C1-connect	Waiting for C5 (Listening together). Done: Nothing playing, and Disconnect on a visitor's
-PLY-095	blocked	B6-kids	Waiting for C3 (private listening) and C5 (share picture). Done: the rest, Add to playlist, the sleep timer and Report a problem too
+PLY-095	blocked	C3-listening	Waiting for C5 (share picture). Done: the rest, private listening too
 PLY-096	built	A6-player	driver
 PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
 PLY-098	built	A6-player	core art_pages (Android's tests), seen sliding; skip mid-slide not tried
@@ -534,8 +534,8 @@ PLY-114	blocked	A6-player	Waiting for D2
 PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
 PLY-117	built	A6-player	driver: Escape goes back to Now Playing
 PLY-118	built	B6-kids	As ACC-127 to ACC-130
-PLY-119	blocked	A6-player	Waiting for C2
-PLY-120	blocked	A6-player	Waiting for C2
+PLY-119	built	C3-listening	driver: the pill under Playing from; a click opens the queue
+PLY-120	built	C3-listening	driver: Turn on / Turn off in Now Playing's menu, not for the kid; engine tests/sound/listening.rs
 PLY-121	built	A6-player	driver: portal Inhibit(idle) while playing, closed on pause (dbus-monitor)
 PLY-122	built	A6-player	awake.rs: a hold each; same call as PLY-121
 PLY-123	built	A6-player	driver: rested at 2 min; wakes on the pointer
@@ -574,7 +574,7 @@ PLY-156	built	A6-player	driver: ring, Hold to reshuffle, Reshuffled, order chang
 PLY-157	built	A6-player	driver: all three
 PLY-158	built	B6-kids	As ACC-127 to ACC-130
 PLY-159	built	B6-kids	As ACC-127 to ACC-130
-PLY-160	blocked	A6-player	Waiting for C2
+PLY-160	built	C3-listening	driver, 1280 light and 360 dark at 200 %: the banner, and its Turn off
 PLY-162	blocked	B6-kids	Waiting for C5 (someone's queue)
 PLY-163	blocked	B6-kids	Waiting for C5 (someone's queue)
 PLY-164	built	C1-connect	driver: a menu with only Remove, which a narrow window needs; no song menu
@@ -583,7 +583,7 @@ PLY-166	blocked	A6-player	Waiting for D2. Done: now_playing/lines.rs Lines::new(
 SET-028	built	A6-player	driver: switch, kept, behind Advanced; settings search finds and shows it
 SET-050	built	B7-settings	Per person, synced, behind Advanced; the row follows
 SET-087	built	A6-player	backend.rs watches ScreenSaver, 3 s; not tried with a real one
-SET-143	blocked	A6-player	Waiting for C2
+SET-143	built	C3-listening	engine sound/outputs.rs names it by kind (headphones, Bluetooth), core tests; told in Listening now. Not tried with real headphones
 ACC-004	built	B2-downloads	refresh after each pass, seen in the server's log
 ACC-005	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 ACC-006	built	B2-downloads	downloads compared through Theirs::downloads; a second address not driven
@@ -891,7 +891,7 @@ SET-093	built	A2-accounts	app.open-downloads with the window closed opens Librar
 LIB-228	built	A2-accounts	Dropped: TV only
 LIB-230	built	A2-accounts	Dropped: a headset only
 ACC-058	built	B6-kids	driver on nd.py: "Added. You can lock your own account in Settings."
-ACC-061	blocked	A2-accounts	Waiting for C3 (Listening now) and C5 to show them. Done: engine.avatars.faces(), core faces.rs, widgets/avatar.rs
+ACC-061	blocked	C3-listening	Waiting for C5 (shared queues, requests). Done: shown in Listening now; engine.avatars.faces(), core faces.rs, widgets/avatar.rs
 SET-094	built	C1-connect	driver: closed, music arrives, its notification opens Now Playing
 ACC-087	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
 SET-048	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
@@ -930,13 +930,13 @@ ACC-112	built	B6-kids	driver on nd.py: Albums as the kid: the five with an appro
 ACC-115	built	B6-kids	library/tests.rs a_kids_lists_are_as_long_as_anybodys; driver on nd.py: search as the kid finds approved songs, and nothing for one that isn't
 ACC-116	built	B6-kids	home.rs: the note over whatever shows, or alone; driver on nd.py: as the kid with alice's lists made private
 ACC-117	built	B6-kids	library/tests.rs; core kids; online lookup isn't offered to a kid or the guest
-ACC-118	blocked	B6-kids	Job C3 (Listening now). Done: core::kids heard, with Android's tests
+ACC-118	built	C3-listening	driver as the kid: an approved song whole, another "Waiting for approval", greyed, with a padlock; engine tests/sound/listening.rs
 ACC-121	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved: a picture given meanwhile shows after the next refresh
 ACC-122	built	B6-kids	downloads/shown.rs counts only what a kid may have, and again when the rules change. Untried in the driver
 ACC-123	built	B6-kids	driver on nd.py: added as alice with Guest filled in; goes by the same rules
 ACC-124	built	B6-kids	driver on nd.py: the guest's menu has only Add to queue, Go to album and Go to artist; no star, heart, Download or Sign in a device; Ctrl+L says it's read-only. Editing is off by core's rights (B3)
 ACC-125	built	B6-kids	driver on nd.py: the guest's Home and playlists: only shared ones, no built-in ones, no Starred. Wrapped! is D3's
-ACC-126	blocked	B7-settings	Jobs C3 (Listening now), C4 and C5 (queues). Done: no picture, no lock; plays count as the guest's; no settings synced (driven: no list made)
+ACC-126	blocked	C3-listening	Jobs C4 and C5 (queues). Done: tells nobody what it plays (engine tests/sound/listening.rs), no private listening; no picture, no lock; plays count as the guest's; no settings synced (driven: no list made)
 ACC-127	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back; driver on nd.py: Morning Mix down to its two approved songs and back
 ACC-128	built	B6-kids	driver on nd.py: the shield and Ctrl+Shift+K, both ways. Someone else's queue is C5's, other devices C2's
 ACC-129	built	B6-kids	driver on nd.py: banner and pill, light and dark, 360 px, 200 % text
@@ -970,7 +970,7 @@ SMT-102	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits
 SMT-103	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-104	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-105	built	B6-reports	reports.rs: the block asks who is in use, and isn't for a visitor. Untested until C1 plays for one
-ACC-028	blocked	B7-settings	Fixed in 496006c, to be checked again. At the code page and the picker Ctrl+Right, L, N, comma do nothing now (the build before played and loved); after the PIN they work
+ACC-028	built	recheck	Fixed in 496006c
 ACC-136	checked	check-logins	As the kid over D-Bus: the desktop's search gave no album, playlist or song outside the lists; ActivateResult with an unapproved album's or alice's private playlist's id, and --play of five unapproved names, played and asked for nothing; Björn's Party played its approved songs only
 ACC-104	checked	check-logins	Changed Approved while every getPlaylist got a 500, then was cut in half: the kid's old rules stood for two minutes; the server well again, the new ones came within a minute
 ACC-108	checked	check-logins	Morning Mix downloaded as the kid: 2 files, the 2 approved. Un-approving one and approving another while the server failed changed nothing; once well, one file went and the other came
@@ -979,7 +979,7 @@ ACC-114	checked	check-logins	Home as the kid: own and shared playlists only, non
 ACC-100	checked	check-logins	Kid's saved lists cut in half on disk and the server refusing: Home empty of albums and songs, with the note; nothing played
 ACC-105	checked	check-logins	An unapproved song's id written into the kid's saved queue, restart with the server gone: not in the queue, Next silent
 ACC-101	checked	check-logins	alice to kid while every reply took 2.5 s and her Library was loading: ten looks over 6 s showed only the kid's own shelves
-ACC-018	blocked	B7-settings	Fixed in 3d6e12b, to be checked again. A Library page never went (its actions held it): now 27 switches round alice, kid, guest with no crash or critical
+ACC-018	built	recheck	Fixed in 3d6e12b
 ACC-125	checked	check-logins	The guest's Home: others' shared playlists under Playlists, filtered shelves, no Loved, Anthems, Hot, Starred or Shared
 ACC-124	checked	check-logins	As the guest: a song's menu has only the queue, album, artist and sleep timer; Ctrl+L says read-only, Ctrl+N, F2 and Ctrl+Shift+K do nothing; nothing written but the play
 ACC-171	checked	check-logins	Björn, a grown-up here with 25 songs queued, added by alice as her kid: no question, his queue came back with its one approved song, unapproved albums gone from Home
@@ -1045,8 +1045,8 @@ SET-123	built	B7-settings	Driven: spinner, then the text; Save and Copy off unti
 SET-125	built	B7-settings	A real panic from the run before was in it. seidr.log and seidr.old.log, 1 MB each, 4000 lines (logbook.rs)
 SET-127	built	B7-settings	LogExportTest's lines, and home, user, host, D-Bus and Bluetooth; a real log had none of the server, users or home. Song and playlist names stay, and it says so
 ACC-146	built	C1-connect	engine: to_say goes to own devices by tell_mine, heard() takes it from them only; the two not run against each other
-ACC-154	blocked	B7-settings	Waiting for C3 (the switch). Done: share_listening is synced, on unless it's switched off
-SET-056	blocked	B7-settings	Waiting for C3 (the switch). Done: kept per person and synced as share_listening
+ACC-154	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
+SET-056	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
 ACC-166	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: synced.watched() and watch_wrapped(year), which only ever add
 SET-107	built	C1-connect	decision 2: Run in background starts it at login with no window, listening; no widget. Login start not tried here
 SET-110	blocked	B7-settings	Waiting for our Flatpak repository to be published (DECISIONS #1)
@@ -1178,9 +1178,9 @@ SYN-087	checked	check-files	Drive: Björn signed out while his pass hung: within
 ACC-005	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
 SYN-014	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
 ACC-010	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
-SYN-116	blocked	check-files	fixed in fbea5b1 and 6e6f750, to be checked again. Was: Drive: kill -9 between the two settings written as another folder is chosen (folders.rs set_roots): both then name the old folder, and at the next start move_one deletes every downloaded song as already copied
-SYN-169	blocked	check-files	fixed in 882e265, to be checked again. Was: Drive: Download off and on again while a pass waits for the server: once it's over it's off, and all its songs are deleted (mod.rs switch_off removes the source a second time)
-SYN-190	blocked	check-files	fixed in 725f0b3, to be checked again. Was: Drive: server loses most files, playlist's own time unmoved: any unforced pass withdraws the question, and Delete then does nothing (engine.rs: a waiting source counts as Unchanged)
+SYN-116	built	recheck	Fixed in fbea5b1 and 6e6f750
+SYN-169	built	recheck	Fixed in 882e265
+SYN-190	built	recheck	Fixed in 725f0b3
 SYN-131	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
 SYN-134	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
 SYN-135	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
@@ -1316,3 +1316,96 @@ CON-163	built	C1-connect	core line.rs answers with the other magic; engine conne
 CON-164	blocked	C1-connect	Waiting for C2, which dials back in. Done: SLG1 answered during any visit, resume, fingerprint rules in dial
 SET-016	built	C1-connect	driver: green, then red
 SET-031	built	C1-connect	driver, two sessions on nd.py: default off, not synced, not for kids or the guest
+SYN-160	built	recheck	Fixed in 3e29687
+ACC-018	checked	recheck	Drive: 13 switches round Björn, alice and kid, a page open in each of three tabs, on top of 10 or so others: no crash, no critical. After 5 minutes away, picking yourself still asks for the code
+ACC-028	checked	recheck	Drive: every shortcut in shortcuts.rs but close and quit at the code page and the picker after a restart, and at the code page after 5 min 20 s minimised with music on: only the menu, the shortcuts list and Back did anything; music, loves, settings and requests unmoved. After the PIN they work
+SYN-116	checked	recheck	Drive: 16 real kill -9 at choosing and moving, both ways between two disks, from as the folder's made to half-way through the songs: 200 of 200 songs there each time, and all moved after the restart. A disk too small not tried
+SYN-169	checked	recheck	Drive: Download off and on again while a pass waited, with a slow and with a hung server: on afterwards, 200 of 200 kept. Off and left off: all gone
+SYN-190	checked	recheck	Drive: 167 of 200 gone from the server, the playlist's time unmoved: the question outlived another list's change and two restarts, Delete then deleted 167. Keep kept them, and it went by itself once the music was back
+ACC-137	checked	recheck	Drive: alice had no list until she chose a colour; then Profile public, Settings private
+ACC-138	checked	recheck	Drive: written back as Android's SyncedRules writes it, nulls and earlier versions too; read with Björn's
+ACC-139	checked	recheck	Drive, two apps: one offline changing colour and Advanced, the other colour: newest colour won, Advanced kept, each way round. Same setting at the same moment three times: both agreed
+ACC-141	checked	recheck	Drive: Björn's and alice's fresh sign-ins took the server's, wrote nothing
+ACC-142	checked	recheck	Drive: a_setting_from_the_future and a nested one outlived every change, bad listing, sign-out and merge
+ACC-143	checked	recheck	Drive: v 2 with a changed setting here: comment the same to the byte, nothing taken
+ACC-144	checked	recheck	Drive: comment cut to 40 characters: put right from the copy here. First line damaged, second whole: the second used
+ACC-145	checked	recheck	Drive: getPlaylists 503, half a reply, cut, empty, without comments, and the server off: nothing lost, sent once it was back (up to half a minute). An empty listing makes a second Profile, as Android does
+ACC-147	checked	recheck	Drive: two apps, each other's changes within seconds
+ACC-148	checked	recheck	Drive: a second Seidr: Settings by hand: in the oldest, extra deleted. An extra Profile stays
+ACC-149	checked	recheck	Drive: library_grid "yes" and playlists_sort 5: nothing changed here, no crash; as Android, the next write puts this device's in their place
+ACC-150	checked	recheck	Drive: both ways between two apps, and Björn's never to alice when switching in the middle of a write
+ACC-151	checked	recheck	Drive: on, lime stayed here; off, violet again
+ACC-152	checked	recheck	Drive: Björn's picture saved, switched to alice in the middle: his only, his colour kept; then hers
+ACC-153	checked	recheck	Drive: both ways
+ACC-155	checked	recheck	Drive: both ways
+ACC-156	checked	recheck	Drive: both ways
+ACC-157	checked	recheck	Drive: both ways
+ACC-158	checked	recheck	Drive: both ways
+ACC-159	checked	recheck	Drive: both ways
+ACC-160	checked	recheck	Drive: both ways
+ACC-161	checked	recheck	Drive: both ways
+ACC-162	checked	recheck	Drive: both ways
+ACC-164	checked	recheck	Drive: both ways, one playlist
+ACC-169	checked	recheck	Drive: signed out in the middle of a write and with one never sent: server's lists whole, and back on signing in. A write under way at sign-out leaves a few of their settings on this computer
+SYN-160	checked	recheck	Drive, no keyring: offline alice played a song, added one, removed one and switched Download on; Björn in use, restarted, online. The pass 45 min after the start sent all of it as her (his count unmoved) and filled in her download, whose songs were here already
+SHR-001	built	C3-listening	driver: with everyone's Seidr: Listening public on the server, Home shows none of them; engine listing tests
+SHR-002	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-007	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-008	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-009	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-010	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-011	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-012	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-013	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-014	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-015	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
+SHR-003	blocked	C3-listening	Jobs C4 and C5 (one queue, shared queues). Done: Listening now is asked first, and only while it shows
+SHR-004	built	C3-listening	engine tests/sound/listening.rs; driver: Björn comes and goes within 4 s of starting and stopping
+SHR-026	built	C3-listening	engine tests/sound/listening.rs; driver: Björn comes and goes within 4 s of starting and stopping
+SHR-005	blocked	C3-listening	Job C5 (and C4): both are only for a queue that can be joined or followed off screen. live.keep() is ready
+SHR-006	blocked	C3-listening	Job C5 (and C4): both are only for a queue that can be joined or followed off screen. live.keep() is ready
+SHR-016	built	C3-listening	driver: server refused and network off: the row goes; back: it's there and what plays is told
+SHR-027	built	C3-listening	driver: server refused and network off: the row goes; back: it's there and what plays is told
+SHR-017	built	C3-listening	engine tests/sound/listening.rs; driver: getNowPlaying has the song after the list, and nothing once private
+SHR-018	built	C3-listening	engine tests/sound/plays.rs and listening.rs; driver: the kid's list is made, with no switch
+SHR-019	built	C3-listening	engine tests/sound/plays.rs and listening.rs; driver: the kid's list is made, with no switch
+SHR-020	blocked	C3-listening	Jobs C2 (playing on another device), D1 (Cast) and C5 (somebody's queue). Done: with any player but this computer's own it says stopped
+SHR-021	built	C3-listening	core sound/outputs.rs tests; the engine tells of a change by itself. Not tried with real headphones
+SHR-022	blocked	C3-listening	Job C5: j stays 0 until a queue here can be joined, or others' Ask to join would go unanswered. Reading it is done
+SHR-023	built	C3-listening	driver: SIGTERM mid-song: stopped on the server and getNowPlaying empty within 2 s
+SHR-024	built	C3-listening	engine tests/sound/listening.rs; driver: going private deletes the list and empties getNowPlaying, turning it off puts both back
+SHR-025	built	C3-listening	engine tests/sound/listening.rs; driver: going private deletes the list and empties getNowPlaying, turning it off puts both back
+SHR-028	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
+SHR-029	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
+SHR-030	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
+SHR-031	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
+SHR-032	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
+SHR-033	built	C3-listening	driver as the kid: an approved song whole, another "Waiting for approval", greyed, with a padlock; engine tests/sound/listening.rs
+SHR-034	built	C3-listening	driver: between Playlists and Starred, there only while somebody listens; what's scrolled to stays put when it comes and goes. Somebody to join: SHR-035
+SHR-035	blocked	C3-listening	Jobs C5 (joining) and D4 (Bluetooth). The row's title is shelf::around in listening/row.rs
+SHR-036	blocked	C3-listening	Jobs C5 (joining) and D4 (Bluetooth). The row's title is shelf::around in listening/row.rs
+SHR-037	built	C3-listening	core::listening::cards with Android's tests; driver: two of Björn's devices, one card
+SHR-038	built	C3-listening	core::listening::cards with Android's tests; driver: two of Björn's devices, one card
+SHR-039	built	C3-listening	driver, 360/800/1280, light and dark, 100/200 %: pictures. A private playlist's name and cover don't show
+SHR-040	built	C3-listening	driver, 360/800/1280, light and dark, 100/200 %: pictures. A private playlist's name and cover don't show
+SHR-041	built	C3-listening	driver, 360/800/1280, light and dark, 100/200 %: pictures. A private playlist's name and cover don't show
+SHR-042	built	C3-listening	driver, 360/800/1280, light and dark, 100/200 %: pictures. A private playlist's name and cover don't show
+SHR-044	built	C3-listening	driver: click opens the playlist, else the album, else (a kid) the details; right click, long tap and Shift+F10 the details
+SHR-045	built	C3-listening	driver: click opens the playlist, else the album, else (a kid) the details; right click, long tap and Shift+F10 the details
+SHR-046	built	C3-listening	app listening/mod.rs test; driver "Björn and admin"
+SHR-047	built	C3-listening	driver: the strip and two pictures on Dimma's row, on Björn's Party and on Älvdans; read out as the names
+SHR-048	built	C3-listening	driver: the strip and two pictures on Dimma's row, on Björn's Party and on Älvdans; read out as the names
+SHR-049	built	C3-listening	driver: the strip and two pictures on Dimma's row, on Björn's Party and on Älvdans; read out as the names
+SHR-050	built	C3-listening	driver, 1280 light and 360 dark at 200 %, German; app listening/details.rs test. A click on the playlist closes it and opens the page
+SHR-051	built	C3-listening	driver, 1280 light and 360 dark at 200 %, German; app listening/details.rs test. A click on the playlist closes it and opens the page
+SHR-052	built	C3-listening	driver, 1280 light and 360 dark at 200 %, German; app listening/details.rs test. A click on the playlist closes it and opens the page
+SHR-053	built	C3-listening	driver, 1280 light and 360 dark at 200 %, German; app listening/details.rs test. A click on the playlist closes it and opens the page
+SHR-054	blocked	C3-listening	Job C5 (joining), and D4 for Bluetooth
+SHR-055	blocked	C3-listening	Job C5 (joining), and D4 for Bluetooth
+SHR-056	built	C3-listening	driver: Björn's picture and the others' initials in their colours, on cards, rows and in the details. Requests and queue rows come with C5
+SHR-057	built	C3-listening	driver: Turn on / Turn off in Now Playing's menu, not for the kid; engine tests/sound/listening.rs
+SHR-058	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
+SHR-059	built	C3-listening	driver: the pill under Playing from; a click opens the queue
+SHR-060	built	C3-listening	driver, 1280 light and 360 dark at 200 %: the banner, and its Turn off
+SHR-061	blocked	C3-listening	Job C5 (shared queues): follow engine.listening.private()
+SHR-062	blocked	C3-listening	Job C2 (playing on another device): follow engine.listening.private()

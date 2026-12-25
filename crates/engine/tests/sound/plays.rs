@@ -16,17 +16,17 @@ use seidr_engine::{Dirs, Engine, Pace, Setup, clock::now_ms};
 
 use crate::bench::{Files, Ticker, files};
 
-struct Rig {
+pub struct Rig {
     home: tempfile::TempDir,
     keys: Arc<FakeKeys>,
 }
 
 impl Rig {
-    fn new() -> Rig {
+    pub fn new() -> Rig {
         Rig { home: tempfile::tempdir().unwrap(), keys: FakeKeys::open() }
     }
 
-    fn start(&self) -> Engine {
+    pub fn start(&self) -> Engine {
         let dirs = Dirs { data: self.home.path().join("data"), cache: self.home.path().join("cache") };
         let limits = Limits { connect: Duration::from_secs(2), ..Limits::default() };
         let output = Some(Box::new(Ticker::default()) as Box<_>);
@@ -56,7 +56,7 @@ fn reported(s: &Server) -> Vec<String> {
     all.map(|a| a.field("id").unwrap()).collect()
 }
 
-async fn sign_in(e: &Engine, s: &Server, name: &str) {
+pub async fn sign_in(e: &Engine, s: &Server, name: &str) {
     e.accounts.sign_in(Login::new(s.url(), name, "pw"), false).await.unwrap();
 }
 
@@ -65,12 +65,12 @@ fn unsent(e: &Engine) -> usize {
     now.accounts.iter().map(|a| e.accounts.unsent(&a.id)).sum()
 }
 
-fn songs(ids: &[(&str, u32)]) -> Vec<Song> {
+pub fn songs(ids: &[(&str, u32)]) -> Vec<Song> {
     ids.iter().map(|(id, secs)| Song { id: (*id).into(), duration: *secs, ..Song::default() }).collect()
 }
 
-const LONG: &str = "file/s48_0.flac";
-const SHORT: &str = "file/s48_1.flac";
+pub const LONG: &str = "file/s48_0.flac";
+pub const SHORT: &str = "file/s48_1.flac";
 
 // PLY-066, 067, 069.
 #[tokio::test(flavor = "multi_thread")]

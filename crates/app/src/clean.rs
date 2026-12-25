@@ -124,9 +124,9 @@ pub fn button(window: &Window) -> gtk::Button {
     button
 }
 
-/// A line under the queue's header that says something's on, with what it means, and switches it off.
-pub fn sign(icon: &str, name: &str, class: &str, off: impl Fn() + 'static) -> (gtk::Revealer, gtk::Label) {
-    let icon = gtk::Image::from_icon_name(icon);
+/// Under the queue's header while it's on.
+pub fn banner(window: &Window) -> gtk::Revealer {
+    let icon = gtk::Image::from_icon_name("seidr-shield-on-symbolic");
     let line = |classes: &[&str]| {
         gtk::Label::builder()
             .xalign(0.0)
@@ -136,36 +136,27 @@ pub fn sign(icon: &str, name: &str, class: &str, off: impl Fn() + 'static) -> (g
             .build()
     };
     let (title, body) = (line(&["heading"]), line(&["caption"]));
-    title.set_label(name);
+    title.set_label(tr!(clean_on_title));
     let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3).hexpand(true).build();
     words.append(&title);
     words.append(&body);
-    let button =
+    let off =
         gtk::Button::builder().label(tr!(clean_off_button)).valign(gtk::Align::Center).css_classes(["flat"]).build();
-    button.connect_clicked(move |_| off());
-    let said = gtk::Box::builder().spacing(12).hexpand(true).build();
-    said.append(&icon);
-    said.append(&words);
-    // The button goes underneath where there's no room beside.
-    let all = adw::WrapBox::builder()
-        .child_spacing(12)
-        .line_spacing(6)
-        .align(1.0)
-        .css_classes(["sign-banner", class])
-        .build();
-    all.append(&said);
-    all.append(&button);
-    let clamp = adw::Clamp::builder().maximum_size(860).child(&all).build();
-    (gtk::Revealer::builder().child(&clamp).build(), body)
-}
-
-/// Under the queue's header while it's on.
-pub fn banner(window: &Window) -> gtk::Revealer {
-    let (banner, body) = sign("seidr-shield-on-symbolic", tr!(clean_on_title), "clean", || {
+    off.connect_clicked(|_| {
         if let Ok(engine) = backend::engine() {
             engine.kids.clean_off();
         }
     });
+    let said = gtk::Box::builder().spacing(12).hexpand(true).build();
+    said.append(&icon);
+    said.append(&words);
+    // The button goes underneath where there's no room beside.
+    let all =
+        adw::WrapBox::builder().child_spacing(12).line_spacing(6).align(1.0).css_classes(["clean-banner"]).build();
+    all.append(&said);
+    all.append(&off);
+    let clamp = adw::Clamp::builder().maximum_size(860).child(&all).build();
+    let banner = gtk::Revealer::builder().child(&clamp).build();
     watch(window, &banner, move |banner, clean| {
         let clean = clean.filter(|c| c.on);
         banner.set_reveal_child(clean.is_some());
@@ -177,23 +168,19 @@ pub fn banner(window: &Window) -> gtk::Revealer {
     banner
 }
 
-/// The same, small, on Now Playing. It opens the queue, where it's switched.
-pub fn sign_pill(icon: &str, name: &str, class: &str) -> gtk::Button {
+/// On Now Playing while it's on. It opens the queue, where it's switched.
+pub fn pill(window: &Window) -> gtk::Button {
     let face = gtk::Box::builder().spacing(4).build();
-    face.append(&gtk::Image::from_icon_name(icon));
-    face.append(&gtk::Label::builder().label(name).ellipsize(gtk::pango::EllipsizeMode::End).build());
-    gtk::Button::builder()
+    face.append(&gtk::Image::from_icon_name("seidr-shield-on-symbolic"));
+    let words = gtk::Label::builder().label(tr!(clean_pill)).ellipsize(gtk::pango::EllipsizeMode::End).build();
+    face.append(&words);
+    let pill = gtk::Button::builder()
         .child(&face)
         .action_name("win.queue")
         .halign(gtk::Align::Center)
-        .css_classes(["sign-pill", class])
-        .visible(false)
-        .build()
-}
-
-/// On Now Playing while it's on.
-pub fn pill(window: &Window) -> gtk::Button {
-    let pill = sign_pill("seidr-shield-on-symbolic", tr!(clean_pill), "clean");
+        .css_classes(["clean-pill"])
+        .build();
+    pill.set_visible(false);
     watch(window, &pill, |pill, clean| pill.set_visible(clean.is_some_and(|c| c.on)));
     pill
 }
