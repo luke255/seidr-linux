@@ -991,3 +991,14 @@ ACC-102	checked	check-logins	Björn's own Seidr: Kids Approved never counted: no
 ACC-115	checked	check-logins	Search as the kid: Dimma nothing; harbour only listed songs, one as Waiting for approval, and Night Drive alone of Neon Harbour's
 ACC-127	checked	check-logins	alice playing Everything (200): Ctrl+Shift+K moved on to an approved song and left only those queued; off, the rest came back in their places
 ACC-132	checked	check-logins	Clean mode on, the playing song un-approved on the server: skipped within 10 s
+SMT-097	checked	check-logins	alice's window minimised, a song added to Bad: Songs elsewhere, window back: the lists fetched at once and the song left the queue
+SMT-108	checked	check-logins	On for alice after signing in, her Bad: lists being there; the kid's song menu has no Report a problem
+ACC-098	checked	check-logins	A kid's song menu: love, playlist, queue, album, artist and profile picture, no report; Add to playlist offers only their own; a picture from a cover was saved on their Profile list
+ACC-012	checked	check-logins	Björn's, alice's and admin's own songs each came back paused on switching and after restarts; signing admin out took admin's queue files alone
+ACC-032	checked	check-logins	alice signed out with kid, guest and Björn, named first: Log in, empty; no queue, picture, saved reply, kids' list, song or row of theirs left on disk
+ACC-029	checked	check-logins	Minimised over five minutes with the code on: it asked on coming back, and MPRIS Play did nothing while it was out of sight. What gets past the code then: ACC-028
+ACC-054	checked	check-logins	Five wrong codes: Too many tries, the right one ignored; app restarted and it still said 0:15; right code let in after
+ACC-056	checked	check-logins	Forgot your code? with a wrong password: That's not the password, still at the code
+ACC-070	checked	check-logins	After five logins, a lock and restarts, neither a password, token nor signed address in the data or cache folder or any log of the session
+ACC-071	checked	check-logins	No keyring: secrets.json is 0600 in a 0700 folder, and Settings says the login isn't encrypted
+ACC-073	checked	check-logins	Locked keyring at start: Unlock your keyring, still signed in; --play, Ctrl+N and Ctrl+Right did nothing, the download stayed; keyring open again, straight to the code
