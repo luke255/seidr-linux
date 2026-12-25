@@ -991,9 +991,9 @@ SMT-011	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested 
 SMT-012	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
 SMT-013	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
 SMT-014	built	B5-smart	smart/mod.rs; core smart.rs tests; driven: rules, nested groups, 360 px at 200 % German, dark. Removing a rule or group and a blank name untried
-SMT-015	built	B5-smart	core smart.rs tests; words.rs what_rules_say. Locked rows and unreadable rules unseen on screen
-SMT-016	built	B5-smart	core smart.rs tests; words.rs what_rules_say. Locked rows and unreadable rules unseen on screen
-SMT-017	built	B5-smart	core smart.rs tests; words.rs what_rules_say. Locked rows and unreadable rules unseen on screen
+SMT-015	built	B5-smart	core smart.rs tests; words.rs what_rules_say. A locked row driven, and saved as it was; wholly unreadable rules unseen
+SMT-016	built	B5-smart	core smart.rs tests; words.rs what_rules_say. A locked row driven, and saved as it was; wholly unreadable rules unseen
+SMT-017	built	B5-smart	core smart.rs tests; words.rs what_rules_say. A locked row driven, and saved as it was; wholly unreadable rules unseen
 SMT-018	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
 SMT-019	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
 SMT-020	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
@@ -1001,9 +1001,9 @@ SMT-021	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, yea
 SMT-022	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
 SMT-023	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
 SMT-024	built	B5-smart	smart/rule.rs, core smart.rs tests; driven with text, years, yes/no and a wrong value. Days untried on screen
-SMT-025	built	B5-smart	smart/rule.rs, core smart.rs tests; date row seen, its calendar and the playlist picker unpressed
-SMT-026	built	B5-smart	smart/rule.rs, core smart.rs tests; date row seen, its calendar and the playlist picker unpressed
-SMT-027	built	B5-smart	smart/rule.rs, core smart.rs tests; date row seen, its calendar and the playlist picker unpressed
+SMT-025	built	B5-smart	smart/rule.rs, core smart.rs tests; playlist picker driven; date row seen, its calendar unpressed
+SMT-026	built	B5-smart	smart/rule.rs, core smart.rs tests; playlist picker driven; date row seen, its calendar unpressed
+SMT-027	built	B5-smart	smart/rule.rs, core smart.rs tests; playlist picker driven; date row seen, its calendar unpressed
 SMT-028	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
 SMT-029	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
 SMT-030	built	B5-smart	smart/mod.rs, core smart.rs tests; added, turned round, removed: driven. Typing a limit untried
@@ -1013,11 +1013,11 @@ SMT-033	built	B5-smart	core smart.rs problem; message unseen
 SMT-034	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
 SMT-035	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
 SMT-036	built	B5-smart	smart/mod.rs, window.rs asks_first; tests_native rules_are_saved_only_over_what_was_seen; driven, closing the window too
-SMT-037	built	B5-smart	docs/DECISIONS.md #17: Overwrite, Load theirs or Keep editing; Load theirs driven, Overwrite not
+SMT-037	built	B5-smart	docs/DECISIONS.md #17: Overwrite, Load theirs or Keep editing; both driven
 SMT-038	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
 SMT-039	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
 SMT-040	built	B5-smart	editor/smart.rs; tests_native, tests/navidrome.rs; saved with the count and undone: driven
-SMT-041	built	B5-smart	edit why_rules; messages unseen
+SMT-041	built	B5-smart	edit why_rules; out of reach seen for a folder, the others unseen
 SMT-042	built	B5-smart	editor/smart.rs create_smart; tests_native a_new_one_without_its_rules_goes_again; driven
 SMT-043	built	B5-smart	editor; tests_native, tests/navidrome.rs. Not driven on a smart one
 SMT-044	built	B5-smart	editor; tests_native, tests/navidrome.rs. Not driven on a smart one
@@ -1031,10 +1031,10 @@ SMT-051	built	B5-smart	engine history.rs tests; signing out clears them, which A
 SMT-052	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
 SMT-053	built	B5-smart	engine history.rs tests; signing out clears them, which Android forgets
 SMT-054	built	B5-smart	library warm feeds Hook::seen; not watched over 15 minutes
-SMT-055	built	B5-smart	app history.rs; core history.rs diff; list driven for rules, the empty page seen; an ordinary playlist's counts unseen
-SMT-056	built	B5-smart	app history.rs; core history.rs diff; list driven for rules, the empty page seen; an ordinary playlist's counts unseen
-SMT-057	built	B5-smart	app history.rs; core history.rs diff; list driven for rules, the empty page seen; an ordinary playlist's counts unseen
-SMT-058	built	B5-smart	edit copy_version; untried from Earlier versions
+SMT-055	built	B5-smart	app history.rs; core history.rs diff; driven for rules and songs, and with none
+SMT-056	built	B5-smart	app history.rs; core history.rs diff; driven for rules and songs, and with none
+SMT-057	built	B5-smart	app history.rs; core history.rs diff; driven for rules and songs, and with none
+SMT-058	built	B5-smart	edit copy_version; driven
 SMT-059	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
 SMT-060	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
 SMT-061	built	B5-smart	app history.rs, editor restore_rules (docs/DECISIONS.md #19: the old name too); driven
@@ -1045,16 +1045,16 @@ SMT-127	built	B5-smart	core folders.rs tests (Android's); tests_native folders_a
 SMT-128	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
 SMT-129	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
 SMT-130	built	B5-smart	core folders.rs tests (Android's); tests_native folders_are_known_offline_and_stay_when_the_server_wont_say, tests/navidrome.rs; driven
-SMT-131	built	B5-smart	edit/folders.rs choose; dialog driven, into a new folder; into one there is only in tests_native
+SMT-131	built	B5-smart	edit/folders.rs choose; driven: a new folder, one there is, and out
 SMT-132	built	B5-smart	edit/folders.rs; driven, ticked by mouse and keys
 SMT-133	built	B5-smart	edit/folders.rs; driven, ticked by mouse and keys
-SMT-134	built	B5-smart	edit/folders.rs add, core outermost; from the folder's menu untried
+SMT-134	built	B5-smart	edit/folders.rs add, core outermost; driven
 SMT-135	built	B5-smart	core is_plain: page, by_name.rs, outside/search.rs; Combine songs driven. Sharing as a picture (C5) and playing elsewhere (C1) must leave a plain one out
-SMT-136	built	B5-smart	widgets/tiles.rs, playlist.rs show_inside; driven at 360 and 1280 px. The Downloaded filter inside one untried
+SMT-136	built	B5-smart	widgets/tiles.rs, playlist.rs show_inside; driven at 360 and 1280 px. The Downloaded filter driven with nothing downloaded
 SMT-137	built	B5-smart	library.rs, home.rs, search.rs, line.rs; path in search driven; Downloaded with folders untried
 SMT-138	built	B5-smart	core Tree::cover, tests
-SMT-139	built	B5-smart	editor/folders.rs share_folder; tests_native, tests/navidrome.rs; not driven
-SMT-140	built	B5-smart	editor/folders.rs delete_folder; tests_native, tests/navidrome.rs; dialog not driven
+SMT-139	built	B5-smart	editor/folders.rs share_folder; tests_native, tests/navidrome.rs; driven, sharing only
+SMT-140	built	B5-smart	editor/folders.rs delete_folder; tests_native, tests/navidrome.rs; driven
 SMT-141	built	B5-smart	tests_native a_deleted_playlist_takes_its_empty_folders_and_undo_brings_them_back; driven, the server's rules looked at after
 SMT-142	built	B5-smart	tests_native a_move_cut_short_anywhere_loses_nothing, a_rename_in_a_folder_waits_offline
 SMT-143	built	B5-smart	tests_native a_folder_is_looked_at_again_after_a_change_inside
