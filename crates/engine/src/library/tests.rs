@@ -144,18 +144,25 @@ async fn a_kids_or_guests_login_is_refused_everywhere_else() {
     let guest = Login { guest: true, ..Login::new(server.url(), "guest", "x") };
     let guests = Who { login: guest.clone(), ..account(&server.url(), "guest") };
     for who in [kid(&server.url()), guests] {
-        assert_eq!(e.sign_in_as(Some(who.clone())), Err(Error::Limited));
         assert_eq!(e.client_of(&who).err(), Some(Error::Limited));
         assert_eq!(e.client_of(&Who::trying(who.login)).err(), Some(Error::Limited));
     }
     assert_eq!(e.client().expect("still alice").who(), &alice(&server.url()));
     e.sign_in_as(None).expect("out");
+    let l = &e.library;
     for login in [guest, kid_login(&server.url())] {
-        assert_eq!(e.visitor(Some(login)), Err(Error::Limited));
+        e.visitor(Some(login)).expect("in");
+        assert_eq!(e.client().err(), Some(Error::Limited));
+        // Whoever sent the music has checked it, but nothing else is theirs to see here.
+        assert!(l.cover("mf-x", 300).await.is_ok() && l.lyrics("x", "", "").await.expect("answers").is_some());
+        assert_eq!(l.album("al-x").await.map(|_| ()), Err(Error::Hidden));
+        assert!(l.search("t").await.expect("none").song.is_empty() && e.kids.may_play("x"));
     }
+    e.visitor(None).expect("gone");
     assert_eq!(e.client().err(), Some(Error::NotSignedIn));
     e.sign_in_a_kid(kid(&server.url()));
     assert_eq!(e.client().err(), Some(Error::Limited));
+    assert!(!e.kids.may_play("ok") && !e.kids.may_have("ok"), "with no lists, nothing");
 }
 
 // LIB-053: with no rules yet, or none that came, nothing shows by any road.

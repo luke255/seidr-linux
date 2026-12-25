@@ -41,7 +41,7 @@ use crate::db::{Db, Prefs, Store, own};
 use crate::engine::Pace;
 use crate::listing::Listing;
 use crate::server::{Client, Clients, Seen};
-use crate::session::{InUse, Who};
+use crate::session::{InUse, Kind, Who};
 use crate::status::ServerStatus;
 use crate::task::{Task, Worker};
 use crate::{Boxed, lock};
@@ -166,6 +166,11 @@ impl Library {
     /// What `who` may see: None is everything.
     fn rules(&self, who: &Who) -> Option<Arc<KidRules>> {
         rules_for(who, &self.state())
+    }
+
+    /// The same for what goes with a song that's playing: what another device plays here, it has checked.
+    fn rules_playing(&self, who: &Who) -> Option<Arc<KidRules>> {
+        if who.kind == Kind::Visitor { None } else { self.rules(who) }
     }
 
     fn client(&self) -> Result<Arc<Client>, Error> {

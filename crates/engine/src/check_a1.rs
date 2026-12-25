@@ -903,25 +903,6 @@ async fn signing_out_hangs_up() {
     assert_eq!(front.open.load(Ordering::SeqCst), 0, "connections still open 1.5 s after signing out");
 }
 
-// LIB-053: a kid's or the guest's login through every way in there is.
-#[tokio::test(flavor = "multi_thread")]
-async fn a_kids_login_is_turned_away_everywhere() {
-    let (front, app) = (Front::start(plain).await, app());
-    let mut kid = who(&front.url, "kid");
-    kid.login.kid_of = Some("alice".into());
-    let mut guest = who(&front.url, "guest");
-    guest.login.guest = true;
-    for w in [kid, guest] {
-        assert_eq!(app.engine.sign_in_as(Some(w.clone())), Err(Error::Limited));
-        assert_eq!(app.engine.visitor(Some(w.login.clone())), Err(Error::Limited));
-        assert_eq!(app.engine.client_of(&w).err(), Some(Error::Limited));
-        assert_eq!(app.engine.client_of(&Who::trying(w.login.clone())).err(), Some(Error::Limited));
-        assert_eq!(app.engine.client().err(), Some(Error::NotSignedIn));
-        assert_eq!(app.engine.library.album("a").await.err(), Some(Error::NotSignedIn));
-    }
-    assert!(front.asked().is_empty());
-}
-
 // LIB-058, LIB-066
 #[tokio::test(flavor = "multi_thread")]
 async fn a_failed_page_isnt_the_end_of_the_albums() {

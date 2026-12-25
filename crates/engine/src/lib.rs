@@ -20,6 +20,7 @@ pub mod downloads;
 pub mod editor;
 mod engine;
 pub mod http;
+pub mod kids;
 pub mod library;
 pub mod limits;
 pub(crate) mod listing;

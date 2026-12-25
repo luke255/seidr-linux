@@ -537,13 +537,6 @@ impl Accounts {
         if was == who && self.look().in_use.as_ref() == to {
             return true;
         }
-        if let Err(e) = self.seat.may_sit(who.as_ref()) {
-            log::warn!("can't switch: {e}");
-            if was.is_none() && !matches!(self.look().stage, Stage::LogIn(_)) {
-                self.show(Stage::Picker { can_cancel: false });
-            }
-            return false;
-        }
         if let Some(was) = &was {
             for t in &self.theirs() {
                 t.leave(was).await;
@@ -719,7 +712,7 @@ impl Accounts {
         lock(&self.passwords).insert(id.clone(), login.password.clone());
         self.secrets.put(&login_name(&id), &login.password).await;
         if !self.move_to(Some(&id)).await {
-            return Err(Kept::Not(Error::Limited));
+            return Err(Kept::Not(Error::NotSignedIn));
         }
         self.show(Stage::App);
         if let Some(who) = self.who(&id) {
@@ -746,6 +739,36 @@ impl Accounts {
         if mine && self.account(id).is_some() {
             self.prefs.set(Store::Portable, &key, Some("true"));
         }
+    }
+
+    // -- kids and the guest
+
+    /// Keeps `login`, which has been tried, as a kid of whoever's in use, or their guest account. One that's here already
+    /// becomes theirs, with everything of its own; nobody's asked. False once somebody else is in use.
+    pub(crate) async fn save_kid(self: &Arc<Self>, of: &AccountId, login: Login) -> bool {
+        let _moving = self.moving.lock().await;
+        if self.look().in_use.as_ref() != Some(of) {
+            return false;
+        }
+        let account = self.edit(|all| {
+            let id = accounts::put(all, Account::new(of.pool(), &login)).id.clone();
+            let kept = all.iter_mut().find(|a| a.id == id).expect("just put there");
+            // Which of the two is chosen here, whatever it was.
+            kept.guest = login.guest;
+            kept.clone()
+        });
+        saved(self.list.save(&account));
+        lock(&self.passwords).insert(account.id.clone(), login.password.clone());
+        self.secrets.put(&login_name(&account.id), &login.password).await;
+        let me = self.clone();
+        // How the server spells them, and their picture.
+        let look = async move {
+            if let Some(who) = me.who(&account.id) {
+                me.refresh(&who).await;
+            }
+        };
+        self.work.spawn(look).detach();
+        true
     }
 
     // -- signing out
@@ -813,14 +836,12 @@ impl Accounts {
     // -- another device's music (job C1)
 
     /// Somebody's music is arriving from another device: whoever's in use is put away, and so is any page that asks.
-    pub async fn make_way(self: &Arc<Self>, visitor: Login) -> Result<(), Error> {
-        self.seat.may_sit(Some(&Who::visitor(visitor.clone())))?;
+    pub async fn make_way(self: &Arc<Self>, visitor: Login) {
         self.turn();
         let _moving = self.moving.lock().await;
         self.move_to(None).await;
         self.seat.visitor(Some(visitor));
         self.show(Stage::Visitor);
-        Ok(())
     }
 
     /// It has ended. Whoever uses this next says who they are, unless somebody's already typing their login.

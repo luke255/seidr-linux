@@ -20,6 +20,7 @@ use crate::db::{Db, DbError, Prefs};
 use crate::downloads::{self, Downloads};
 use crate::editor::{self, Editor};
 use crate::http::{Http, Limits, system_tls};
+use crate::kids::{self, Kids};
 use crate::library::{self, Library, Plays, ToPlay};
 use crate::listing::Listing;
 use crate::live::{Live, Parts};
@@ -134,22 +135,9 @@ pub(crate) struct Seat {
     status: Arc<ServerStatus>,
     http: Arc<Http>,
     turn: Mutex<()>,
-    /// Kids' and the guest's logins may be used.
-    #[cfg(test)]
-    pub limited: std::sync::atomic::AtomicBool,
 }
 
 impl Seat {
-    /// For now a kid's or the guest's login is refused: job B6, which has their rules, lifts that once playback, sync and
-    /// sharing are known to keep to them.
-    pub fn may_sit(&self, who: Option<&Who>) -> Result<(), Error> {
-        #[cfg(test)]
-        if self.limited.load(std::sync::atomic::Ordering::SeqCst) {
-            return Ok(());
-        }
-        if who.is_some_and(|w| w.login.is_limited()) { Err(Error::Limited) } else { Ok(()) }
-    }
-
     /// `who` is in use from now on, or nobody.
     pub fn sit(&self, who: Option<Who>) {
         self.change(|now| now.account = who);
@@ -213,6 +201,8 @@ pub struct Engine {
     /// Even out volume.
     pub evenly: Arc<Evenly>,
     pub http: Arc<Http>,
+    /// Kids' rules, and clean mode.
+    pub kids: Arc<Kids>,
     pub library: Arc<Library>,
     /// Everything, unfiltered. Pages have `library`.
     #[cfg_attr(not(test), allow(dead_code, reason = "sync's (job B1)"))]
@@ -359,8 +349,6 @@ impl Engine {
             status: status.clone(),
             http: http.clone(),
             turn: Mutex::default(),
-            #[cfg(test)]
-            limited: false.into(),
         });
         let secrets = |wanted| Secrets::new(&dirs.data, keys, pace, &work, wanted);
         let accounts = Accounts::start(&db, machine.as_deref(), secrets, seat.clone(), work.clone())
@@ -373,6 +361,18 @@ impl Engine {
             };
             ClientCert::start(http.clone(), tls, prefs.clone(), accounts.secrets().clone(), work.clone(), again)
         };
+        let kids = Kids::new(kids::Parts {
+            clients: clients.clone(),
+            in_use: seat.in_use.subscribe(),
+            library: library.clone(),
+            prefs: prefs.clone(),
+            bus: bus.clone(),
+            work: work.clone(),
+            dir: dirs.data.join("kids"),
+        });
+        kids.follow(&queue, &accounts);
+        // Before the queue, which goes by what they may play. It has nothing to put away.
+        accounts.join(kids.clone());
         accounts.join(queue.clone());
         let pictures = dirs.data.join("avatars");
         let avatars = Avatars::new(pictures, clients.clone(), listing.clone(), prefs.clone(), work.clone())?;
@@ -394,6 +394,7 @@ impl Engine {
                 scrobbles: scrobbles.clone(),
                 offsets: offsets.clone(),
                 library: library.clone(),
+                kids: kids.clone(),
                 status: status.clone(),
                 bus: bus.clone(),
                 in_use: seat.in_use.subscribe(),
@@ -441,6 +442,7 @@ impl Engine {
             editor,
             evenly,
             http,
+            kids,
             library,
             listing,
             live,
@@ -495,7 +497,6 @@ impl Engine {
     /// Past [`Accounts`], for tests that need nothing it does.
     #[cfg(test)]
     pub(crate) fn sign_in_as(&self, who: Option<Who>) -> Result<(), Error> {
-        self.seat.may_sit(who.as_ref())?;
         if let Some(who) = &who {
             self.accounts.note(who);
         }
@@ -516,7 +517,6 @@ impl Engine {
 
     #[cfg(test)]
     pub(crate) fn visitor(&self, login: Option<Login>) -> Result<(), Error> {
-        self.seat.may_sit(login.clone().map(Who::visitor).as_ref())?;
         self.seat.visitor(login);
         Ok(())
     }

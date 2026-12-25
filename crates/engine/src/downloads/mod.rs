@@ -33,6 +33,7 @@ use crate::clock::{self, boottime};
 use crate::covers::SavedCovers;
 use crate::db::{Db, Prefs, Store};
 use crate::engine::Pace;
+use crate::kids::Kids;
 use crate::library::Library;
 use crate::offsets::Offsets;
 use crate::queue::Queue;
@@ -72,6 +73,7 @@ pub(crate) struct Parts {
     pub scrobbles: Arc<Scrobbles>,
     pub offsets: Arc<Offsets>,
     pub library: Arc<Library>,
+    pub kids: Arc<Kids>,
     pub status: Arc<ServerStatus>,
     pub bus: Arc<Bus>,
     pub in_use: watch::Receiver<InUse>,
@@ -527,7 +529,6 @@ impl Theirs for Downloads {
     }
 }
 
-/// A kid's rules, and clean mode's, go in `allowed` (jobs B6 and B5).
 impl Songs for Downloads {
     fn file(&self, song: &str) -> Option<PathBuf> {
         let pool = self.pool_now()?;
@@ -535,8 +536,12 @@ impl Songs for Downloads {
         self.folders.find(&rel)
     }
 
-    fn allowed(&self, _song: &str) -> bool {
-        true
+    fn allowed(&self, song: &str) -> bool {
+        self.p.kids.may_play(song)
+    }
+
+    fn may_have(&self, song: &str) -> bool {
+        self.p.kids.may_have(song)
     }
 }
 
