@@ -415,6 +415,15 @@ impl Own {
             .filter(move |a| a.to == me && now.saturating_sub(a.beat).saturating_abs() < WATCHED_MS)
     }
 
+    /// The others' notes, as far as they count here. Music that somebody sent here was chosen after every queue there was,
+    /// and those may not have been heard to let go: only one chosen since is another. Without this a pause, which leaves
+    /// this device with less to say than one that says it's playing, would send the music away.
+    fn rivals<'i>(&self, i: &'i Inside) -> impl Iterator<Item = &'i OwnNote> + use<'i> {
+        let was_sent = self.p.in_use.borrow().account.is_none();
+        let since = if was_sent { i.chosen } else { 0 };
+        i.notes.values().filter(move |n| n.hold.as_ref().is_none_or(|h| since == 0 || h.chosen > since))
+    }
+
     // -- who answers for it
 
     fn at(&self, i: &Inside) -> Where {
@@ -450,7 +459,7 @@ impl Own {
         }
         let now = now_ms();
         let me = Mine { device: self.p.connect.id(), chosen: i.chosen, playing: self.is_playing(i), at: self.at(i) };
-        let verdict = match own::decide(&me, i.notes.values(), now) {
+        let verdict = match own::decide(&me, self.rivals(i), now) {
             Verdict::Lead => Verdict::Lead,
             // Not borrowed from what's about to change.
             Verdict::Follow(n) => return self.stand_back(i, Some((n.clone(), true)), now),
@@ -474,7 +483,7 @@ impl Own {
         if !std::mem::replace(&mut i.outranked, true) {
             self.changed(false);
         }
-        let winner = own::best(i.notes.values(), now).cloned();
+        let winner = own::best(self.rivals(i), now).cloned();
         // It was paused here while that one played on: when that stops too, it's still the later of the two.
         if let Some(theirs) = winner.as_ref().and_then(|w| w.hold.as_ref()).filter(|h| i.chosen > h.chosen) {
             i.chosen = theirs.chosen.saturating_sub(1);
@@ -1128,7 +1137,11 @@ impl Own {
         // Played lately enough to be controlled from elsewhere.
         let lately = self.is_playing(&i) || now_ms().saturating_sub(i.paused_at) < PAUSED_MS;
         let live = self.holds(&i) && i.chosen > 0 && !i.outranked && !i.copied && lately;
-        self.wanted.store(there && (following || live || looking), Ordering::SeqCst);
+        let wanted = there && (following || live || looking);
+        if !self.wanted.swap(wanted, Ordering::SeqCst) && wanted {
+            // Whatever was said up to now went by unheard.
+            self.news.notify_one();
+        }
         // Android asks whether it's charging, or off mobile data. A computer's as good as always one or the other.
         if there && (following || live) {
             i.keeper.get_or_insert_with(|| self.p.live.keep());

@@ -12,6 +12,7 @@ use super::away::Moved;
 use super::away_tests::{current, from, long, queued, sounds, timed, timely};
 use super::tests::{Device, Sender, guest, set};
 use super::*;
+use crate::clock::now_ms;
 use crate::testing::{Answer, Server, until};
 
 /// A playlist there, whoever's it is.
@@ -308,6 +309,33 @@ async fn one_whose_queue_is_on_its_way_doesnt_give_way() {
     sent.ask(set(&["u", "v"], true)).await;
     until("plays there, and nowhere else", || sounds(&c) && !sounds(&a) && !sounds(&b)).await;
     assert_eq!(queued(&c), "uv");
+}
+
+/// The device that sent it let go of the queue, which the one that plays it may not have heard: its last note says it plays.
+// SHR-164
+#[tokio::test(flavor = "multi_thread")]
+async fn a_pause_is_only_a_pause_where_the_music_was_sent() {
+    let (server, lists) = server().await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let to = a.sees(&b).await;
+    play(&a, "xyz");
+    let playing = || note_of(&lists, &a).filter(|n| n.hold.as_ref().is_some_and(|h| h.state.play));
+    until("written down", || playing().is_some()).await;
+    let old = playing().expect("one");
+    assert_eq!(a.connect.play_on(Some(to)).await, Moved::Done);
+    until("plays there", || sounds(&b) && !sounds(&a)).await;
+    until("let go of", || note_of(&lists, &a).is_none_or(|n| n.hold.is_none())).await;
+    for _ in 0..3 {
+        b.own.heard_directly(OwnNote { rev: now_ms() + 60_000, ..old.clone() });
+        a.queue.pause();
+        until("paused there", || !sounds(&b)).await;
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        assert!(b.connect.visit().borrow().is_some() && a.connect.plays_on().borrow().is_some(), "still there");
+        assert!(!sounds(&a) && !sounds(&b), "and paused");
+        a.queue.play();
+        until("plays there again", || sounds(&b) && !sounds(&a)).await;
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
