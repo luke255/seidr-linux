@@ -171,6 +171,15 @@ impl Secrets {
         Ok(found.and_then(|item| item.secret().as_str().map(Secret::new)))
     }
 
+    /// The same, if it's to be had without waiting for the keyring. None says nothing about whether it was saved.
+    pub(crate) async fn at_hand(&self, name: &str) -> Option<Secret> {
+        let here = lock(&self.waiting).contains_key(name) || self.plain().contains_key(name);
+        if !here && *self.state.borrow() == Keyring::Asking {
+            return None;
+        }
+        self.get(name).await.ok().flatten()
+    }
+
     /// Kept from now on, though it's only written once the keyring has answered.
     pub async fn put(&self, name: &str, secret: &Secret) {
         self.change(name, Some(secret.clone())).await;

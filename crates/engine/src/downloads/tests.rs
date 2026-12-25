@@ -511,6 +511,26 @@ async fn two_people_share_a_song_and_each_keeps_it_from_the_other() {
     assert_eq!(e.downloads.shown().done, 2);
 }
 
+// SYN-160
+#[tokio::test]
+async fn without_a_keyring_everybodys_synced_after_a_restart() {
+    let r = Rig::new().await;
+    r.keys.refuse();
+    let e = r.signed_in("luke").await;
+    switch(&e, "p", true);
+    all_here(&e, 3).await;
+    e.accounts.sign_in(Login::new(r.server.url(), "ann", "right"), false).await.expect("in");
+    quit(e).await;
+    lock(&r.music).list("p", &["a", "b", "c", "d"]);
+    // The keyring may take its time to say that it isn't there.
+    r.keys.wait();
+    let e = r.start();
+    until("she's in", || e.in_use().borrow().account.is_some()).await;
+    e.downloads.clone().pass_everybody().await;
+    until("his new song's here", || r.files().len() == 4).await;
+    assert_eq!(e.in_use().borrow().account.as_ref().map(|w| w.login.username.clone()).as_deref(), Some("ann"));
+}
+
 #[tokio::test]
 async fn a_sign_out_waits_for_no_server() {
     let r = Rig::new().await;

@@ -397,6 +397,9 @@ async fn a_locked_keyring_signs_nobody_out() {
     stage(&mut now, shut.clone()).await;
     assert_eq!(names(&now), ["bob", "cat", "ann"]);
     assert!(rig.has(&ann.key()), "what she last saw is still here");
+    // The others can't be seen to either, and that's all.
+    assert_eq!(e.accounts.who_quietly(&bob).await, None);
+    assert_eq!(names(&now), ["bob", "cat", "ann"]);
     // Asked again, and told no again.
     e.accounts.try_keyring();
     until("asked", || rig.keys.asked() >= 3).await;

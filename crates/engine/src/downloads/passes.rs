@@ -124,7 +124,7 @@ impl Downloads {
         self.syncing.send_if_modified(|s| std::mem::take(&mut s.running));
     }
 
-    async fn pass_everybody(self: Arc<Self>) {
+    pub(super) async fn pass_everybody(self: Arc<Self>) {
         if !self.p.status.now().network {
             return;
         }
