@@ -95,6 +95,8 @@ pub(super) struct Link {
     first: Mutex<Option<oneshot::Sender<Result<(), String>>>>,
     /// It's no use any more, whatever the socket says.
     dead: Notify,
+    /// Its session's been asked to end, and whoever asked takes the queue from here.
+    let_go: AtomicBool,
 }
 
 struct Line {
@@ -342,6 +344,8 @@ impl Connect {
             None
         };
         let live = again.as_ref().unwrap_or(link);
+        // It says it's over right after its answer, and that mustn't bring the queue back paused first.
+        link.let_go.store(true, Ordering::SeqCst);
         // Read first: letting go pauses it.
         let was_playing = live.remote.now().borrow().playing;
         let last = live.request(RemoteOp::Release { to }).await;
@@ -521,6 +525,7 @@ impl Connect {
                 }),
                 first: Mutex::new(Some(first)),
                 dead: Notify::new(),
+                let_go: AtomicBool::new(false),
             }
         });
         let Dialled { mouth, ear, .. } = line;
@@ -625,7 +630,7 @@ impl Connect {
     /// It's over there, on purpose: the music comes back here, paused. One that was meant for there and hadn't got there
     /// is what comes.
     fn ended(&self, link: &Arc<Link>, reason: &str) {
-        if !self.is_current(link) {
+        if !self.is_current(link) || link.let_go.load(Ordering::SeqCst) {
             return link.hang_up();
         }
         let meant = lock(&link.line).unsent.iter().find_map(|op| match op {

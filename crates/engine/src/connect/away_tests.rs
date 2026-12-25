@@ -103,7 +103,7 @@ async fn the_music_goes_there_and_comes_back() {
     // Once more is nothing.
     assert_eq!(a.connect.play_on(Some(peer)).await, Moved::Done);
     a.queue.seek(20.0);
-    until("there", || b.queue.spot().is_some_and(|s| s.at >= 20.0)).await;
+    until("there", || a.queue.shown().playing && b.queue.spot().is_some_and(|s| s.at >= 20.0)).await;
     assert_eq!(a.connect.play_on(None).await, Moved::Done);
     assert!(a.connect.plays_on().borrow().is_none());
     b.left().await;
