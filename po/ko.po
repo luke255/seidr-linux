@@ -4640,3 +4640,28 @@ msgstr "끄면 두 소리가 동시에 들립니다."
 msgctxt "playing_music_reason"
 msgid "Playing music"
 msgstr "음악 재생 중"
+
+#. Beside Seiðr in GNOME's list of apps running in the background (Quick Settings). {song} is a song's title.
+#: linux
+#, python-brace-format
+msgctxt "background_playing"
+msgid "Playing {song}"
+msgstr "{song} 재생 중"
+
+#. What the --play option does, in the list of options `seidr --help` prints.
+#: linux
+msgctxt "option_play"
+msgid "Play a playlist, album, song or artist by name, or go on with the queue"
+msgstr "플레이리스트, 앨범, 곡, 아티스트를 이름으로 재생하거나 대기열을 이어서 재생"
+
+#. Under Play in the background in Settings, in place of its usual explanation, once the desktop has refused to let Seiðr run in the background. Settings and Apps are GNOME's.
+#: linux
+msgctxt "settings_background_refused"
+msgid "Your desktop doesn't let Seiðr run in the background, so music stops when you close the window. You can allow it in GNOME's Settings, under Apps."
+msgstr "데스크톱에서 Seiðr의 백그라운드 실행을 허용하지 않아 창을 닫으면 음악이 멈춥니다. GNOME 설정의 앱에서 허용할 수 있습니다."
+
+#. In the menu of Seiðr's icon (right click): opens it and goes on with the music as it was left.
+#: linux
+msgctxt "desktop_play"
+msgid "Play"
+msgstr "재생"

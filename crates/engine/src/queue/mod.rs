@@ -19,7 +19,7 @@ use crate::accounts::Theirs;
 use crate::db::{Prefs, Store, own_by_id};
 use crate::server::{Client, Clients};
 use crate::session::Who;
-use crate::sound::{How, Item, Line, News, Now, Player, Sound, Spot};
+use crate::sound::{How, Item, Line, News, Now, Player, Repeat, Sound, Spot};
 use crate::status::ServerStatus;
 use crate::{Boxed, Pace, Task, Worker, lock};
 
@@ -60,6 +60,7 @@ pub struct Queue {
     inside: Mutex<Inside>,
     shown: watch::Sender<Shown>,
     player: watch::Sender<Arc<dyn Player>>,
+    news: broadcast::Sender<News>,
     /// Asked what's downloaded, and what's allowed.
     sound: Arc<Sound>,
     status: Arc<ServerStatus>,
@@ -122,6 +123,7 @@ impl Queue {
             inside: Mutex::new(inside),
             shown: watch::Sender::default(),
             player: watch::Sender::new(sound.clone()),
+            news: broadcast::Sender::new(64),
             sound,
             status,
             clients,
@@ -147,7 +149,9 @@ impl Queue {
                     tokio::select! {
                         new = players.changed() => if new.is_err() { return } else { break },
                         is = now.changed() => if is.is_err() { break },
-                        n = news.recv() => match n {
+                        n = news.recv() => match n.inspect(|n| {
+                            me.upgrade().inspect(|m| drop(m.news.send(n.clone())));
+                        }) {
                             Err(broadcast::error::RecvError::Closed) => break,
                             Ok(News::Started { .. } | News::Failed { .. } | News::GaveUp) | Err(_) => {
                                 me.upgrade().inspect(|m| lock(&m.inside).going = None);
@@ -179,6 +183,21 @@ impl Queue {
     /// What's playing it: this computer, unless the music's been sent somewhere.
     pub fn player(&self) -> Arc<dyn Player> {
         self.player.borrow().clone()
+    }
+
+    /// What the player has to say, whichever it is by then.
+    pub fn news(&self) -> broadcast::Receiver<News> {
+        self.news.subscribe()
+    }
+
+    /// The same, as it changes.
+    pub(crate) fn players(&self) -> watch::Receiver<Arc<dyn Player>> {
+        self.player.subscribe()
+    }
+
+    /// Whose music it is.
+    pub(crate) fn client(&self) -> Option<Arc<Client>> {
+        lock(&self.inside).client.clone()
     }
 
     /// Where it is. For a bar that moves, ask at each frame.
@@ -350,6 +369,10 @@ impl Queue {
         });
     }
 
+    pub fn set_repeat(&self, to: Repeat) {
+        self.edit(|q| std::mem::replace(&mut q.repeat, to) != to);
+    }
+
     pub fn set_shuffle(&self, on: bool) {
         self.shuffle(on, false);
     }
@@ -371,6 +394,11 @@ impl Queue {
 
     /// Goes to `key` and plays it. What's passed over is earlier now.
     pub fn play_at(&self, key: &str) {
+        if self.shown.borrow().queue.current().is_some_and(|e| e.key == key) {
+            // Back to its start, which isn't another play of it.
+            self.seek(0.0);
+            return self.play();
+        }
         self.change(|i, _| {
             let there = i.queue.moved_to(key);
             ((), if there { Tell::Jump { play: Some(true) } } else { Tell::Nothing })

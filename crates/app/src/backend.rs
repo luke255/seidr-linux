@@ -13,7 +13,7 @@ use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
-use crate::{accounts, config, player, state::State, window::Window};
+use crate::{accounts, config, outside, player, state::State, window::Window};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -32,7 +32,7 @@ pub fn engine() -> Started {
     ENGINE.with_borrow(|e| e.clone().expect("the engine is started before any window"))
 }
 
-pub fn start() {
+pub fn start(app: &adw::Application) {
     let dirs =
         Dirs { data: glib::user_data_dir().join(config::APP_ID), cache: glib::user_cache_dir().join(config::APP_ID) };
     // Let go of first, if this is another try.
@@ -44,9 +44,12 @@ pub fn start() {
         Err(e) => glib::g_warning!("seidr", "can't start: {e}"),
     }
     ENGINE.set(Some(started));
+    stay_awake(app);
+    outside::start(app);
 }
 
 pub fn stop() {
+    outside::stop();
     ENGINE.take();
 }
 
@@ -141,7 +144,7 @@ fn follow_status(state: &State) {
 }
 
 /// The computer doesn't suspend by itself while music plays here. Its screen may still go off.
-pub fn stay_awake(app: &adw::Application) {
+fn stay_awake(app: &adw::Application) {
     let Ok(engine) = engine() else { return };
     let mut now = engine.sound.now();
     drop(engine);

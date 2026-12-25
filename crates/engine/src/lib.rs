@@ -3,6 +3,7 @@
 //! How it fits together: `docs/ENGINE.md`.
 
 pub mod accounts;
+pub mod background;
 pub mod bus;
 #[cfg(test)]
 mod check_a1;
@@ -10,6 +11,7 @@ mod check_a1;
 mod check_a1_nd;
 pub mod choices;
 pub mod clock;
+pub mod cover_files;
 pub mod covers;
 pub mod db;
 mod engine;
@@ -20,9 +22,11 @@ pub(crate) mod listing;
 pub mod live;
 pub mod queue;
 mod reach;
+pub mod scrobbles;
 pub mod secrets;
 pub mod server;
 pub mod session;
+pub mod sleep;
 pub mod sound;
 pub mod status;
 pub mod sync_server;
@@ -36,7 +40,7 @@ mod tests;
 
 pub use engine::{Dirs, Engine, Pace, Setup, StartError};
 pub use task::{Task, Worker};
-pub use tokio::sync::watch;
+pub use tokio::sync::{broadcast, watch};
 
 use std::pin::Pin;
 
