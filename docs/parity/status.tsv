@@ -245,7 +245,6 @@ ACC-014	built	A2-accounts	driver: picker at 1280 and 360, light and dark, German
 ACC-015	built	A2-accounts	core accounts.rs tests: shown
 ACC-016	built	A2-accounts	driver: focus on whoever is in use, ring and 108%
 ACC-017	built	A2-accounts	padlock on alice's face only, read out as Locked (driver)
-ACC-018	built	A2-accounts	unlocked at once, locked asks, own face from Switch account goes back unasked (driver)
 ACC-019	built	A2-accounts	Back from the code, Someone else and the faces (driver)
 ACC-020	blocked	A2-accounts	Waiting for B7 (synced settings). Done: names and pictures
 ACC-021	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
@@ -981,3 +980,7 @@ ACC-104	checked	check-logins	Changed Approved while every getPlaylist got a 500,
 ACC-108	checked	check-logins	Morning Mix downloaded as the kid: 2 files, the 2 approved. Un-approving one and approving another while the server failed changed nothing; once well, one file went and the other came
 ACC-111	checked	check-logins	Morning Mix as the kid (30 songs): two playable, the Safe Titles one greyed with a padlock, the Safe Art one Waiting for approval, nothing else
 ACC-114	checked	check-logins	Home as the kid: own and shared playlists only, none of the three lists, Bad: lists or private ones; counts the server's with 2 approved beside
+ACC-100	checked	check-logins	Kid's saved lists cut in half on disk and the server refusing: Home empty of albums and songs, with the note; nothing played
+ACC-105	checked	check-logins	An unapproved song's id written into the kid's saved queue, restart with the server gone: not in the queue, Next silent
+ACC-101	checked	check-logins	alice to kid while every reply took 2.5 s and her Library was loading: ten looks over 6 s showed only the kid's own shelves
+ACC-018	blocked	check-logins	Choosing a face can crash the app: kid to guest died with SIGSEGV twice, within 2 rounds of alice, kid, guest. browse/library.rs show_shared hides a header button whose AdwHeaderBar has gone
