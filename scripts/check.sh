@@ -30,6 +30,8 @@ appdata() {
 
 step "formatting" cargo fmt --all --check
 step "lints" cargo clippy --quiet --locked --workspace --all-targets -- -D warnings
+# The engine's tests wait for real timers and sockets: one for each core, and a few are late every time.
+export RUST_TEST_THREADS=${RUST_TEST_THREADS:-6}
 step "tests" cargo test --quiet --locked --workspace
 step "core and engine without GTK" scripts/check-deps.sh
 step "Flatpak sources match Cargo.lock" build-aux/cargo-sources.py --check

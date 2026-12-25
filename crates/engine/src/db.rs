@@ -121,7 +121,7 @@ impl Store {
 /// Small settings, by name. A person's own end in `:<their AccountId>` ([`own`]): the same name on two servers is two people.
 #[derive(Clone)]
 pub struct Prefs {
-    db: Db,
+    pub(crate) db: Db,
     /// Moves when one that would suit another computer is set.
     touched: watch::Sender<u32>,
 }
@@ -183,6 +183,16 @@ impl Prefs {
         self.set_quietly(store, key, value);
         if store == Store::Portable {
             self.touched.send_modify(|n| *n = n.wrapping_add(1));
+        }
+    }
+
+    /// Something of this device's about `id`, by [`own_by_id`]. Not once they've signed out: work of theirs that ends after
+    /// that leaves nothing behind.
+    pub fn set_theirs(&self, name: &str, id: &AccountId, value: &str) {
+        let sql = "INSERT OR REPLACE INTO pref SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM account WHERE id = ?)";
+        let row = params![Store::Device.name(), own_by_id(name, id), value, id.id()];
+        if let Err(e) = self.db.with(|c| c.execute(sql, row)) {
+            log::warn!("can't save {name}: {e}");
         }
     }
 

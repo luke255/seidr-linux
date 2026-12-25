@@ -1,5 +1,5 @@
 //! What covers the whole window: a Wrapped! story, Now Playing, the queue, art, the visualiser. Each slides up over what's below and down
-//! again, with a finger if you like (art and the visualiser fade instead).
+//! again, with a finger if you like (a story, art and the visualiser fade instead).
 //!
 //! `AdwBottomSheet` leaves a strip of the window showing above it and swallows the window's own buttons, which suits a short
 //! visit, not a view people leave open for hours. This one covers everything and has its own header bar. Whatever's fully
@@ -26,7 +26,12 @@ impl Layer {
 
     /// Not from below, nor back there with a finger.
     fn fades(self) -> bool {
-        matches!(self, Self::Art | Self::Visualiser)
+        matches!(self, Self::Story | Self::Art | Self::Visualiser)
+    }
+
+    /// Made anew each time it's opened: nothing it needs stays while it isn't looked at.
+    fn goes(self) -> bool {
+        matches!(self, Self::Story | Self::Visualiser)
     }
 }
 
@@ -143,7 +148,7 @@ mod imp {
                     continue;
                 }
                 let p = slot.progress.get();
-                let transform = if layer == Layer::Visualiser {
+                let transform = if layer.goes() {
                     gsk::Transform::new()
                 } else if layer == Layer::Art {
                     // It grows the last tenth of its size as it fades in.
@@ -176,8 +181,7 @@ mod imp {
             if let Some(content) = &*self.content.borrow() {
                 content.set_child_visible(top.is_none());
             }
-            if layer == Layer::Visualiser && progress <= 0.0 && !slot.open.get() {
-                // It's made anew each time: nothing it needs stays while it isn't looked at.
+            if layer.goes() && progress <= 0.0 && !slot.open.get() {
                 let bin = slot.bin.downgrade();
                 glib::idle_add_local_once(move || {
                     if let Some(bin) = bin.upgrade().filter(|bin| !bin.is_child_visible()) {

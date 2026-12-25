@@ -47,6 +47,7 @@ pub mod sleep;
 pub mod sound;
 pub mod status;
 mod stock_source;
+pub mod story;
 pub mod sync_server;
 pub mod sync_store;
 pub mod synced;
@@ -54,6 +55,7 @@ mod task;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
 pub mod vis;
+pub mod wrapped;
 
 #[cfg(test)]
 mod tests;

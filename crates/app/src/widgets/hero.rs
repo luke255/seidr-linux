@@ -29,6 +29,8 @@ mod imp {
         pub place: gtk::Button,
         pub words: gtk::Box,
         pub narrow: Cell<Option<bool>>,
+        /// A Wrapped!'s cover, which holds the title: bigger, and straight on the page.
+        pub bare: Cell<bool>,
     }
 
     #[glib::object_subclass]
@@ -92,6 +94,9 @@ mod imp {
                 at(self.words.upcast_ref(), words, 0, width - cover - GAP, height);
             }
             if self.narrow.replace(Some(narrow)) != Some(narrow) {
+                if self.bare.get() {
+                    self.spill();
+                }
                 // Not while it's being laid out.
                 let words = self.words.clone();
                 glib::idle_add_local_once(move || centre(&words, narrow));
@@ -102,8 +107,16 @@ mod imp {
     impl Beside {
         /// How big the picture is when there's `width` for it all: small enough that songs start on the first screen.
         fn cover_at(&self, width: i32) -> i32 {
+            let more = if self.bare.get() { (1.2, 50) } else { (1.0, 0) };
             let (part, most) = if self.is_narrow(width) { (0.6, BIGGEST) } else { (0.32, 200) };
+            let (part, most) = (part * more.0, most + more.1);
             ((f64::from(width) * part) as i32).clamp(SMALLEST, most)
+        }
+
+        /// Further out where there's nothing beside it.
+        pub fn spill(&self) {
+            let narrow = self.narrow.get().unwrap_or_default();
+            self.cover.set_spill(Some(if narrow { 190.0 } else { 40.0 }));
         }
 
         fn is_narrow(&self, width: i32) -> bool {
@@ -206,6 +219,17 @@ impl Hero {
         words.append(&line);
         words.append(&buttons);
         Self { widget, cover, kind, title, by, about, here, buttons }
+    }
+
+    /// The cover says what it is, moving straight on the page: a Wrapped!'s, once that's in it. `name` is for whoever can't
+    /// see it.
+    pub fn set_bare(&self, name: &str) {
+        let widget = self.widget.imp();
+        widget.bare.set(true);
+        widget.spill();
+        widget.place.update_property(&[gtk::accessible::Property::Label(name)]);
+        self.title.set_visible(false);
+        self.widget.queue_resize();
     }
 
     /// Pressing the picture does something: `does` is what, for a tooltip.

@@ -4,6 +4,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use seidr_core::{
     load::{Load, Page as Which},
+    picture_card::{Card, named},
     server::{Error, model::Album},
     star::Starrable,
     sync::{Source, SourceType},
@@ -16,7 +17,7 @@ use super::{
     play::From,
     songs,
 };
-use crate::{backend, page::Page, window::Window};
+use crate::{backend, page::Page, picture_card, window::Window};
 
 struct AlbumPage {
     id: String,
@@ -108,6 +109,16 @@ impl AlbumPage {
         base.songs.show(album.song.clone(), &lines, &discs(album), from);
         base.can_play(&album.song);
         let source = Source::new(SourceType::Album, &album.id, &album.name);
+        let artist = album.artist_line();
+        base.offer_picture(Card {
+            title: album.name.clone(),
+            line: Some(artist.to_owned()).filter(|a| !a.trim().is_empty()),
+            facts: Some(line::dotted([line::year(album).as_str(), &line::songs(album.song_count as usize)])),
+            covers: album.cover_art.iter().cloned().collect(),
+            name: named(&album.name, artist),
+            top: picture_card::top(&album.song, Some(artist)),
+            ..Card::default()
+        });
         base.offer(Source { cover_art: album.cover_art.clone(), ..source }, album.cover_art.as_deref());
     }
 }

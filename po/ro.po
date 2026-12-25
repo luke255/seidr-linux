@@ -4994,3 +4994,33 @@ msgstr "Pagina anterioară"
 msgctxt "licences_projectm_by"
 msgid "The projectM team. Shipped unmodified; its source is on GitHub"
 msgstr "Echipa projectM. Livrat nemodificat; sursa lui se află pe GitHub"
+
+#. In the menu under Share, for a picture somebody's made to share: puts it on the clipboard.
+#: linux
+msgctxt "picture_copy"
+msgid "Copy picture"
+msgstr "Copiază imaginea"
+
+#. In the menu under Share, for a picture somebody's made to share, and the title of the window that asks where: saves it as a file.
+#: linux
+msgctxt "picture_save"
+msgid "Save picture…"
+msgstr "Salvează imaginea…"
+
+#. Said once a picture somebody's made to share is on the clipboard.
+#: linux
+msgctxt "picture_copied"
+msgid "Picture copied"
+msgstr "Imagine copiată"
+
+#. Said once a picture somebody's made to share is saved as a file.
+#: linux
+msgctxt "picture_saved"
+msgid "Picture saved"
+msgstr "Imagine salvată"
+
+#. The button in a Wrapped! story that switches its music off and on.
+#: linux
+msgctxt "wrapped_music"
+msgid "Music"
+msgstr "Muzică"

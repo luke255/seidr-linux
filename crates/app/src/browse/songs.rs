@@ -7,7 +7,7 @@ use std::{
 };
 
 use gtk::{gio, glib, prelude::*};
-use seidr_core::{route::Route, server::model::Song, sync::DownloadState};
+use seidr_core::{picture_card::Card, route::Route, server::model::Song, sync::DownloadState};
 use seidr_engine::listening::Listener;
 use seidr_i18n::tr;
 
@@ -19,7 +19,7 @@ use super::{
 };
 use crate::{
     accounts::picture,
-    backend, downloads, edit, listening, reports,
+    backend, downloads, edit, listening, picture_card, reports,
     state::Kind,
     widgets::{
         item::Item,
@@ -312,6 +312,7 @@ pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl F
     on("love", Box::new(love));
     on("add", Box::new(edit::add_to_playlist));
     on("queue", Box::new(play::queue));
+    on("picture", Box::new(|window, song| picture_card::share(window, Card::song(song))));
     for (name, kind) in reports::actions() {
         on(&name, Box::new(move |window, song| reports::toggle(window, kind, &song.id)));
     }
@@ -337,6 +338,7 @@ pub fn entries(window: &Window, song: &Song, key: &str) -> gio::Menu {
     if let Some(id) = &song.artist_id {
         add(tr!(menu_go_to_artist), "nav.open", &Route::Artist(id.clone()).to_string());
     }
+    add(tr!(menu_share_picture), "song.picture", key);
     if let Some(entry) = picture::entry(window, song.cover_art.as_deref()) {
         part.append_item(&entry);
     }

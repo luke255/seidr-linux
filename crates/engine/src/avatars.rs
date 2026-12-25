@@ -208,6 +208,8 @@ impl Avatars {
             {
                 log::warn!("a profile made for a picture that failed is left: {e}");
             }
+            // A listing from meanwhile may have it.
+            self.known_from.store(self.listing.mark(), Ordering::SeqCst);
             return Err(e);
         }
         drop(turn);

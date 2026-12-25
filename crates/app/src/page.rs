@@ -37,7 +37,7 @@ mod imp {
         pub spinner: adw::Spinner,
         pub heading: gtk::Label,
         /// The same in the body, if it's there.
-        pub title: glib::WeakRef<gtk::Label>,
+        pub title: glib::WeakRef<gtk::Widget>,
         pub route: RefCell<Option<Route>>,
         /// The page open beside this one (`album:123`), which its row or card shows; empty for none.
         #[property(get, set)]
@@ -149,12 +149,13 @@ impl Page {
     }
 
     /// `title` is in the body, in big: the header bar's comes once that has scrolled away.
-    pub fn title_is(&self, title: &gtk::Label) {
+    pub fn title_is(&self, title: &impl IsA<gtk::Widget>) {
+        let title = title.upcast_ref::<gtk::Widget>();
         self.imp().title.set(Some(title));
         let look = glib::clone!(
             #[weak(rename_to = page)]
             self,
-            move |_: &gtk::Label| page.look_at_title()
+            move |_: &gtk::Widget| page.look_at_title()
         );
         title.connect_map(look.clone());
         title.connect_unmap(look);

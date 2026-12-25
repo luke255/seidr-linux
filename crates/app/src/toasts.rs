@@ -33,7 +33,12 @@ impl Toasts {
     pub fn over(&self, content: &impl IsA<gtk::Widget>) -> adw::ToastOverlay {
         let overlay = adw::ToastOverlay::new();
         overlay.set_child(Some(content));
-        self.overlays.borrow_mut().push(overlay.clone());
+        let mut overlays = self.overlays.borrow_mut();
+        // The window's own stays, and others for as long as they're in something.
+        let mut first = true;
+        overlays.retain(|o| std::mem::take(&mut first) || o.parent().is_some());
+        overlays.push(overlay.clone());
+        drop(overlays);
         overlay
     }
 

@@ -154,6 +154,15 @@ only draws to framebuffer 0, and hands over textures. GTK's frame clock paces it
   that's being heard now.
 - What's learned about speed is forgotten when the graphics card or its driver changes.
 
+## Wrapped!
+
+`wrapped.rs` makes it in December (and January, if it's missing), once per person. Nothing locks a server, so each device looks
+again just before writing, and takes its own away if there turn out to be two. One another tool made always wins. Its numbers are `core::wrapped`'s, the same as
+Android's to the bit (`vectors/wrapped`). The covers it uploads come from `Setup.draw_wrapped`, drawn by the app.
+
+- `engine.story` plays the top songs for a story, beside the queue: that one waits and goes on afterwards. Close it with the story.
+- What's been watched is `engine.synced.watched()`, on every device.
+
 ## Plays, the sleep timer and controls from outside
 
 - `engine.scrobbles` counts what this computer plays, and writes each play down before sending it, so none is lost by quitting, being

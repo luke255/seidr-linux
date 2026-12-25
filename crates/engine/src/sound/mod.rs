@@ -308,6 +308,16 @@ pub struct Sound {
     pause_for_others: Arc<AtomicBool>,
     prefs: Prefs,
     pub quality: Arc<quality::Quality>,
+    system: Around,
+}
+
+/// What another player beside this one needs too.
+#[derive(Clone)]
+struct Around {
+    worker: crate::Worker,
+    speed: Arc<Speed>,
+    pace: crate::Pace,
+    app_id: String,
 }
 
 /// What it's started with.
@@ -329,27 +339,43 @@ impl Sound {
     /// Nothing's touched, GStreamer included, until something's played.
     pub(crate) fn start(with: Start) -> Arc<Sound> {
         let Start { worker, status, quality, prefs, speed, streams, pace, app_id, output } = with;
-        let around = Arc::new(Surroundings {
-            status,
-            quality: quality.clone(),
-            songs: RwLock::new(Arc::new(NoSongs)),
-            even_out: false.into(),
-        });
+        let around =
+            Arc::new(Surroundings { status, quality, songs: RwLock::new(Arc::new(NoSongs)), even_out: false.into() });
+        let others = Arc::new((prefs.get(Store::Device, FOR_OTHERS).as_deref() == Some("true")).into());
+        Sound::run(Around { worker, speed, pace, app_id }, around, prefs, others, Some(streams), output)
+    }
+
+    /// Another player on this computer, for something that isn't the queue: the same songs by the same rules and
+    /// settings, on a stream of its own that nothing else follows. It ends when it's let go of.
+    pub(crate) fn beside(&self, output: Option<Box<dyn Output>>) -> Arc<Sound> {
+        let others = self.pause_for_others.clone();
+        Sound::run(self.system.clone(), self.around.clone(), self.prefs.clone(), others, None, output)
+    }
+
+    fn run(
+        system: Around,
+        around: Arc<Surroundings>,
+        prefs: Prefs,
+        pause_for_others: Arc<AtomicBool>,
+        streams: Option<PathBuf>,
+        output: Option<Box<dyn Output>>,
+    ) -> Arc<Sound> {
         // Which stream at the sound server is ours.
         let tag = crate::random_hex(8);
         let real = output.is_none();
-        let output = output.unwrap_or_else(|| Box::new(System::new(pulse(&app_id, &tag))));
+        let output = output.unwrap_or_else(|| Box::new(System::new(pulse(&system.app_id, &tag))));
         let shared = Arc::new(Shared::new(output.ear()));
         let (orders, inbox) = mpsc::channel();
         let sound = Arc::new(Sound {
             orders,
             shared: shared.clone(),
+            quality: around.quality.clone(),
             around: around.clone(),
             outputs: Mutex::default(),
             output_kind: watch::Sender::default(),
-            pause_for_others: Arc::new((prefs.get(Store::Device, FOR_OTHERS).as_deref() == Some("true")).into()),
+            pause_for_others,
             prefs,
-            quality,
+            system: system.clone(),
         });
         let here = Arc::downgrade(&sound);
         let run = move || {
@@ -364,7 +390,8 @@ impl Sound {
                     outputs::Watch::start(&tag, s.orders.clone(), s.pause_for_others.clone(), s.output_kind.clone());
                 *lock(&s.outputs) = watch;
             }
-            let means = Means { worker, kept: Kept::open(streams), speed, pace };
+            let Around { worker, speed, pace, .. } = system;
+            let means = Means { worker, kept: streams.and_then(Kept::open), speed, pace };
             Mixer::new(means, around, shared, output).run(first, &inbox);
         };
         if let Err(e) = std::thread::Builder::new().name("seidr-mixer".into()).spawn(run) {

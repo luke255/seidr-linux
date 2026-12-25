@@ -5,10 +5,13 @@
     <!-- AdwApplication loads this, and finds the icons, by itself. -->
     <file compressed="true">style.css</file>
     <file compressed="true">licences/LGPL-2.1.txt</file>
+    <file compressed="true">licences/OFL-1.1.txt</file>
     <file compressed="true">licences/crates.json</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-car-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-cloud-off-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-disconnect-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-share-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-sparkle-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-play-on-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-downloaded-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-compass-symbolic.svg</file>

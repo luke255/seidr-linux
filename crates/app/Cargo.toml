@@ -12,6 +12,8 @@ workspace = true
 [features]
 # Opens on made-up music, with every shared piece in every state: `cargo run --features gallery` (docs/UI.md).
 gallery = []
+# For the README's and the app store's pictures: everything that's different each time is fixed (`demo.rs`).
+demo = ["seidr-engine/demo", "seidr-visualiser/demo"]
 
 [dependencies]
 adw.workspace = true

@@ -32,6 +32,7 @@ pub mod online_lyrics;
 pub mod outside;
 pub mod palette;
 pub mod permission;
+pub mod picture_card;
 pub mod picture_frame;
 pub mod plays;
 pub mod queue;

@@ -485,7 +485,13 @@ impl<'a> Stage<'a> {
     }
 }
 
+#[cfg(feature = "demo")]
+fn random() -> f64 {
+    0.4
+}
+
 /// From 0 up to 1. `RandomState` is seeded by the system, and each is another.
+#[cfg(not(feature = "demo"))]
 fn random() -> f64 {
     use std::hash::{BuildHasher, Hasher, RandomState};
     (RandomState::new().build_hasher().finish() >> 11) as f64 / (1u64 << 53) as f64
