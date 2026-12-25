@@ -38,16 +38,19 @@ use crate::scrobbles::Scrobbles;
 use crate::secrets::{Keys, Secrets};
 use crate::server::{Client, Clients, private_dir};
 use crate::session::{InUse, Kind, Who};
+use crate::sharing::{self, Sharing};
 use crate::sleep::SleepTimer;
 use crate::sound::evenly::Evenly;
 use crate::sound::quality::Quality;
 use crate::sound::{Output, Sound};
 use crate::status::ServerStatus;
 use crate::stock_source::StockSource;
+use crate::story::{self, StoryMusic};
 use crate::synced::{self, Synced};
 use crate::task::{Task, Worker};
 use crate::vis::Visualiser;
 use crate::vis::pack::Source;
+use crate::wrapped;
 
 /// Changes come in bursts: an event, then the listing.
 const EDITS: Duration = Duration::from_secs(1);
@@ -81,6 +84,10 @@ pub struct Setup {
     pub app_id: String,
     /// What music's played into instead of the system, in tests.
     pub output: Option<Box<dyn Output>>,
+    /// The same for a story's own music. A test that has only `output` hears none.
+    pub story_output: Option<story::MakeOutput>,
+    /// Draws a year's cover, for the picture other apps show of a Wrapped!.
+    pub draw_wrapped: Option<wrapped::Draw>,
     /// The desktop's keyring: `secrets::Portal`. A test brings its own, or it would ask this computer's.
     pub keys: Arc<dyn Keys>,
     /// Which computer this is. None if it can't be told.
@@ -108,6 +115,8 @@ impl Setup {
             pace: Pace(1),
             app_id: "eu.bradshaw.Seidr".into(),
             output: None,
+            story_output: None,
+            draw_wrapped: None,
             keys,
             machine,
             lyrics_site: url::Url::parse(crate::online_lyrics::SITE).expect("an address"),
@@ -245,10 +254,14 @@ pub struct Engine {
     /// Plays, counted and sent.
     pub scrobbles: Arc<Scrobbles>,
     pub own: Arc<Own>,
+    /// Queues that several people are in.
+    pub sharing: Arc<Sharing>,
     pub sleep: Arc<SleepTimer>,
     /// Plays music on this computer.
     pub sound: Arc<Sound>,
     pub status: Arc<ServerStatus>,
+    /// A Wrapped! story's own music.
+    pub story: Arc<StoryMusic>,
     /// Settings that follow a person to their other devices.
     pub synced: Arc<Synced>,
     /// The visualiser's presets, and what's chosen and learned for it.
@@ -295,6 +308,7 @@ impl Drop for Engine {
         if let Some(r) = &self.runtime {
             self.connect.finish(r);
         }
+        self.sharing.goodbye();
         self.own.goodbye();
         self.queue.finish();
         if let Some(r) = self.runtime.take() {
@@ -314,6 +328,8 @@ impl Engine {
             pace,
             app_id,
             output,
+            story_output,
+            draw_wrapped,
             keys,
             machine,
             lyrics_site,
@@ -384,6 +400,7 @@ impl Engine {
         };
         let speed = Arc::default();
         let quality = Quality::new(prefs.clone(), status.clone(), work.clone(), Arc::clone(&speed));
+        let muted = output.is_some() && story_output.is_none();
         let sound = Sound::start(crate::sound::Start {
             worker: work.clone(),
             status: status.clone(),
@@ -594,8 +611,29 @@ impl Engine {
             work: work.clone(),
             pace,
         });
+        let sharing = Sharing::new(sharing::Parts {
+            accounts: Arc::downgrade(&accounts),
+            in_use: seat.in_use.subscribe(),
+            clients: clients.clone(),
+            status: status.clone(),
+            listing: listing.clone(),
+            listening: listening.clone(),
+            live: live.clone(),
+            queue: queue.clone(),
+            sound: sound.clone(),
+            connect: connect.clone(),
+            own: own.clone(),
+            kids: kids.clone(),
+            scrobbles: scrobbles.clone(),
+            work: work.clone(),
+            pace,
+        });
         // Its last word is about what's playing now, wherever that is.
         accounts.join_first(own.clone());
+        // First of all: back from somebody else's queue, theirs is what's put away.
+        accounts.join_first(sharing.clone());
+        bus.hook(sharing.clone());
+        going.extend(sharing.start());
         accounts.join(Arc::new(own::Arrives(own.clone())));
         bus.hook(own.clone());
         going.extend(own.start());
@@ -604,6 +642,22 @@ impl Engine {
         let (vis, follows) =
             Visualiser::start(&dirs.data, prefs.clone(), http.clone(), status.clone(), sits, &work, pace, presets);
         going.push(follows);
+        bus.hook(Arc::new(wrapped::AfterSync {
+            maker: wrapped::Maker::new(prefs.clone(), draw_wrapped),
+            accounts: Arc::downgrade(&accounts),
+            library: Arc::downgrade(&library),
+            status: status.clone(),
+        }));
+        let story = StoryMusic::new(story::Parts {
+            sound: sound.clone(),
+            queue: queue.clone(),
+            clients: clients.clone(),
+            status: status.clone(),
+            work: work.clone(),
+            pace,
+            output: story_output,
+            muted,
+        });
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
         Ok(Engine {
             accounts,
@@ -634,9 +688,11 @@ impl Engine {
             queue,
             reports,
             scrobbles,
+            sharing,
             sleep,
             sound,
             status,
+            story,
             synced,
             vis,
             seat,

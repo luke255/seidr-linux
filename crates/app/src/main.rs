@@ -13,6 +13,8 @@ mod clean;
 mod clock;
 mod config;
 mod connect;
+#[cfg(feature = "demo")]
+mod demo;
 mod downloads;
 mod edit;
 mod framing;
@@ -24,6 +26,7 @@ mod nav;
 mod now_playing;
 mod outside;
 mod page;
+mod picture_card;
 mod play_queue;
 #[cfg_attr(feature = "gallery", allow(dead_code))]
 mod player;
@@ -38,11 +41,13 @@ mod state;
 mod tab_pane;
 mod theme;
 mod toasts;
+mod together;
 mod update;
 mod visualiser;
 mod whats_new;
 mod widgets;
 mod window;
+mod wrapped;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
@@ -64,6 +69,7 @@ fn main() -> glib::ExitCode {
     app.connect_startup(|app| {
         log_to_file();
         backend::start(app);
+        wrapped::look_at_the_date();
         update::watch(app);
         app.add_action_entries([
             gio::ActionEntry::builder("quit")

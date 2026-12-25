@@ -200,6 +200,11 @@ impl Library {
         self.publish_pictures(s);
     }
 
+    /// The date's changed: a Wrapped! may have left the playlists for Past years.
+    pub fn new_day(&self) {
+        self.publish_playlists(&self.state());
+    }
+
     fn publish_playlists(&self, s: &State) {
         let listed = self.p.listing.now().filter(|l| s.who.as_ref() == Some(&l.who));
         let shelf = listed.map(|l| {

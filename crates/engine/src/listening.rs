@@ -285,8 +285,7 @@ impl Listening {
             state: state.into(),
             position,
             until: until(state, at, position, shown.length.map_or(0, ms)),
-            // Nobody can join a queue here yet (job C5), and an offer would go unanswered.
-            join: 0,
+            join: seidr_core::share::notes::VERSION,
             ..stopped
         })
     }

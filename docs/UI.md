@@ -5,6 +5,7 @@ them all, in every state, with made-up music:
 
 ```sh
 tools/sdk.sh cargo build -p seidr --features gallery    # then run target/debug/seidr in tests/drive (docs/TESTING.md)
+tools/sdk.sh cargo build -p seidr --features demo       # for pictures: what's different each time is fixed (`demo.rs`)
 ```
 
 A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/gallery.sh` fails on one that isn't used there.
@@ -86,11 +87,15 @@ something that outlives it) has to hold it weakly.
 | Songs dropped on a row or card | `ListOptions::dropped`: which take them, and what then |
 | Rows that are moved about | `Reorder`, over the list and its store: a handle on each, and Alt+Up and Down |
 | A picture placed in a square or circle | `framing::choose`, `ask`, then `render` |
+| Something that goes on moving | `wrapped::Moving`: stops when it's covered, scrolled away or minimised, or animations are off |
+| A picture somebody can copy, save or drag out | `picture_card::CardView` and `share_button`; the dialog is `picture_card::share` |
+| A Wrapped!'s cover | Nothing to do: `pictures` draws ids from `wrapped::cover::id` (`line::playlist` gives them), and `Cover` moves them |
 | A built-in playlist's sign for a cover | `Item`'s `sign` with its `icon` |
 | Changing a playlist | `edit::…`: asks, sends, says how it went, with Undo. `edit::rights` is who may do what |
 | "Removed", with Undo | `window.toasts().edited(..)`, or `say`. One at a time, over whatever's in front |
 | Settings | `Preferences::add(Part, &row, Shown)` in `preferences::fill`: every row says whether it's Advanced |
 | Who else is listening | `listening::watch(&page, ..)`, which asks the server only while the page shows; `People` for a few overlapping pictures |
+| Somebody else's queue | `state.in_anothers()`, and `together::only_adds` for a kid in one: refuse with `together::words`, never hide. `together` has the dialog, requests and the line under Now Playing's buttons |
 | A right click, long press or Menu key that isn't a menu | `list::on_menu_press` |
 | A question | `adw::AlertDialog`; what can't be undone is `Destructive` and never the default |
 

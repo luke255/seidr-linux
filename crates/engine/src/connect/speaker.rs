@@ -59,16 +59,19 @@ impl Connect {
                 return Moved::Not(Some(self.words(&Say::CantCast { device: to.name })));
             }
         };
-        let own = self.own();
+        let (own, sharing) = (self.own(), self.sharing());
         let shown = own.as_ref().filter(|o| o.is_following());
+        // The device can't answer for whoever's in the queue, so they come to this computer from wherever they are.
+        let mut company = vec![];
         let from = match (self.let_go_of_cast(), self.link()) {
             (Some(handed), _) => handed,
             (None, Some(link)) => {
-                let handed = self.let_go_of(&link, None).await;
+                company = sharing.as_ref().map(|s| s.members().borrow().to_vec()).unwrap_or_default();
+                let handed = self.let_go_of(&link, (!company.is_empty()).then(|| self.id.clone())).await;
                 self.forget_link(&link);
                 handed
             }
-            _ => shown.and_then(|own| own.take()).or_else(|| self.p.queue.handed()),
+            _ => shown.and_then(|own| own.take(true)).or_else(|| self.p.queue.handed()),
         };
         self.p.sound.pause(How::Fade);
         if self.p.in_use.borrow().account != who {
@@ -81,6 +84,9 @@ impl Connect {
         *lock(&self.away.cast) = Some(next.clone());
         self.p.queue.play_through(next, &from);
         self.away.active.send_replace(Some(to));
+        if let Some(sharing) = sharing {
+            sharing.adopt(company);
+        }
         if let Some(own) = own {
             own.chose();
         }

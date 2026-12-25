@@ -4,6 +4,7 @@
 use super::art::{ArtColours, GREYS, art_scheme, monochrome_scheme};
 use super::colour::{Argb, TonalPalette};
 use super::scheme::{PASTEL, Scheme, Seed, readable};
+use crate::wrapped::year::{self, CREAM};
 
 /// How the desktop wants apps to look.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -99,6 +100,38 @@ impl Look {
             scheme.on_primary = Argb::WHITE;
         }
         Self::new(scheme, Wash::Page(wash), seed, mode)
+    }
+
+    /// The page of a year's Wrapped!: that year's own, and dark whatever the desktop's like.
+    pub fn wrapped(year: &year::Look, high_contrast: bool) -> Self {
+        let hue = year.ground_hue;
+        let seed = Seed { secondary_hue: hue, neutral_hue: hue, neutral_chroma: 24.0, ..Seed::new(year.accent_hue()) };
+        // The usual dark ones sit on a darker page than this, so whatever lies on it goes up a little.
+        let tone = |l| Argb::lch(l, 34.0, hue);
+        let mut scheme = Scheme {
+            primary: year.loud(),
+            on_primary: year.ink,
+            surface_tint: year.loud(),
+            secondary_container: tone(42.0),
+            background: year.ground,
+            surface: year.ground,
+            on_background: CREAM,
+            on_surface: CREAM,
+            on_surface_variant: Argb::lch(84.0, 18.0, hue),
+            surface_container_lowest: tone(18.0),
+            surface_container_low: tone(22.0),
+            surface_container: tone(28.0),
+            surface_container_high: tone(32.0),
+            surface_container_highest: tone(36.0),
+            surface_bright: tone(38.0),
+            surface_variant: tone(40.0),
+            outline_variant: tone(44.0),
+            ..Scheme::dark(seed)
+        };
+        if high_contrast {
+            scheme.on_surface_variant = CREAM;
+        }
+        Self::new(scheme, Wash::Page(year.ground), seed, Mode::DARK)
     }
 
     fn new(scheme: Scheme, wash: Wash, seed: Seed, mode: Mode) -> Self {

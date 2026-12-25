@@ -151,7 +151,8 @@ impl Synced {
         [self.p.work.spawn(self.clone().send()), self.p.work.spawn(back)]
     }
 
-    /// Something of somebody's was changed by another device: their colour, say, or Advanced settings.
+    /// Something of somebody's was changed by another device: their colour, say, or Advanced settings. Or here, a Wrapped!
+    /// they've watched now.
     pub fn news(&self) -> watch::Receiver<u32> {
         self.news.subscribe()
     }
@@ -532,6 +533,8 @@ impl Synced {
         let who = self.p.in_use.borrow().now().cloned();
         if let Some(id) = who.as_ref().and_then(Who::id) {
             self.p.prefs.edit(Store::Portable, &own_by_id(WATCHED, id), |now| Some(with_years(now, &[year])));
+            // Home's invitation goes.
+            self.news.send_modify(|n| *n = n.wrapping_add(1));
         }
     }
 }

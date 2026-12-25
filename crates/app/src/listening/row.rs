@@ -19,8 +19,9 @@ use crate::{
         line::dotted,
         pictures::{self, Size},
     },
-    nav,
+    nav, together,
     widgets::{card, cover::Cover, list, shelf},
+    wrapped,
 };
 
 mod imp {
@@ -195,7 +196,7 @@ impl ListeningCard {
         let locked = song.is_some_and(|s| s.locked);
         let who = line(std::slice::from_ref(first));
         let said = from.as_ref().map(|p| tr!(listening_from, playlist = &p.name)).unwrap_or_default();
-        p.people.show(&users(std::slice::from_ref(first)), others);
+        p.people.show(&users(std::slice::from_ref(first)), &|u| others.face(u));
         for (label, text) in [(&p.title, title), (&p.artist, artist), (&p.who, who.as_str()), (&p.from, &said)] {
             label.set_label(text);
         }
@@ -205,11 +206,12 @@ impl ListeningCard {
         dim(&p.artist, locked);
         p.bars.set_playing(!first.paused);
         let covers = |id: Option<&String>| id.cloned().into_iter().collect::<Vec<_>>();
-        let corner = from.as_ref().and_then(|p| p.cover_art.as_ref());
+        let drawn = from.as_ref().and_then(|p| wrapped::cover::id(&p.id));
+        let corner = drawn.or_else(|| from.as_ref().and_then(|p| p.cover_art.clone()));
         p.corner.set_visible(from.is_some());
         self.imp().pictures.replace(vec![
             pictures::fill(&p.cover, &covers(song.and_then(|s| s.cover_art.as_ref())), Size::Card),
-            pictures::fill(&p.corner, &covers(corner), Size::Row),
+            pictures::fill(&p.corner, &covers(corner.as_ref()), Size::Row),
         ]);
         cell.set_accessible_label(&who);
         cell.set_accessible_description(&dotted([title, artist, &said]));
@@ -256,6 +258,7 @@ pub fn row(changed: impl Fn(&gtk::Box, bool) + Clone + 'static) -> gtk::Box {
         }
     });
     let shelf = shelf::around(tr!(home_listening), &view, &store, None);
+    shelf::beside(&shelf, &together::near_button());
     // What asks is the page around it: hidden, this has no say in whether it's looked at.
     let place = gtk::Box::new(gtk::Orientation::Vertical, 0);
     place.append(&shelf);

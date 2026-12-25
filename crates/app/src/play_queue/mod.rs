@@ -11,7 +11,10 @@ use std::{
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
-use seidr_core::queue::{self, Queue};
+use seidr_core::{
+    connect::text::same_user,
+    queue::{self, Queue},
+};
 use seidr_i18n::tr;
 
 use self::modes::Shuffle;
@@ -24,9 +27,10 @@ use crate::{
         play, songs,
     },
     clean,
-    listening::private,
+    listening::{People, private},
     reports,
     sheets::Layer,
+    together,
     widgets::{
         item::Item,
         list::{self, MenuFor},
@@ -93,6 +97,9 @@ struct Page {
     /// What the keyboard's to go to once the list says so.
     wanted: RefCell<Option<String>>,
     started: Cell<bool>,
+    /// Whose picture's in each row, and whether any has one.
+    by: RefCell<Vec<(glib::WeakRef<gtk::Box>, People)>>,
+    names: Cell<bool>,
 }
 
 fn edit<T>(f: impl FnOnce(&seidr_engine::queue::Queue) -> T) {
@@ -149,12 +156,17 @@ fn earlier() -> gtk::Button {
     let own = engine.own.clone();
     button.connect_clicked(move |_| own.play_earlier());
     let weak = button.downgrade();
-    follow(engine.own.has_earlier(), move |any| {
+    let own = engine.own.clone();
+    // Not in somebody else's queue: this device's own is what they go back to.
+    let look = move || {
         if let Some(button) = weak.upgrade() {
-            button.set_visible(any);
+            let joined = backend::engine().is_ok_and(|e| e.sharing.joined().borrow().is_some());
+            button.set_visible(*own.has_earlier().borrow() && !joined);
         }
-    })
-    .for_good();
+    };
+    let again = look.clone();
+    follow(engine.own.has_earlier(), move |_| look()).for_good();
+    follow(engine.sharing.joined(), move |_| again()).for_good();
     button
 }
 
@@ -191,6 +203,8 @@ impl Page {
             rows: RefCell::default(),
             wanted: RefCell::default(),
             started: Cell::default(),
+            by: RefCell::default(),
+            names: Cell::default(),
         });
 
         // Unlike a label's, its words can go altogether where the buttons need the room.
@@ -229,6 +243,15 @@ impl Page {
         page.make_rows();
         page.listen();
         window.set_sheet(Layer::Queue, &whole, &view);
+        window.state().connect_only_adds_notify(glib::clone!(
+            #[weak]
+            page,
+            move |_| {
+                page.started.set(false);
+                let queue = page.queue.borrow().clone();
+                page.show(queue);
+            }
+        ));
         window.connect_narrow_notify(glib::clone!(
             #[weak]
             page,
@@ -262,7 +285,7 @@ impl Page {
         });
         actions.add_action(&remove);
         self.view.insert_action_group("queue", Some(&actions));
-        let weak = self.window.clone();
+        let (weak, weak_page) = (self.window.clone(), Rc::downgrade(self));
         Rc::new(move |item| {
             let (window, key) = (weak.upgrade()?, item.key());
             let song = find(&key)?;
@@ -272,7 +295,7 @@ impl Page {
             if !visited {
                 menu.append_section(Some(&song.title), &songs::entries(&window, &song, &key));
             }
-            if !item.playing() {
+            if weak_page.upgrade().is_some_and(|page| page.may_remove(&key)) {
                 let part = gio::Menu::new();
                 let entry = gio::MenuItem::new(Some(tr!(queue_remove)), None);
                 entry.set_action_and_target_value(Some("queue.remove"), Some(&key.to_variant()));
@@ -349,7 +372,7 @@ impl Page {
             let Some(words) = header.child().and_then(|c| c.first_child()).and_downcast::<gtk::Label>() else { return };
             words.set_label(&heading);
             if let Some(clear) = words.next_sibling() {
-                clear.set_visible(heading == tr!(queue_next_in_queue));
+                clear.set_visible(heading == tr!(queue_next_in_queue) && !together::only_adds());
             }
         });
         self.view.set_header_factory(Some(&headings));
@@ -365,7 +388,8 @@ impl Page {
                 page.remove(&item.key());
             }
         });
-        let can = |item: &Item| !item.playing();
+        let weak = Rc::downgrade(self);
+        let can = Rc::new(move |item: &Item| weak.upgrade().is_some_and(|page| page.may_remove(&item.key())));
         swipe::add(&row, Swipe { icon: "user-trash-symbolic", class: "error", both: true, can, does: does.clone() });
         let remove = gtk::Button::builder()
             .icon_name("list-remove-symbolic")
@@ -384,6 +408,11 @@ impl Page {
                 }
             }
         ));
+        // Whoever added it, in a queue that's shared.
+        let by = People::new(24, 1);
+        by.widget.set_accessible_role(gtk::AccessibleRole::Img);
+        by.widget.set_size_request(24, -1);
+        by.widget.set_margin_end(6);
         let handle = gtk::Image::builder()
             .icon_name("list-drag-handle-symbolic")
             .tooltip_text(tr!(common_drag_to_reorder))
@@ -391,9 +420,42 @@ impl Page {
             .build();
         handle.set_cursor_from_name(Some("grab"));
         place.append(&row);
+        place.append(&by.widget);
         place.append(&remove);
         place.append(&handle);
+        let mut all = self.by.borrow_mut();
+        all.retain(|(place, _)| place.upgrade().is_some());
+        all.push((place.downgrade(), by));
         place
+    }
+
+    /// What's playing stays, and a kid in somebody else's queue may only take out what's theirs and still to come.
+    fn may_remove(&self, key: &str) -> bool {
+        let part = self.part_of(key);
+        if !together::only_adds() {
+            return part != Some(Part::Now);
+        }
+        let me =
+            backend::engine().ok().and_then(|e| Some(e.in_use().borrow().account.as_ref()?.login.username.clone()));
+        let queue = self.queue.borrow();
+        let by = queue.place(key).and_then(|i| queue.entries()[i].by.as_deref());
+        part == Some(Part::Added) && by.zip(me.as_deref()).is_some_and(|(by, me)| same_user(by, me))
+    }
+
+    fn say_by(&self, key: &str, place: &gtk::Box) {
+        let by = {
+            let queue = self.queue.borrow();
+            queue.place(key).and_then(|i| queue.entries()[i].by.clone())
+        };
+        let all = self.by.borrow();
+        let Some((_, people)) = all.iter().find(|(p, _)| p.upgrade().as_ref() == Some(place)) else { return };
+        // Where any has one they all have its room, so lengths line up.
+        people.widget.set_visible(self.names.get());
+        people.show(by.as_slice(), &together::face);
+        let who = by.unwrap_or_default();
+        people.widget.set_tooltip_text(Some(&who));
+        people.widget.update_property(&[gtk::accessible::Property::Label(&who)]);
+        people.widget.update_state(&[gtk::accessible::State::Hidden(who.is_empty())]);
     }
 
     /// What there is to a row depends on its part.
@@ -403,15 +465,18 @@ impl Page {
         for (class, on) in [("earlier", part == Part::Earlier), ("lifted", lifted)] {
             if on { place.add_css_class(class) } else { place.remove_css_class(class) }
         }
+        self.say_by(key, place);
         if let Some(handle) = place.last_child() {
+            let moves = part.can_move() && !together::only_adds();
+            let goes = self.may_remove(key);
             // Their room stays, so lengths line up. A narrow window has none to spare: there's the menu, and swiping.
-            handle.set_opacity(if part.can_move() { 1.0 } else { 0.0 });
-            handle.set_can_target(part.can_move());
+            handle.set_opacity(if moves { 1.0 } else { 0.0 });
+            handle.set_can_target(moves);
             if let Some(remove) = handle.prev_sibling() {
                 remove.set_visible(!self.window.upgrade().is_some_and(|w| w.narrow()));
-                remove.set_can_target(part != Part::Now);
-                remove.update_state(&[gtk::accessible::State::Hidden(part == Part::Now)]);
-                if part == Part::Now { remove.add_css_class("never") } else { remove.remove_css_class("never") }
+                remove.set_can_target(goes);
+                remove.update_state(&[gtk::accessible::State::Hidden(!goes)]);
+                if goes { remove.remove_css_class("never") } else { remove.add_css_class("never") }
             }
         }
     }
@@ -439,11 +504,14 @@ impl Page {
         if self.started.replace(true) && std::sync::Arc::ptr_eq(&self.queue.borrow(), &queue) {
             return;
         }
+        let drives = !together::only_adds();
         if let Some(shuffle) = self.shuffle.get() {
             shuffle.set_on(queue.shuffle);
+            shuffle.set_visible(drives);
         }
         if let Some(repeat) = self.repeat.get() {
             modes::show_repeat(repeat, queue.repeat);
+            repeat.set_visible(drives);
         }
         // It'd be moved from under the finger. The end of the drag looks again.
         if self.dragging.borrow().is_some() {
@@ -452,6 +520,7 @@ impl Page {
         let focused = self.focused();
         let before = focused.as_ref().and_then(|key| Some((self.part_of(key)?, self.row_number(key)?)));
         self.queue.replace(queue.clone());
+        self.names.set(queue.entries().iter().any(|e| e.by.is_some()));
         self.stack.set_visible_child_name(if queue.is_empty() { "empty" } else { "list" });
         let from = queue.context().and_then(|e| e.ctx_name.as_deref()).filter(|name| !name.is_empty());
         let mut lines: [Vec<Line>; 4] = Default::default();
@@ -629,6 +698,9 @@ impl Page {
     /// One place up or down, among its own.
     fn step(&self, key: &str, by: isize) {
         let Some(part) = self.part_of(key).filter(|p| p.can_move()) else { return };
+        if together::only_adds() {
+            return;
+        }
         let order = keys(self.store(part));
         let to = order.iter().position(|k| k == key).and_then(|i| order.get(i.checked_add_signed(by)?));
         if let Some(to) = to {

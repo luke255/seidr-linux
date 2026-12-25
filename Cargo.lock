@@ -2840,6 +2840,7 @@ dependencies = [
  "flate2",
  "hmac",
  "jiff",
+ "libm",
  "md-5",
  "p256",
  "pbkdf2",

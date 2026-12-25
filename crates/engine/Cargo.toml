@@ -65,6 +65,8 @@ tokio = { version = "1.55", features = ["io-std"] }
 [features]
 # The fake server (`testing`), for other crates' tests.
 testing = []
+# Shuffles the same way each time, for `seidr`'s feature of that name.
+demo = []
 
 [[example]]
 name = "cast_receiver"

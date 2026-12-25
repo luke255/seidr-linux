@@ -59,6 +59,13 @@ pub fn page(preferences: &Rc<Preferences>) -> adw::NavigationPage {
     }
     // Unmodified, and a library of its own: its licence lets anybody put another in its place.
     others.append(&row(PROJECTM, "GNU LGPL 2.1", tr!(licences_projectm_by), Rc::new(|| bundled(LGPL))));
+    // What the name on a shared picture is drawn in: `wrapped/wordmark.path` has those letters' outlines.
+    others.append(&row(
+        "Fraunces",
+        "SIL Open Font License 1.1",
+        "The Fraunces Project Authors",
+        Rc::new(|| bundled("OFL-1.1.txt")),
+    ));
     // Downloaded by whoever uses the visualiser, and never part of the app.
     for (name, by) in
         [(tr!(licences_presets), tr!(licences_presets_by)), (tr!(licences_textures), tr!(licences_textures_by))]

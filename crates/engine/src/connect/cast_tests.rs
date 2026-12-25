@@ -33,6 +33,14 @@ async fn casts(e: &Engine, p: &Pretend) -> Peer {
     peer
 }
 
+/// The same just after somebody's come in: until the lists they go by have been read there's nothing to send.
+async fn casts_soon(e: &Engine, p: &Pretend) {
+    until("known whose it is", || e.connect.posture.borrow().account().is_some()).await;
+    let peer = sees(e, p, "Kitchen");
+    let sent = async { while e.connect.play_on(Some(peer.clone())).await != Moved::Done {} };
+    tokio::time::timeout(Duration::from_secs(10), sent).await.expect("sent");
+}
+
 /// A server, one that's signed in with `queue` playing, and a speaker whose songs go by `speed` times as fast.
 async fn speaker(queue: &str, speed: f64) -> (Server, Device, Pretend) {
     let server = Server::start(long).await;
@@ -410,11 +418,7 @@ async fn a_kids_speaker_has_only_whats_approved() {
     // Paused, as this server's songs aren't any that this computer could play.
     e.queue.add(&from_server("axbc"));
     until("what's approved is known", || e.queue.handed().is_some_and(|h| h.entries.len() == 3)).await;
-    // Its lists may be read again about now, and until they have been there's nothing to send.
-    until("known whose it is", || e.connect.posture.borrow().account().is_some()).await;
-    let peer = sees(&e, &p, "Kitchen");
-    let sent = async { while e.connect.play_on(Some(peer.clone())).await != Moved::Done {} };
-    tokio::time::timeout(Duration::from_secs(10), sent).await.expect("sent");
+    casts_soon(&e, &p).await;
     until("only those", || p.songs() == "abc").await;
     let link = |kind: &str, id: &str| {
         let held = p.held()[0].url().to_owned();
@@ -440,7 +444,7 @@ async fn a_kids_speaker_has_only_whats_approved() {
 
     lock(&r.world).lists.get_mut("ok").expect("there").songs = vec!["a".into(), "b".into()];
     e.queue.add(&from_server("axb"));
-    casts(&e, &p).await;
+    casts_soon(&e, &p).await;
     until("a grown-up's", || p.songs() == "axb").await;
     let x = link("s", "x");
     assert_eq!(status(x.clone()).await, Some(200));

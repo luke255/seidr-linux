@@ -8,7 +8,7 @@ use std::{
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use seidr_core::{load, route::Route, server::model::Song, sync::Source};
+use seidr_core::{load, picture_card::Card, route::Route, server::model::Song, sync::Source};
 use seidr_engine::bus::Edited;
 use seidr_i18n::tr;
 
@@ -18,6 +18,7 @@ use crate::{
     downloads::DownloadSwitch,
     listening::{self, Strip, Which},
     page::Page,
+    picture_card,
     state::Kind,
     theme,
     widgets::{
@@ -26,6 +27,7 @@ use crate::{
         reorder::Reorder,
     },
     window::Window,
+    wrapped,
 };
 
 pub struct Collection {
@@ -47,6 +49,8 @@ pub struct Collection {
     /// Moves the songs about, for a playlist they can be moved in.
     pub reorder: Rc<Reorder>,
     download: RefCell<Option<Rc<DownloadSwitch>>>,
+    /// What it is as a picture, for Share as picture.
+    card: Rc<RefCell<Option<Card>>>,
 }
 
 impl Collection {
@@ -105,6 +109,7 @@ impl Collection {
             more: OnceCell::new(),
             reorder,
             download: RefCell::default(),
+            card: Rc::default(),
         });
         if let Ok(engine) = backend::engine() {
             let weak = Rc::downgrade(&this);
@@ -119,7 +124,8 @@ impl Collection {
             let Some(this) = weak.upgrade() else { return };
             let ids = this.covers.borrow().0.clone();
             if let Some(window) = this.window.upgrade().filter(|_| !ids.is_empty()) {
-                let look = this.colour.borrow().0.as_deref().and_then(theme::cached);
+                let year = ids.first().and_then(|id| wrapped::cover::year(id)).map(theme::ArtLook::wrapped);
+                let look = year.or_else(|| this.colour.borrow().0.as_deref().and_then(theme::cached));
                 full_art::open(&window, &ids, look);
             }
         });
@@ -195,6 +201,27 @@ impl Collection {
             menu.append_section(None, &switch.own);
             self.download.replace(Some(switch));
         }
+    }
+
+    /// Puts Share as picture in the page's menu, or what it's to show now. Anybody can.
+    pub fn offer_picture(&self, card: Card) {
+        if self.card.replace(Some(card)).is_some() {
+            return;
+        }
+        let (Some(page), Some((_, menu))) = (self.page.upgrade(), self.more()) else { return };
+        let part = gio::Menu::new();
+        part.append(Some(tr!(menu_share_picture)), Some("card.share"));
+        menu.append_section(None, &part);
+        let (actions, action) = (gio::SimpleActionGroup::new(), gio::SimpleAction::new("share", None));
+        let (window, card) = (self.window.clone(), self.card.clone());
+        action.connect_activate(move |_, _| {
+            let card = card.borrow().clone();
+            if let Some((window, card)) = window.upgrade().zip(card) {
+                picture_card::share(&window, card);
+            }
+        });
+        actions.add_action(&action);
+        page.insert_action_group("card", Some(&actions));
     }
 
     /// The page's ⋮ and its menu, there once something wants a part of it.

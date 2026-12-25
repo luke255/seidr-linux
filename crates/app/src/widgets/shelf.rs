@@ -34,6 +34,14 @@ pub fn view(items: &impl IsA<gio::ListModel>, cards: &gtk::SignalListItemFactory
     view
 }
 
+/// Puts one more at the end of a shelf's title.
+pub fn beside(shelf: &gtk::Box, button: &gtk::Button) {
+    let top = shelf.first_child().and_then(|top| top.last_child());
+    if let Some(end) = top.and_downcast::<gtk::Box>() {
+        end.prepend(button);
+    }
+}
+
 /// The title over `view`, and what goes with them.
 pub fn around(title: &str, view: &gtk::ListView, items: &impl IsA<gio::ListModel>, see_all: Option<&str>) -> gtk::Box {
     view.update_property(&[gtk::accessible::Property::Label(title)]);

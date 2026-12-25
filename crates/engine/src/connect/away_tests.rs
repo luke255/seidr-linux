@@ -103,7 +103,7 @@ async fn the_music_goes_there_and_comes_back() {
     // Once more is nothing.
     assert_eq!(a.connect.play_on(Some(peer)).await, Moved::Done);
     a.queue.seek(20.0);
-    until("there", || b.queue.spot().is_some_and(|s| s.at >= 20.0)).await;
+    until("there", || a.queue.shown().playing && b.queue.spot().is_some_and(|s| s.at >= 20.0)).await;
     assert_eq!(a.connect.play_on(None).await, Moved::Done);
     assert!(a.connect.plays_on().borrow().is_none());
     b.left().await;
@@ -151,7 +151,8 @@ async fn it_goes_back_to_a_line_thats_lost() {
     // Someone there has had enough.
     b.connect.disconnect();
     until("told", || a.connect.plays_on().borrow().is_none()).await;
-    assert!(a.connect.messages().borrow().starts_with("Disconnected"));
+    // Said a moment after the queue's back.
+    until("why", || a.connect.messages().borrow().starts_with("Disconnected")).await;
     assert_eq!((queued(&a), current(&a), a.queue.shown().playing), ("xyz".into(), "y".into(), false));
 }
 

@@ -20,6 +20,7 @@ use crate::{
     backend,
     browse::{follow, go},
     preferences::{Part, Preferences, Shown, switch},
+    together,
     window::Window,
 };
 
@@ -56,6 +57,7 @@ pub fn words(say: &Say) -> String {
         Say::TakenOver { device, here } => tr!(connect_taken_over, device = named(device), here = named(here)),
         Say::NotIn(NotIn::Failed { url, error, api_key }) => why_not(url, error, *api_key),
         Say::OwnNoAnswer { device } => tr!(own_no_answer, device = named(device)),
+        Say::Share(what, user) => together::words(what, user),
         // It goes on without asking, and what was chosen here instead is said as that.
         Say::NotIn(NotIn::Exposed | NotIn::Left) => String::new(),
     }
@@ -106,6 +108,8 @@ pub fn attend(window: &Window) {
         messages.mark_unchanged();
         while messages.changed().await.is_ok() {
             let said = messages.borrow_and_update().clone();
+            // Now Playing may be on its way up with it, and this is to be over that.
+            glib::timeout_future(std::time::Duration::from_millis(50)).await;
             let Some(window) = weak.upgrade() else { return };
             window.toasts().say(&said);
         }

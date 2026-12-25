@@ -7,7 +7,7 @@ use std::{
 };
 
 use gtk::{gio, glib, prelude::*};
-use seidr_core::{route::Route, server::model::Song, sync::DownloadState};
+use seidr_core::{picture_card::Card, route::Route, server::model::Song, sync::DownloadState};
 use seidr_engine::listening::Listener;
 use seidr_i18n::tr;
 
@@ -19,7 +19,7 @@ use super::{
 };
 use crate::{
     accounts::picture,
-    backend, downloads, edit, listening, reports,
+    backend, downloads, edit, listening, picture_card, reports,
     state::Kind,
     widgets::{
         item::Item,
@@ -92,10 +92,11 @@ impl Songs {
                 }
             }
         };
-        let (song, online) = (mark(Rc::downgrade(&songs)), mark(Rc::downgrade(&songs)));
+        let [song, online, joined] = [0; 3].map(|_| mark(Rc::downgrade(&songs)));
         let song = playing.connect_song_notify(move |_| song());
         let online = state.connect_online_notify(move |_| online());
-        songs.going.replace(vec![(playing.upcast(), song), (state.upcast(), online)]);
+        let joined = state.connect_in_anothers_notify(move |_| joined());
+        songs.going.replace(vec![(playing.upcast(), song), (state.clone().upcast(), online), (state.upcast(), joined)]);
         if let Ok(engine) = backend::engine() {
             let changed = mark(Rc::downgrade(&songs));
             songs.downloads.replace(Some(follow(engine.downloads.watch(), move |_| changed())));
@@ -150,7 +151,8 @@ impl Songs {
     /// Which one's playing, here or by somebody else, which are here, and which can be played.
     fn mark(&self) {
         let Some(state) = self.window.upgrade().map(|w| w.state()) else { return };
-        let (now, online) = (state.playing().song(), state.online());
+        // In somebody else's queue it isn't this computer that plays them.
+        let (now, online) = (state.playing().song(), state.online() || state.in_anothers());
         let here = backend::engine().map(|e| e.downloads.shown()).unwrap_or_default();
         let (songs, places) = (self.songs.borrow(), self.places.borrow());
         let mut listeners = HashMap::<&str, Vec<Listener>>::new();
@@ -209,7 +211,9 @@ impl Songs {
 
     /// All of them, from the one there.
     pub fn play_at(&self, place: usize) {
-        play::from_here(&self.songs.borrow(), place, self.from.borrow().clone());
+        if let Some(window) = self.window.upgrade() {
+            play::from_here(&window, &self.songs.borrow(), place, self.from.borrow().clone());
+        }
     }
 
     pub fn play_all(&self, shuffle: bool) {
@@ -308,6 +312,7 @@ pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl F
     on("love", Box::new(love));
     on("add", Box::new(edit::add_to_playlist));
     on("queue", Box::new(play::queue));
+    on("picture", Box::new(|window, song| picture_card::share(window, Card::song(song))));
     for (name, kind) in reports::actions() {
         on(&name, Box::new(move |window, song| reports::toggle(window, kind, &song.id)));
     }
@@ -333,6 +338,7 @@ pub fn entries(window: &Window, song: &Song, key: &str) -> gio::Menu {
     if let Some(id) = &song.artist_id {
         add(tr!(menu_go_to_artist), "nav.open", &Route::Artist(id.clone()).to_string());
     }
+    add(tr!(menu_share_picture), "song.picture", key);
     if let Some(entry) = picture::entry(window, song.cover_art.as_deref()) {
         part.append_item(&entry);
     }

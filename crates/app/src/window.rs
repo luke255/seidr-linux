@@ -27,8 +27,9 @@ use crate::{
     state::{Kind, State},
     tab_pane::TabPane,
     toasts::Toasts,
-    visualiser, whats_new,
+    together, visualiser, whats_new,
     widgets::{avatar, list, offline},
+    wrapped,
 };
 
 /// Under this wide, a phone's layout: tabs at the bottom, one page at a time. In `sp`, so large text counts as less room.
@@ -41,7 +42,7 @@ const TWO_PANES: f64 = 920.0;
 const FOR_ANYBODY: [&str; 4] = ["back", "shortcuts", "whats-new", "about"];
 
 /// And these while another device plays here: its music's to be played and put in order, and nothing else is.
-const FOR_VISITORS: [&str; 6] = ["play-pause", "next", "previous", "seek", "queue", "visualiser"];
+const FOR_VISITORS: [&str; 7] = ["play-pause", "next", "previous", "seek", "queue", "together", "visualiser"];
 
 type OnceIn = Box<dyn FnOnce(&Window)>;
 
@@ -244,6 +245,10 @@ impl Window {
         }
     }
 
+    pub fn is_sheet_open(&self, layer: Layer) -> bool {
+        self.sheets().is_some_and(|sheets| sheets.is_open(layer))
+    }
+
     pub fn top_sheet(&self) -> Option<Layer> {
         self.sheets().and_then(Sheets::top)
     }
@@ -321,7 +326,7 @@ impl Window {
     // -- before the app
 
     /// Whether the app itself is what shows.
-    fn is_open(&self) -> bool {
+    pub fn is_open(&self) -> bool {
         self.imp().outer.visible_child_name().as_deref() == Some("shell")
     }
 
@@ -548,7 +553,9 @@ impl Window {
         self.arrange();
         now_playing::add(self);
         play_queue::add(self);
+        together::add(self);
         visualiser::add(self);
+        wrapped::follow(self);
     }
 
     fn tell_widths(&self) {

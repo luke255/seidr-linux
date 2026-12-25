@@ -381,7 +381,9 @@ impl Downloads {
         let cover = Cover::new(48);
         let built = Stock::ALL.into_iter().find(|b| b.source_id() == source.id);
         cover.set_icon(built.map_or("audio-x-generic-symbolic", line::stock_icon));
-        let picture = source.cover_art.clone().map(|id| pictures::fill(&cover, &[id], pictures::Size::Row));
+        let drawn = crate::wrapped::cover::id(&source.server_id);
+        let picture =
+            drawn.or_else(|| source.cover_art.clone()).map(|id| pictures::fill(&cover, &[id], pictures::Size::Row));
         row.add_prefix(&cover);
         let on =
             gtk::Switch::builder().active(true).valign(gtk::Align::Center).tooltip_text(tr!(common_download)).build();

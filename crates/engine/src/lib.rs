@@ -3,6 +3,7 @@
 //! How it fits together: `docs/ENGINE.md`.
 
 pub mod accounts;
+mod asks;
 pub mod avatars;
 pub mod background;
 pub mod bus;
@@ -42,10 +43,12 @@ pub mod secrets;
 pub mod server;
 pub mod session;
 mod share_box;
+pub mod sharing;
 pub mod sleep;
 pub mod sound;
 pub mod status;
 mod stock_source;
+pub mod story;
 pub mod sync_server;
 pub mod sync_store;
 pub mod synced;
@@ -53,6 +56,7 @@ mod task;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
 pub mod vis;
+pub mod wrapped;
 
 #[cfg(test)]
 mod tests;

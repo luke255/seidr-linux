@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 
 use gtk::{glib, prelude::*};
 
-use crate::{backend, window::Window};
+use crate::{backend, together, window::Window};
 
 /// How long a seek may take before the player's believed again, in microseconds.
 const PATIENCE: i64 = 1_500_000;
@@ -48,7 +48,9 @@ impl Place {
     }
 
     pub fn seek(&self, to: f64) {
-        self.sought.set(Some((to, glib::monotonic_time())));
+        if !together::only_adds() {
+            self.sought.set(Some((to, glib::monotonic_time())));
+        }
         if let Some(window) = self.window.upgrade() {
             WidgetExt::activate_action(&window, "win.seek", Some(&to.to_variant())).ok();
         }

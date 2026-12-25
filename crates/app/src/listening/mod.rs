@@ -48,8 +48,12 @@ pub fn watch<W: IsA<gtk::Widget>>(widget: &W, show: impl Fn(&W, &Others) + Clone
 
 /// Everybody in these, each once however many devices they're on.
 pub fn users(listeners: &[Listener]) -> Vec<String> {
+    each_once(listeners.iter().flat_map(|l| std::iter::once(&l.user).chain(&l.with)))
+}
+
+pub fn each_once<'a>(users: impl Iterator<Item = &'a String>) -> Vec<String> {
     let mut all: Vec<String> = vec![];
-    for user in listeners.iter().flat_map(|l| std::iter::once(&l.user).chain(&l.with)) {
+    for user in users {
         if !all.iter().any(|u| u.to_lowercase() == user.to_lowercase()) {
             all.push(user.clone());
         }

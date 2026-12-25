@@ -14,7 +14,7 @@ use seidr_engine::library::Library;
 use seidr_i18n::tr;
 
 use super::pictures::{self, Size};
-use crate::widgets::item::Item;
+use crate::{widgets::item::Item, wrapped};
 
 /// All an [`Item`] says, to compare with what it said before.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -114,7 +114,7 @@ pub fn playlist(p: &Playlist, others: bool, folders: &Tree) -> Line {
     let by = p.owner.as_deref().filter(|_| others).map(|owner| tr!(library_by_owner, owner)).unwrap_or_default();
     Line {
         subtitle: dotted([by.as_str(), &folders.path(&p.id).unwrap_or_default(), &contents(p, folders)]),
-        cover: folders.cover(&p.id).or_else(|| p.cover_art.clone()),
+        cover: wrapped::cover::id(&p.id).or_else(|| folders.cover(&p.id)).or_else(|| p.cover_art.clone()),
         ..Line::opening(Route::Playlist(p.id.clone()), &p.name)
     }
 }

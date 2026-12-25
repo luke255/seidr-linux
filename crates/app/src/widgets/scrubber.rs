@@ -194,7 +194,10 @@ impl Scrubber {
     /// Where the song is now. `since`: seconds since the last time, for the wave to roll by.
     pub fn set_position(&self, at: f64, since: f64) {
         let imp = self.imp();
-        if imp.playing.get() && gtk::Settings::default().is_none_or(|s| s.is_gtk_enable_animations()) {
+        if !cfg!(feature = "demo")
+            && imp.playing.get()
+            && gtk::Settings::default().is_none_or(|s| s.is_gtk_enable_animations())
+        {
             imp.phase.set((imp.phase.get() + since * SPEED) % f64::from(WAVE.0));
         }
         imp.at.set(at);

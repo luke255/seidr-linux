@@ -13,33 +13,57 @@ use super::tests::{Device, Sender, guest, set};
 use super::*;
 use crate::testing::{Answer, Server, until};
 
-/// The playlists there: the name and the comment.
-type Lists = Arc<Mutex<BTreeMap<String, (String, String)>>>;
+/// A playlist there, whoever's it is.
+#[derive(Clone, Debug, Default)]
+pub(super) struct List {
+    pub name: String,
+    pub comment: String,
+    pub owner: String,
+    pub public: bool,
+    /// Each a letter.
+    pub songs: String,
+}
 
-async fn server() -> (Server, Lists) {
+/// By id.
+pub(super) type Lists = Arc<Mutex<BTreeMap<String, List>>>;
+
+pub(super) async fn server() -> (Server, Lists) {
     let lists: Lists = Arc::default();
     let (kept, made) = (lists.clone(), Mutex::new(0));
     let server = Server::start(move |a| {
         let mut lists = lock(&kept);
         let field = |name| a.field(name).unwrap_or_default();
-        let one = |id: &str, name: &str, comment: &str| {
-            serde_json::json!({ "id": id, "name": name, "comment": comment, "owner": "ann", "public": false,
-                "songCount": 0, "duration": 0, "created": "2026-01-01T00:00:00Z", "changed": "2026-01-01T00:00:00Z" })
+        let user = field("u");
+        let one = |id: &str, l: &List, whole: bool| {
+            let song = |c: char| serde_json::json!({ "id": c.to_string(), "title": c.to_string(), "duration": 30 });
+            let songs: Vec<_> = l.songs.chars().filter(|_| whole).map(song).collect();
+            let at = "2026-01-01T00:00:00Z";
+            serde_json::json!({ "id": id, "name": l.name, "comment": l.comment, "owner": l.owner, "public": l.public,
+                "songCount": l.songs.len(), "duration": 0, "created": at, "changed": at, "entry": songs })
         };
+        let seen = |l: &List| l.public || l.owner == user;
         match a.what() {
             "getPlaylists" => {
-                let all: Vec<_> = lists.iter().map(|(id, (name, comment))| one(id, name, comment)).collect();
+                let all: Vec<_> = lists.iter().filter(|(_, l)| seen(l)).map(|(id, l)| one(id, l, false)).collect();
                 Answer::ok(&format!(r#""playlists":{}"#, serde_json::json!({ "playlist": all })))
             }
+            "getPlaylist" => match lists.get(&field("id")).filter(|l| seen(l)) {
+                Some(l) => Answer::ok(&format!(r#""playlist":{}"#, one(&field("id"), l, true))),
+                None => Answer::refused(70, "Not there"),
+            },
             "createPlaylist" => {
                 *lock(&made) += 1;
-                let (id, name) = (format!("p{}", *lock(&made)), field("name"));
-                lists.insert(id.clone(), (name.clone(), String::new()));
-                Answer::ok(&format!(r#""playlist":{}"#, one(&id, &name, "")))
+                let (id, new) =
+                    (format!("p{}", *lock(&made)), List { name: field("name"), owner: user, ..List::default() });
+                lists.insert(id.clone(), new.clone());
+                Answer::ok(&format!(r#""playlist":{}"#, one(&id, &new, true)))
             }
-            "updatePlaylist" => match lists.get_mut(&field("playlistId")) {
-                Some((_, comment)) => {
-                    *comment = field("comment");
+            "updatePlaylist" => match lists.get_mut(&field("playlistId")).filter(|l| l.owner == user) {
+                Some(l) => {
+                    if a.field("comment").is_some() {
+                        l.comment = field("comment");
+                    }
+                    l.public = a.field("public").map_or(l.public, |p| p == "true");
                     Answer::ok("")
                 }
                 None => Answer::refused(70, "Not there"),
@@ -57,7 +81,7 @@ async fn server() -> (Server, Lists) {
 
 fn notes(lists: &Lists) -> Vec<OwnNote> {
     let all = lock(lists);
-    all.values().filter(|(n, _)| n == names::QUEUE).filter_map(|(_, c)| OwnNote::from_comment(c)).collect()
+    all.values().filter(|l| l.name == names::QUEUE).filter_map(|l| OwnNote::from_comment(&l.comment)).collect()
 }
 
 fn note_of(lists: &Lists, d: &Device) -> Option<OwnNote> {
@@ -109,8 +133,11 @@ async fn a_device_thats_picked_up_shows_it_and_drives_it() {
     until("a new queue there", || queued(&a) == "uwv" && sounds(&a)).await;
     // Nobody but the two has written anything, one list each, and it's never one that anyone sees.
     assert_eq!(notes(&lists).len(), 2);
+    let theirs: Vec<String> =
+        lock(&lists).iter().filter(|(_, l)| l.name == names::QUEUE).map(|(id, _)| id.clone()).collect();
     let public = server.asked().iter().any(|q| {
-        q.what() == "updatePlaylist" && q.field("public").as_deref() != Some("false") && q.field("public").is_some()
+        let is_one = q.field("playlistId").is_some_and(|id| theirs.contains(&id));
+        q.what() == "updatePlaylist" && is_one && q.field("public").is_some_and(|p| p != "false")
     });
     assert!(!public);
 }
@@ -281,8 +308,8 @@ async fn a_guests_music_that_anyone_may_join_is_nobodys_queue() {
 async fn a_skip_from_two_devices_is_one() {
     let (_server, _lists, a, _b) = two("xyz").await;
     let key = a.queue.shown().queue.current().map(|e| e.key.clone());
-    a.queue.carry_out(ShareOp::Skip { next: true, from: key.clone() });
-    a.queue.carry_out(ShareOp::Skip { next: true, from: key });
+    a.queue.carry_out(ShareOp::Skip { next: true, from: key.clone() }, None);
+    a.queue.carry_out(ShareOp::Skip { next: true, from: key }, None);
     assert_eq!(current(&a), "y");
 }
 

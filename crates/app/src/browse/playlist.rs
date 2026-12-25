@@ -11,6 +11,7 @@ use gtk::{gdk, gio, glib};
 use seidr_core::{
     cover_id,
     load::{Load, Page as Which},
+    picture_card::Card,
     rights::{Kind, Rights},
     route::Route,
     server::{
@@ -37,8 +38,11 @@ use super::{
 use crate::{
     backend, edit,
     page::Page,
+    picture_card,
+    theme::ArtLook,
     widgets::{fit, item::Item, tiles},
     window::Window,
+    wrapped::{self, backdrop::SceneView},
 };
 
 struct PlaylistPage {
@@ -61,6 +65,9 @@ struct PlaylistPage {
     moving: RefCell<Option<Moving>>,
     cancel: gtk::Button,
     done: gtk::Button,
+    /// A Wrapped!'s: the page has the year's look, and the story's had its chance to start by itself.
+    dressed: Cell<bool>,
+    offered: Cell<bool>,
 }
 
 /// Its songs are being put in another order.
@@ -104,6 +111,8 @@ pub fn playlist(window: &Window, id: &str) -> Page {
             moving: RefCell::default(),
             cancel: fit::button(tr!(common_cancel), "window-close-symbolic"),
             done: fit::button(tr!(playlist_done), "object-select-symbolic"),
+            dressed: Cell::default(),
+            offered: Cell::default(),
         }
     });
     this.done.add_css_class("suggested-action");
@@ -174,6 +183,7 @@ impl PlaylistPage {
                 self.list();
             }
             page.loader().ready();
+            self.play_if_new();
         }
     }
 
@@ -272,7 +282,29 @@ impl PlaylistPage {
             Some(own) => vec![own.to_owned()],
             None => cover_id::mosaic(&p.entry, folders.cover(&p.id).or_else(|| p.cover_art.clone()).as_deref()),
         };
-        base.picture(covers, own);
+        let year = wrapped::year_of(&p.id);
+        match (year, wrapped::cover::id(&p.id)) {
+            (Some(year), Some(cover)) => {
+                base.picture(vec![cover], None);
+                base.hero.set_bare(&p.name);
+                self.be_the_year(year);
+            }
+            _ => {
+                let user = || self.base.window.upgrade()?.state().account().map(|a| a.name);
+                let by = p.owner.clone().or_else(user).filter(|o| !o.is_empty());
+                base.offer_picture(Card {
+                    title: p.name.clone(),
+                    line: by.map(|owner| tr!(playlist_by_owner, owner)),
+                    facts: Some(line::dotted([songs.as_str(), &length])).filter(|f| !f.is_empty()),
+                    covers: covers.clone(),
+                    name: p.name.clone(),
+                    top: picture_card::top(&p.entry, None),
+                    ..Card::default()
+                });
+                base.picture(covers, own);
+            }
+        }
+        let own = own.filter(|_| year.is_none());
         let source = Source::new(SourceType::Playlist, &p.id, &p.name);
         base.offer(Source { cover_art: p.cover_art.clone(), ..source }, own);
         if !wrapped && *engine.library.can_star_playlists().borrow() {
@@ -281,6 +313,41 @@ impl PlaylistPage {
         base.set_plays(!plain);
         self.combined.set_state(&(!plain).to_variant());
         self.offer(p, &pictures, folder);
+    }
+
+    /// A Wrapped!'s page: that year's colours, with its ribbons behind the songs, and a way to its story.
+    fn be_the_year(&self, year: i32) {
+        let Some(page) = self.base.page.upgrade().filter(|_| !self.dressed.replace(true)) else { return };
+        page.tinted().snap(Some(ArtLook::wrapped(year)));
+        page.tinted().set_behind(&SceneView::for_page(year));
+        page.title_is(&self.base.hero.cover);
+        let content =
+            adw::ButtonContent::builder().icon_name("seidr-sparkle-symbolic").label(tr!(wrapped_play_story)).build();
+        let story = gtk::Button::builder()
+            .child(&content)
+            .css_classes(["pill", "play-story"])
+            .valign(gtk::Align::Center)
+            .action_name("playlist.story")
+            .build();
+        self.base.hero.buttons.append(&story);
+    }
+
+    fn play_story(&self) {
+        if let Some(w) = wrapped::of(&self.id) {
+            self.with(|window, p| wrapped::open(window, &w, p));
+        }
+    }
+
+    /// A new one plays by itself the first time its page is opened, on any of their devices, even if it's closed at once.
+    fn play_if_new(&self) {
+        let (Some(window), Some(w)) = (self.base.window.upgrade(), wrapped::of(&self.id)) else { return };
+        if self.offered.replace(true) || !wrapped::is_new(&window, &w) {
+            return;
+        }
+        if let Ok(engine) = backend::engine() {
+            engine.synced.watch_wrapped(w.year.into());
+        }
+        self.play_story();
     }
 
     /// What can be done with it, in the page's menu.
@@ -357,6 +424,7 @@ impl PlaylistPage {
             let plain = this.is_plain();
             this.with(|window, p| edit::folders::combine(window, &p.id, plain));
         });
+        action("story", |this| this.play_story());
         action("add", |this| this.with(|window, p| edit::folders::add(window, &p.id, &p.name)));
         action("move", |this| this.with(|window, p| edit::folders::choose(window, &p.id)));
         action("rules", |this| this.with(|window, p| window.open(&Route::SmartRules(p.id.clone()))));
@@ -720,6 +788,17 @@ impl StockPage {
         };
         let mut covers = songs.iter().map(|s| s.cover_art.as_deref());
         let cover = covers.next().flatten().filter(|one| self.which != Stock::Loved && covers.all(|c| c == Some(*one)));
+        if !songs.is_empty() {
+            base.offer_picture(Card {
+                title: title.to_owned(),
+                facts: Some(count.clone()),
+                covers: if self.which == Stock::Loved { vec![] } else { cover_id::mosaic(songs, None) },
+                loved: self.which == Stock::Loved,
+                name: title.to_owned(),
+                top: picture_card::top(songs, None),
+                ..Card::default()
+            });
+        }
         base.offer(Source::new(kind, id, title), cover);
         base.star(Starrable::Stock(self.which));
     }

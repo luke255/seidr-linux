@@ -63,6 +63,11 @@ mod imp {
         /// What other devices call this one, while they can play here or sign it in. None while they can't.
         #[property(get, set, nullable)]
         pub welcomes_as: RefCell<Option<String>>,
+        /// In somebody else's queue, and there only to add to it, as a kid is.
+        #[property(get, set)]
+        pub in_anothers: Cell<bool>,
+        #[property(get, set)]
+        pub only_adds: Cell<bool>,
         #[property(get)]
         pub playing: super::Playing,
     }
@@ -77,6 +82,8 @@ mod imp {
                 keep_awake: Cell::default(),
                 unprotected: Cell::default(),
                 welcomes_as: RefCell::default(),
+                in_anothers: Cell::default(),
+                only_adds: Cell::default(),
                 playing: glib::Object::new(),
             }
         }

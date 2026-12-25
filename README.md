@@ -3,6 +3,9 @@
 A music player for your own [Navidrome](https://www.navidrome.org/) server, for the GNOME desktop. It's the Linux
 sibling of [Seiðr for Android](https://github.com/luke255/seidr).
 
+Every December there's Wrapped!, your year in music, worked out from your own server. Any song, album or playlist can be
+shared as a picture too.
+
 *Seiðr* (Old Norse, a kind of sorcery) is said "SAY-ther": like "safer", with the *th* of "weather" in place of the *f*.
 ASCII spelling: Seidr.
 
@@ -23,8 +26,6 @@ that's Flatpak's job. The only places it will talk to:
   Bluetooth to share a queue with someone nearby;
 - **Google Cast speakers and TVs** on your local network, to list them and when you play on one. They get the music from
   your computer, never your login.
-
-Today's version talks to nothing at all: there's nowhere to sign in yet.
 
 Your password will stay on your computer, in the system keyring. It will go only to your server and, encrypted with a key
 the two agree, to a device you choose to sign in or play on. Signing a device in has you check a code on both screens. A
@@ -81,6 +82,9 @@ Seiðr is free software under the [GNU GPL 3.0](LICENSE). It includes projectM (
 licences lists everything else in it.
 
 ## Credits
+
+The name on shared pictures is set in [Fraunces](https://github.com/undercasetype/Fraunces), by the Fraunces Project Authors,
+under the SIL Open Font License 1.1.
 
 The visualiser stands on two decades of other people's work. Thank you to all of them.
 

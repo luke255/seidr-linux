@@ -12,7 +12,9 @@ use seidr_engine::secrets::Portal;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
-use crate::{accounts, browse, config, connect, downloads, outside, player, state::State, window::Window};
+use crate::{
+    accounts, browse, config, connect, downloads, outside, player, state::State, together, window::Window, wrapped,
+};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -40,6 +42,7 @@ pub fn start(app: &adw::Application) {
     let setup = Setup {
         app_id: config::APP_ID.into(),
         words: Arc::new(connect::words),
+        draw_wrapped: Some(Arc::new(wrapped::cover::still)),
         nearby: cfg!(not(feature = "gallery")),
         ..Setup::new(dirs, config::VERSION, Arc::new(Portal))
     };
@@ -61,6 +64,7 @@ pub fn start(app: &adw::Application) {
     stay_awake(app);
     outside::start(app);
     connect::start(app);
+    together::start(app);
 }
 
 pub fn stop() {

@@ -17,6 +17,8 @@ use seidr_core::connect::volume::{Action, Link, Output};
 use seidr_core::connect::{Handshake, Message, QueueEntry, RemoteOp, State, Takes, VolumeRules, With};
 use seidr_core::queue::Entry;
 use seidr_core::server::{Login, Secret};
+use seidr_core::share::SharedState;
+use seidr_core::share::rules::window;
 use tokio::net::TcpStream;
 use tokio::sync::{Notify, broadcast, mpsc, watch};
 
@@ -166,16 +168,25 @@ impl Connect {
     async fn answer(self: &Arc<Self>, stream: TcpStream) -> Result<(), Trouble> {
         let greet = async {
             let posture = self.settled().await;
-            // Shared queues have none here yet (job C5).
-            let takes = Takes::network(posture.account().cloned(), posture.guests(), Box::new(|_| None));
+            // Whoever's been let into the queue here, by the key they asked with.
+            let sharing = self.sharing();
+            let key_of = move |session: &str| sharing.as_ref()?.key_of(session);
+            let takes = Takes::network(posture.account().cloned(), posture.guests(), Box::new(key_of));
             let handshake = Handshake::answer(takes, self.identity().await.clone(), random());
-            let (mut mouth, mut ear, with) = shake(stream, handshake).await?;
+            shake(stream, handshake).await.map(|line| (line, posture))
+        };
+        let ((mut mouth, mut ear, with), posture) =
+            tokio::time::timeout(HANDSHAKE, greet).await.unwrap_or(Err(Trouble::Late))?;
+        if let With::Share { session } = with {
+            let Some(sharing) = self.sharing() else { return Err(Trouble::Unexpected) };
+            return sharing.serve(&session, mouth, ear).await;
+        }
+        let greet = async {
             let Message::Hello(hello) = ear.next().await? else { return Err(Trouble::Unexpected) };
             mouth.say(&Message::Hello(self.hello(false, false))).await?;
-            Ok((mouth, ear, with, hello, posture))
+            Ok((mouth, ear, hello))
         };
-        let (mut mouth, mut ear, with, hello, posture) =
-            tokio::time::timeout(HANDSHAKE, greet).await.unwrap_or(Err(Trouble::Late))?;
+        let (mut mouth, mut ear, hello) = tokio::time::timeout(HANDSHAKE, greet).await.unwrap_or(Err(Trouble::Late))?;
         let code = match with {
             With::Account => None,
             With::Guest { code, .. } => Some(code),
@@ -324,6 +335,11 @@ impl Connect {
             now.session = Some(Session { id: guest.session, once: guest.once });
             (now.ended, now.idle, now.ending) = (false, false, None);
             self.keep_up(&mut now);
+        }
+        if let Some(sharing) = self.sharing() {
+            // Whoever was in the queue where it last played comes with it.
+            sharing.sweep();
+            sharing.adopt(guest.members);
         }
         // Whether the server's there decides if streams are tried: for this login, not the last one's.
         let kids = login.is_kid().then(|| self.p.kids.clone());
@@ -496,12 +512,30 @@ impl Connect {
                 now.ended = ended;
                 self.be_private(on);
             }
-            RemoteOp::Release { to: _ } => {
+            RemoteOp::Release { to } => {
+                // While there's still a queue to tell them about.
+                if let Some(sharing) = self.sharing() {
+                    sharing.move_to(to.as_deref());
+                }
                 queue.pause();
                 now.ending = Some(deadline(self.p.pace, RELEASED));
             }
-            // It's always ready; and nobody can have joined yet (job C5).
-            RemoteOp::Prepare | RemoteOp::Answer { .. } | RemoteOp::LetGo { .. } => now.ended = ended,
+            RemoteOp::Answer { session, let_in } => {
+                now.ended = ended;
+                if let Some(sharing) = self.sharing() {
+                    sharing.answer(&session, let_in);
+                }
+            }
+            RemoteOp::LetGo { session } => {
+                now.ended = ended;
+                match (self.sharing(), session) {
+                    (Some(sharing), Some(session)) => sharing.take_out(&session),
+                    (Some(sharing), None) => sharing.let_go(),
+                    _ => {}
+                }
+            }
+            // It's always ready.
+            RemoteOp::Prepare => now.ended = ended,
         }
     }
 
@@ -531,7 +565,62 @@ impl Connect {
         }
     }
 
+    /// The same, for a player that may be on another device.
+    pub(crate) fn set_volume_of(&self, player: &dyn Player, volume: i32, step: i32, told: Option<i32>) {
+        // Not while it's borrowed: the player says at once how loud it is then.
+        let steps = player.now().borrow().steps;
+        match steps {
+            Some(s) if !s.only && step == 0 => player.set_volume(f64::from(volume) / f64::from(s.max)),
+            Some(_) if step != 0 => player.press_volume(step > 0),
+            Some(_) => {}
+            None => self.set_own_volume(volume, step, told),
+        }
+    }
+
+    /// The queue that's here as others are told of it, with up to `before` songs before the current one and `after` after.
+    /// `play`: None as it is. None if there's nothing in it.
+    pub(crate) fn shared_state(
+        &self,
+        before: usize,
+        after: usize,
+        play: Option<bool>,
+        ended: bool,
+    ) -> Option<SharedState> {
+        let q = self.p.queue.handed()?;
+        let shown = self.p.queue.shown();
+        let from = q.at.saturating_sub(before);
+        let near: Vec<QueueEntry> =
+            q.entries.iter().skip(from).take(before + after + 1).map(|e| QueueEntry::clone(e)).collect();
+        let (entries, index) = window(&near, q.at - from, before, after);
+        let (volume, max_volume, volume_steps) = match shown.steps {
+            Some(s) => (s.level, s.max, s.only),
+            None => self.own_volume().map_or((0, 0, false), |(level, max)| (level, max, false)),
+        };
+        // The song's own, until the player knows.
+        let said = || q.entries.get(q.at).map_or(0, |e| i64::from(e.duration) * 1000);
+        Some(SharedState {
+            entries: entries.to_vec(),
+            index: i32::try_from(index).unwrap_or(0),
+            position_ms: millis(q.from),
+            at: clock::now_ms(),
+            duration_ms: shown.length.map(millis).filter(|l| *l > 0).unwrap_or_else(said),
+            play: play.unwrap_or(q.play),
+            // Loading comes and goes, and a queue that's only been put back is as good as ready.
+            playback: if ended { ENDED } else { READY },
+            repeat: mode(q.repeat),
+            shuffle: q.shuffle,
+            volume,
+            max_volume,
+            volume_steps,
+        })
+    }
+
     // -- telling them
+
+    /// Something they're told has changed that isn't the queue: who's in it, or asking.
+    pub(crate) fn report_soon(&self) {
+        self.host.news.notify_one();
+    }
 
     /// Follows the queue and the player: what's changed is reported, and the session ends when it's done.
     pub(super) async fn report(self: Arc<Self>) {
@@ -641,6 +730,9 @@ impl Connect {
             shuffle: shown.queue.shuffle,
             volume: volume.unwrap_or(0),
             max_volume: volume.map_or(0, |_| VOLUME_STEPS),
+            // Said even if there's nobody, which says it can be joined.
+            members: self.sharing().map(|s| s.members().borrow().to_vec()),
+            requests: self.sharing().map(|s| s.requests().borrow().to_vec()).unwrap_or_default(),
             ..State::default()
         }
     }

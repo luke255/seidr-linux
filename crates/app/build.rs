@@ -9,7 +9,13 @@ fn main() {
     println!("cargo:rerun-if-env-changed=SEIDR_PROFILE");
     let id = fs::read_to_string("../../data/app-id").expect("data/app-id");
     let devel = env::var("SEIDR_PROFILE").as_deref() != Ok("release");
-    println!("cargo:rustc-env=APP_ID={}{}", id.trim(), if devel { ".Devel" } else { "" });
+    // The one for pictures has its own files and settings.
+    let which = match env::var_os("CARGO_FEATURE_DEMO") {
+        Some(_) => ".Demo",
+        None if devel => ".Devel",
+        None => "",
+    };
+    println!("cargo:rustc-env=APP_ID={}{which}", id.trim());
     println!("cargo:rustc-check-cfg=cfg(devel)");
     if devel {
         println!("cargo:rustc-cfg=devel");

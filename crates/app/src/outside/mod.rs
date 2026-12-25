@@ -81,7 +81,8 @@ pub fn stop() {
     OUTSIDE.with(|o| o.controls.take());
 }
 
-fn refresh() {
+/// What the desktop's told may have changed.
+pub fn refresh() {
     OUTSIDE.with(|o| {
         if let Some(c) = &*o.controls.borrow() {
             c.refresh();

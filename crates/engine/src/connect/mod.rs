@@ -15,6 +15,8 @@ mod host;
 mod near;
 #[cfg(test)]
 mod own_tests;
+#[cfg(test)]
+mod share_tests;
 mod speaker;
 #[cfg(test)]
 mod tests;
@@ -43,6 +45,7 @@ use crate::queue::Queue;
 use crate::scrobbles::Scrobbles;
 use crate::server::Clients;
 use crate::session::{InUse, Who};
+use crate::sharing::Sharing;
 use crate::sound::Sound;
 use crate::synced::Synced;
 use crate::{Boxed, Pace, Task, Worker, clock, lock};
@@ -51,8 +54,8 @@ pub use away::Moved;
 pub use host::Visit;
 use near::{Heard, Near, Scopes};
 pub use wire::Trouble;
-pub(crate) use wire::random;
-use wire::{Ear, Mouth, shake};
+use wire::shake;
+pub(crate) use wire::{Ear, Mouth, random};
 
 /// This install's own, for as long as its data is on this computer.
 const ID: &str = "connect_id";
@@ -137,6 +140,42 @@ pub enum Say {
     },
     /// A login that was sent here won't do.
     NotIn(NotIn),
+    /// About a queue that's shared, with whoever it's about.
+    Share(Share, String),
+}
+
+/// What's said about a queue that's shared.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Share {
+    /// They're in this device's queue now.
+    Joined,
+    /// They've left it.
+    Left,
+    /// This one's in theirs.
+    YouJoined,
+    /// They've stopped sharing it.
+    Ended,
+    /// They've taken this one out of it.
+    Removed,
+    /// Nothing's been heard from them for a while.
+    Lost,
+    /// They said no.
+    Declined,
+    /// They never answered.
+    NoAnswer,
+    /// Nobody could be asked: the server's out of reach.
+    CantReach,
+    /// Their device is offline, and hasn't got that song.
+    NoSignal,
+    NoSignalComputer,
+    /// That song isn't approved.
+    NotApproved,
+    /// It came on for a kid.
+    CleanModeOn,
+    /// A kid may only add songs.
+    OnlyAdd,
+    AlreadyThere,
+    TooMany,
 }
 
 pub type Words = Arc<dyn Fn(&Say) -> String + Send + Sync>;
@@ -289,6 +328,7 @@ pub struct Connect {
     host: host::Host,
     away: away::Away,
     own: OnceLock<Weak<Own>>,
+    sharing: OnceLock<Weak<Sharing>>,
 }
 
 impl Connect {
@@ -325,6 +365,7 @@ impl Connect {
             host: host::Host::default(),
             away: away::Away::default(),
             own: OnceLock::new(),
+            sharing: OnceLock::new(),
         })
     }
 
@@ -347,6 +388,15 @@ impl Connect {
 
     fn own(&self) -> Option<Arc<Own>> {
         self.own.get()?.upgrade()
+    }
+
+    /// The same for queues that are shared.
+    pub(crate) fn shares_with(&self, sharing: &Arc<Sharing>) {
+        _ = self.sharing.set(Arc::downgrade(sharing));
+    }
+
+    fn sharing(&self) -> Option<Arc<Sharing>> {
+        self.sharing.get()?.upgrade()
     }
 
     /// It asks who's there.
@@ -387,7 +437,7 @@ impl Connect {
         self.name.borrow().clone()
     }
 
-    fn words(&self, say: &Say) -> String {
+    pub(crate) fn words(&self, say: &Say) -> String {
         (self.p.words)(say)
     }
 
@@ -724,6 +774,27 @@ impl Connect {
     #[cfg(any(test, feature = "testing"))]
     pub fn meet_speaker(&self, found: Found) {
         self.hear(&self.speakers, Heard::Is(format!("{:?}", found.txt), found, vec![]));
+    }
+
+    /// A line to `device`, whose queue this one's in as `session`, if it's on this network. `key`: what its list on the
+    /// server says is its own. None if it isn't, or won't have it: the server carries on.
+    pub(crate) async fn dial_share(&self, device: &str, session: &str, key: &[u8]) -> Option<(Mouth, Ear)> {
+        let peer = {
+            let found = lock(&self.found);
+            found.values().find_map(|(f, s)| Some(reachable(f.nearby(&self.id).filter(|p| p.id == device)?, s)))?
+        };
+        let dial = async {
+            let stream = self.reach(&peer).await?;
+            let handshake = Handshake::dial_share(session, self.identity().await.clone(), key, random());
+            shake(stream, handshake).await
+        };
+        match tokio::time::timeout(READ, dial).await.unwrap_or(Err(Trouble::Late)) {
+            Ok((mouth, ear, _)) => Some((mouth, ear)),
+            Err(e) => {
+                log::info!("no direct line to the device whose queue it is: {e}");
+                None
+            }
+        }
     }
 
     /// The first of its addresses that answers.

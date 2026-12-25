@@ -14,12 +14,52 @@ use crate::lock;
 use crate::remote::mode;
 use crate::sound::{How, Player, Repeat, Theirs};
 
+/// Whose the queue that's shown is.
+#[derive(Clone, Debug)]
+pub(crate) enum Whose {
+    /// This computer's, sent there from here, so what may be in it is for here to say.
+    Sent,
+    /// Another of this person's devices'.
+    Own,
+    /// Somebody else's, and this person's in it.
+    Theirs(Guest),
+}
+
+/// Someone in somebody else's queue.
+#[derive(Clone)]
+pub(crate) struct Guest {
+    pub user: String,
+    /// A kid: they may only add songs, and take out their own.
+    pub limited: bool,
+    /// Tells them why nothing's happened.
+    pub say: Arc<dyn Fn(CantDo) + Send + Sync>,
+}
+
+impl std::fmt::Debug for Guest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Guest").field("limited", &self.limited).finish_non_exhaustive()
+    }
+}
+
+/// Why a kid's song or press did nothing in somebody else's queue.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum CantDo {
+    OnlyAdd,
+    AlreadyThere,
+    TooMany,
+}
+
 pub(super) struct Away {
     /// This computer's own, and how far into its song it was.
     home: queue::Queue,
     at: f64,
-    /// It was sent there from here, so what may be in it is for here to say.
-    pub sent: bool,
+    pub whose: Whose,
+}
+
+impl Away {
+    pub fn is_sent(&self) -> bool {
+        matches!(self.whose, Whose::Sent)
+    }
 }
 
 /// A queue on its way from one device to another.
@@ -146,17 +186,16 @@ impl Queue {
         })
     }
 
-    /// Shows and drives what `player` plays, which is `theirs`. This computer's own waits, paused. `sent`: it's the same
-    /// one, sent there.
-    pub(crate) fn go_away(&self, player: Arc<dyn Player>, theirs: Theirs, sent: bool) {
+    /// Shows and drives what `player` plays, which is `theirs`. This computer's own waits, paused.
+    pub(crate) fn go_away(&self, player: Arc<dyn Player>, theirs: Theirs, whose: Whose) {
         let mut i = lock(&self.inside);
         if i.away.is_none() {
             let here = self.player();
             here.pause(How::Fade);
             let place = self.place(&i);
             self.save_at(&i, true, place.clone());
-            i.away = Some(Away { home: i.queue.clone(), at: place.map_or(0.0, |p| p.at), sent });
-            if !sent {
+            i.away = Some(Away { home: i.queue.clone(), at: place.map_or(0.0, |p| p.at), whose });
+            if i.away.as_ref().is_some_and(|a| !a.is_sent()) {
                 i.queue = queue::Queue::default();
             }
         }
@@ -166,6 +205,20 @@ impl Queue {
         self.show(&i, &now, true);
         drop(i);
         self.after_theirs();
+    }
+
+    /// Whose guest whoever's here is.
+    pub(super) fn guest(&self) -> Option<Guest> {
+        match &lock(&self.inside).away.as_ref()?.whose {
+            Whose::Theirs(guest) => Some(guest.clone()),
+            _ => None,
+        }
+    }
+
+    /// A kid in somebody else's queue has tried something they can't do there, and is told.
+    pub(super) fn only_adds(&self) -> bool {
+        let kid = self.guest().filter(|g| g.limited);
+        kid.inspect(|g| (g.say)(CantDo::OnlyAdd)).is_some()
     }
 
     pub(crate) fn plays_with(&self, player: &Arc<crate::remote::Remote>) -> bool {
@@ -191,7 +244,7 @@ impl Queue {
     /// Someone may have put songs in it there that may not be.
     fn after_theirs(&self) {
         self.change(|i, player| {
-            let ours = i.away.as_ref().is_some_and(|a| a.sent);
+            let ours = i.away.as_ref().is_some_and(Away::is_sent);
             ((), if ours { self.go_over(i, player) } else { Tell::Nothing })
         });
     }
@@ -205,7 +258,7 @@ impl Queue {
         // One that was sent and comes back is the same queue still, with what's kept out of it to be put back some time.
         if with.is_none() {
             i.queue = away.home;
-        } else if !away.sent {
+        } else if !away.is_sent() {
             i.queue = queue::Queue::default();
             i.client = self.clients.now().ok();
         }
@@ -231,7 +284,7 @@ impl Queue {
             shuffle: Some(handed.shuffle),
             repeat: handed.repeat,
         };
-        self.go_away(player, theirs, true);
+        self.go_away(player, theirs, Whose::Sent);
         self.change(|i, _| ((), self.start_over(i, handed.from, handed.play)));
     }
 
