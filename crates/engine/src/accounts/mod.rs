@@ -8,6 +8,7 @@
 //! person's joins, or it'd show it to the next one.
 
 mod list;
+mod locks;
 #[cfg(test)]
 mod tests;
 
@@ -31,6 +32,8 @@ use crate::task::Worker;
 use crate::{Boxed, http, lock};
 
 use list::List;
+pub use locks::Tried;
+use locks::lock_name;
 
 /// Ask who's listening (`true`): about this computer.
 const ASK_WHO: &str = "ask_who";
@@ -78,7 +81,7 @@ pub enum Stage {
     Picker {
         can_cancel: bool,
     },
-    /// Their code first, then [`Accounts::unlocked`].
+    /// Their code first: [`Accounts::try_code`].
     Code {
         id: AccountId,
         can_cancel: bool,
@@ -157,6 +160,8 @@ pub struct Accounts {
     passwords: Mutex<HashMap<AccountId, Secret>>,
     /// One switch or signing out at a time, from start to finish.
     moving: tokio::sync::Mutex<()>,
+    /// One code or password at a time.
+    trying: tokio::sync::Mutex<()>,
     /// Moves with everything somebody asks for, so an answer to the last thing they asked can't undo it.
     turn: AtomicU64,
     /// When the window went away.
@@ -195,6 +200,7 @@ impl Accounts {
             theirs: Mutex::default(),
             passwords: Mutex::default(),
             moving: tokio::sync::Mutex::default(),
+            trying: tokio::sync::Mutex::default(),
             turn: AtomicU64::new(0),
             away: Mutex::default(),
         });
@@ -415,17 +421,6 @@ impl Accounts {
         let Some(a) = self.account(id) else { return };
         self.turn();
         self.show(Stage::LogIn(Form { url: a.url, username: a.username, back: true, lost: false }));
-    }
-
-    /// `id`'s code was right (or its lock was taken off).
-    pub fn unlocked(self: &Arc<Self>, id: &AccountId) {
-        let (me, turn, id) = (self.clone(), self.turn(), id.clone());
-        self.work.spawn(async move { me.open(id, turn).await }).detach();
-    }
-
-    /// A code has been set for `id`, or taken off. The code itself is a secret, named `lock:<key>`.
-    pub fn set_locked(&self, id: &AccountId, locked: bool) {
-        self.change(id, |a| a.locked = locked);
     }
 
     /// Log in, with nobody in use and everybody still signed in.
@@ -702,7 +697,11 @@ impl Accounts {
         self.show(Stage::App);
         if let Some(who) = self.who(&id) {
             let me = self.clone();
-            self.work.spawn(async move { me.start_reporting(&who).await }).detach();
+            let after = async move {
+                me.drop_a_lost_lock(&account).await;
+                me.start_reporting(&who).await;
+            };
+            self.work.spawn(after).detach();
         }
         Ok(())
     }
@@ -745,14 +744,8 @@ impl Accounts {
     pub fn sign_out(self: &Arc<Self>, id: &AccountId) -> crate::Task<()> {
         let (me, id) = (self.clone(), id.clone());
         self.turn();
-        let (done, out) = tokio::sync::oneshot::channel();
-        self.work
-            .spawn(async move {
-                me.let_go(&id).await;
-                let _ = done.send(());
-            })
-            .detach();
-        self.work.spawn(async move { drop(out.await) })
+        let out = self.work.to_the_end(async move { me.let_go(&id).await });
+        self.work.spawn(async move { _ = out.await })
     }
 
     async fn let_go(self: Arc<Self>, id: &AccountId) {
@@ -780,7 +773,7 @@ impl Accounts {
         }
         for a in &going {
             lock(&self.passwords).remove(&a.id);
-            for name in [login_name(&a.id), format!("lock:{}", a.id.key())] {
+            for name in [login_name(&a.id), lock_name(&a.id)] {
                 self.secrets.remove(&name).await;
             }
             for t in self.theirs() {

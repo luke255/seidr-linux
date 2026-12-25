@@ -509,6 +509,7 @@ fn person(kind: Kind, name: &str) -> Account {
         server: Some("music.example.org".into()),
         kind,
         picture: (kind == Kind::GrownUp).then(|| cover(9)).flatten(),
+        colour: seidr_core::palette::Choice::Violet,
     }
 }
 

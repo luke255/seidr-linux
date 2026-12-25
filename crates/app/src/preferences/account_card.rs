@@ -2,10 +2,12 @@
 
 use adw::prelude::*;
 use gtk::{glib, pango};
+use seidr_core::palette::Choice;
 use seidr_i18n::tr;
 
 use crate::{
     state::{Account, Kind, State},
+    widgets::avatar,
     window::Window,
 };
 
@@ -23,7 +25,7 @@ pub fn new(window: &Window) -> gtk::Box {
     let line = |classes: &[&str]| {
         gtk::Label::builder().xalign(0.0).ellipsize(pango::EllipsizeMode::End).css_classes(classes.to_vec()).build()
     };
-    let avatar = adw::Avatar::new(52, None, true);
+    let picture = avatar::new(52);
     let (name, host) = (line(&["title-3"]), line(&["dimmed"]));
     let dot = gtk::Box::builder()
         .css_classes(["dot"])
@@ -38,7 +40,7 @@ pub fn new(window: &Window) -> gtk::Box {
     words.append(&name);
     words.append(&where_);
     let top = gtk::Box::builder().spacing(12).build();
-    top.append(&avatar);
+    top.append(&picture);
     top.append(&words);
 
     let sign_in = gtk::Button::builder()
@@ -76,8 +78,12 @@ pub fn new(window: &Window) -> gtk::Box {
             let account = state.account();
             let who = account.as_ref().map_or(tr!(settings_not_signed_in), |a| a.name.as_str());
             name.set_label(who);
-            avatar.set_text(account.as_ref().map(|a| a.name.as_str()));
-            avatar.set_custom_image(account.as_ref().and_then(|a| a.picture.as_ref()));
+            avatar::show(
+                &picture,
+                account.as_ref().map_or("", |a| a.name.as_str()),
+                account.as_ref().map_or(Choice::FALLBACK, |a| a.colour),
+                account.as_ref().and_then(|a| a.picture.as_ref()),
+            );
             host.set_label(&account.as_ref().map_or_else(|| tr!(settings_not_connected).to_owned(), server));
             // A guest only listens here; letting devices in is for whoever's account this is under.
             sign_in.set_visible(account.as_ref().is_some_and(|a| a.kind != Kind::Guest));

@@ -4,6 +4,7 @@
 use std::cell::{Cell, RefCell};
 
 use gtk::{gdk, glib, glib::prelude::*, glib::subclass::prelude::*};
+use seidr_core::palette::Choice;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -24,6 +25,8 @@ pub struct Account {
     pub server: Option<String>,
     pub kind: Kind,
     pub picture: Option<gdk::Paintable>,
+    /// Behind the initial that stands in for one.
+    pub colour: Choice,
 }
 
 mod imp {

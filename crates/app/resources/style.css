@@ -116,6 +116,17 @@ button.face .plus > * {
   background: color-mix(in srgb, currentColor 10%, transparent);
   color: color-mix(in srgb, currentColor 65%, transparent);
 }
+.initial > * { background-image: none; font-weight: bold; }
+/* A code. */
+.code-dots { min-height: 14px; }
+.code-dot { min-width: 10px; min-height: 10px; border-radius: 9999px; border: 2px solid var(--outline-color); }
+.code-dot.in { background-color: var(--accent-color); border-color: var(--accent-color); }
+.code-dots.error .code-dot { border-color: var(--error-color); }
+.code-dots.error .code-dot.in { background-color: var(--error-color); }
+.code-pad:focus { outline: none; }
+.code-pad.off { opacity: 0.4; }
+.code-key { font-size: 1.6em; font-weight: normal; }
+.asking { padding: 24px; }
 .ready-pill {
   padding: 6px 14px;
   border-radius: 9999px;

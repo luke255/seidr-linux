@@ -6,6 +6,7 @@ use gtk::{gdk, glib};
 use seidr_core::palette::{Argb, Choice, Look, Mode, look_for_key};
 
 use super::css;
+use crate::widgets::avatar;
 
 /// What's fixed: how the theme's own widgets are laid out.
 const LAYOUT: &str = "
@@ -142,7 +143,7 @@ impl Theme {
             return;
         }
         if let Some(provider) = self.imp().provider.get() {
-            provider.load_from_string(&css::rule(":root", &look));
+            provider.load_from_string(&(css::rule(":root", &look) + &avatar::styles(look.mode)));
         }
         self.emit_by_name::<()>("changed", &[]);
     }

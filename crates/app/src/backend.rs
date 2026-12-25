@@ -107,6 +107,10 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
                 let covered = w.application().is_some_and(|app| app.is_screensaver_active());
                 if looking {
                     e.accounts.came();
+                    #[cfg(not(feature = "gallery"))]
+                    if let Some(window) = w.downcast_ref() {
+                        accounts::draw(window);
+                    }
                 } else if !covered {
                     e.accounts.went();
                 }

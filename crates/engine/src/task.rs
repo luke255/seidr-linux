@@ -63,6 +63,16 @@ impl Worker {
         Task(Some(self.0.spawn(work)))
     }
 
+    /// Begun at once, and finished even if nobody waits for it. None: it was stopped with the engine.
+    pub fn to_the_end<T: Send + 'static, F: Future<Output = T> + Send + 'static>(
+        &self,
+        work: F,
+    ) -> impl Future<Output = Option<T>> + Send + use<T, F> {
+        let (done, out) = tokio::sync::oneshot::channel();
+        self.spawn(async move { drop(done.send(work.await)) }).detach();
+        async move { out.await.ok() }
+    }
+
     /// For what waits on a disk or a slow sum. It can't be cancelled once it's begun.
     pub fn blocking<T: Send + 'static>(&self, work: impl FnOnce() -> T + Send + 'static) -> Task<T> {
         Task(Some(self.0.spawn_blocking(work)))
