@@ -279,7 +279,7 @@ impl Page {
                 .css_classes(["title-4", "part-heading"])
                 .accessible_role(gtk::AccessibleRole::Heading)
                 .build();
-            let clear = gtk::Button::builder().label(tr!(queue_clear)).valign(gtk::Align::Center).build();
+            let clear = gtk::Button::builder().label(tr!(queue_clear)).valign(gtk::Align::End).build();
             clear.add_css_class("flat");
             clear.connect_clicked(|_| edit(|q| q.clear_added()));
             let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
@@ -459,14 +459,31 @@ impl Page {
         None
     }
 
-    /// The last one played, with what's on just under it, and the keyboard on that.
-    fn to_the_song(&self) {
-        let Some(at) = self.queue.borrow().current().and_then(|e| self.row_number(&e.key)) else { return };
-        let last = self.count().saturating_sub(1);
-        // Coming up from below puts it at the top.
-        self.view.scroll_to(last, gtk::ListScrollFlags::NONE, None);
-        self.view.scroll_to(at.saturating_sub(1), gtk::ListScrollFlags::NONE, None);
-        self.view.scroll_to(at, gtk::ListScrollFlags::FOCUS, None);
+    /// The last one played, with what's on just under it, and the keyboard on that. The list has to have its rows first,
+    /// and then to have moved.
+    fn to_the_song(self: &Rc<Self>) {
+        let (weak, frames) = (Rc::downgrade(self), Cell::new(0));
+        self.view.add_tick_callback(move |view, _| {
+            let Some(page) = weak.upgrade() else { return glib::ControlFlow::Break };
+            let at = page.queue.borrow().current().and_then(|e| page.row_number(&e.key));
+            let Some(at) = at else { return glib::ControlFlow::Break };
+            frames.set(frames.get() + 1);
+            match frames.get() {
+                1 => {
+                    // Coming up from below puts it at the top.
+                    view.scroll_to(page.count().saturating_sub(1), gtk::ListScrollFlags::NONE, None);
+                    return glib::ControlFlow::Continue;
+                }
+                2 => {
+                    view.scroll_to(at.saturating_sub(1), gtk::ListScrollFlags::NONE, None);
+                    return glib::ControlFlow::Continue;
+                }
+                3 => return glib::ControlFlow::Continue,
+                _ => {}
+            }
+            view.scroll_to(at, gtk::ListScrollFlags::FOCUS, None);
+            glib::ControlFlow::Break
+        });
     }
 
     fn remove(&self, key: &str) {

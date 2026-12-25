@@ -272,7 +272,10 @@ fn show_what_search_finds(dialog: &adw::PreferencesDialog, state: &State, advanc
         }
     }
     let mut found = vec![];
-    lists(dialog.upcast_ref(), &mut found);
+    // It's in the dialog itself only once that's on screen.
+    if let Some(inside) = dialog.child() {
+        lists(&inside, &mut found);
+    }
     for list in found {
         let (state, advanced) = (state.downgrade(), advanced.clone());
         list.connect_row_activated(move |_, pressed| {
@@ -283,8 +286,15 @@ fn show_what_search_finds(dialog: &adw::PreferencesDialog, state: &State, advanc
             };
             if let (Some(row), Some(state)) = (advanced.iter().find(named).cloned(), state.upgrade()) {
                 state.set_advanced(true);
-                glib::idle_add_local_once(move || {
+                // Once it has its place, to scroll to.
+                let frames = std::cell::Cell::new(0);
+                row.add_tick_callback(move |row, _| {
+                    frames.set(frames.get() + 1);
+                    if frames.get() < 3 {
+                        return glib::ControlFlow::Continue;
+                    }
                     row.grab_focus();
+                    glib::ControlFlow::Break
                 });
             }
         });
