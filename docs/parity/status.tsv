@@ -974,7 +974,7 @@ SMT-102	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits
 SMT-103	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-104	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-105	built	B6-reports	reports.rs: the block asks who is in use, and isn't for a visitor. Untested until C1 plays for one
-ACC-028	blocked	check-logins	Keys get past a code. Locked, 5 min minimised or restarted: at the code page Ctrl+Right plays the queue aloud (then MPRIS shows and controls it), Ctrl+L stars a song, Ctrl+N makes a playlist, Ctrl+Shift+K turns clean mode off; Ctrl+N on the picker too. outside/mod.rs attend and love, window.rs look_open
+ACC-028	blocked	B7-settings	Fixed in 496006c, to be checked again. At the code page and the picker Ctrl+Right, L, N, comma do nothing now (the build before played and loved); after the PIN they work
 ACC-136	checked	check-logins	As the kid over D-Bus: the desktop's search gave no album, playlist or song outside the lists; ActivateResult with an unapproved album's or alice's private playlist's id, and --play of five unapproved names, played and asked for nothing; Björn's Party played its approved songs only
 ACC-104	checked	check-logins	Changed Approved while every getPlaylist got a 500, then was cut in half: the kid's old rules stood for two minutes; the server well again, the new ones came within a minute
 ACC-108	checked	check-logins	Morning Mix downloaded as the kid: 2 files, the 2 approved. Un-approving one and approving another while the server failed changed nothing; once well, one file went and the other came
@@ -983,7 +983,7 @@ ACC-114	checked	check-logins	Home as the kid: own and shared playlists only, non
 ACC-100	checked	check-logins	Kid's saved lists cut in half on disk and the server refusing: Home empty of albums and songs, with the note; nothing played
 ACC-105	checked	check-logins	An unapproved song's id written into the kid's saved queue, restart with the server gone: not in the queue, Next silent
 ACC-101	checked	check-logins	alice to kid while every reply took 2.5 s and her Library was loading: ten looks over 6 s showed only the kid's own shelves
-ACC-018	blocked	check-logins	Choosing a face can crash the app: kid to guest died with SIGSEGV twice, within 2 rounds of alice, kid, guest. browse/library.rs show_shared hides a header button whose AdwHeaderBar has gone
+ACC-018	blocked	B7-settings	Fixed in 3d6e12b, to be checked again. A Library page never went (its actions held it): now 27 switches round alice, kid, guest with no crash or critical
 ACC-125	checked	check-logins	The guest's Home: others' shared playlists under Playlists, filtered shelves, no Loved, Anthems, Hot, Starred or Shared
 ACC-124	checked	check-logins	As the guest: a song's menu has only the queue, album, artist and sleep timer; Ctrl+L says read-only, Ctrl+N, F2 and Ctrl+Shift+K do nothing; nothing written but the play
 ACC-171	checked	check-logins	Björn, a grown-up here with 25 songs queued, added by alice as her kid: no question, his queue came back with its one approved song, unapproved albums gone from Home
