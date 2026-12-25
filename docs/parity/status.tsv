@@ -1225,7 +1225,7 @@ SMT-133	checked	check-files	Drive: a folder made from Move to folder, then share
 SMT-139	checked	check-files	Drive: a folder made from Move to folder, then shared: its playlist too. Stopping sharing not tried
 SMT-140	checked	check-files	Drive: folder deleted, server gone before the names, kill -9: all five playlists kept, renamed at the next start
 SMT-141	checked	check-files	Drive: the only one in a shared folder deleted: folder went, Undo brought both. If another device had added one, the folder stays, but Undo makes a second folder beside it
-SYN-160	blocked	check-files	fixed in 3e29687, to be checked again. Was: Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
+SYN-160	built	recheck	Fixed in 3e29687
 ACC-018	checked	recheck	Drive: 13 switches round Björn, alice and kid, a page open in each of three tabs, on top of 10 or so others: no crash, no critical. After 5 minutes away, picking yourself still asks for the code
 ACC-028	checked	recheck	Drive: every shortcut in shortcuts.rs but close and quit at the code page and the picker after a restart, and at the code page after 5 min 20 s minimised with music on: only the menu, the shortcuts list and Back did anything; music, loves, settings and requests unmoved. After the PIN they work
 SYN-116	checked	recheck	Drive: 16 real kill -9 at choosing and moving, both ways between two disks, from as the folder's made to half-way through the songs: 200 of 200 songs there each time, and all moved after the restart. A disk too small not tried
@@ -1256,3 +1256,4 @@ ACC-161	checked	recheck	Drive: both ways
 ACC-162	checked	recheck	Drive: both ways
 ACC-164	checked	recheck	Drive: both ways, one playlist
 ACC-169	checked	recheck	Drive: signed out in the middle of a write and with one never sent: server's lists whole, and back on signing in. A write under way at sign-out leaves a few of their settings on this computer
+SYN-160	checked	recheck	Drive, no keyring: offline alice played a song, added one, removed one and switched Download on; Björn in use, restarted, online. The pass 45 min after the start sent all of it as her (his count unmoved) and filled in her download, whose songs were here already
