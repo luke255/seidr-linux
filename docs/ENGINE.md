@@ -30,7 +30,19 @@ before anybody else is in use, to `arrive`, and to `forget` when they sign out. 
 keeps passwords, codes (`lock:<account key>`) and keys by name, in a file only the desktop's keyring can open, or with none in a private plain one.
 
 `accounts.set_lock`, `try_code` and `try_password` are the locks. `engine.avatars` keeps a copy of each account's picture, from its `Seidr: Profile`
-list, and `faces()` has everybody's; it's brought up to date by `Theirs::refresh`, along with the name.
+list, and `faces()` has everybody's; it's brought up to date by `Theirs::refresh`, along with the name and their settings.
+
+## Settings that follow a person
+
+`engine.synced` keeps what someone chooses in the comments of their `Seidr: Profile` and `Seidr: Settings` lists; the format and who wins
+are `core::synced`'s. **You only save the setting** with `prefs.set(Store::Portable, &db::own(…), …)`: it's compared with the copy last
+seen, sent 1.5 s later, and kept till it could be. A new one that's to be synced goes in `SWITCHES` or `WORDS` there, and nothing else does.
+
+- Write a switch as `true` or `false`, and only when it's pressed: a value that's there is a choice. Never write a default.
+- One that's changed as a whole (a list in JSON) goes through `prefs.edit`, or two changes at once lose one.
+- `news()`: something was changed by another device. What shows a setting follows it, or `choices`, `library` and `plays`.
+- **Whoever writes in either list takes `synced.turn(id)` first** and reads the listing again after that, as the picture does.
+- Never over a read that failed, or a newer format's comment. The guest's are left alone. `to_say()` and `heard()` are for Connect.
 
 ## Pages use the library
 
@@ -178,6 +190,12 @@ changed. `listed` and `seen` are for playlist history: only what the server itse
 
 `engine.prefs` is a small table in the database: `Portable` (would suit another computer) and `Device` (wouldn't). Secrets go in neither.
 Copied to another computer, `Device` and the accounts are dropped at the first start there.
+
+## The log
+
+`log::warn!` and `info!` go to a file of our own (`logbook`), for Share a log, and so do the toolkit's warnings and a crash. Passwords and tokens
+are taken out on the way in, the rest when it's shown (`core::log_export`). Whoever learns other names (devices, visitors) gives them to
+`shared_log`'s `known`.
 
 ## Clocks
 

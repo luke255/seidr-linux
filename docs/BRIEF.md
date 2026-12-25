@@ -54,7 +54,7 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 - Read `docs/parity/audit/android-bugs.md` for your area first and don't copy those bugs. Found another in Android's code? Add it
   there, with the file, and say whether you only read it or saw it happen.
 - `scripts/check.sh` passes before you finish, with `CARGO_TARGET_DIR` your worktree's own.
-- New visible text: `tr!`, translated into all 25 languages. New crates: say why, then `build-aux/cargo-sources.py`.
+- New visible text: `tr!`, translated into all 25 languages. New crates: say why, then `build-aux/cargo-sources.py` and `build-aux/licences.py`.
 
 **Checking a job's rows**
 - You didn't build it, and you're trying to prove it wrong. Read the row, then Android's source, then run the row's check in the

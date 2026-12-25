@@ -30,7 +30,7 @@ SET-152	blocked	F1-skeleton	Publishing waits for DECISIONS #1, and scripts/relea
 LIB-229	blocked	check-F1	Had no line in this file. No projectM binding in crates/, only the prototype in prototypes/projectm: either F1 builds it or jobs.tsv gives it to D2
 SET-145	blocked	check-F1	Had no line in this file. No `demo` cargo feature or id exists; what it would fix in place (position, devices, shuffle) isn't built yet
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
-LIB-203	blocked	A2-accounts	Waiting for B7 (the phone following). Done: all 18, kept per person, Red when signed out (driver)
+LIB-203	built	B7-settings	All 18, per person, Red when signed out; followed another device both ways in the drive
 LIB-204	built	A2-accounts	GNOME's accent to green and back in the app itself (driver)
 LIB-207	built	A4-colours	core palette tests every_choice_can_be_read and the_choices_are_androids_to_the_bit: 16 choices x 36 roles equal to Android's own Palette.kt run on a JVM
 LIB-208	built	A4-colours	core palette tests red_art_gets_red_not_salmon, the_choices_are_androids_to_the_bit
@@ -47,10 +47,10 @@ LIB-220	built	A4-colours	core palette tests vivid_foreground_is_the_accent, port
 LIB-221	built	A4-colours	core palette tests faces_dont_take_both_colours, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-222	built	A4-colours	core palette tests two_muted_colours_use_both, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-223	built	A4-colours	core palette tests dark_art_gives_darker_wash, art_schemes_stay_readable, muted_art_gets_muted_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
-SET-011	blocked	A2-accounts	Waiting for B7 (sync). Done: kept per person
+SET-011	built	B7-settings	Per person and synced, driven both ways
 SET-012	built	A2-accounts	in Settings; the keyboard tried in the gallery
 SET-013	built	A2-accounts	follows GNOME with System chosen, kept as system (driver); no accent seen in the gallery
-SET-014	blocked	A4-colours	Waiting for Preferences and settings sync (B7)
+SET-014	built	B7-settings	The row, driven: keeps its own, and gets the shared one back
 LIB-001	built	A1-client	engine server/tests.rs signs_every_request_afresh_under_a_path, with_nobody_signed_in_nothing_is_asked
 LIB-002	built	A1-client	The same test under /music/; core call.rs; native addresses in native_writes
 LIB-003	built	A1-client	engine server/tests.rs writes_are_forms_and_as_long_as_they_like; tests/navidrome.rs (real 0.66.0) edits_a_playlist reorders 2,000 songs in one POST
@@ -92,7 +92,7 @@ LIB-041	blocked	A1-client	Waiting for C3, C5 and C4 to add their Hooks. Done: th
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
-LIB-232	blocked	A1-client	Waiting for an LMS to try, and B7, C3, C4 and C5, which write the notes it drops. Done: its web page for an API means not Navidrome, and a missing comment is None, never empty; replies written by hand
+LIB-232	blocked	B7-settings	Waiting for an LMS to try, and C3, C4 and C5, which write the notes it drops. Done: its web page for an API means not Navidrome; settings are written once and then left alone (synced/tests.rs)
 SET-074	built	A1-client	engine tests.rs a_restart_keeps_an_accounts_and_drops_a_visitors: same cover address after a restart
 SET-088	built	A1-client	engine tests.rs ten_asks_during_a_slow_ping_make_one_more
 SET-090	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back; hidden session: back within 32 s
@@ -120,7 +120,7 @@ LIB-063	built	A2-accounts	on album, artist and playlist pages (A5), where the se
 LIB-065	blocked	A1-library	Waiting for B5's history to add its Hook. Done: Hook::listed and seen, only for what the server itself said; library/tests.rs history_hears_of_what_the_server_says_and_nothing_else
 LIB-066	built	A1-library	library.search, never kept (server/screens.rs); library/tests.rs searches_and_an_artists_best_known and a_kids_lists_are_as_long_as_anybodys; real Navidrome, the_library
 LIB-067	built	A1-library	library.top_songs; library/tests.rs searches_and_an_artists_best_known: ten by name, and a failure gives none
-LIB-068	blocked	A2-accounts	Waiting for B7 to bring devices together with take. Done: recorded by everything that plays one
+LIB-068	built	B7-settings	Recorded by everything that plays one; brought together play by play (synced/tests.rs)
 LIB-069	built	A1-library	Left out on purpose: DECISIONS #13
 SET-097	built	A2-accounts	http://8.8.8.8 asks at Log in (driver); addresses in core tests
 SET-103	built	A2-accounts	a song removed, scanned, put back: the open album follows each time (driver); evenly.rs listens for ReplayGain
@@ -172,7 +172,7 @@ SET-005	built	A2-accounts	the dot turns grey with the server gone, host unchange
 SET-006	built	B6-kids	driver on nd.py: the card says Kid's account, and Guest account
 SET-008	blocked	A2-accounts	Waiting for C1 (Sign in a device). Done: Sign out and its question
 SET-009	built	A4-shell	gallery in the driver: switched on with everything above growing: it stays in view with the keyboard on it
-SET-010	blocked	A2-accounts	Waiting for B7 (sync). Done: the switch, kept per person
+SET-010	built	B7-settings	Per person and synced, driven both ways
 SET-015	built	A4-shell	as LIB-202; the picker is in Settings, Appearance
 SET-091	built	A2-accounts	as ACC-011
 SET-095	built	A3-plays	As PLY-088
@@ -240,13 +240,13 @@ ACC-003	built	A2-accounts	core accounts.rs tests, owned_by; accounts/tests.rs si
 ACC-008	blocked	A2-accounts	Waiting for C1 and C4 to join the Theirs hook. Done: order, queue, live events, token and caches, tested
 ACC-011	built	A2-accounts	an album open and a search typed, then another person: Home, Back reaches neither, Search empty (driver)
 ACC-012	built	A2-accounts	Björn and alice each find their own song paused where it was (driver); queue files go at sign-out
-ACC-013	blocked	A2-accounts	Waiting for B7 for the rest of the list. Done: colour, Advanced, orders and lyrics look-up are each person's own
+ACC-013	built	B7-settings	Each kept by account; colour, Advanced, orders, grid, hide switches and look-up now follow the person
 ACC-014	built	A2-accounts	driver: picker at 1280 and 360, light and dark, German at 200%
 ACC-015	built	A2-accounts	core accounts.rs tests: shown
 ACC-016	built	A2-accounts	driver: focus on whoever is in use, ring and 108%
 ACC-017	built	A2-accounts	padlock on alice's face only, read out as Locked (driver)
 ACC-019	built	A2-accounts	Back from the code, Someone else and the faces (driver)
-ACC-020	blocked	A2-accounts	Waiting for B7 (synced settings). Done: names and pictures
+ACC-020	built	B7-settings	Theirs::refresh brings settings with name and picture; synced/tests.rs
 ACC-021	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
 ACC-022	blocked	A2-accounts	Waiting for C1. Done: make_way and visitor_left, tested
 ACC-023	built	A2-accounts	driver: address filled in, name empty, Escape back to the picker, nobody signed out
@@ -281,11 +281,11 @@ ACC-170	built	B6-kids	stdin.rs: add-kid signs in as one, now that such logins op
 LIB-226	built	A2-accounts	driver: on Log in, light, dark and 200%
 SET-007	built	A2-accounts	driver: red line on the account card without a keyring, gone with one
 SET-044	built	A2-accounts	As ACC-027
-SET-067	blocked	A2-accounts	Waiting for B7 for wifi_only, replay_gain, save_mobile_data and auto_update. Done: two stores, tested
+SET-067	built	B7-settings	Two stores, tested; Wi-Fi only, even out, save data and the rest are in device
 SET-068	built	A2-accounts	As ACC-075
 SET-069	built	A2-accounts	accounts/tests.rs; driver
 SET-070	built	A2-accounts	accounts/tests.rs; accounts/mod.rs wear: colour and Advanced before the name; nothing kept with nobody in use
-SET-071	blocked	A2-accounts	Waiting for B7
+SET-071	built	B7-settings	synced/tests.rs: wrong kinds and unknown names, null is the default, nothing sent that wasn't chosen
 SET-072	built	A2-accounts	As ACC-073
 SET-073	built	A2-accounts	As ACC-038
 SET-075	built	A2-accounts	Dropped: no migration code
@@ -495,17 +495,17 @@ PLY-161	blocked	A6-player	Waiting for C1: a queue taken up from another device
 SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
 SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
 SET-030	blocked	A3-plays	Waiting for the one queue on all devices (C1): nothing to switch yet
-SET-034	built	A3-plays	Flatpak in the drive: once refused, Play in the background says why and where to allow it; allowed again, it goes back. No link: a Flatpak has no way to open that page
+SET-034	built	A3-plays	Flatpak in the drive: once refused, Play in the background says why and where to allow it; allowed again, it goes back. With a button to GNOME Settings (SET-077)
 SET-035	built	A3-plays	No question of our own: it's the portal's, SET-036
 SET-036	built	A3-plays	Flatpak in the drive: asked at closing with the reason, 'Playing <song>' set; refused, the music stops and it quits
 SET-064	built	A3-plays	Kept by the queue (A3-queue's tests); drive: Shuffle and LoopStatus over MPRIS
-SET-049	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, and the row in Settings → Library behind Advanced
-SET-057	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
-SET-058	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
-SET-059	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
-SET-060	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
+SET-049	built	B7-settings	Per person and synced (synced/tests.rs); the row in Library
+SET-057	built	B7-settings	Per person and synced (synced/tests.rs)
+SET-058	built	B7-settings	Per person and synced (synced/tests.rs)
+SET-059	built	B7-settings	Per person and synced (the same list of words)
+SET-060	built	B7-settings	Per person and synced; grid from another device in the drive
 SET-061	built	A5-pages	engine choices.rs, one set per account; grid, order and recent searches came back after a restart in the driver
-SET-062	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
+SET-062	built	B7-settings	Per person and synced, playlist by playlist (synced/tests.rs)
 SET-063	built	A5-pages	engine choices.rs, one set per account; grid, order and recent searches came back after a restart in the driver
 SET-137	built	A5-pages	Library's artists by Name in Swedish: Åsa Öberg after Various Artists; in English beside A
 PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it. Swipe down and flick: sheets.rs
@@ -581,17 +581,17 @@ PLY-164	blocked	A6-player	Waiting for C1
 PLY-165	built	A6-player	driver: Play, and Now playing's row; back to the bar on closing
 PLY-166	blocked	A6-player	Waiting for D2. Done: now_playing/lines.rs Lines::new(.., false) only follows
 SET-028	built	A6-player	driver: switch, kept, behind Advanced; settings search finds and shows it
-SET-050	blocked	A6-player	Waiting for B7 (settings sync). Done: per person, behind Advanced
+SET-050	built	B7-settings	Per person, synced, behind Advanced; the row follows
 SET-087	built	A6-player	backend.rs watches ScreenSaver, 3 s; not tried with a real one
 SET-143	blocked	A6-player	Waiting for C2
 ACC-004	built	B2-downloads	refresh after each pass, seen in the server's log
 ACC-005	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 ACC-006	built	B2-downloads	downloads compared through Theirs::downloads; a second address not driven
 ACC-007	built	B2-downloads	folders.rs, music/<pool>/; a second server not driven
-ACC-009	blocked	B6-kids	Waiting for B7 (synced settings), C1 and D3. Done: the hook, live events, lists, queue, sync, lyrics timing, kids' rules, clean mode and reports
+ACC-009	blocked	B7-settings	Waiting for C1 and D3. Done: the hook, live events, lists, queue, sync, lyrics timing, kids' rules, clean mode, reports, settings
 ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
 ACC-010	built	B34-playlists	editor/tests.rs: edits stay with the account that made them; passes and downloads too
-ACC-033	blocked	B2-downloads	Waiting for B5, B7 and C1. Done: downloads, claims, edits, plays, lyrics timing, login; driven
+ACC-033	blocked	B7-settings	Waiting for C1 (the Connect key). Done: downloads, claims, edits, plays, lyrics timing, login, driven; settings and what was sent, tested
 LIB-042	built	B6-kids	kids.rs Follow::playlists: a pass for a kid, a refresh for clean mode; driver on nd.py: as SYN-075
 LIB-056	built	B2-downloads	library.warm after each pass; driven offline
 LIB-057	built	B2-downloads	library/tests.rs what_was_seen_is_there_at_once_with_no_server; marks seen
@@ -620,7 +620,7 @@ SET-084	built	B2-downloads	seen: Home at once with the server refusing
 SET-085	blocked	B6-kids	Waiting for C1 (devices) and D2 (presets). Done: reports too
 SET-086	blocked	B2-downloads	Waiting for C1 and C5 (discovery, shared queues). Done: live events stop, music, sync and downloads go on
 SET-098	built	B2-downloads	Covers::set_saved: beside downloads first; driven offline
-SET-101	blocked	B6-kids	Waiting for B7 (settings) and D3 (Wrapped!). Done: own kids' lists and reports too
+SET-101	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: own kids' lists, reports, name, settings and picture
 SET-102	built	B2-downloads	a burst is one ask, and passes follow it; engine tests.rs everything_changed
 SET-128	built	B2-downloads	i18n check: every string in 25 languages
 SET-136	built	B2-downloads	notifications and portal reason go through tr!; seen in English only
@@ -799,7 +799,7 @@ SMT-082	built	B34-playlists	playlist.rs StockPage; driven
 SMT-083	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
 SMT-084	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
 SMT-085	built	B34-playlists	Starrable::Stock; star button on each page
-SMT-086	blocked	B34-playlists	Waiting for B7. Done: the stars' keys and times
+SMT-086	built	B7-settings	synced/tests.rs: star.<key> with its time, null when taken off, unknown keys kept
 SMT-088	built	B34-playlists	cover.rs sign, style.css; light and dark seen
 SMT-089	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: Use as profile picture, when the songs have one cover between them
 SMT-090	built	B6-kids	The library gives the maker the kid's rules, and it fills up from further down (stock_source.rs anthems_are_the_top_fifty: 1 in 4 approved, still 50); filtered again when shown, library/stock.rs. Not tried with a kid who has plays
@@ -940,7 +940,7 @@ ACC-122	built	B6-kids	downloads/shown.rs counts only what a kid may have, and ag
 ACC-123	built	B6-kids	driver on nd.py: added as alice with Guest filled in; goes by the same rules
 ACC-124	built	B6-kids	driver on nd.py: the guest's menu has only Add to queue, Go to album and Go to artist; no star, heart, Download or Sign in a device; Ctrl+L says it's read-only. Editing is off by core's rights (B3)
 ACC-125	built	B6-kids	driver on nd.py: the guest's Home and playlists: only shared ones, no built-in ones, no Starred. Wrapped! is D3's
-ACC-126	blocked	B6-kids	Jobs C3 (Listening now), C4 and C5 (queues), B7 (synced settings). Done: no picture, no lock; plays count as the guest's
+ACC-126	blocked	B7-settings	Jobs C3 (Listening now), C4 and C5 (queues). Done: no picture, no lock; plays count as the guest's; no settings synced (driven: no list made)
 ACC-127	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back; driver on nd.py: Morning Mix down to its two approved songs and back
 ACC-128	built	B6-kids	driver on nd.py: the shield and Ctrl+Shift+K, both ways. Someone else's queue is C5's, other devices C2's
 ACC-129	built	B6-kids	driver on nd.py: banner and pill, light and dark, 360 px, 200 % text
@@ -961,7 +961,7 @@ SMT-107	built	B6-reports	driver on nd.py: the text over the switch. The line abo
 SET-055	built	B6-reports	driver on nd.py: switched off, the three show in Library; library/tests.rs for the hiding, never for a kid
 SMT-106	built	B6-reports	As SET-055
 SET-100	built	B6-reports	reports/tests.rs a_kid_reports_nothing, with the switch stored as on; core shelf hides both kinds of list from a kid whatever is stored
-SET-105	blocked	B6-kids	Job B7 (settings sync, Only on this device) and C4 (One queue). Done: no picture or lock for the guest
+SET-105	blocked	B7-settings	Job C4 (One queue). Done: no picture, lock or Only on this device; a colour of its own made no list (driven)
 SMT-094	built	B6-reports	engine accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on after alice signed in
 SMT-095	built	B6-reports	core reports tests; reports/tests.rs uses "bad: art " as it is
 SMT-096	built	B6-reports	reports/tests.rs one_short_listing_makes_nothing, and three made once
@@ -1002,3 +1002,59 @@ ACC-056	checked	check-logins	Forgot your code? with a wrong password: That's not
 ACC-070	checked	check-logins	After five logins, a lock and restarts, neither a password, token nor signed address in the data or cache folder or any log of the session
 ACC-071	checked	check-logins	No keyring: secrets.json is 0600 in a 0700 folder, and Settings says the login isn't encrypted
 ACC-073	checked	check-logins	Locked keyring at start: Unlock your keyring, still signed in; --play, Ctrl+N and Ctrl+Right did nothing, the download stayed; keyring open again, straight to the code
+ACC-137	built	B7-settings	Driven on the throwaway server: Seidr: Profile public, Seidr: Settings private, made only once something's chosen; an ownerless one is ignored
+ACC-138	built	B7-settings	core synced and vectors/notes; what nd.py's Android-written comments had came back the same, old line kept
+ACC-139	built	B7-settings	synced/tests.rs: two devices change different things at once, and one that's written over puts its own back at the next listing
+ACC-140	built	B7-settings	core's tests, and synced/tests.rs: a clock behind still wins
+ACC-141	built	B7-settings	Driven: björn signed in on a fresh install got green, grid and his star, and nothing was written; synced/tests.rs
+ACC-142	built	B7-settings	Driven: a_setting_from_the_future was still there after changes, a restart and a damaged comment
+ACC-143	built	B7-settings	Driven: a comment with v 2 was left as it was while the colour changed here. By list, so a newer Profile doesn't stop Settings (ACC-n4)
+ACC-144	built	B7-settings	Driven: a damaged line was put right from this computer's copy; core's tests for the earlier versions
+ACC-145	built	B7-settings	Driven: teal chosen offline, quit, started: sent. Getting 503 for the listing: nothing written, sent once it was back. Emptied by hand: written again
+ACC-147	built	B7-settings	Driven: a colour, Advanced and the hide switches set as another device showed within 1 to 2 s, Settings open or not
+ACC-148	built	B7-settings	synced/tests.rs: two of each merged into the oldest, the extra Settings deleted, Profile kept
+ACC-149	built	B7-settings	synced/tests.rs and core: "yes" for a switch changes nothing
+ACC-150	built	B7-settings	Driven both ways: violet, pink and teal from elsewhere, red and green from here
+ACC-151	built	B7-settings	Driven: on, blue stays here and pink arrives nowhere; off again, pink
+ACC-152	built	B7-settings	Driven: a picture saved here while another device wrote a colour: both in the comment. They take turns (Synced::turn)
+ACC-153	built	B7-settings	synced/tests.rs, and björn's grid taken in the drive
+ACC-155	built	B7-settings	synced/tests.rs: the same switch, the same way round
+ACC-156	built	B7-settings	Driven from another device: the pref and the row the other way round (show_kids_playlists)
+ACC-157	built	B7-settings	Driven both ways: Hide the report playlists switches in open Settings within 2 s
+ACC-158	built	B7-settings	synced/tests.rs; the row follows
+ACC-159	built	B7-settings	Driven both ways: rows go and come while Settings is open
+ACC-160	built	B7-settings	synced/tests.rs
+ACC-161	built	B7-settings	synced/tests.rs
+ACC-162	built	B7-settings	synced/tests.rs: through the same list of words
+ACC-163	built	B7-settings	synced/tests.rs
+ACC-164	built	B7-settings	synced/tests.rs: given here, taken back there; a damaged local copy is mended, not sent as emptied
+ACC-165	built	B7-settings	synced/tests.rs, and björn's Loved star shown on Home in the drive
+ACC-167	built	B7-settings	synced/tests.rs: p1 on one, p2 on the other, both on both
+ACC-168	built	B7-settings	synced/tests.rs: only known names are sent. Reporting and clean mode have their own keys, never read here
+ACC-169	built	B7-settings	synced/tests.rs: copies go with the account; the server's lists stay
+SET-066	built	B7-settings	synced/tests.rs: star., wrapped. and played, under Android's names
+SET-076	built	B7-settings	core permission.rs, PermissionRulesTest's five cases. Only the background portal asks here, and it says why itself
+SET-077	built	B7-settings	Flatpak in the drive: refused for good, Run in background opened the real GNOME Settings at Apps; allowed again and back in the window, the words went. Its page for Seiðr itself couldn't be seen there
+SET-078	built	B7-settings	Dropped: no such permission
+SET-079	built	B7-settings	Replaced: no question; the manifest is C5's and D4's (SET-082)
+SET-109	built	B7-settings	Replaced: no row
+SET-111	built	B7-settings	Replaced: no row
+SET-112	built	B7-settings	Replaced: the notes are in the AppStream data
+SET-113	built	B7-settings	Replaced: Flatpak checks. Signing the repository is part of publishing (SET-110)
+SET-114	built	B7-settings	Dropped: no installer code
+SET-115	built	B7-settings	Two real Flatpak builds in the drive: banner, Restart, the new commit runs with the same song at 0:23, paused. The portal looks every 30 minutes, so it can be that late
+SET-120	built	B7-settings	Driven at 360 px: LGPL, GPL and the crates' own, paragraphs whole and selectable
+SET-121	built	B7-settings	Driven: version and build under Advanced, and in About, Troubleshooting. A Flatpak shows its commit; a source build git's, or nothing outside a repository
+SET-123	built	B7-settings	Driven: spinner, then the text; Save and Copy off until then; what's copied is what's shown
+SET-125	built	B7-settings	A real panic from the run before was in it. seidr.log and seidr.old.log, 1 MB each, 4000 lines (logbook.rs)
+SET-127	built	B7-settings	LogExportTest's lines, and home, user, host, D-Bus and Bluetooth; a real log had none of the server, users or home. Song and playlist names stay, and it says so
+ACC-146	blocked	B7-settings	Waiting for C1 (Connect's wire). Done: engine.synced.to_say() gives what to send, 0.3 s after a change and never on starting or switching; heard() takes one in and isn't said back
+ACC-154	blocked	B7-settings	Waiting for C3 (the switch). Done: share_listening is synced, on unless it's switched off
+SET-056	blocked	B7-settings	Waiting for C3 (the switch). Done: kept per person and synced as share_listening
+ACC-166	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: synced.watched() and watch_wrapped(year), which only ever add
+SET-107	blocked	B7-settings	Waiting for C1 (being in Play on). Done: Run in background starts it at login with no window; no widget to start
+SET-110	blocked	B7-settings	Waiting for our Flatpak repository to be published (DECISIONS #1)
+SET-119	blocked	B7-settings	Waiting for D2's projectM, presets and textures, and the public address. Done: Seiðr, GTK, libadwaita, GStreamer and all 387 crates with their own texts, made by build-aux/licences.py and checked against Cargo.lock
+SET-122	blocked	B7-settings	Waiting for the public address: website and issue link. Done: the About window, with troubleshooting details to copy
+SET-124	blocked	B7-settings	Waiting for the public address: Report an issue. Done and driven: Save wrote seidr-log.txt with the same text, cancelling nothing; Copy
+SET-126	blocked	B7-settings	Waiting for C1: 'Playing for a guest'. Done: the rest; with the server hanging it opened after 5 s and said unreachable

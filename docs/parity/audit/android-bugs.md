@@ -128,6 +128,7 @@ relies on that to stop calling `reportPlayback`. So "not Subsonic" needs an erro
 | SET-n4 | `data/Settings.kt:93-151` | A new phone inherits the old one's Wi-Fi only, save data and updates choices | Move them to `device` |
 | SET-n5 | `data/Settings.kt:470-473` | Even out volume can't go back to automatic | A third choice |
 | SET-n8 | `data/LogExport.kt:59-68`, `strings_settings.xml:204-206` | The text lists what's taken out, and that isn't song or playlist names. It does say to read it first | One more sentence |
+| SET-n9 | `data/LogExport.kt:64` | An address at the end of a sentence (`… to 192.168.1.20.`) stays in a shared log: the full stop after it stops the match (read; Linux's test has it) | Only a digit after the stop counts |
 | SYN-n6 | `sync/DownloadIndex.kt:61`, `ui/screens/DownloadsScreen.kt:128-168` | An empty Queue card while another account's songs download | Count only mine |
 | SYN-n7 | `sync/Workers.kt:59,97,121` | A row stuck on "downloading" until Wi-Fi's back | Reset on cancel |
 | WRP-n2 | `ui/wrapped/WrappedStory.kt:206-211`, `playback/StoryMusic.kt:152-172`, `ui/MainScreen.kt:661` | The story's music is cut at 300 ms of a 500 ms fade. The queue does still come back: `close()` runs before `hold(true)` | Fade in 300 ms |

@@ -25,6 +25,9 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
 - **A new page:** a `Route`, and its arm in `screens::page`. A tab's first page: `screens::first`.
 - Actions other jobs add to the window: `play-pause`, `next`, `previous`, `seek` (f64), `who`, `sign-in-device`, `sign-out`.
   Their buttons and shortcuts are there, and off until the action exists.
+- **`win.` actions are gone until somebody's in**, whoever adds them, but for the few in `window.rs`'s `FOR_ANYBODY`. To reach one
+  whether or not they are, `window.own_action(name)`; to take one away for good, `window.drop_action(name)`. What plays or changes
+  something is a `win.` action, never `app.`.
 
 **Before the app** (`accounts/`): the picker, Log in, a lock's code, the keyring's page and "can't start" take the app's place, never cover it.
 `engine.accounts` says which (`Stage`); `accounts::follow` draws it with `Window::show_start`. Still to come there: a visitor's page
@@ -54,6 +57,9 @@ Every page handles **all** of these:
   `Item`s that changed, and splice the store for the rest; never rebuild the list.
 - **Offline:** rows that can't play get `set_available(false)`. The Offline sign is the window's job, and waits a second.
 - **A cover:** `page.tinted().show(look)` gives the page its colours (`theme/mod.rs`). Player bar and side bar keep the theme's.
+
+A page lets go of its actions' closures when it's thrown away, so they may hold it. Anything else of its own that holds it (a signal of
+something that outlives it) has to hold it weakly.
 
 ## Which piece
 
