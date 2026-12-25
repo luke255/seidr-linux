@@ -605,17 +605,20 @@ impl Making for One {
 #[tokio::test]
 async fn built_in_playlists() {
     let mut server = serve(World::new()).await;
-    let rig = settled(&server).await;
+    let rig = rig();
     let l = &rig.engine.library;
+    // Before anyone's in: the engine makes them as soon as somebody is, and not again for half an hour.
     let maker = Arc::new(Maker::new(&["ok", "x"]));
     l.set_stock_maker(maker.clone());
-    l.refresh_stock().await;
+    rig.engine.sign_in_as(Some(alice(&server.url()))).expect("in");
+    settle(&rig.engine).await;
     let stock = l.stock();
     let names = || {
         let mut names: Vec<_> = stock.borrow().keys().copied().collect();
         names.sort();
         names
     };
+    until("they're made", || names().len() == 2).await;
     assert_eq!(names(), [Stock::Anthems, Stock::Hot], "an empty one isn't listed");
     // Out of reach: what was there stays, and it's asked again next time.
     lock(&l.state).stocked = None;

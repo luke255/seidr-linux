@@ -152,6 +152,8 @@ async fn notices_the_server_going_and_coming_back() {
     let mut syncs = e.bus.syncs();
     e.sign_in_as(Some(alice(&server.url()))).expect("in");
     until("a ping on signing in", || server.count("ping") == 1).await;
+    // Its answer's read before the server goes, or it'd count as the server coming back.
+    a_moment().await;
     server.down().await;
     assert!(e.client().expect("in").strict.playlists().await.is_err());
     assert!(!e.status.online());
