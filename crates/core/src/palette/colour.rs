@@ -118,7 +118,7 @@ pub fn max_chroma(l: f64, hue: f64) -> f64 {
 }
 
 /// The first of the greatest, as Kotlin's `maxByOrNull` (Rust's `max_by` gives the last).
-pub(super) fn first_max<T>(items: impl IntoIterator<Item = T>, key: impl Fn(&T) -> f64) -> Option<T> {
+pub(crate) fn first_max<T>(items: impl IntoIterator<Item = T>, key: impl Fn(&T) -> f64) -> Option<T> {
     let mut best: Option<(T, f64)> = None;
     for item in items {
         let k = key(&item);

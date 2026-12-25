@@ -13,7 +13,7 @@
 
 mod art;
 mod choice;
-mod colour;
+pub(crate) mod colour;
 mod look;
 mod sample;
 mod scheme;

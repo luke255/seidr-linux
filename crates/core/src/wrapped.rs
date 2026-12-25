@@ -5,6 +5,9 @@
 //! read, is a Wrapped!; anything else stays an ordinary playlist, so nothing's ever hidden or locked by mistake. In the
 //! stats each field stands alone: a bad one is dropped, and its page with it.
 
+pub mod making;
+pub mod year;
+
 use std::collections::{BTreeMap, HashSet};
 
 use jiff::civil::Date;
