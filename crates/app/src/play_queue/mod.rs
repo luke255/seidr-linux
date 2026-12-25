@@ -97,7 +97,9 @@ struct Page {
     /// What the keyboard's to go to once the list says so.
     wanted: RefCell<Option<String>>,
     started: Cell<bool>,
+    /// Whose picture's in each row, and whether any has one.
     by: RefCell<Vec<(glib::WeakRef<gtk::Box>, People)>>,
+    names: Cell<bool>,
 }
 
 fn edit<T>(f: impl FnOnce(&seidr_engine::queue::Queue) -> T) {
@@ -202,6 +204,7 @@ impl Page {
             wanted: RefCell::default(),
             started: Cell::default(),
             by: RefCell::default(),
+            names: Cell::default(),
         });
 
         // Unlike a label's, its words can go altogether where the buttons need the room.
@@ -408,6 +411,7 @@ impl Page {
         // Whoever added it, in a queue that's shared.
         let by = People::new(24, 1);
         by.widget.set_accessible_role(gtk::AccessibleRole::Img);
+        by.widget.set_size_request(24, -1);
         by.widget.set_margin_end(6);
         let handle = gtk::Image::builder()
             .icon_name("list-drag-handle-symbolic")
@@ -445,11 +449,13 @@ impl Page {
         };
         let all = self.by.borrow();
         let Some((_, people)) = all.iter().find(|(p, _)| p.upgrade().as_ref() == Some(place)) else { return };
-        people.widget.set_visible(by.is_some());
+        // Where any has one they all have its room, so lengths line up.
+        people.widget.set_visible(self.names.get());
         people.show(by.as_slice(), &together::face);
         let who = by.unwrap_or_default();
         people.widget.set_tooltip_text(Some(&who));
         people.widget.update_property(&[gtk::accessible::Property::Label(&who)]);
+        people.widget.update_state(&[gtk::accessible::State::Hidden(who.is_empty())]);
     }
 
     /// What there is to a row depends on its part.
@@ -514,6 +520,7 @@ impl Page {
         let focused = self.focused();
         let before = focused.as_ref().and_then(|key| Some((self.part_of(key)?, self.row_number(key)?)));
         self.queue.replace(queue.clone());
+        self.names.set(queue.entries().iter().any(|e| e.by.is_some()));
         self.stack.set_visible_child_name(if queue.is_empty() { "empty" } else { "list" });
         let from = queue.context().and_then(|e| e.ctx_name.as_deref()).filter(|name| !name.is_empty());
         let mut lines: [Vec<Line>; 4] = Default::default();
