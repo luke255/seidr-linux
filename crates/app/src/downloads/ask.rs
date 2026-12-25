@@ -28,20 +28,21 @@ pub fn start(app: &adw::Application, engine: &Engine) {
     let mut news = engine.downloads.watch();
     let app = app.downgrade();
     glib::spawn_future_local(async move {
-        let mut full = false;
+        // Not known at first: one may be left from the last time it ran.
+        let mut full = None;
         loop {
             let now = news.borrow_and_update().clone();
             let Some(app) = app.upgrade() else { return };
             let need = if let Some(Stuck::Full(need)) = now.stuck { Some(need) } else { None };
-            if let Some(need) = need.filter(|_| !full) {
+            if let Some(need) = need.filter(|_| full != Some(true)) {
                 let n = gio::Notification::new(tr!(notif_storage_title));
                 n.set_body(Some(&tr!(notif_storage_text, megabytes = need / 1_000_000)));
                 n.set_default_action("app.open-downloads");
                 app.send_notification(Some(STORAGE), &n);
-            } else if need.is_none() && full {
+            } else if need.is_none() && full != Some(false) {
                 app.withdraw_notification(STORAGE);
             }
-            full = need.is_some();
+            full = Some(need.is_some());
             look(&app, &now);
             drop(app);
             if news.changed().await.is_err() {

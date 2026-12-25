@@ -146,7 +146,8 @@ impl Downloads {
         self.fetch.notify_one();
         vec![
             w.spawn(self.clone().keep_shown()),
-            w.spawn(self.clone().listen()),
+            // Listening from now, not from when it first gets a turn: whoever's in use arrives any moment.
+            w.spawn(self.clone().listen(self.p.bus.syncs())),
             w.spawn(self.clone().keep_passing()),
             w.spawn(self.clone().every_so_often()),
             w.spawn(self.clone().keep_fetching()),

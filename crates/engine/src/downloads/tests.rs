@@ -177,6 +177,18 @@ async fn all_here(e: &Engine, n: usize) {
     .await;
 }
 
+/// Retry, pressed until they're here: a pass may have had one under way already the first time.
+async fn retried(e: &Engine, n: usize) {
+    until(&format!("{n} songs here, tried again"), || {
+        if e.downloads.shown().failed > 0 {
+            e.downloads.retry_failed();
+        }
+        e.downloads.shown().done == n
+    })
+    .await;
+    all_here(e, n).await;
+}
+
 /// A whole pass, from now.
 async fn pass(e: &Engine) {
     let mut s = e.downloads.syncing();
@@ -241,8 +253,7 @@ async fn a_song_that_breaks_off_goes_on_from_there() {
     until("it broke off", || first.load(Ordering::SeqCst) > 0 && e.downloads.shown().failed == 1).await;
     assert_eq!(r.files(), ["a.flac.part", "a.flac.part.since"].map(|n| n.replace(".flac", "")));
     assert_eq!(e.downloads.file("a"), None, "half a song is never played");
-    e.downloads.retry_failed();
-    all_here(&e, 1).await;
+    retried(&e, 1).await;
     assert_eq!(r.server.last("download").header("range"), Some("bytes=1000-"));
     assert_eq!(fs::read(e.downloads.file("a").expect("here")).expect("reads"), bytes("a"));
     assert_eq!(r.files(), ["a.flac"]);
@@ -267,8 +278,7 @@ async fn half_of_another_version_is_never_gone_on_with() {
     // Tagged again on the server: as long as it was, and other bytes.
     lock(&r.music).songs.insert("a".into(), vec![7; 3000]);
     r.honest();
-    e.downloads.retry_failed();
-    all_here(&e, 1).await;
+    retried(&e, 1).await;
     assert_eq!(fs::read(e.downloads.file("a").expect("here")).expect("reads"), vec![7; 3000]);
 }
 
@@ -300,8 +310,7 @@ async fn what_isnt_the_song_is_never_kept() {
         assert_eq!(e.downloads.file("a"), None, "{what}");
         assert!(!r.files().contains(&"a.flac".to_owned()), "{what}");
         r.honest();
-        e.downloads.retry_failed();
-        all_here(&e, 1).await;
+        retried(&e, 1).await;
         assert_eq!(fs::read(e.downloads.file("a").expect("here")).expect("reads"), bytes("a"), "{what}");
     }
 }
@@ -313,9 +322,9 @@ async fn a_size_the_list_has_wrong_every_time_is_taken_the_second() {
     lock(&r.music).says.insert("a".into(), 2990);
     let e = r.signed_in("luke").await;
     switch(&e, "p", true);
-    until("refused", || r.server.count("download") >= 1).await;
-    e.downloads.retry_failed();
-    all_here(&e, 1).await;
+    let over = |s| matches!(s, DownloadState::Failed | DownloadState::Done);
+    until("refused", || row(&e, "a").is_some_and(|d| over(d.state))).await;
+    retried(&e, 1).await;
     // And that's not taken for a new version every time.
     pass(&e).await;
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -334,8 +343,7 @@ async fn a_changed_song_plays_until_the_new_ones_whole() {
     until("it broke off", || e.downloads.shown().failed == 1).await;
     assert_eq!(fs::read(e.downloads.file("a").expect("still here")).expect("reads"), bytes("a"));
     r.honest();
-    e.downloads.retry_failed();
-    all_here(&e, 3).await;
+    retried(&e, 3).await;
     assert_eq!(fs::read(e.downloads.file("a").expect("here")).expect("reads"), vec![9; 5000]);
 }
 
@@ -399,7 +407,11 @@ async fn stopped_in_the_middle_it_carries_on_next_time() {
     // As a crash leaves it.
     let e = r.start();
     r.honest();
+    let mut syncing = e.downloads.syncing();
     until("in", || e.accounts.watch().borrow().in_use.is_some()).await;
+    // It asked for a pass itself.
+    let synced = syncing.wait_for(|s| s.last.is_some());
+    tokio::time::timeout(Duration::from_secs(5), synced).await.expect("a pass").expect("going");
     all_here(&e, 3).await;
     assert_eq!(r.files(), ["a.flac", "b.flac", "c.flac"]);
 }

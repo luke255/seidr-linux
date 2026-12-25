@@ -55,6 +55,7 @@ hero .by.beside:dir(rtl) { margin-right: -12px; }
 .part-heading.outside { margin: 12px 20px 0; }
 .more { margin: 0 8px; }
 .download-strip { margin: 6px 18px; padding: 9px 12px; }
+.download-strip trough { min-width: 64px; }
 .filter:not(:checked):not(:hover) { background: none; }
 .full-art { padding: 24px; }
 .note { margin: 12px 18px; padding: 12px; }

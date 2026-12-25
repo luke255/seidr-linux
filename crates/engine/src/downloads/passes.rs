@@ -9,7 +9,7 @@ use seidr_core::server::{AccountId, Error, model::Song};
 use seidr_core::sync::{Around, SyncEngine, SyncReport, SyncStore};
 
 use super::{Downloads, Syncing};
-use crate::bus::SyncAsk;
+use crate::bus::{Heard, SyncAsk};
 use crate::clock::{self, boottime, now_ms};
 use crate::queue::Queue;
 use crate::server::{Client, Fresh};
@@ -61,8 +61,7 @@ impl Lists for Built {
 
 impl Downloads {
     /// Gathers what's asked for, whoever by.
-    pub(super) async fn listen(self: Arc<Self>) {
-        let mut syncs = self.p.bus.syncs();
+    pub(super) async fn listen(self: Arc<Self>, mut syncs: Heard<SyncAsk>) {
         while let Some(ask) = syncs.next().await {
             if let SyncAsk::These(sources) = &ask
                 && !sources.is_empty()
