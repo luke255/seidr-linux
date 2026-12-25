@@ -65,7 +65,7 @@ pub trait SyncStore: PoolStore {
     fn drop_gone(&self, gone: &Gone) -> Result<(), StoreError>;
     /// The user switches Download on: added, or if it's there, to be fetched afresh. Force it in the next pass.
     fn switch_on(&self, source: &Source) -> Result<(), StoreError>;
-    /// The user switches Download off. Called by [`switch_off`], which sees to the files.
+    /// The user switches Download off. [`sweep`] sees to the files: at once in [`switch_off`], or once a pass is over.
     fn remove_source(&self, source: &str) -> Result<(), StoreError>;
     /// What's waiting for an answer (see `ask.rs`), and what's lately gone without one.
     fn held(&self) -> Result<Option<Held>, StoreError>;
@@ -185,6 +185,13 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
             Err(FetchError::Failed("not asked for".into()))
         };
 
+        // A list that's asked about is looked at again each time, though its own time hasn't moved: songs can leave the
+        // server's library without that, and taken as unchanged it would withdraw the question.
+        let held = store.held()?.map(|h| h.songs).unwrap_or_default();
+        let asks = |source: &Source| -> Result<bool, StoreError> {
+            Ok(!held.is_empty() && store.claims(&source.id)?.iter().any(|s| held.contains(s)))
+        };
+
         let mut known: Vec<ServerTrack> = Vec::new();
         let mut records = Vec::new();
         let mut wanted = Vec::new();
@@ -197,7 +204,8 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
                         if let Some(cover) = cover.filter(|c| source.cover_art.as_deref() != Some(*c)) {
                             store.set_cover(&source.id, cover)?;
                         }
-                        self.playlist(source, listing, new_gate || force.contains(&source.id)).await?
+                        let whole = new_gate || force.contains(&source.id) || asks(source)?;
+                        self.playlist(source, listing, whole).await?
                     }
                     Err(e) => Outcome::Failed(format!("playlist listing failed: {e}")),
                 },
@@ -395,7 +403,7 @@ pub fn sweep<R: FileRemover>(
     Ok(report)
 }
 
-/// The Download switch, off: the source and its claims go, and then the files nobody else wants. No network.
+/// The Download switch, off, with the files free at once: the source and its claims go, and then the files nobody else wants. No network.
 pub fn switch_off<R: FileRemover>(
     files: &mut Files<R>,
     store: &impl SyncStore,
