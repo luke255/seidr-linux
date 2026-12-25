@@ -232,10 +232,20 @@ impl Accounts {
 
     /// Hears of every change of person from now on. Playback joins first, so the music stops before anything else goes.
     pub fn join(&self, theirs: Arc<dyn Theirs>) {
+        self.join_at(None, theirs);
+    }
+
+    /// The same, but it hears before everything that has joined yet.
+    pub(crate) fn join_first(&self, theirs: Arc<dyn Theirs>) {
+        self.join_at(Some(0), theirs);
+    }
+
+    fn join_at(&self, at: Option<usize>, theirs: Arc<dyn Theirs>) {
         // As one, or somebody sitting down meanwhile is never heard of (`sit` below).
         let who = {
             let mut all = lock(&self.theirs);
-            all.push(theirs.clone());
+            let at = at.unwrap_or(all.len());
+            all.insert(at, theirs.clone());
             self.seat.in_use.borrow().account.clone()
         };
         if let Some(who) = who {
@@ -543,6 +553,9 @@ impl Accounts {
                 t.leave(was).await;
             }
         }
+        if who.is_some() {
+            self.put_visitor_away().await;
+        }
         let theirs = {
             let all = lock(&self.theirs);
             self.seat.sit(who.clone());
@@ -821,20 +834,33 @@ impl Accounts {
         }
     }
 
-    // -- another device's music (job C1)
+    // -- another device's music (`connect::host`)
 
     /// Somebody's music is arriving from another device: whoever's in use is put away, and so is any page that asks.
     pub async fn make_way(self: &Arc<Self>, visitor: Login) {
         self.turn();
         let _moving = self.moving.lock().await;
         self.move_to(None).await;
+        self.put_visitor_away().await;
         self.seat.visitor(Some(visitor));
         self.show(Stage::Visitor);
     }
 
+    /// The same for one of these as for somebody who's signed in: their music stops, and nothing of theirs stays.
+    async fn put_visitor_away(&self) {
+        let was = self.seat.in_use.borrow().visitor.clone();
+        if let Some(was) = was {
+            for t in &self.theirs() {
+                t.leave(&was).await;
+            }
+            self.seat.visitor(None);
+        }
+    }
+
     /// It has ended. Whoever uses this next says who they are, unless somebody's already typing their login.
-    pub fn visitor_left(&self) {
-        self.seat.visitor(None);
+    pub async fn visitor_left(self: &Arc<Self>) {
+        let _moving = self.moving.lock().await;
+        self.put_visitor_away().await;
         if self.look().stage == Stage::Visitor {
             let anyone = !self.look().accounts.is_empty();
             self.show(if anyone { Stage::Picker { can_cancel: false } } else { Stage::LogIn(self.form(None)) });

@@ -4874,3 +4874,15 @@ msgstr "再起動"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "GNOMEの「設定」を開く"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "ほかのデバイス用のポート"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "ほかのデバイスの Seiðr はここからこのデバイスに接続します。0 は空いている任意のポートです。ファイアウォールで許可する必要がある場合は番号を選んでください。"

@@ -189,7 +189,8 @@ pub fn page(preferences: &Rc<Preferences>) -> adw::NavigationPage {
             #[weak]
             stack,
             async move {
-                let said = engine.shared_log(heading(), known()).await;
+                let known = known().into_iter().chain(engine.connect.names()).collect();
+                let said = engine.shared_log(heading(), known).await;
                 text.buffer().set_text(said.trim_end());
                 stack.set_visible_child(&scroller);
                 save.set_sensitive(true);

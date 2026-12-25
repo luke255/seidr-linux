@@ -14,6 +14,7 @@ use crate::avatars::{self, Avatars};
 use crate::bus::{Bus, Edited, SyncAsk};
 use crate::choices::Choices;
 use crate::client_cert::ClientCert;
+use crate::connect::{self, Connect, Words};
 use crate::cover_files::CoverFiles;
 use crate::covers::Covers;
 use crate::db::{Db, DbError, Prefs};
@@ -82,6 +83,11 @@ pub struct Setup {
     pub machine: Option<String>,
     /// Where lyrics are looked up, when somebody asks for that.
     pub lyrics_site: url::Url,
+    /// What's said to people through other devices, and about them.
+    pub words: Words,
+    /// Whether other devices on the network can find this one and play on it. A test's must never be: real ones would
+    /// list it.
+    pub nearby: bool,
 }
 
 impl Setup {
@@ -99,6 +105,8 @@ impl Setup {
             keys,
             machine,
             lyrics_site: url::Url::parse(crate::online_lyrics::SITE).expect("an address"),
+            words: Arc::new(|say| format!("{say:?}")),
+            nearby: false,
         }
     }
 }
@@ -193,6 +201,8 @@ pub struct Engine {
     pub client_cert: Arc<ClientCert>,
     /// Not for a kid's login: see [`Engine::client`].
     pub(crate) clients: Arc<Clients>,
+    /// Seiðr on other devices.
+    pub connect: Arc<Connect>,
     pub covers: Arc<Covers>,
     /// Covers for other programs.
     pub cover_files: Arc<CoverFiles>,
@@ -250,7 +260,7 @@ impl Drop for Engine {
 
 impl Engine {
     pub fn start(setup: Setup) -> Result<Engine, StartError> {
-        let Setup { dirs, agent, tls, limits, pace, app_id, output, keys, machine, lyrics_site } = setup;
+        let Setup { dirs, agent, tls, limits, pace, app_id, output, keys, machine, lyrics_site, words, nearby } = setup;
         private_dir(&dirs.data)?;
         private_dir(&dirs.cache)?;
         // Left by a visitor when Seiðr was killed.
@@ -468,6 +478,26 @@ impl Engine {
         // Before the downloads, which ask for the first pass and clear out what's kept.
         accounts.join(editor.clone());
         accounts.join(downloads.clone());
+        let connect = Connect::new(connect::Parts {
+            accounts: Arc::downgrade(&accounts),
+            in_use: seat.in_use.subscribe(),
+            prefs: prefs.clone(),
+            clients: clients.clone(),
+            queue: queue.clone(),
+            sound: sound.clone(),
+            kids: kids.clone(),
+            synced: synced.clone(),
+            scrobbles: scrobbles.clone(),
+            networks: networks.subscribe(),
+            wakes: wakes.subscribe(),
+            words,
+            nearby,
+            work: work.clone(),
+            pace,
+        });
+        // Before the queue: another device is told why its music stops, not that the queue's empty.
+        accounts.join_first(connect.clone());
+        going.extend(connect.start());
         let sleep = SleepTimer::new(pace);
         going.push(sleep.start(&queue, &work));
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
@@ -477,6 +507,7 @@ impl Engine {
             bus,
             client_cert,
             clients,
+            connect,
             cover_files,
             covers,
             offsets,

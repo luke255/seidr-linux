@@ -4900,3 +4900,15 @@ msgstr "Käynnistä uudelleen"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "Avaa GNOMEn asetukset"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "Portti muille laitteille"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "Muiden laitteiden Seiðr tavoittaa tämän laitteen tästä. 0 on mikä tahansa vapaa portti. Valitse portti, jos palomuurin on päästettävä se läpi."

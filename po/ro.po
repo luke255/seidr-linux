@@ -4926,3 +4926,15 @@ msgstr "Repornește"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "Deschide Configurările GNOME"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "Port pentru alte dispozitive"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "Pe aici ajunge Seiðr de pe alte dispozitive la acesta. 0 înseamnă orice port liber. Alege unul dacă un firewall trebuie să îl lase să treacă."

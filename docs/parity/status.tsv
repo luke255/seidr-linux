@@ -20,7 +20,7 @@ SET-118	built	F1-skeleton	core changelog.rs: ChangelogTest ported; xtask writes 
 SET-118	checked	check-F1	Compared with ChangelogTest.kt. In a scratch copy, version 0.2.0 without notes: check.sh fails with "no '## 0.2.0' section"; a section without entries is refused as well. The installed Flatpak's AppStream has the changelog's text
 SET-138	built	F1-skeleton	f1/7-rtl.png and 8-rtl-whatsnew.png: header, menu, back button and bullets mirror, nothing overlaps. Forced by a throwaway patch, as no right-to-left locale is installed here
 SET-138	checked	check-F1	Unpatched layout under a real Arabic locale (compiled into a scratch folder, LOCPATH): window buttons, menu, back arrow, headings and bullets mirror, nothing overlaps, at 1000 and 360 px
-SET-146	blocked	F1-skeleton	Connect names need job C1, and the two apps haven't been installed together (only .Devel was allowed). Done: own id, name, icon, devel style and data folder, all from data/app-id; both Flatpaks build
+SET-146	blocked	C1-connect	The two apps still haven't been installed together. Done: own id, name, icon, devel style and data folder; its Connect id and name are its own folder's
 SET-148	blocked	F1-skeleton	The check needs every feature. Done: the promise is in README and AppStream; no update check or crash reporter; the Flatpak has no network permission at all yet
 SET-149	blocked	F1-skeleton	Nothing writes or reads these playlists yet, so deleting them can't be tried. Done: the README table
 SET-150	built	F1-skeleton	f1/9-ack.png: About > Acknowledgements names Feishin and pychromecast, none of their code used; README Credits says the same
@@ -170,7 +170,7 @@ SET-003	built	A4-shell	gallery in the driver: menu, Ctrl+comma and the cog
 SET-004	built	A4-shell	Nothing to build: GNOME Software announces updates
 SET-005	built	A2-accounts	the dot turns grey with the server gone, host unchanged (driver)
 SET-006	built	B6-kids	driver on nd.py: the card says Kid's account, and Guest account
-SET-008	blocked	A2-accounts	Waiting for C1 (Sign in a device). Done: Sign out and its question
+SET-008	built	C1-connect	driver: both for a grown-up and a kid; that the guest has only Sign out was read
 SET-009	built	A4-shell	gallery in the driver: switched on with everything above growing: it stays in view with the keyboard on it
 SET-010	built	B7-settings	Per person and synced, driven both ways
 SET-015	built	A4-shell	as LIB-202; the picker is in Settings, Appearance
@@ -237,7 +237,7 @@ LIB-065	built	A2-accounts	check_a1 an_ok_with_nothing_in_it_isnt_an_empty_librar
 ACC-001	built	A2-accounts	accounts/tests.rs; driver: two people, restart, the one in use remembered
 ACC-002	built	A2-accounts	core accounts.rs tests (ProfilesTest)
 ACC-003	built	A2-accounts	core accounts.rs tests, owned_by; accounts/tests.rs signs in as " kit" and "Guest"
-ACC-008	blocked	A2-accounts	Waiting for C1 and C4 to join the Theirs hook. Done: order, queue, live events, token and caches, tested
+ACC-008	blocked	C1-connect	Waiting for C4 to join the Theirs hook. Done: Connect joins first; order, queue, live events, token and caches, tested
 ACC-011	built	A2-accounts	an album open and a search typed, then another person: Home, Back reaches neither, Search empty (driver)
 ACC-012	built	A2-accounts	Björn and alice each find their own song paused where it was (driver); queue files go at sign-out
 ACC-013	built	B7-settings	Each kept by account; colour, Advanced, orders, grid, hide switches and look-up now follow the person
@@ -247,11 +247,11 @@ ACC-016	built	A2-accounts	driver: focus on whoever is in use, ring and 108%
 ACC-017	built	A2-accounts	padlock on alice's face only, read out as Locked (driver)
 ACC-019	built	A2-accounts	Back from the code, Someone else and the faces (driver)
 ACC-020	built	B7-settings	Theirs::refresh brings settings with name and picture; synced/tests.rs
-ACC-021	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
-ACC-022	blocked	A2-accounts	Waiting for C1. Done: make_way and visitor_left, tested
+ACC-021	built	C1-connect	driver: pill, name and hint; played on from the picker
+ACC-022	built	C1-connect	driver: alice's queue is back, the picker shows and Escape doesn't close it
 ACC-023	built	A2-accounts	driver: address filled in, name empty, Escape back to the picker, nobody signed out
 ACC-024	built	A2-accounts	driver: foot of the sidebar when wide, header when narrow
-ACC-025	blocked	B6-kids	Waiting for C1 (Sign in a device). Done: the card, kid and guest wording
+ACC-025	built	C1-connect	driver: the card and both buttons; kid and guest wording earlier
 ACC-026	built	A2-accounts	driver: Settings, Switch account
 ACC-027	built	A2-accounts	driver: switched on with two accounts, relaunch asks
 ACC-029	built	A2-accounts	DECISIONS #8: 110 s minimised across a suspend not asked, 305 s asked (driver); a real suspend only by CLOCK_BOOTTIME tests
@@ -266,7 +266,7 @@ ACC-038	built	A2-accounts	core accounts.rs tests: normalise_url, HTTP:// too
 ACC-039	built	A2-accounts	accounts/tests.rs; driver: wrong password and dead address say why, nothing saved
 ACC-040	built	A2-accounts	accounts/tests.rs; driver: the hint shows (Navidrome lists the extension too)
 ACC-041	built	A2-accounts	accounts/tests.rs; driver: http://8.8.8.8 asks before anything is sent
-ACC-042	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
+ACC-042	built	C1-connect	driver: shown on Log in with this computer's name
 ACC-043	built	A2-accounts	accounts/tests.rs; driver: keyring replaced, only the password missing
 ACC-044	built	B6-kids	As before; engine kids/tests.rs a_kid_is_added_once_checked: signing in again leaves Bob a kid
 ACC-045	built	B6-reports	reports.rs signed_in; accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on for alice
@@ -289,9 +289,9 @@ SET-071	built	B7-settings	synced/tests.rs: wrong kinds and unknown names, null i
 SET-072	built	A2-accounts	As ACC-073
 SET-073	built	A2-accounts	As ACC-038
 SET-075	built	A2-accounts	Dropped: no migration code
-SET-082	blocked	A2-accounts	Waiting for C1 (Bluetooth) and phase E. Done: wayland, fallback-x11, ipc, dri, network; keyring by its portal
+SET-082	blocked	C1-connect	Waiting for D4 (Bluetooth) and phase E. Done: wayland, fallback-x11, ipc, dri, network, which mDNS needs nothing more than; keyring by its portal
 SET-083	built	A2-accounts	driver: a second launch exits 0, the first stays
-SET-092	blocked	A2-accounts	Waiting for C1 (codes to compare). Done: one of picker, Log in, code, keyring or app; certificate offer and link over them, but never over a code
+SET-092	built	C1-connect	driver: codes and questions stay over whatever page is behind; earlier for the rest
 PLY-001	built	A3-sound	quick.rs: a downloaded song plays from disk, an unapproved one is never asked for, offline fails at once
 PLY-002	built	A3-sound	Drive: the throwaway server was asked for format=raw; FLAC, MP3, Opus, M4A and Vorbis play
 PLY-003	built	A3-sound	quick.rs, to the sample: 48/44.1/96 kHz, five formats, shuffled lines, repeat one and all, edits; an hour of joins
@@ -478,10 +478,10 @@ PLY-071	built	A6-player	driver: menu, 30 min, toast with the time over the artwo
 PLY-072	built	A6-player	driver: Stops at 01:25 in the menu, Turn off, gone after
 PLY-073	built	A3-plays	sleep.rs during_the_fade_play_goes_on_next_plays_and_a_seek_stays_paused
 PLY-074	built	A3-plays	sleep.rs the_end_of_the_song_is_the_one_that_plays_then
-PLY-075	blocked	A3-plays	Waiting for another player (C1's Connect, Cast): its pause_at_end pauses as the next begins. Done: the timer goes with whichever player there is
+PLY-075	blocked	C1-connect	Waiting for another player (C2, D1): its pause_at_end pauses as the next begins. Done: the timer goes with whichever player there is
 PLY-076	built	A3-plays	Drive, by D-Bus: names, cover, length, place, play, pause, next, seek. Not tried: real media keys, a headset
 PLY-077	built	A3-plays	Drive: Shuffle and LoopStatus set from outside are the queue's own
-PLY-078	blocked	A3-plays	Waiting for another player (C1's Connect, Cast). Done: MPRIS goes through engine.queue, whichever player it has
+PLY-078	blocked	C1-connect	Waiting for another player (C2, D1). Done: MPRIS goes through engine.queue, whichever player it has
 PLY-079	built	A3-plays	core cover_cache.rs, Android's tests; drive: artUrl once the file's there. It asks engine.library.cover, which gets saved covers from B2
 PLY-080	built	A3-plays	Drive: artUrl is a file:// in the cache folder, from the Flatpak too
 PLY-081	built	A3-plays	library/tests.rs from_outside_the_window_a_kids_rules_count_too: none before the lists, none for what is not approved
@@ -491,10 +491,10 @@ PLY-084	built	A3-plays	Drive: --play with Seiðr closed went on where it was. Th
 PLY-085	built	A3-plays	core outside.rs, Android's tests, asked at every press. Not tried in the app with a PIN
 PLY-088	built	A3-plays	by_name.rs and library/tests.rs; drive: --play with a name; in the Flatpak, the search provider's calls gave albums with covers and played one. Not seen in GNOME's own overview: the drive's doesn't load it
 PLY-090	built	A6-player	driver: Tab through all of Now Playing and back; arrows seek 10 s; Alt+Down and Delete in the queue
-PLY-161	blocked	A6-player	Waiting for C1: a queue taken up from another device
+PLY-161	blocked	C1-connect	Waiting for C4: a queue taken up from another device
 SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
 SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
-SET-030	blocked	A3-plays	Waiting for the one queue on all devices (C1): nothing to switch yet
+SET-030	blocked	C1-connect	Waiting for C4 (the one queue on all devices): nothing to switch yet
 SET-034	built	A3-plays	Flatpak in the drive: once refused, Play in the background says why and where to allow it; allowed again, it goes back. With a button to GNOME Settings (SET-077)
 SET-035	built	A3-plays	No question of our own: it's the portal's, SET-036
 SET-036	built	A3-plays	Flatpak in the drive: asked at closing with the reason, 'Playing <song>' set; refused, the music stops and it quits
@@ -511,7 +511,7 @@ SET-137	built	A5-pages	Library's artists by Name in Swedish: Åsa Öberg after V
 PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it. Swipe down and flick: sheets.rs
 PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
 PLY-093	built	A6-player	driver: album, playlist and artist names
-PLY-094	blocked	A6-player	Waiting for C2 (Listening together) and C1 (disconnect). Done: Nothing playing
+PLY-094	blocked	C1-connect	Waiting for C5 (Listening together). Done: Nothing playing, and Disconnect on a visitor's
 PLY-095	blocked	B6-kids	Waiting for C3 (private listening) and C5 (share picture). Done: the rest, Add to playlist, the sleep timer and Report a problem too
 PLY-096	built	A6-player	driver
 PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
@@ -527,8 +527,8 @@ PLY-107	built	A6-player	driver: rolls, flat on pause, click seeks
 PLY-108	built	A6-player	driver
 PLY-109	built	A6-player	driver: Left took 10 s off; Down moves on
 PLY-110	built	A6-player	core song_clock with tests
-PLY-111	blocked	A6-player	Waiting for C1
-PLY-112	blocked	A6-player	Waiting for C1
+PLY-111	blocked	C1-connect	Waiting for C2 (Play on)
+PLY-112	built	C1-connect	driver: Disconnect, no menu, the line
 PLY-113	blocked	A6-player	Waiting for C2
 PLY-114	blocked	A6-player	Waiting for D2
 PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
@@ -564,7 +564,7 @@ PLY-146	built	A6-player	driver: failed with its button; none found: engine test
 PLY-147	built	A6-player	driver: opens with the last one just above
 PLY-148	built	A6-player	play_queue/mod.rs; the button is PLY-161
 PLY-149	blocked	A6-player	Waiting for C2 (who added it). Done: the rest
-PLY-150	blocked	A6-player	Waiting for C1 (a visitor's rows). Done: the menu with Remove, none on the current
+PLY-150	built	C1-connect	driver: a visitor's rows have only Remove, none on the current
 PLY-151	built	A6-player	driver: both ways
 PLY-152	built	A6-player	driver: by the handle
 PLY-153	built	A6-player	Alt+Up/Down on the row instead of lifting (the row allows it): driver
@@ -577,7 +577,7 @@ PLY-159	built	B6-kids	As ACC-127 to ACC-130
 PLY-160	blocked	A6-player	Waiting for C2
 PLY-162	blocked	B6-kids	Waiting for C5 (someone's queue)
 PLY-163	blocked	B6-kids	Waiting for C5 (someone's queue)
-PLY-164	blocked	A6-player	Waiting for C1
+PLY-164	built	C1-connect	driver: a menu with only Remove, which a narrow window needs; no song menu
 PLY-165	built	A6-player	driver: Play, and Now playing's row; back to the bar on closing
 PLY-166	blocked	A6-player	Waiting for D2. Done: now_playing/lines.rs Lines::new(.., false) only follows
 SET-028	built	A6-player	driver: switch, kept, behind Advanced; settings search finds and shows it
@@ -588,11 +588,10 @@ ACC-004	built	B2-downloads	refresh after each pass, seen in the server's log
 ACC-005	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 ACC-006	built	B2-downloads	downloads compared through Theirs::downloads; a second address not driven
 ACC-007	built	B2-downloads	folders.rs, music/<pool>/; a second server not driven
-ACC-009	blocked	B7-settings	Waiting for C1 and D3. Done: the hook, live events, lists, queue, sync, lyrics timing, kids' rules, clean mode, reports, settings
+ACC-009	blocked	C1-connect	Waiting for D3. Done: Connect, the hook, live events, lists, queue, sync, lyrics timing, kids' rules, clean mode, reports, settings
 ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
 ACC-010	built	B34-playlists	editor/tests.rs: edits stay with the account that made them; passes and downloads too
-ACC-033	blocked	B7-settings	Waiting for C1 (the Connect key). Done: downloads, claims, edits, plays, lyrics timing, login, driven; settings and what was sent, tested
-ACC-033	blocked	B2-downloads	Waiting for B7 and C1. Done: history, downloads, claims, edits, plays, lyrics timing, login; driven
+ACC-033	built	C1-connect	driver: Connect's key and the login both gone after signing out; the rest by B2 and B7, driven
 LIB-042	built	B6-kids	kids.rs Follow::playlists: a pass for a kid, a refresh for clean mode; driver on nd.py: as SYN-075
 LIB-056	built	B2-downloads	library.warm after each pass; driven offline
 LIB-057	built	B2-downloads	library/tests.rs what_was_seen_is_there_at_once_with_no_server; marks seen
@@ -618,8 +617,8 @@ SET-038	built	B2-downloads	driven with a metered network
 SET-080	built	B2-downloads	Replaced: GNOME asks nothing
 SET-081	built	A2-accounts	certificate offer and link wait for any open question and each other, as the one about deleting does
 SET-084	built	B2-downloads	seen: Home at once with the server refusing
-SET-085	blocked	B6-kids	Waiting for C1 (devices) and D2 (presets). Done: reports too
-SET-086	blocked	B2-downloads	Waiting for C1 and C5 (discovery, shared queues). Done: live events stop, music, sync and downloads go on
+SET-085	blocked	C1-connect	Waiting for D2 (presets). Done: devices, reports too
+SET-086	blocked	C1-connect	Waiting for C5 (shared queues). Done: discovery and live events stop, music, sync and downloads go on
 SET-098	built	B2-downloads	Covers::set_saved: beside downloads first; driven offline
 SET-101	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: own kids' lists, reports, name, settings and picture
 SET-102	built	B2-downloads	a burst is one ask, and passes follow it; engine tests.rs everything_changed
@@ -893,7 +892,7 @@ LIB-228	built	A2-accounts	Dropped: TV only
 LIB-230	built	A2-accounts	Dropped: a headset only
 ACC-058	built	B6-kids	driver on nd.py: "Added. You can lock your own account in Settings."
 ACC-061	blocked	A2-accounts	Waiting for C3 (Listening now) and C5 to show them. Done: engine.avatars.faces(), core faces.rs, widgets/avatar.rs
-SET-094	blocked	A2-accounts	Waiting for C1 (music arriving). Done: app.now-playing, held until the code is right (driver)
+SET-094	built	C1-connect	driver: closed, music arrives, its notification opens Now Playing
 ACC-087	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
 SET-048	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
 ACC-088	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked (own name, admin, wrong password, no answer: nothing kept or made); driver on nd.py: wrong password, then added
@@ -907,9 +906,9 @@ ACC-134	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked: made if 
 ACC-095	built	B6-kids	driver on nd.py: switched off, the three show in Library; library/tests.rs for the hiding. B5 has Earlier versions
 SET-047	built	B6-kids	As ACC-095
 ACC-096	built	B6-kids	driver on nd.py: picked kid and guest from Who's listening. That what plays counts as theirs is as for anybody in use; not looked at
-ACC-097	blocked	B6-kids	Sign in a device is job C1's. Here: kid_of and guest are in Login, and Kids goes by them
-ACC-098	built	B6-kids	driver on nd.py: the kid's and the guest's Settings lack them. Let anyone play here (C1), Private listening (C3) and Recently deleted (B5) must do the same
-SET-106	built	B6-kids	driver on nd.py: the kid's and the guest's Settings lack them. Let anyone play here (C1), Private listening (C3) and Recently deleted (B5) must do the same
+ACC-097	built	C1-connect	driver: a device signed in as kid is filtered, and can only sign others in as kid. The guest, and a device older than 3, not tried
+ACC-098	built	B6-kids	driver on nd.py: the kid's and the guest's Settings lack them. Let anyone play here is gone for a kid too (C1, driver). Private listening (C3) and Recently deleted (B5) must do the same
+SET-106	built	B6-kids	driver on nd.py: the kid's and the guest's Settings lack them. Let anyone play here is gone for a kid too (C1, driver). Private listening (C3) and Recently deleted (B5) must do the same
 ACC-099	built	B6-kids	Switch account is in a kid's Settings and sidebar; driver on nd.py: kid to alice
 ACC-100	built	B6-kids	engine kids/tests.rs offline_the_last_rules_stand (damaged file: nothing plays, the queue is empty)
 ACC-101	built	B6-kids	engine kids/tests.rs nobody_goes_by_another_ones_rules; may_play compares who is in use each time
@@ -922,7 +921,7 @@ ACC-106	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_th
 ACC-119	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_the_queue_and_comes_back; driver on nd.py: un-approved in the server while it was on: gone and moved on, back when approved
 ACC-107	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved (mf, pl, ar); core kids tests and vectors; media controls, search and pictures all ask library.cover. The Cast relay is D1's
 ACC-108	built	B6-kids	engine kids/tests.rs only_approved_songs_are_kept_on_disk: 2 of 5, nothing changes when a list fails, un-approving deletes, approving fetches
-ACC-109	blocked	B6-kids	Jobs C1 and C2 (Connect). kids.refresh_of(client) is there for what joiners may add; a visitor with a kid's login plays, and browses nothing
+ACC-109	blocked	C1-connect	Waiting for C2 and C5. Done: a visitor with a kid's login plays, browses nothing, and their lists are fetched
 ACC-110	blocked	B6-kids	Job D1 (the relay for speakers). kids.may_play and library.cover say what it may give
 ACC-111	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
 ACC-113	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
@@ -1045,16 +1044,16 @@ SET-121	built	B7-settings	Driven: version and build under Advanced, and in About
 SET-123	built	B7-settings	Driven: spinner, then the text; Save and Copy off until then; what's copied is what's shown
 SET-125	built	B7-settings	A real panic from the run before was in it. seidr.log and seidr.old.log, 1 MB each, 4000 lines (logbook.rs)
 SET-127	built	B7-settings	LogExportTest's lines, and home, user, host, D-Bus and Bluetooth; a real log had none of the server, users or home. Song and playlist names stay, and it says so
-ACC-146	blocked	B7-settings	Waiting for C1 (Connect's wire). Done: engine.synced.to_say() gives what to send, 0.3 s after a change and never on starting or switching; heard() takes one in and isn't said back
+ACC-146	built	C1-connect	engine: to_say goes to own devices by tell_mine, heard() takes it from them only; the two not run against each other
 ACC-154	blocked	B7-settings	Waiting for C3 (the switch). Done: share_listening is synced, on unless it's switched off
 SET-056	blocked	B7-settings	Waiting for C3 (the switch). Done: kept per person and synced as share_listening
 ACC-166	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: synced.watched() and watch_wrapped(year), which only ever add
-SET-107	blocked	B7-settings	Waiting for C1 (being in Play on). Done: Run in background starts it at login with no window; no widget to start
+SET-107	built	C1-connect	decision 2: Run in background starts it at login with no window, listening; no widget. Login start not tried here
 SET-110	blocked	B7-settings	Waiting for our Flatpak repository to be published (DECISIONS #1)
 SET-119	blocked	B7-settings	Waiting for D2's projectM, presets and textures, and the public address. Done: Seiðr, GTK, libadwaita, GStreamer and all 387 crates with their own texts, made by build-aux/licences.py and checked against Cargo.lock
 SET-122	blocked	B7-settings	Waiting for the public address: website and issue link. Done: the About window, with troubleshooting details to copy
 SET-124	blocked	B7-settings	Waiting for the public address: Report an issue. Done and driven: Save wrote seidr-log.txt with the same text, cancelling nothing; Copy
-SET-126	blocked	B7-settings	Waiting for C1: 'Playing for a guest'. Done: the rest; with the server hanging it opened after 5 s and said unreachable
+SET-126	built	C1-connect	logbook.rs: Playing for a guest too; the rest driven earlier
 SET-051	built	B5-smart	app history.rs, preferences/lists.rs; deleted here, copied back with its history: driven. Settings closes and it opens as a page
 SMT-001	built	B5-smart	library/pictures.rs Pictures.native, kept per login; tests/navidrome.rs. A server that isn't Navidrome: untried on screen
 SMT-002	built	B5-smart	edit new_playlist, edit::rights; driven, and as a kid
@@ -1226,3 +1225,94 @@ SMT-139	checked	check-files	Drive: a folder made from Move to folder, then share
 SMT-140	checked	check-files	Drive: folder deleted, server gone before the names, kill -9: all five playlists kept, renamed at the next start
 SMT-141	checked	check-files	Drive: the only one in a shared folder deleted: folder went, Undo brought both. If another device had added one, the folder stays, but Undo makes a second folder beside it
 SYN-160	blocked	check-files	fixed in 3e29687, to be checked again. Was: Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
+SYN-160	blocked	check-files	Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
+CON-001	built	C1-connect	engine connect/tests.rs: a v4 uuid in Device prefs, never lists itself; gone if the folder is copied elsewhere
+CON-002	built	C1-connect	the host name (no hostname1 permission); cut to 60 for the advert, whole in Hello; core tests, driver
+CON-003	built	C1-connect	advertises computer; sign_in::icon, unknown is a phone; core vectors
+CON-004	built	C1-connect	driver: ss shows one dual-stack listener on a free port, and two lines at once in engine connect/tests.rs
+CON-005	built	C1-connect	Settings, Playback (advanced): Port for other devices, 0 is any; a taken one falls back. Not tried behind a firewall
+CON-006	built	C1-connect	driver, two sessions on nd.py: found by its advert; TXT is core discovery::txt with g only while open. Not seen from a phone
+CON-007	built	C1-connect	Connect::follow: on account, picker, setting, network and wake; withdrawn while a key is worked out, and at quit. engine connect/tests.rs for the posture; not listened to on the wire
+CON-008	built	C1-connect	mdns-sd has no limit and no daemon to restart; put up again after a network change or waking (read, not seen)
+CON-009	built	C1-connect	driver, two sessions on nd.py: listed within seconds; only while the window is looked at and somebody is in
+CON-010	built	C1-connect	mdns-sd follows TXT changes by itself; nothing to poll
+CON-011	built	C1-connect	core discovery tests; engine connect/tests.rs who_may_play_here
+CON-012	built	C1-connect	adverts are kept and judged again by Connect::judge
+CON-013	built	C1-connect	engine connect/tests.rs: order in core, 3 s each, the network kept for link-local IPv6. A dead first address not tried
+CON-014	built	C1-connect	engine connect/tests.rs: connect.around()
+CON-015	built	C1-connect	core keys vectors; worked out on a worker thread
+CON-016	built	C1-connect	engine connect/tests.rs: kept beside the login by login id, removed by forget. driver: gone from the secrets file after signing out
+CON-017	built	C1-connect	settled() waits; answered and dialled lines both go through it
+CON-018	built	C1-connect	engine connect/tests.rs for the fingerprint; the key is a secret under this id. Restart with a real keyring not tried
+CON-019	built	C1-connect	core vectors; wire.rs over TCP both ways between two apps. Not against a phone
+CON-020	built	C1-connect	core line tests; wire.rs reads through Opener
+CON-021	built	C1-connect	engine connect/tests.rs: own device, wrong account
+CON-022	built	C1-connect	engine connect/tests.rs and driver: same code both sides
+CON-023	built	C1-connect	engine connect/tests.rs who_may_play_here; shared queues are refused until C5
+CON-024	blocked	C1-connect	Waiting for D4 (Bluetooth). Done: the handshake in core; wire.rs is TCP only
+CON-025	blocked	C1-connect	Waiting for C5 (shared queues). Done: Handshake::dial_share, connect.around() and public_key()
+CON-026	built	C1-connect	core Hello tests; sign_in checks KIDS, the prompt SIGN_IN_PROMPT. SESSION is for C2 to check
+CON-027	built	C1-connect	core messages vectors and fuzz
+CON-028	built	C1-connect	engine connect/tests.rs and synced: tell_mine sends each settings change, taken only over the own-account line. Android's Own note is C4's
+CON-066	built	C1-connect	engine connect/tests.rs one_thats_changed_its_key_is_asked_about
+CON-067	built	C1-connect	driver, two sessions on nd.py: both dialogs; the 120 s end in engine connect/tests.rs
+CON-068	built	C1-connect	connect::words; Unreachable, WrongAccount and HasChanged by Connect::why. The ones for playing are said by C2
+CON-069	built	C1-connect	driver, two sessions on nd.py: the plays are the sender's, the owner's queue is back after
+CON-070	built	C1-connect	engine connect/tests.rs what_a_kid_sends_isnt_filtered_again
+CON-071	built	C1-connect	engine connect/tests.rs a_login_that_wont_do_stops_nothing
+CON-072	built	C1-connect	engine connect/tests.rs: resume refused, a guest refused; this account's own devices may still take over
+CON-073	built	C1-connect	engine connect/tests.rs and driver: the first sender hears who took over
+CON-074	built	C1-connect	engine connect/tests.rs and core queue/remote.rs tests
+CON-075	built	C1-connect	engine connect/tests.rs: next, previous and previous item by this queue's rules
+CON-076	built	C1-connect	engine connect/tests.rs and driver: the queue only when it changed, 5 s heartbeat, volume within 1 s
+CON-077	built	C1-connect	engine connect/tests.rs: two lines to one visit
+CON-078	built	C1-connect	decision 5: Seiðr's own, 20 steps; driver: 20 of 20, and set to 7 by the sender. A phone's keys not tried
+CON-079	built	C1-connect	volumeSteps is never sent: the system scales every output
+CON-080	built	C1-connect	engine connect/tests.rs its_queue_ends_and_then_so_does_it; once is in the same code, its 1.5 s not tested
+CON-081	built	C1-connect	engine connect/tests.rs and driver
+CON-082	built	C1-connect	engine connect/tests.rs and driver: picker or first page after, no name left in the log's list
+CON-083	built	C1-connect	driver: killed mid-session, it starts signed out with no queue. A play the server refuses wasn't tried
+CON-084	built	C1-connect	driver, two sessions on nd.py: the sender hears "laptop disconnected"
+CON-085	built	C1-connect	driver, two sessions on nd.py: narrow, wide, queue over it, Back. Visualiser is phase D
+CON-086	built	C1-connect	driver: hue:140.0 is green, unknown is system colours as Android has it, none sent is the signed-out red
+CON-087	built	C1-connect	decision 10, driver: a notification with the window closed, which opens it
+CON-088	built	C1-connect	Engine::play refuses while visited; Stage::Visitor has no win. actions but playing and the queue
+CON-089	built	C1-connect	driver: now playing and plays go to nd.py as the sender; private in scrobbles, read
+CON-090	blocked	C1-connect	Waiting for C5 (joining). Done: refresh_of runs when kidOf is set, engine connect/tests.rs
+CON-091	blocked	C1-connect	Waiting for C5 (joining) and C4. Done: Visit.open
+CON-092	built	C1-connect	the new login is pinged through its own client at the start; engine connect/tests.rs
+CON-093	built	C1-connect	5 s, 130 s, then keepalive; not waited out
+CON-094	built	C1-connect	decision 2: it listens for as long as the engine runs, which Run in background keeps with no window. Login start not tried here
+CON-095	built	C1-connect	stay_awake goes by the player, whoever it is for
+CON-096	built	C1-connect	driver, two sessions on nd.py: the switch, a visit over alice, her queue back
+CON-097	built	C1-connect	engine connect/tests.rs; driver: played on from the picker, refused once somebody was in
+CON-098	built	C1-connect	driver: pill, name and hint under the faces
+CON-099	built	C1-connect	driver, screenshot
+CON-100	built	C1-connect	driver: 360x720, text at 2, 1000x420, 1280x768
+CON-101	built	C1-connect	driver: Enter does nothing at first
+CON-102	built	C1-connect	driver: Log in slides over, Back; Add account goes straight there
+CON-103	built	C1-connect	CSS, which GTK stops with animations off; it stops by itself after 12 (an earlier decision)
+CON-104	built	C1-connect	toasts are over both; nothing in C1 sends one, so not seen
+CON-105	built	C1-connect	connect.messages() to the window's toasts; C2 sends them, so not seen
+CON-106	built	C1-connect	driver, two sessions on nd.py; with the window closed it notifies (not tried)
+CON-107	built	C1-connect	driver: the account card's button; hidden for the guest by kind
+CON-108	built	C1-connect	driver, two sessions on nd.py
+CON-109	built	C1-connect	sign_in.rs filters cast; no speakers are found before D1
+CON-110	built	C1-connect	driver: alice or kid, and the text changes with the choice. The guest not tried
+CON-111	built	C1-connect	driver, two sessions on nd.py, end to end
+CON-112	built	C1-connect	driver, two sessions on nd.py: refused with Try again, then done
+CON-113	built	C1-connect	read: hello.version < 3 stops before SignIn; no old peer to try
+CON-114	built	C1-connect	driver, two sessions on nd.py: Escape refuses, Don't allow has the keyboard
+CON-115	built	C1-connect	engine connect/tests.rs signing_a_device_in
+CON-116	built	C1-connect	engine connect/tests.rs and driver; nothing kept unless the server takes it
+CON-117	built	C1-connect	be_signed_in refuses before asking while somebody is in; not over the own-account line
+CON-118	built	C1-connect	engine connect/tests.rs: address, name and blank kidOf
+CON-119	blocked	C1-connect	Waiting for C4 (one queue) and C2
+CON-154	blocked	C1-connect	Waiting for D1 (Cast)
+CON-155	built	C1-connect	core discovery reads h; none is advertised
+CON-156	built	C1-connect	core messages vectors for minimal JSON; connect_sender sends a minimal Guest. Neither the bridge nor Home Assistant tried
+CON-160	built	C1-connect	engine connect/tests.rs: connect.names() goes to shared_log
+CON-163	built	C1-connect	core line.rs answers with the other magic; engine connect/tests.rs, driver
+CON-164	blocked	C1-connect	Waiting for C2, which dials back in. Done: SLG1 answered during any visit, resume, fingerprint rules in dial
+SET-016	built	C1-connect	driver: green, then red
+SET-031	built	C1-connect	driver, two sessions on nd.py: default off, not synced, not for kids or the guest

@@ -497,6 +497,12 @@ fn vectors_handshake_refusals() {
         assert!(right, "{name}: {got:?}, not {out}");
         // Nothing's given away that Android wouldn't have.
         let sent = h.outgoing();
+        if host && matches!(got, Err(LineError::SignedInOrOut)) {
+            // Android just hangs up, so its callers never hear why (CON-n6). This says what it does take.
+            let other = if hears.starts_with(b"SLG1") { b"SLC2" } else { b"SLG1" };
+            assert_eq!(sent, other, "{name}");
+            continue;
+        }
         assert_eq!(sent.len(), answers.len(), "{name}");
         if answers.get(..4) != Some(b"SLG1") || host {
             assert_eq!(hex(&sent), hex(&answers), "{name}");

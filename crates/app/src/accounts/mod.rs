@@ -6,6 +6,7 @@
 
 pub mod certificate;
 mod code;
+mod idle;
 mod keyring;
 mod kids;
 mod lock;
@@ -37,7 +38,7 @@ use seidr_engine::{
 use seidr_i18n::tr;
 
 use crate::{
-    backend, banner,
+    backend,
     preferences::{Part, Preferences, Shown, link, switch},
     state::{self, Kind, State},
     theme::Theme,
@@ -68,7 +69,8 @@ pub fn follow(window: &Window) {
     let (mut now, mut unprotected) = (engine.accounts.watch(), engine.accounts.secrets().unprotected());
     let news = [engine.avatars.news(), engine.synced.news()];
     DRAWN.with(|d| d.take());
-    let engine = Rc::downgrade(&engine);
+    let strong = engine;
+    let engine = Rc::downgrade(&strong);
     let state = window.state().downgrade();
     glib::spawn_future_local(async move {
         loop {
@@ -91,6 +93,15 @@ pub fn follow(window: &Window) {
             }
         });
     }
+    let mut visit = strong.connect.visit();
+    drop(strong);
+    let weak = window.downgrade();
+    glib::spawn_future_local(async move {
+        while visit.changed().await.is_ok() {
+            let Some(window) = weak.upgrade() else { return };
+            draw(&window);
+        }
+    });
     let window = window.downgrade();
     glib::spawn_future_local(async move {
         loop {
@@ -144,7 +155,11 @@ impl Drawn {
         }
         match now.stage.clone() {
             Stage::App => {}
-            Stage::LogIn(form) if !same => window.show_start(&login::page(window, engine, form)),
+            // Adding someone, or getting one's own keyring back, goes straight there.
+            Stage::LogIn(form) if !same && (form.back || form.lost) => {
+                window.show_start(&login::page(window, engine, &form));
+            }
+            Stage::LogIn(form) if !same => window.show_start(&idle::page(window, engine, form)),
             Stage::LogIn(_) => {}
             Stage::Keyring { id, shut } => {
                 let mut page = self.keyring.borrow_mut();
@@ -157,8 +172,7 @@ impl Drawn {
                     page.set_shut(shut);
                 }
             }
-            Stage::Visitor if !same => window.show_start(&visitor()),
-            Stage::Visitor => {}
+            Stage::Visitor => window.show_visit(),
             Stage::Code { id, .. } if !same => {
                 if let Some(who) = now.account(&id) {
                     window.show_start(&code::page(window, engine, who));
@@ -176,13 +190,6 @@ impl Drawn {
             }
         }
     }
-}
-
-/// The page for somebody else's music, which job C1 fills.
-fn visitor() -> Start {
-    let banner = banner::new();
-    banner.set_valign(gtk::Align::Center);
-    Start { page: page(&banner, None).upcast(), focus: None, back: None }
 }
 
 fn shown(engine: &Engine, now: &Now, a: &accounts::Account) -> state::Account {
@@ -221,7 +228,12 @@ fn wear(state: &State, engine: &Engine, who: Option<&AccountId>) {
     let get = |name| engine.prefs.get(Store::Portable, &own_by_id(name, who?));
     Theme::get().set_key(&match who {
         Some(_) => get(THEME).unwrap_or_else(|| "system".into()),
-        None => NOBODYS_THEME.into(),
+        // Their music, their colour.
+        None => {
+            let visit = engine.connect.visit();
+            let theirs = visit.borrow().as_ref().and_then(|v| v.theme.clone());
+            theirs.unwrap_or_else(|| NOBODYS_THEME.into())
+        }
     });
     let advanced = get(ADVANCED).as_deref() == Some("true");
     if state.advanced() != advanced {
@@ -283,7 +295,7 @@ pub fn ask_who() {
     }
 }
 
-pub use login::words;
+pub use login::{why_not, words};
 pub use sign_out::ask as ask_to_sign_out;
 
 /// The Accounts part of Settings.

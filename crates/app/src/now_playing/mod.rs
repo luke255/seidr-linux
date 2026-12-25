@@ -28,7 +28,7 @@ use self::{awake::Awake, lyrics::Pane, place::Place, pulse::Pulse, rest::Rest, s
 use crate::{
     backend,
     browse::{Held, follow, go, pictures},
-    clean, clock,
+    clean, clock, connect,
     sheets::Layer,
     state::{Kind, State},
     theme::{self, ArtLook, TintedPage},
@@ -42,10 +42,13 @@ const KEEP_AWAKE: &str = "keep_awake";
 
 struct NowPlaying {
     window: glib::WeakRef<Window>,
+    /// Another device's music: it's the whole window, with Disconnect and no way down.
+    visit: bool,
     whole: gtk::Stack,
     tinted: TintedPage,
     stage: Stage,
     from: gtk::Label,
+    art_place: adw::Bin,
     /// The cover, or the lyrics.
     art: gtk::Stack,
     pager: CoverPager,
@@ -139,23 +142,75 @@ pub fn add(window: &Window) {
         end.append(&heart(window));
         end.append(&queue_button());
     }
-    let Ok(engine) = backend::engine() else { return };
+    if backend::engine().is_err() {
+        return;
+    }
     follow_setting(&window.state());
-    let playing = NowPlaying::new(window);
-    let weak = Rc::downgrade(&playing);
-    follow(engine.queue.watch(), move |shown| {
-        if let Some(playing) = weak.upgrade() {
-            playing.show(shown);
+    let playing = NowPlaying::new(window, false);
+    window.set_sheet(Layer::NowPlaying, &playing.tinted, &playing.play);
+    playing.begin(window);
+}
+
+/// The same for another device's music, in `ground`. Returns what gets the keyboard.
+pub fn add_visit(window: &Window, ground: &adw::Bin) -> gtk::Button {
+    let playing = NowPlaying::new(window, true);
+    ground.set_child(Some(&window.toasts().over(&playing.tinted)));
+    let play = playing.play.clone();
+    playing.begin(window);
+    play
+}
+
+/// Who's playing, and from where.
+fn visitor() -> gtk::Label {
+    let line = gtk::Label::builder().ellipsize(pango::EllipsizeMode::End).css_classes(["heading"]).build();
+    if let Ok(engine) = backend::engine() {
+        let weak = line.downgrade();
+        follow(engine.connect.visit(), move |visit| {
+            if let Some((line, visit)) = weak.upgrade().zip(visit) {
+                let from = connect::named(&visit.from);
+                line.set_label(&tr!(player_playing_for, user = visit.user, device = from));
+            }
+        })
+        .for_good();
+    }
+    line
+}
+
+fn disconnect_button() -> gtk::Button {
+    let button = gtk::Button::builder()
+        .icon_name("seidr-disconnect-symbolic")
+        .tooltip_text(tr!(player_disconnect))
+        .css_classes(["flat", "circular"])
+        .build();
+    button.connect_clicked(|_| {
+        if let Ok(engine) = backend::engine() {
+            engine.connect.disconnect();
         }
-    })
-    .for_good();
-    // As long as the window.
-    let kept = RefCell::new(Some(playing));
-    window.connect_destroy(move |_| drop(kept.take()));
+    });
+    button
 }
 
 impl NowPlaying {
-    fn new(window: &Window) -> Rc<Self> {
+    /// Once it's in its place.
+    fn begin(self: Rc<Self>, window: &Window) {
+        let Ok(engine) = backend::engine() else { return };
+        // After its place's own, so messages come here while this is in front.
+        self.art_place.set_child(Some(&window.toasts().over(&self.art)));
+        self.connect(window);
+        let playing = self;
+        let weak = Rc::downgrade(&playing);
+        follow(engine.queue.watch(), move |shown| {
+            if let Some(playing) = weak.upgrade() {
+                playing.show(shown);
+            }
+        })
+        .for_good();
+        // As long as the window.
+        let kept = RefCell::new(Some(playing));
+        window.connect_destroy(move |_| drop(kept.take()));
+    }
+
+    fn new(window: &Window, visit: bool) -> Rc<Self> {
         let small = |classes: &[&str]| {
             gtk::Label::builder().ellipsize(pango::EllipsizeMode::End).css_classes(classes.to_vec()).build()
         };
@@ -163,11 +218,19 @@ impl NowPlaying {
         let where_from = gtk::Box::builder().orientation(gtk::Orientation::Vertical).valign(gtk::Align::Center).build();
         let over = small(&["caption", "dimmed"]);
         over.set_label(tr!(player_playing_from));
-        where_from.append(&over);
-        where_from.append(&from);
-        where_from.append(&clean::pill(window));
+        if visit {
+            where_from.append(&visitor());
+        } else {
+            where_from.append(&over);
+            where_from.append(&from);
+            where_from.append(&clean::pill(window));
+        }
         let header = adw::HeaderBar::builder().title_widget(&where_from).css_classes(["flat"]).build();
-        header.pack_start(&close_button());
+        if visit {
+            header.pack_end(&disconnect_button());
+        } else {
+            header.pack_start(&close_button());
+        }
 
         let pager = CoverPager::new(
             |id, cover| {
@@ -248,7 +311,13 @@ impl NowPlaying {
             )
             .build();
         let bare = adw::HeaderBar::builder().show_title(false).build();
-        bare.pack_start(&close_button());
+        if visit {
+            bare.set_title_widget(Some(&visitor()));
+            bare.set_show_title(true);
+            bare.pack_end(&disconnect_button());
+        } else {
+            bare.pack_start(&close_button());
+        }
         nothing.add_top_bar(&bare);
         let whole = gtk::Stack::builder().hhomogeneous(false).vhomogeneous(false).build();
         whole.add_named(&nothing, Some("nothing"));
@@ -259,12 +328,14 @@ impl NowPlaying {
         tinted.snap(Some(ArtLook::GREY));
         header.pack_end(&menu::button(window, &tinted));
 
-        let this = Rc::new(Self {
+        Rc::new(Self {
             window: window.downgrade(),
+            visit,
             whole,
             tinted,
             stage,
             from,
+            art_place,
             art,
             pager,
             pane: OnceCell::new(),
@@ -284,12 +355,7 @@ impl NowPlaying {
             coloured: RefCell::default(),
             colouring: RefCell::default(),
             back: Cell::default(),
-        });
-        window.set_sheet(Layer::NowPlaying, &this.tinted, &this.play);
-        // After the sheet's own, so messages come here while this is in front.
-        art_place.set_child(Some(&window.toasts().over(&this.art)));
-        this.connect(window);
-        this
+        })
     }
 
     fn connect(self: &Rc<Self>, window: &Window) {
@@ -397,7 +463,10 @@ impl NowPlaying {
     }
 
     fn is_in_front(&self, window: &Window) -> bool {
-        window.top_sheet() == Some(Layer::NowPlaying)
+        if window.is_visited() != self.visit {
+            return false;
+        }
+        window.top_sheet() == if self.visit { None } else { Some(Layer::NowPlaying) }
     }
 
     /// The setting, the song, or what's in front has changed.

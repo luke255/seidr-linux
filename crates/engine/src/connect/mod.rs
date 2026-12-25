@@ -1,0 +1,993 @@
+//! Seiðr Connect: being found by other devices and played on by them, finding them, and signing one in. Android's
+//! `Connect.kt`, and in [`host`] the receiving half of its `ConnectSession.kt`. What goes over a line, and who a line's
+//! taken from, is `core::connect`'s.
+//!
+//! **Who gets in here is one value, [`Posture`]**, worked out afresh whenever who's in use changes. The advert and every
+//! line that's answered go by it. While it isn't known whose this computer is ([`Key::Unknown`]) nothing's advertised and
+//! callers wait: never as anybody's by mistake.
+
+mod host;
+mod near;
+#[cfg(test)]
+mod tests;
+mod wire;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::net::{IpAddr, SocketAddr, SocketAddrV6};
+use std::sync::{Arc, Mutex, Weak};
+use std::time::Duration;
+
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
+use seidr_core::connect::discovery::{Advert, Found, listed, txt};
+use seidr_core::connect::message::{COMPUTER, Hello, KIDS, PROTOCOL, SignIn};
+use seidr_core::connect::{AccountKey, Handshake, Identity, LineError, Message, Peer, Secret as Password, With, keys};
+use seidr_core::server::{AccountId, Error, Login, Secret};
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::{Notify, oneshot, watch};
+
+use crate::accounts::{Accounts, NotIn, Stage, Theirs};
+use crate::db::{Prefs, Store};
+use crate::kids::Kids;
+use crate::queue::Queue;
+use crate::scrobbles::Scrobbles;
+use crate::server::Clients;
+use crate::session::{InUse, Who};
+use crate::sound::Sound;
+use crate::synced::Synced;
+use crate::{Boxed, Pace, Task, Worker, clock, lock};
+
+pub use host::Visit;
+use near::{Heard, Near, Scopes};
+pub use wire::Trouble;
+use wire::{Ear, Mouth, random, shake};
+
+/// This install's own, for as long as its data is on this computer.
+const ID: &str = "connect_id";
+/// `true`: anyone on the network may play here, whoever's in use.
+const ANYONE: &str = "anyone_plays";
+/// The one to listen on, for a firewall. None: whichever is free.
+const PORT: &str = "connect_port";
+
+const DIAL: Duration = Duration::from_secs(3);
+/// Three of the other side's missed reports.
+const READ: Duration = Duration::from_secs(15);
+/// For someone to compare a code.
+const CHECK: Duration = Duration::from_secs(120);
+/// For someone to allow a sign-in there (90 s), and their server to answer.
+const SIGN_IN: Duration = Duration::from_secs(120);
+
+/// What's said to a person, here or on the other device, in this one's language. The app has the words ([`Words`]).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Say {
+    NotSignedIn,
+    /// The other one's version can't keep a kid's login safe.
+    UpdateForKids {
+        device: String,
+    },
+    NoAnswer {
+        device: String,
+    },
+    Lost {
+        device: String,
+        why: String,
+    },
+    OtherAccount {
+        device: String,
+    },
+    HasChanged {
+        device: String,
+    },
+    Unreachable {
+        device: String,
+    },
+    /// This one: someone pressed Disconnect.
+    Disconnected {
+        device: String,
+    },
+    /// This one: it isn't anyone's any more.
+    SignedIn {
+        device: String,
+    },
+    NobodyAnswered {
+        device: String,
+    },
+    NotAllowed {
+        device: String,
+    },
+    /// `device`'s music plays on `here` now.
+    TakenOver {
+        device: String,
+        here: String,
+    },
+    /// A login that was sent here won't do.
+    NotIn(NotIn),
+}
+
+pub type Words = Arc<dyn Fn(&Say) -> String + Send + Sync>;
+
+/// Whose this computer is, as far as other devices go.
+#[derive(Clone, PartialEq)]
+enum Key {
+    Unknown,
+    Nobodys,
+    Is(AccountKey),
+}
+
+#[derive(Clone, PartialEq)]
+struct Posture {
+    /// The account in use's, or while another device plays here, whoever's it was before.
+    key: Key,
+    /// Who's listening is up: it's anyone's, as when nobody's signed in.
+    picker: bool,
+    /// Anyone may play here: it's nobody's, the picker's up, or the setting says so.
+    open: bool,
+    /// Another device plays here.
+    visited: bool,
+}
+
+impl Posture {
+    /// Whether strangers may call. Only the visitor may come back to a computer that isn't open.
+    fn guests(&self) -> bool {
+        self.open || self.visited || self.key == Key::Nobodys
+    }
+
+    fn account(&self) -> Option<&AccountKey> {
+        if let Key::Is(key) = &self.key { Some(key) } else { None }
+    }
+}
+
+/// The port and what's said of it.
+type Advertised = (u16, Vec<(&'static str, String)>);
+
+/// Six digits this computer shows while another one's owner compares them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShownCode {
+    pub code: String,
+    pub from: String,
+}
+
+/// A question that's answered once. Dropped, it's No.
+#[derive(Debug, Default)]
+pub struct Answer(Mutex<Option<oneshot::Sender<bool>>>);
+
+impl Answer {
+    fn new() -> (Answer, oneshot::Receiver<bool>) {
+        let (tx, rx) = oneshot::channel();
+        (Answer(Mutex::new(Some(tx))), rx)
+    }
+
+    pub fn give(&self, yes: bool) {
+        if let Some(tx) = lock(&self.0).take() {
+            // They may have hung up.
+            _ = tx.send(yes);
+        }
+    }
+}
+
+/// Another device wants to sign this one in. Nothing's kept, or even tried, until someone here allows it.
+#[derive(Debug)]
+pub struct Request {
+    pub from: String,
+    pub username: String,
+    /// The server's host.
+    pub server: String,
+    pub kid: bool,
+    pub answer: Answer,
+}
+
+/// A code to compare with the other device's before it's given a login.
+#[derive(Debug)]
+pub struct Check {
+    pub peer: Peer,
+    pub code: String,
+    /// To sign it in as this person. None: to play on it.
+    pub signs_in: Option<String>,
+    /// They're a kid, or the guest account.
+    pub kid: bool,
+    pub answer: Answer,
+}
+
+/// How signing a device in went.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SignedIn {
+    Done,
+    /// The code wasn't confirmed.
+    Cancelled,
+    Failed(String),
+}
+
+/// A line to another device, greeted.
+struct Dialled {
+    mouth: Mouth,
+    ear: Ear,
+    hello: Hello,
+}
+
+pub(crate) struct Parts {
+    pub accounts: Weak<Accounts>,
+    pub in_use: watch::Receiver<InUse>,
+    pub prefs: Prefs,
+    pub clients: Arc<Clients>,
+    pub queue: Arc<Queue>,
+    pub sound: Arc<Sound>,
+    pub kids: Arc<Kids>,
+    pub synced: Arc<Synced>,
+    pub scrobbles: Arc<Scrobbles>,
+    pub networks: watch::Receiver<u32>,
+    pub wakes: watch::Receiver<u32>,
+    pub words: Words,
+    /// False: only this computer hears of it, and nothing's said on the network.
+    pub nearby: bool,
+    pub work: Worker,
+    pub pace: Pace,
+}
+
+pub struct Connect {
+    p: Parts,
+    me: Weak<Connect>,
+    id: String,
+    name: watch::Sender<String>,
+    posture: watch::Sender<Posture>,
+    /// They're being put away, so their key's no good any more, though they're still in use for a moment.
+    leaving: Mutex<Option<Who>>,
+    /// Something [`Connect::follow`] goes by has changed.
+    again: Notify,
+    identity: tokio::sync::OnceCell<Identity>,
+    near: Near,
+    port: watch::Sender<u16>,
+    looking: watch::Sender<bool>,
+    /// Everything that's advertised nearby, by its full name, whoever's it is.
+    found: Mutex<BTreeMap<String, (Found, Scopes)>>,
+    devices: watch::Sender<Arc<[Peer]>>,
+    around: watch::Sender<BTreeSet<String>>,
+    welcomes: watch::Sender<Option<String>>,
+    shown: watch::Sender<Option<ShownCode>>,
+    request: watch::Sender<Option<Arc<Request>>>,
+    check: watch::Sender<Option<Arc<Check>>>,
+    messages: watch::Sender<String>,
+    host: host::Host,
+}
+
+impl Connect {
+    pub(crate) fn new(p: Parts) -> Arc<Connect> {
+        let id = p.prefs.get(Store::Device, ID).unwrap_or_else(|| {
+            let id = uuid(random());
+            p.prefs.set(Store::Device, ID, Some(&id));
+            id
+        });
+        let name = rustix::system::uname().nodename().to_string_lossy().into_owned();
+        let nobody = Posture { key: Key::Unknown, picker: false, open: false, visited: false };
+        Arc::new_cyclic(|me| Connect {
+            p,
+            me: me.clone(),
+            id,
+            name: watch::Sender::new(name),
+            posture: watch::Sender::new(nobody),
+            leaving: Mutex::default(),
+            again: Notify::new(),
+            identity: tokio::sync::OnceCell::new(),
+            near: Near::default(),
+            port: watch::Sender::new(0),
+            looking: watch::Sender::new(false),
+            found: Mutex::default(),
+            devices: watch::Sender::new([].into()),
+            around: watch::Sender::default(),
+            welcomes: watch::Sender::default(),
+            shown: watch::Sender::default(),
+            request: watch::Sender::default(),
+            check: watch::Sender::default(),
+            messages: watch::Sender::default(),
+            host: host::Host::default(),
+        })
+    }
+
+    pub(crate) fn start(self: &Arc<Self>) -> [Task<()>; 4] {
+        let work = &self.p.work;
+        [
+            work.spawn(self.clone().follow()),
+            work.spawn(self.clone().listen()),
+            work.spawn(self.clone().look_around()),
+            work.spawn(self.clone().report()),
+        ]
+    }
+
+    // -- this computer
+
+    /// Its own for good, as other devices know it.
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    /// What it's called, to begin with by its host name.
+    pub fn name(&self) -> watch::Receiver<String> {
+        self.name.subscribe()
+    }
+
+    pub fn set_name(&self, name: &str) {
+        let name = name.trim();
+        if !name.is_empty() && self.name.send_if_modified(|n| std::mem::replace(n, name.to_owned()) != name) {
+            self.again.notify_one();
+        }
+    }
+
+    fn named(&self) -> String {
+        self.name.borrow().clone()
+    }
+
+    fn words(&self, say: &Say) -> String {
+        (self.p.words)(say)
+    }
+
+    /// Something to tell whoever's here, each time it's sent.
+    pub fn messages(&self) -> watch::Receiver<String> {
+        self.messages.subscribe()
+    }
+
+    /// Other devices' names, and a visitor's login: not for a log that's shared.
+    pub fn names(&self) -> Vec<(String, &'static str)> {
+        let mut all = vec![(self.named(), "<this device>")];
+        let found = lock(&self.found);
+        let theirs = found.values().filter_map(|(f, _)| Some(f.nearby(&self.id)?.name));
+        all.extend(theirs.map(|name| (name, "<device>")));
+        drop(found);
+        all.extend(self.host.names());
+        all.retain(|(name, _)| !name.trim().is_empty());
+        all
+    }
+
+    /// Let anyone play here.
+    pub fn anyone_plays(&self) -> bool {
+        self.p.prefs.get(Store::Device, ANYONE).as_deref() == Some("true")
+    }
+
+    pub fn let_anyone_play(&self, on: bool) {
+        self.p.prefs.set(Store::Device, ANYONE, Some(if on { "true" } else { "false" }));
+        self.again.notify_one();
+    }
+
+    /// The port it listens on always, if one's been chosen.
+    pub fn fixed_port(&self) -> Option<u16> {
+        self.p.prefs.get(Store::Device, PORT)?.parse().ok().filter(|p| *p > 0)
+    }
+
+    pub fn fix_port(&self, port: Option<u16>) {
+        self.p.prefs.set(Store::Device, PORT, port.map(|p| p.to_string()).as_deref());
+        // Heard by `listen`, which binds again.
+        self.port.send_modify(|_| {});
+    }
+
+    /// The port it listens on now; 0 before it does.
+    pub fn port(&self) -> u16 {
+        *self.port.borrow()
+    }
+
+    /// What it's called by others, while anyone may play here or sign it in.
+    pub fn welcomes_as(&self) -> watch::Receiver<Option<String>> {
+        self.welcomes.subscribe()
+    }
+
+    // -- whose it is
+
+    /// Who may play here as things are, and whether that's worth telling the network: not half-way from one person to the
+    /// next. `owner` is kept while another device plays here, so theirs can still take it back.
+    async fn stand(&self, owner: &mut Option<AccountKey>, said: &mut Option<Advertised>) -> Option<(Posture, bool)> {
+        let accounts = self.p.accounts.upgrade()?.watch().borrow().clone();
+        let in_use = self.p.in_use.borrow().clone();
+        let picker = matches!(accounts.stage, Stage::Picker { .. } | Stage::Code { .. });
+        let open = picker || self.anyone_plays() || accounts.accounts.is_empty();
+        let mut posture = Posture { key: Key::Unknown, picker, open, visited: false };
+        match &in_use.account {
+            Some(who) if lock(&self.leaving).as_ref() == Some(who) => return Some((posture, false)),
+            Some(who) => {
+                let kept = self.kept_key(who).await;
+                let key = match kept {
+                    Some(key) => key,
+                    None => {
+                        self.posture.send_replace(posture.clone());
+                        self.withdraw(said);
+                        self.derive(who).await
+                    }
+                };
+                // Somebody else may be in by now, and this is run again then.
+                if self.p.in_use.borrow().account.as_ref() == Some(who) && lock(&self.leaving).is_none() {
+                    *owner = Some(key.clone());
+                    posture.key = Key::Is(key);
+                }
+            }
+            None if in_use.visitor.is_some() => {
+                posture.visited = true;
+                posture.key = owner.clone().map_or(Key::Nobodys, Key::Is);
+            }
+            // Someone's signed in, but not who can't be told until the keyring opens.
+            None if matches!(accounts.stage, Stage::Keyring { .. }) => {}
+            None if matches!(accounts.stage, Stage::App | Stage::Visitor) => return Some((posture, false)),
+            None => {
+                *owner = None;
+                posture.key = Key::Nobodys;
+            }
+        }
+        Some((posture, true))
+    }
+
+    /// Keeps the posture, the advert and the list in step with who's in use.
+    async fn follow(self: Arc<Self>) {
+        let Some(mut accounts) = self.p.accounts.upgrade().map(|a| a.watch()) else { return };
+        let mut in_use = self.p.in_use.clone();
+        let (mut networks, mut wakes) = (self.p.networks.clone(), self.p.wakes.clone());
+        let mut port = self.port.subscribe();
+        let mut owner = None;
+        let mut said = None;
+        loop {
+            accounts.borrow_and_update();
+            in_use.borrow_and_update();
+            let port_now = *port.borrow_and_update();
+            let Some((posture, settled)) = self.stand(&mut owner, &mut said).await else { return };
+            self.posture.send_if_modified(|p| std::mem::replace(p, posture.clone()) != posture);
+            self.judge();
+            if settled {
+                self.advertise(&posture, port_now, &mut said).await;
+            }
+            let welcomes = (posture.open && posture.key != Key::Unknown && port_now > 0).then(|| self.named());
+            self.welcomes.send_if_modified(|w| std::mem::replace(w, welcomes.clone()) != welcomes);
+            tokio::select! {
+                r = accounts.changed() => if r.is_err() { return },
+                r = in_use.changed() => if r.is_err() { return },
+                r = port.changed() => if r.is_err() { return },
+                // It may be another network, whose devices haven't heard it.
+                r = networks.changed() => if r.is_err() { return } else { said = None },
+                r = wakes.changed() => if r.is_err() { return } else { said = None },
+                () = self.again.notified() => {}
+            }
+        }
+    }
+
+    async fn advertise(&self, posture: &Posture, port: u16, said: &mut Option<Advertised>) {
+        if !self.p.nearby {
+            return;
+        }
+        if posture.key == Key::Unknown || port == 0 {
+            return self.withdraw(said);
+        }
+        let new = (port, self.txt(posture));
+        if said.as_ref() != Some(&new) {
+            self.near.advertise(&self.id, port, &new.1).await;
+            *said = Some(new);
+        }
+    }
+
+    fn withdraw(&self, said: &mut Option<Advertised>) {
+        if said.take().is_some() {
+            self.near.withdraw();
+        }
+    }
+
+    fn txt(&self, posture: &Posture) -> Vec<(&'static str, String)> {
+        let name = self.named();
+        let account = posture.account();
+        let (picker, anyone_plays) = (posture.picker, posture.open);
+        let mut all = txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, account, picker, anyone_plays });
+        // With nobody in use and accounts here it's still not anyone's: only who plays here may come back.
+        all.retain(|(k, _)| *k != "g" || posture.open);
+        all
+    }
+
+    /// The key that was worked out for this login before. It's slow on purpose, so that's done once for each.
+    async fn kept_key(&self, who: &Who) -> Option<AccountKey> {
+        let accounts = self.p.accounts.upgrade()?;
+        let kept = accounts.secrets().get(&key_name(who.id()?)).await.ok()??;
+        let (login, key) = kept.expose().split_once(':')?;
+        (login == login_id(&who.login)).then(|| AccountKey::from_bytes(&BASE64.decode(key).ok()?)).flatten()
+    }
+
+    async fn derive(&self, who: &Who) -> AccountKey {
+        let login = who.login.clone();
+        let derive = move || derived(&login);
+        let key = self.p.work.blocking(derive).await;
+        log::info!("account key derived");
+        if let (Some(id), Some(accounts)) = (who.id(), self.p.accounts.upgrade())
+            // Not if they've signed out meanwhile.
+            && accounts.account(id).is_some()
+        {
+            let kept = Secret::new(format!("{}:{}", login_id(&who.login), BASE64.encode(key.as_bytes())));
+            accounts.secrets().put(&key_name(id), &kept).await;
+        }
+        key
+    }
+
+    /// Once it's known whose this computer is.
+    async fn settled(&self) -> Posture {
+        let mut posture = self.posture.subscribe();
+        let known = posture.wait_for(|p| p.key != Key::Unknown).await.map(|p| p.clone());
+        // It can't be gone while this is here.
+        known.unwrap_or_else(|_| self.posture.borrow().clone())
+    }
+
+    /// This install's long-term key, which devices that have played here know it by.
+    async fn identity(&self) -> &Identity {
+        self.identity
+            .get_or_init(|| async {
+                // By the id: a copy of this folder on another computer is another device.
+                let name = format!("identity {}", self.id);
+                let secrets = self.p.accounts.upgrade().map(|a| a.secrets().clone());
+                let kept = match &secrets {
+                    Some(s) => s.get(&name).await,
+                    None => Ok(None),
+                };
+                let old = kept.as_ref().ok().and_then(|k| k.as_ref());
+                if let Some(old) = old.and_then(|k| Identity::from_pkcs8(&BASE64.decode(k.expose()).ok()?)) {
+                    return old;
+                }
+                let new = loop {
+                    if let Some(new) = Identity::new(&random()) {
+                        break new;
+                    }
+                };
+                // With the keyring shut there may be one in it: this is only until it's open.
+                if let (Ok(_), Some(secrets), Some(der)) = (&kept, &secrets, new.to_pkcs8()) {
+                    secrets.put(&name, &Secret::new(BASE64.encode(&*der))).await;
+                }
+                new
+            })
+            .await
+    }
+
+    /// This device's public key, for shared queues.
+    pub async fn public_key(&self) -> String {
+        BASE64.encode(self.identity().await.public())
+    }
+
+    // -- the others
+
+    /// Devices to play on: this account's own, and those that take guests ([`Peer::guest`]). A name that's empty isn't known.
+    pub fn devices(&self) -> watch::Receiver<Arc<[Peer]>> {
+        self.devices.subscribe()
+    }
+
+    /// The ids of every Seiðr on this network, anyone's: only their queues can be joined.
+    pub fn around(&self) -> watch::Receiver<BTreeSet<String>> {
+        self.around.subscribe()
+    }
+
+    /// Whether anybody can see the window. Others are only looked for while they can.
+    pub fn look(&self, looking: bool) {
+        self.looking.send_if_modified(|l| std::mem::replace(l, looking) != looking);
+    }
+
+    /// Looks for devices while somebody's in and looking, and forgets them after.
+    async fn look_around(self: Arc<Self>) {
+        let (mut looking, mut posture) = (self.looking.subscribe(), self.posture.subscribe());
+        let (mut networks, mut wakes) = (self.p.networks.clone(), self.p.wakes.clone());
+        loop {
+            // A visitor's here to play, not to look round.
+            let wanted = |p: &Posture| p.account().is_some() && !p.visited;
+            let on = *looking.borrow_and_update() && wanted(&posture.borrow_and_update());
+            let browsing = if on && self.p.nearby { self.near.browse() } else { None };
+            loop {
+                let heard = async {
+                    match &browsing {
+                        Some(b) => b.recv_async().await.ok(),
+                        None => std::future::pending().await,
+                    }
+                };
+                tokio::select! {
+                    event = heard => match event {
+                        Some(event) => near::read(event).into_iter().for_each(|h| self.hear(h)),
+                        None => break,
+                    },
+                    r = looking.changed() => if r.is_err() { return } else { break },
+                    r = posture.changed() => {
+                        if r.is_err() { return }
+                        let now = *looking.borrow() && wanted(&posture.borrow_and_update());
+                        // Whoever's they are is judged again as it changes, with nothing asked of the network.
+                        if now != on { break }
+                    }
+                    r = networks.changed() => if r.is_err() { return } else { break },
+                    r = wakes.changed() => if r.is_err() { return } else { break },
+                }
+            }
+            if browsing.is_some() {
+                self.near.stop_browsing();
+                lock(&self.found).clear();
+                self.judge();
+            }
+        }
+    }
+
+    fn hear(&self, heard: Heard) {
+        match heard {
+            Heard::Is(name, found, scopes) => drop(lock(&self.found).insert(name, (found, scopes))),
+            Heard::Gone(name) => drop(lock(&self.found).remove(&name)),
+        }
+        self.judge();
+    }
+
+    /// Goes over everything that's been heard: whose each device is depends on who's asking.
+    fn judge(&self) {
+        let tag = self.posture.borrow().account().map(AccountKey::tag);
+        let found = lock(&self.found);
+        let around = found.values().filter_map(|(f, _)| Some(f.nearby(&self.id)?.id)).collect();
+        let devices = found.values().filter_map(|(f, s)| Some(reachable(f.device(&self.id, tag.as_deref())?, s)));
+        let (devices, _) = listed(devices.collect(), vec![], &[], |a, b| a.cmp(b));
+        drop(found);
+        self.around.send_if_modified(|a| std::mem::replace(a, around) != *a);
+        let devices: Arc<[Peer]> = devices.into();
+        self.devices.send_if_modified(|d| std::mem::replace(d, devices.clone()) != devices);
+    }
+
+    /// As if `other`'s advert had been heard, with nothing said on the network.
+    #[cfg(any(test, feature = "testing"))]
+    pub fn meet(&self, other: &Connect) {
+        let said = other.txt(&other.posture.borrow());
+        let txt = said.into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
+        let found = Found { txt, addresses: vec![std::net::Ipv4Addr::LOCALHOST.into()], port: other.port() };
+        self.hear(Heard::Is(other.id.clone(), found, vec![]));
+    }
+
+    /// The first of its addresses that answers.
+    async fn reach(&self, peer: &Peer) -> Result<TcpStream, Trouble> {
+        let mut last = Trouble::Late;
+        for host in &peer.hosts {
+            let Some(address) = address(host, peer.port) else { continue };
+            match tokio::time::timeout(DIAL, TcpStream::connect(address)).await {
+                Ok(Ok(stream)) => return Ok(stream),
+                Ok(Err(e)) => last = e.into(),
+                Err(_) => last = Trouble::Late,
+            }
+        }
+        Err(last)
+    }
+
+    fn host_key_name(peer: &Peer) -> String {
+        format!("connect_host:{}", peer.id)
+    }
+
+    /// Whether it isn't who it was: something may be posing as it to be sent a login. One never met is taken on trust.
+    fn has_changed(&self, peer: &Peer, host_key: &[u8]) -> bool {
+        let known = self.p.prefs.get(Store::Device, &Self::host_key_name(peer));
+        known.is_some_and(|known| known != keys::fingerprint(host_key))
+    }
+
+    /// Calls `peer` and says hello. If it's a guest's and its key has changed, or for `signs_in`, somebody compares a code
+    /// first; with `ask` false that fails instead. None: they didn't confirm it.
+    async fn dial(
+        &self,
+        peer: &Peer,
+        ask: bool,
+        signs_in: Option<&Login>,
+        visit: bool,
+    ) -> Result<Option<Dialled>, Trouble> {
+        let posture = self.settled().await;
+        let account = posture.account().ok_or(Trouble::NobodyHere)?;
+        let stream = self.reach(peer).await?;
+        let greet = async {
+            let handshake = if peer.guest {
+                let fresh = loop {
+                    if let Some(fresh) = Identity::new(&random()) {
+                        break fresh;
+                    }
+                };
+                Handshake::dial_guest(fresh, random())
+            } else {
+                Handshake::dial_account(account, random())
+            };
+            let (mut mouth, mut ear, with) = shake(stream, handshake).await?;
+            let guest = if let With::Guest { host_key, code } = with { Some((host_key, code)) } else { None };
+            // Signing in always shows it: that leaves the password there for good.
+            let check = guest.as_ref().is_some_and(|(key, _)| signs_in.is_some() || self.has_changed(peer, key));
+            if check && !ask {
+                return Err(Trouble::KeyChanged);
+            }
+            mouth.say(&Message::Hello(self.hello(check, visit))).await?;
+            let Message::Hello(hello) = ear.next().await? else { return Err(Trouble::Unexpected) };
+            Ok((Dialled { mouth, ear, hello }, guest, check))
+        };
+        let (mut line, guest, check) = tokio::time::timeout(READ, greet).await.unwrap_or(Err(Trouble::Late))?;
+        let Some((host_key, code)) = guest else { return Ok(Some(line)) };
+        if check && !self.compare(peer, code, signs_in, &mut line.ear).await? {
+            return Ok(None);
+        }
+        self.p.prefs.set(Store::Device, &Self::host_key_name(peer), Some(&keys::fingerprint(&host_key)));
+        Ok(Some(line))
+    }
+
+    fn hello(&self, verify: bool, visit: bool) -> Hello {
+        Hello { id: self.id.clone(), name: self.named(), version: PROTOCOL, verify, visit }
+    }
+
+    /// Whether somebody here says the code matches.
+    async fn compare(
+        &self,
+        peer: &Peer,
+        code: String,
+        signs_in: Option<&Login>,
+        line: &mut Ear,
+    ) -> Result<bool, Trouble> {
+        let (answer, answered) = Answer::new();
+        let check = Arc::new(Check {
+            peer: peer.clone(),
+            code,
+            signs_in: signs_in.map(|l| l.username.clone()),
+            kid: signs_in.is_some_and(Login::is_limited),
+            answer,
+        });
+        let _up = Up::new(&self.check, check);
+        tokio::select! {
+            yes = answered => Ok(yes.unwrap_or(false)),
+            // Nothing's due from them, so they've hung up.
+            said = line.next() => Err(said.err().unwrap_or(Trouble::Unexpected)),
+            () = tokio::time::sleep(self.p.pace.of(CHECK)) => Ok(false),
+        }
+    }
+
+    /// A code waiting for someone here to compare it.
+    pub fn check(&self) -> watch::Receiver<Option<Arc<Check>>> {
+        self.check.subscribe()
+    }
+
+    /// What to say when [`Connect::dial`] fails.
+    fn why(&self, peer: &Peer, trouble: &Trouble) -> String {
+        let device = peer.name.clone();
+        self.words(&match trouble {
+            Trouble::Line(LineError::WrongAccount) => Say::OtherAccount { device },
+            Trouble::Line(LineError::SignedInOrOut) => Say::HasChanged { device },
+            _ => Say::Unreachable { device },
+        })
+    }
+
+    /// Signs `peer` in once its code checks out: as whoever's in use, or as `kid`, one of theirs (or their guest account).
+    pub async fn sign_in(self: &Arc<Self>, peer: Peer, kid: Option<AccountId>) -> SignedIn {
+        let me = self.clone();
+        self.p.work.spawn(async move { me.sign_it_in(&peer, kid.as_ref()).await }).await
+    }
+
+    async fn sign_it_in(&self, peer: &Peer, kid: Option<&AccountId>) -> SignedIn {
+        let failed = |say: Say| SignedIn::Failed(self.words(&say));
+        let device = || peer.name.clone();
+        let own = self.p.in_use.borrow().account.clone();
+        let theirs = match (kid, self.p.accounts.upgrade()) {
+            (Some(kid), Some(accounts)) => accounts.who_quietly(kid).await,
+            _ => own.clone(),
+        };
+        let (Some(own), Some(theirs)) = (own, theirs) else { return failed(Say::NotSignedIn) };
+        // By the address this one has: a kid's may have been kept with another.
+        let login = Login { url: own.login.url.clone(), ..theirs.login };
+        let mut line = match self.dial(peer, true, Some(&login), false).await {
+            Ok(Some(line)) => line,
+            Ok(None) => return SignedIn::Cancelled,
+            Err(e) => {
+                log::info!("couldn't sign a device in: {e}");
+                return SignedIn::Failed(self.why(peer, &e));
+            }
+        };
+        if login.is_limited() && line.hello.version < KIDS {
+            return failed(Say::UpdateForKids { device: device() });
+        }
+        let sign_in = Message::SignIn(SignIn {
+            url: login.url,
+            username: login.username,
+            password: Password::new(login.password.expose()),
+            kid_of: login.kid_of,
+            guest_account: login.guest,
+        });
+        let answer = match line.mouth.say(&sign_in).await {
+            // Somebody there allows it, and it asks its server, before it answers.
+            Ok(()) => line.ear.next_within(self.p.pace.of(SIGN_IN)).await,
+            Err(e) => Err(e),
+        };
+        match answer {
+            Ok(Message::SignedIn { error: None }) => SignedIn::Done,
+            Ok(Message::SignedIn { error: Some(why) }) => SignedIn::Failed(why),
+            Ok(_) => failed(Say::NoAnswer { device: device() }),
+            Err(e) => failed(Say::Lost { device: device(), why: e.to_string() }),
+        }
+    }
+
+    /// Says one thing to this person's other devices, or to one of them by its id, as far as they're here and listening.
+    /// Whatever it's about has another way to get there.
+    pub fn tell_mine(&self, message: &Message, only: Option<&str>) {
+        let devices = self.devices.borrow().clone();
+        for peer in devices.iter().filter(|p| !p.guest && !p.cast && only.is_none_or(|id| p.id == id)) {
+            let (Some(me), peer, message) = (self.me.upgrade(), peer.clone(), message.clone()) else { return };
+            let tell = async move {
+                let told = match me.dial(&peer, false, None, true).await {
+                    Ok(Some(mut line)) => line.mouth.say(&message).await,
+                    Ok(None) => Ok(()),
+                    Err(e) => Err(e),
+                };
+                if let Err(e) = told {
+                    log::info!("couldn't tell one of this person's devices: {e}");
+                }
+            };
+            self.p.work.spawn(tell).detach();
+        }
+    }
+
+    // -- being called
+
+    async fn listen(self: Arc<Self>) {
+        // Settings that have just changed go straight to this person's other devices.
+        let mut say = self.p.synced.to_say();
+        let mut port = self.port.subscribe();
+        loop {
+            let fixed = self.fixed_port();
+            let Some(listener) = bind(self.p.nearby, fixed).await else {
+                self.port.send_if_modified(|p| std::mem::take(p) != 0);
+                tokio::time::sleep(self.p.pace.of(Duration::from_secs(30))).await;
+                continue;
+            };
+            let here = listener.local_addr().map_or(0, |a| a.port());
+            self.port.send_if_modified(|p| std::mem::replace(p, here) != here);
+            port.mark_unchanged();
+            loop {
+                tokio::select! {
+                    call = listener.accept() => match call {
+                        Ok((stream, _)) => self.p.work.spawn(self.clone().serve(stream)).detach(),
+                        Err(e) => {
+                            log::warn!("can't take a call: {e}");
+                            tokio::time::sleep(Duration::from_secs(1)).await;
+                        }
+                    },
+                    r = port.changed() => {
+                        if r.is_err() { return }
+                        if self.fixed_port() != fixed { break }
+                    }
+                    r = say.changed() => {
+                        if r.is_err() { return }
+                        let said = say.borrow_and_update().clone();
+                        let now = self.p.in_use.borrow().account.as_ref().and_then(|w| w.id().cloned());
+                        if let Some((_, lists)) = said.filter(|(id, _)| Some(id) == now.as_ref()) {
+                            self.tell_mine(&Message::Synced { lists }, None);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The code this computer shows for another one's owner to compare.
+    pub fn shown_code(&self) -> watch::Receiver<Option<ShownCode>> {
+        self.shown.subscribe()
+    }
+
+    /// Another device asking to sign this one in.
+    pub fn request(&self) -> watch::Receiver<Option<Arc<Request>>> {
+        self.request.subscribe()
+    }
+}
+
+/// First to hear, so whoever plays here is told before their queue's emptied.
+impl Theirs for Connect {
+    fn leave(&self, who: &Who) -> Boxed<'_, ()> {
+        if who.id().is_some() {
+            *lock(&self.leaving) = Some(who.clone());
+            // Every line was made under their key.
+            self.posture.send_modify(|p| p.key = Key::Unknown);
+        }
+        self.let_go();
+        Box::pin(async {})
+    }
+
+    fn arrive(&self, _who: &Who) {
+        lock(&self.leaving).take();
+        self.again.notify_one();
+    }
+
+    fn forget(&self, id: &AccountId) -> Boxed<'_, ()> {
+        let name = key_name(id);
+        Box::pin(async move {
+            if let Some(accounts) = self.p.accounts.upgrade() {
+                accounts.secrets().remove(&name).await;
+            }
+        })
+    }
+}
+
+/// Shows something for as long as it's kept, unless something newer has taken its place.
+struct Up<'a, T: PartialEqPtr>(&'a watch::Sender<Option<T>>, T);
+
+/// The same one, not merely one like it.
+trait PartialEqPtr: Clone {
+    fn is(&self, other: &Self) -> bool;
+}
+
+impl<T> PartialEqPtr for Arc<T> {
+    fn is(&self, other: &Self) -> bool {
+        Arc::ptr_eq(self, other)
+    }
+}
+
+impl PartialEqPtr for ShownCode {
+    fn is(&self, other: &Self) -> bool {
+        self == other
+    }
+}
+
+impl<'a, T: PartialEqPtr> Up<'a, T> {
+    fn new(place: &'a watch::Sender<Option<T>>, it: T) -> Up<'a, T> {
+        place.send_replace(Some(it.clone()));
+        Up(place, it)
+    }
+}
+
+impl<T: PartialEqPtr> Drop for Up<'_, T> {
+    fn drop(&mut self) {
+        self.0.send_if_modified(|now| {
+            let mine = now.as_ref().is_some_and(|n| n.is(&self.1));
+            if mine {
+                *now = None;
+            }
+            mine
+        });
+    }
+}
+
+fn key_name(id: &AccountId) -> String {
+    format!("connect:{}", id.key())
+}
+
+#[cfg(not(test))]
+fn derived(login: &Login) -> AccountKey {
+    AccountKey::derive(&login.username, login.password.expose())
+}
+
+/// Not the real one, which takes half a second of every test that signs in. `core`'s tests go over that.
+#[cfg(test)]
+fn derived(login: &Login) -> AccountKey {
+    AccountKey::from_bytes(&*keys::login_id(&login.username, login.password.expose())).expect("32 bytes")
+}
+
+fn login_id(login: &Login) -> String {
+    BASE64.encode(*keys::login_id(&login.username, login.password.expose()))
+}
+
+/// A random one (version 4), as other devices' are.
+fn uuid(mut bytes: [u8; 16]) -> String {
+    bytes[6] = bytes[6] & 0x0f | 0x40;
+    bytes[8] = bytes[8] & 0x3f | 0x80;
+    let hex = seidr_core::server::hex(bytes);
+    [&hex[..8], &hex[8..12], &hex[12..16], &hex[16..20], &hex[20..]].join("-")
+}
+
+/// `host` with the network it's on after a `%`, where the address needs one.
+fn reachable(mut peer: Peer, scopes: &Scopes) -> Peer {
+    for host in &mut peer.hosts {
+        let on = host.parse::<IpAddr>().ok().and_then(|ip| scopes.iter().find(|(a, _)| *a == ip));
+        if let Some((ip, scope)) = on {
+            *host = format!("{ip}%{scope}");
+        }
+    }
+    peer
+}
+
+/// An address as [`Peer::hosts`] has it, which may name its network's number after a `%`.
+fn address(host: &str, port: i32) -> Option<SocketAddr> {
+    let port = u16::try_from(port).ok()?;
+    match host.split_once('%') {
+        Some((ip, scope)) => Some(SocketAddrV6::new(ip.parse().ok()?, port, 0, scope.parse().ok()?).into()),
+        None => Some(SocketAddr::new(host.parse().ok()?, port)),
+    }
+}
+
+/// On every address, or only this computer's own. If the port that was chosen is taken, any that's free: better than none.
+async fn bind(nearby: bool, fixed: Option<u16>) -> Option<TcpListener> {
+    let hosts: &[&str] = if nearby { &["[::]", "0.0.0.0"] } else { &["127.0.0.1"] };
+    for port in fixed.into_iter().chain([0]) {
+        for host in hosts {
+            match TcpListener::bind(format!("{host}:{port}")).await {
+                Ok(listener) => return Some(listener),
+                Err(e) => log::warn!("can't listen on {host}:{port}: {e}"),
+            }
+        }
+    }
+    None
+}
+
+/// The server turned that login down, rather than something being in the way (40 to 44).
+fn is_wrong(e: &Error) -> bool {
+    matches!(e, Error::Refused { code: 40..=44, .. })
+}
+
+fn deadline(pace: Pace, wait: Duration) -> Duration {
+    clock::boottime() + pace.of(wait)
+}

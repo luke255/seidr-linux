@@ -112,8 +112,15 @@ pub fn add(window: &Window) {
             ),
         );
     }
+    if backend::engine().is_ok() {
+        clean::add(window);
+        add_visit(window);
+    }
+}
+
+/// The page alone, wherever the window's queue is now: another device's music has its own.
+pub fn add_visit(window: &Window) {
     let Ok(engine) = backend::engine() else { return };
-    clean::add(window);
     let page = Page::new(window);
     let weak = Rc::downgrade(&page);
     follow(engine.queue.watch(), move |shown| {
@@ -233,7 +240,11 @@ impl Page {
             let (window, key) = (weak.upgrade()?, item.key());
             let song = find(&key)?;
             let menu = gio::Menu::new();
-            menu.append_section(Some(&song.title), &songs::entries(&window, &song, &key));
+            // Nothing but the queue's a visitor's to change here.
+            let visited = window.is_visited();
+            if !visited {
+                menu.append_section(Some(&song.title), &songs::entries(&window, &song, &key));
+            }
             if !item.playing() {
                 let part = gio::Menu::new();
                 let entry = gio::MenuItem::new(Some(tr!(queue_remove)), None);
@@ -241,7 +252,9 @@ impl Page {
                 part.append_item(&entry);
                 menu.append_section(None, &part);
             }
-            reports::end(&menu, &song.id, &key);
+            if !visited {
+                reports::end(&menu, &song.id, &key);
+            }
             Some(menu)
         })
     }
@@ -416,6 +429,7 @@ impl Page {
         let from = queue.context().and_then(|e| e.ctx_name.as_deref()).filter(|name| !name.is_empty());
         let mut lines: [Vec<Line>; 4] = Default::default();
         let mut seen = HashSet::new();
+        let visited = self.window.upgrade().is_some_and(|w| w.is_visited());
         for (i, entry) in queue.entries().iter().enumerate() {
             // Another device's may have one in it twice.
             if !seen.insert(entry.key.as_str()) {
@@ -428,7 +442,13 @@ impl Page {
                 Part::Added => tr!(queue_next_in_queue).to_owned(),
                 Part::Rest => tr!(queue_next_from, name = from.unwrap_or(tr!(queue_fallback_context))),
             };
-            lines[part as usize].push(Line { heading, ..line::song(entry.key.clone(), &queue::song(entry), false) });
+            // A visitor's menu only has Remove, which isn't for this one.
+            let menuless = visited && part == Part::Now;
+            lines[part as usize].push(Line {
+                heading,
+                menuless,
+                ..line::song(entry.key.clone(), &queue::song(entry), false)
+            });
         }
         for (part, lines) in Part::ALL.into_iter().zip(&lines) {
             let store = self.store(part);

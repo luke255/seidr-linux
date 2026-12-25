@@ -4875,3 +4875,15 @@ msgstr "重新啟動"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "開啟 GNOME 設定"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "供其他裝置使用的連接埠"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "其他裝置上的 Seiðr 透過此連接埠連線到本裝置。0 表示任何可用的連接埠。如果需要防火牆放行，請指定一個。"

@@ -4900,3 +4900,15 @@ msgstr "Επανεκκίνηση"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "Άνοιγμα Ρυθμίσεων GNOME"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "Θύρα για άλλες συσκευές"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "Από εδώ φτάνει το Seiðr άλλων συσκευών σε αυτήν. Το 0 σημαίνει οποιαδήποτε ελεύθερη θύρα. Επιλέξτε μία αν πρέπει να την επιτρέψει ένα τείχος προστασίας."

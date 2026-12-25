@@ -42,6 +42,9 @@ pub fn fill(preferences: &Preferences) {
     let engine = Rc::downgrade(&engine);
     others.connect_active_notify(move |row| with(&engine, |e| e.sound.set_pause_for_others(row.is_active())));
     preferences.add(Part::Playback, &others, Shown::Advanced);
+    if preferences.state.kind() == Some(Kind::GrownUp) {
+        crate::connect::fill(preferences);
+    }
 }
 
 fn with(engine: &Weak<Engine>, f: impl FnOnce(&Engine)) {

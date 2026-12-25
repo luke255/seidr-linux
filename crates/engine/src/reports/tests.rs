@@ -81,7 +81,8 @@ async fn out_of_reach_a_report_counts_and_waits() {
     quit(e).await;
     let e = r.start();
     until("as they were left", || queued(&e) == "ac").await;
-    assert_eq!(e.reports.now().songs[&Report::Song], HashSet::from(["b".into()]));
+    let b = HashSet::from(["b".into()]);
+    until("and the report", || e.reports.now().songs.get(&Report::Song) == Some(&b)).await;
     lock(&r.world).broken = vec![];
     e.downloads.sync_now();
     until("sent", || named(&r, "Bad: Songs") == ["b"]).await;

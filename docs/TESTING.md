@@ -14,7 +14,7 @@ tools/sdk.sh cargo build                    # build first: inside the session th
 $N start                                    # about 5 s (half a minute the very first time). Prints its addresses
 $D start --app-id eu.bradshaw.Seidr -- target/debug/seidr
 $D list                                     # what's on screen: role, name, state, place
-$D click "Log in"
+$D click "Log in"                           # the form comes over the first page
 $D shot /tmp/x.png                          # then look at it
 $D stop; $N stop                            # always, both
 ```
@@ -66,6 +66,9 @@ A minimised window is told so about 3 s later. `shot` shows what a person would 
 tests/drive/drive.py c1-a start --app-id eu.bradshaw.Seidr -- target/debug/seidr
 tests/drive/drive.py c1-b start --share-net c1-a --app-id eu.bradshaw.Seidr -- target/debug/seidr
 ```
+
+To play on one as a phone would, without a second app: `target/debug/examples/connect_sender 127.0.0.1:PORT < messages`
+inside its session (`$D run --name send -- sh -c "…"`; `$D run --name ss -- ss -ltnp` has the port). What goes in is at its top.
 
 **The installed Flatpak:** `$D run -- flatpak run --no-documents-portal eu.bradshaw.Seidr.Devel`. Always with that option.
 

@@ -4,6 +4,7 @@
 //! wrong in between, quitting included, it's still there for the next sync. They're sent oldest first, each as the
 //! account it was for, whoever's in use by then. One request at a time: two at once could count a play twice.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
@@ -19,7 +20,7 @@ use crate::clock::now_ms;
 use crate::db::{Db, Prefs, Store, own_by_id};
 use crate::queue::Queue;
 use crate::server::{Client, Clients};
-use crate::session::Who;
+use crate::session::{Kind, Who};
 use crate::sound::{News, Player, Sound};
 use crate::{Boxed, Pace, Task, Worker};
 
@@ -53,6 +54,8 @@ pub struct Scrobbles {
     /// Somebody's just signed in.
     arrived: watch::Sender<u32>,
     sending: tokio::sync::Mutex<()>,
+    /// Whether whoever another device plays for here lets others see it.
+    visitor_shares: AtomicBool,
     work: Worker,
     pace: Pace,
 }
@@ -79,6 +82,7 @@ impl Scrobbles {
             counted: broadcast::Sender::new(64),
             arrived: watch::Sender::new(0),
             sending: tokio::sync::Mutex::default(),
+            visitor_shares: AtomicBool::new(false),
             work,
             pace,
         })
@@ -90,11 +94,18 @@ impl Scrobbles {
 
     /// Whether `who` lets others see what they play. A kid always does, and the guest never.
     pub fn shares(&self, who: &Who) -> bool {
-        let Some(id) = who.id() else { return false };
+        let Some(id) = who.id() else {
+            return who.kind == Kind::Visitor && self.visitor_shares.load(Ordering::Relaxed);
+        };
         if who.login.is_kid() || who.login.guest {
             return who.login.is_kid();
         }
         self.prefs.get(Store::Portable, &own_by_id(SHARES, id)).as_deref() != Some("false")
+    }
+
+    /// What the device that sent the music said: private or not.
+    pub(crate) fn let_visitor_share(&self, on: bool) {
+        self.visitor_shares.store(on, Ordering::Relaxed);
     }
 
     // -- counting

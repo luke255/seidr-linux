@@ -4874,3 +4874,15 @@ msgstr "다시 시작"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "GNOME 설정 열기"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "다른 기기용 포트"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "다른 기기의 Seiðr가 이 포트로 이 기기에 연결합니다. 0은 비어 있는 아무 포트를 뜻합니다. 방화벽에서 허용해야 한다면 번호를 정하세요."

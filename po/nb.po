@@ -4900,3 +4900,15 @@ msgstr "Start på nytt"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "Åpne GNOMEs Innstillinger"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "Port for andre enheter"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "Seiðr på andre enheter når denne her. 0 er en hvilken som helst ledig port. Velg en hvis en brannmur må slippe den gjennom."

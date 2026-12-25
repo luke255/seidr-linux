@@ -113,8 +113,7 @@ impl List {
             let was = device(&tx, MACHINE)?;
             let elsewhere = was.as_ref().is_some_and(|was| was != machine);
             if elsewhere {
-                // Whatever else is about the computer goes here as well: Connect's key (job C1). Downloads stay: whoever
-                // signs in to that server again has them (`pools`).
+                // Connect's id is one of them. Downloads stay: whoever signs in to that server again has them (`pools`).
                 tx.execute_batch(
                     "DELETE FROM pref WHERE store = 'device'; DELETE FROM account; DELETE FROM server_address;",
                 )?;

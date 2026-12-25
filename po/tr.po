@@ -4900,3 +4900,15 @@ msgstr "Yeniden başlat"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "GNOME Ayarları’nı aç"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "Diğer cihazlar için bağlantı noktası"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "Diğer cihazlardaki Seiðr bu cihaza buradan ulaşır. 0, boştaki herhangi bir bağlantı noktasıdır. Güvenlik duvarının izin vermesi gerekiyorsa birini seçin."

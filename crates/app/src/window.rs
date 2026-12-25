@@ -17,7 +17,7 @@ use seidr_i18n::tr;
 use crate::{
     about,
     accounts::{self, Start},
-    config, edit, nav, now_playing,
+    config, connect, edit, nav, now_playing,
     page::Page,
     play_queue,
     player_bar::PlayerBar,
@@ -40,6 +40,9 @@ const TWO_PANES: f64 = 920.0;
 /// off the window until somebody's in**, whoever adds it and whenever: keys, menus and other programs find nothing to press.
 const FOR_ANYBODY: [&str; 4] = ["back", "shortcuts", "whats-new", "about"];
 
+/// And these while another device plays here: its music's to be played and put in order, and nothing else is.
+const FOR_VISITORS: [&str; 5] = ["play-pause", "next", "previous", "seek", "queue"];
+
 type OnceIn = Box<dyn FnOnce(&Window)>;
 
 mod imp {
@@ -61,12 +64,17 @@ mod imp {
         #[property(get, set)]
         pub narrow: Cell<bool>,
         pub toasts: Toasts,
-        /// A page on the way in (`start`), or the app (`shell`). One of them at a time, and nothing behind it.
+        /// A page on the way in (`start`), the app (`shell`), or another device's music (`visit`). One of them at a time,
+        /// and nothing behind it.
         pub outer: gtk::Stack,
         pub start: adw::Bin,
         pub once_in: RefCell<Option<OnceIn>>,
         pub start_back: RefCell<Option<Rc<dyn Fn()>>>,
         pub shell: OnceCell<Shell>,
+        /// Now Playing and the queue by themselves. Made the first time, then kept.
+        pub visit: OnceCell<Sheets>,
+        /// What gets the keyboard there.
+        pub visit_main: OnceCell<gtk::Button>,
         /// The actions that aren't for anybody, while nobody's in.
         pub away: RefCell<Vec<gio::SimpleAction>>,
         /// The tab that was already on before the press being handled.
@@ -93,6 +101,7 @@ mod imp {
             window.guard_actions();
             window.add_actions();
             window.listen();
+            window.tell_widths();
             // A page with something to lose asks first, as it does before going back.
             window.connect_close_request(|window| {
                 if window.asks_first() { glib::Propagation::Stop } else { glib::Propagation::Proceed }
@@ -219,36 +228,44 @@ impl Window {
 
     /// Over everything: Now Playing, the queue, a story, art. `main` gets the keyboard.
     pub fn set_sheet(&self, layer: Layer, view: &impl IsA<gtk::Widget>, main: &impl IsA<gtk::Widget>) {
-        if let Some(shell) = self.imp().shell.get() {
-            shell.sheets.set(layer, &self.imp().toasts.over(view), main);
+        if let Some(sheets) = self.sheets() {
+            sheets.set(layer, &self.imp().toasts.over(view), main);
         }
     }
 
+    /// The app's, or a visit's while there is one.
+    fn sheets(&self) -> Option<&Sheets> {
+        if self.is_visited() { self.imp().visit.get() } else { self.imp().shell.get().map(|shell| &shell.sheets) }
+    }
+
     pub fn open_sheet(&self, layer: Layer) {
-        if let Some(shell) = self.imp().shell.get() {
-            shell.sheets.open(layer);
+        if let Some(sheets) = self.sheets() {
+            sheets.open(layer);
         }
     }
 
     pub fn top_sheet(&self) -> Option<Layer> {
-        self.imp().shell.get().and_then(|shell| shell.sheets.top())
+        self.sheets().and_then(Sheets::top)
     }
 
     /// One's been opened or closed.
     pub fn connect_sheets_changed(&self, f: impl Fn() + 'static) {
-        if let Some(shell) = self.imp().shell.get() {
-            shell.sheets.connect_changed(move |_| f());
+        if let Some(sheets) = self.sheets() {
+            sheets.connect_changed(move |_| f());
         }
     }
 
     pub fn close_sheet(&self, layer: Layer) {
-        if let Some(shell) = self.imp().shell.get() {
-            shell.sheets.close(layer);
+        if let Some(sheets) = self.sheets() {
+            sheets.close(layer);
         }
     }
 
     /// What covers the pages, then the page, then the tab. At Home's first page there's nowhere to go back to.
     pub fn back(&self) -> bool {
+        if self.is_visited() {
+            return self.sheets().is_some_and(Sheets::close_top);
+        }
         if !self.is_open() {
             let back = self.imp().start_back.borrow().clone();
             return back.inspect(|back| back()).is_some();
@@ -302,16 +319,55 @@ impl Window {
     /// In place of the app: choosing who it is, logging in, or something in the way.
     pub fn show_start(&self, start: &Start) {
         let imp = self.imp();
-        // They could be somebody's, and they'd be on top.
-        for dialog in self.dialogs().iter::<adw::Dialog>().flatten().collect::<Vec<_>>() {
-            dialog.force_close();
-        }
+        self.close_dialogs();
         imp.start_back.replace(start.back.clone());
         imp.start.set_child(Some(&start.page));
         imp.outer.set_visible_child_name("start");
         self.look_open();
         if let Some(focus) = &start.focus {
             focus.grab_focus();
+        }
+    }
+
+    /// They could be somebody's, and they'd be on top. What another device asks is anybody's to answer.
+    fn close_dialogs(&self) {
+        for dialog in self.dialogs().iter::<adw::Dialog>().flatten().collect::<Vec<_>>() {
+            if dialog.widget_name() != connect::DIALOG {
+                dialog.force_close();
+            }
+        }
+    }
+
+    /// Another device's music is what shows.
+    pub fn is_visited(&self) -> bool {
+        self.imp().outer.visible_child_name().as_deref() == Some("visit")
+    }
+
+    /// Another device's music, in place of the app: Now Playing, with the queue over it.
+    pub fn show_visit(&self) {
+        let imp = self.imp();
+        if self.is_visited() {
+            return;
+        }
+        self.close_dialogs();
+        let made = imp.visit.get().is_some();
+        let ground = adw::Bin::new();
+        let sheets = imp.visit.get_or_init(|| {
+            let sheets = Sheets::new(&ground);
+            imp.outer.add_named(&sheets, Some("visit"));
+            sheets
+        });
+        imp.outer.set_visible_child_name("visit");
+        imp.start.set_child(None::<&gtk::Widget>);
+        imp.start_back.take();
+        sheets.close_all();
+        if !made {
+            imp.visit_main.set(now_playing::add_visit(self, &ground)).ok();
+            play_queue::add_visit(self);
+        }
+        self.look_open();
+        if let Some(main) = imp.visit_main.get() {
+            main.grab_focus();
         }
     }
 
@@ -337,29 +393,27 @@ impl Window {
 
     /// What's only for somebody who's in.
     fn look_open(&self) {
-        let open = self.is_open();
-        if open {
-            for action in self.imp().away.take() {
-                self.add_action(&action);
-            }
-        } else {
-            self.list_actions().iter().for_each(|name| self.put_away(name));
+        for action in self.imp().away.take() {
+            self.add_action(&action);
         }
+        self.list_actions().iter().filter(|name| !self.may(name)).for_each(|name| self.put_away(name));
+    }
+
+    /// Whether an action may be there, with whoever's in or nobody.
+    fn may(&self, name: &str) -> bool {
+        self.is_open() || FOR_ANYBODY.contains(&name) || (self.is_visited() && FOR_VISITORS.contains(&name))
     }
 
     /// One that's added while nobody's in waits too.
     fn guard_actions(&self) {
         self.connect_action_added(None, |window, name| {
-            if !window.is_open() {
+            if !window.may(name) {
                 window.put_away(name);
             }
         });
     }
 
     fn put_away(&self, name: &str) {
-        if FOR_ANYBODY.contains(&name) {
-            return;
-        }
         if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
             let mut away = self.imp().away.borrow_mut();
             away.retain(|a| a.name() != name);
@@ -481,6 +535,12 @@ impl Window {
         imp.settled.set(Some(Tab::Home));
         imp.shell.set(imp::Shell { sheets, tabs, panes, bar }).ok();
 
+        self.arrange();
+        now_playing::add(self);
+        play_queue::add(self);
+    }
+
+    fn tell_widths(&self) {
         // Only one of these is ever on, and the last that fits wins.
         for width in [TWO_PANES, NARROW] {
             self.add_breakpoint(adw::Breakpoint::new(adw::BreakpointCondition::new_length(
@@ -490,17 +550,13 @@ impl Window {
             )));
         }
         self.connect_current_breakpoint_notify(Self::arrange);
-        self.arrange();
-        now_playing::add(self);
-        play_queue::add(self);
     }
 
     fn arrange(&self) {
-        let Some(shell) = self.imp().shell.get() else { return };
         let width = self.current_breakpoint().and_then(|b| b.condition()).map(|c| c.to_str());
         // The condition is the only thing that tells the two apart.
         let narrow = width.as_ref().is_some_and(|w| w.contains(&NARROW.to_string()));
-        for pane in &shell.panes {
+        for pane in self.imp().shell.get().iter().flat_map(|shell| &shell.panes) {
             pane.set_wide(width.is_none());
         }
         if self.narrow() != narrow {
@@ -713,7 +769,9 @@ impl Window {
         for (trigger, does) in [
             ("Escape|<Alt>Left|Back", (|w| w.back()) as fn(&Self) -> bool),
             // The music may be somebody else's, behind the picker.
-            ("space", |w| w.is_open() && WidgetExt::activate_action(w, "win.play-pause", None).is_ok()),
+            ("space", |w| {
+                (w.is_open() || w.is_visited()) && WidgetExt::activate_action(w, "win.play-pause", None).is_ok()
+            }),
         ] {
             let action = gtk::CallbackAction::new(move |window, _| {
                 let done = window
@@ -746,9 +804,9 @@ impl Window {
                     window,
                     move || {
                         if gtk::prelude::GtkWindowExt::focus(&window).is_none()
-                            && let Some(shell) = window.imp().shell.get()
+                            && let Some(sheets) = window.sheets()
                         {
-                            shell.sheets.focus_main();
+                            sheets.focus_main();
                         }
                     }
                 ));
