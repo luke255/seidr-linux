@@ -91,6 +91,7 @@ something that outlives it) has to hold it weakly.
 | "Removed", with Undo | `window.toasts().edited(..)`, or `say`. One at a time, over whatever's in front |
 | Settings | `Preferences::add(Part, &row, Shown)` in `preferences::fill`: every row says whether it's Advanced |
 | Who else is listening | `listening::watch(&page, ..)`, which asks the server only while the page shows; `People` for a few overlapping pictures |
+| Somebody else's queue | `state.in_anothers()`, and `together::only_adds` for a kid in one: refuse with `together::words`, never hide. `together` has the dialog, requests and the line under Now Playing's buttons |
 | A right click, long press or Menu key that isn't a menu | `list::on_menu_press` |
 | A question | `adw::AlertDialog`; what can't be undone is `Destructive` and never the default |
 
