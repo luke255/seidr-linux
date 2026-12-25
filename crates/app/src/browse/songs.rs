@@ -18,7 +18,7 @@ use super::{
 };
 use crate::{
     accounts::picture,
-    backend, downloads, edit,
+    backend, downloads, edit, reports,
     state::Kind,
     widgets::{
         item::Item,
@@ -230,6 +230,7 @@ impl Songs {
                 part.append_item(&entry);
                 menu.append_section(None, &part);
             }
+            reports::end(&menu, &song.id, &item.key());
             Some(menu)
         })
     }
@@ -266,11 +267,13 @@ impl Songs {
     }
 }
 
+type Does = Box<dyn Fn(&Window, &Song)>;
+
 /// `within` does what [`entries`] asks. `find` gives a song by the key it was made with.
 pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl Fn(&str) -> Option<Song> + 'static) {
     let actions = gio::SimpleActionGroup::new();
     let find = Rc::new(find);
-    let on = |name: &str, f: fn(&Window, &Song)| {
+    let on = |name: &str, f: Does| {
         let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
         let (window, find) = (window.downgrade(), find.clone());
         action.connect_activate(move |_, key| {
@@ -281,9 +284,12 @@ pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl F
         });
         actions.add_action(&action);
     };
-    on("love", love);
-    on("add", edit::add_to_playlist);
-    on("queue", play::queue);
+    on("love", Box::new(love));
+    on("add", Box::new(edit::add_to_playlist));
+    on("queue", Box::new(play::queue));
+    for (name, kind) in reports::actions() {
+        on(&name, Box::new(move |window, song| reports::toggle(window, kind, &song.id)));
+    }
     within.insert_action_group("song", Some(&actions));
 }
 

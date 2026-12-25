@@ -28,11 +28,12 @@ use tokio::sync::{Notify, watch};
 pub use shown::{Here, Line, Other, Shown, Stuck};
 
 use crate::accounts::{Accounts, Theirs};
-use crate::bus::{Bus, SyncAsk};
+use crate::bus::{Bus, Change, Heard, SyncAsk};
 use crate::clock::{self, boottime};
 use crate::covers::SavedCovers;
 use crate::db::{Db, Prefs, Store};
 use crate::engine::Pace;
+use crate::kids::Kids;
 use crate::library::Library;
 use crate::offsets::Offsets;
 use crate::queue::Queue;
@@ -72,6 +73,7 @@ pub(crate) struct Parts {
     pub scrobbles: Arc<Scrobbles>,
     pub offsets: Arc<Offsets>,
     pub library: Arc<Library>,
+    pub kids: Arc<Kids>,
     pub status: Arc<ServerStatus>,
     pub bus: Arc<Bus>,
     pub in_use: watch::Receiver<InUse>,
@@ -348,6 +350,7 @@ impl Downloads {
 
     async fn keep_shown(self: Arc<Self>) {
         let mut in_use = self.p.in_use.clone();
+        let mut changes = self.p.bus.changes();
         let mut reader = shown::Reader::default();
         loop {
             in_use.borrow_and_update();
@@ -357,7 +360,7 @@ impl Downloads {
             let stuck = (*lock(&self.stuck)).or(metered.then_some(Stuck::Metered));
             let read = self.p.work.blocking(move || {
                 me.look_for_paths();
-                let shown = reader.read(&me.p.db, who.as_ref(), stuck);
+                let shown = reader.read(&me.p.db, who.as_ref(), |song| me.p.kids.may_have(song), stuck);
                 let shown = Shown { moving: me.folders.is_moving(), ..shown };
                 (reader, shown)
             });
@@ -372,6 +375,7 @@ impl Downloads {
             });
             tokio::select! {
                 () = self.stale.notified() => tokio::time::sleep(self.p.pace.of(GATHER)).await,
+                () = kids_changed(&mut changes) => {}
                 r = in_use.changed() => if r.is_err() { return },
             }
         }
@@ -527,7 +531,6 @@ impl Theirs for Downloads {
     }
 }
 
-/// A kid's rules, and clean mode's, go in `allowed` (jobs B6 and B5).
 impl Songs for Downloads {
     fn file(&self, song: &str) -> Option<PathBuf> {
         let pool = self.pool_now()?;
@@ -535,13 +538,28 @@ impl Songs for Downloads {
         self.folders.find(&rel)
     }
 
-    fn allowed(&self, _song: &str) -> bool {
-        true
+    fn allowed(&self, song: &str) -> bool {
+        self.p.kids.may_play(song)
+    }
+
+    fn may_have(&self, song: &str) -> bool {
+        self.p.kids.may_have(song)
     }
 }
 
 impl SavedCovers for Downloads {
     fn find(&self, pool: &str, id: &str) -> Option<PathBuf> {
         self.folders.cover(pool, id)
+    }
+}
+
+/// Until what a kid may see has changed.
+async fn kids_changed(changes: &mut Heard<Change>) {
+    loop {
+        match changes.next().await {
+            Some(Change::Kids | Change::Music) => return,
+            Some(_) => {}
+            None => std::future::pending().await,
+        }
     }
 }

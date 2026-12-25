@@ -168,14 +168,14 @@ impl Library {
     /// None if there are none, or it's a kid's login and the song isn't approved.
     pub async fn lyrics(&self, song: &str, artist: &str, title: &str) -> Result<FoundLyrics, Error> {
         let client = self.client()?;
-        let allowed = self.rules(client.who()).is_none_or(|r| r.playable(song));
+        let allowed = self.rules_playing(client.who()).is_none_or(|r| r.playable(song));
         client.lyrics(song, artist, title, allowed).await
     }
 
     /// The picture's file, still encoded. What fails is worth asking for again once `status.returns` moves.
     pub async fn cover(&self, id: &str, size: u32) -> Result<Bytes, Error> {
         let client = self.client()?;
-        if self.rules(client.who()).is_some_and(|r| !r.cover_allowed(id)) {
+        if self.rules_playing(client.who()).is_some_and(|r| !r.cover_allowed(id)) {
             return Err(Error::Hidden);
         }
         self.p.covers.get(&client, id, size).await

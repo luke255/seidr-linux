@@ -17,6 +17,7 @@ use seidr_core::queue::Entry;
 use seidr_engine::Engine;
 use seidr_engine::accounts::Stage;
 use seidr_engine::clock::boottime;
+use seidr_i18n::tr;
 
 pub use background::{
     can as can_carry_on, carries_on, look_again as ask_again, runs, set_carries_on, set_runs, starts_quietly,
@@ -48,7 +49,7 @@ pub fn start(app: &adw::Application) {
     background::start(app, &engine);
     by_name::start(app);
     downloads::ask::start(app, &engine);
-    let love = gio::ActionEntry::builder("love").activate(|_: &adw::Application, _, _| love()).build();
+    let love = gio::ActionEntry::builder("love").activate(|app: &adw::Application, _, _| love(app)).build();
     app.add_action_entries([love]);
     // Before any of it's drawn: whether it may be shown depends on when it was paused.
     let mut shown = engine.queue.watch();
@@ -101,9 +102,15 @@ fn current(app: &adw::Application, engine: &Engine) -> Option<Entry> {
 }
 
 /// The current song's heart, on or off. The guest can't.
-fn love() {
+fn love(app: &adw::Application) {
     let Ok(engine) = backend::engine() else { return };
-    let guest = engine.in_use().borrow().now().is_none_or(|w| w.id().is_none() || w.login.guest);
+    let who = engine.in_use().borrow().now().cloned();
+    let guest = who.as_ref().is_none_or(|w| w.id().is_none() || w.login.guest);
+    if who.is_some_and(|w| w.login.guest)
+        && let Some(window) = app.active_window().and_downcast::<Window>()
+    {
+        window.toasts().say(tr!(common_read_only_guest));
+    }
     let Some(song) = engine.queue.current_song().filter(|_| !guest) else { return };
     let on = !engine.library.loved().borrow().songs.contains(&song);
     let library = engine.library.clone();

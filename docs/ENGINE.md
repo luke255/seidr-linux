@@ -39,8 +39,15 @@ Playlists, loves, stars, built-in lists and playlists' song ids are `watch`es: t
 somebody else signs in. `set_loved` and `set_starred` show at once and go back if the server says no. `engine.plays`: when each playlist was last played.
 
 **A kid's or the guest's login fails closed.** `client()` and `client_of()` refuse it (`Error::Limited`), and nothing shows until
-`library.set_kid_rules` has their lists. Code inside the engine can reach the raw client, and must go by the rules itself. Until job B6 is
-checked, `Seat::may_sit` refuses such a login outright.
+`library.set_kid_rules` has their lists. Code inside the engine can reach the raw client, and must go by the rules itself.
+`engine.kids` fetches them (whole and strict, or not at all: the last complete ones stand, and none is nothing), keeps them in
+`data/kids`, and says what plays: `may_play` when a song's opened, `may_have` when one's queued or downloaded. They come when somebody
+arrives, with every pass, every minute, and when one's announced as changed. `kids.refresh_of(client)` gives anybody's, fetched now.
+**Clean mode** is a grown-up's own lists, by the same way, for what plays here only: `may_play` says no and `may_have` yes, so the
+queue hides those songs and gives them back. Only a person turns off what a person turned on: `clean_on(true)` marks it as a kid's.
+
+**Reports** (`engine.reports`, `core::reports`): a song's reported if the server's list, an edit that waits or one on its way says
+so. While it's on, `queue.set_blocked` keeps those on Bad: Songs out, except of what another device plays here.
 
 ## Strict and lenient are different types
 

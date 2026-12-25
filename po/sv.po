@@ -4834,3 +4834,9 @@ msgstr "Dra för att flytta, rulla för att zooma. Eller använd piltangenterna,
 msgctxt "edit_pictures"
 msgid "Pictures"
 msgstr "Bilder"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "Rent läge är av"

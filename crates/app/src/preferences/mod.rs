@@ -4,6 +4,7 @@
 //! them, and never resets what they set. Every new one has to be put on one side or the other.
 
 mod account_card;
+mod lists;
 mod playback;
 
 use std::cell::RefCell;
@@ -13,7 +14,8 @@ use gtk::glib;
 use seidr_i18n::tr;
 
 use crate::{
-    accounts, backend, browse,
+    accounts, backend,
+    browse::{self, Held},
     state::{Kind, State},
     theme::ColourPicker,
     whats_new,
@@ -62,9 +64,9 @@ impl Part {
         }
     }
 
-    /// Kids don't keep other kids' logins, or report problems.
+    /// Kids and the guest don't keep others' logins, or report problems.
     fn is_for(self, kind: Option<Kind>) -> bool {
-        kind != Some(Kind::Kid) || !matches!(self, Self::KidsAndGuests | Self::Reporting)
+        !kind.is_some_and(Kind::is_limited) || !matches!(self, Self::KidsAndGuests | Self::Reporting)
     }
 }
 
@@ -80,6 +82,8 @@ pub struct Preferences {
     state: State,
     groups: [adw::PreferencesGroup; 9],
     advanced: RefCell<Vec<gtk::Widget>>,
+    /// What its rows keep going.
+    going: RefCell<Vec<Held>>,
 }
 
 impl Preferences {
@@ -89,6 +93,11 @@ impl Preferences {
         if shown == Shown::Advanced {
             self.advanced.borrow_mut().push(row.clone().upcast());
         }
+    }
+
+    /// Goes on until the dialog's closed.
+    pub fn keep(&self, held: Held) {
+        self.going.borrow_mut().push(held);
     }
 
     /// Shows a page over this one, with a Back of its own.
@@ -144,7 +153,7 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
     colour.set_focusable(false);
     preferences.add(Part::Appearance, &colour, Shown::Always);
     preferences.add(Part::Library, &browse::usual_order_row(), Shown::Advanced);
-    if preferences.state.kind() != Some(Kind::Kid)
+    if !preferences.state.kind().is_some_and(Kind::is_limited)
         && let Ok(engine) = backend::engine()
     {
         let hint = tr!(settings_lyrics_lookup_hint);
@@ -157,6 +166,10 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
         });
         preferences.add(Part::Library, &look_up, Shown::Advanced);
     }
+    if preferences.state.kind() == Some(Kind::GrownUp) {
+        lists::hide_kids(preferences);
+    }
+    lists::fill(preferences);
     playback::fill(preferences);
     accounts::certificate::fill(preferences);
     let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
@@ -190,6 +203,7 @@ pub fn dialog(window: &Window) -> adw::PreferencesDialog {
         state: state.clone(),
         groups,
         advanced: RefCell::default(),
+        going: RefCell::default(),
     });
     fill(&preferences);
     #[cfg(feature = "gallery")]
@@ -262,6 +276,7 @@ pub fn dialog(window: &Window) -> adw::PreferencesDialog {
     ));
     let handlers = RefCell::new(Some([handler, left]));
     dialog.connect_closed(move |_| {
+        preferences.going.take();
         for handler in handlers.take().into_iter().flatten() {
             state.disconnect(handler);
         }

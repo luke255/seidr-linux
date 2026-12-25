@@ -207,6 +207,10 @@ pub trait Songs: Send + Sync {
     fn file(&self, song: &str) -> Option<PathBuf>;
     /// Whether a kid's list, or clean mode, lets it play.
     fn allowed(&self, song: &str) -> bool;
+    /// Whether it may be in the queue at all: clean mode only hides songs, till it's off again.
+    fn may_have(&self, song: &str) -> bool {
+        self.allowed(song)
+    }
 }
 
 /// Nothing's downloaded and anything goes, until something knows better.

@@ -300,7 +300,7 @@ impl Queue {
     pub fn start(&self, songs: &[Song], first: Option<usize>, from: &Context, shuffle: Option<bool>) -> bool {
         let known = self.sound.songs();
         let online = self.status.online();
-        let fits = |s: &Song| !s.locked && known.allowed(&s.id) && (online || known.file(&s.id).is_some());
+        let fits = |s: &Song| !s.locked && known.may_have(&s.id) && (online || known.file(&s.id).is_some());
         let client = self.clients.now().ok();
         let owner = self.owner();
         let started = self.change(|i, _| {
@@ -326,7 +326,7 @@ impl Queue {
     /// unapproved songs aren't.
     pub fn add(&self, songs: &[Song]) -> usize {
         let known = self.sound.songs();
-        let songs: Vec<Song> = songs.iter().filter(|s| !s.locked && known.allowed(&s.id)).cloned().collect();
+        let songs: Vec<Song> = songs.iter().filter(|s| !s.locked && known.may_have(&s.id)).cloned().collect();
         if songs.is_empty() {
             return 0;
         }

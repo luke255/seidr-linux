@@ -23,6 +23,7 @@ use crate::{
         pictures::Size,
         play, songs,
     },
+    clean, reports,
     sheets::Layer,
     widgets::{
         item::Item,
@@ -112,6 +113,7 @@ pub fn add(window: &Window) {
         );
     }
     let Ok(engine) = backend::engine() else { return };
+    clean::add(window);
     let page = Page::new(window);
     let weak = Rc::downgrade(&page);
     follow(engine.queue.watch(), move |shown| {
@@ -159,7 +161,18 @@ impl Page {
             started: Cell::default(),
         });
 
-        let header = adw::HeaderBar::builder().title_widget(&adw::WindowTitle::new(tr!(queue_title), "")).build();
+        // Unlike a label's, its words can go altogether where the buttons need the room.
+        let title = gtk::Inscription::builder()
+            .text(tr!(queue_title))
+            .tooltip_text(tr!(queue_title))
+            .xalign(0.5)
+            .yalign(0.5)
+            .min_chars(0)
+            .nat_chars(tr!(queue_title).chars().count() as u32 + 3)
+            .text_overflow(gtk::InscriptionOverflow::EllipsizeEnd)
+            .css_classes(["title"])
+            .build();
+        let header = adw::HeaderBar::builder().title_widget(&title).build();
         header.pack_start(
             &gtk::Button::builder()
                 .icon_name("go-down-symbolic")
@@ -172,10 +185,12 @@ impl Page {
         let repeat = modes::repeat(|| edit(|q| q.cycle_repeat()));
         header.pack_end(&repeat);
         header.pack_end(&shuffle);
+        header.pack_end(&clean::button(window));
         page.shuffle.set(shuffle).ok();
         page.repeat.set(repeat).ok();
         let whole = adw::ToolbarView::builder().content(&stack).build();
         whole.add_top_bar(&header);
+        whole.add_top_bar(&clean::banner(window));
 
         page.make_rows();
         page.listen();
@@ -226,6 +241,7 @@ impl Page {
                 part.append_item(&entry);
                 menu.append_section(None, &part);
             }
+            reports::end(&menu, &song.id, &key);
             Some(menu)
         })
     }

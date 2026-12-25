@@ -8,7 +8,7 @@ SET-132	built	F1-i18n	crates/i18n/tests/plurals.rs: every plural for 0 1 2 5 21 
 SET-132	checked	check-F1	Scratch build showing library_songs for 0 1 2 5 21 22 101 1000000 in 11 languages: Russian трек/трека/треков, Polish utwór/utwory/utworów and French 0 titre are right. plurals.rs, against CLDR's rules, passes for all; a changed Polish rule fails check.sh
 SET-133	built	F1-i18n	msgctxt is the Android name, none merged; Russian identical to aapt2's reading name by name, both Play strings included; test the_same_english_can_differ_by_place
 SET-133	checked	check-F1	Scratch build in Russian: common_play is Слушать, player_play Воспроизвести, as in Android's XML. My own parse compared every string by name in 25 languages, so none are merged
-SET-134	blocked	check-F1	Nothing in the app uses it: no Reporting screen, and the server's playlist names aren't constants anywhere in crates/, only typed into an i18n test. The text part is right: a scratch build in Japanese showed Bad: Songs untranslated, and 25 strings are kept out of the po files. Needs B6's Reporting screen (row check: open it in Japanese)
+SET-134	built	B6-reports	core::kids and core::reports constants, passed to the text as arguments
 SET-135	built	F1-i18n	nav_home removed from a copy's fr.po: cargo test fails (fr: no nav_home) and so does tools/i18n/check.sh; selftest.py breaks po files 12 ways and each is noticed
 SET-135	checked	check-F1	nav_home taken out of fr.po in a scratch copy: check.sh fails, and git push with the hook on is refused; the same with it left empty. CI runs the same script but has never run (SET-151)
 LIB-226	blocked	F1-skeleton	The login page is job A2's. Done: crates/app/src/banner.rs (Android's wordmark as SVG in the GResources, drawn as shapes) shows on the first window; f1/5-200.png is crisp at 200%
@@ -100,20 +100,18 @@ SET-099	built	A1-client	As LIB-009
 SET-104	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
 SET-141	built	A1-client	limits.rs (OlderAndroidTest ported) and http Reply::up_to. The certificate file itself is A2's
 SET-142	built	A1-client	core address.rs, with OlderAndroidTest's ten cases
+LIB-049	blocked	A2-accounts	Waiting for B3's picker. Done: every list and search goes by library.playlists()
+LIB-050	built	B6-kids	As ACC-095, SET-052 and SET-055; library/tests.rs
 LIB-049	built	B34-playlists	library.playlists() feeds lists, search and edit/picker.rs; core shelf.rs tests
-LIB-050	blocked	A1-library	Waiting for the switches (B7), pages (A5) and kids' lists (B6). Done: library.set_show, kept per person, and set_kid_rules, both at once; switches_apply_at_once_and_are_each_persons_own, kids_bad_and_others_private_lists_each_have_a_switch
 LIB-051	blocked	A1-library	Waiting for A5 and D3 (Past years). Done: library.playlists(), wrapped() and the short name on its page; shelf.rs this_years_wrapped_shows_until_february
-LIB-053	blocked	A1-library	Waiting for B6 to load the lists and be checked; till then such logins are refused. Done: core kids.rs with KidRulesTest and vectors/library/kids.json; every Library answer goes through it, and Engine::client refuses; library/tests.rs without_rules_a_kid_sees_nothing, a_kid_sees_what_the_rules_allow, a_kids_or_guests_login_is_refused_everywhere_else
-LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_kids_lists_are_as_long_as_anybodys, and the numbers asked for in a_kid_sees_what_the_rules_allow
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
 LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	blocked	A1-library	The button is A5's. Done: library.can_star_playlists; library/tests.rs a_server_that_isnt_navidrome_cant_star_playlists
 LIB-064	built	B34-playlists	library/tests.rs built_in_playlists; stock_source.rs tests; core stock.rs
-LIB-050	blocked	A2-accounts	Waiting for the switches (B7) and kids' lists (B6). Done: library.set_show and set_kid_rules, tested
 LIB-051	blocked	A2-accounts	Waiting for D3 (Past years). Done: the lists and the short name on its page
-LIB-053	blocked	A1-library	Waiting for B6 to load the lists and be checked; till then such logins are refused. Done: core kids.rs with KidRulesTest and vectors/library/kids.json; every Library answer goes through it, and Engine::client refuses; library/tests.rs without_rules_a_kid_sees_nothing, a_kid_sees_what_the_rules_allow, a_kids_or_guests_login_is_refused_everywhere_else
-LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_kids_lists_are_as_long_as_anybodys, and the numbers asked for in a_kid_sees_what_the_rules_allow
+LIB-053	built	B6-kids	engine kids/tests.rs and library/tests.rs; driver on nd.py: as kid and guest on Home, Library, Search, a playlist and the queue. The logins are open now
+LIB-054	built	B6-kids	As ACC-115 and ACC-116
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
 LIB-059	built	A2-accounts	hearts read library.loved(); loved from Search, filled in the bar (driver)
 LIB-060	built	A2-accounts	loved; offline it goes back and says why (driver)
@@ -171,7 +169,7 @@ SET-002	built	A4-shell	AdwActionRow and AdwSwitchRow; German and 360 px looked a
 SET-003	built	A4-shell	gallery in the driver: menu, Ctrl+comma and the cog
 SET-004	built	A4-shell	Nothing to build: GNOME Software announces updates
 SET-005	built	A2-accounts	the dot turns grey with the server gone, host unchanged (driver)
-SET-006	blocked	A2-accounts	Waiting for B6 (kid and guest logins). Done: the wording is in the card, unseen
+SET-006	built	B6-kids	driver on nd.py: the card says Kid's account, and Guest account
 SET-008	blocked	A2-accounts	Waiting for C1 (Sign in a device). Done: Sign out and its question
 SET-009	built	A4-shell	gallery in the driver: switched on with everything above growing: it stays in view with the keyboard on it
 SET-010	blocked	A2-accounts	Waiting for B7 (sync). Done: the switch, kept per person
@@ -254,13 +252,13 @@ ACC-021	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
 ACC-022	blocked	A2-accounts	Waiting for C1. Done: make_way and visitor_left, tested
 ACC-023	built	A2-accounts	driver: address filled in, name empty, Escape back to the picker, nobody signed out
 ACC-024	built	A2-accounts	driver: foot of the sidebar when wide, header when narrow
-ACC-025	blocked	A2-accounts	Waiting for B6 (kid and guest) and C1 (Sign in a device). Done: the card
+ACC-025	blocked	B6-kids	Waiting for C1 (Sign in a device). Done: the card, kid and guest wording
 ACC-026	built	A2-accounts	driver: Settings, Switch account
 ACC-027	built	A2-accounts	driver: switched on with two accounts, relaunch asks
 ACC-028	built	A2-accounts	opens() tested in every order; driver: code after a restart, after 5 min away, and while music plays
 ACC-029	built	A2-accounts	DECISIONS #8: 110 s minimised across a suspend not asked, 305 s asked (driver); a real suspend only by CLOCK_BOOTTIME tests
 ACC-030	built	A2-accounts	switched off, closed while playing: silent and gone; opened again: asks (driver)
-ACC-031	blocked	A2-accounts	Waiting for B6 to add a kid to name. Done: dialog; with() tested
+ACC-031	built	B6-kids	As before; engine kids/tests.rs a_kid_is_added_once_checked: signing in again leaves Bob a kid
 ACC-032	built	A2-accounts	accounts/tests.rs; driver: picker after, not dismissable, and again after a restart
 ACC-034	built	A2-accounts	driver: Return moves on and logs in; the example address is under the fields, as a placeholder is drawn over an entry row's title
 ACC-035	built	A2-accounts	driver: half an address, resized both ways across the breakpoint, typing carries on
@@ -272,8 +270,8 @@ ACC-040	built	A2-accounts	accounts/tests.rs; driver: the hint shows (Navidrome l
 ACC-041	built	A2-accounts	accounts/tests.rs; driver: http://8.8.8.8 asks before anything is sent
 ACC-042	blocked	A2-accounts	Waiting for C1. Done: drawn from State::welcomes_as
 ACC-043	built	A2-accounts	accounts/tests.rs; driver: keyring replaced, only the password missing
-ACC-044	blocked	A2-accounts	Waiting for B6 (rules); such logins are refused till then. Done: tests a_guests_password_never_gives_an_unfiltered_account. One this computer was never told of can't be told from anyone else's, as on Android
-ACC-045	blocked	A2-accounts	Waiting for B6 (Reporting). Done: set at sign-in, tested
+ACC-044	built	B6-kids	As before; engine kids/tests.rs a_kid_is_added_once_checked: signing in again leaves Bob a kid
+ACC-045	built	B6-reports	reports.rs signed_in; accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on for alice
 ACC-046	built	A2-accounts	driver: red signed out, Björn purple, alice her own
 ACC-070	built	A2-accounts	secrets.rs tests; driver with oo7's portal: password not in the folder
 ACC-071	built	A2-accounts	secrets.rs tests; driver with no portal: 0600 file and the red line, moved in and deleted once there was one
@@ -281,7 +279,7 @@ ACC-072	built	A2-accounts	secrets.rs a_new_keyring…; driver: keyring replaced,
 ACC-073	built	A2-accounts	accounts/tests.rs, secrets.rs; driver: locked, cancelled and missing each show Unlock your keyring, account still listed
 ACC-074	built	A2-accounts	accounts/tests.rs: accounts are listed apart from passwords, so none is set aside
 ACC-075	built	A2-accounts	accounts/tests.rs: a folder copied to another machine comes up signed out, both filled in
-ACC-170	blocked	A2-accounts	Waiting for B6: add-kid is refused till then. Done: seidr --account < file, devel builds only; signin run in the driver
+ACC-170	built	B6-kids	stdin.rs: add-kid signs in as one, now that such logins open. Not run again
 LIB-226	built	A2-accounts	driver: on Log in, light, dark and 200%
 SET-007	built	A2-accounts	driver: red line on the account card without a keyring, gone with one
 SET-044	built	A2-accounts	As ACC-027
@@ -361,7 +359,7 @@ PLY-045	built	A6-player	driver: button, swipe both ways, menu and Delete
 PLY-046	built	A6-player	driver: Clear queue empties Next in queue only
 PLY-047	built	A6-player	driver: click on a row, and a cover swipe
 PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
-PLY-061	blocked	A3-sound	Waiting for reports and kids (B6), Connect and Cast. Done: Queue::set_blocked, rules_changed, tested on this computer
+PLY-061	blocked	B6-kids	Waiting for C2 (a queue sent elsewhere) and D1. Done here: approved, clean mode and Bad: Songs
 PLY-064	blocked	A3-sound	Waiting for Connect
 LIB-022	built	A5-pages	pages ask at Row 120, Card 300/600, Page 600, Full 1600 (browse/pictures.rs)
 LIB-043	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
@@ -395,7 +393,7 @@ LIB-118	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
 LIB-119	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
 LIB-120	blocked	A5-pages	Waiting for D3 (the banner). Done: Past years, seen with Wrapped! 2025
 LIB-121	built	A5-pages	driver on nd.py as alice: server refused and offline: the note is on top and rows keep what they had. A starred playlist is missing after an offline restart (the engine doesn't keep playlist stars)
-LIB-122	blocked	A5-pages	Waiting for B6: kids can't sign in yet. Done: home.rs says it when nothing at all comes for a kid
+LIB-122	built	B6-kids	As ACC-116
 LIB-123	built	A5-pages	driver on nd.py as alice: a playlist made on the server came without F5; one just played moved to the front
 LIB-124	built	A5-pages	shelf.rs keeps a row at its start (items_changed); the playlist just played was there first. Late rows not timed
 LIB-125	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
@@ -449,15 +447,19 @@ LIB-182	built	A5-pages	driver on nd.py as alice: three songs added elsewhere to 
 LIB-183	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-184	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
-LIB-187	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
+LIB-187	built	B6-kids	As ACC-111 and ACC-124
 LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button too; dragged onto the player bar it queued (A6)
-LIB-189	blocked	B34-playlists	Waiting for B6 (Report a problem) and C5 (Share as picture). Done: the rest; driven
-LIB-190	blocked	A5-pages	Waiting for B6 (reports)
+LIB-189	blocked	B6-kids	Waiting for C5 (Share as picture). Done: the rest, Report a problem last; none of it for the guest; driven
+LIB-190	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
+LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
+LIB-192	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-193	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-194	blocked	A5-pages	Waiting for B3 (playlist editing)
+LIB-195	built	B6-kids	As ACC-111 and ACC-124
 LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
 LIB-192	built	B34-playlists	edit/picker.rs, edit/mod.rs add; driven
 LIB-193	built	B34-playlists	edit/picker.rs, edit/mod.rs add; driven
 LIB-194	built	B34-playlists	edit/picker.rs, edit/mod.rs add; driven
-LIB-195	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
 LIB-196	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
 LIB-197	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
 LIB-198	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
@@ -512,7 +514,7 @@ PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it
 PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
 PLY-093	built	A6-player	driver: album, playlist and artist names
 PLY-094	blocked	A6-player	Waiting for C2 (Listening together) and C1 (disconnect). Done: Nothing playing
-PLY-095	blocked	B34-playlists	Waiting for B6 (report), C2 (private listening) and C5 (share picture). Done: the rest, Add to playlist and the sleep timer too
+PLY-095	blocked	B6-kids	Waiting for C3 (private listening) and C5 (share picture). Done: the rest, Add to playlist, the sleep timer and Report a problem too
 PLY-096	built	A6-player	driver
 PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
 PLY-098	built	A6-player	core art_pages (Android's tests), seen sliding; skip mid-slide not tried
@@ -533,7 +535,7 @@ PLY-113	blocked	A6-player	Waiting for C2
 PLY-114	blocked	A6-player	Waiting for D2
 PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
 PLY-117	built	A6-player	driver: Escape goes back to Now Playing
-PLY-118	blocked	A6-player	Waiting for B6
+PLY-118	built	B6-kids	As ACC-127 to ACC-130
 PLY-119	blocked	A6-player	Waiting for C2
 PLY-120	blocked	A6-player	Waiting for C2
 PLY-121	built	A6-player	driver: portal Inhibit(idle) while playing, closed on pause (dbus-monitor)
@@ -545,7 +547,7 @@ PLY-126	built	A6-player	driver: the pointer only woke it; Space too, without pau
 PLY-127	built	A6-player	driver: button, stays on over songs, none, failed
 PLY-128	built	A6-player	engine library tests; driver: last seen shown offline
 PLY-129	built	A6-player	core lyrics tests
-PLY-130	blocked	A6-player	Waiting for B6, before which no kid can sign in. Done: library.lyrics goes by their rules, and online is never offered
+PLY-130	built	B6-kids	library/tests.rs; the logins are open now
 PLY-131	built	A6-player	driver
 PLY-132	built	A6-player	core lyrics_path, Android's tests
 PLY-133	built	A6-player	driver
@@ -572,11 +574,11 @@ PLY-154	built	A6-player	driver: focus goes to the next row, or what plays
 PLY-155	built	A6-player	core queue tests; rows by key
 PLY-156	built	A6-player	driver: ring, Hold to reshuffle, Reshuffled, order changed. Held Enter too
 PLY-157	built	A6-player	driver: all three
-PLY-158	blocked	A6-player	Waiting for B6
-PLY-159	blocked	A6-player	Waiting for B6
+PLY-158	built	B6-kids	As ACC-127 to ACC-130
+PLY-159	built	B6-kids	As ACC-127 to ACC-130
 PLY-160	blocked	A6-player	Waiting for C2
-PLY-162	blocked	A6-player	Waiting for B6 and C2
-PLY-163	blocked	A6-player	Waiting for B6 and C2
+PLY-162	blocked	B6-kids	Waiting for C5 (someone's queue)
+PLY-163	blocked	B6-kids	Waiting for C5 (someone's queue)
 PLY-164	blocked	A6-player	Waiting for C1
 PLY-165	built	A6-player	driver: Play, and Now playing's row; back to the bar on closing
 PLY-166	blocked	A6-player	Waiting for D2. Done: now_playing/lines.rs Lines::new(.., false) only follows
@@ -588,10 +590,11 @@ ACC-004	built	B2-downloads	refresh after each pass, seen in the server's log
 ACC-005	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 ACC-006	built	B2-downloads	downloads compared through Theirs::downloads; a second address not driven
 ACC-007	built	B2-downloads	folders.rs, music/<pool>/; a second server not driven
-ACC-009	blocked	B2-downloads	Waiting for B6, B7 and C1. Done: the hook, live events, lists, queue, sync, lyrics timing
+ACC-009	blocked	B6-kids	Waiting for B7 (synced settings), C1 and D3. Done: the hook, live events, lists, queue, sync, lyrics timing, kids' rules, clean mode and reports
+ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
 ACC-010	built	B34-playlists	editor/tests.rs: edits stay with the account that made them; passes and downloads too
 ACC-033	blocked	B2-downloads	Waiting for B5, B7 and C1. Done: downloads, claims, edits, plays, lyrics timing, login; driven
-LIB-042	blocked	B2-downloads	Waiting for B6 (kids' and clean mode lists). Done: edits announced, a downloaded one syncs, listing fetched
+LIB-042	built	B6-kids	kids.rs Follow::playlists: a pass for a kid, a refresh for clean mode; driver on nd.py: as SYN-075
 LIB-056	built	B2-downloads	library.warm after each pass; driven offline
 LIB-057	built	B2-downloads	library/tests.rs what_was_seen_is_there_at_once_with_no_server; marks seen
 LIB-093	built	B2-downloads	driven: the storage notification opened Downloads from no window; Now Playing's action not pressed
@@ -616,10 +619,10 @@ SET-038	built	B2-downloads	driven with a metered network
 SET-080	built	B2-downloads	Replaced: GNOME asks nothing
 SET-081	built	A2-accounts	certificate offer and link wait for any open question and each other, as the one about deleting does
 SET-084	built	B2-downloads	seen: Home at once with the server refusing
-SET-085	blocked	B2-downloads	Waiting for B6 (reports), C1 (devices) and D2 (presets). Done: reach, stars, sync, live events
+SET-085	blocked	B6-kids	Waiting for C1 (devices) and D2 (presets). Done: reports too
 SET-086	blocked	B2-downloads	Waiting for C1 and C5 (discovery, shared queues). Done: live events stop, music, sync and downloads go on
 SET-098	built	B2-downloads	Covers::set_saved: beside downloads first; driven offline
-SET-101	blocked	B2-downloads	Waiting for B6, B7 and D3. Done: lyrics timing first, playlists kept, account name
+SET-101	blocked	B6-kids	Waiting for B7 (settings) and D3 (Wrapped!). Done: own kids' lists and reports too
 SET-102	built	B2-downloads	a burst is one ask, and passes follow it; engine tests.rs everything_changed
 SET-128	built	B2-downloads	i18n check: every string in 25 languages
 SET-136	built	B2-downloads	notifications and portal reason go through tr!; seen in English only
@@ -661,25 +664,29 @@ SYN-044	built	B2-downloads	core::sync tests and made-up histories; the app syncs
 SYN-045	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-046	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-048	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
-SYN-050	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
-SYN-051	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
-SYN-052	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
-SYN-053	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
-SYN-054	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
+SYN-050	built	B6-kids	As ACC-108
+SYN-051	built	B6-kids	As ACC-108
+SYN-052	built	B6-kids	engine kids/tests.rs only_approved_songs_are_kept_on_disk: approved again, it comes back though the playlist is as it was
+SYN-053	built	B6-kids	As ACC-108
+SYN-054	built	B6-kids	core::sync tests; B2's guard for the playing file. Not tried with a kid's
 SYN-055	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
 SYN-056	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
 SYN-057	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
 SYN-058	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
+SYN-059	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
+SYN-060	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
+SYN-061	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
+SYN-062	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
+SYN-063	built	B6-kids	core::sync tests; built-in lists downloaded from a kid's approved songs, downloads/passes.rs. Not tried with a kid's
 SYN-059	built	B34-playlists	passes.rs Built::stock; core::sync tests
 SYN-060	built	B34-playlists	passes.rs Built::stock; core::sync tests
 SYN-061	built	B34-playlists	passes.rs Built::stock; core::sync tests
 SYN-062	built	B34-playlists	passes.rs Built::stock; core::sync tests
-SYN-063	blocked	B34-playlists	Waiting for B6 (approved songs). Done: built-in lists; core::sync tests
 SYN-064	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 SYN-065	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 SYN-066	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-067	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
-SYN-068	blocked	B34-playlists	Waiting for B6 (kids' lists) and D3 (Wrapped!). Done: edits first, plays, lyrics timing, engine, downloads, retry; Hook::before_sync and after_sync
+SYN-068	blocked	B6-kids	Waiting for D3 (Wrapped!). Done: edits first, plays, lyrics timing, engine, downloads, kids' lists and reports, retry
 SYN-079	blocked	B2-downloads	Waiting for A2 (certificates), which asks with bus.sync(SyncAsk::All)
 SYN-079	built	A2-accounts	a change of certificate calls bus.sync(SyncAsk::All); client_cert/tests.rs
 SYN-080	built	B2-downloads	library.rs refresh asks for a pass; not pressed
@@ -757,7 +764,7 @@ SYN-181	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-182	built	B2-downloads	driven: a row opened its playlist, its switch removed the files
 SYN-183	built	B2-downloads	driven: a row opened its playlist, its switch removed the files
 SYN-184	built	B2-downloads	driven with two accounts
-SYN-185	blocked	B2-downloads	Waiting for B6 (approved songs). Done: the page
+SYN-185	built	B6-kids	As ACC-122
 SYN-186	blocked	B2-downloads	Waiting for C5 (shared queues)
 SYN-187	built	B2-downloads	Replaced: Flatpak updates it
 SYN-188	built	B2-downloads	Dropped: nothing freezes it
@@ -769,7 +776,7 @@ SYN-071	built	B2-downloads	the pages call bus.sync_source, and it is ignored whe
 SYN-072	built	B2-downloads	engine tests.rs a_playlist_and_loves_changed_elsewhere (1 s), and passes follow it; edits made here come with B3
 SYN-073	built	B2-downloads	set_loved and live.rs ask for Loved; downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
 SYN-074	built	B2-downloads	live.rs News::Sync asks for a pass; engine tests.rs everything_changed
-SYN-075	blocked	B2-downloads	Waiting for B6 (kids' lists)
+SYN-075	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more; driver on nd.py: an un-approved song left within 5 s; kids.rs asks for a pass when the lists changed
 SYN-076	built	B2-downloads	the listing on coming back and every minute, moved ones announced (A1); not timed against downloads
 SYN-077	built	B2-downloads	reach.rs; downloads/tests.rs the_server_goes_away_and_comes_back; driven
 SYN-078	built	B2-downloads	Downloads::arrive; driven, signing in and switching
@@ -794,10 +801,10 @@ SMT-082	built	B34-playlists	playlist.rs StockPage; driven
 SMT-083	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
 SMT-084	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
 SMT-085	built	B34-playlists	Starrable::Stock; star button on each page
-SMT-086	blocked	B34-playlists	Waiting for the job with settings sync (C). Done: the stars' keys and times
+SMT-086	blocked	B34-playlists	Waiting for B7. Done: the stars' keys and times
 SMT-088	built	B34-playlists	cover.rs sign, style.css; light and dark seen
 SMT-089	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: Use as profile picture, when the songs have one cover between them
-SMT-090	blocked	B34-playlists	Waiting for B6 (kids' rules). Done: the maker takes a rule and fills up from further down (stock_source.rs `allowed`)
+SMT-090	built	B6-kids	The library gives the maker the kid's rules, and it fills up from further down (stock_source.rs anthems_are_the_top_fifty: 1 in 4 approved, still 50); filtered again when shown, library/stock.rs. Not tried with a kid who has plays
 SMT-091	built	B34-playlists	line.rs built_in; not driven as the guest
 SMT-092	built	B34-playlists	stock_source.rs Hook::music
 SMT-109	built	B34-playlists	library/pictures.rs; tests/navidrome.rs changes_playlists_and_makes_its_own
@@ -814,7 +821,7 @@ SMT-119	built	B34-playlists	framing.rs, shared with profile pictures; core pictu
 SMT-120	built	B34-playlists	framing.rs a_photo_is_turned_shrunk_and_placed; upload driven
 SMT-121	built	B34-playlists	edit/picture.rs frame; success driven
 SMT-122	built	B34-playlists	A2's: accounts/picture.rs, framing.rs with `round`
-SMT-123	blocked	B34-playlists	Waiting for B6 (kids' rules)
+SMT-123	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved: a picture a kid gives their own list shows at once; never a mosaic. Not tried in the driver
 SMT-124	built	B34-playlists	library/pictures.rs; tests/navidrome.rs changes_playlists_and_makes_its_own
 SMT-126	built	B34-playlists	tools/i18n/check.sh
 SYN-131	built	B34-playlists	editor.rs, edit/mod.rs; editor/tests.rs; each message driven
@@ -889,6 +896,83 @@ SET-046	built	A2-accounts	as ACC-065 and ACC-066
 SET-093	built	A2-accounts	app.open-downloads with the window closed opens Library on Downloads (driver); after a code if there is one
 LIB-228	built	A2-accounts	Dropped: TV only
 LIB-230	built	A2-accounts	Dropped: a headset only
-ACC-058	blocked	A2-accounts	Waiting for B6 (adding a kid or guest). Done: locks
+ACC-058	built	B6-kids	driver on nd.py: "Added. You can lock your own account in Settings."
 ACC-061	blocked	A2-accounts	Waiting for C3 (Listening now) and C5 to show them. Done: engine.avatars.faces(), core faces.rs, widgets/avatar.rs
 SET-094	blocked	A2-accounts	Waiting for C1 (music arriving). Done: app.now-playing, held until the code is right (driver)
+ACC-087	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
+SET-048	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
+ACC-088	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked (own name, admin, wrong password, no answer: nothing kept or made); driver on nd.py: wrong password, then added
+ACC-089	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked (own name, admin, wrong password, no answer: nothing kept or made); driver on nd.py: wrong password, then added
+ACC-090	built	B6-kids	engine kids/tests.rs an_admin_has_one_made (never an admin, Exists asks, the made password is kept for a retry); driver on nd.py: as admin, New account made and Björn asked about. Enter alone never gives a new password
+ACC-091	built	B6-kids	engine kids/tests.rs an_admin_has_one_made (never an admin, Exists asks, the made password is kept for a retry); driver on nd.py: as admin, New account made and Björn asked about. Enter alone never gives a new password
+ACC-092	built	B6-kids	driver on nd.py: Remove asked and took it off; engine kids/tests.rs its lists go from the disk
+ACC-093	built	B6-kids	driver on nd.py: the dialog, as alice
+ACC-094	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked: made if two listings lack them, private made public, none twice; own lists ready after a sync. The toast for a failure is untried
+ACC-134	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked: made if two listings lack them, private made public, none twice; own lists ready after a sync. The toast for a failure is untried
+ACC-095	built	B6-kids	driver on nd.py: switched off, the three show in Library; library/tests.rs for the hiding. B5 has Earlier versions
+SET-047	built	B6-kids	As ACC-095
+ACC-096	built	B6-kids	driver on nd.py: picked kid and guest from Who's listening. That what plays counts as theirs is as for anybody in use; not looked at
+ACC-097	blocked	B6-kids	Sign in a device is job C1's. Here: kid_of and guest are in Login, and Kids goes by them
+ACC-098	built	B6-kids	driver on nd.py: the kid's and the guest's Settings lack them. Let anyone play here (C1), Private listening (C3) and Recently deleted (B5) must do the same
+SET-106	built	B6-kids	driver on nd.py: the kid's and the guest's Settings lack them. Let anyone play here (C1), Private listening (C3) and Recently deleted (B5) must do the same
+ACC-099	built	B6-kids	Switch account is in a kid's Settings and sidebar; driver on nd.py: kid to alice
+ACC-100	built	B6-kids	engine kids/tests.rs offline_the_last_rules_stand (damaged file: nothing plays, the queue is empty)
+ACC-101	built	B6-kids	engine kids/tests.rs nobody_goes_by_another_ones_rules; may_play compares who is in use each time
+ACC-102	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved (decoys of another's and the kid's own) and only_a_whole_answer_counts; core kids tests; driver on nd.py: Björn's decoy never counted
+ACC-103	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved (decoys of another's and the kid's own) and only_a_whole_answer_counts; core kids tests; driver on nd.py: Björn's decoy never counted
+ACC-104	built	B6-kids	engine kids/tests.rs only_a_whole_answer_counts_and_only_a_change_is_fetched, offline_the_last_rules_stand; driver on nd.py: restart with the server and network gone
+ACC-120	built	B6-kids	engine kids/tests.rs only_a_whole_answer_counts_and_only_a_change_is_fetched, offline_the_last_rules_stand; driver on nd.py: restart with the server and network gone
+ACC-105	built	B6-kids	kids.may_play in Songs::allowed, asked by the mixer before any file; core sound tests (KidGateTest); engine kids/tests.rs only_approved_songs_are_kept_on_disk (a downloaded file is refused)
+ACC-106	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_the_queue_and_comes_back; driver on nd.py: un-approved in the server while it was on: gone and moved on, back when approved
+ACC-119	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_the_queue_and_comes_back; driver on nd.py: un-approved in the server while it was on: gone and moved on, back when approved
+ACC-107	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved (mf, pl, ar); core kids tests and vectors; media controls, search and pictures all ask library.cover. The Cast relay is D1's
+ACC-108	built	B6-kids	engine kids/tests.rs only_approved_songs_are_kept_on_disk: 2 of 5, nothing changes when a list fails, un-approving deletes, approving fetches
+ACC-109	blocked	B6-kids	Jobs C1 and C2 (Connect). kids.refresh_of(client) is there for what joiners may add; a visitor with a kid's login plays, and browses nothing
+ACC-110	blocked	B6-kids	Job D1 (the relay for speakers). kids.may_play and library.cover say what it may give
+ACC-111	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
+ACC-113	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
+ACC-114	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
+ACC-112	built	B6-kids	driver on nd.py: Albums as the kid: the five with an approved or safe song; core kids tests and vectors, library/tests.rs
+ACC-115	built	B6-kids	library/tests.rs a_kids_lists_are_as_long_as_anybodys; driver on nd.py: search as the kid finds approved songs, and nothing for one that isn't
+ACC-116	built	B6-kids	home.rs: the note over whatever shows, or alone; driver on nd.py: as the kid with alice's lists made private
+ACC-117	built	B6-kids	library/tests.rs; core kids; online lookup isn't offered to a kid or the guest
+ACC-118	blocked	B6-kids	Job C3 (Listening now). Done: core::kids heard, with Android's tests
+ACC-121	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved: a picture given meanwhile shows after the next refresh
+ACC-122	built	B6-kids	downloads/shown.rs counts only what a kid may have, and again when the rules change. Untried in the driver
+ACC-123	built	B6-kids	driver on nd.py: added as alice with Guest filled in; goes by the same rules
+ACC-124	built	B6-kids	driver on nd.py: the guest's menu has only Add to queue, Go to album and Go to artist; no star, heart, Download or Sign in a device; Ctrl+L says it's read-only. Editing is off by core's rights (B3)
+ACC-125	built	B6-kids	driver on nd.py: the guest's Home and playlists: only shared ones, no built-in ones, no Starred. Wrapped! is D3's
+ACC-126	blocked	B6-kids	Jobs C3 (Listening now), C4 and C5 (queues), B7 (synced settings). Done: no picture, no lock; plays count as the guest's
+ACC-127	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back; driver on nd.py: Morning Mix down to its two approved songs and back
+ACC-128	built	B6-kids	driver on nd.py: the shield and Ctrl+Shift+K, both ways. Someone else's queue is C5's, other devices C2's
+ACC-129	built	B6-kids	driver on nd.py: banner and pill, light and dark, 360 px, 200 % text
+ACC-130	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
+ACC-131	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
+ACC-132	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
+SET-065	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
+ACC-133	blocked	B6-kids	Job C5 (shared queues). kids.clean_on(true) marks it as a kid's, is_clean_for_kids says so
+ACC-135	blocked	B6-kids	Nothing to build: the row is dropped on Linux (no Android Auto). The queue's shield and Ctrl+Shift+K do it
+ACC-136	built	B6-kids	driver on nd.py: as the kid, --play "Morning Mix" played approved songs only and a grown-up's private "Everything" nothing; the desktop's search gave only an album she sees; library/tests.rs from_outside_the_window
+ACC-171	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked: Bob, a grown-up here, becomes Ann's kid with his queue, filtered
+SET-052	built	B6-kids	Switch in Library, there when the server sends any or it is on; library/tests.rs for the hiding. Unseen as admin
+SET-053	built	B6-reports	engine reports/tests.rs a_bad_song_is_reported (off for the next person, hers again on return); driver on nd.py: the switch as alice
+SMT-093	built	B6-reports	engine reports/tests.rs a_bad_song_is_reported (off for the next person, hers again on return); driver on nd.py: the switch as alice
+SMT-108	built	B6-reports	engine reports/tests.rs a_bad_song_is_reported (off for the next person, hers again on return); driver on nd.py: the switch as alice
+SET-054	built	B6-reports	driver on nd.py: the text over the switch. The line about missing ones is untried
+SMT-107	built	B6-reports	driver on nd.py: the text over the switch. The line about missing ones is untried
+SET-055	built	B6-reports	driver on nd.py: switched off, the three show in Library; library/tests.rs for the hiding, never for a kid
+SMT-106	built	B6-reports	As SET-055
+SET-100	built	B6-reports	reports/tests.rs a_kid_reports_nothing, with the switch stored as on; core shelf hides both kinds of list from a kid whatever is stored
+SET-105	blocked	B6-kids	Job B7 (settings sync, Only on this device) and C4 (One queue). Done: no picture or lock for the guest
+SMT-094	built	B6-reports	engine accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on after alice signed in
+SMT-095	built	B6-reports	core reports tests; reports/tests.rs uses "bad: art " as it is
+SMT-096	built	B6-reports	reports/tests.rs one_short_listing_makes_nothing, and three made once
+SMT-097	built	B6-reports	reports/tests.rs: on, after a pass, when one is edited elsewhere; accounts arriving. Coming back to the window: backend::follow calls reports.came(); that call isn't tested
+SMT-098	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
+SMT-099	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
+SMT-100	built	B6-reports	reports.rs in the app: greyed, as its action isn't there; reports/tests.rs NoList. Unseen, as a missing list is made again
+SMT-101	built	B6-reports	driver on nd.py: the messages for a song and lyrics, taken back, and offline (it reached the server afterwards); reports/tests.rs. Art, a failure and a conflict unseen
+SMT-102	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
+SMT-103	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
+SMT-104	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
+SMT-105	built	B6-reports	reports.rs: the block asks who is in use, and isn't for a visitor. Untested until C1 plays for one

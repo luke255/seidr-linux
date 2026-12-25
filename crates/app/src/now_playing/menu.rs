@@ -7,7 +7,7 @@ use seidr_core::{queue, server::model::Song};
 use seidr_engine::sleep::{Sleep, SleepTimer};
 use seidr_i18n::tr;
 
-use crate::{backend, browse::songs, clock, window::Window};
+use crate::{backend, browse::songs, clock, reports, window::Window};
 
 /// `within` is what the button's in.
 pub fn button(window: &Window, within: &impl IsA<gtk::Widget>) -> gtk::MenuButton {
@@ -94,5 +94,6 @@ fn make(window: &Window, song: &Song) -> Option<gio::Menu> {
     let part = gio::Menu::new();
     part.append_submenu(Some(&title), &sleep);
     menu.append_section(None, &part);
+    reports::end(&menu, &song.id, "");
     Some(menu)
 }

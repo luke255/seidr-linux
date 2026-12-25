@@ -7,7 +7,9 @@ use tokio::sync::watch::Receiver;
 
 use super::*;
 use crate::Engine;
+use crate::db::own_by_id;
 use crate::engine::{Dirs, Pace, Setup};
+use crate::reports::ON as REPORTS_ON;
 use crate::server::tests::quick;
 use crate::testing::{Answer, Asked, FakeKeys, Server, until};
 
@@ -101,7 +103,7 @@ fn names(now: &Receiver<Now>) -> Vec<String> {
     now.borrow().accounts.iter().map(|a| a.username.clone()).collect()
 }
 
-/// A guest or kid of ann's, as job B6 will add one.
+/// A guest or kid of ann's.
 fn add_limited(e: &Engine, url: &str, name: &str, guest: bool) -> AccountId {
     let login = Login { kid_of: Some("ann".into()), guest, ..Login::new(url, name, "right") };
     let account = Account::new("main", &login);
@@ -289,26 +291,17 @@ async fn a_guests_password_never_gives_an_unfiltered_account() {
     let kid = add_limited(&e, &s.url(), "kit", false);
     // By another address, with nothing yet seen to tell the server by.
     let elsewhere = s.url().replace("127.0.0.1", "localhost");
-    for limited in [false, true] {
-        e.accounts.seat.limited.store(limited, Ordering::SeqCst);
-        for (typed, id) in [("Guest", &guest), (" kit", &kid)] {
-            for url in [&s.url(), &elsewhere] {
-                let got = e.accounts.sign_in(Login::new(url, typed, "right"), false).await;
-                let now = e.accounts.watch().borrow().clone();
-                assert_eq!(now.accounts.len(), 3, "nobody new");
-                let a = now.account(id).expect("still there");
-                assert_eq!((a.kid_of.as_deref(), a.guest), (Some("ann"), id == &guest));
-                if limited {
-                    assert_eq!((got, &now.in_use), (Ok(()), &Some(id.clone())));
-                    let who = e.in_use().borrow().account.clone().expect("in use");
-                    assert!(who.login.is_limited(), "goes by the rules");
-                    assert_eq!(e.client().err(), Some(Error::Limited));
-                } else {
-                    // Until the rules are there (job B6).
-                    assert!(matches!(got, Err(NotIn::Failed { error: Error::Limited, .. })));
-                    assert_eq!(now.in_use, Some(ann.clone()));
-                }
-            }
+    for (typed, id) in [("Guest", &guest), (" kit", &kid)] {
+        for url in [&s.url(), &elsewhere] {
+            let got = e.accounts.sign_in(Login::new(url, typed, "right"), false).await;
+            let now = e.accounts.watch().borrow().clone();
+            assert_eq!(now.accounts.len(), 3, "nobody new");
+            let a = now.account(id).expect("still there");
+            assert_eq!((a.kid_of.as_deref(), a.guest), (Some("ann"), id == &guest));
+            assert_eq!((got, &now.in_use), (Ok(()), &Some(id.clone())));
+            let who = e.in_use().borrow().account.clone().expect("in use");
+            assert!(who.login.is_limited(), "goes by the rules");
+            assert_eq!(e.client().err(), Some(Error::Limited));
         }
     }
     // The server falls over half-way through telling which it is: it fails, rather than guess.
@@ -567,14 +560,14 @@ async fn a_visitor_takes_the_place_of_whoevers_here() {
     sign_in(&e, &s.url(), "ann").await;
     joined.take();
     let now = e.accounts.watch();
-    e.accounts.make_way(Login::new(s.url(), "carol", "right")).await.expect("welcome");
+    e.accounts.make_way(Login::new(s.url(), "carol", "right")).await;
     assert_eq!((now.borrow().stage.clone(), now.borrow().in_use.clone()), (Stage::Visitor, None));
     assert_eq!(joined.take(), ["leave main|ann"]);
     assert!(e.in_use().borrow().now().is_some_and(|w| w.kind == crate::session::Kind::Visitor));
     e.accounts.visitor_left();
     assert_eq!(now.borrow().stage, PICKER);
     // Not if somebody has begun to type.
-    e.accounts.make_way(Login::new(s.url(), "carol", "right")).await.expect("welcome");
+    e.accounts.make_way(Login::new(s.url(), "carol", "right")).await;
     e.accounts.add();
     let mut watching = e.accounts.watch();
     watching.wait_for(|n| matches!(n.stage, Stage::LogIn(_))).await.expect("the form");
@@ -588,7 +581,7 @@ async fn whoever_has_the_bad_lists_reports() {
     let bad = r#"{"id":"b","name":"Bad: Songs","owner":"Ann","public":true}"#;
     let (rig, s) = (Rig::new(), server(bad).await);
     let e = rig.start();
-    let on = |id: &AccountId| e.prefs.get(Store::Portable, &own_by_id(REPORTING, id));
+    let on = |id: &AccountId| e.prefs.get(Store::Portable, &own_by_id(REPORTS_ON, id));
     let ann = sign_in(&e, &s.url(), "ann").await;
     until("on", || on(&ann).as_deref() == Some("true")).await;
     let asked = s.count("getPlaylists");
@@ -597,14 +590,14 @@ async fn whoever_has_the_bad_lists_reports() {
     tokio::time::sleep(Duration::from_millis(50)).await;
     assert_eq!(on(&bob), None, "they're ann's");
     // Switched off, it stays off, except on signing in.
-    e.prefs.set(Store::Portable, &own_by_id(REPORTING, &ann), Some("false"));
+    e.prefs.set(Store::Portable, &own_by_id(REPORTS_ON, &ann), Some("false"));
     quit(e).await;
     let e = rig.start();
     stage(&mut e.accounts.watch(), Stage::App).await;
     e.accounts.pick(&ann);
     e.accounts.watch().wait_for(|n| n.in_use.as_ref() == Some(&ann)).await.expect("ann");
     tokio::time::sleep(Duration::from_millis(100)).await;
-    assert_eq!(e.prefs.get(Store::Portable, &own_by_id(REPORTING, &ann)).as_deref(), Some("false"));
+    assert_eq!(e.prefs.get(Store::Portable, &own_by_id(REPORTS_ON, &ann)).as_deref(), Some("false"));
 }
 
 // ACC-075, SET-068

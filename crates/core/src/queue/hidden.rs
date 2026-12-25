@@ -62,6 +62,11 @@ pub fn restore(all: &[Entry], hidden: Vec<Hidden>, blocked: impl Fn(&str) -> boo
     let mut pending: Vec<Hidden> = hidden.into_iter().filter(|h| seen.insert(h.entry.key.clone())).collect();
     // The last put back after each, so those side by side stay in order.
     let mut chain: HashMap<Option<String>, usize> = HashMap::new();
+    // Where those that are hidden were, for one whose neighbours stay hidden: it goes by theirs. Only once nothing's left
+    // that has one of its own.
+    let ends: HashMap<String, (Option<String>, Option<String>)> =
+        pending.iter().map(|h| (h.entry.key.clone(), (h.before.clone(), h.after.clone()))).collect();
+    let mut further = false;
     loop {
         let waiting = pending.len();
         pending.retain(|h| {
@@ -69,6 +74,17 @@ pub fn restore(all: &[Entry], hidden: Vec<Hidden>, blocked: impl Fn(&str) -> boo
                 return true;
             }
             let there = |k: &Option<String>| k.as_ref().and_then(|k| at.get(k)).copied();
+            let beyond = |from: &Option<String>, back: bool| {
+                let mut k = from.clone();
+                for _ in 0..ends.len() {
+                    let (before, after) = k.as_ref().and_then(|k| ends.get(k)).filter(|_| further)?;
+                    k = if back { before.clone() } else { after.clone() };
+                    if let Some(i) = there(&k) {
+                        return Some(i);
+                    }
+                }
+                None
+            };
             let after = chain.get(&h.before).copied().or_else(|| there(&h.before));
             let follow = match (after, &h.before) {
                 (Some(i), _) => i,
@@ -76,7 +92,11 @@ pub fn restore(all: &[Entry], hidden: Vec<Hidden>, blocked: impl Fn(&str) -> boo
                 (None, None) if there(&h.after).is_some() || (h.after.is_none() && all.is_empty()) => 0,
                 _ => match there(&h.after) {
                     Some(i) => last[i],
-                    None => return true,
+                    None => match (beyond(&h.before, true), beyond(&h.after, false)) {
+                        (Some(i), _) => i,
+                        (None, Some(i)) => last[i],
+                        (None, None) => return true,
+                    },
                 },
             };
             let i = entries.len();
@@ -89,8 +109,12 @@ pub fn restore(all: &[Entry], hidden: Vec<Hidden>, blocked: impl Fn(&str) -> boo
             chain.insert(h.before.clone(), i);
             false
         });
-        if pending.len() == waiting {
+        if pending.len() < waiting {
+            further = false;
+        } else if further {
             break;
+        } else {
+            further = true;
         }
     }
     let mut out = Vec::with_capacity(entries.len());

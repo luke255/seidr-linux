@@ -93,14 +93,12 @@ fn save_data(engine: &Rc<Engine>) -> adw::SwitchRow {
     row.set_active(engine.sound.quality.save());
     // Only worth asking the server while it matters.
     let check = |e: &Engine| {
-        if let Ok(client) = e.client()
-            && e.sound.quality.save()
-        {
-            e.sound.quality.check(&client);
+        if e.sound.quality.save() {
+            e.ask_for_smaller();
         }
     };
     let say = |e: &Engine, row: &adw::SwitchRow| {
-        let cant = row.is_active() && e.client().is_ok_and(|c| e.sound.quality.can(&c) == Some(false));
+        let cant = row.is_active() && e.has_smaller() == Some(false);
         row.set_subtitle(if cant { tr!(settings_mobile_unsupported) } else { tr!(settings_save_mobile_data_hint) });
     };
     check(engine);

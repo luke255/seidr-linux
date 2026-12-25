@@ -4860,3 +4860,9 @@ msgstr "Arrossega per moure, desplaça't per fer zoom. O fes servir les fletxes,
 msgctxt "edit_pictures"
 msgid "Pictures"
 msgstr "Imatges"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "El mode net està desactivat"

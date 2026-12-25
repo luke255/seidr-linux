@@ -4809,3 +4809,9 @@ msgstr "拖动以移动，滚动以缩放。也可用方向键、+ 和 -。"
 msgctxt "edit_pictures"
 msgid "Pictures"
 msgstr "图片"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "纯净模式已关闭"

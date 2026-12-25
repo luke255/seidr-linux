@@ -4808,3 +4808,9 @@ msgstr "끌어서 옮기고 스크롤해서 확대합니다. 화살표 키, +, -
 msgctxt "edit_pictures"
 msgid "Pictures"
 msgstr "사진"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "클린 모드가 꺼져 있음"

@@ -18,12 +18,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use seidr_core::accounts::{self, Account, Coming, Opens, SAMPLE, opens};
-use seidr_core::names::is_bad_list;
 use seidr_core::server::{AccountId, Call, Error, Login, Secret, same_user};
 use tokio::sync::watch;
 
 use crate::clock::{boottime, now_ms};
-use crate::db::{Db, Prefs, Store, own_by_id};
+use crate::db::{Db, Prefs, Store};
 use crate::engine::Seat;
 use crate::secrets::{Keyring, Secrets, Unread, Wanted};
 use crate::server::Client;
@@ -40,8 +39,6 @@ const ASK_WHO: &str = "ask_who";
 /// Where the login form starts. They outlast the passwords, and move to a new computer with the folder.
 const LAST_SERVER: &str = "server_url";
 const LAST_NAME: &str = "username";
-/// `true` once somebody reports songs: `reporting:<account>`.
-pub const REPORTING: &str = "reporting";
 
 /// Something that keeps or does a person's things.
 pub trait Theirs: Send + Sync {
@@ -57,6 +54,11 @@ pub trait Theirs: Send + Sync {
 
     /// `who` is in use now. Bring back what's kept of theirs, and start the rest in the background: the window's waiting.
     fn arrive(&self, _who: &Who) {}
+
+    /// They've signed in, with a password, rather than been chosen.
+    fn signed_in<'a>(&'a self, _who: &'a Who) -> Boxed<'a, ()> {
+        Box::pin(async {})
+    }
 
     /// Bring up to date what's shown of `who` even when they're not in use: they've arrived, or the picker's open.
     fn refresh(&self, _who: &Who) -> Boxed<'_, ()> {
@@ -537,13 +539,6 @@ impl Accounts {
         if was == who && self.look().in_use.as_ref() == to {
             return true;
         }
-        if let Err(e) = self.seat.may_sit(who.as_ref()) {
-            log::warn!("can't switch: {e}");
-            if was.is_none() && !matches!(self.look().stage, Stage::LogIn(_)) {
-                self.show(Stage::Picker { can_cancel: false });
-            }
-            return false;
-        }
         if let Some(was) = &was {
             for t in &self.theirs() {
                 t.leave(was).await;
@@ -719,33 +714,50 @@ impl Accounts {
         lock(&self.passwords).insert(id.clone(), login.password.clone());
         self.secrets.put(&login_name(&id), &login.password).await;
         if !self.move_to(Some(&id)).await {
-            return Err(Kept::Not(Error::Limited));
+            return Err(Kept::Not(Error::NotSignedIn));
         }
         self.show(Stage::App);
         if let Some(who) = self.who(&id) {
             let me = self.clone();
             let after = async move {
                 me.drop_a_lost_lock(&account).await;
-                me.start_reporting(&who).await;
+                for theirs in me.theirs() {
+                    theirs.signed_in(&who).await;
+                }
             };
             self.work.spawn(after).detach();
         }
         Ok(())
     }
 
-    /// Whoever looks after the server has its Bad: playlists, and most likely wants to report songs here as well. Only on
-    /// signing in, so switching it off lasts.
-    async fn start_reporting(&self, who: &Who) {
-        let Some(id) = who.id().filter(|_| !who.login.is_limited()) else { return };
-        let key = own_by_id(REPORTING, id);
-        if self.prefs.get(Store::Portable, &key).as_deref() == Some("true") {
-            return;
+    // -- kids and the guest
+
+    /// Keeps `login`, which has been tried, as a kid of whoever's in use, or their guest account. One that's here already
+    /// becomes theirs, with everything of its own; nobody's asked. False once somebody else is in use.
+    pub(crate) async fn save_kid(self: &Arc<Self>, of: &AccountId, login: Login) -> bool {
+        let _moving = self.moving.lock().await;
+        if self.look().in_use.as_ref() != Some(of) {
+            return false;
         }
-        let Ok(all) = self.seat.clients.of(who).strict.playlists().await else { return };
-        let mine = all.iter().any(|p| is_bad_list(&p.name) && p.owned_by(&who.login.username));
-        if mine && self.account(id).is_some() {
-            self.prefs.set(Store::Portable, &key, Some("true"));
-        }
+        let account = self.edit(|all| {
+            let id = accounts::put(all, Account::new(of.pool(), &login)).id.clone();
+            let kept = all.iter_mut().find(|a| a.id == id).expect("just put there");
+            // Which of the two is chosen here, whatever it was.
+            kept.guest = login.guest;
+            kept.clone()
+        });
+        saved(self.list.save(&account));
+        lock(&self.passwords).insert(account.id.clone(), login.password.clone());
+        self.secrets.put(&login_name(&account.id), &login.password).await;
+        let me = self.clone();
+        // How the server spells them, and their picture.
+        let look = async move {
+            if let Some(who) = me.who(&account.id) {
+                me.refresh(&who).await;
+            }
+        };
+        self.work.spawn(look).detach();
+        true
     }
 
     // -- signing out
@@ -813,14 +825,12 @@ impl Accounts {
     // -- another device's music (job C1)
 
     /// Somebody's music is arriving from another device: whoever's in use is put away, and so is any page that asks.
-    pub async fn make_way(self: &Arc<Self>, visitor: Login) -> Result<(), Error> {
-        self.seat.may_sit(Some(&Who::visitor(visitor.clone())))?;
+    pub async fn make_way(self: &Arc<Self>, visitor: Login) {
         self.turn();
         let _moving = self.moving.lock().await;
         self.move_to(None).await;
         self.seat.visitor(Some(visitor));
         self.show(Stage::Visitor);
-        Ok(())
     }
 
     /// It has ended. Whoever uses this next says who they are, unless somebody's already typing their login.

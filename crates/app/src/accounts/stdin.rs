@@ -47,7 +47,6 @@ async fn go(asked: Asked) -> Result<(), String> {
     let mut login = Login::new(asked.url, asked.username, asked.password);
     match asked.cmd.as_str() {
         "signin" => {}
-        // Refused by the engine until kids' rules are there (job B6).
         "add-kid" => (login.kid_of, login.guest) = (asked.kid_of, asked.guest),
         other => return Err(format!("no such cmd: {other}")),
     }

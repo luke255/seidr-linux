@@ -4860,3 +4860,9 @@ msgstr "Trage pentru a muta, derulează pentru zoom. Sau folosește săgețile, 
 msgctxt "edit_pictures"
 msgid "Pictures"
 msgstr "Imagini"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "Modul curat este dezactivat"

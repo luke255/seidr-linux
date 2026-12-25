@@ -102,18 +102,31 @@ pub(super) struct Reader {
 
 impl Reader {
     /// Reads all of it for `who`. Slow enough for a thread of its own.
-    pub fn read(&mut self, db: &Db, who: Option<&AccountId>, stuck: Option<Stuck>) -> Shown {
+    /// What isn't `approved` is a kid's no more, and on its way out: it doesn't show.
+    pub fn read(
+        &mut self,
+        db: &Db,
+        who: Option<&AccountId>,
+        approved: impl Fn(&str) -> bool,
+        stuck: Option<Stuck>,
+    ) -> Shown {
         if self.who.as_ref() != who {
             *self = Reader { who: who.cloned(), ..Reader::default() };
         }
         let Some(who) = who else { return Shown::default() };
-        self.of(db, who, stuck).unwrap_or_else(|e| {
+        self.of(db, who, approved, stuck).unwrap_or_else(|e| {
             log::error!("downloads can't be read: {e}");
             Shown { who: Some(who.clone()), ..Shown::default() }
         })
     }
 
-    fn of(&mut self, db: &Db, who: &AccountId, stuck: Option<Stuck>) -> Result<Shown, Box<dyn std::error::Error>> {
+    fn of(
+        &mut self,
+        db: &Db,
+        who: &AccountId,
+        approved: impl Fn(&str) -> bool,
+        stuck: Option<Stuck>,
+    ) -> Result<Shown, Box<dyn std::error::Error>> {
         let owner = who.id();
         let account = Account::new(db.clone(), &owner, who.pool());
         let rows = account.downloads()?;
@@ -122,8 +135,8 @@ impl Reader {
             s.query_map([&owner], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<HashSet<_>>>()
         })?;
         // Only their own: a card that shows somebody else's coming would be empty.
-        let mine: HashMap<&str, &Download> =
-            rows.iter().filter(|d| mine.contains(&d.track.id)).map(|d| (d.track.id.as_str(), d)).collect();
+        let is_mine = |d: &&Download| mine.contains(&d.track.id) && approved(&d.track.id);
+        let mine: HashMap<&str, &Download> = rows.iter().filter(is_mine).map(|d| (d.track.id.as_str(), d)).collect();
         let is = |state| mine.values().filter(move |d| d.state == state);
         if let Some(d) = is(DownloadState::Downloading).next() {
             self.coming = Some((d.track.title.clone(), d.track.artist.clone()));

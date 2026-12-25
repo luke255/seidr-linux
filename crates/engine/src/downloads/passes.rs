@@ -12,6 +12,7 @@ use seidr_core::sync::{Around, SyncEngine, SyncReport, SyncStore};
 use super::{Downloads, Syncing};
 use crate::bus::{Heard, SyncAsk};
 use crate::clock::{self, boottime, now_ms};
+use crate::kids::Kids;
 use crate::queue::Queue;
 use crate::server::{Client, Fresh};
 use crate::session::Who;
@@ -47,9 +48,8 @@ impl Around for Here {
     }
 }
 
-/// The lists that aren't Subsonic's. **An error keeps every download as it is**, so that's what they give until they're
-/// built: the built-in playlists with job B4, a kid's approved songs with job B6.
-pub(super) struct Built;
+/// The lists that aren't Subsonic's. **An error keeps every download as it is.**
+pub(super) struct Built(pub Arc<Kids>);
 
 impl Lists for Built {
     async fn stock(
@@ -62,7 +62,11 @@ impl Lists for Built {
     }
 
     async fn approved(&self, client: &Client) -> Result<Option<Fresh<HashSet<String>>>, Error> {
-        if client.who().login.is_kid() { Err(Error::Limited) } else { Ok(None) }
+        if !client.who().login.is_limited() {
+            return Ok(None);
+        }
+        let rules = self.0.refresh_of(client).await?;
+        Ok(Some(rules.map(|r| r.lists().approved.iter().map(|s| s.id.clone()).collect())))
     }
 }
 
@@ -282,7 +286,7 @@ impl Downloads {
     fn engine(&self, who: &Who, id: &AccountId, store: Account) -> Pass {
         let (accounts, me) = (self.p.accounts.clone(), id.clone());
         let login: Login = Box::new(move || accounts.upgrade()?.who(&me));
-        let server = AccountServer::new(self.p.clients.clone(), login, Built);
+        let server = AccountServer::new(self.p.clients.clone(), login, Built(self.p.kids.clone()));
         SyncEngine::new(server, store, self.around(who.login.guest))
     }
 
