@@ -15,28 +15,28 @@ use crate::server::tests::quick;
 use crate::testing::{Answer, Asked, FakeKeys, Server, until};
 
 #[derive(Clone)]
-struct List {
-    name: String,
-    owner: String,
-    songs: Vec<String>,
-    public: bool,
+pub(crate) struct List {
+    pub(crate) name: String,
+    pub(crate) owner: String,
+    pub(crate) songs: Vec<String>,
+    pub(crate) public: bool,
 }
 
 #[derive(Default)]
-struct World {
-    lists: BTreeMap<String, List>,
+pub(crate) struct World {
+    pub(crate) lists: BTreeMap<String, List>,
     /// Navidrome's users, and whether they're admins.
-    users: BTreeMap<String, bool>,
+    pub(crate) users: BTreeMap<String, bool>,
     passwords: BTreeMap<String, String>,
     pictures: Vec<String>,
-    made: usize,
+    pub(crate) made: usize,
     /// Leaves the last song out of whole playlists.
     short: bool,
     /// Requests that get a 500.
-    broken: Vec<&'static str>,
+    pub(crate) broken: Vec<&'static str>,
 }
 
-fn songs(all: &str) -> Vec<String> {
+pub(crate) fn songs(all: &str) -> Vec<String> {
     all.chars().map(String::from).collect()
 }
 
@@ -46,12 +46,15 @@ fn song(id: &str) -> Value {
 }
 
 impl World {
-    fn list(&mut self, id: &str, name: &str, owner: &str, all: &str) {
+    pub(crate) fn list(&mut self, id: &str, name: &str, owner: &str, all: &str) {
         let list = List { name: name.into(), owner: owner.into(), songs: songs(all), public: true };
         self.lists.insert(id.into(), list);
     }
 
     fn answer(&mut self, a: &Asked) -> Answer {
+        if self.broken == ["all"] {
+            return Answer::hang_up();
+        }
         if self.broken.contains(&a.what()) {
             return Answer::status(500);
         }
@@ -96,6 +99,10 @@ impl World {
             "updatePlaylist" => {
                 let l = self.lists.get_mut(&a.field("playlistId").unwrap_or_default()).expect("there");
                 l.public = a.field("public").map_or(l.public, |p| p == "true");
+                if let Some(at) = a.field("songIndexToRemove") {
+                    l.songs.remove(at.parse().expect("a number"));
+                }
+                l.songs.extend(a.field("songIdToAdd"));
                 Answer::ok("")
             }
             "search3" => Answer::ok(&format!(r#""searchResult3":{{"song":[{},{}]}}"#, song("a"), song("x"))),
@@ -138,16 +145,16 @@ impl World {
     }
 }
 
-struct Rig {
+pub(crate) struct Rig {
     dir: tempfile::TempDir,
     keys: Arc<FakeKeys>,
-    server: Server,
-    world: Arc<Mutex<World>>,
+    pub(crate) server: Server,
+    pub(crate) world: Arc<Mutex<World>>,
 }
 
 impl Rig {
     /// Ann approves a, b and c; t may show its title and v its cover. Bob has a decoy.
-    async fn new() -> Rig {
+    pub(crate) async fn new() -> Rig {
         let mut world = World::default();
         world.list("ok", " Seidr: Kids Approved", "Ann", "abc");
         world.list("titles", SAFE_TITLES, "ann", "t");
@@ -163,7 +170,7 @@ impl Rig {
         Rig { dir: tempfile::tempdir().expect("folder"), keys: FakeKeys::open(), server, world }
     }
 
-    fn start(&self) -> Engine {
+    pub(crate) fn start(&self) -> Engine {
         let dirs = Dirs { data: self.dir.path().join("data"), cache: self.dir.path().join("cache") };
         let machine = Some("this one".to_owned());
         let output = Some(crate::sound::testing::Paper::default().pen());
@@ -172,7 +179,7 @@ impl Rig {
         Engine::start(setup).expect("starts")
     }
 
-    async fn ann(&self) -> Engine {
+    pub(crate) async fn ann(&self) -> Engine {
         let e = self.start();
         e.accounts.sign_in(Login::new(self.server.url(), "ann", "right"), false).await.expect("in");
         e
@@ -187,17 +194,17 @@ fn has() -> How {
     How::Has(Secret::new("right"))
 }
 
-fn id(name: &str) -> AccountId {
+pub(crate) fn id(name: &str) -> AccountId {
     AccountId::new("main", name)
 }
 
-async fn choose(e: &Engine, name: &str) {
+pub(crate) async fn choose(e: &Engine, name: &str) {
     e.accounts.pick(&id(name));
     until(name, || e.accounts.watch().borrow().in_use == Some(id(name))).await;
 }
 
 /// Kit's in use, with the lists here.
-async fn kit(r: &Rig) -> Engine {
+pub(crate) async fn kit(r: &Rig) -> Engine {
     let e = r.ann().await;
     e.kids.add("kit", false, has()).await.expect("added");
     choose(&e, "kit").await;
@@ -205,16 +212,16 @@ async fn kit(r: &Rig) -> Engine {
     e
 }
 
-async fn quit(e: Engine) {
+pub(crate) async fn quit(e: Engine) {
     e.accounts.secrets().settled().await;
     drop(e);
 }
 
-fn queued(e: &Engine) -> String {
+pub(crate) fn queued(e: &Engine) -> String {
     e.queue.shown().queue.entries().iter().map(|e| e.song_id.as_str()).collect()
 }
 
-fn from_server(ids: &str) -> Vec<Song> {
+pub(crate) fn from_server(ids: &str) -> Vec<Song> {
     ids.chars().map(|c| serde_json::from_value(song(&c.to_string())).expect("a song")).collect()
 }
 

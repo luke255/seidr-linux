@@ -320,6 +320,22 @@ fn falls_back_to_the_next_neighbour() {
     assert_eq!(back(&left, &gone, "").0, "x y a");
 }
 
+/// Android loses the first of them: its neighbour's hidden too, by then. Which way round two like that
+/// were isn't always known any more.
+#[test]
+fn hidden_one_after_another_none_is_lost() {
+    for (songs, order) in [("a b c", ["a", "b"]), ("a b c", ["b", "a"]), ("a b c", ["c", "b"]), ("a b c d", ["b", "c"])]
+    {
+        let (left, gone) = hide(songs, order[0]);
+        let (left, more) = hidden::hide(&left, |s| s == order[1]).expect("hidden");
+        let (now, rest) = back(&left, &hidden::add(gone, more), order[1]);
+        let without: Vec<_> = songs.split(' ').filter(|s| *s != order[1]).collect();
+        assert_eq!((now.as_str(), rest.len()), (without.join(" ").as_str(), 1), "{order:?}");
+        let whole = back(&list(&now), &rest, "").0;
+        assert_eq!(whole.len(), songs.len(), "{whole}");
+    }
+}
+
 #[test]
 fn a_replaced_queue_drops_the_old_hidden_songs() {
     let (_, gone) = hide("a x b", "x");

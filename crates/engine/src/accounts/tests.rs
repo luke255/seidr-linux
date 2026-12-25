@@ -7,7 +7,9 @@ use tokio::sync::watch::Receiver;
 
 use super::*;
 use crate::Engine;
+use crate::db::own_by_id;
 use crate::engine::{Dirs, Pace, Setup};
+use crate::reports::ON as REPORTS_ON;
 use crate::server::tests::quick;
 use crate::testing::{Answer, Asked, FakeKeys, Server, until};
 
@@ -579,7 +581,7 @@ async fn whoever_has_the_bad_lists_reports() {
     let bad = r#"{"id":"b","name":"Bad: Songs","owner":"Ann","public":true}"#;
     let (rig, s) = (Rig::new(), server(bad).await);
     let e = rig.start();
-    let on = |id: &AccountId| e.prefs.get(Store::Portable, &own_by_id(REPORTING, id));
+    let on = |id: &AccountId| e.prefs.get(Store::Portable, &own_by_id(REPORTS_ON, id));
     let ann = sign_in(&e, &s.url(), "ann").await;
     until("on", || on(&ann).as_deref() == Some("true")).await;
     let asked = s.count("getPlaylists");
@@ -588,14 +590,14 @@ async fn whoever_has_the_bad_lists_reports() {
     tokio::time::sleep(Duration::from_millis(50)).await;
     assert_eq!(on(&bob), None, "they're ann's");
     // Switched off, it stays off, except on signing in.
-    e.prefs.set(Store::Portable, &own_by_id(REPORTING, &ann), Some("false"));
+    e.prefs.set(Store::Portable, &own_by_id(REPORTS_ON, &ann), Some("false"));
     quit(e).await;
     let e = rig.start();
     stage(&mut e.accounts.watch(), Stage::App).await;
     e.accounts.pick(&ann);
     e.accounts.watch().wait_for(|n| n.in_use.as_ref() == Some(&ann)).await.expect("ann");
     tokio::time::sleep(Duration::from_millis(100)).await;
-    assert_eq!(e.prefs.get(Store::Portable, &own_by_id(REPORTING, &ann)).as_deref(), Some("false"));
+    assert_eq!(e.prefs.get(Store::Portable, &own_by_id(REPORTS_ON, &ann)).as_deref(), Some("false"));
 }
 
 // ACC-075, SET-068

@@ -29,6 +29,7 @@ use crate::offsets::Offsets;
 use crate::online_lyrics::OnlineLyrics;
 use crate::queue::Queue;
 use crate::reach::Reach;
+use crate::reports::{self, Reports};
 use crate::scrobbles::Scrobbles;
 use crate::secrets::{Keys, Secrets};
 use crate::server::{Client, Clients, private_dir};
@@ -198,6 +199,7 @@ pub struct Engine {
     pub downloads: Arc<Downloads>,
     /// Changes playlists.
     pub editor: Arc<Editor>,
+    pub reports: Arc<Reports>,
     /// Even out volume.
     pub evenly: Arc<Evenly>,
     pub http: Arc<Http>,
@@ -419,6 +421,20 @@ impl Engine {
             work: work.clone(),
             pace,
         });
+        let reports = Reports::new(reports::Parts {
+            clients: clients.clone(),
+            in_use: seat.in_use.subscribe(),
+            listing: listing.clone(),
+            library: library.clone(),
+            editor: editor.clone(),
+            queue: queue.clone(),
+            db: db.clone(),
+            prefs: prefs.clone(),
+            bus: bus.clone(),
+            work: work.clone(),
+        });
+        going.extend(reports.follow());
+        accounts.join(reports.clone());
         // Before the downloads, which ask for the first pass and clear out what's kept.
         accounts.join(editor.clone());
         accounts.join(downloads.clone());
@@ -448,6 +464,7 @@ impl Engine {
             live,
             prefs,
             queue,
+            reports,
             scrobbles,
             sleep,
             sound,

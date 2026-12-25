@@ -29,6 +29,7 @@ pub mod offsets;
 pub mod online_lyrics;
 pub mod queue;
 mod reach;
+pub mod reports;
 pub mod scrobbles;
 pub mod secrets;
 pub mod server;

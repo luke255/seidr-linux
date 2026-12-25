@@ -210,6 +210,13 @@ By reading the change against 4fd3204b, except W5 and W6, for which `WrappedYear
 **Possible, not tried on Android:** with Save mobile data on, Navidrome ignores `timeOffset` for songs that are already small MP3s, so a
 seek there probably lands in the wrong place.
 
+## Found while building
+
+| Where | What the user would see | Fix |
+| --- | --- | --- |
+| `data/BadReports.kt` with `HiddenQueue.restore` | Report the first song of a queue, then the next. Once only the first is put right, it never comes back into that queue: its neighbour is hidden too | Go by the hidden neighbour's own neighbours |
+| `data/Kids.kt`, `setClean` | Switch account while clean mode fetches its list the first time, and it comes on for the other person | Take the key before the fetch |
+
 ## To add on Android (Luke's asked for these)
 
 | What | Why | Where it's described |

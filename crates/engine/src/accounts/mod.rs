@@ -18,12 +18,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use seidr_core::accounts::{self, Account, Coming, Opens, SAMPLE, opens};
-use seidr_core::names::is_bad_list;
 use seidr_core::server::{AccountId, Call, Error, Login, Secret, same_user};
 use tokio::sync::watch;
 
 use crate::clock::{boottime, now_ms};
-use crate::db::{Db, Prefs, Store, own_by_id};
+use crate::db::{Db, Prefs, Store};
 use crate::engine::Seat;
 use crate::secrets::{Keyring, Secrets, Unread, Wanted};
 use crate::server::Client;
@@ -40,8 +39,6 @@ const ASK_WHO: &str = "ask_who";
 /// Where the login form starts. They outlast the passwords, and move to a new computer with the folder.
 const LAST_SERVER: &str = "server_url";
 const LAST_NAME: &str = "username";
-/// `true` once somebody reports songs: `reporting:<account>`.
-pub const REPORTING: &str = "reporting";
 
 /// Something that keeps or does a person's things.
 pub trait Theirs: Send + Sync {
@@ -57,6 +54,11 @@ pub trait Theirs: Send + Sync {
 
     /// `who` is in use now. Bring back what's kept of theirs, and start the rest in the background: the window's waiting.
     fn arrive(&self, _who: &Who) {}
+
+    /// They've signed in, with a password, rather than been chosen.
+    fn signed_in<'a>(&'a self, _who: &'a Who) -> Boxed<'a, ()> {
+        Box::pin(async {})
+    }
 
     /// Bring up to date what's shown of `who` even when they're not in use: they've arrived, or the picker's open.
     fn refresh(&self, _who: &Who) -> Boxed<'_, ()> {
@@ -719,26 +721,13 @@ impl Accounts {
             let me = self.clone();
             let after = async move {
                 me.drop_a_lost_lock(&account).await;
-                me.start_reporting(&who).await;
+                for theirs in me.theirs() {
+                    theirs.signed_in(&who).await;
+                }
             };
             self.work.spawn(after).detach();
         }
         Ok(())
-    }
-
-    /// Whoever looks after the server has its Bad: playlists, and most likely wants to report songs here as well. Only on
-    /// signing in, so switching it off lasts.
-    async fn start_reporting(&self, who: &Who) {
-        let Some(id) = who.id().filter(|_| !who.login.is_limited()) else { return };
-        let key = own_by_id(REPORTING, id);
-        if self.prefs.get(Store::Portable, &key).as_deref() == Some("true") {
-            return;
-        }
-        let Ok(all) = self.seat.clients.of(who).strict.playlists().await else { return };
-        let mine = all.iter().any(|p| is_bad_list(&p.name) && p.owned_by(&who.login.username));
-        if mine && self.account(id).is_some() {
-            self.prefs.set(Store::Portable, &key, Some("true"));
-        }
     }
 
     // -- kids and the guest
