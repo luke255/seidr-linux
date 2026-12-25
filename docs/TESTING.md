@@ -54,6 +54,9 @@ $D end; $D run --app-id eu.bradshaw.Seidr -- target/debug/seidr     # a restart:
 $D log                          $D state                      # what it printed; where its files are
 ```
 
+A session has no Secret portal, so the app says the keyring isn't working. For a real one: start with `-- sleep 100000`,
+`$D keyring`, `$D run --name portal -- /usr/libexec/oo7-portal`, `$D end`, and only then run the app. `keyring --no-on` then shuts it.
+
 A minimised window is told so about 3 s later. `shot` shows what a person would see, notifications on top included
 (`--screen` for all of it).
 

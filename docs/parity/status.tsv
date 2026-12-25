@@ -793,7 +793,7 @@ ACC-080	built	A2-accounts	three messages told apart in tests; the first two seen
 ACC-081	built	A2-accounts	secret client_cert, never the file's password; a shut keyring keeps it, a replaced one forgets it (tests); restart (driver)
 ACC-082	built	A2-accounts	name on the row, removed: the proxy refuses the next call (driver)
 ACC-083	built	A2-accounts	fresh sessions and pools, and a sync asked for (test); offline to online with no restart (driver)
-ACC-084	built	A2-accounts	offered at Log in and while signed in, once a run (driver)
+ACC-084	built	A2-accounts	offered at Log in and while signed in, once a run; a link waits for its answer (driver)
 ACC-085	built	A2-accounts	handed over by seidr <link> to the running one (driver); scheme in the desktop file, xdg-open itself not tried
 ACC-086	built	A2-accounts	cancelled: nothing changed; no log holds it (driver)
 SET-039	built	A2-accounts	as ACC-082
