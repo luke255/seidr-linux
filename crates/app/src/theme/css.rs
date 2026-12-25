@@ -2,7 +2,9 @@
 
 use std::fmt::Write;
 
-use seidr_core::palette::{Argb, Look};
+use seidr_core::palette::{Argb, Choice, Look, Mode, look_for};
+
+use super::rgba;
 
 /// Every variable libadwaita 1.10 bases its widgets' colours on, bar the reds and greens that mean something.
 /// `--accent-color` and the like are set too: libadwaita works them out at the root of the window, so a page with an
@@ -70,4 +72,25 @@ pub fn rule(selector: &str, look: &Look) -> String {
         "{selector}{{{}color:var(--window-fg-color);-gtk-icon-palette:success var(--success-color),warning var(--warning-color),error var(--error-color),accent var(--accent-color);}}\n",
         variables(look)
     )
+}
+
+/// The class that puts `colour` behind an initial.
+pub fn face_class(colour: Choice) -> String {
+    format!("face-{}", colour.key())
+}
+
+/// Every colour there may be behind an initial.
+pub fn faces(mode: Mode) -> String {
+    let hues = Choice::ALL.into_iter().filter(|c| c.hue().is_some());
+    hues.map(|c| {
+        let Look { scheme, .. } = look_for(c, None, mode);
+        // An avatar's own colour is on what's inside it, as a picture.
+        format!(
+            ".{}>*{{background:{};color:{};}}\n",
+            face_class(c),
+            rgba(scheme.primary, 1.0),
+            rgba(scheme.on_primary, 1.0)
+        )
+    })
+    .collect()
 }

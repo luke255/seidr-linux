@@ -3,16 +3,9 @@
 
 use adw::prelude::*;
 use gtk::gdk;
-use seidr_core::{
-    faces::initial,
-    palette::{Choice, Look, Mode, look_for},
-};
+use seidr_core::{faces::initial, palette::Choice};
 
-use crate::theme::rgba;
-
-fn class(colour: Choice) -> String {
-    format!("face-{}", colour.key())
-}
+use crate::theme::face_class;
 
 pub fn new(size: i32) -> adw::Avatar {
     adw::Avatar::builder()
@@ -27,18 +20,7 @@ pub fn show(avatar: &adw::Avatar, name: &str, colour: Choice, picture: Option<&g
     avatar.set_text(Some(&initial(name)));
     avatar.set_custom_image(picture);
     for c in Choice::ALL.into_iter().filter(|c| *c != colour) {
-        avatar.remove_css_class(&class(c));
+        avatar.remove_css_class(&face_class(c));
     }
-    avatar.add_css_class(&class(colour));
-}
-
-/// Every colour there may be behind an initial.
-pub fn styles(mode: Mode) -> String {
-    let hues = Choice::ALL.into_iter().filter(|c| c.hue().is_some());
-    hues.map(|c| {
-        let Look { scheme, .. } = look_for(c, None, mode);
-        // An avatar's own colour is on what's inside it, as a picture.
-        format!(".{}>*{{background:{};color:{};}}\n", class(c), rgba(scheme.primary, 1.0), rgba(scheme.on_primary, 1.0))
-    })
-    .collect()
+    avatar.add_css_class(&face_class(colour));
 }

@@ -13,6 +13,8 @@ use seidr_i18n::tr;
 /// The number row's own keys, whatever they type: on a French keyboard, digits need Shift.
 const FIRST_DIGIT: u32 = 10;
 
+type Typed = Box<dyn Fn(&Rc<Pad>)>;
+
 pub struct Pad {
     pub dots: gtk::Box,
     /// The keys. It has the keyboard to begin with, so that Return presses none of them.
@@ -20,7 +22,7 @@ pub struct Pad {
     code: RefCell<String>,
     /// What's pressed is ignored meanwhile, but nothing loses the keyboard.
     off: Cell<bool>,
-    typed: Box<dyn Fn(&Rc<Self>)>,
+    typed: Typed,
 }
 
 fn digit(key: gdk::Key, code: u32) -> Option<char> {

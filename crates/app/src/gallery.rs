@@ -378,6 +378,14 @@ fn pieces(window: &Window) -> Page {
         whole.set_property(edge, 18);
     }
 
+    let faces = gtk::Box::builder().spacing(12).build();
+    for (n, colour) in seidr_core::palette::Choice::ALL.into_iter().filter(|c| c.hue().is_some()).enumerate() {
+        let face = crate::widgets::avatar::new(36);
+        crate::widgets::avatar::show(&face, colour.key(), colour, cover(n).filter(|_| n % 4 == 3).as_ref());
+        faces.append(&face);
+    }
+    whole.append(&faces);
+
     let states = adw::PreferencesGroup::builder().title("States").build();
     for (name, title) in [
         ("loading", "Loading for ever"),

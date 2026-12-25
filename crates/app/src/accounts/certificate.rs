@@ -1,12 +1,12 @@
 //! A client certificate for a server that asks for one: choosing the file, its password, and links that offer one.
 
-use std::rc::Rc;
+use std::{rc::Rc, time::Duration};
 
 use adw::prelude::*;
 use gtk::{gio, glib};
 use seidr_engine::{
     Engine,
-    accounts::Stage,
+    accounts::{Now, Stage},
     client_cert::{MOST, Unusable},
 };
 use seidr_i18n::tr;
@@ -137,9 +137,20 @@ fn ask_password(over: &gtk::Widget, bytes: Vec<u8>, file: Option<String>, say: i
 }
 
 /// Nothing's asked over a code, or while it isn't clear yet who's here. Whether there's anybody to ask.
-async fn settled(engine: &std::rc::Weak<Engine>) -> bool {
+/// One question at a time, too.
+async fn settled(engine: &std::rc::Weak<Engine>, window: &glib::WeakRef<Window>) -> bool {
     let Some(mut now) = engine.upgrade().map(|e| e.accounts.watch()) else { return false };
-    now.wait_for(|n| matches!(n.stage, Stage::LogIn(_) | Stage::Picker { .. } | Stage::App)).await.is_ok()
+    loop {
+        let ready = |n: &Now| matches!(n.stage, Stage::LogIn(_) | Stage::Picker { .. } | Stage::App);
+        if now.wait_for(ready).await.is_err() {
+            return false;
+        }
+        match window.upgrade().map(|w| w.visible_dialog().is_some_and(|d| d.is::<adw::AlertDialog>())) {
+            None => return false,
+            Some(false) => return true,
+            Some(true) => glib::timeout_future(Duration::from_millis(500)).await,
+        }
+    }
 }
 
 /// Once a run, if a server wants a certificate and there's none: offers to choose one.
@@ -150,7 +161,7 @@ pub fn offer(window: &Window) {
     let window = window.downgrade();
     glib::spawn_future_local(async move {
         // Another window may have offered it.
-        while wanted.wait_for(|w| *w).await.is_ok() && settled(&engine).await {
+        while wanted.wait_for(|w| *w).await.is_ok() && settled(&engine, &window).await {
             // Only to somebody who's there to see it.
             let Some(there) = window.upgrade() else { return };
             if !there.is_mapped() {
@@ -211,7 +222,7 @@ async fn take(window: &Window, link: String) {
     let read = cert.read_link(link).await;
     let weak = Rc::downgrade(&engine);
     drop(engine);
-    if !settled(&weak).await {
+    if !settled(&weak, &window.downgrade()).await {
         return;
     }
     let Ok(offered) = read else { return window.toasts().say(tr!(cert_link_unreadable)) };

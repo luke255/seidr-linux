@@ -108,6 +108,8 @@ fn draw(picked: &Picked, frame: PictureFrame) -> Result<Vec<u8>, Box<dyn std::er
     Ok(picture.save_to_bufferv("jpeg", &[("quality", "90")])?)
 }
 
+type Said = Box<dyn Fn(PictureFrame)>;
+
 mod imp {
     use super::*;
 
@@ -119,7 +121,7 @@ mod imp {
         pub from: Cell<Option<PictureFrame>>,
         pub glide: std::cell::RefCell<Option<adw::TimedAnimation>>,
         pub round: Cell<bool>,
-        pub said: std::cell::RefCell<Vec<Box<dyn Fn(PictureFrame)>>>,
+        pub said: std::cell::RefCell<Vec<Said>>,
     }
 
     #[glib::object_subclass]
