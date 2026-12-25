@@ -126,7 +126,12 @@ mod tests {
     use super::*;
 
     fn output(name: &str, port: Option<&str>, empty: &[&str]) -> Output {
-        Output { name: name.into(), port: port.map(Into::into), empty: empty.iter().map(|e| (*e).into()).collect(), ..Output::default() }
+        Output {
+            name: name.into(),
+            port: port.map(Into::into),
+            empty: empty.iter().map(|e| (*e).into()).collect(),
+            ..Output::default()
+        }
     }
 
     fn on(outputs: &[Output], ours: &str) -> Sounds {
@@ -137,7 +142,8 @@ mod tests {
     // SHR-021, SET-143.
     #[test]
     fn whats_told_of_an_output_is_its_kind() {
-        let kind = |port, form: &str, bluetooth| Output { form: form.into(), bluetooth, ..output("x", port, &[]) }.kind();
+        let kind =
+            |port, form: &str, bluetooth| Output { form: form.into(), bluetooth, ..output("x", port, &[]) }.kind();
         assert_eq!(kind(Some("analog-output-speaker"), "internal", false), None);
         assert_eq!(kind(Some("analog-output-headphones"), "internal", false), Some("headphones"));
         assert_eq!(kind(None, "headset", false), Some("headphones"));

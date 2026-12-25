@@ -46,7 +46,16 @@ pub fn start(app: &adw::Application) {
     };
     let started = Engine::start(setup).map(Rc::new).map_err(Rc::new);
     match &started {
-        Ok(engine) => watch_network(engine),
+        Ok(engine) => {
+            watch_network(engine);
+            let (told, app) = (engine.told_to_stop(), app.downgrade());
+            glib::spawn_future_local(async move {
+                told.await;
+                if let Some(app) = app.upgrade() {
+                    app.quit();
+                }
+            });
+        }
         Err(e) => glib::g_warning!("seidr", "can't start: {e}"),
     }
     ENGINE.set(Some(started));

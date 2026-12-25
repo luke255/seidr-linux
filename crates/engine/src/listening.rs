@@ -5,23 +5,23 @@
 //! quiet for a moment. What was last written is kept with the login it was written as, so whoever's put away, goes private
 //! or quits is taken off by the same way. Music that plays on another device is that one's to tell.
 //!
-//! **Hearing** goes on only while something on screen holds a [`Looking`]. What a kid mustn't see of a song is taken out
+//! **Hearing** goes on only while something on screen holds a [`Looking`], and the window can be seen. What a kid mustn't see of a song is taken out
 //! here, by [`Library::as_heard`]: nothing past this has the rest.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use seidr_core::connect::message::COMPUTER;
 use seidr_core::connect::text::same_user;
+use seidr_core::faces::{Face, faces, key};
 pub use seidr_core::listening::{Card, Listener};
 use seidr_core::listening::{
     DeviceStatus, NAME, Output, PAUSE, PLAY, STOP, StatusList, cards, is_status_list, listeners, until,
 };
 use seidr_core::server::model::{NowPlaying, Playlist, Song};
 use seidr_core::server::{Error, PlaylistChange, Why};
-use seidr_core::share::notes::VERSION;
 use tokio::sync::{Notify, broadcast, watch};
 use tokio::time::Instant;
 
@@ -33,6 +33,7 @@ use crate::db::{Prefs, Store, own_by_id};
 use crate::engine::Pace;
 use crate::library::Library;
 use crate::listing::Listing;
+use crate::live::Live;
 use crate::queue::Queue;
 use crate::scrobbles::{SHARES, Scrobbles};
 use crate::server::{Client, Clients};
@@ -62,9 +63,15 @@ pub struct Others {
     /// Playing first, then the latest news.
     pub listeners: Vec<Listener>,
     songs: HashMap<String, Song>,
+    faces: BTreeMap<String, Face>,
 }
 
 impl Others {
+    /// Anybody's picture and colour.
+    pub fn face(&self, user: &str) -> Face {
+        self.faces.get(&key(user)).cloned().unwrap_or_default()
+    }
+
     /// What they're listening to, as whoever's in use may see it. None if it couldn't be looked up.
     pub fn song(&self, of: &Listener) -> Option<&Song> {
         self.songs.get(&of.song_id)
@@ -99,6 +106,7 @@ pub(crate) struct Parts {
     pub scrobbles: Arc<Scrobbles>,
     pub synced: Arc<Synced>,
     pub connect: Arc<Connect>,
+    pub live: Live,
     pub status: Arc<ServerStatus>,
     pub prefs: Prefs,
     pub bus: Arc<Bus>,
@@ -272,7 +280,8 @@ impl Listening {
             state: state.into(),
             position,
             until: until(state, at, position, shown.length.map_or(0, ms)),
-            join: VERSION,
+            // Nobody can join a queue here yet (job C5), and an offer would go unanswered.
+            join: 0,
             ..stopped
         })
     }
@@ -451,24 +460,34 @@ impl Listening {
     }
 
     fn is_looked_at(&self) -> bool {
-        *self.looking.borrow() > 0
+        *self.looking.borrow() > 0 && *self.p.live.seen().borrow()
+    }
+
+    /// Until that's so, or isn't. False: the engine's gone.
+    async fn until_looked_at(&self, is: bool) -> bool {
+        let (mut looking, mut seen) = (self.looking.subscribe(), self.p.live.seen());
+        while self.is_looked_at() != is {
+            tokio::select! {
+                r = looking.changed() => if r.is_err() { return false },
+                r = seen.changed() => if r.is_err() { return false },
+            }
+        }
+        true
     }
 
     async fn hear(self: Arc<Self>) {
-        let (mut looking, mut in_use) = (self.looking.subscribe(), self.p.in_use.clone());
+        let mut in_use = self.p.in_use.clone();
         loop {
-            if looking.wait_for(|n| *n > 0).await.is_err() {
+            if !self.until_looked_at(true).await {
                 return;
             }
             let who = in_use.borrow_and_update().now().cloned();
             let server = watch::Sender::new(vec![]);
             let gone = async {
                 loop {
-                    if looking.wait_for(|n| *n == 0).await.is_err() {
-                        return;
-                    }
+                    self.until_looked_at(false).await;
                     let linger = self.p.pace.of(LINGER);
-                    if tokio::time::timeout(linger, looking.wait_for(|n| *n > 0)).await.is_err() {
+                    if tokio::time::timeout(linger, self.until_looked_at(true)).await.is_err() {
                         return;
                     }
                 }
@@ -526,6 +545,7 @@ impl Listening {
             let mut now = Others {
                 listeners: listeners(me, &lists, &playing, now_ms(), Some(self.p.connect.id())),
                 songs: HashMap::new(),
+                faces: faces(&lists),
             };
             for l in &now.listeners {
                 let known = l.reported.and_then(|i| playing.get(i)).map(told_of);

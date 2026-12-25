@@ -29,6 +29,7 @@ use crate::{
     backend,
     browse::{Held, follow, go, pictures},
     clean, clock, connect,
+    listening::private,
     sheets::Layer,
     state::{Kind, State},
     theme::{self, ArtLook, TintedPage},
@@ -223,7 +224,10 @@ impl NowPlaying {
         } else {
             where_from.append(&over);
             where_from.append(&from);
-            where_from.append(&clean::pill(window));
+            let pills = gtk::Box::builder().spacing(6).halign(gtk::Align::Center).build();
+            pills.append(&clean::pill(window));
+            pills.append(&private::pill());
+            where_from.append(&pills);
         }
         let header = adw::HeaderBar::builder().title_widget(&where_from).css_classes(["flat"]).build();
         if visit {

@@ -335,14 +335,14 @@ pub(super) fn add_menu<W: IsA<gtk::Widget>>(
     add_pointer_menu(widget, menu_for, item);
 }
 
-/// The menu on a right click, a long press by touch, the Menu key and Shift+F10.
+/// The menu wherever [`on_menu_press`] has it.
 pub(super) fn add_pointer_menu<W: IsA<gtk::Widget>>(
     widget: &W,
     menu_for: MenuFor,
     item: impl Fn(&W) -> Option<Item> + 'static,
 ) {
     let weak = widget.downgrade();
-    let show = Rc::new(move |at: Option<(f64, f64)>| {
+    on_menu_press(widget, move |at| {
         let Some(widget) = weak.upgrade() else { return };
         let Some(menu) = item(&widget).and_then(|item| menu_for(&item)) else { return };
         let popover = gtk::PopoverMenu::builder().menu_model(&menu).has_arrow(false).halign(gtk::Align::Start).build();
@@ -364,6 +364,12 @@ pub(super) fn add_pointer_menu<W: IsA<gtk::Widget>>(
             popover.unparent();
         }
     });
+}
+
+/// Tells `show` of a right click, a long press by touch, and of the Menu key and Shift+F10, which have no place. The keys
+/// need [`menu_keys`] on the list.
+pub fn on_menu_press(widget: &impl IsA<gtk::Widget>, show: impl Fn(Option<(f64, f64)>) + 'static) {
+    let show = Rc::new(show);
     let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
     let shown = show.clone();
     click.connect_pressed(move |click, _, x, y| {

@@ -159,6 +159,33 @@ button.clean.on { color: var(--warning-color); }
   color: var(--warning-fg-color);
   background-color: var(--warning-bg-color);
 }
+.private-banner {
+  margin: 6px 12px;
+  padding: 10px 8px 10px 16px;
+  border-radius: 16px;
+  background-color: color-mix(in srgb, var(--accent-bg-color) 20%, transparent);
+}
+.private-pill {
+  min-height: 0;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: smaller;
+  background-color: color-mix(in srgb, var(--accent-bg-color) 25%, transparent);
+}
+
+/* Who else is listening. */
+.people > avatar:not(:first-child):dir(ltr) { margin-left: -8px; }
+.people > avatar:not(:first-child):dir(rtl) { margin-right: -8px; }
+.people.over { margin: 6px; }
+.people.over > avatar { box-shadow: 0 1px 3px rgb(0 0 0 / 45%); }
+cover.corner { margin: 6px; border-radius: 6px; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 90%), 0 2px 5px rgb(0 0 0 / 45%); }
+.locked-song { opacity: 0.38; }
+.listening-strip { margin: 0 8px 12px; padding: 10px 14px; border-radius: 12px; }
+.listening-details { padding: 6px 18px 18px; }
+.listening-details > separator { margin: 12px 0; }
+.listening-link { min-height: 0; padding: 4px 6px; margin-left: -6px; font-weight: normal; }
+
 .ready-pill {
   padding: 6px 14px;
   border-radius: 9999px;

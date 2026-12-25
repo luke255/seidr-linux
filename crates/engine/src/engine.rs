@@ -254,6 +254,32 @@ pub struct Engine {
     runtime: Option<tokio::runtime::Runtime>,
 }
 
+impl Engine {
+    /// Done once the system asks for Seiðr to stop, as when logging out: closing properly tells the others on the server
+    /// that the music has too.
+    pub fn told_to_stop(&self) -> impl Future<Output = ()> + 'static {
+        use tokio::signal::unix::{SignalKind, signal};
+        let (tell, told) = tokio::sync::oneshot::channel();
+        if let Some(runtime) = &self.runtime {
+            runtime.spawn(async move {
+                let kinds = [SignalKind::terminate(), SignalKind::interrupt(), SignalKind::hangup()];
+                let [Ok(mut stop), Ok(mut interrupt), Ok(mut hang_up)] = kinds.map(signal) else { return };
+                tokio::select! {
+                    _ = stop.recv() => {}
+                    _ = interrupt.recv() => {}
+                    _ = hang_up.recv() => {}
+                }
+                tell.send(()).ok();
+            });
+        }
+        async move {
+            if told.await.is_err() {
+                std::future::pending::<()>().await;
+            }
+        }
+    }
+}
+
 impl Drop for Engine {
     fn drop(&mut self) {
         self.queue.finish();
@@ -517,6 +543,7 @@ impl Engine {
             scrobbles: scrobbles.clone(),
             synced: synced.clone(),
             connect: connect.clone(),
+            live: live.clone(),
             status: status.clone(),
             prefs: prefs.clone(),
             bus: bus.clone(),

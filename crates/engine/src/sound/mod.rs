@@ -306,7 +306,8 @@ impl Sound {
                 return;
             }
             if real && let Some(s) = here.upgrade() {
-                let watch = outputs::Watch::start(&tag, s.orders.clone(), s.pause_for_others.clone(), s.output_kind.clone());
+                let watch =
+                    outputs::Watch::start(&tag, s.orders.clone(), s.pause_for_others.clone(), s.output_kind.clone());
                 *lock(&s.outputs) = watch;
             }
             let means = Means { worker, kept: Kept::open(streams), speed, pace };

@@ -23,7 +23,9 @@ use crate::{
         pictures::Size,
         play, songs,
     },
-    clean, reports,
+    clean,
+    listening::private,
+    reports,
     sheets::Layer,
     widgets::{
         item::Item,
@@ -114,6 +116,7 @@ pub fn add(window: &Window) {
     }
     if backend::engine().is_ok() {
         clean::add(window);
+        private::add(window);
         add_visit(window);
     }
 }
@@ -198,6 +201,7 @@ impl Page {
         let whole = adw::ToolbarView::builder().content(&stack).build();
         whole.add_top_bar(&header);
         whole.add_top_bar(&clean::banner(window));
+        whole.add_top_bar(&private::banner());
 
         page.make_rows();
         page.listen();

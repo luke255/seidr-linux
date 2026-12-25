@@ -11,6 +11,7 @@ use super::{
     list::MenuFor,
     swipe::{self, Dragged, Swipe, Swiped},
 };
+use crate::listening::{self, People};
 
 /// The cover's size in a row.
 const COVER: i32 = 48;
@@ -37,6 +38,8 @@ mod imp {
         pub second: gtk::Box,
         pub badge: gtk::Image,
         pub trailing: gtk::Label,
+        /// Made for the first row that has somebody.
+        pub people: OnceCell<People>,
         pub menu: gtk::MenuButton,
         pub locked: gtk::Image,
         pub handle: gtk::Image,
@@ -137,6 +140,7 @@ impl Row {
             second,
             badge,
             trailing,
+            people: OnceCell::new(),
             menu,
             locked,
             handle,
@@ -208,7 +212,13 @@ impl Row {
             item.connect_available_notify(update.clone()),
             item.connect_locked_notify(update.clone()),
             item.connect_lifted_notify(update),
+            item.connect_listeners_notify(glib::clone!(
+                #[weak(rename_to = row)]
+                self,
+                move |item| row.show_listeners(item)
+            )),
         ]);
+        self.show_listeners(item);
     }
 
     /// Its name to a screen reader, for as long as it shows this item.
@@ -218,6 +228,27 @@ impl Row {
             let binding = item.bind_property(from, cell, to).sync_create().build();
             self.imp().bindings.borrow_mut().push(binding);
         }
+    }
+
+    fn show_listeners(&self, item: &Item) {
+        let Some(parts) = self.imp().parts.get() else { return };
+        let users: Vec<String> = item.listeners().lines().map(str::to_owned).collect();
+        if users.is_empty() && parts.people.get().is_none() {
+            return;
+        }
+        let people = parts.people.get_or_init(|| {
+            let people = People::new(22, 2);
+            people.widget.set_accessible_role(gtk::AccessibleRole::Img);
+            self.insert_child_after(&people.widget, Some(&parts.trailing));
+            people
+        });
+        if let Ok(engine) = crate::backend::engine() {
+            people.show(&users, &engine.listening.others().borrow());
+        }
+        people.widget.set_visible(!users.is_empty());
+        let names = listening::names(&users);
+        people.widget.set_tooltip_text(Some(&names));
+        people.widget.update_property(&[gtk::accessible::Property::Label(&names)]);
     }
 
     fn update(&self, item: &Item) {

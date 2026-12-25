@@ -31,6 +31,8 @@ pub fn album(window: &Window, id: &str) -> Page {
         // One that's downloaded is looked at again; one that isn't, isn't.
         engine.bus.sync_source(&format!("album:{id}"));
     }
+    let here = id.to_owned();
+    this.base.show_listeners(Rc::new(move |others| others.from_album(&here)));
     collection::keep_fresh(&page, &this, |this| &this.base.going, Which::Other, None, load);
     page
 }

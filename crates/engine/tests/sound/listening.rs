@@ -55,8 +55,7 @@ fn answer(a: &Asked, there: &World) -> Answer {
         "createPlaylist" => {
             t.n += 1;
             let id = format!("made{}", t.n);
-            let list =
-                List { id, name: of("name"), owner: of("u"), comment: String::new(), public: false };
+            let list = List { id, name: of("name"), owner: of("u"), comment: String::new(), public: false };
             t.lists.push(list.clone());
             Answer::ok(&format!(r#""playlist":{}"#, json(&list)))
         }
@@ -73,9 +72,9 @@ fn answer(a: &Asked, there: &World) -> Answer {
         }
         "getNowPlaying" => Answer::ok(&format!(r#""nowPlaying":{{"entry":[{}]}}"#, t.playing)),
         "reportPlayback" if t.old => Answer::refused(0, "what?"),
-        "getSong" if of("id") == "secret" => {
-            Answer::ok(r#""song":{"id":"secret","title":"Rude","artist":"A","album":"B","albumId":"al","duration":60,"coverArt":"c"}"#)
-        }
+        "getSong" if of("id") == "secret" => Answer::ok(
+            r#""song":{"id":"secret","title":"Rude","artist":"A","album":"B","albumId":"al","duration":60,"coverArt":"c"}"#,
+        ),
         _ => Answer::ok(""),
     }
 }
@@ -127,7 +126,7 @@ async fn others_hear_what_plays_and_nothing_once_its_private() {
     play(&e, LONG);
     until("told", || state(&there, "ann") == is(PLAY, LONG)).await;
     let said = says(&there, "ann").unwrap().remove(0);
-    assert_eq!((said.kind.as_str(), said.playlist.as_deref(), said.join), ("computer", Some("p1"), 1));
+    assert_eq!((said.kind.as_str(), said.playlist.as_deref(), said.join), ("computer", Some("p1"), 0));
     assert!(said.until > said.at + 60_000 && said.until <= said.at + 64_000, "{said:?}");
     assert!(!there.lock().unwrap().lists[0].comment.contains("Mine"), "only the playlist's id");
     until("announced", || reports(&s) == ["playing"]).await;
@@ -238,6 +237,9 @@ async fn others_show_while_theyre_looked_at_and_a_kid_sees_who_but_not_what() {
     tokio::time::sleep(Duration::from_millis(100)).await;
     assert!(others.borrow().listeners.is_empty() && s.count("getNowPlaying") == 0, "nobody's looking");
     let looking = e.listening.look();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert_eq!(s.count("getNowPlaying"), 0, "the window's closed");
+    e.live.look(true);
     until("both", || others.borrow().listeners.len() == 2).await;
     let titles = |o: &seidr_engine::listening::Others| -> Vec<String> {
         o.listeners.iter().filter_map(|l| o.song(l)).map(|s| s.title.clone()).collect()

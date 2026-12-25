@@ -16,6 +16,7 @@ use super::{Going, Held, follow, full_art, go, line, pictures, songs::Songs, sta
 use crate::{
     backend,
     downloads::DownloadSwitch,
+    listening::{self, Strip, Which},
     page::Page,
     state::Kind,
     theme,
@@ -123,6 +124,25 @@ impl Collection {
             }
         });
         (page, this)
+    }
+
+    /// Says who else is playing from here, under the facts and on their songs.
+    pub fn show_listeners(&self, which: Which) {
+        let strip = Strip::new(which.clone());
+        let Some(whole) = self.under.parent().and_downcast::<gtk::Box>() else { return };
+        whole.insert_child_after(&strip.widget, Some(&self.hero.widget));
+        let songs = Rc::downgrade(&self.songs);
+        let strip = Rc::new(strip);
+        // The header isn't mapped while it's scrolled out of sight, and the rows still show who's on them.
+        if let Some(page) = self.page.upgrade() {
+            listening::watch(&page, move |_, others| {
+                let here = which(others);
+                strip.show(&here, others);
+                if let Some(songs) = songs.upgrade() {
+                    songs.set_listeners(&here);
+                }
+            });
+        }
     }
 
     /// The title and the facts, and whether anything here can be played.

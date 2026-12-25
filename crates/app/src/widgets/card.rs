@@ -10,6 +10,18 @@ use super::{cover::Cover, item::Item, list::MenuFor};
 const SHELF: f64 = 156.0;
 const LARGEST: f64 = 240.0;
 
+/// Makes `cover` the size of a shelf's: bigger with larger text, rather than cutting every title short.
+pub fn fit_shelf(card: &impl IsA<gtk::Widget>, cover: &Cover) {
+    let size = |settings: &gtk::Settings| adw::LengthUnit::Sp.to_px(SHELF, Some(settings)).min(LARGEST) as i32;
+    let settings = card.settings();
+    cover.set_size(size(&settings));
+    settings.connect_gtk_xft_dpi_notify(glib::clone!(
+        #[weak]
+        cover,
+        move |settings| cover.set_size(size(settings))
+    ));
+}
+
 mod imp {
     use super::*;
 
@@ -79,17 +91,7 @@ impl Card {
             // However long the title, no wider than the cover.
             cover.bind_property("size", &clamp, "maximum-size").build();
             cover.bind_property("size", &clamp, "tightening-threshold").build();
-            let size = |settings: &gtk::Settings| {
-                // Bigger with larger text, rather than cutting every title short.
-                adw::LengthUnit::Sp.to_px(SHELF, Some(settings)).min(LARGEST) as i32
-            };
-            let settings = card.settings();
-            cover.set_size(size(&settings));
-            settings.connect_gtk_xft_dpi_notify(glib::clone!(
-                #[weak]
-                cover,
-                move |settings| cover.set_size(size(settings))
-            ));
+            fit_shelf(&card, &cover);
         }
         card.append(&cover);
         card.append(&clamp);
