@@ -1106,8 +1106,8 @@ SYN-037	checked	check-files	Drive: a downloaded playlist deleted elsewhere while
 PLY-065	checked	check-files	Drive: a downloaded playlist deleted elsewhere while it played: two files went at once, the playing one on Next
 SYN-029	checked	check-files	Drive: a file changed on the server came again, byte for byte the same as the server's
 SYN-104	checked	check-files	Drive: a file changed on the server came again, byte for byte the same as the server's
-SYN-093	checked	check-files	Drive: kill -9 five times while downloading; went on with bytes=2000000- and 2097152-, every file equal to the server's by md5
-SYN-097	checked	check-files	Drive: kill -9 five times while downloading; went on with bytes=2000000- and 2097152-, every file equal to the server's by md5
+SYN-093	checked	check-files	Drive: kill -9 four times while downloading; went on with bytes=2000000- and 2097152-, every file equal to the server's by md5
+SYN-097	checked	check-files	Drive: kill -9 four times while downloading; went on with bytes=2000000- and 2097152-, every file equal to the server's by md5
 SYN-012	checked	check-files	Drive: kill -9 after 20 of 104 deletions: the rest went at the next start, all 95 wanted files right
 SYN-005	checked	check-files	Drive: kill -9 after 20 of 104 deletions: the rest went at the next start, all 95 wanted files right
 SYN-098	checked	check-files	Drive: broken off at 2 MB, a web page, a Subsonic error as the file: failed with the reason, never kept as a song
@@ -1125,4 +1125,26 @@ SYN-014	checked	check-files	Drive: switched account in the middle of a slow pass
 ACC-010	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
 SYN-116	blocked	check-files	Drive: kill -9 between the two settings written as another folder is chosen (folders.rs set_roots): both then name the old folder, and at the next start move_one deletes every downloaded song as already copied
 SYN-169	blocked	check-files	Drive: Download off and on again while a pass waits for the server: once it's over it's off, and all its songs are deleted (mod.rs switch_off removes the source a second time)
-SYN-190	blocked	check-files	Drive: server loses most files, playlist's own time unmoved: any unforced pass withdraws the question; Delete and Keep them then do nothing (engine.rs: a waiting source counts as Unchanged)
+SYN-190	blocked	check-files	Drive: server loses most files, playlist's own time unmoved: any unforced pass withdraws the question, and Delete then does nothing (engine.rs: a waiting source counts as Unchanged)
+SYN-131	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
+SYN-134	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
+SYN-135	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
+SYN-136	checked	check-files	Drive: added, another added elsewhere, Undo: mine off, theirs stayed
+SYN-139	checked	check-files	Drive: one of two Dimmas and a song from a list changed elsewhere: only the one pressed went
+SYN-140	checked	check-files	Drive: one of two Dimmas and a song from a list changed elsewhere: only the one pressed went
+SYN-138	checked	check-files	Drive: one of two Dimmas and a song from a list changed elsewhere: only the one pressed went
+SYN-142	checked	check-files	Drive: Undo put it back first of five; with the answer to the add lost it's on the end, once
+SYN-143	checked	check-files	Drive: Undo put it back first of five; with the answer to the add lost it's on the end, once
+SYN-144	checked	check-files	Drive: changed elsewhere, nothing saved and said so; answer lost, the order stays on screen and Done again sent nothing twice
+SYN-146	checked	check-files	Drive: changed elsewhere, nothing saved and said so; answer lost, the order stays on screen and Done again sent nothing twice
+SYN-151	checked	check-files	Drive: a shared, downloaded playlist deleted and undone: name, songs, order, sharing. Its comment and Download don't return, as on Android
+SYN-152	checked	check-files	Drive: a shared, downloaded playlist deleted and undone: name, songs, order, sharing. Its comment and Download don't return, as on Android
+LIB-175	checked	check-files	Drive: a shared, downloaded playlist deleted and undone: name, songs, order, sharing. Its comment and Download don't return, as on Android
+LIB-176	checked	check-files	Drive: a shared, downloaded playlist deleted and undone: name, songs, order, sharing. Its comment and Download don't return, as on Android
+SYN-154	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+SYN-155	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+LIB-170	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+LIB-171	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+SYN-133	checked	check-files	Drive: removed and renamed offline, kill -9, changed elsewhere, back: both sets there, nothing twice, no Undo while queued
+SYN-156	checked	check-files	Drive: answer lost or hung after the server had done it, killed too: add and remove done once. 502: waits and goes; code 50: says so
+SYN-132	checked	check-files	Drive: answer lost or hung after the server had done it, killed too: add and remove done once. 502: waits and goes; code 50: says so
