@@ -61,11 +61,15 @@ pub fn attend(window: &Window) {
     drop(engine);
     let window = window.downgrade();
     glib::spawn_future_local(async move {
-        // Not over the picker, or a code.
-        while stage.changed().await.is_ok() {
+        // Now, as somebody may be in already; then whenever that changes: not over the picker, or a code.
+        loop {
             let app = window.upgrade().and_then(|w| w.application()).and_downcast::<adw::Application>();
             let (Some(app), Ok(engine)) = (app, backend::engine()) else { return };
             look(&app, &engine.downloads.shown());
+            drop((app, engine));
+            if stage.changed().await.is_err() {
+                return;
+            }
         }
     });
 }
