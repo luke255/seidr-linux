@@ -1921,3 +1921,37 @@ WRP-125	built	D3-wrapped	engine wrapped tests; on nd.py alice's list got the 100
 WRP-126	built	D3-wrapped	engine wrapped tests; on nd.py alice's list got the 1000x1000 picture
 WRP-127	built	D3-wrapped	engine wrapped tests; on nd.py alice's list got the 1000x1000 picture
 WRP-128	built	D3-wrapped	engine wrapped tests; on nd.py alice's list got the 1000x1000 picture
+SHR-142	built	D4-bluetooth	engine near_tests (server down: found, in), bluetooth/tests.rs its_off_or_restarted...; two hidden sessions with a pretend BlueZ: the advert comes 3 s into playing. In a VM with real BlueZ 5.88 and kernel, two emulated adapters: advertised and found. With an Android phone: needs two real devices
+SHR-143	built	D4-bluetooth	engine bluetooth/tests.rs: only Type, ServiceData and the intervals. btmon in the VM: one legacy ADV_IND of 31 bytes, flags and 10 bytes, no name. nRF Connect: needs a real adapter
+SHR-144	built	D4-bluetooth	btmon in the VM: 1000-1100 ms while nobody's in, and "eagerly" (250-300 ms) once somebody is, by the log and bluetooth/tests.rs. No car on a computer
+SHR-145	built	D4-bluetooth	engine bluetooth/l2cap.rs. In the VM, on a real kernel: channel 0x80, 5000 bytes each way, twice, no pairing in btmon, "refused" when nobody listens. With Android, both ways: needs two real devices
+SHR-146	built	D4-bluetooth	engine near_tests, driver: found with the dialog open; Home looks only offline and on screen. In the VM: heard 0.4 s after looking starts and every 4 s, as an adapter tells once per start. Headphones playing while it looks: needs a real adapter
+SHR-147	built	D4-bluetooth	engine near_tests only_somebody_else_on_the_same_server_is_told_whose_it_is; "not before the playlists have loaded" only read
+SHR-148	built	D4-bluetooth	core share::near, vectors from Android; near_tests with two servers
+SHR-149	built	D4-bluetooth	engine near_tests only_somebody_else_on_the_same_server...: another server, and the same user's own device, get nothing
+SHR-150	built	D4-bluetooth	engine near_tests with_no_signal_anywhere..., turned_away_given_up_or_hung_up_on; driver: asked, let in, skip and pause reached the host with the server refusing connections. With Android: needs two real devices
+SHR-151	built	D4-bluetooth	Said in the code: sharing/near.rs, where a knock's heard. No server check
+SHR-152	built	D4-bluetooth	engine sharing/near.rs: SLOW 12 s for the call and again for the knock, FIND 10 s, closed by a timer. Walking out of range: needs two real devices
+SHR-153	built	D4-bluetooth	engine near_tests a_line_that_went_is_found_again_and_a_goodbye_gets_there (50 times shorter). The 5 minutes after 6 misses only read; off and on again on real hardware: needs two real devices
+SHR-154	built	D4-bluetooth	engine near_tests with_no_signal_anywhere_theyre_in_and_the_server_hears_later
+SHR-155	built	D4-bluetooth	engine near_tests with_no_signal_anywhere_theyre_in_and_the_server_hears_later: notes once it's back
+SHR-156	built	D4-bluetooth	engine near_tests a_computer_without_it_does_without, bluetooth/tests.rs without_sockets_or_a_bus_theres_none: BlueZ missing, no adapter, no sockets. Goes by Roles and the advertising manager, not SupportedInstances. Not run on a PC with none
+SHR-157	built	D4-bluetooth	driver: turned off with the dialog open, the text and "Open GNOME Settings" came, and went once it was on. The button wasn't pressed: the hidden session has no Settings
+SHR-158	built	D4-bluetooth	Replaced by SHR-159's question (DECISIONS #21). Not tried in the Flatpak
+SHR-159	built	D4-bluetooth	DECISIONS #21, ask once, then remember: driver: asked once somebody else on the server is listening, no advert before Allow; near_tests nothings_advertised_before_somebody_says_so. "Not now" is remembered; Listen together has the way back
+SHR-160	built	D4-bluetooth	Both manifests: system-talk-name=org.bluez, allow=bluetooth, with share=network. In the SDK's sandbox socket() needs both of the last two, and either alone is refused, which is as no adapter. The Flatpak itself wasn't built or run: needs a real adapter
+SHR-035	built	D4-bluetooth	driver, two sessions on separate networks: beside Listening now once Bluetooth has found them
+SHR-036	built	D4-bluetooth	driver, server down, nobody listed: the title and a Listen together button; it opened with who's near
+SHR-054	built	D4-bluetooth	driver: asked from the details over Bluetooth; the dialog grows for the button, which comes a moment later
+SHR-055	built	D4-bluetooth	driver: "Asking…" and Cancel in the details, over Bluetooth
+SHR-061	built	D4-bluetooth	engine near_tests; hanging up: a declined asker doesn't turn up again
+SHR-065	built	D4-bluetooth	driver: somebody only Bluetooth finds is listed with picture, name and device
+SHR-067	built	D4-bluetooth	engine near_tests: near() has Bluetooth's finds as well as mDNS's, one row a device
+SHR-071	built	D4-bluetooth	engine near_tests turned_away_given_up_or_hung_up_on
+SHR-074	built	D4-bluetooth	engine near_tests: offline, asked over Bluetooth instead; driver, with the server down
+SHR-102	built	D4-bluetooth	engine sharing.rs: the tag's in the room while it's advertised, None otherwise
+SHR-141	built	D4-bluetooth	engine near_tests a_line_that_went_is_found_again_and_a_goodbye_gets_there
+SHR-186	built	D4-bluetooth	engine near_tests a_line_that_went_is_found_again_and_a_goodbye_gets_there: leaving closes the line
+CON-024	built	D4-bluetooth	engine connect/wire.rs is generic over the stream; near_tests do both handshakes over socket pairs, and a knock with another's session name but another key is refused
+LIB-119	built	D4-bluetooth	driver: beside Listening now, under its title when only Bluetooth has someone, looked for only while offline and Home's on screen
+SET-082	blocked	D4-bluetooth	Phase E only. Done now: org.bluez, allow=bluetooth, and those C1 lists

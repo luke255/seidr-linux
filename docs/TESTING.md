@@ -67,6 +67,18 @@ tests/drive/drive.py c1-a start --app-id eu.bradshaw.Seidr -- target/debug/seidr
 tests/drive/drive.py c1-b start --share-net c1-a --app-id eu.bradshaw.Seidr -- target/debug/seidr
 ```
 
+**Near by Bluetooth, and by nothing else:** two sessions without `--share-net`, a build with `--features pretend-bluetooth`, and in each, before the
+app, a pretend BlueZ. Those with the same folder are near each other; `touch FOLDER/AA0000000001.off` turns one off, `.on` on (remove the other file first).
+Never on the real system bus: Luke's Bluetooth is in use.
+
+```sh
+$D run --name bluez -- target/debug/examples/pretend_bluez "$PWD/target/ether" AA:00:00:00:00:01     # cargo build -p seidr-engine --features testing --example pretend_bluez
+$D run --app-id eu.bradshaw.Seidr --env "SEIDR_PRETEND_BLUETOOTH=$PWD/target/ether AA:00:00:00:00:01" -- target/debug/seidr
+```
+
+It can't show what a real BlueZ and kernel make of it. For that, a VM with this computer's kernel, its `bluetoothd` and two adapters of BlueZ's own
+`btvirt` was used once, by hand; the scripts are in `~/.cache/seidr-linux/d4/vm`, outside the repo.
+
 To play on one as a phone would, without a second app: `target/debug/examples/connect_sender 127.0.0.1:PORT < messages`
 inside its session (`$D run --name send -- sh -c "…"`; `$D run --name ss -- ss -ltnp` has the port). What goes in is at its top.
 
