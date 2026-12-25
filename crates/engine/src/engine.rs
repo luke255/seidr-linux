@@ -43,11 +43,13 @@ use crate::sound::evenly::Evenly;
 use crate::sound::quality::Quality;
 use crate::sound::{Output, Sound};
 use crate::status::ServerStatus;
+use crate::story::{self, StoryMusic};
 use crate::stock_source::StockSource;
 use crate::synced::{self, Synced};
 use crate::task::{Task, Worker};
 use crate::vis::Visualiser;
 use crate::vis::pack::Source;
+use crate::wrapped;
 
 /// Changes come in bursts: an event, then the listing.
 const EDITS: Duration = Duration::from_secs(1);
@@ -81,6 +83,10 @@ pub struct Setup {
     pub app_id: String,
     /// What music's played into instead of the system, in tests.
     pub output: Option<Box<dyn Output>>,
+    /// The same for a story's own music. A test that has only `output` hears none.
+    pub story_output: Option<story::MakeOutput>,
+    /// Draws a year's cover, for the picture other apps show of a Wrapped!.
+    pub draw_wrapped: Option<wrapped::Draw>,
     /// The desktop's keyring: `secrets::Portal`. A test brings its own, or it would ask this computer's.
     pub keys: Arc<dyn Keys>,
     /// Which computer this is. None if it can't be told.
@@ -108,6 +114,8 @@ impl Setup {
             pace: Pace(1),
             app_id: "eu.bradshaw.Seidr".into(),
             output: None,
+            story_output: None,
+            draw_wrapped: None,
             keys,
             machine,
             lyrics_site: url::Url::parse(crate::online_lyrics::SITE).expect("an address"),
@@ -249,6 +257,8 @@ pub struct Engine {
     /// Plays music on this computer.
     pub sound: Arc<Sound>,
     pub status: Arc<ServerStatus>,
+    /// A Wrapped! story's own music.
+    pub story: Arc<StoryMusic>,
     /// Settings that follow a person to their other devices.
     pub synced: Arc<Synced>,
     /// The visualiser's presets, and what's chosen and learned for it.
@@ -310,6 +320,8 @@ impl Engine {
             pace,
             app_id,
             output,
+            story_output,
+            draw_wrapped,
             keys,
             machine,
             lyrics_site,
@@ -380,6 +392,7 @@ impl Engine {
         };
         let speed = Arc::default();
         let quality = Quality::new(prefs.clone(), status.clone(), work.clone(), Arc::clone(&speed));
+        let muted = output.is_some() && story_output.is_none();
         let sound = Sound::start(crate::sound::Start {
             worker: work.clone(),
             status: status.clone(),
@@ -599,6 +612,22 @@ impl Engine {
         let (vis, follows) =
             Visualiser::start(&dirs.data, prefs.clone(), http.clone(), status.clone(), sits, &work, pace, presets);
         going.push(follows);
+        bus.hook(Arc::new(wrapped::AfterSync {
+            maker: wrapped::Maker::new(prefs.clone(), draw_wrapped),
+            accounts: Arc::downgrade(&accounts),
+            library: Arc::downgrade(&library),
+            status: status.clone(),
+        }));
+        let story = StoryMusic::new(story::Parts {
+            sound: sound.clone(),
+            queue: queue.clone(),
+            clients: clients.clone(),
+            status: status.clone(),
+            work: work.clone(),
+            pace,
+            output: story_output,
+            muted,
+        });
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
         Ok(Engine {
             accounts,
@@ -632,6 +661,7 @@ impl Engine {
             sleep,
             sound,
             status,
+            story,
             synced,
             vis,
             seat,
