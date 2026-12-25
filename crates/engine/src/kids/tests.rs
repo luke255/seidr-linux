@@ -386,7 +386,6 @@ async fn a_kids_music_elsewhere_is_only_whats_approved() {
         peer().is_some()
     })
     .await;
-    e.connect.knows(&b.connect).await;
     assert!(e.queue.start(&from_server("axbtc"), Some(0), &Context::default(), Some(false)));
     assert_eq!(e.connect.play_on(peer()).await, crate::connect::Moved::Done);
     until("there", || queued(&b) == "abc").await;

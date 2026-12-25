@@ -815,7 +815,8 @@ impl Connect {
     }
 
     /// Calls `peer` and says hello. If it's a guest's and its key isn't the one it's known by, or for `signs_in`, somebody
-    /// compares a code first; with `ask` false that fails instead. None: they didn't confirm it.
+    /// compares a code first. None: they didn't confirm it. `ask`: somebody has just picked it, so one that's never been
+    /// met is trusted, and known from then. Without, nobody's there to ask, and any key but the known one fails.
     async fn dial(
         &self,
         peer: &Peer,
@@ -836,7 +837,7 @@ impl Connect {
             let (mut mouth, mut ear, with) = shake(stream, handshake).await?;
             let guest = if let With::Guest { host_key, code } = with { Some((host_key, code)) } else { None };
             // Signing in always shows it: that leaves the password there for good.
-            let is_known = |key: &[u8]| self.known_key(peer).is_some_and(|known| known == keys::fingerprint(key));
+            let is_known = |key: &[u8]| self.known_key(peer).map_or(ask, |known| known == keys::fingerprint(key));
             let check = guest.as_ref().is_some_and(|(key, _)| signs_in.is_some() || !is_known(key));
             if check && !ask {
                 return Err(Trouble::KeyUnknown);

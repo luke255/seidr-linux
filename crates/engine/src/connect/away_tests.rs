@@ -299,19 +299,27 @@ async fn one_that_poses_as_her_own_device_is_sent_nothing() {
 
 // CON-066
 #[tokio::test(flavor = "multi_thread")]
-async fn a_strangers_device_is_asked_about_once() {
+async fn one_never_met_is_trusted_when_its_picked_and_known_from_then() {
     let server = Server::start(long).await;
     let (a, b) = (timed("a"), timed("b"));
     a.sign_in(&server.url(), "ann").await;
     let peer = a.finds(&b).await;
-    assert!(a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
-    for yes in [false, true] {
-        let (moved, ()) = tokio::join!(a.connect.play_on(Some(peer.clone())), compares(&a, yes));
-        assert_eq!((moved, key_of(&a, &peer).is_some()), (if yes { Moved::Done } else { Moved::Not(None) }, yes));
-        assert_eq!(b.connect.visit().borrow().is_some(), yes);
-    }
+    assert!(peer.guest && a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
+    // Not by anything that happens by itself.
+    let e = a.connect.dial(&peer, false, None, false).await.err().expect("refused");
+    assert!(matches!(e, Trouble::KeyUnknown) && key_of(&a, &peer).is_none(), "{e:?}");
+    assert_eq!(a.connect.play_on(Some(peer.clone())).await, Moved::Done);
+    let known = key_of(&a, &peer);
+    assert!(known.is_some());
     assert_eq!(a.connect.play_on(None).await, Moved::Done);
     b.left().await;
+    // Another with its id isn't it.
+    let poser = device("poser").poses_as(&b).await;
+    let posing = a.finds(&poser).await;
+    let (moved, ()) = tokio::join!(a.connect.play_on(Some(posing)), compares(&a, false));
+    assert_eq!(moved, Moved::Not(None));
+    assert!(poser.connect.visit().borrow().is_none() && key_of(&a, &peer) == known);
+    let peer = a.finds(&b).await;
     assert_eq!(a.connect.play_on(Some(peer)).await, Moved::Done);
 }
 
