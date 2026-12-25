@@ -6,6 +6,7 @@ use jiff::civil::Date;
 use seidr_core::kids::{KidRules, KidSong, trusted};
 use seidr_core::server::model::{Album, Artist, Playlist, Song};
 use seidr_core::server::native::Play;
+use seidr_core::smart::{self, Criteria, Field, FieldType, Given, Group, Node, Rule, Shape, Test};
 use seidr_core::stock::{self, Played, Stock};
 use seidr_core::wrapped::{self, Stats, Top, Wrapped};
 use serde::de::DeserializeOwned;
@@ -217,6 +218,160 @@ fn what_goes_in_the_built_in_playlists() {
                 assert_eq!(json!(hot), *out, "{c}");
             }
             other => panic!("{other}: a new kind of case"),
+        }
+    }
+}
+
+fn given(v: &Given) -> Value {
+    match v {
+        Given::Text(text) => json!({ "is": "Text", "text": text }),
+        Given::Number(n) => json!({ "is": "Number", "n": format!("{:016x}", n.to_bits()) }),
+        Given::Date(d) => json!({ "is": "Date", "date": d.to_string() }),
+        Given::Days(n) => json!({ "is": "Days", "days": n }),
+        Given::Bool(yes) => json!({ "is": "Bool", "yes": yes }),
+        Given::Playlist(id) => json!({ "is": "PlaylistRef", "id": id }),
+        Given::Range(a, b) => json!({ "is": "Range", "from": given(a), "to": given(b) }),
+    }
+}
+
+/// The vectors have a number's bits beside how it looks.
+fn bits(v: &Value) -> Value {
+    match v {
+        Value::Object(o) if o.contains_key("f64") => o["f64"].clone(),
+        Value::Object(o) => o.iter().map(|(k, v)| (k.clone(), bits(v))).collect(),
+        _ => v.clone(),
+    }
+}
+
+fn parsed(v: &Value) -> Value {
+    serde_json::from_str(text(v)).unwrap()
+}
+
+fn rule(v: &Value) -> Rule {
+    let root = Criteria::parse(json!({ "all": [v] }).as_object().unwrap()).unwrap().root;
+    root.rules()[0].clone()
+}
+
+fn path(v: &Value) -> Vec<usize> {
+    of(v)
+}
+
+fn node(root: &Group, path: &[usize]) -> Value {
+    let Some((last, parent)) = path.split_last() else { return Node::Group(root.clone()).write() };
+    root.group(parent).and_then(|g| g.items.get(*last)).map_or(Value::Null, Node::write)
+}
+
+#[test]
+fn smart_rules() {
+    let all = file("library/smart-rules.json");
+    for (f, v) in Field::ALL.iter().zip(all["fields"].as_array().unwrap()) {
+        let kind = match f.kind() {
+            FieldType::Text => "TEXT",
+            FieldType::Number => "NUMBER",
+            FieldType::Date => "DATE",
+            FieldType::Bool => "BOOL",
+            FieldType::Playlist => "PLAYLIST",
+        };
+        let tests: Vec<_> = f.tests().map(Test::key).collect();
+        assert_eq!(json!({ "key": f.key(), "type": kind, "ops": tests, "sortable": f.sortable() }), *v);
+    }
+    assert_eq!(Field::ALL.len(), all["fields"].as_array().unwrap().len());
+    let shapes = Test::ALL.iter().map(|t| {
+        let shape = match t.shape() {
+            Shape::One => "ONE",
+            Shape::Range => "RANGE",
+            Shape::Days => "DAYS",
+        };
+        json!({ "key": t.key(), "shape": shape })
+    });
+    assert_eq!(json!(shapes.collect::<Vec<_>>()), all["ops"]);
+    let tree = Criteria::parse(all["tree"].as_object().unwrap()).unwrap().root;
+    for c in all["cases"].as_array().unwrap() {
+        match text(&c["fn"]) {
+            "parse" => {
+                let got = Criteria::parse(parsed(&c["json"]).as_object().unwrap());
+                let Some(got) = got else {
+                    assert!(c["back"].is_null(), "{c}");
+                    continue;
+                };
+                assert_eq!(Value::Object(got.write()), parsed(&c["back"]), "{c}");
+                let extra: Vec<_> = got.extra.keys().collect();
+                assert_eq!(
+                    json!([got.root.any, got.sort, got.limit, extra, got.root.count()]),
+                    json!([c["any"], c["sort"], c["limit"], c["extra"], c["ruleCount"]]),
+                    "{c}"
+                );
+                let problem = match got.problem(None) {
+                    Some(smart::Problem::EmptyGroup) => json!("EMPTY_GROUP"),
+                    Some(smart::Problem::BadLimit) => json!("BAD_LIMIT"),
+                    Some(smart::Problem::Blank) => panic!("{c}"),
+                    None => Value::Null,
+                };
+                assert_eq!(problem, c["problem"], "{c}");
+                for row in c["rows"].as_array().unwrap().iter().filter(|r| r["is"] == "rule") {
+                    let at = path(&row["path"]);
+                    let (last, parent) = at.split_last().unwrap();
+                    let Node::Rule(rule) = &got.root.group(parent).unwrap().items[*last] else { panic!("{c}") };
+                    let read = rule.read();
+                    assert_eq!(read.is_some(), row["understood"] == true, "{row}");
+                    if let Some((field, test, value)) = read {
+                        assert_eq!((field.key(), test.key()), (text(&row["field"]), text(&row["op"])));
+                        assert_eq!(given(&value), bits(&row["value"]), "{row}");
+                    }
+                }
+            }
+            "value" => {
+                // What only Java takes for a number.
+                if ["\"5d\"", "\"0x10p0\""].contains(&text(&c["json"])) {
+                    continue;
+                }
+                let (field, test) = (Field::of(text(&c["field"])).unwrap(), Test::of(text(&c["op"])).unwrap());
+                let got = Given::read(field.kind(), test, &parsed(&c["json"]));
+                assert_eq!(got.as_ref().map_or(Value::Null, given), bits(&c["out"]), "{c}");
+                if let Some(got) = got {
+                    assert_eq!(got.write(), parsed(&c["written"]), "{c}");
+                }
+            }
+            "sortKeys" => {
+                let mut rules = json!({ "all": [], "sort": c["sort"] });
+                if !c["order"].is_null() {
+                    rules["order"] = c["order"].clone();
+                }
+                let mut got = Criteria::parse(rules.as_object().unwrap()).unwrap();
+                let keys = got.sort_keys();
+                let said: Vec<_> =
+                    keys.iter().map(|k| json!({ "field": k.field, "descending": k.descending })).collect();
+                assert_eq!(json!(said), c["out"], "{c}");
+                got.set_sort(&keys);
+                assert_eq!(Value::Object(got.write()), parsed(&c["written"]), "{c}");
+            }
+            "default" => {
+                let given = &c["in"];
+                let (field, test) = (Field::of(text(&given["field"])).unwrap(), Test::of(text(&given["op"])).unwrap());
+                let got = Rule::starting(field, test, text(&given["today"]).parse().unwrap());
+                assert_eq!(Node::Rule(got).write(), parsed(&c["out"]), "{c}");
+            }
+            "changeOp" => {
+                let (from, test) = (rule(&parsed(&c["in"]["rule"])), Test::of(text(&c["in"]["op"])).unwrap());
+                assert_eq!(
+                    Node::Rule(from.with_test(test, "2024-02-29".parse().unwrap())).write(),
+                    parsed(&c["out"]),
+                    "{c}"
+                );
+            }
+            "edit" => {
+                let (at, x) = (path(&c["path"]), Node::Rule(rule(&json!({ "is": { "title": "x" } }))));
+                assert_eq!(node(&tree, &at), c["at"], "{c}");
+                let after = |f: &dyn Fn(&mut Group)| {
+                    let mut root = tree.clone();
+                    f(&mut root);
+                    Node::Group(root).write()
+                };
+                assert_eq!(after(&|g| g.replace(&at, x.clone())), c["replace"], "{c}");
+                assert_eq!(after(&|g| g.remove(&at)), c["remove"], "{c}");
+                assert_eq!(after(&|g| g.append(&at, x.clone())), c["append"], "{c}");
+            }
+            other => panic!("{other}"),
         }
     }
 }

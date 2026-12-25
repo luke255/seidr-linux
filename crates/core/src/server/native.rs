@@ -13,6 +13,7 @@ pub struct Playlist {
     pub id: String,
     pub name: String,
     pub owner: Option<String>,
+    pub comment: Option<String>,
     pub public: bool,
     /// A smart playlist's, exactly as the server has them.
     pub rules: Option<Object>,
@@ -129,6 +130,7 @@ pub fn playlist(o: &Object) -> Option<Playlist> {
         id: filled(o, "id")?,
         name: text(o, "name").unwrap_or_default(),
         owner: text(o, "ownerName"),
+        comment: text(o, "comment"),
         public: flag(o, "public"),
         rules: o.get("rules").and_then(Value::as_object).cloned(),
         has_picture: ["uploadedImage", "externalImageUrl"].iter().any(|k| text(o, k).is_some_and(|s| !s.is_empty())),
