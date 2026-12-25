@@ -122,7 +122,8 @@ as it is now. The rules are `core::sync::edits`. The page's own list is never th
   kids' or clean mode list changes. `core::queue::hidden::edits` gives the ranges for a list on screen or another device.
 - For what counts plays: `spot().played` is seconds really heard, and `News::Started` comes once for each playing.
 - For sync: `current_song()`'s file must stay. When `watch()` shows another, sweep.
-- `set_player` puts another player (Connect, Cast) in this computer's place.
+- `go_away(player, theirs, sent)` puts another player (`remote::Remote`, Cast) in this computer's place; its own queue waits, and is the
+  one that's kept. `mirror` takes in what that player says, `come_back` ends it, `handed()` is the queue where it's got to.
 
 ## Playing
 
@@ -169,7 +170,22 @@ here. Adverts, the device list and every line go by it. While it isn't known who
   Ops are carried out on `engine.queue` (`queue/remote.rs`) in order, under one lock, and always acknowledged. No kids' or Bad: rules: the sender has asked.
 - `dial` greets a device and has somebody compare a code where that's due; `sign_in` and `tell_mine` are made of it.
 - It joins `Theirs` first, so a sender hears why before the queue's emptied. What people read comes from the app (`Setup::words`, `Say`).
+- `away.rs` is the sending side: `play_on(Some(peer))`, `play_on(None)` for here, `plays_on()` for the button and the sign. One `Link` at a
+  time, dialled again by itself. `checked` is where kids' rules, Bad: Songs and clean mode leave songs out of what's sent.
+- `remote.rs` is any device that's driven by ops: it shows each at once, and goes back to what the device last said if that's not
+  acknowledged in time. **Whoever plays counts the plays**, so nothing here does while it's elsewhere.
 - Kept: its id, whether anyone may play, the port and others' fingerprints in `Device`; the account's key and its own long-term one as secrets.
+
+## One queue for each person
+
+`engine.own` (Android's OwnSession; the rules are `core::share::own`). Each device says what it has in a playlist of its own, `Seidr: Queue`
+(`ShareBox`), and works out alone from everybody's who has the queue. The others show and drive it while their window can be seen,
+through a `Remote`, or copy it once it can't be reached. `asks_about()` before anything new plays (the app's `connect/where_to.rs`).
+
+- Not for the guest account, nor a visit that's `open`. A device playing for somebody answers for them.
+- Locks, in this order: `own`'s, the queue's, the remote's, what's asked of it. Nothing's awaited under any.
+- `leave` and quitting say the last word, and nothing is written after it, or the next device would wait for one that's gone.
+- A test that counts playlists or writes turns it off: `own.set_on(false)`.
 
 ## Errors
 

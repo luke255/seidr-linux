@@ -30,6 +30,10 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
   whether or not they are, `window.own_action(name)`; to take one away for good, `window.drop_action(name)`. What plays or changes
   something is a `win.` action, never `app.`.
 
+**Something new to play** goes through `browse/play.rs`, or `connect::where_to::settle` if it can't: their music may be on another device, and
+it asks where. Adding to the queue never asks. Play on is `win.play-on` (Ctrl+D); `win.volume-up` and `-down` (Ctrl+Up, Ctrl+Down) are
+the volume of whatever's playing.
+
 **Before the app** (`accounts/`): the picker, Log in, a lock's code, the keyring's page and "can't start" take the app's place, never cover it.
 `engine.accounts` says which (`Stage`); `accounts::follow` draws it with `Window::show_start`. Another
 device's music has `Window::show_visit`: Now Playing as the whole window with the queue over it, and only the actions in `FOR_VISITORS`.

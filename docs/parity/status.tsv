@@ -88,11 +88,11 @@ LIB-037	built	A1-client	engine tests.rs a_scan_that_was_missed; tests/navidrome.
 LIB-038	built	A1-client	engine tests.rs a_scan_that_ends; tests/navidrome.rs (real 0.66.0) a song taken away. Lists in memory and loudness hang on Hook::music
 LIB-039	built	A1-client	engine tests.rs everything_changed: one sync, one reload, one listing
 LIB-040	built	C3-listening	driver: another person starting shows on Home within 4 s; engine tests/sound/listening.rs
-LIB-041	blocked	C3-listening	Waiting for C5 and C4 to add their Hooks. Done: Listening now's; the order, and one listing after 500 ms if nobody wants it; engine tests.rs our_own_lists
+LIB-041	blocked	C4-queue	Waiting for C5 to add its Hook. Done: Listening now's and the one queue's; the order, and one listing after 500 ms if nobody wants it
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
-LIB-232	blocked	C3-listening	Waiting for an LMS to try, and C4 and C5, which write the notes it drops. Done: its web page for an API means not Navidrome; reportPlayback isn't asked again there; settings are written once and then left alone (synced/tests.rs)
+LIB-232	blocked	C4-queue	Waiting for an LMS to try, and C5, whose notes it drops. Done: its web page for an API means not Navidrome; reportPlayback isn't asked again there; settings are written once and then left alone (synced/tests.rs)
 SET-074	built	A1-client	engine tests.rs a_restart_keeps_an_accounts_and_drops_a_visitors: same cover address after a restart
 SET-088	built	A1-client	engine tests.rs ten_asks_during_a_slow_ping_make_one_more
 SET-090	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back; hidden session: back within 32 s
@@ -237,7 +237,7 @@ LIB-065	built	A2-accounts	check_a1 an_ok_with_nothing_in_it_isnt_an_empty_librar
 ACC-001	built	A2-accounts	accounts/tests.rs; driver: two people, restart, the one in use remembered
 ACC-002	built	A2-accounts	core accounts.rs tests (ProfilesTest)
 ACC-003	built	A2-accounts	core accounts.rs tests, owned_by; accounts/tests.rs signs in as " kit" and "Guest"
-ACC-008	blocked	C1-connect	Waiting for C4 to join the Theirs hook. Done: Connect joins first; order, queue, live events, token and caches, tested
+ACC-008	built	C4-queue	order, queue, live events, token and caches, tested; the one queue's last word first: engine connect/own_tests.rs another_persons_is_never_shown
 ACC-011	built	A2-accounts	an album open and a search typed, then another person: Home, Back reaches neither, Search empty (driver)
 ACC-012	built	A2-accounts	Björn and alice each find their own song paused where it was (driver); queue files go at sign-out
 ACC-013	built	B7-settings	Each kept by account; colour, Advanced, orders, grid, hide switches and look-up now follow the person
@@ -357,7 +357,7 @@ PLY-045	built	A6-player	driver: button, swipe both ways, menu and Delete
 PLY-046	built	A6-player	driver: Clear queue empties Next in queue only
 PLY-047	built	A6-player	driver: click on a row, and a cover swipe
 PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
-PLY-061	blocked	B6-kids	Waiting for C2 (a queue sent elsewhere) and D1. Done here: approved, clean mode and Bad: Songs
+PLY-061	blocked	C2-connect	Waiting for D1 (Cast). Done: approved, clean mode and Bad: Songs here and on another device
 PLY-064	blocked	A3-sound	Waiting for Connect
 LIB-022	built	A5-pages	pages ask at Row 120, Card 300/600, Page 600, Full 1600 (browse/pictures.rs)
 LIB-043	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
@@ -472,16 +472,16 @@ PLY-056	built	A5-pages	the bar's button is Pause at once, Play when paused; Next
 PLY-066	built	A3-plays	engine tests/sound/plays.rs a_play_is_time_really_heard_once_for_each_start; core plays.rs
 PLY-067	built	A3-plays	plays.rs, the same test. Drive: the time sent is when it began
 PLY-068	built	A3-plays	Four tests in plays.rs. Drive: counted offline, killed, started again offline: sent once when back, with its own time
-PLY-069	built	A3-plays	plays.rs private_listening_reports_nothing_and_still_counts; drive: submission=false at each song. Job C2 has the switch
+PLY-069	built	C2-connect	plays.rs private_listening_reports_nothing_and_still_counts; the switch is C3's
 PLY-070	blocked	A3-plays	Waiting for shared queues (D). Done: scrobbles.counted() tells them, scrobbles.log() is for each device
 PLY-071	built	A6-player	driver: menu, 30 min, toast with the time over the artwork
 PLY-072	built	A6-player	driver: Stops at 01:25 in the menu, Turn off, gone after
 PLY-073	built	A3-plays	sleep.rs during_the_fade_play_goes_on_next_plays_and_a_seek_stays_paused
 PLY-074	built	A3-plays	sleep.rs the_end_of_the_song_is_the_one_that_plays_then
-PLY-075	blocked	C1-connect	Waiting for another player (C2, D1): its pause_at_end pauses as the next begins. Done: the timer goes with whichever player there is
+PLY-075	built	C2-connect	the timer goes with whichever player there is; on another device it pauses as the next song begins
 PLY-076	built	A3-plays	Drive, by D-Bus: names, cover, length, place, play, pause, next, seek. Not tried: real media keys, a headset
 PLY-077	built	A3-plays	Drive: Shuffle and LoopStatus set from outside are the queue's own
-PLY-078	blocked	C1-connect	Waiting for another player (C2, D1). Done: MPRIS goes through engine.queue, whichever player it has
+PLY-078	built	C2-connect	MPRIS goes through engine.queue: driver, playing on another device
 PLY-079	built	A3-plays	core cover_cache.rs, Android's tests; drive: artUrl once the file's there. It asks engine.library.cover, which gets saved covers from B2
 PLY-080	built	A3-plays	Drive: artUrl is a file:// in the cache folder, from the Flatpak too
 PLY-081	built	A3-plays	library/tests.rs from_outside_the_window_a_kids_rules_count_too: none before the lists, none for what is not approved
@@ -491,10 +491,10 @@ PLY-084	built	A3-plays	Drive: --play with Seiðr closed went on where it was. Th
 PLY-085	built	A3-plays	core outside.rs, Android's tests, asked at every press. Not tried in the app with a PIN
 PLY-088	built	A3-plays	by_name.rs and library/tests.rs; drive: --play with a name; in the Flatpak, the search provider's calls gave albums with covers and played one. Not seen in GNOME's own overview: the drive's doesn't load it
 PLY-090	built	A6-player	driver: Tab through all of Now Playing and back; arrows seek 10 s; Alt+Down and Delete in the queue
-PLY-161	blocked	C1-connect	Waiting for C4: a queue taken up from another device
+PLY-161	built	C4-queue	driver: a queue taken up from another device goes on from where it is
 SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
 SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
-SET-030	blocked	C1-connect	Waiting for C4 (the one queue on all devices): nothing to switch yet
+SET-030	built	C4-queue	driver: Settings, Playback, One queue on all your devices
 SET-034	built	A3-plays	Flatpak in the drive: once refused, Play in the background says why and where to allow it; allowed again, it goes back. With a button to GNOME Settings (SET-077)
 SET-035	built	A3-plays	No question of our own: it's the portal's, SET-036
 SET-036	built	A3-plays	Flatpak in the drive: asked at closing with the reason, 'Playing <song>' set; refused, the music stops and it quits
@@ -527,9 +527,9 @@ PLY-107	built	A6-player	driver: rolls, flat on pause, click seeks
 PLY-108	built	A6-player	driver
 PLY-109	built	A6-player	driver: Left took 10 s off; Down moves on
 PLY-110	built	A6-player	core song_clock with tests
-PLY-111	blocked	C1-connect	Waiting for C2 (Play on)
+PLY-111	built	C2-connect	driver: Play on in Now Playing, Ctrl+D
 PLY-112	built	C1-connect	driver: Disconnect, no menu, the line
-PLY-113	blocked	A6-player	Waiting for C2
+PLY-113	blocked	C2-connect	Waiting for C5 (who added it). Playing on another device is there
 PLY-114	blocked	A6-player	Waiting for D2
 PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
 PLY-117	built	A6-player	driver: Escape goes back to Now Playing
@@ -563,7 +563,7 @@ PLY-145	built	A6-player	engine online_lyrics tests
 PLY-146	built	A6-player	driver: failed with its button; none found: engine test
 PLY-147	built	A6-player	driver: opens with the last one just above
 PLY-148	built	A6-player	play_queue/mod.rs; the button is PLY-161
-PLY-149	blocked	A6-player	Waiting for C2 (who added it). Done: the rest
+PLY-149	blocked	C2-connect	Waiting for C5 (who added it). Done: the rest
 PLY-150	built	C1-connect	driver: a visitor's rows have only Remove, none on the current
 PLY-151	built	A6-player	driver: both ways
 PLY-152	built	A6-player	driver: by the handle
@@ -921,7 +921,7 @@ ACC-106	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_th
 ACC-119	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_the_queue_and_comes_back; driver on nd.py: un-approved in the server while it was on: gone and moved on, back when approved
 ACC-107	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved (mf, pl, ar); core kids tests and vectors; media controls, search and pictures all ask library.cover. The Cast relay is D1's
 ACC-108	built	B6-kids	engine kids/tests.rs only_approved_songs_are_kept_on_disk: 2 of 5, nothing changes when a list fails, un-approving deletes, approving fetches
-ACC-109	blocked	C1-connect	Waiting for C2 and C5. Done: a visitor with a kid's login plays, browses nothing, and their lists are fetched
+ACC-109	blocked	C2-connect	Waiting for C5 (joining). Done: a kid's music on another device, sent only what's approved (kids/tests.rs)
 ACC-110	blocked	B6-kids	Job D1 (the relay for speakers). kids.may_play and library.cover say what it may give
 ACC-111	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
 ACC-113	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
@@ -936,7 +936,7 @@ ACC-122	built	B6-kids	downloads/shown.rs counts only what a kid may have, and ag
 ACC-123	built	B6-kids	driver on nd.py: added as alice with Guest filled in; goes by the same rules
 ACC-124	built	B6-kids	driver on nd.py: the guest's menu has only Add to queue, Go to album and Go to artist; no star, heart, Download or Sign in a device; Ctrl+L says it's read-only. Editing is off by core's rights (B3)
 ACC-125	built	B6-kids	driver on nd.py: the guest's Home and playlists: only shared ones, no built-in ones, no Starred. Wrapped! is D3's
-ACC-126	blocked	C3-listening	Jobs C4 and C5 (queues). Done: tells nobody what it plays (engine tests/sound/listening.rs), no private listening; no picture, no lock; plays count as the guest's; no settings synced (driven: no list made)
+ACC-126	blocked	C4-queue	Job C5 (queues). Done: no one queue for the guest (own.rs whose); tells nobody what it plays, no private listening; no picture, no lock; plays count as the guest's; no settings synced
 ACC-127	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back; driver on nd.py: Morning Mix down to its two approved songs and back
 ACC-128	built	B6-kids	driver on nd.py: the shield and Ctrl+Shift+K, both ways. Someone else's queue is C5's, other devices C2's
 ACC-129	built	B6-kids	driver on nd.py: banner and pill, light and dark, 360 px, 200 % text
@@ -957,7 +957,7 @@ SMT-107	built	B6-reports	driver on nd.py: the text over the switch. The line abo
 SET-055	built	B6-reports	driver on nd.py: switched off, the three show in Library; library/tests.rs for the hiding, never for a kid
 SMT-106	built	B6-reports	As SET-055
 SET-100	built	B6-reports	reports/tests.rs a_kid_reports_nothing, with the switch stored as on; core shelf hides both kinds of list from a kid whatever is stored
-SET-105	blocked	B7-settings	Job C4 (One queue). Done: no picture, lock or Only on this device; a colour of its own made no list (driven)
+SET-105	built	C4-queue	no one queue switch for the guest, read; no picture, lock or Only on this device; a colour of its own made no list (driven)
 SMT-094	built	B6-reports	engine accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on after alice signed in
 SMT-095	built	B6-reports	core reports tests; reports/tests.rs uses "bad: art " as it is
 SMT-096	built	B6-reports	reports/tests.rs one_short_listing_makes_nothing, and three made once
@@ -1279,7 +1279,7 @@ CON-087	built	C1-connect	decision 10, driver: a notification with the window clo
 CON-088	built	C1-connect	Engine::play refuses while visited; Stage::Visitor has no win. actions but playing and the queue
 CON-089	built	C1-connect	driver: now playing and plays go to nd.py as the sender; private in scrobbles, read
 CON-090	blocked	C1-connect	Waiting for C5 (joining). Done: refresh_of runs when kidOf is set, engine connect/tests.rs
-CON-091	blocked	C1-connect	Waiting for C5 (joining) and C4. Done: Visit.open
+CON-091	blocked	C4-queue	Waiting for C5 (joining). Done: an open visit is never one queue (engine connect/own_tests.rs)
 CON-092	built	C1-connect	the new login is pinged through its own client at the start; engine connect/tests.rs
 CON-093	built	C1-connect	5 s, 130 s, then keepalive; not waited out
 CON-094	built	C1-connect	decision 2: it listens for as long as the engine runs, which Run in background keeps with no window. Login start not tried here
@@ -1293,7 +1293,7 @@ CON-101	built	C1-connect	driver: Enter does nothing at first
 CON-102	built	C1-connect	driver: Log in slides over, Back; Add account goes straight there
 CON-103	built	C1-connect	CSS, which GTK stops with animations off; it stops by itself after 12 (an earlier decision)
 CON-104	built	C1-connect	toasts are over both; nothing in C1 sends one, so not seen
-CON-105	built	C1-connect	connect.messages() to the window's toasts; C2 sends them, so not seen
+CON-105	built	C2-connect	driver: "laptop disconnected" shows as a toast
 CON-106	built	C1-connect	driver, two sessions on nd.py; with the window closed it notifies (not tried)
 CON-107	built	C1-connect	driver: the account card's button; hidden for the guest by kind
 CON-108	built	C1-connect	driver, two sessions on nd.py
@@ -1307,13 +1307,13 @@ CON-115	built	C1-connect	engine connect/tests.rs signing_a_device_in
 CON-116	built	C1-connect	engine connect/tests.rs and driver; nothing kept unless the server takes it
 CON-117	built	C1-connect	be_signed_in refuses before asking while somebody is in; not over the own-account line
 CON-118	built	C1-connect	engine connect/tests.rs: address, name and blank kidOf
-CON-119	blocked	C1-connect	Waiting for C4 (one queue) and C2
+CON-119	built	C2-connect	Settings has one queue (C4) and Let other devices play here; driver
 CON-154	blocked	C1-connect	Waiting for D1 (Cast)
 CON-155	built	C1-connect	core discovery reads h; none is advertised
 CON-156	built	C1-connect	core messages vectors for minimal JSON; connect_sender sends a minimal Guest. Neither the bridge nor Home Assistant tried
 CON-160	built	C1-connect	engine connect/tests.rs: connect.names() goes to shared_log
 CON-163	built	C1-connect	core line.rs answers with the other magic; engine connect/tests.rs, driver
-CON-164	blocked	C1-connect	Waiting for C2, which dials back in. Done: SLG1 answered during any visit, resume, fingerprint rules in dial
+CON-164	built	C2-connect	engine connect/away_tests.rs picks_up; C1's for the answering side
 SET-016	built	C1-connect	driver: green, then red
 SET-031	built	C1-connect	driver, two sessions on nd.py: default off, not synced, not for kids or the guest
 SYN-160	built	recheck	Fixed in 3e29687
@@ -1408,4 +1408,79 @@ SHR-058	built	C3-listening	driver: the switch writes share_listening to Seidr: S
 SHR-059	built	C3-listening	driver: the pill under Playing from; a click opens the queue
 SHR-060	built	C3-listening	driver, 1280 light and 360 dark at 200 %: the banner, and its Turn off
 SHR-061	blocked	C3-listening	Job C5 (shared queues): follow engine.listening.private()
-SHR-062	blocked	C3-listening	Job C2 (playing on another device): follow engine.listening.private()
+SHR-062	built	C2-connect	connect/away.rs mind_the_line sends each change; away_tests.rs
+CON-029	built	C2-connect	driver: Now Playing's button row, accent while elsewhere; off with nothing queued. Off in someone's queue is C5's
+CON-030	built	C2-connect	driver: the pill opens Play on
+CON-031	blocked	C2-connect	Waiting for D1 (Cast): the divider and the speakers. Done: the dialog and Seiðr's devices, driver
+CON-032	blocked	C2-connect	Waiting for C5: there's no Listening together dialog yet
+CON-033	built	C2-connect	play_on.rs keeps the active one; read
+CON-034	built	C2-connect	driver: spinner, the other rows do nothing, closes once it plays
+CON-035	built	C2-connect	driver: "Couldn't reach laptop" in red on the row; a toast if the dialog's closed, read
+CON-036	built	C2-connect	driver
+CON-037	built	C2-connect	nothing asks for permission on a computer: the Flatpak has the network
+CON-038	blocked	C2-connect	Waiting for D1 (Cast): nothing to list twice yet
+CON-039	built	C2-connect	engine connect/away_tests.rs the_music_goes_there_and_comes_back; driver, two sessions. No phone tried
+CON-040	built	C2-connect	engine connect/away_tests.rs; driver, both ways
+CON-041	built	C2-connect	engine connect/away_tests.rs; the player's always up here, so "Playback isn't ready yet" can't happen
+CON-042	built	C2-connect	engine connect/away_tests.rs with three devices
+CON-043	built	C2-connect	engine connect/away_tests.rs; driver: plays on here at the same place. Everyone sharing it is C5's
+CON-044	built	C2-connect	engine connect/away_tests.rs; engine kids/tests.rs a_kids_music_elsewhere_is_only_whats_approved; UpdateFirst under version 5, read
+CON-045	built	C2-connect	driver: the other screen takes the theme; hue and neutral as LIB-206
+CON-046	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent; kids/tests.rs
+CON-047	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent
+CON-048	built	C2-connect	driver: MPRIS, Now Playing and the queue drive it; engine connect/away_tests.rs
+CON-049	built	C2-connect	engine remote.rs tests; 5 s, then what it last said
+CON-050	built	C2-connect	engine remote.rs tests
+CON-051	built	C2-connect	core queue/remote.rs told_apart, tested
+CON-052	built	C2-connect	the volume keys stay the computer's; Ctrl+Up and Down, the slider and MPRIS set the other's: driver, docs/UI.md
+CON-053	built	C2-connect	engine remote.rs tests; louder and quieter buttons for one in steps, not seen on screen: no such device
+CON-054	built	C2-connect	engine remote.rs tests
+CON-055	built	C2-connect	engine connect/away_tests.rs: quits while it plays there; driver
+CON-056	built	C2-connect	engine connect/away_tests.rs; driver: the other killed, queue back paused. The toast itself wasn't seen
+CON-057	built	C2-connect	mind_the_line dials at once on looking, waking and use; read, a sleeping computer not tried
+CON-058	built	C2-connect	Link.keep, engine remote.rs tests; a new queue in away_tests.rs
+CON-059	built	C2-connect	engine connect/away_tests.rs restarts; driver: quit and started again
+CON-060	built	C2-connect	engine connect/away_tests.rs; driver: Disconnect there, queue paused here, toast seen
+CON-061	built	C2-connect	engine connect/away_tests.rs; with the line down it redials once, so the Release isn't lost (CON-165)
+CON-062	blocked	C2-connect	Waiting for C5: it calls connect.put_away() before joining. Done: put_away
+CON-063	built	C2-connect	engine connect/away_tests.rs; mind_the_line sends it as it changes
+CON-064	blocked	C2-connect	Waiting for C5: answering who asks. Done: members kept in Link, nobody moved to one that can't be joined
+CON-065	blocked	C2-connect	Waiting for C5: there's nobody in a queue yet. Done: members go device to device and the old one is told where
+CON-157	built	C2-connect	the timer pauses engine.queue's player; engine remote.rs tests
+CON-158	blocked	C2-connect	No visualiser yet: its button isn't there. Done: Player says a remote one isn't heard here
+CON-159	built	C2-connect	C1's: engine connect/tests.rs its owner's queue is back, paused, through the picker
+CON-161	built	C2-connect	engine connect/away_tests.rs; engine connect/tests.rs its_queue_ends_and_then_so_does_it
+CON-162	built	C2-connect	engine connect/own_tests.rs sent_to_a_third_it_answers_and_is_shown_by_both; an older device not tried
+CON-165	built	C2-connect	engine connect/away_tests.rs cut off, then moved. Switching account redials too, once, for 5 s: Android loses that Release
+LIB-206	built	C2-connect	core connect colour vectors; connect/tests.rs
+SHR-161	built	C4-queue	engine connect/own_tests.rs switched_off_its_queue_is_its_own; driver: the switch is in Settings, Playback (advanced), not for the guest (read)
+SHR-162	built	C4-queue	engine connect/own_tests.rs; core share vectors; driver: decoded from the server
+SHR-163	built	C4-queue	engine connect/own_tests.rs started_again_its_queue_is_there_to_copy_and_theres_one_list
+SHR-164	built	C4-queue	core share/own.rs decide; engine connect/own_tests.rs
+SHR-165	built	C4-queue	Device prefs by account; engine connect/own_tests.rs started_again…
+SHR-166	built	C4-queue	engine connect/own_tests.rs it_comes_here_from_where_it_was_and_stops_there; driver, under 2 s. The people in it are SHR-182
+SHR-167	built	C4-queue	engine connect/own_tests.rs a_device_thats_picked_up_shows_it_and_drives_it; driver with two sessions, through a third device in the tests. No phone tried
+SHR-168	built	C4-queue	decision 7: any window that's open and neither minimised nor hidden; 2 min after that, driver
+SHR-169	built	C4-queue	core own.rs live(), looked at every 3 s; the 10 min not waited out
+SHR-170	built	C4-queue	Own::catch_up, read; copied and played in engine connect/own_tests.rs
+SHR-171	built	C4-queue	engine connect/own_tests.rs a_device_thats_picked_up… and what_may_not_play_isnt_sent_to_it; driver: next, pause, a new queue
+SHR-172	built	C4-queue	engine connect/own_tests.rs paused_there_and_not_answering_it_plays_here
+SHR-173	built	C4-queue	driver: Play here, Play on, Escape, no second question; German at 360. By voice or search too, read. The people in it are SHR-182
+SHR-174	built	C4-queue	engine connect/own_tests.rs; driver: This device plays on from there
+SHR-175	built	C4-queue	engine connect/own_tests.rs whats_played_here_instead_leaves_the_last_queue_to_go_back_to; driver: there and back
+SHR-176	built	C4-queue	engine connect/own_tests.rs runs over it; driver, under 2 s both ways
+SHR-177	built	C4-queue	own.rs constants as Android's; beats not counted over 10 min
+SHR-178	built	C4-queue	engine connect/own_tests.rs a_copy_is_played_from_a_device_thats_gone; driver: quit mid-song, the other has it there, paused
+SHR-179	built	C4-queue	engine connect/own_tests.rs another_persons_is_never_shown
+SHR-180	built	C4-queue	engine connect/own_tests.rs a_guests_music_that_anyone_may_join_is_nobodys_queue; someone else's shared queue is C5's
+SHR-181	built	C4-queue	engine connect/own_tests.rs sent_to_a_third_it_answers_and_is_shown_by_both; Cast is D1's
+SHR-182	blocked	C4-queue	Waiting for C5: nobody can be in a queue yet, so Hold.members is empty
+SHR-183	built	C4-queue	dropped here (needs a car); notes from phones that copy are read like any other, core vectors
+SHR-184	built	C4-queue	driver: the slider and MPRIS are the other device's, the keys the computer's own
+SHR-185	blocked	C4-queue	Waiting for C5 (people in the queue)
+SHR-186	blocked	C4-queue	Waiting for C5 (people in the queue)
+SHR-187	built	C4-queue	Own::stand_back, remembered; core own.rs. Read, not seen
+SHR-188	built	C4-queue	Own::at; the question closes when it stops following, read. The picker not tried
+SHR-189	built	C4-queue	engine connect/own_tests.rs it_comes_here… stays; not tried on a slow stream
+SHR-190	built	C4-queue	engine connect/own_tests.rs started_again…: 3, false, the song's own length, until long past
+SHR-191	built	C4-queue	Own joins the accounts first, then Connect, then the queue; Engine::drop says the last word before Connect goes; engine connect/own_tests.rs
