@@ -105,6 +105,8 @@ passes; a fresh comparison with whatever Android is by then; a week of real use.
 happening. Give it to a new agent on Luke's work subscription (`claude-work`), not to the Claude session already working on Android: his
 personal one runs out. It works on a branch in a git worktree of its own, never in `../seidr` itself, where that session may be busy, and doesn't
 push, release or merge. It confirms each bug before fixing it, the ones that lose plays, edits or downloads first.
+Also for it, asked for by Luke on 25 December 2026, and new rather than a bug: when the phone connects to Android Auto while it's in somebody
+else's shared queue, it leaves that queue, as pressing Leave does.
 
 ## How a job runs
 
