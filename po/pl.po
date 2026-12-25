@@ -4866,3 +4866,39 @@ msgstr "Obrazy"
 msgctxt "clean_off_said"
 msgid "Clean mode is off"
 msgstr "Tryb bez wulgaryzmów jest wyłączony"
+
+#. Under the text about sharing the log, which lists what has been taken out of it.
+#: linux
+msgctxt "log_names_stay"
+msgid "The names of songs and playlists are still in it."
+msgstr "Nazwy utworów i playlist nadal w nim są."
+
+#. Shown for a moment once the log has been saved to a file.
+#: linux
+msgctxt "log_saved"
+msgid "Log saved"
+msgstr "Zapisano dziennik"
+
+#. Shown when the log couldn't be saved to the file chosen.
+#: linux
+msgctxt "log_save_failed"
+msgid "Couldn't save the log"
+msgstr "Nie udało się zapisać dziennika"
+
+#. A strip across the window: the desktop has installed a newer version while this one is still running. Beside it is a button, Restart.
+#: linux
+msgctxt "update_installed"
+msgid "A new version is installed"
+msgstr "Zainstalowano nową wersję"
+
+#. Button: closes Seiðr and opens it again, as the new version.
+#: linux
+msgctxt "update_restart"
+msgid "Restart"
+msgstr "Uruchom ponownie"
+
+#. Button beside settings_background_refused: opens GNOME's own Settings app, at the page about Seiðr.
+#: linux
+msgctxt "settings_open_gnome"
+msgid "Open GNOME Settings"
+msgstr "Otwórz Ustawienia GNOME"

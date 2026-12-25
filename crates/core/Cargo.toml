@@ -17,6 +17,8 @@ hmac.workspace = true
 jiff.workspace = true
 md-5 = "0.11"
 p256.workspace = true
+# What's taken out of a shared log: Android's own patterns, rather than readers written by hand.
+regex = "1"
 pbkdf2.workspace = true
 serde.workspace = true
 serde_json.workspace = true

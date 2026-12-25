@@ -415,6 +415,7 @@ impl Window {
             .content(&imp.toasts.over(&split))
             .bottom_bar_style(adw::ToolbarStyle::RaisedBorder)
             .build();
+        whole.add_top_bar(&crate::update::banner());
         whole.add_bottom_bar(bar.widget());
         whole.add_bottom_bar(&bottom_tabs);
         // With nothing in it, its edge would still show.

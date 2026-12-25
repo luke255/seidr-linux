@@ -2,13 +2,15 @@
 
 use std::cell::Cell;
 use std::rc::{Rc, Weak};
+use std::time::Instant;
 
 use adw::prelude::*;
 use gtk::glib;
+use seidr_core::permission::nobody_was_asked;
 use seidr_engine::Engine;
 use seidr_i18n::tr;
 
-use super::{Part, Preferences, Shown, link, switch};
+use super::{Part, Preferences, Shown, allowed, link, switch};
 use crate::{backend, outside, state::Kind};
 
 pub fn fill(preferences: &Preferences) {
@@ -148,11 +150,16 @@ fn runs(engine: &Rc<Engine>) -> adw::SwitchRow {
             return;
         }
         glib::spawn_future_local(async move {
+            let asked = Instant::now();
             if !outside::set_runs(&app, &engine, on).await
                 && let Some(row) = row.upgrade()
             {
                 row.set_active(false);
                 row.set_subtitle(tr!(settings_background_refused));
+                // Refused before, so nobody was asked: that's to be changed in the desktop's own settings.
+                if nobody_was_asked(asked.elapsed()) && allowed::is_there() {
+                    allowed::open();
+                }
             }
         });
     });
@@ -171,17 +178,50 @@ fn in_background(engine: &Rc<Engine>) -> adw::SwitchRow {
             }
         });
     });
-    // Why closing the window stops the music all the same, until it's been allowed.
     if !outside::can_carry_on(engine) {
-        row.set_subtitle(tr!(settings_background_refused));
-        let (weak, engine) = (row.downgrade(), engine.clone());
-        glib::spawn_future_local(async move {
-            if outside::ask_again(&engine).await
-                && let Some(row) = weak.upgrade()
-            {
-                row.set_subtitle(tr!(settings_plays_in_background_hint));
-            }
-        });
+        refused(&row, engine);
     }
     row
+}
+
+/// Why closing the window stops the music all the same, and where to allow it. Looked at again each time the window comes
+/// back, until it's been allowed.
+fn refused(row: &adw::SwitchRow, engine: &Rc<Engine>) {
+    row.set_subtitle(tr!(settings_background_refused));
+    let button = gtk::Button::builder().icon_name("emblem-system-symbolic").valign(gtk::Align::Center).build();
+    button.set_tooltip_text(Some(tr!(settings_open_gnome)));
+    button.add_css_class("flat");
+    button.connect_clicked(|_| allowed::open());
+    button.set_visible(allowed::is_there());
+    row.add_suffix(&button);
+    let look = glib::clone!(
+        #[weak]
+        row,
+        #[weak]
+        button,
+        #[weak]
+        engine,
+        move || {
+            glib::spawn_future_local(async move {
+                if outside::ask_again(&engine).await {
+                    row.set_subtitle(tr!(settings_plays_in_background_hint));
+                    button.set_visible(false);
+                }
+            });
+        }
+    );
+    look();
+    let app = gtk::gio::Application::default().and_downcast::<gtk::Application>();
+    let Some(window) = app.and_then(|app| app.active_window()) else { return };
+    let back = window.connect_is_active_notify(move |window| {
+        if window.is_active() {
+            look();
+        }
+    });
+    let back = Cell::new(Some(back));
+    row.connect_destroy(move |_| {
+        if let Some(back) = back.take() {
+            window.disconnect(back);
+        }
+    });
 }

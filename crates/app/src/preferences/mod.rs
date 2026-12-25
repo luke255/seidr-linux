@@ -4,7 +4,10 @@
 //! them, and never resets what they set. Every new one has to be put on one side or the other.
 
 mod account_card;
+mod allowed;
+mod licences;
 mod lists;
+pub mod log;
 mod playback;
 
 use std::cell::RefCell;
@@ -16,6 +19,7 @@ use seidr_i18n::tr;
 use crate::{
     accounts, backend,
     browse::{self, Held},
+    config,
     state::{Kind, State},
     theme::ColourPicker,
     whats_new,
@@ -192,6 +196,26 @@ fn fill(preferences: &std::rc::Rc<Preferences>) {
         move |_| preferences.open(&whats_new::page())
     ));
     preferences.add(Part::About, &news, Shown::Always);
+    let licences = link(tr!(settings_licences), tr!(settings_licences_hint), "x-office-document-symbolic");
+    licences.connect_activated(glib::clone!(
+        #[weak]
+        preferences,
+        move |_| preferences.open(&licences::page(&preferences))
+    ));
+    preferences.add(Part::About, &licences, Shown::Always);
+    let share = link(tr!(settings_share_log), tr!(settings_share_log_hint), "text-x-generic-symbolic");
+    share.connect_activated(glib::clone!(
+        #[weak]
+        preferences,
+        move |_| preferences.open(&log::page(&preferences))
+    ));
+    preferences.add(Part::About, &share, Shown::Advanced);
+    let version = adw::ActionRow::builder().title(format!("{} {}", config::NAME, config::VERSION)).build();
+    if let Some(build) = config::build() {
+        version.set_subtitle(&tr!(settings_build, build = build));
+    }
+    version.add_prefix(&gtk::Image::from_icon_name("help-about-symbolic"));
+    preferences.add(Part::About, &version, Shown::Advanced);
 }
 
 pub fn dialog(window: &Window) -> adw::PreferencesDialog {

@@ -4840,3 +4840,39 @@ msgstr "Resimler"
 msgctxt "clean_off_said"
 msgid "Clean mode is off"
 msgstr "Temiz mod kapalı"
+
+#. Under the text about sharing the log, which lists what has been taken out of it.
+#: linux
+msgctxt "log_names_stay"
+msgid "The names of songs and playlists are still in it."
+msgstr "Şarkı ve çalma listesi adları hâlâ içinde."
+
+#. Shown for a moment once the log has been saved to a file.
+#: linux
+msgctxt "log_saved"
+msgid "Log saved"
+msgstr "Günlük kaydedildi"
+
+#. Shown when the log couldn't be saved to the file chosen.
+#: linux
+msgctxt "log_save_failed"
+msgid "Couldn't save the log"
+msgstr "Günlük kaydedilemedi"
+
+#. A strip across the window: the desktop has installed a newer version while this one is still running. Beside it is a button, Restart.
+#: linux
+msgctxt "update_installed"
+msgid "A new version is installed"
+msgstr "Yeni bir sürüm yüklendi"
+
+#. Button: closes Seiðr and opens it again, as the new version.
+#: linux
+msgctxt "update_restart"
+msgid "Restart"
+msgstr "Yeniden başlat"
+
+#. Button beside settings_background_refused: opens GNOME's own Settings app, at the page about Seiðr.
+#: linux
+msgctxt "settings_open_gnome"
+msgid "Open GNOME Settings"
+msgstr "GNOME Ayarları’nı aç"

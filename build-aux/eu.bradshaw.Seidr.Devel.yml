@@ -22,6 +22,8 @@ finish-args:
   - --socket=pulseaudio
   # The music server, and later the devices on the same network.
   - --share=network
+  # Opening GNOME Settings at Seiðr's own page, the only place running in the background can be allowed once refused.
+  - --talk-name=org.gnome.Settings
 
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin

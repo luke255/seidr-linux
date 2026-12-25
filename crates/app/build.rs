@@ -1,6 +1,6 @@
 //! Settles which app this is (`APP_ID`, `DEVEL`) and packs its GResources.
 
-use std::{env, fs};
+use std::{env, fs, process::Command};
 
 fn main() {
     // data/app-id is the one place the id is written; anything not built with SEIDR_PROFILE=release is the
@@ -14,5 +14,16 @@ fn main() {
     if devel {
         println!("cargo:rustc-cfg=devel");
     }
+    println!("cargo:rustc-env=BUILD={}", commit().unwrap_or_default());
     glib_build_tools::compile_resources(&["resources"], "resources/seidr.gresource.xml", "seidr.gresource");
+}
+
+/// Which commit it's built from, where there's a repository. A Flatpak has its own to go by.
+fn commit() -> Option<String> {
+    let git = |args: &[&str]| {
+        let out = Command::new("git").args(args).output().ok().filter(|o| o.status.success())?;
+        Some(String::from_utf8(out.stdout).ok()?.trim().to_owned())
+    };
+    println!("cargo:rerun-if-changed={}", git(&["rev-parse", "--git-path", "logs/HEAD"])?);
+    git(&["rev-parse", "--short=12", "HEAD"])
 }

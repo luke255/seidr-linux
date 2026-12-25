@@ -4814,3 +4814,39 @@ msgstr "사진"
 msgctxt "clean_off_said"
 msgid "Clean mode is off"
 msgstr "클린 모드가 꺼져 있음"
+
+#. Under the text about sharing the log, which lists what has been taken out of it.
+#: linux
+msgctxt "log_names_stay"
+msgid "The names of songs and playlists are still in it."
+msgstr "노래와 재생목록 이름은 그대로 남아 있습니다."
+
+#. Shown for a moment once the log has been saved to a file.
+#: linux
+msgctxt "log_saved"
+msgid "Log saved"
+msgstr "로그를 저장했습니다"
+
+#. Shown when the log couldn't be saved to the file chosen.
+#: linux
+msgctxt "log_save_failed"
+msgid "Couldn't save the log"
+msgstr "로그를 저장할 수 없습니다"
+
+#. A strip across the window: the desktop has installed a newer version while this one is still running. Beside it is a button, Restart.
+#: linux
+msgctxt "update_installed"
+msgid "A new version is installed"
+msgstr "새 버전이 설치되었습니다"
+
+#. Button: closes Seiðr and opens it again, as the new version.
+#: linux
+msgctxt "update_restart"
+msgid "Restart"
+msgstr "다시 시작"
+
+#. Button beside settings_background_refused: opens GNOME's own Settings app, at the page about Seiðr.
+#: linux
+msgctxt "settings_open_gnome"
+msgid "Open GNOME Settings"
+msgstr "GNOME 설정 열기"

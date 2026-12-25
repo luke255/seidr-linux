@@ -1,6 +1,6 @@
 use seidr_i18n::tr;
 
-use crate::{config, whats_new};
+use crate::{config, preferences::log, whats_new};
 
 pub fn dialog() -> adw::AboutDialog {
     let dialog = adw::AboutDialog::builder()
@@ -14,6 +14,8 @@ pub fn dialog() -> adw::AboutDialog {
         .license_type(gtk::License::Gpl30Only)
         .release_notes(whats_new::about_markup())
         .release_notes_version(config::VERSION)
+        .debug_info(log::heading())
+        .debug_info_filename("seidr.txt")
         .build();
     // A name and its address, as AdwAboutDialog reads them.
     let by = |project, author, url| format!("{} {url}", tr!(about_project_by, project, author));

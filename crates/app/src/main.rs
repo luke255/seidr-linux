@@ -34,6 +34,7 @@ mod state;
 mod tab_pane;
 mod theme;
 mod toasts;
+mod update;
 mod whats_new;
 mod widgets;
 mod window;
@@ -41,6 +42,7 @@ mod window;
 use adw::prelude::*;
 use gtk::{gio, glib};
 use seidr_core::route::{Route, Tab};
+use seidr_engine::logbook::{self, log};
 
 use crate::{sheets::Layer, window::Window};
 
@@ -55,7 +57,9 @@ fn main() -> glib::ExitCode {
     let app: adw::Application = app::App::new().upcast();
     outside::handle_options(&app);
     app.connect_startup(|app| {
+        log_to_file();
         backend::start(app);
+        update::watch(app);
         app.add_action_entries([
             gio::ActionEntry::builder("quit").activate(|app: &adw::Application, _, _| app.quit()).build(),
             // For notifications: they open the window if it's closed.
@@ -92,7 +96,31 @@ fn main() -> glib::ExitCode {
         app.connect_startup(|_| accounts::stdin::read());
         return app.run_with_args::<&str>(&[]);
     }
-    app.run()
+    let code = app.run();
+    drop(app);
+    update::restart_if_asked();
+    code
+}
+
+/// What the engine and the toolkit say, for Share a log. Only the one that's really running gets this far.
+fn log_to_file() {
+    logbook::begin(&glib::user_data_dir().join(config::APP_ID).join("log"), config::VERSION);
+    glib::log_set_writer_func(|level, fields| {
+        let field = |name| fields.iter().find(|f| f.key() == name).and_then(|f| f.value_str());
+        let level = match level {
+            glib::LogLevel::Error | glib::LogLevel::Critical => Some(log::Level::Error),
+            glib::LogLevel::Warning => Some(log::Level::Warn),
+            glib::LogLevel::Message => Some(log::Level::Info),
+            _ => None,
+        };
+        match (level, field("MESSAGE")) {
+            (Some(level), Some(said)) => {
+                logbook::say(level, field("GLIB_DOMAIN").unwrap_or("glib"), said);
+                glib::LogWriterOutput::Handled
+            }
+            _ => glib::log_writer_default(glib::LogLevel::Debug, fields),
+        }
+    });
 }
 
 /// The window, made if there isn't one, in front.

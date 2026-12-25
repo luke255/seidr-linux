@@ -4840,3 +4840,39 @@ msgstr "Afbeeldingen"
 msgctxt "clean_off_said"
 msgid "Clean mode is off"
 msgstr "Schone modus staat uit"
+
+#. Under the text about sharing the log, which lists what has been taken out of it.
+#: linux
+msgctxt "log_names_stay"
+msgid "The names of songs and playlists are still in it."
+msgstr "De namen van nummers en afspeellijsten staan er nog in."
+
+#. Shown for a moment once the log has been saved to a file.
+#: linux
+msgctxt "log_saved"
+msgid "Log saved"
+msgstr "Logboek opgeslagen"
+
+#. Shown when the log couldn't be saved to the file chosen.
+#: linux
+msgctxt "log_save_failed"
+msgid "Couldn't save the log"
+msgstr "Kan het logboek niet opslaan"
+
+#. A strip across the window: the desktop has installed a newer version while this one is still running. Beside it is a button, Restart.
+#: linux
+msgctxt "update_installed"
+msgid "A new version is installed"
+msgstr "Er is een nieuwe versie geïnstalleerd"
+
+#. Button: closes Seiðr and opens it again, as the new version.
+#: linux
+msgctxt "update_restart"
+msgid "Restart"
+msgstr "Opnieuw starten"
+
+#. Button beside settings_background_refused: opens GNOME's own Settings app, at the page about Seiðr.
+#: linux
+msgctxt "settings_open_gnome"
+msgid "Open GNOME Settings"
+msgstr "Instellingen van GNOME openen"
