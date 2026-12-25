@@ -189,10 +189,11 @@ here. Adverts, the device list and every line go by it. While it isn't known who
 - `host.rs`: playing for another device. Its login is `InUse::visitor`; whoever was here is put away (`Accounts::make_way`).
   Ops are carried out on `engine.queue` (`queue/remote.rs`) in order, under one lock, and always acknowledged. No kids' or Bad: rules: the sender has asked.
 - `dial` greets a device and has somebody compare a code where that's due; `sign_in` and `tell_mine` are made of it.
-- **Nothing of the account's goes to a device that isn't known by its key** (`known_key`), unless somebody has compared the code: its id
-  is in its advert, for anyone to copy. Unlike Android, that goes for one never met too. An own device is known without one: the
-  account's handshake doesn't say its key, so `learn_key` asks for it at the same address while that line's up. Until it has, it's only
-  called by the account's handshake (`whereabouts`).
+- **A device is known by its key** (`known_key`), as its id is in its advert for anyone to copy. One never met is trusted when somebody
+  picks it, as on Android, and known from then; a changed key has the code compared. **Nothing that happens by itself goes to a key that
+  isn't the known one**, or to one never met. The account's handshake doesn't say an own device's key, so `learn_key` asks for it at the
+  same address while that line's up. Until it has, it's only called by the account's handshake (`whereabouts`).
+- Coming back to a session (`resume`) says which one, never the login: Android, tvOS and `host.rs` don't read it there.
 - It joins `Theirs` first, so a sender hears why before the queue's emptied. What people read comes from the app (`Setup::words`, `Say`).
 - `away.rs` is the sending side: `play_on(Some(peer))`, `play_on(None)` for here, `plays_on()` for the button and the sign. One `Link` at a
   time, dialled again by itself. `checked` is where kids' rules, Bad: Songs and clean mode leave songs out of what's sent.

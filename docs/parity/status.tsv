@@ -1255,7 +1255,7 @@ CON-025	blocked	C1-connect	Waiting for C5 (shared queues). Done: Handshake::dial
 CON-026	built	C1-connect	core Hello tests; sign_in checks KIDS, the prompt SIGN_IN_PROMPT. SESSION is for C2 to check
 CON-027	built	C1-connect	core messages vectors and fuzz
 CON-028	built	C1-connect	engine connect/tests.rs and synced: tell_mine sends each settings change, taken only over the own-account line. Android's Own note is C4's
-CON-066	built	C1-connect	Otherwise than on Android: the first time asks for the code too, not only a changed key. away_tests.rs a_strangers_device_is_asked_about_once, tests.rs one_thats_changed_its_key_is_asked_about. Changed by fix-connect in c741fd5 and 18a3725, to be checked again
+CON-066	built	C1-connect	As on Android: one never met is trusted when somebody picks it, and known by its key from then; only a changed key asks. away_tests.rs one_never_met_is_trusted_when_its_picked_and_known_from_then, tests.rs one_thats_changed_its_key_is_asked_about. The first-use code of c741fd5 taken out in 9a45cf0, to be checked again
 CON-067	built	C1-connect	driver, two sessions on nd.py: both dialogs; the 120 s end in engine connect/tests.rs
 CON-067	checked	check-connect	Pretend TV: trusted the first time; with another key, a code on screen, and after Cancel it had been sent only the hello
 CON-068	built	C1-connect	connect::words; Unreachable, WrongAccount and HasChanged by Connect::why. The ones for playing are said by C2
@@ -1331,7 +1331,7 @@ CON-155	built	C1-connect	core discovery reads h; none is advertised
 CON-156	built	C1-connect	core messages vectors for minimal JSON; connect_sender sends a minimal Guest. Neither the bridge nor Home Assistant tried
 CON-160	built	C1-connect	engine connect/tests.rs: connect.names() goes to shared_log
 CON-163	built	C1-connect	core line.rs answers with the other magic; engine connect/tests.rs, driver
-CON-164	built	C2-connect	engine connect/away_tests.rs it_plays_on_when_seidr_quits_here, one_that_poses_as_her_own_device_is_sent_nothing. Otherwise than on Android, where one never met is trusted: an own device's key is asked for (SLG1) as soon as it has answered SLC2, and it's called by SLG1 only once known by that key, by SLC2 until then; any other key is sent nothing. Fixed in c741fd5 and 18a3725, to be checked again
+CON-164	built	C2-connect	engine connect/away_tests.rs it_plays_on_when_seidr_quits_here, one_that_poses_as_her_own_device_is_sent_nothing. Otherwise than on Android, where one never met is trusted: an own device's key is asked for (SLG1) as soon as it has answered SLC2, and it's called by SLG1 only once known by that key, by SLC2 until then; any other key is sent nothing. Coming back doesn't send the login again (a_login_isnt_sent_again_to_come_back). Fixed in c741fd5, 18a3725 and 51d2901, to be checked again
 SET-016	built	C1-connect	driver: green, then red
 SET-031	built	C1-connect	driver, two sessions on nd.py: default off, not synced, not for kids or the guest
 SYN-160	built	recheck	Fixed in 3e29687
