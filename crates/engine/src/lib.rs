@@ -7,6 +7,7 @@ mod asks;
 pub mod avatars;
 pub mod background;
 pub mod bus;
+pub mod cast;
 #[cfg(test)]
 mod check_a1;
 #[cfg(test)]

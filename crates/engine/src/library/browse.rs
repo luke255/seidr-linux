@@ -169,6 +169,11 @@ impl Library {
         client.lyrics(song, artist, title, allowed).await
     }
 
+    /// Whether a kid's rules let a cover be seen at all.
+    pub(crate) fn shows_cover(&self, id: &str) -> bool {
+        self.client().is_ok_and(|c| self.rules_playing(c.who()).is_none_or(|r| r.cover_allowed(id)))
+    }
+
     /// The picture's file, still encoded. What fails is worth asking for again once `status.returns` moves.
     pub async fn cover(&self, id: &str, size: u32) -> Result<Bytes, Error> {
         let client = self.client()?;

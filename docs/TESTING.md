@@ -70,6 +70,10 @@ tests/drive/drive.py c1-b start --share-net c1-a --app-id eu.bradshaw.Seidr -- t
 To play on one as a phone would, without a second app: `target/debug/examples/connect_sender 127.0.0.1:PORT < messages`
 inside its session (`$D run --name send -- sh -c "…"`; `$D run --name ss -- ss -ltnp` has the port). What goes in is at its top.
 
+**A Cast speaker or TV**, a pretend one, in the same session: `tools/sdk.sh cargo build -p seidr-engine --example cast_receiver --features testing`, then
+`$D run --name tv -- sh -c "tail -n +1 -f tv.in | $PWD/target/debug/examples/cast_receiver 'Living room TV' Chromecast 4101 > tv.out"` (full
+paths). What's written to `tv.in` (`pause`, `taken`, `cut`, `refuse`…) happens on it; the list is at its top.
+
 **The installed Flatpak:** `$D run -- flatpak run --no-documents-portal eu.bradshaw.Seidr.Devel`. Always with that option.
 
 **From Python**, for a check worth keeping: `sys.path.insert(0, "tests/drive")`, then

@@ -572,7 +572,9 @@ impl Connect {
 
     /// The same, for a player that may be on another device.
     pub(crate) fn set_volume_of(&self, player: &dyn Player, volume: i32, step: i32, told: Option<i32>) {
-        match player.now().borrow().steps {
+        // Not while it's borrowed: the player says at once how loud it is then.
+        let steps = player.now().borrow().steps;
+        match steps {
             Some(s) if !s.only && step == 0 => player.set_volume(f64::from(volume) / f64::from(s.max)),
             Some(_) if step != 0 => player.press_volume(step > 0),
             Some(_) => {}

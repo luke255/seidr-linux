@@ -26,6 +26,8 @@ libpulse-binding = "2.30"
 # Today, where the computer is: its own time zone, from the system's files.
 jiff = { workspace = true, features = ["tz-system", "tzdb-zoneinfo"] }
 log = "0.4"
+# This computer's own addresses, so its own Cast receiver isn't listed: mdns-sd has it already.
+if-addrs = "0.15"
 # Finding Seiðr on other devices and being found (`connect::near`): beside Avahi, so with no permission to talk to it.
 mdns-sd = "0.23.1"
 # Passwords, in an encrypted file only the desktop's keyring has the key to.
@@ -46,6 +48,8 @@ sha1 = "0.11"
 # Keepalive on a line to another device, which tokio can't set.
 socket2 = "0.6.7"
 tokio = { version = "1.55", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+# The line to a Cast device. reqwest has it already.
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 url.workspace = true
 # The visualiser's presets, which stay in the archive they come in.
 zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
@@ -55,10 +59,15 @@ zip = { version = "9.10", default-features = false, features = ["deflate-flate2"
 seidr-engine = { path = ".", features = ["testing"] }
 seidr-core = { workspace = true, features = ["testing"] }
 tempfile = "3"
-tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+# The pretend Cast device is told what to do on its input.
+tokio = { version = "1.55", features = ["io-std"] }
 
 [features]
 # The fake server (`testing`), for other crates' tests.
 testing = []
 # Shuffles the same way each time, for `seidr`'s feature of that name.
 demo = []
+
+[[example]]
+name = "cast_receiver"
+required-features = ["testing"]

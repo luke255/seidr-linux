@@ -356,7 +356,7 @@ PLY-045	built	A6-player	driver: button, swipe both ways, menu and Delete
 PLY-046	built	A6-player	driver: Clear queue empties Next in queue only
 PLY-047	built	A6-player	driver: click on a row, and a cover swipe
 PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
-PLY-061	blocked	C2-connect	Waiting for D1 (Cast). Done: approved, clean mode and Bad: Songs here and on another device
+PLY-061	built	D1-cast	engine connect/cast_tests.rs a_reported_song_is_never_sent, a_kids_speaker_has_only_whats_approved; here and on another device as C2 left it
 PLY-064	blocked	A3-sound	Waiting for Connect
 LIB-022	built	A5-pages	pages ask at Row 120, Card 300/600, Page 600, Full 1600 (browse/pictures.rs)
 LIB-043	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
@@ -917,10 +917,10 @@ ACC-120	built	B6-kids	engine kids/tests.rs only_a_whole_answer_counts_and_only_a
 ACC-105	built	B6-kids	kids.may_play in Songs::allowed, asked by the mixer before any file; core sound tests (KidGateTest); engine kids/tests.rs only_approved_songs_are_kept_on_disk (a downloaded file is refused)
 ACC-106	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_the_queue_and_comes_back; driver on nd.py: un-approved in the server while it was on: gone and moved on, back when approved
 ACC-119	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_the_queue_and_comes_back; driver on nd.py: un-approved in the server while it was on: gone and moved on, back when approved
-ACC-107	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved (mf, pl, ar); core kids tests and vectors; media controls, search and pictures all ask library.cover. The Cast relay is D1's
+ACC-107	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved (mf, pl, ar); core kids tests and vectors; media controls, search and pictures all ask library.cover. The Cast relay: ACC-110
 ACC-108	built	B6-kids	engine kids/tests.rs only_approved_songs_are_kept_on_disk: 2 of 5, nothing changes when a list fails, un-approving deletes, approving fetches
 ACC-109	blocked	C2-connect	Waiting for C5 (joining). Done: a kid's music on another device, sent only what's approved (kids/tests.rs)
-ACC-110	blocked	B6-kids	Job D1 (the relay for speakers). kids.may_play and library.cover say what it may give
+ACC-110	built	D1-cast	engine connect/cast_tests.rs a_kids_speaker_has_only_whats_approved: 404 for the song, and for a kid's cover
 ACC-111	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
 ACC-113	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
 ACC-114	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
@@ -1307,6 +1307,7 @@ CON-105	built	C2-connect	driver: "laptop disconnected" shows as a toast
 CON-106	built	C1-connect	driver, two sessions on nd.py; with the window closed it notifies (not tried)
 CON-107	built	C1-connect	driver: the account card's button; hidden for the guest by kind
 CON-108	built	C1-connect	driver, two sessions on nd.py
+CON-109	built	C1-connect	sign_in.rs filters cast; cast_tests.rs each_device_is_listed_once
 CON-108	checked	check-connect	A kid's cc-b signed in a pretend TV: "a kid's account: approved songs only", and the login sent says whose kid it is
 CON-109	built	C1-connect	sign_in.rs filters cast; no speakers are found before D1
 CON-110	built	C1-connect	driver: alice or kid, and the text changes with the choice. The guest not tried
@@ -1326,7 +1327,41 @@ CON-117	built	C1-connect	be_signed_in refuses before asking while somebody is in
 CON-117	checked	check-connect	Signed in, with Let anyone play here on: refused with "laptop signed in", nothing asked; closed over the own-account handshake
 CON-118	built	C1-connect	engine connect/tests.rs: address, name and blank kidOf
 CON-119	built	C2-connect	Settings has one queue (C4) and Let other devices play here; driver
-CON-154	blocked	C1-connect	Waiting for D1 (Cast)
+CON-120	built	D1-cast	core discovery vectors; near.rs browses both; driver: two pretend ones found by mDNS. No real one tried
+CON-121	built	D1-cast	engine connect/cast_tests.rs each_device_is_listed_once; driver: a speaker and a TV. A group's icon only in core's tests
+CON-122	built	D1-cast	core wire vectors (wire_matches_protobuf); cast/link.rs over TLS to the pretend receiver, self-signed. No real one tried
+CON-123	built	D1-cast	engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back, one_that_cant_be_reached_changes_nothing; driver: the message on its row, the other speaker plays on
+CON-124	built	D1-cast	cast/link.rs: PING every 5 s, PONG, 15 s without a word; the pretend one answers. A line that goes silent, and an hour of it, not tried
+CON-125	built	D1-cast	engine connect/cast_tests.rs taken_or_lost_the_queue_is_here_paused; driver: cut while playing, it carried on
+CON-126	built	D1-cast	engine connect/cast_tests.rs taken_or_lost_the_queue_is_here_paused; driver: the message, paused
+CON-127	built	D1-cast	engine connect/cast_tests.rs it_follows_the_speaker (paused), from_a_seidr_to_a_speaker_to_another_and_back; driver: speaker to speaker at the same place
+CON-128	built	D1-cast	core plan and upcoming tests and vectors; engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back; driver: topped up after a skip
+CON-129	built	D1-cast	core queue_load_starts_the_first_item_only and vectors; engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back
+CON-130	built	D1-cast	engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back, a_seek_while_its_loading_is_never_undone
+CON-131	built	D1-cast	engine connect/cast_tests.rs it_follows_the_speaker; driver: pause, play, next and volume pressed on it
+CON-132	built	D1-cast	engine connect/cast_tests.rs songs_go_by_and_each_playing_counts, each_round_of_one_song_is_a_play
+CON-133	built	D1-cast	engine connect/cast_tests.rs songs_go_by_and_each_playing_counts
+CON-134	built	D1-cast	engine connect/cast_tests.rs what_it_cant_play_is_passed_over_but_not_for_ever
+CON-135	built	D1-cast	cast/mod.rs; engine connect/cast_tests.rs what_it_cant_play_is_passed_over_but_not_for_ever. A server that slow not driven
+CON-136	built	D1-cast	engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back
+CON-137	built	D1-cast	driver: slider, Ctrl+Up and Down (0.05 a step), MPRIS Volume, and turned on the speaker itself
+CON-138	built	D1-cast	engine connect/cast_tests.rs quitting_stops_it_and_keeps_the_place; driver: Ctrl+Q while playing, another speaker, This device
+CON-139	built	D1-cast	engine connect/cast_tests.rs songs_go_by_and_each_playing_counts, each_round_of_one_song_is_a_play; people in the queue: share_tests/casting.rs what_it_plays_counts_for_everyone_once
+CON-140	built	D1-cast	engine tests/sound/listening.rs on_a_speaker_its_told_by_this_computer_and_through_what
+CON-141	built	D1-cast	backend.rs; driver (dbus-monitor): suspend held off while it plays there, let go on pause; plays on with the window closed; Play on says so of the lid. No real suspend
+CON-142	built	D1-cast	engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back
+CON-143	built	D1-cast	engine connect/share_tests/casting.rs they_stay_in_it_with_the_computer_that_casts, they_come_along_to_a_speaker_and_from_one, a_kid_gets_no_more_through_a_speaker
+CON-144	built	D1-cast	engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue; driver: the port's gone once it's back here
+CON-145	built	D1-cast	cast/link.rs here(); driver: the links worked on the session's one address. Several networks, and IPv6, not tried
+CON-146	built	D1-cast	core routes_only_with_the_token; engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
+CON-147	built	D1-cast	engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
+CON-148	built	D1-cast	engine connect/cast_tests.rs a_kids_speaker_has_only_whats_approved
+CON-149	built	D1-cast	engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue; core's types by extension
+CON-150	built	D1-cast	engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
+CON-151	built	D1-cast	core ranges and vectors; engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
+CON-152	built	D1-cast	core reads_the_request_head; engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
+CON-153	built	D1-cast	engine connect/cast_tests.rs a_kids_speaker_has_only_whats_approved
+CON-154	built	D1-cast	engine cast/link.rs live::a_real_one, ignored without SEIDR_TEST_CAST; the same steps on a pretend one in a_pretend_one. Never run on a real one
 CON-155	built	C1-connect	core discovery reads h; none is advertised
 CON-156	built	C1-connect	core messages vectors for minimal JSON; connect_sender sends a minimal Guest. Neither the bridge nor Home Assistant tried
 CON-160	built	C1-connect	engine connect/tests.rs: connect.names() goes to shared_log
@@ -1387,7 +1422,7 @@ SHR-027	built	C3-listening	driver: server refused and network off: the row goes;
 SHR-017	built	C3-listening	engine tests/sound/listening.rs; driver: getNowPlaying has the song after the list, and nothing once private
 SHR-018	built	C3-listening	engine tests/sound/plays.rs and listening.rs; driver: the kid's list is made, with no switch
 SHR-019	built	C3-listening	engine tests/sound/plays.rs and listening.rs; driver: the kid's list is made, with no switch
-SHR-020	blocked	C3-listening	Jobs C2 (playing on another device), D1 (Cast) and C5 (somebody's queue). Done: with any player but this computer's own it says stopped
+SHR-020	built	D1-cast	engine tests/sound/listening.rs on_a_speaker_its_told_by_this_computer_and_through_what; connect/share_tests/casting.rs they_stay_in_it_with_the_computer_that_casts: one entry for the host, through the speaker, and stopped for whoever's in the queue
 SHR-021	built	C3-listening	core sound/outputs.rs tests; the engine tells of a change by itself. Not tried with real headphones
 SHR-022	blocked	C3-listening	Job C5: j stays 0 until a queue here can be joined, or others' Ask to join would go unanswered. Reading it is done
 SHR-023	built	C3-listening	driver: SIGTERM mid-song: stopped on the server and getNowPlaying empty within 2 s
@@ -1429,14 +1464,14 @@ SHR-061	blocked	C3-listening	Job C5 (shared queues): follow engine.listening.pri
 SHR-062	built	C2-connect	connect/away.rs mind_the_line sends each change; away_tests.rs
 CON-029	built	C2-connect	driver: Now Playing's button row, accent while elsewhere; off with nothing queued. Off in someone's queue is C5's
 CON-030	built	C2-connect	driver: the pill opens Play on
-CON-031	blocked	C2-connect	Waiting for D1 (Cast): the divider and the speakers. Done: the dialog and Seiðr's devices, driver
+CON-031	built	D1-cast	driver: Seiðrs, then speakers and TVs in a list of their own, A to Z; 360 px at 200 % in German. The Seiðrs were bare adverts
 CON-032	blocked	C2-connect	Waiting for C5: there's no Listening together dialog yet
 CON-033	built	C2-connect	play_on.rs keeps the active one; read
 CON-034	built	C2-connect	driver: spinner, the other rows do nothing, closes once it plays
 CON-035	built	C2-connect	driver: "Couldn't reach laptop" in red on the row; a toast if the dialog's closed, read
 CON-036	built	C2-connect	driver
 CON-037	built	C2-connect	nothing asks for permission on a computer: the Flatpak has the network
-CON-038	blocked	C2-connect	Waiting for D1 (Cast): nothing to list twice yet
+CON-038	built	D1-cast	core discovery::listed; engine connect/cast_tests.rs each_device_is_listed_once
 CON-039	built	C2-connect	engine connect/away_tests.rs the_music_goes_there_and_comes_back; driver, two sessions. No phone tried
 CON-039	checked	check-connect	App to app: carried on at the third device, heard there and not here; This device brought it back, playing
 CON-040	built	C2-connect	engine connect/away_tests.rs; driver, both ways
@@ -1506,7 +1541,7 @@ SHR-177	built	C4-queue	own.rs constants as Android's; beats not counted over 10 
 SHR-178	built	C4-queue	engine connect/own_tests.rs a_copy_is_played_from_a_device_thats_gone; driver: quit mid-song, the other has it there, paused
 SHR-179	built	C4-queue	engine connect/own_tests.rs another_persons_is_never_shown
 SHR-180	built	C4-queue	engine connect/own_tests.rs a_guests_music_that_anyone_may_join_is_nobodys_queue; someone else's shared queue is C5's
-SHR-181	built	C4-queue	engine connect/own_tests.rs sent_to_a_third_it_answers_and_is_shown_by_both; Cast is D1's
+SHR-181	built	C4-queue	engine connect/own_tests.rs sent_to_a_third_it_answers_and_is_shown_by_both; on_a_speaker_the_device_that_sent_it_still_answers
 SHR-182	blocked	C4-queue	Waiting for C5: nobody can be in a queue yet, so Hold.members is empty
 SHR-183	built	C4-queue	dropped here (needs a car); notes from phones that copy are read like any other, core vectors
 SHR-184	built	C4-queue	driver: the slider and MPRIS are the other device's, the keys the computer's own
@@ -1788,7 +1823,6 @@ SHR-186	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue
 LIB-119	blocked	C5-together	Job D4 (Bluetooth). Done: the button beside Listening now, driven
 LIB-232	blocked	C5-together	Waiting for an LMS to try. Done: the rest; an empty comment is no note, so nobody's found to join there
 SHR-036	blocked	C5-together	Job D4 (Bluetooth): nobody's found by it yet. together::button(true) is the button
-SHR-020	blocked	C5-together	Job D1 (Cast). Done: in somebody's queue, or with the music on another Seiðr, this one says stopped
 LIB-169	blocked	C5-together	Job D3 (Share as picture: WRP-083, 095 to 100). Done: all the others, in order; driven
 LIB-189	blocked	C5-together	Job D3 (Share as picture). Done: the rest; driven
 PLY-095	blocked	C5-together	Job D3 (Share as picture). Done: the rest

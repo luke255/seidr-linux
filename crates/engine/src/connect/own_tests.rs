@@ -266,6 +266,29 @@ async fn sent_to_a_third_it_answers_and_is_shown_by_both() {
     c.left().await;
 }
 
+// CON-143's own half: a Cast device can't answer for a queue, so whoever sent it there does.
+#[tokio::test(flavor = "multi_thread")]
+async fn on_a_speaker_the_device_that_sent_it_still_answers() {
+    let (_server, lists, a, b) = two("xyz").await;
+    let p = crate::cast::pretend::Pretend::start(1.0).await;
+    a.connect.meet_speaker(p.found("k", "Kitchen", ("Nest Mini", "2052")));
+    let kitchen = a.connect.devices().borrow().iter().find(|p| p.cast).cloned().expect("listed");
+    assert_eq!(a.connect.play_on(Some(kitchen)).await, Moved::Done);
+    until("there", || p.state() == "PLAYING" && !sounds(&a) && !sounds(&b)).await;
+    let through = || note_of(&lists, &a)?.hold?.through;
+    until("said, with nothing of where it is", || {
+        through().is_some_and(|t| t.name == "Kitchen" && t.hosts.is_empty() && t.port == 0)
+    })
+    .await;
+    assert!(b.own.is_following());
+    b.queue.next();
+    until("driven from the other", || p.songs().starts_with('y')).await;
+    until("and seen there", || current(&b) == "y" && b.queue.shown().playing).await;
+    // Taken by the other, the speaker's let go of.
+    assert_eq!(b.connect.play_on(None).await, Moved::Done);
+    until("only here", || sounds(&b) && !p.is_running() && !sounds(&a)).await;
+}
+
 /// Its queue may be a moment behind whose it is, and till then the last device's is all there is to read.
 #[tokio::test(flavor = "multi_thread")]
 async fn one_whose_queue_is_on_its_way_doesnt_give_way() {

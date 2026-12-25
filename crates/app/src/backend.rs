@@ -1,7 +1,7 @@
 //! The engine, for as long as the app runs, and what only the desktop can tell it: the network, and whether anybody's
 //! looking.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -9,11 +9,12 @@ use std::time::{Duration, Instant};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use seidr_engine::secrets::Portal;
-use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
-use crate::{accounts, config, connect, downloads, outside, player, state::State, together, window::Window, wrapped};
+use crate::{
+    accounts, browse, config, connect, downloads, outside, player, state::State, together, window::Window, wrapped,
+};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -202,28 +203,28 @@ fn follow_status(state: &State) {
     });
 }
 
-/// The computer doesn't suspend by itself while music plays here. Its screen may still go off.
+/// The computer doesn't suspend by itself while music plays here, or on a Cast device, which gets it from here. Its screen
+/// may still go off.
 fn stay_awake(app: &adw::Application) {
     let Ok(engine) = engine() else { return };
-    let mut now = engine.sound.now();
-    drop(engine);
-    let app = app.downgrade();
-    glib::spawn_future_local(async move {
-        let mut held = None;
-        loop {
-            let playing = now.borrow_and_update().playing;
+    let (app, held) = (app.downgrade(), Rc::new(Cell::new(None)));
+    let (shown, on) = (engine.queue.watch(), engine.connect.plays_on());
+    let look = {
+        let (shown, on) = (shown.clone(), on.clone());
+        move || {
+            let from_here = on.borrow().as_ref().is_none_or(|p| p.cast);
+            let playing = shown.borrow().playing && from_here;
             let Some(app) = app.upgrade() else { return };
-            if playing && held.is_none() {
+            if playing && held.get().is_none() {
                 let window = app.active_window();
                 let why = tr!(playing_music_reason);
-                held = Some(app.inhibit(window.as_ref(), gtk::ApplicationInhibitFlags::SUSPEND, Some(why)));
+                held.set(Some(app.inhibit(window.as_ref(), gtk::ApplicationInhibitFlags::SUSPEND, Some(why))));
             } else if !playing && let Some(cookie) = held.take().filter(|c| *c != 0) {
                 app.uninhibit(cookie);
             }
-            drop(app);
-            if now.changed().await.is_err() {
-                return;
-            }
         }
-    });
+    };
+    let again = look.clone();
+    browse::follow(shown, move |_| look()).for_good();
+    browse::follow(on, move |_| again()).for_good();
 }

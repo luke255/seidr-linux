@@ -645,7 +645,12 @@ impl Queue {
     }
 
     fn keep_place(&self) {
-        self.save(&lock(&self.inside), false);
+        let i = lock(&self.inside);
+        // One that's only just been given its queue doesn't say yet, and what was written then is right.
+        let known = self.spot().is_some_and(|s| i.queue.current().is_some_and(|e| e.key == s.key));
+        if known {
+            self.save(&i, false);
+        }
     }
 
     /// Everything's written before this returns, for when Seiðr quits.

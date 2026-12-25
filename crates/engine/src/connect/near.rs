@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use mdns_sd::{IfKind, IfPredicate, Receiver, ScopedIp, ServiceDaemon, ServiceEvent, ServiceInfo};
-use seidr_core::connect::discovery::{Found, SERVICE, instance};
+use seidr_core::connect::discovery::{CAST_SERVICE, Found, SERVICE, instance};
 use tokio::time::Instant;
 
 use crate::lock;
@@ -18,6 +18,10 @@ const INSIDE: [&str; 5] = ["veth", "br-", "docker", "podman", "virbr"];
 
 fn kind() -> String {
     format!("{SERVICE}.local.")
+}
+
+fn cast() -> String {
+    format!("{CAST_SERVICE}.local.")
 }
 
 #[derive(Default)]
@@ -92,14 +96,17 @@ impl Near {
         }
     }
 
-    pub fn browse(&self) -> Option<Receiver<ServiceEvent>> {
-        let found = self.daemon()?.browse(&kind());
-        found.inspect_err(|e| log::warn!("can't look for devices: {e}")).ok()
+    /// Other Seiðrs, and Cast devices.
+    pub fn browse(&self) -> Option<[Receiver<ServiceEvent>; 2]> {
+        let daemon = self.daemon()?;
+        let look = |kind: String| daemon.browse(&kind).inspect_err(|e| log::warn!("can't look for devices: {e}")).ok();
+        Some([look(kind())?, look(cast())?])
     }
 
     pub fn stop_browsing(&self) {
         if let Some(daemon) = &lock(&self.0).daemon {
             _ = daemon.stop_browse(&kind());
+            _ = daemon.stop_browse(&cast());
         }
     }
 }

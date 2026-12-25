@@ -2865,6 +2865,7 @@ dependencies = [
  "gstreamer-app",
  "gstreamer-audio",
  "gstreamer-base",
+ "if-addrs",
  "jiff",
  "libpulse-binding",
  "log",
