@@ -38,6 +38,8 @@ struct Home {
     page: gtk::glib::WeakRef<Page>,
     window: gtk::glib::WeakRef<Window>,
     rows: Rows,
+    /// Says that nothing's been approved, over whatever there is.
+    nothing: gtk::Label,
     going: Going,
     shown: RefCell<Shown>,
 }
@@ -65,6 +67,18 @@ pub fn home(window: &Window) -> Page {
     let page = Page::new(window, screens::title(Tab::Home));
     let body = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["home"]).build();
     body.append(&offline::note(&window.state(), tr!(home_offline)));
+    let nothing = gtk::Label::builder()
+        .label(tr!(home_kid_empty))
+        .wrap(true)
+        .xalign(0.0)
+        .margin_top(12)
+        .margin_bottom(12)
+        .margin_start(18)
+        .margin_end(18)
+        .visible(false)
+        .css_classes(["dimmed"])
+        .build();
+    body.append(&nothing);
     let row = |title: &str, see_all: Option<&str>| {
         let store = gio::ListStore::new::<Item>();
         body.append(&shelf::new(title, &store, see_all, None));
@@ -85,6 +99,7 @@ pub fn home(window: &Window) -> Page {
         page: page.downgrade(),
         window: window.downgrade(),
         rows,
+        nothing,
         going: Going::default(),
         shown: RefCell::default(),
     });
@@ -180,6 +195,7 @@ impl Home {
             .iter()
             .any(|row| row.n_items() > 0);
         let kid = self.window.upgrade().and_then(|w| w.state().kind()).is_some_and(Kind::is_limited);
+        self.nothing.set_visible(any && backend::engine().is_ok_and(|e| e.kids.nothing_approved()));
         match failed {
             _ if any => page.loader().ready(),
             Some(why) => page.loader().failed(why),

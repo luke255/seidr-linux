@@ -289,8 +289,10 @@ async fn only_a_whole_answer_counts_and_only_a_change_is_fetched() {
     let entry = |p: Playlist| p.entry.iter().map(|s| s.id.clone()).collect::<String>();
     assert_eq!(entry(e.library.playlist("p").await.expect("there").into_inner()), "abv");
     lock(&r.world).lists.get_mut("ok").expect("there").public = false;
+    assert!(!e.kids.nothing_approved());
     e.kids.refresh().await.expect("fetched");
     assert_eq!(plays(&e), "");
+    assert!(e.kids.nothing_approved());
 }
 
 // ACC-100, ACC-104: a restart with no server goes by what was last seen, and by nothing if that's damaged.

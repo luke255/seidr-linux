@@ -357,6 +357,16 @@ impl Kids {
         })
     }
 
+    /// A kid, or the guest, is in use, and there's nothing for them to play.
+    pub fn nothing_approved(&self) -> bool {
+        let playing = self.playing.read().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let now = self.p.in_use.borrow();
+        now.account.as_ref().is_some_and(|who| {
+            let rules = playing.rules.as_ref().filter(|_| playing.who.as_ref() == Some(who));
+            who.login.is_limited() && rules.is_none_or(|r| r.lists().approved.is_empty())
+        })
+    }
+
     /// A grown-up's own lists as last fetched, clean mode or not: what their kids may add to a queue here. None: never
     /// fetched, or it's a kid's login.
     pub fn own(&self) -> Option<Arc<KidRules>> {

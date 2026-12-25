@@ -163,7 +163,7 @@ SET-002	built	A4-shell	AdwActionRow and AdwSwitchRow; German and 360 px looked a
 SET-003	built	A4-shell	gallery in the driver: menu, Ctrl+comma and the cog
 SET-004	built	A4-shell	Nothing to build: GNOME Software announces updates
 SET-005	built	A2-accounts	the dot turns grey with the server gone, host unchanged (driver)
-SET-006	built	B6-kids	driver on nd.py: the card is there; its line for a kid is unread
+SET-006	built	B6-kids	driver on nd.py: the card says Kid's account, and Guest account
 SET-008	blocked	A2-accounts	Waiting for C1 (Sign in a device). Done: Sign out and its question
 SET-009	built	A4-shell	gallery in the driver: switched on with everything above growing: it stays in view with the keyboard on it
 SET-010	blocked	A2-accounts	Waiting for B7 (sync). Done: the switch, kept per person
@@ -387,7 +387,7 @@ LIB-118	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
 LIB-119	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
 LIB-120	blocked	A5-pages	Waiting for D3 (the banner). Done: Past years, seen with Wrapped! 2025
 LIB-121	built	A5-pages	driver on nd.py as alice: server refused and offline: the note is on top and rows keep what they had. A starred playlist is missing after an offline restart (the engine doesn't keep playlist stars)
-LIB-122	built	B6-kids	As ACC-115 and ACC-116
+LIB-122	built	B6-kids	As ACC-116
 LIB-123	built	A5-pages	driver on nd.py as alice: a playlist made on the server came without F5; one just played moved to the front
 LIB-124	built	A5-pages	shelf.rs keeps a row at its start (items_changed); the playlist just played was there first. Late rows not timed
 LIB-125	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
@@ -444,7 +444,7 @@ LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent wit
 LIB-187	built	B6-kids	As ACC-111 and ACC-124
 LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button too; dragged onto the player bar it queued (A6)
 LIB-189	blocked	B6-kids	Waiting for D3 (Share as picture) and B3 and B4 (merged apart from this). Done: Report a problem, last; none for the guest
-LIB-190	built	B6-reports	driver on nd.py: the submenu in the queue's menu, and the queue's song reported; same entries in every song menu. GTK's menus have no icons. Undo and the greyed one are in the code, untried
+LIB-190	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
 LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
 LIB-192	blocked	A5-pages	Waiting for B3 (playlist editing)
 LIB-193	blocked	A5-pages	Waiting for B3 (playlist editing)
@@ -819,9 +819,9 @@ ACC-092	built	B6-kids	driver on nd.py: Remove asked and took it off; engine kids
 ACC-093	built	B6-kids	driver on nd.py: the dialog, as alice
 ACC-094	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked: made if two listings lack them, private made public, none twice; own lists ready after a sync. The toast for a failure is untried
 ACC-134	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked: made if two listings lack them, private made public, none twice; own lists ready after a sync. The toast for a failure is untried
-ACC-095	built	B6-kids	Settings switch, there when the server has any or it is off; library/tests.rs for the hiding. B5 has Earlier versions, B3 add-to-playlist. driver on nd.py: seen, not switched
-SET-047	built	B6-kids	Settings switch, there when the server has any or it is off; library/tests.rs for the hiding. B5 has Earlier versions, B3 add-to-playlist. driver on nd.py: seen, not switched
-ACC-096	built	B6-kids	driver on nd.py: picked kid and guest from Who's listening; what plays is theirs (scrobbles go by who is in use)
+ACC-095	built	B6-kids	driver on nd.py: switched off, the three show in Library; library/tests.rs for the hiding. B5 has Earlier versions, B3 add-to-playlist
+SET-047	built	B6-kids	As ACC-095
+ACC-096	built	B6-kids	driver on nd.py: picked kid and guest from Who's listening. That what plays counts as theirs is as for anybody in use; not looked at
 ACC-097	blocked	B6-kids	Sign in a device is job C1's. Here: kid_of and guest are in Login, and Kids goes by them
 ACC-098	built	B6-kids	driver on nd.py: the kid's and the guest's Settings lack them. Let anyone play here (C1), Private listening (C3) and Recently deleted (B5) must do the same
 SET-106	built	B6-kids	driver on nd.py: the kid's and the guest's Settings lack them. Let anyone play here (C1), Private listening (C3) and Recently deleted (B5) must do the same
@@ -844,17 +844,17 @@ ACC-113	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one g
 ACC-114	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
 ACC-112	built	B6-kids	driver on nd.py: Albums as the kid: the five with an approved or safe song; core kids tests and vectors, library/tests.rs
 ACC-115	built	B6-kids	library/tests.rs a_kids_lists_are_as_long_as_anybodys; driver on nd.py: search as the kid finds approved songs, and nothing for one that isn't
-ACC-116	built	B6-kids	home.rs, for the guest too. Unseen: the test server's kid has approved songs
+ACC-116	built	B6-kids	home.rs: the note over whatever shows, or alone; driver on nd.py: as the kid with alice's lists made private
 ACC-117	built	B6-kids	library/tests.rs; core kids; online lookup isn't offered to a kid or the guest
 ACC-118	blocked	B6-kids	Job C3 (Listening now). Done: core::kids heard, with Android's tests
 ACC-121	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved: a picture given meanwhile shows after the next refresh
 ACC-122	built	B6-kids	downloads/shown.rs counts only what a kid may have, and again when the rules change. Untried in the driver
 ACC-123	built	B6-kids	driver on nd.py: added as alice with Guest filled in; goes by the same rules
-ACC-124	built	B6-kids	driver on nd.py: the guest's menu has only Add to queue, Go to album and Go to artist; no star, heart, Download or Sign in a device. Ctrl+L says it's read-only (untried). Editing playlists is B3's to hide
+ACC-124	built	B6-kids	driver on nd.py: the guest's menu has only Add to queue, Go to album and Go to artist; no star, heart, Download or Sign in a device; Ctrl+L says it's read-only. Editing playlists is B3's to hide
 ACC-125	built	B6-kids	driver on nd.py: the guest's Home and playlists: only shared ones, no built-in ones, no Starred. Wrapped! is D3's
 ACC-126	blocked	B6-kids	Jobs C3 (Listening now), C4 and C5 (queues), B7 (synced settings). Done: no picture, no lock; plays count as the guest's
 ACC-127	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back; driver on nd.py: Morning Mix down to its two approved songs and back
-ACC-128	built	B6-kids	driver on nd.py: the shield, both ways; Ctrl+Shift+K does it too (untried). Someone else's queue is C5's, other devices C2's
+ACC-128	built	B6-kids	driver on nd.py: the shield and Ctrl+Shift+K, both ways. Someone else's queue is C5's, other devices C2's
 ACC-129	built	B6-kids	driver on nd.py: banner and pill, light and dark, 360 px, 200 % text
 ACC-130	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
 ACC-131	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
@@ -870,18 +870,18 @@ SMT-093	built	B6-reports	engine reports/tests.rs a_bad_song_is_reported (off for
 SMT-108	built	B6-reports	engine reports/tests.rs a_bad_song_is_reported (off for the next person, hers again on return); driver on nd.py: the switch as alice
 SET-054	built	B6-reports	driver on nd.py: the text over the switch. The line about missing ones is untried
 SMT-107	built	B6-reports	driver on nd.py: the text over the switch. The line about missing ones is untried
-SET-055	built	B6-reports	Switch as SET-047's; library/tests.rs for the hiding, never for a kid; driver on nd.py: seen, not switched
-SMT-106	built	B6-reports	Switch as SET-047's; library/tests.rs for the hiding, never for a kid; driver on nd.py: seen, not switched
+SET-055	built	B6-reports	driver on nd.py: switched off, the three show in Library; library/tests.rs for the hiding, never for a kid
+SMT-106	built	B6-reports	As SET-055
 SET-100	built	B6-reports	reports/tests.rs a_kid_reports_nothing, with the switch stored as on; core shelf hides both kinds of list from a kid whatever is stored
 SET-105	blocked	B6-kids	Job B7 (settings sync, Only on this device) and C4 (One queue). Done: no picture or lock for the guest
 SMT-094	built	B6-reports	engine accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on after alice signed in
 SMT-095	built	B6-reports	core reports tests; reports/tests.rs uses "bad: art " as it is
 SMT-096	built	B6-reports	reports/tests.rs one_short_listing_makes_nothing, and three made once
 SMT-097	built	B6-reports	reports/tests.rs: on, after a pass, when one is edited elsewhere; accounts arriving. Coming back to the window: backend::follow asks for a pass, which does it
-SMT-098	built	B6-reports	driver on nd.py: the submenu in the queue's menu, and the queue's song reported; same entries in every song menu. GTK's menus have no icons. Undo and the greyed one are in the code, untried
-SMT-099	built	B6-reports	driver on nd.py: the submenu in the queue's menu, and the queue's song reported; same entries in every song menu. GTK's menus have no icons. Undo and the greyed one are in the code, untried
-SMT-100	built	B6-reports	driver on nd.py: the submenu in the queue's menu, and the queue's song reported; same entries in every song menu. GTK's menus have no icons. Undo and the greyed one are in the code, untried
-SMT-101	built	B6-reports	driver on nd.py: "Reported. This song will be skipped."; the others are untried, reports/tests.rs has each outcome but a conflict
+SMT-098	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
+SMT-099	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
+SMT-100	built	B6-reports	reports.rs in the app: greyed, as its action isn't there; reports/tests.rs NoList. Unseen, as a missing list is made again
+SMT-101	built	B6-reports	driver on nd.py: the messages for a song and lyrics, taken back, and offline (it reached the server afterwards); reports/tests.rs. Art, a failure and a conflict unseen
 SMT-102	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-103	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-104	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
