@@ -1335,6 +1335,7 @@ CON-123	built	D1-cast	engine connect/cast_tests.rs it_plays_there_from_where_it_
 CON-124	built	D1-cast	cast/link.rs: PING every 5 s, PONG, 15 s without a word; the pretend one answers. A line that goes silent, and an hour of it, not tried
 CON-125	built	D1-cast	engine connect/cast_tests.rs taken_or_lost_the_queue_is_here_paused; driver: cut while playing, it carried on
 CON-126	built	D1-cast	engine connect/cast_tests.rs taken_or_lost_the_queue_is_here_paused; driver: the message, paused
+CON-126	checked	recheck2	Taken at 0:27: queue here, paused at the same place, with '<name> is playing something else now.'; play went on from there
 CON-127	built	D1-cast	engine connect/cast_tests.rs it_follows_the_speaker (paused), from_a_seidr_to_a_speaker_to_another_and_back; driver: speaker to speaker at the same place
 CON-128	built	D1-cast	core plan and upcoming tests and vectors; engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back; driver: topped up after a skip
 CON-129	built	D1-cast	core queue_load_starts_the_first_item_only and vectors; engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back
@@ -1347,21 +1348,28 @@ CON-135	built	D1-cast	cast/mod.rs; engine connect/cast_tests.rs what_it_cant_pla
 CON-136	built	D1-cast	engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back
 CON-137	built	D1-cast	driver: slider, Ctrl+Up and Down (0.05 a step), MPRIS Volume, and turned on the speaker itself
 CON-138	built	D1-cast	engine connect/cast_tests.rs quitting_stops_it_and_keeps_the_place; driver: Ctrl+Q while playing, another speaker, This device
+CON-138	checked	recheck2	Quit while it cast at 0:03: the receiver's app stopped, others told 'stopped', and at the next start the song's here, paused at 0:03
 CON-139	built	D1-cast	engine connect/cast_tests.rs songs_go_by_and_each_playing_counts, each_round_of_one_song_is_a_play; people in the queue: share_tests/casting.rs what_it_plays_counts_for_everyone_once
+CON-139	checked	recheck2	Driver, server's log: one play for a song over a cut line (6 s in) and one over a take-over at 0:27 and playing on here
 CON-140	built	D1-cast	engine tests/sound/listening.rs on_a_speaker_its_told_by_this_computer_and_through_what
 CON-141	built	D1-cast	backend.rs; driver (dbus-monitor): suspend held off while it plays there, let go on pause; plays on with the window closed; Play on says so of the lid. No real suspend
 CON-142	built	D1-cast	engine connect/cast_tests.rs it_plays_there_from_where_it_was_and_comes_back
 CON-143	built	D1-cast	engine connect/share_tests/casting.rs they_stay_in_it_with_the_computer_that_casts, they_come_along_to_a_speaker_and_from_one, a_kid_gets_no_more_through_a_speaker
 CON-144	built	D1-cast	engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue; driver: the port's gone once it's back here
+CON-144	checked	recheck2	Driver with the pretend receiver: nothing sent to it had the server's address, a name or a login; the port refuses once it's taken by another app or back here
 CON-145	built	D1-cast	cast/link.rs here(); driver: the links worked on the session's one address. Several networks, and IPv6, not tried
 CON-146	built	D1-cast	core routes_only_with_the_token; engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
+CON-146	checked	recheck2	Asked the relay over the session's network: wrong or missing token, '..', encoded ids with '&id=', /rest/ and an absolute address 404; POST, PUT and OPTIONS 405
 CON-147	built	D1-cast	engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
+CON-147	checked	recheck2	With the right token: another song's id, a Bad: Songs one, a playlist's cover and a song asked for as a cover 404
 CON-148	built	D1-cast	engine connect/cast_tests.rs a_kids_speaker_has_only_whats_approved
+CON-148	checked	recheck2	Driver, cast from a kid, the guest and alice with clean mode: only approved songs are given to it, others and their covers 404; alice taking one song's approval back mid-cast takes it off the speaker and out of the relay in 4 s, and it comes back with it
 CON-149	built	D1-cast	engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue; core's types by extension
 CON-150	built	D1-cast	engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
 CON-151	built	D1-cast	core ranges and vectors; engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
 CON-152	built	D1-cast	core reads_the_request_head; engine connect/cast_tests.rs the_relay_gives_only_whats_in_the_queue
 CON-153	built	D1-cast	engine connect/cast_tests.rs a_kids_speaker_has_only_whats_approved
+CON-153	checked	recheck2	Driver: the kid and the guest see the speaker and play approved songs on it
 CON-154	built	D1-cast	engine cast/link.rs live::a_real_one, ignored without SEIDR_TEST_CAST; the same steps on a pretend one in a_pretend_one. Never run on a real one
 CON-155	built	C1-connect	core discovery reads h; none is advertised
 CON-156	built	C1-connect	core messages vectors for minimal JSON; connect_sender sends a minimal Guest. Neither the bridge nor Home Assistant tried
@@ -1423,13 +1431,15 @@ SHR-016	built	C3-listening	driver: server refused and network off: the row goes;
 SHR-027	built	C3-listening	driver: server refused and network off: the row goes; back: it's there and what plays is told
 SHR-017	built	C3-listening	engine tests/sound/listening.rs; driver: getNowPlaying has the song after the list, and nothing once private
 SHR-018	built	C3-listening	engine tests/sound/plays.rs and listening.rs; driver: the kid's list is made, with no switch
-SHR-019	built	C3-listening	engine tests/sound/plays.rs and listening.rs; driver: the kid's list is made, with no switch
+SHR-019	blocked	recheck2	The guest account is shown. Add it (Settings, Add a guest account), switch to it and play: it makes a public 'Seidr: Listening' with the song, playing, joinable, and sends now playing (scrobble submission=false, reportPlayback). scrobbles.rs:101-102: a guest's login has kid_of too, so is_kid() is true and shares() says yes. Android asks !guest first (Listening.kt:39)
 SHR-020	built	D1-cast	engine tests/sound/listening.rs on_a_speaker_its_told_by_this_computer_and_through_what; connect/share_tests/casting.rs they_stay_in_it_with_the_computer_that_casts: one entry for the host, through the speaker, and stopped for whoever's in the queue
+SHR-020	checked	recheck2	Driver: on a Cast device this one tells it, with the TV's kind and name, and nothing with private listening on; on another Seiðr that one does and this one says stopped (once, in 7, its old entry was put back by the other's write: SHR-062)
 SHR-021	built	C3-listening	core sound/outputs.rs tests; the engine tells of a change by itself. Not tried with real headphones
 SHR-022	blocked	C3-listening	Job C5: j stays 0 until a queue here can be joined, or others' Ask to join would go unanswered. Reading it is done
 SHR-023	built	C3-listening	driver: SIGTERM mid-song: stopped on the server and getNowPlaying empty within 2 s
 SHR-024	built	C3-listening	engine tests/sound/listening.rs; driver: going private deletes the list and empties getNowPlaying, turning it off puts both back
 SHR-025	built	C3-listening	engine tests/sound/listening.rs; driver: going private deletes the list and empties getNowPlaying, turning it off puts both back
+SHR-025	checked	recheck2	Driver: on in the middle of a song, off the list and out of getNowPlaying within 0.5 s, nothing sent for the next songs; turned on offline, gone 3 s after coming back. Left as on Android: turned on offline and then quit, the old entry stays till that song would've ended
 SHR-028	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
 SHR-029	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
 SHR-030	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
@@ -1459,11 +1469,11 @@ SHR-054	blocked	C3-listening	Job C5 (joining), and D4 for Bluetooth
 SHR-055	blocked	C3-listening	Job C5 (joining), and D4 for Bluetooth
 SHR-056	built	C3-listening	driver: Björn's picture and the others' initials in their colours, on cards, rows and in the details. Requests and queue rows come with C5
 SHR-057	built	C3-listening	driver: Turn on / Turn off in Now Playing's menu, not for the kid; engine tests/sound/listening.rs
+SHR-057	checked	recheck2	Driver: on over a restart, and playing then tells nobody (no scrobble submission=false, no reportPlayback, no list)
 SHR-058	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
 SHR-059	built	C3-listening	driver: the pill under Playing from; a click opens the queue
 SHR-060	built	C3-listening	driver, 1280 light and 360 dark at 200 %: the banner, and its Turn off
 SHR-061	blocked	C3-listening	Job C5 (shared queues): follow engine.listening.private()
-SHR-062	built	C2-connect	connect/away.rs mind_the_line sends each change; away_tests.rs
 CON-029	built	C2-connect	driver: Now Playing's button row, accent while elsewhere; off with nothing queued. Off in someone's queue is C5's
 CON-030	built	C2-connect	driver: the pill opens Play on
 CON-031	built	D1-cast	driver: Seiðrs, then speakers and TVs in a list of their own, A to Z; 360 px at 200 % in German. The Seiðrs were bare adverts
@@ -1557,7 +1567,7 @@ SHR-190	built	C4-queue	engine connect/own_tests.rs started_again…: 3, false, t
 SHR-190	checked	check-connect	Network cut, Play on, This device on the other: both on for a while; back online, only the one chosen last played
 SHR-191	built	C4-queue	Own joins the accounts first, then Connect, then the queue; Engine::drop says the last word before Connect goes; engine connect/own_tests.rs
 SHR-191	checked	check-connect	Kid signed out with Alice in the queue: "kid stopped sharing their queue", the shared list gone, her own queue back paused
-SHR-062	blocked	C3-listening	Job C2 (playing on another device): follow engine.listening.private()
+SHR-062	blocked	recheck2	Turned on here while the music plays on her other device, she's still shown there in 5 of 7 tries: both devices take themselves off 'Seidr: Listening' in the same moment, and the one that writes last puts the other's old entry back. Björn's app went on showing alice playing (looked at for 25 s, and over a change of song) and nothing puts it right before the song's end. listening.rs:368 write: reads, changes, writes, never looks again. See: A plays, send to B, 3 s later private listening on at A; list as Björn. Android writes the same way (Listening.kt:193, read)
 VIS-009	blocked	D2-visualiser(a3)	Job C2 (playing on another device). Ready for it: the card and pages follow engine.queue, the picture goes on over silence
 LIB-229	built	D2-visualiser(a3)	crates/visualiser/src/projectm.rs over libprojectM-4 4.1.8; test draws.rs it_draws_passes_over_what_wont_load_and_keeps_what_its_told, with the real library
 SET-017	built	D2-visualiser(a3)	preferences/visualiser.rs, Part::Visualiser and Shown::Advanced; driven in the hidden session: the row opens the page, and shows only with Advanced on
@@ -1803,7 +1813,7 @@ SET-086	built	C5-together	live.keep() while a queue's shared, asked for, joined 
 SYN-186	built	C5-together	driver, two sessions: as SHR-077 and SHR-078
 ACC-061	built	C5-together	driver, two sessions: in the dialog, requests, queue rows and the line
 ACC-109	built	C5-together	engine connect/share_tests.rs joining_a_kids_music...: a joiner of a kid's music adds only what's approved there
-ACC-126	built	C5-together	driver, two sessions: nothing to join or share for the guest; the rest was done
+ACC-126	blocked	recheck2	Shows in Listening now: see SHR-019 (scrobbles.rs:101-102)
 ACC-133	built	C5-together	driver, two sessions: comes on with its toast; goes off: engine connect/share_tests.rs a_kid_may_only_add...
 CON-025	built	C5-together	engine connect/share_tests.rs on_the_same_network_theres_a_line...
 CON-032	built	C5-together	driver, two sessions: Play on is greyed out; Ctrl+D opens Listening together
