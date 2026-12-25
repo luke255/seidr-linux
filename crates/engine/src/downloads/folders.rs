@@ -8,6 +8,7 @@
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{self, ErrorKind};
+use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Mutex, RwLock};
 use std::time::{Duration, SystemTime};
@@ -62,6 +63,12 @@ pub(crate) fn gone(e: io::Error) -> io::Result<()> {
     if matches!(e.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) { Ok(()) } else { Err(e) }
 }
 
+/// One file or folder, whatever it's called: a link, or the same disk in two places.
+fn same(a: &Path, b: &Path) -> bool {
+    let is = |p: &Path| fs::metadata(p).map(|m| (m.dev(), m.ino())).ok();
+    a == b || is(a).is_some_and(|one| is(b) == Some(one))
+}
+
 fn remove(file: &Path) -> io::Result<()> {
     fs::remove_file(file).or_else(gone)
 }
@@ -90,12 +97,14 @@ impl Folders {
         self.now.read().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
     }
 
-    fn set_roots(&self, to: Roots) {
+    fn set_roots(&self, to: Roots) -> io::Result<()> {
         let text = |p: &Path| if p == self.usual { String::new() } else { p.to_string_lossy().into_owned() };
-        // Where they were first, or a crash in between would lose sight of them.
-        self.prefs.set(Store::Device, BEFORE, to.before.as_deref().map(text).as_deref());
-        self.prefs.set(Store::Device, FOLDER, Some(text(&to.now)).as_deref().filter(|p| !p.is_empty()));
+        let (now, before) = (text(&to.now), to.before.as_deref().map(text));
+        // Together: one without the other names the wrong folder.
+        let both = [(BEFORE, before.as_deref()), (FOLDER, Some(now.as_str()).filter(|p| !p.is_empty()))];
+        self.prefs.set_all(Store::Device, &both).map_err(io::Error::other)?;
         *self.now.write().unwrap_or_else(std::sync::PoisonError::into_inner) = to;
+        Ok(())
     }
 
     /// The user's own choice, if it isn't the usual one.
@@ -161,8 +170,8 @@ impl Folders {
         fs::rename(part, &file)?;
         sync_folder(&file);
         remove(&note(part))?;
-        if let Some(before) = &r.before {
-            remove(&before.join(&rel))?;
+        if let Some(old) = r.before.map(|b| b.join(&rel)).filter(|old| !same(old, &file)) {
+            remove(&old)?;
         }
         Ok(rel)
     }
@@ -187,31 +196,31 @@ impl Folders {
     // -- another folder
 
     /// From now on songs go in `folder` (None: the usual one), and those there are move by themselves
-    /// ([`Folders::next_to_move`]). True if there's anything to move from.
+    /// ([`Folders::move_one`]). True if there's anything to move from.
     pub fn choose(&self, folder: Option<&Path>) -> io::Result<bool> {
         let r = self.roots();
+        let to = folder.map_or_else(|| self.usual.clone(), |f| self.within(f));
+        if same(&to, &r.now) {
+            return Ok(false);
+        }
         // Stuck half-way, one of the two disks gone for good, they may have another go.
         let whole = |root: &PathBuf| self.is_there(root);
         if r.before.as_ref().is_some_and(whole) && whole(&r.now) {
             return Err(io::Error::new(ErrorKind::ResourceBusy, "still moving"));
         }
-        let to = folder.map_or_else(|| self.usual.clone(), |f| self.within(f));
-        if to == r.now {
-            return Ok(false);
-        }
         if to != self.usual {
             fs::create_dir_all(&to)?;
             let mark = self.prefs.get(Store::Device, OUR_MARK).unwrap_or_else(|| random_hex(16));
-            self.prefs.set(Store::Device, OUR_MARK, Some(&mark));
+            self.prefs.set_all(Store::Device, &[(OUR_MARK, Some(&mark))]).map_err(io::Error::other)?;
             // It can be written to, for one thing.
             let mut file = File::create(to.join(MARK))?;
             io::Write::write_all(&mut file, mark.as_bytes())?;
             file.sync_all()?;
         }
         // A disk that's gone has nothing to bring.
-        let before = [Some(r.now), r.before].into_iter().flatten().find(|old| *old != to && self.is_there(old));
+        let before = [Some(r.now), r.before].into_iter().flatten().find(|old| !same(old, &to) && self.is_there(old));
         let any = before.is_some();
-        self.set_roots(Roots { now: to, before });
+        self.set_roots(Roots { now: to, before })?;
         Ok(any)
     }
 
@@ -227,6 +236,9 @@ impl Folders {
             Ok(m) => m.len(),
             Err(e) => return gone(e).map(|()| to.is_file()),
         };
+        if same(&from, &to) {
+            return Ok(true);
+        }
         // Copied before it was stopped, perhaps.
         if fs::metadata(&to).is_ok_and(|m| m.len() == size) {
             return remove(&from).map(|()| true);
@@ -260,6 +272,13 @@ impl Folders {
     pub fn moved(&self) {
         let r = self.roots();
         let Some(before) = r.before else { return };
+        // First, or stopped in between they'd be moving for ever, from a folder without its mark.
+        if let Err(e) = self.set_roots(Roots { before: None, now: r.now.clone() }) {
+            return log::warn!("the music has moved, but that can't be saved: {e}");
+        }
+        if same(&before, &r.now) {
+            return;
+        }
         // Parts of songs, which start again in the new one.
         let folders = fs::read_dir(&before).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir());
         for folder in folders.collect::<Vec<_>>().iter().chain([&before]) {
@@ -277,7 +296,6 @@ impl Folders {
             let _ = remove(&before.join(MARK));
             let _ = fs::remove_dir(&before);
         }
-        self.set_roots(Roots { before: None, ..r });
     }
 
     // -- covers
@@ -495,7 +513,7 @@ mod tests {
         fs::write(r.dir.path().join("data/music/c.part"), "x").expect("written");
         let disk = r.dir.path().join("disk");
         assert!(r.folders.choose(Some(&disk)).expect("chosen"));
-        assert!(r.folders.choose(None).is_err(), "one at a time");
+        assert!(r.folders.choose(Some(&r.dir.path().join("third"))).is_err(), "one at a time");
         assert!(r.folders.move_one(&rels[0]).expect("moved"));
         assert!(rels.iter().all(|rel| r.folders.find(rel).is_some()));
         // Stopped in the middle, and started again.
@@ -515,6 +533,53 @@ mod tests {
         let left: Vec<_> = fs::read_dir(disk.join("Seidr")).expect("reads").flatten().map(|e| e.file_name()).collect();
         assert_eq!(left, ["holiday.jpg"]);
         assert!(rels.iter().all(|rel| again.find(rel).is_some_and(|f| f.starts_with(r.dir.path().join("data")))));
+    }
+
+    /// Whatever the settings say, however they came to.
+    #[test]
+    fn a_song_thats_there_already_is_never_deleted_as_moved() {
+        let r = Rig::new();
+        let (data, prefs) = (r.dir.path().join("data"), Prefs::new(r.db.clone()));
+        let rels = [r.put("main", "a", "flac"), r.put("s2", "a", "mp3")];
+        let link = r.dir.path().join("link");
+        std::os::unix::fs::symlink(data.join("music"), &link).expect("linked");
+        let mark = random_hex(16);
+        fs::write(link.join(MARK), &mark).expect("written");
+        prefs.set(Store::Device, OUR_MARK, Some(&mark));
+        for before in ["", link.to_str().expect("text")] {
+            prefs.set(Store::Device, BEFORE, Some(before));
+            let again = Folders::new(&data, prefs.clone());
+            assert!(rels.iter().all(|rel| again.move_one(rel).expect("moved")));
+            // Nor is one that comes meanwhile.
+            let part = again.part("main", "b").expect("a part");
+            fs::write(&part, "b").expect("written");
+            let b = again.keep("main", "b", "flac", &part).expect("kept");
+            again.moved();
+            assert!(!again.is_moving() && again.find(&b).is_some());
+            assert!(rels.iter().all(|rel| again.find(rel).is_some()), "{before:?}");
+            assert!(link.join(MARK).exists());
+        }
+        // The same folder by another name is no other folder.
+        let disk = r.dir.path().join("disk");
+        r.folders.choose(Some(&disk)).expect("chosen");
+        let other = r.dir.path().join("other");
+        std::os::unix::fs::symlink(&disk, &other).expect("linked");
+        r.folders.moved();
+        assert!(!r.folders.choose(Some(&other)).expect("the same") && !r.folders.is_moving());
+    }
+
+    #[test]
+    fn a_choice_that_cant_be_saved_changes_nothing() {
+        let r = Rig::new();
+        let rel = r.put("main", "a", "flac");
+        // The second of the two settings.
+        let full = "CREATE TRIGGER full BEFORE INSERT ON pref WHEN NEW.key = 'music_folder'
+            BEGIN SELECT RAISE(ABORT, 'disk full'); END";
+        r.db.with(|c| c.execute_batch(full)).expect("made");
+        assert!(r.folders.choose(Some(&r.dir.path().join("disk"))).is_err());
+        assert!(!r.folders.is_moving() && r.folders.chosen().is_none());
+        let again = Folders::new(&r.dir.path().join("data"), Prefs::new(r.db.clone()));
+        assert!(!again.is_moving() && again.move_one(&rel).expect("nothing to do") && again.find(&rel).is_some());
     }
 
     #[test]

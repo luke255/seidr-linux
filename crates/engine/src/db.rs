@@ -149,13 +149,25 @@ impl Prefs {
 
     /// None takes it away, back to its default.
     pub fn set(&self, store: Store, key: &str, value: Option<&str>) {
-        let done = self.0.with(|c| match value {
-            Some(v) => c.execute("INSERT OR REPLACE INTO pref VALUES (?, ?, ?)", params![store.name(), key, v]),
-            None => c.execute("DELETE FROM pref WHERE store = ? AND key = ?", params![store.name(), key]),
-        });
-        if let Err(e) = done {
+        if let Err(e) = self.set_all(store, &[(key, value)]) {
             log::warn!("can't save {key}: {e}");
         }
+    }
+
+    /// Settings that mean something only together: all of them, or none.
+    pub(crate) fn set_all(&self, store: Store, all: &[(&str, Option<&str>)]) -> rusqlite::Result<()> {
+        self.0.with(|c| {
+            let tx = c.transaction()?;
+            for (key, value) in all {
+                match value {
+                    Some(v) => {
+                        tx.execute("INSERT OR REPLACE INTO pref VALUES (?, ?, ?)", params![store.name(), key, v])
+                    }
+                    None => tx.execute("DELETE FROM pref WHERE store = ? AND key = ?", params![store.name(), key]),
+                }?;
+            }
+            tx.commit()
+        })
     }
 
     /// The salt for covers' addresses: made once, so they never change.
