@@ -967,7 +967,7 @@ SET-105	blocked	B6-kids	Job B7 (settings sync, Only on this device) and C4 (One 
 SMT-094	built	B6-reports	engine accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on after alice signed in
 SMT-095	built	B6-reports	core reports tests; reports/tests.rs uses "bad: art " as it is
 SMT-096	built	B6-reports	reports/tests.rs one_short_listing_makes_nothing, and three made once
-SMT-097	built	B6-reports	reports/tests.rs: on, after a pass, when one is edited elsewhere; accounts arriving. Coming back to the window: backend::follow asks for a pass, which does it
+SMT-097	built	B6-reports	reports/tests.rs: on, after a pass, when one is edited elsewhere; accounts arriving. Coming back to the window: backend::follow calls reports.came(); that call isn't tested
 SMT-098	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
 SMT-099	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
 SMT-100	built	B6-reports	reports.rs in the app: greyed, as its action isn't there; reports/tests.rs NoList. Unseen, as a missing list is made again
