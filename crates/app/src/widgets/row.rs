@@ -169,6 +169,7 @@ impl Row {
             bind("cover", parts.cover.upcast_ref(), "paintable"),
             bind("icon", parts.cover.upcast_ref(), "icon"),
             bind("round", parts.cover.upcast_ref(), "round"),
+            bind("sign", parts.cover.upcast_ref(), "sign"),
             bind("badge", parts.badge.upcast_ref(), "icon-name"),
             there("badge", parts.badge.upcast_ref()),
             bind("badge-label", parts.badge.upcast_ref(), "tooltip-text"),

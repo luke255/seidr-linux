@@ -2,6 +2,7 @@
 
 use std::{
     cell::{Cell, RefCell},
+    collections::HashSet,
     rc::Rc,
 };
 
@@ -198,15 +199,21 @@ pub fn stock(window: &Window, which: Stock) -> Page {
     let Ok(engine) = backend::engine() else { return page };
     engine.bus.sync_source(which.source_id());
     base.hero.cover.set_icon(line::stock_icon(which));
+    base.hero.cover.set_sign(true);
     base.say(line::stock_title(which), "");
     let this = Rc::new(StockPage { which, base, shown: RefCell::new(Load::Loading) });
     if which == Stock::Loved {
         let weak = Rc::downgrade(&this);
-        this.base.going.keep(follow(engine.library.loved(), move |_| {
-            if let Some(this) = weak.upgrade().filter(|this| this.shown.borrow().ready().is_some()) {
+        this.base.going.keep(follow(engine.library.loved(), move |loved| {
+            if let Some(this) = weak.upgrade()
+                && this.only(&loved.songs)
+            {
                 load_stock(&this, true);
             }
         }));
+    } else if let Some(songs) = engine.library.stock().borrow().get(&which) {
+        // As last made, while it's made again.
+        this.show(Ok(songs.to_vec()), true);
     }
     collection::keep_fresh(&page, &this, |this| &this.base.going, Which::Other, None, load_stock);
     page
@@ -238,7 +245,7 @@ impl StockPage {
         let now = self.shown.replace(Load::Loading).reloaded(got, quiet);
         match &now {
             Load::Failed(why) => page.loader().failed(why),
-            Load::Ready(songs) if songs.is_empty() => {
+            Load::Ready(songs) if songs.is_empty() && self.which != Stock::Loved => {
                 let title = line::stock_title(self.which);
                 page.loader().empty(line::stock_icon(self.which), title, tr!(stock_empty), None);
             }
@@ -249,6 +256,18 @@ impl StockPage {
             Load::Loading => {}
         }
         self.shown.replace(now);
+    }
+
+    /// Leaves out what isn't loved any more. Whether there's one it hasn't got.
+    fn only(&self, loved: &HashSet<String>) -> bool {
+        let Load::Ready(mut songs) = self.shown.borrow().clone() else { return false };
+        let before = songs.len();
+        songs.retain(|s| loved.contains(&s.id));
+        let more = loved.iter().any(|id| !songs.iter().any(|s| s.id == *id));
+        if songs.len() != before {
+            self.show(Ok(songs), true);
+        }
+        more
     }
 
     fn fill(&self, songs: &[Song]) {
@@ -262,15 +281,17 @@ impl StockPage {
         };
         let seconds = songs.iter().map(|s| s.duration).sum();
         let [count, approved, length] = collection::facts(songs.len() as u32, songs, seconds, base.kid());
-        base.say(title, &line::dotted([about, &count, &approved, &length]));
+        let facts = if songs.is_empty() { String::new() } else { line::dotted([about, &count, &approved, &length]) };
+        base.say(title, &facts);
         base.star(Starrable::Stock(self.which));
         let lines: Vec<Line> = songs.iter().zip(songs::keys(songs)).map(|(s, key)| line::song(key, s, true)).collect();
         let from = From { name: title.into(), counts: Some(self.which.key().into()), ..From::default() };
         base.songs.show(songs.to_vec(), &lines, &[], from);
         base.can_play(songs);
-        // The others can't be synced until something makes them afresh (job B4).
-        if self.which == Stock::Loved {
-            base.offer(Source::new(SourceType::Starred, "starred", title));
-        }
+        let (kind, id) = match self.which {
+            Stock::Loved => (SourceType::Starred, "starred"),
+            played => (SourceType::Stock, played.key()),
+        };
+        base.offer(Source::new(kind, id, title));
     }
 }

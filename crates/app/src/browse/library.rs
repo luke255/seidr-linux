@@ -529,7 +529,8 @@ impl Library {
             let others = self.guest() || (self.chosen.borrow().shared && self.has_shared());
             let wanted: Vec<Playlist> = all.iter().filter(|p| library.is_others(p) == others).cloned().collect();
             let stock = library.stock().borrow().clone();
-            let built: Vec<Stock> = if others { vec![] } else { stock.keys().copied().collect() };
+            let counts = line::built_in(library, others);
+            let built: Vec<Stock> = counts.keys().copied().collect();
             let (played, loved) = (engine.plays.watch().borrow().clone(), library.loved().borrow().newest.clone());
             let sort = self.chosen.borrow().playlists;
             let (here, songs) = (engine.downloads.shown(), library.playlist_songs().borrow().clone());
@@ -544,10 +545,15 @@ impl Library {
                     Line { subtitle: subtitle.unwrap_or(line.subtitle), here: whole, ..line }
                 }
                 Listed::BuiltIn(s) => {
-                    let songs = stock.get(&s);
+                    let loved = (s == Stock::Loved).then(|| library.loved().borrow().songs.clone());
+                    let count = counts[&s];
                     let whole = here.source(s.source_id()).is_some()
-                        || songs.is_some_and(|songs| here.has_all(songs.iter().map(|s| &s.id)));
-                    Line { here: whole, ..line::stock(s, songs.map(|songs| songs.len())) }
+                        || stock.get(&s).is_some_and(|songs| here.has_all(songs.iter().map(|s| &s.id)))
+                        || loved.is_some_and(|ids| count > 0 && here.has_all(ids.iter()));
+                    let line = line::stock(s, count);
+                    // Loved is where it is, whether or not there's anything in it.
+                    let subtitle = if count > 0 { line.subtitle } else { tr!(library_playlist).into() };
+                    Line { here: whole, subtitle, ..line }
                 }
             };
             let sorted = sort.sort(&wanted, &played, &built, loved.as_deref(), compare_names);

@@ -21,6 +21,9 @@ mod imp {
         pub size: Cell<i32>,
         #[property(get, set = Self::set_round)]
         pub round: Cell<bool>,
+        /// The icon isn't standing in: it's a built-in playlist's sign, on its own colours.
+        #[property(get, set = Self::set_sign)]
+        pub sign: Cell<bool>,
         /// The icon that stands in.
         #[property(get, set = Self::set_icon)]
         pub icon: RefCell<String>,
@@ -77,7 +80,7 @@ mod imp {
         fn size_allocate(&self, width: i32, height: i32, _baseline: i32) {
             let Some(image) = self.image.get() else { return };
             image.set_child_visible(self.paintable.borrow().is_none());
-            image.set_pixel_size((width / 3).clamp(16, 96));
+            image.set_pixel_size(if self.sign.get() { width * 2 / 5 } else { (width / 3).clamp(16, 96) });
             let (_, natural) = image.preferred_size();
             let at =
                 graphene::Point::new((width - natural.width()) as f32 / 2.0, (height - natural.height()) as f32 / 2.0);
@@ -147,6 +150,12 @@ mod imp {
             } else {
                 self.obj().remove_css_class("round");
             }
+        }
+
+        fn set_sign(&self, sign: bool) {
+            self.sign.set(sign);
+            if sign { self.obj().add_css_class("sign") } else { self.obj().remove_css_class("sign") }
+            self.obj().queue_allocate();
         }
 
         fn set_icon(&self, icon: String) {

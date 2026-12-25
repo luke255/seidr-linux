@@ -11,6 +11,11 @@ cover {
 }
 cover.big { border-radius: 12px; }
 cover.round { border-radius: 9999px; }
+/* A built-in playlist's sign, in place of a picture. */
+cover.sign {
+  background-image: linear-gradient(to bottom right, var(--accent-bg-color), var(--tertiary-bg-color));
+  color: var(--accent-fg-color);
+}
 
 .items { background: none; }
 .items > row,

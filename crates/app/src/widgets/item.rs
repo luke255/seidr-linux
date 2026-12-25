@@ -33,6 +33,9 @@ mod imp {
         /// Stands in for the cover.
         #[property(get, set)]
         pub icon: RefCell<String>,
+        /// The icon is what it has for a picture: a built-in playlist.
+        #[property(get, set)]
+        pub sign: Cell<bool>,
         /// An artist.
         #[property(get, set)]
         pub round: Cell<bool>,
