@@ -134,6 +134,28 @@ pub fn add_visit(window: &Window) {
     window.connect_destroy(move |_| drop(kept.take()));
 }
 
+/// Back to what this device had before it took up another's. There only while there is one, at the end of the queue.
+fn earlier() -> gtk::Button {
+    let button = gtk::Button::builder()
+        .label(tr!(own_earlier))
+        .halign(gtk::Align::Center)
+        .margin_top(6)
+        .margin_bottom(6)
+        .css_classes(["pill"])
+        .build();
+    let Ok(engine) = backend::engine() else { return button };
+    let own = engine.own.clone();
+    button.connect_clicked(move |_| own.play_earlier());
+    let weak = button.downgrade();
+    follow(engine.own.has_earlier(), move |any| {
+        if let Some(button) = weak.upgrade() {
+            button.set_visible(any);
+        }
+    })
+    .for_good();
+    button
+}
+
 impl Page {
     fn new(window: &Window) -> Rc<Self> {
         let parts = Part::ALL.map(|_| gio::ListStore::new::<Item>());
@@ -198,6 +220,7 @@ impl Page {
         page.repeat.set(repeat).ok();
         let whole = adw::ToolbarView::builder().content(&stack).build();
         whole.add_top_bar(&header);
+        whole.add_bottom_bar(&earlier());
         whole.add_top_bar(&clean::banner(window));
         whole.add_top_bar(&private::banner(window));
 

@@ -448,7 +448,16 @@ impl Queue {
 
     /// Plays, if it was paused.
     pub fn next(&self) {
-        self.player().next();
+        let going = {
+            let i = lock(&self.inside);
+            i.going.is_some() && i.away.is_none()
+        };
+        if going && self.status.online() {
+            // Sent past a song it hasn't got to yet, it'd never say it had, and that's what's waited for.
+            self.go_on(Some(true));
+        } else {
+            self.player().next();
+        }
     }
 
     /// Back to the song's start, or the one before if it's only just begun. Paused, it stays so.
@@ -634,8 +643,11 @@ impl Theirs for Queue {
     }
 
     fn forget(&self, id: &AccountId) -> Boxed<'_, ()> {
-        let (files, key) = (self.files.clone(), id.key());
+        let (files, key, before) = (self.files.clone(), id.key(), away::earlier(id));
         self.prefs.set(Store::Device, &own_by_id(SHUFFLE, id), None);
-        Box::pin(self.work.blocking(move || files.forget(&key)))
+        Box::pin(self.work.blocking(move || {
+            files.forget(&key);
+            files.forget(&before);
+        }))
     }
 }

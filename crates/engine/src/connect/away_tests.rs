@@ -12,12 +12,12 @@ use super::*;
 use crate::sound::Player;
 use crate::testing::{Answer, Asked, Server, until};
 
-fn from(ids: &str) -> Vec<Song> {
+pub(super) fn from(ids: &str) -> Vec<Song> {
     let song = |c: char| serde_json::json!({ "id": c.to_string(), "title": c.to_string(), "duration": 30 });
     ids.chars().map(|c| serde_json::from_value(song(c)).expect("a song")).collect()
 }
 
-fn long(a: &Asked) -> Answer {
+pub(super) fn long(a: &Asked) -> Answer {
     match (a.what(), answer(a)) {
         ("stream" | "download", _) => Answer::new(200, "audio/wav", silence(30)),
         (_, answer) => answer,
@@ -25,7 +25,7 @@ fn long(a: &Asked) -> Answer {
 }
 
 /// One whose sound goes by as it would.
-fn timely(d: Device) -> Device {
+pub(super) fn timely(d: Device) -> Device {
     let paper = d.paper.clone();
     tokio::spawn(async move {
         loop {
@@ -36,20 +36,20 @@ fn timely(d: Device) -> Device {
     d
 }
 
-fn timed(name: &str) -> Device {
+pub(super) fn timed(name: &str) -> Device {
     timely(device(name))
 }
 
-fn queued(e: &Device) -> String {
+pub(super) fn queued(e: &Device) -> String {
     e.queue.shown().queue.entries().iter().map(|e| e.song_id.as_str()).collect()
 }
 
-fn current(e: &Device) -> String {
+pub(super) fn current(e: &Device) -> String {
     e.queue.shown().queue.current().map(|e| e.song_id.clone()).unwrap_or_default()
 }
 
 /// Its own player's making sound, or would.
-fn sounds(e: &Device) -> bool {
+pub(super) fn sounds(e: &Device) -> bool {
     e.connect.p.sound.now().borrow().playing
 }
 

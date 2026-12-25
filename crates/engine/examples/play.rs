@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 use seidr_core::server::{AccountId, Login};
 use seidr_engine::session::Who;
-use seidr_engine::sound::{How, Item, Line, Player, Repeat};
+use seidr_engine::sound::{How, Item, Line, Player};
 use seidr_engine::testing::FakeKeys;
 use seidr_engine::{Dirs, Engine, Setup};
 

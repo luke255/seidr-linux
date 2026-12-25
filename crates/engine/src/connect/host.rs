@@ -184,10 +184,12 @@ impl Connect {
         let wait = self.p.pace.of(CHECK + Duration::from_secs(10));
         if hello.visit && code.is_none() {
             let said = ear.next_within(wait).await?;
-            if self.is_still(&posture)
-                && let Message::Synced { lists } = said
-            {
-                self.p.synced.heard(&lists).await;
+            if self.is_still(&posture) {
+                match said {
+                    Message::Synced { lists } => self.p.synced.heard(&lists).await,
+                    Message::Own { note } => self.own().into_iter().for_each(|own| own.heard_directly((*note).clone())),
+                    _ => {}
+                }
             }
             return Ok(());
         }
@@ -354,7 +356,7 @@ impl Connect {
     }
 
     /// Ends whatever session there is. `why` goes to its sender.
-    async fn end(&self, why: Option<String>) {
+    pub(super) async fn end(&self, why: Option<String>) {
         let _turn = self.host.turn.lock().await;
         if self.host.visit.borrow().is_none() {
             return;
@@ -446,6 +448,9 @@ impl Connect {
                     repeat: repeat.and_then(repeat_of),
                 });
                 if any {
+                    if let Some(own) = self.own() {
+                        own.chose();
+                    }
                     self.host.visit.send_modify(|v| v.iter_mut().for_each(|v| v.queues += 1));
                 }
             }
@@ -512,6 +517,17 @@ impl Connect {
         let output = Output { kind: 0, link: Link::Other };
         if let Action::Level(to) = VolumeRules::new(false).ask(output, asked, pressed, told, level, VOLUME_STEPS) {
             self.p.sound.set_volume(f64::from(to) / f64::from(VOLUME_STEPS));
+        }
+    }
+
+    /// This computer's own, for whoever shows its queue: the level, and how many there are.
+    pub(crate) fn own_volume(&self) -> Option<(i32, i32)> {
+        Some((self.volume()?, VOLUME_STEPS))
+    }
+
+    pub(crate) fn set_own_volume(&self, asked: i32, pressed: i32, told: Option<i32>) {
+        if let Some(level) = self.volume() {
+            self.set_volume(asked, pressed, told.unwrap_or(level));
         }
     }
 

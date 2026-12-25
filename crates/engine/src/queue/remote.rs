@@ -5,9 +5,12 @@ use std::sync::Arc;
 
 use seidr_core::connect::QueueEntry;
 use seidr_core::queue::{self, Hid};
+use seidr_core::share::ShareOp;
+use seidr_core::share::rules::place_after;
 use seidr_core::sound::next::skip;
 
 use super::{Queue, Tell};
+use crate::remote::repeat_of;
 use crate::server::Client;
 use crate::sound::Repeat;
 
@@ -87,13 +90,18 @@ impl Queue {
 
     /// The next one. Unlike [`Queue::next`] it stays paused if it was: the other device says so if it's to play.
     pub(crate) fn next_item(&self) {
+        self.go_on(None);
+    }
+
+    /// The next one, and whether to play it if that's to change.
+    pub(super) fn go_on(&self, play: Option<bool>) {
         let shown = self.shown();
         let queue = &shown.queue;
         let next = queue.at().and_then(|at| skip(queue.entries().len(), at, queue.repeat));
         if let Some(key) = next.and_then(|i| queue.entries().get(i)).map(|e| e.key.clone()) {
             self.change(|i, _| {
                 let there = i.queue.moved_to(&key);
-                ((), if there { Tell::Jump { play: None } } else { Tell::Nothing })
+                ((), if there { Tell::Jump { play } } else { Tell::Nothing })
             });
         }
     }
@@ -107,6 +115,72 @@ impl Queue {
             }
             None => ((), Tell::Nothing),
         });
+    }
+
+    /// What another of this person's devices asked for, by the songs' keys: a place there may be another here by now.
+    pub(crate) fn carry_out(&self, op: ShareOp) {
+        let shown = self.shown();
+        let queue = &shown.queue;
+        let at = queue.at().unwrap_or(0);
+        let entries = |q: &queue::Queue| q.entries().iter().map(|e| QueueEntry::clone(e)).collect::<Vec<_>>();
+        let number = |n: usize| i32::try_from(n).unwrap_or(i32::MAX);
+        match op {
+            ShareOp::Set { entries, position_ms, shuffle } => {
+                if !entries.is_empty() {
+                    let from = position_ms.max(0) as f64 / 1000.0;
+                    self.replace(Replace { entries, at: 0, from, play: None, shuffle, repeat: None });
+                }
+            }
+            ShareOp::Add { after, entries: mut more } => {
+                more.retain(|e| queue.place(&e.key).is_none());
+                self.insert(number(place_after(&entries(queue), at, after.as_deref())), more);
+            }
+            ShareOp::Move { keys, mut after } => {
+                for key in keys {
+                    let shown = self.shown();
+                    let queue = &shown.queue;
+                    let at = queue.at().unwrap_or(0);
+                    let Some(from) = queue.place(&key).filter(|from| *from > at) else { continue };
+                    let mut others = entries(queue);
+                    others.remove(from);
+                    let to = place_after(&others, at, after.as_deref());
+                    if from != to {
+                        self.move_range(number(from), number(from + 1), number(to));
+                    }
+                    after = Some(key);
+                }
+            }
+            ShareOp::Remove { keys } => {
+                for key in keys {
+                    let shown = self.shown();
+                    if let Some(i) = shown.queue.place(&key).filter(|i| Some(*i) != shown.queue.at()) {
+                        self.remove_range(number(i), number(i + 1));
+                    }
+                }
+            }
+            ShareOp::Go { key: None, position_ms } => self.go_to(number(at), position_ms.max(0) as f64 / 1000.0),
+            ShareOp::Go { key: Some(key), position_ms } => {
+                if let Some(i) = queue.place(&key) {
+                    self.go_to(number(i), position_ms.max(0) as f64 / 1000.0);
+                }
+            }
+            // Two who skip one song skip it once.
+            ShareOp::Skip { next, from } => {
+                if from.as_deref() == queue.current().map(|e| e.key.as_str()) {
+                    if next { self.next_item() } else { self.previous() }
+                }
+            }
+            ShareOp::Play { play: true } => self.play(),
+            ShareOp::Play { play: false } => self.pause(),
+            ShareOp::Repeat { mode } => repeat_of(mode).into_iter().for_each(|r| self.set_repeat(r)),
+            ShareOp::Shuffle { on } => {
+                if on != queue.shuffle {
+                    self.set_shuffle(on);
+                }
+            }
+            // Its player's, or this computer's own: `own` sees to it.
+            ShareOp::Volume { .. } => {}
+        }
     }
 
     /// The button alone: the order comes by itself.

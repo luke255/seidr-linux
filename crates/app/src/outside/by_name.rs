@@ -14,7 +14,7 @@ use seidr_engine::library::ToPlay;
 use seidr_engine::{Engine, clock::boottime};
 use seidr_i18n::{compare_names, tr};
 
-use crate::{accounts::certificate, backend, browse::line::stock_title, window::Window};
+use crate::{accounts::certificate, backend, browse::line::stock_title, connect::where_to, window::Window};
 
 /// How long the lock gets to notice the window's back.
 const SEEN: Duration = Duration::from_secs(3);
@@ -127,5 +127,14 @@ pub fn begin(engine: &Engine, mut it: ToPlay) -> bool {
         let places = order.sort(&it.songs, compare_names);
         it.songs = places.into_iter().map(|i| it.songs[i].clone()).collect::<Vec<Song>>();
     }
-    engine.play(&it)
+    // Asked about, it's as good as begun: what they answer is up to them.
+    if engine.own.asks_about().is_none() {
+        return engine.play(&it);
+    }
+    where_to::settle(engine, move || {
+        if let Ok(engine) = backend::engine() {
+            engine.play(&it);
+        }
+    });
+    true
 }

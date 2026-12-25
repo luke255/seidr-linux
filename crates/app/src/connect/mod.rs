@@ -3,6 +3,7 @@
 
 pub mod play_on;
 pub mod sign_in;
+pub mod where_to;
 
 use std::{cell::RefCell, sync::Arc};
 
@@ -51,6 +52,7 @@ pub fn words(say: &Say) -> String {
         Say::NotAllowed { device } => tr!(connect_not_allowed, device = named(device)),
         Say::TakenOver { device, here } => tr!(connect_taken_over, device = named(device), here = named(here)),
         Say::NotIn(NotIn::Failed { url, error, api_key }) => why_not(url, error, *api_key),
+        Say::OwnNoAnswer { device } => tr!(own_no_answer, device = named(device)),
         // It goes on without asking, and what was chosen here instead is said as that.
         Say::NotIn(NotIn::Exposed | NotIn::Left) => String::new(),
     }
@@ -288,6 +290,17 @@ pub fn question(heading: &str, body: &str, no: &str, yes: &str) -> adw::AlertDia
 
 pub fn fill(preferences: &Preferences) {
     let Ok(engine) = backend::engine() else { return };
+    // The guest account is whoever's visiting.
+    if !engine.in_use().borrow().account.as_ref().is_some_and(|w| w.login.guest) {
+        let one = switch(tr!(settings_one_queue), tr!(settings_one_queue_hint), "seidr-queue-symbolic");
+        one.set_active(engine.own.is_on());
+        one.connect_active_notify(|row| {
+            if let Ok(engine) = backend::engine() {
+                engine.own.set_on(row.is_active());
+            }
+        });
+        preferences.add(Part::Playback, &one, Shown::Advanced);
+    }
     let anyone = switch(tr!(settings_anyone_plays), tr!(settings_anyone_plays_hint), "network-wireless-symbolic");
     anyone.set_active(engine.connect.anyone_plays());
     anyone.connect_active_notify(|row| {

@@ -6,7 +6,9 @@ use std::sync::Arc;
 
 use seidr_core::connect::{QueueEntry, RemoteOp};
 use seidr_core::queue::{self, Entry};
+use seidr_core::server::AccountId;
 
+use super::store::Job;
 use super::{Inside, Queue, Tell};
 use crate::lock;
 use crate::remote::mode;
@@ -33,6 +35,13 @@ pub(crate) struct Handed {
 }
 
 impl Handed {
+    fn queue(&self) -> queue::Queue {
+        let mut q = queue::Queue::default();
+        q.take_over(self.entries.clone(), i32::try_from(self.at).unwrap_or(0));
+        (q.shuffle, q.repeat) = (self.shuffle, self.repeat);
+        q
+    }
+
     pub fn key(&self) -> Option<&str> {
         self.entries.get(self.at).map(|e| e.key.as_str())
     }
@@ -47,6 +56,10 @@ impl Handed {
             repeat: Some(mode(self.repeat)),
         }
     }
+}
+
+pub(super) fn earlier(id: &AccountId) -> String {
+    format!("{}-earlier", id.key())
 }
 
 impl Inside {
@@ -102,8 +115,27 @@ impl Queue {
         })
     }
 
-    pub(crate) fn is_away(&self) -> bool {
-        lock(&self.inside).away.is_some()
+    // The queue this device had before it took up another's (`own`), in a file of its own beside the other.
+
+    pub(crate) fn keep_earlier(&self, id: &AccountId, was: Option<&Handed>) {
+        let q = was.map(|h| (h.queue(), h.from));
+        let (queue, place) = q.map_or((None, None), |(q, at)| (Some(q.saved()), q.place_at(at)));
+        self.files.keep(Job { key: earlier(id), queue: Some(queue), place });
+        let files = self.files.clone();
+        self.work.blocking(move || files.write()).detach();
+    }
+
+    pub(crate) fn earlier(&self, id: &AccountId) -> Option<Handed> {
+        let (saved, place) = self.files.read(&earlier(id))?;
+        let (q, from) = queue::Queue::restored(saved, place);
+        Some(Handed {
+            at: q.at()?,
+            entries: q.entries().to_vec(),
+            from,
+            play: false,
+            shuffle: q.shuffle,
+            repeat: q.repeat,
+        })
     }
 
     /// Shows and drives what `player` plays, which is `theirs`. This computer's own waits, paused. `sent`: it's the same
@@ -126,6 +158,11 @@ impl Queue {
         self.show(&i, &now, true);
         drop(i);
         self.after_theirs();
+    }
+
+    pub(crate) fn plays_with(&self, player: &Arc<crate::remote::Remote>) -> bool {
+        let now = self.player();
+        std::ptr::addr_eq(Arc::as_ptr(&now), Arc::as_ptr(player))
     }
 
     /// Something's been heard from the device that plays it: `heard` says what its queue is, if that's to be shown.
@@ -154,18 +191,18 @@ impl Queue {
     /// Back to this computer's player, with the queue `with`, or its own as it was.
     pub(crate) fn come_back(&self, with: Option<Handed>) {
         let mut i = lock(&self.inside);
-        let Some(away) = i.away.take() else {
-            drop(i);
-            return with.map_or((), |h| self.take_in(h));
-        };
+        let Some(away) = i.away.take() else { return };
         self.player.send_replace(self.sound.clone());
         i.going = None;
         // One that was sent and comes back is the same queue still, with what's kept out of it to be put back some time.
-        if !away.sent || with.is_none() {
+        if with.is_none() {
             i.queue = away.home;
+        } else if !away.sent {
+            i.queue = queue::Queue::default();
+            i.client = self.clients.now().ok();
         }
         drop(i);
-        let with = with.map_or(Err(away.at), Ok);
+        let with = with.ok_or(away.at);
         self.change(|i, _| {
             let (from, play) = match with {
                 Ok(h) => {
@@ -178,9 +215,11 @@ impl Queue {
         });
     }
 
-    /// `handed` is this computer's queue now.
+    /// `handed` is this computer's queue now, whatever it had.
     pub(crate) fn take_in(&self, handed: Handed) {
+        let client = self.clients.now().ok();
         self.change(|i, _| {
+            (i.queue, i.client) = (queue::Queue::default(), client);
             i.put(&handed);
             ((), self.start_over(i, handed.from, handed.play))
         });

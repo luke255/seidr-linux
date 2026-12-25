@@ -29,6 +29,7 @@ use crate::live::{Live, Parts};
 use crate::lock;
 use crate::offsets::Offsets;
 use crate::online_lyrics::OnlineLyrics;
+use crate::own::{self, Own};
 use crate::queue::Queue;
 use crate::reach::Reach;
 use crate::reports::{self, Reports};
@@ -233,6 +234,7 @@ pub struct Engine {
     pub queue: Arc<Queue>,
     /// Plays, counted and sent.
     pub scrobbles: Arc<Scrobbles>,
+    pub own: Arc<Own>,
     pub sleep: Arc<SleepTimer>,
     /// Plays music on this computer.
     pub sound: Arc<Sound>,
@@ -251,6 +253,7 @@ pub struct Engine {
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        self.own.goodbye();
         self.queue.finish();
         if let Some(r) = self.runtime.take() {
             r.shutdown_background();
@@ -499,6 +502,24 @@ impl Engine {
         accounts.join_first(connect.clone());
         going.extend(connect.start());
         let sleep = SleepTimer::new(pace);
+        let own = Own::new(own::Parts {
+            in_use: seat.in_use.subscribe(),
+            prefs: prefs.clone(),
+            clients: clients.clone(),
+            status: status.clone(),
+            listing: listing.clone(),
+            live: live.clone(),
+            queue: queue.clone(),
+            connect: connect.clone(),
+            sleep: sleep.clone(),
+            work: work.clone(),
+            pace,
+        });
+        // Its last word is about what's playing now, wherever that is.
+        accounts.join_first(own.clone());
+        accounts.join(Arc::new(own::Arrives(own.clone())));
+        bus.hook(own.clone());
+        going.extend(own.start());
         going.push(sleep.start(&queue, &work));
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
         Ok(Engine {
@@ -512,6 +533,7 @@ impl Engine {
             covers,
             offsets,
             online_lyrics,
+            own,
             plays,
             choices,
             db,

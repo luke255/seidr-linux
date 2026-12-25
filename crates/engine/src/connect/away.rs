@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
-use seidr_core::connect::message::{Guest, SEEK_NEXT, SEEK_NEXT_ITEM, SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM, SESSION};
+use seidr_core::connect::message::{Guest, OWN, SEEK_NEXT, SEEK_NEXT_ITEM, SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM, SESSION};
 use seidr_core::connect::{LineError, Message, Peer, RemoteOp, Secret as Password, State, json};
 use seidr_core::queue::remote::told_apart;
 use seidr_core::share::Member;
@@ -204,6 +204,24 @@ impl Connect {
         self.away.connecting.subscribe()
     }
 
+    /// It plays on a device that tells this person's others so itself.
+    pub(crate) fn sent_on(&self) -> bool {
+        self.link().is_some_and(|l| l.version >= OWN)
+    }
+
+    pub(crate) fn has_link(&self) -> bool {
+        self.link().is_some()
+    }
+
+    pub(crate) fn is_moving(&self) -> bool {
+        self.away.moving.load(Ordering::SeqCst)
+    }
+
+    /// Another of this person's devices has the queue, and it's shown here (`own`), or not any more.
+    pub(crate) fn shows(&self, peer: Option<Peer>) {
+        self.away.active.send_if_modified(|on| std::mem::replace(on, peer.clone()) != peer);
+    }
+
     /// Their colour: a theme's key, or `hue:` and its degrees for the desktop's own accent. Never `system`, which would
     /// mean the other device's.
     pub fn set_colour(&self, key: &str) {
@@ -237,13 +255,21 @@ impl Connect {
     async fn move_to(self: &Arc<Self>, to: Option<Peer>) -> Moved {
         let Some(_moving) = Moving::new(self) else { return Moved::Not(None) };
         let now = self.link();
+        // Another of this person's devices has the queue, and this one shows it: it comes from there.
+        let own = self.own();
+        let shown = own.as_ref().filter(|o| o.is_following());
         let Some(to) = to else {
             if let Some(link) = now {
                 self.bring_back(&link, true).await;
             }
+            match (shown, &own) {
+                (Some(own), _) => drop(own.take()),
+                (None, Some(own)) => own.chose(),
+                _ => {}
+            }
             return Moved::Done;
         };
-        if now.as_ref().is_some_and(|l| l.peer.id == to.id) {
+        if self.away.active.borrow().as_ref().is_some_and(|on| on.id == to.id) {
             return Moved::Done;
         }
         let who = self.p.in_use.borrow().account.clone();
@@ -262,7 +288,7 @@ impl Connect {
         let joinable = lock(&next.line).members.is_some();
         let from = match &now {
             Some(link) => self.let_go_of(link, joinable.then(|| to.id.clone())).await,
-            None => self.p.queue.handed(),
+            None => shown.and_then(|own| own.take()).or_else(|| self.p.queue.handed()),
         };
         self.p.sound.pause(How::Fade);
         // Shown once it has the queue: till then there'd be nothing playing for a moment.
@@ -318,6 +344,11 @@ impl Connect {
             self.bring_back(&link, false).await;
         }
         self.p.sound.pause(How::Fade);
+    }
+
+    /// The music someone sent here is on another of their devices now.
+    pub(crate) async fn end_visit(&self) {
+        self.end(None).await;
     }
 
     /// Makes `next` the one this device controls.
@@ -723,7 +754,8 @@ impl Connect {
         let back = async move {
             let same = || {
                 let kept = me.p.prefs.get(Store::Device, CASTING);
-                me.link().is_none() && kept.and_then(|k| json::from_str(&k).ok()).as_ref() == Some(&casting)
+                me.away.active.borrow().is_none()
+                    && kept.and_then(|k| json::from_str(&k).ok()).as_ref() == Some(&casting)
             };
             for _ in 0..TRIES {
                 // Its key may still be on its way.

@@ -12,12 +12,14 @@ mod away_tests;
 mod host;
 mod near;
 #[cfg(test)]
+mod own_tests;
+#[cfg(test)]
 mod tests;
 mod wire;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::net::{IpAddr, SocketAddr, SocketAddrV6};
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::Duration;
 
 use base64::Engine as _;
@@ -32,6 +34,7 @@ use tokio::sync::{Notify, oneshot, watch};
 use crate::accounts::{Accounts, NotIn, Stage, Theirs};
 use crate::db::{Prefs, Store};
 use crate::kids::Kids;
+use crate::own::Own;
 use crate::queue::Queue;
 use crate::scrobbles::Scrobbles;
 use crate::server::Clients;
@@ -97,6 +100,10 @@ pub enum Say {
         device: String,
     },
     /// This one: it isn't anyone's any more.
+    /// Its queue's come here instead: another of this person's devices, which had it.
+    OwnNoAnswer {
+        device: String,
+    },
     SignedIn {
         device: String,
     },
@@ -261,6 +268,7 @@ pub struct Connect {
     messages: watch::Sender<String>,
     host: host::Host,
     away: away::Away,
+    own: OnceLock<Weak<Own>>,
 }
 
 impl Connect {
@@ -295,6 +303,7 @@ impl Connect {
             messages: watch::Sender::default(),
             host: host::Host::default(),
             away: away::Away::default(),
+            own: OnceLock::new(),
         })
     }
 
@@ -307,6 +316,31 @@ impl Connect {
             work.spawn(self.clone().report()),
             work.spawn(self.clone().mind_the_line()),
         ]
+    }
+
+    /// What keeps one queue for each person, which goes by this and is asked by it.
+    pub(crate) fn answers_for(&self, own: &Arc<Own>) {
+        // Once: there's one of each.
+        _ = self.own.set(Arc::downgrade(own));
+    }
+
+    fn own(&self) -> Option<Arc<Own>> {
+        self.own.get()?.upgrade()
+    }
+
+    /// It asks who's there.
+    pub(crate) fn is_asking(&self) -> bool {
+        let accounts = self.p.accounts.upgrade();
+        accounts.is_none_or(|a| matches!(a.watch().borrow().stage, Stage::Picker { .. } | Stage::Code { .. }))
+    }
+
+    pub(crate) fn is_looking(&self) -> watch::Receiver<bool> {
+        self.looking.subscribe()
+    }
+
+    /// Tells whoever's here.
+    pub(crate) fn say(&self, say: &Say) {
+        self.messages.send_replace(self.words(say));
     }
 
     // -- this computer
@@ -972,6 +1006,10 @@ fn derived(login: &Login) -> AccountKey {
 
 fn login_id(login: &Login) -> String {
     BASE64.encode(*keys::login_id(&login.username, login.password.expose()))
+}
+
+pub(crate) fn new_id() -> String {
+    uuid(random())
 }
 
 /// A random one (version 4), as other devices' are.

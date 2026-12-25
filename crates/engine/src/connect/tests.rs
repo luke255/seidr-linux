@@ -117,7 +117,7 @@ impl Device {
     }
 }
 
-fn guest(url: &str, name: &str, session: &str) -> Guest {
+pub(super) fn guest(url: &str, name: &str, session: &str) -> Guest {
     Guest {
         url: url.into(),
         username: name.into(),
@@ -131,7 +131,7 @@ fn songs(ids: &[&str]) -> Vec<QueueEntry> {
     ids.iter().map(|id| QueueEntry { duration: 3, ..QueueEntry::new(format!("{id}|1"), *id, *id) }).collect()
 }
 
-fn set(ids: &[&str], play: bool) -> RemoteOp {
+pub(super) fn set(ids: &[&str], play: bool) -> RemoteOp {
     RemoteOp::SetQueue {
         entries: songs(ids),
         index: 0,
@@ -143,7 +143,7 @@ fn set(ids: &[&str], play: bool) -> RemoteOp {
 }
 
 /// The sending side, as plain as can be.
-struct Sender {
+pub(super) struct Sender {
     line: Dialled,
     seq: i64,
     state: State,
@@ -151,7 +151,7 @@ struct Sender {
 }
 
 impl Sender {
-    async fn call(from: &Device, to: &Peer, guest: Guest) -> Sender {
+    pub async fn call(from: &Device, to: &Peer, guest: Guest) -> Sender {
         let mut line = from.connect.dial(to, false, None, false).await.expect("reached").expect("not asked");
         line.mouth.say(&Message::Guest(Box::new(guest))).await.expect("said");
         Sender { line, seq: 0, state: State::default(), queue: vec![] }
@@ -189,7 +189,7 @@ impl Sender {
         }
     }
 
-    async fn ask(&mut self, op: RemoteOp) {
+    pub async fn ask(&mut self, op: RemoteOp) {
         self.seq += 1;
         let seq = self.seq;
         self.line.mouth.say(&Message::Op { seq, op }).await.expect("said");

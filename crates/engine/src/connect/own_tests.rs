@@ -1,0 +1,338 @@
+//! One queue for each person, on two and three of their devices with a server between them (`own`).
+
+use std::collections::BTreeMap;
+
+use seidr_core::connect::message::Guest;
+use seidr_core::names;
+use seidr_core::queue::Context;
+use seidr_core::share::{OwnNote, ShareOp};
+
+use super::away::Moved;
+use super::away_tests::{current, from, long, queued, sounds, timed, timely};
+use super::tests::{Device, Sender, guest, set};
+use super::*;
+use crate::testing::{Answer, Server, until};
+
+/// The playlists there: the name and the comment.
+type Lists = Arc<Mutex<BTreeMap<String, (String, String)>>>;
+
+async fn server() -> (Server, Lists) {
+    let lists: Lists = Arc::default();
+    let (kept, made) = (lists.clone(), Mutex::new(0));
+    let server = Server::start(move |a| {
+        let mut lists = lock(&kept);
+        let field = |name| a.field(name).unwrap_or_default();
+        let one = |id: &str, name: &str, comment: &str| {
+            serde_json::json!({ "id": id, "name": name, "comment": comment, "owner": "ann", "public": false,
+                "songCount": 0, "duration": 0, "created": "2026-01-01T00:00:00Z", "changed": "2026-01-01T00:00:00Z" })
+        };
+        match a.what() {
+            "getPlaylists" => {
+                let all: Vec<_> = lists.iter().map(|(id, (name, comment))| one(id, name, comment)).collect();
+                Answer::ok(&format!(r#""playlists":{}"#, serde_json::json!({ "playlist": all })))
+            }
+            "createPlaylist" => {
+                *lock(&made) += 1;
+                let (id, name) = (format!("p{}", *lock(&made)), field("name"));
+                lists.insert(id.clone(), (name.clone(), String::new()));
+                Answer::ok(&format!(r#""playlist":{}"#, one(&id, &name, "")))
+            }
+            "updatePlaylist" => match lists.get_mut(&field("playlistId")) {
+                Some((_, comment)) => {
+                    *comment = field("comment");
+                    Answer::ok("")
+                }
+                None => Answer::refused(70, "Not there"),
+            },
+            "deletePlaylist" => {
+                lists.remove(&field("id"));
+                Answer::ok("")
+            }
+            _ => long(a),
+        }
+    })
+    .await;
+    (server, lists)
+}
+
+fn notes(lists: &Lists) -> Vec<OwnNote> {
+    let all = lock(lists);
+    all.values().filter(|(n, _)| n == names::QUEUE).filter_map(|(_, c)| OwnNote::from_comment(c)).collect()
+}
+
+fn note_of(lists: &Lists, d: &Device) -> Option<OwnNote> {
+    notes(lists).into_iter().find(|n| n.device == d.connect.id())
+}
+
+fn play(d: &Device, ids: &str) {
+    assert!(d.queue.start(&from(ids), Some(0), &Context::default(), Some(false)));
+}
+
+/// Two of ann's, with `queue` playing on the first and the second being looked at.
+async fn two(queue: &str) -> (Server, Lists, Device, Device) {
+    let (server, lists) = server().await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    b.sign_in(&server.url(), "ann").await;
+    play(&a, queue);
+    until("written down", || note_of(&lists, &a).is_some_and(|n| n.hold.is_some_and(|h| h.state.play))).await;
+    b.connect.look(true);
+    until("shown there", || b.own.is_following() && queued(&b) == queue).await;
+    (server, lists, a, b)
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_device_thats_picked_up_shows_it_and_drives_it() {
+    let (server, lists, a, b) = two("xyz").await;
+    until("sounds there", || sounds(&a)).await;
+    assert!(b.queue.shown().playing && !sounds(&b));
+    assert_eq!(b.connect.plays_on().borrow().as_ref().map(|p| p.id.clone()), Some(a.connect.id().to_owned()));
+    b.queue.next();
+    until("skipped there", || current(&a) == "y").await;
+    until("and shown", || current(&b) == "y" && !b.queue.player().is_behind()).await;
+    b.queue.pause();
+    until("paused there", || !sounds(&a)).await;
+    b.queue.add(&from("w"));
+    until("added there", || queued(&a).contains('w')).await;
+    b.queue.set_shuffle(true);
+    until("shuffled there", || a.queue.shown().queue.shuffle).await;
+    until("the same order", || queued(&a) == queued(&b)).await;
+    b.queue.play();
+    until("plays there", || sounds(&a)).await;
+    assert!(!sounds(&b));
+    // Something new, for there.
+    assert_eq!(b.own.asks_about().as_deref(), Some("a"));
+    b.own.answered(false);
+    assert_eq!(b.own.asks_about(), None);
+    play(&b, "uv");
+    // What was added by hand plays on in it.
+    until("a new queue there", || queued(&a) == "uwv" && sounds(&a)).await;
+    // Nobody but the two has written anything, one list each, and it's never one that anyone sees.
+    assert_eq!(notes(&lists).len(), 2);
+    let public = server.asked().iter().any(|q| {
+        q.what() == "updatePlaylist" && q.field("public").as_deref() != Some("false") && q.field("public").is_some()
+    });
+    assert!(!public);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn it_comes_here_from_where_it_was_and_stops_there() {
+    let (_server, lists, a, b) = two("xyz").await;
+    a.queue.seek(12.0);
+    until("there", || b.queue.spot().is_some_and(|s| s.at >= 12.0)).await;
+    assert_eq!(b.connect.play_on(None).await, Moved::Done);
+    until("plays here", || sounds(&b) && !b.own.is_following()).await;
+    assert_eq!((queued(&b), current(&b)), ("xyz".into(), "x".into()));
+    assert!(b.queue.spot().is_some_and(|s| s.at >= 12.0));
+    until("stops there", || !sounds(&a)).await;
+    until("one that counts", || note_of(&lists, &a).is_none_or(|n| n.hold.is_none())).await;
+    // It stays that way.
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert!(sounds(&b) && !sounds(&a));
+    // Picked up again, the first one shows it.
+    a.connect.look(true);
+    until("shown on the first", || a.own.is_following() && queued(&a) == "xyz").await;
+    assert!(!sounds(&a));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn whats_played_here_instead_leaves_the_last_queue_to_go_back_to() {
+    let (server, _lists) = server().await;
+    let (a, b) = (timed("a"), timed("b"));
+    b.sign_in(&server.url(), "ann").await;
+    play(&b, "uvw");
+    until("plays", || sounds(&b)).await;
+    b.queue.next();
+    until("second", || current(&b) == "v").await;
+    b.queue.pause();
+    a.sign_in(&server.url(), "ann").await;
+    until("silent", || !sounds(&b)).await;
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    play(&a, "xyz");
+    b.connect.look(true);
+    until("shown there", || b.own.is_following() && queued(&b) == "xyz").await;
+    assert!(!*b.own.has_earlier().borrow());
+    assert_eq!(b.connect.play_on(None).await, Moved::Done);
+    until("here", || sounds(&b) && queued(&b) == "xyz").await;
+    assert!(*b.own.has_earlier().borrow());
+    b.own.play_earlier();
+    until("the one before", || queued(&b) == "uvw" && current(&b) == "v" && sounds(&b)).await;
+    // And the other way round.
+    b.own.play_earlier();
+    until("and back", || queued(&b) == "xyz" && sounds(&b)).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn one_nobodys_looking_at_only_stops() {
+    let (server, _lists) = server().await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    b.sign_in(&server.url(), "ann").await;
+    play(&a, "xyz");
+    until("plays", || sounds(&a)).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    play(&b, "uv");
+    until("plays on the other, and only there", || sounds(&b) && !sounds(&a)).await;
+    // Its own queue's still there.
+    assert!(!a.own.is_following());
+    assert_eq!(queued(&a), "xyz");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_copy_is_played_from_a_device_thats_gone() {
+    let (_server, lists, a, b) = two("xyz").await;
+    a.queue.next();
+    until("second", || current(&b) == "y").await;
+    drop(a);
+    until("its last word", || notes(&lists).iter().any(|n| n.hold.as_ref().is_some_and(|h| !h.state.play))).await;
+    until("copied", || !b.own.is_following() && queued(&b) == "xyz").await;
+    assert_eq!(current(&b), "y");
+    assert!(!sounds(&b));
+    b.queue.play();
+    until("played here", || sounds(&b)).await;
+    until("and it's this one's", || note_of(&lists, &b).is_some_and(|n| n.hold.is_some_and(|h| h.state.play))).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn switched_off_its_queue_is_its_own() {
+    let (_server, lists, a, b) = two("xyz").await;
+    b.own.set_on(false);
+    until("its own", || !b.own.is_following() && queued(&b).is_empty()).await;
+    until("says nothing", || note_of(&lists, &b).is_none()).await;
+    play(&b, "uv");
+    until("plays", || sounds(&b)).await;
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    assert!(sounds(&a) && sounds(&b));
+    assert!(note_of(&lists, &b).is_none());
+    let b = timely(b.restarts("b").await);
+    assert!(!b.own.is_on());
+}
+
+// The sender checks: what's kept from this device is never asked for.
+#[tokio::test(flavor = "multi_thread")]
+async fn what_may_not_play_isnt_sent_to_it() {
+    let (_server, _lists, a, b) = two("xyz").await;
+    b.queue.set_blocked(Some(Arc::new(|s: &str| s == "q")));
+    b.own.answered(false);
+    play(&b, "qr");
+    until("a new queue", || queued(&a) == "r").await;
+    b.queue.add(&from("qw"));
+    until("the other one's added", || queued(&a) == "rw").await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sent_to_a_third_it_answers_and_is_shown_by_both() {
+    let (_server, _lists, a, b) = two("xyz").await;
+    let c = timed("c");
+    let to = b.sees(&c).await;
+    assert_eq!(b.connect.play_on(Some(to)).await, Moved::Done);
+    until("plays there, and nowhere else", || sounds(&c) && !sounds(&a) && !sounds(&b)).await;
+    assert_eq!(queued(&c), "xyz");
+    a.connect.look(true);
+    until("shown on the first", || a.own.is_following() && queued(&a) == "xyz").await;
+    a.queue.next();
+    until("driven from it", || current(&c) == "y").await;
+    until("and seen by who sent it", || current(&b) == "y").await;
+    // Brought back by the first: the one that played it is let go.
+    assert_eq!(a.connect.play_on(None).await, Moved::Done);
+    until("only on the first", || sounds(&a) && !sounds(&c) && !sounds(&b)).await;
+    c.left().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_guests_music_that_anyone_may_join_is_nobodys_queue() {
+    let (server, lists) = server().await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let to = a.sees(&b).await;
+    let open = Guest { open: true, ..guest(&server.url(), "ann", "s") };
+    let mut line = Sender::call(&a, &to, open).await;
+    line.ask(set(&["x", "y"], true)).await;
+    until("plays", || sounds(&b)).await;
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    assert!(notes(&lists).is_empty());
+    drop(line);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_skip_from_two_devices_is_one() {
+    let (_server, _lists, a, _b) = two("xyz").await;
+    let key = a.queue.shown().queue.current().map(|e| e.key.clone());
+    a.queue.carry_out(ShareOp::Skip { next: true, from: key.clone() });
+    a.queue.carry_out(ShareOp::Skip { next: true, from: key });
+    assert_eq!(current(&a), "y");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn paused_there_and_not_answering_it_plays_here() {
+    let (_server, _lists, a, b) = two("xyz").await;
+    a.queue.next();
+    a.queue.pause();
+    until("paused", || !b.queue.shown().playing && current(&b) == "y").await;
+    // It's there as far as anyone knows, and does nothing.
+    a.own.stop_listening();
+    b.queue.play();
+    until("here", || sounds(&b) && !b.own.is_following()).await;
+    assert_eq!((queued(&b), current(&b)), ("xyz".into(), "y".into()));
+    assert!(b.connect.messages().borrow().starts_with("OwnNoAnswer"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_song_thats_shown_on_two_counts_once() {
+    let (server, _lists, a, b) = two("xyz").await;
+    until("sounds", || sounds(&a)).await;
+    for _ in 0..100 {
+        a.paper.go_on(0.2);
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    // Looked at again before the clock says it's time.
+    b.queue.pause();
+    until("paused", || !sounds(&a)).await;
+    let counted = || {
+        let is = |q: &&crate::testing::Asked| {
+            q.what() == "scrobble"
+                && q.field("id").as_deref() == Some("x")
+                && q.field("submission").as_deref() != Some("false")
+        };
+        server.asked().iter().filter(is).count()
+    };
+    until("counted", || counted() > 0).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(counted(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn started_again_its_queue_is_there_to_copy_and_theres_one_list() {
+    let (_server, lists, a, b) = two("xyz").await;
+    b.connect.look(false);
+    b.own.set_on(false);
+    a.queue.pause();
+    until("written down", || note_of(&lists, &a).is_some_and(|n| n.hold.is_some_and(|h| !h.state.play))).await;
+    // As if it had been killed twice.
+    let left = lock(&lists).values().next().cloned().expect("a list");
+    lock(&lists).insert("p99".into(), left);
+    let a = timely(a.restarts("a").await);
+    let mine = || notes(&lists).iter().filter(|n| n.device == a.connect.id()).count();
+    until("one list", || mine() == 1).await;
+    until("its place", || note_of(&lists, &a).and_then(|n| n.hold).is_some_and(|h| h.until < clock::now_ms())).await;
+    let hold = note_of(&lists, &a).and_then(|n| n.hold).expect("a queue");
+    assert_eq!((hold.state.playback, hold.state.play, hold.state.duration_ms), (3, false, 30_000));
+    b.own.set_on(true);
+    b.connect.look(true);
+    until("copied", || queued(&b) == "xyz").await;
+    assert!(!b.own.is_following() && !sounds(&b));
+    // Nothing's lost, and nothing's written twice.
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!((queued(&a), mine(), note_of(&lists, &b).is_none()), ("xyz".into(), 1, true));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn another_persons_is_never_shown() {
+    let (server, lists, a, b) = two("xyz").await;
+    b.sign_in(&server.url(), "bob").await;
+    until("theirs", || !b.own.is_following() && queued(&b).is_empty()).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!((queued(&b).as_str(), b.connect.plays_on().borrow().is_none()), ("", true));
+    assert!(note_of(&lists, &b).is_none());
+    until("undisturbed", || sounds(&a)).await;
+}
