@@ -51,7 +51,8 @@ Read `CLAUDE.md`, then `docs/PLAN.md`. These hold whatever your job is.
 - Rules and their tests first (port Android's tests; read `vectors/` where it covers the rule), then what uses them.
 - Each row gets a line in `docs/parity/status.tsv` when it's really done: `ID<TAB>built<TAB>your name<TAB>evidence`. Commit row by
   row or in small groups, so a cut-off loses little. If it can't be done, `blocked` and why. Never drop one or call it "later".
-- Read `docs/parity/audit/android-bugs.md` for your area first and don't copy those bugs.
+- Read `docs/parity/audit/android-bugs.md` for your area first and don't copy those bugs. Found another in Android's code? Add it
+  there, with the file, and say whether you only read it or saw it happen.
 - `scripts/check.sh` passes before you finish, with `CARGO_TARGET_DIR` your worktree's own.
 - New visible text: `tr!`, translated into all 25 languages. New crates: say why, then `build-aux/cargo-sources.py`.
 
