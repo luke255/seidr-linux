@@ -28,7 +28,7 @@ const TRIES: usize = 20;
 const AWAY: Duration = Duration::from_millis(400);
 /// For GTK to let go of the last frames, once it's over.
 const PATIENCE: Duration = Duration::from_secs(3);
-const SAID_EVERY: Duration = Duration::from_millis(500);
+const SAID_EVERY: Duration = Duration::from_millis(250);
 
 pub(crate) fn run(setup: Setup, desk: &Desk) {
     let wake = setup.wake.clone();

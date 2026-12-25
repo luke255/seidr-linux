@@ -7,6 +7,9 @@ fn main() {
         println!("cargo:rustc-link-arg=-Wl,-rpath,{at}/lib");
         // For what's linked with this: crates/app/build.rs.
         println!("cargo:lib={at}/lib");
+    } else {
+        // The linker isn't told of a Flatpak's own place, though what it links is looked for there.
+        println!("cargo:rustc-link-search=native=/app/lib");
     }
     println!("cargo:rustc-link-lib=dylib=projectM-4");
     println!("cargo:rustc-link-lib=dylib=EGL");

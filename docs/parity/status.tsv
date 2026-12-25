@@ -1456,7 +1456,7 @@ VIS-041	built	D2-visualiser(a3)	render.rs: a thread and channel of its own, the 
 VIS-042	built	D2-visualiser(a3)	egl.rs: own desktop GL 3.3 context with a pbuffer as framebuffer 0, shared textures to GdkGLTexture; driven in the hidden session on the real card (radeonsi)
 VIS-043	built	D2-visualiser(a3)	projectm.rs: textures first, aspect on, 60 fps, asks only
 VIS-044	built	D2-visualiser(a3)	build-aux/projectm-module.yml: 4.1.8 unmodified, pinned by sha256, Release, shared; the same tarball as Android's copy
-VIS-045	built	D2-visualiser(a3)	projectm.rs load: from_utf8_lossy, NULs dropped; draws.rs
+VIS-045	built	D2-visualiser(a3)	projectm.rs load: the bytes as they are, NULs dropped; draws.rs
 VIS-046	built	D2-visualiser(a3)	core vis/pace.rs target, test sixty_a_second_on_any_screen; the screen's rate followed by screen.rs. Another monitor not tried
 VIS-047	built	D2-visualiser(a3)	Tests sixty_a_second_on_any_screen (72, 90, 120, 144 Hz) and nothing_is_caught_up_after_a_stall
 VIS-048	built	D2-visualiser(a3)	Nothing to build: the compositor decides
