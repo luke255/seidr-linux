@@ -218,8 +218,8 @@ fn it_comes_back_as_it_was_and_asks_for_nothing() {
     d.until("moved", || q.shown().queue.at() == Some(1));
     q.pause();
     d.quiet();
-    q.seek(0.4);
-    d.until("it's there", || q.spot().is_some_and(|s| s.at == 0.4));
+    q.seek(0.15);
+    d.until("it's there", || q.spot().is_some_and(|s| s.at == 0.15));
     let was = q.shown().queue.saved();
     let asked = d.asked().len();
     // Quit, and open it again.
@@ -231,7 +231,7 @@ fn it_comes_back_as_it_was_and_asks_for_nothing() {
     q.arrive(&b.who);
     let s = q.shown();
     assert!(s.queue.saved() == was && !s.playing && s.queue.shuffle, "{}", says(&s));
-    b.until("the place", || q.spot().is_some_and(|s| (s.at - 0.4).abs() < 1e-6));
+    b.until("the place", || q.spot().is_some_and(|s| (s.at - 0.15).abs() < 1e-6));
     std::thread::sleep(Duration::from_millis(200));
     assert!(b.asked().is_empty() && asked > 0, "nothing's asked for until it's played");
     // Moved before it's ever been played, it starts there.
@@ -261,6 +261,8 @@ fn a_queue_each() {
     assert!(q.shown().queue.is_empty() && !q.shown().queue.shuffle, "his own, and it was never shuffled");
     q.start(&songs(&S[3..]), Some(0), &album(), None);
     switch(&bob, &alice);
+    // The player may be waiting to write some of his, and hears nothing meanwhile.
+    d.paper.run();
     assert!(says(&q.shown()) == hers && !q.shown().playing && q.shown().queue.shuffle);
     d.until("its place", || q.spot().is_some_and(|s| s.at > 0.3));
     switch(&alice, &bob);

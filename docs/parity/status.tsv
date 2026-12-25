@@ -233,7 +233,7 @@ SET-009	built	A4-shell	gallery in the driver: switched on with everything above 
 SET-010	blocked	A4-shell	Waiting for B7: kept and synced with the person's settings. Built: the switch, in memory only
 SET-015	built	A4-shell	as LIB-202; the picker is in Settings, Appearance
 SET-091	blocked	A4-shell	Waiting for A2: as LIB-092
-SET-095	blocked	A4-shell	Waiting for A3 and A5: the search provider and `seidr --play` need playback and search. Nothing of it is in the window
+SET-095	built	A3-plays	As PLY-088
 SET-101	blocked	A4-shell	Waiting for B1: nothing syncs yet. Nothing of it is in the window
 SET-108	built	A4-shell	Every long list is a GtkListView or GtkGridView (docs/UI.md); see LIB-100
 LIB-001	checked	check-A1	tests/check_a1.rs every_request_is_signed_under_the_path: 6 login fields and a new 16-digit salt each time, a login with spaces, + and &; nobody signed in asks nothing
@@ -378,7 +378,7 @@ PLY-015	built	A3-sound	quick.rs: a one-second fade carries on into the next song
 PLY-016	built	A3-sound	Fades and levelling are in the samples; set_volume is the stream's own, as the system's mixer shows it
 PLY-017	built	A3-sound	Drive: with the switch on, pw-cat starting paused it (DECISIONS #9). media.role is music
 PLY-018	built	A3-sound	Drive: the default output removed while playing: paused at once, stayed paused. Headphone socket: rule tests only, no hardware
-PLY-019	built	A3-sound	backend.rs: suspend inhibited while Now.playing; idle and blanking left alone
+PLY-019	built	A3-sound	Drive: the Inhibit portal is asked for suspend only (4) on play, with its reason, and closed on pause
 PLY-021	built	A3-sound	quick.rs: broken, 404, refused and unapproved songs are skipped; five in a row stop it; one good song starts the count again
 PLY-022	built	A3-sound	quick.rs: to the next downloaded song; none, and it stays where it is
 PLY-023	built	A3-sound	quick.rs: a stream that breaks and can't be had again turns the app offline
@@ -417,7 +417,7 @@ PLY-059	built	A3-sound	sound/queue.rs: paused at its place, no request until Pla
 PLY-060	built	A3-sound	sound/queue.rs: A to B to A; signing out takes theirs away
 PLY-062	built	A3-sound	core queue tests (Android's HiddenQueueTest, and hide then restore of 80 random queues)
 PLY-063	built	A3-sound	core: three edits at most; sound/queue.rs: 5,000 songs, 500 hidden and back in under a second, unoptimised
-PLY-020	blocked	A3-sound	Waiting for the window (A6): closing it. Done: Now.playing says whether to stay
+PLY-020	built	A3-plays	Flatpak in the drive: closed while playing it plays on, MPRIS too; closed paused, or with the setting off, it quits. The queue came back each time
 PLY-041	blocked	A3-sound	Waiting for one queue per person (own devices). Queue::start is where it asks
 PLY-042	blocked	A3-sound	Waiting for the pages: toast, dragging. Done: Queue::add (sound/queue.rs)
 PLY-044	blocked	A3-sound	Waiting for the queue page (A6). Done: Queue::shift, tested
@@ -547,6 +547,36 @@ LIB-227	blocked	A5-pages	Waiting for B2, the first screen with a size. Done: len
 LIB-233	built	A5-pages	driver on nd.py as alice: rows with a slow server; loader, Try again when everything fails (home.rs look, failure not forced on a first load)
 LIB-234	blocked	A5-pages	Waiting for B3 (playlist editing)
 PLY-056	built	A5-pages	the bar's button is Pause at once, Play when paused; Next, seeking and Pause pressed in the driver
+PLY-066	built	A3-plays	engine tests/sound/plays.rs a_play_is_time_really_heard_once_for_each_start; core plays.rs
+PLY-067	built	A3-plays	plays.rs, the same test. Drive: the time sent is when it began
+PLY-068	built	A3-plays	Four tests in plays.rs. Drive: counted offline, killed, started again offline: sent once when back, with its own time
+PLY-069	built	A3-plays	plays.rs private_listening_reports_nothing_and_still_counts; drive: submission=false at each song. Job C2 has the switch
+PLY-070	blocked	A3-plays	Waiting for shared queues (D). Done: scrobbles.counted() tells them, scrobbles.log() is for each device
+PLY-071	blocked	A3-plays	Waiting for A6: Now Playing's menu. Done: engine.sleep, tests/sound/sleep.rs a_timed_stop_fades_and_pauses_on_time
+PLY-072	blocked	A3-plays	Waiting for A6: Now Playing's menu. Done: sleep.watch() says when, and none from the last fade on; same test
+PLY-073	built	A3-plays	sleep.rs during_the_fade_play_goes_on_next_plays_and_a_seek_stays_paused
+PLY-074	built	A3-plays	sleep.rs the_end_of_the_song_is_the_one_that_plays_then
+PLY-075	blocked	A3-plays	Waiting for another player (C1's Connect, Cast): its pause_at_end pauses as the next begins. Done: the timer goes with whichever player there is
+PLY-076	built	A3-plays	Drive, by D-Bus: names, cover, length, place, play, pause, next, seek. Not tried: real media keys, a headset
+PLY-077	built	A3-plays	Drive: Shuffle and LoopStatus set from outside are the queue's own
+PLY-078	blocked	A3-plays	Waiting for another player (C1's Connect, Cast). Done: MPRIS goes through engine.queue, whichever player it has
+PLY-079	built	A3-plays	core cover_cache.rs, Android's tests; drive: artUrl once the file's there. It asks engine.library.cover, which gets saved covers from B2
+PLY-080	built	A3-plays	Drive: artUrl is a file:// in the cache folder, from the Flatpak too
+PLY-081	built	A3-plays	library/tests.rs from_outside_the_window_a_kids_rules_count_too: none before the lists, none for what is not approved
+PLY-082	built	A3-plays	Drive: Ctrl+L starred the current song on the server. The heart itself is the player bar's and Now Playing's
+PLY-083	blocked	A3-plays	Waiting for A6: Now Playing. Done: Raise brings the window up (drive) and calls app.now-playing, which A6 fills
+PLY-084	built	A3-plays	Drive: --play with Seiðr closed went on where it was. The launcher's Play is that command; the menu itself wasn't clicked
+PLY-085	built	A3-plays	core outside.rs, Android's tests, asked at every press. Not tried in the app with a PIN
+PLY-088	built	A3-plays	by_name.rs and library/tests.rs; drive: --play with a name; in the Flatpak, the search provider's calls gave albums with covers and played one. Not seen in GNOME's own overview: the drive's doesn't load it
+PLY-090	blocked	A3-plays	Waiting for A6: Now Playing and the queue without a mouse, 10 s on its seek bar. Done: drive: Ctrl+Left and Ctrl+Right from a grid, and left alone in Search's box; listed in the shortcuts
+PLY-161	blocked	A3-plays	Waiting for a queue taken up from another device (C1) and A6's queue page
+SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
+SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
+SET-030	blocked	A3-plays	Waiting for the one queue on all devices (C1): nothing to switch yet
+SET-034	built	A3-plays	Flatpak in the drive: once refused, Play in the background says why and where to allow it; allowed again, it goes back. No link: a Flatpak has no way to open that page
+SET-035	built	A3-plays	No question of our own: it's the portal's, SET-036
+SET-036	built	A3-plays	Flatpak in the drive: asked at closing with the reason, 'Playing <song>' set; refused, the music stops and it quits
+SET-064	built	A3-plays	Kept by the queue (A3-queue's tests); drive: Shuffle and LoopStatus over MPRIS
 SET-049	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, and the row in Settings → Library behind Advanced
 SET-057	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists
 SET-058	blocked	A5-pages	Waiting for B7 (settings sync). Done: kept per person in engine choices.rs, used and seen in Library and on playlists

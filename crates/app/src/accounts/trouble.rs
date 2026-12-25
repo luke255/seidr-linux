@@ -28,7 +28,8 @@ pub fn page(window: &Window, why: &Rc<StartError>) -> Start {
         #[weak]
         window,
         move |_| {
-            backend::start();
+            let Some(app) = window.application().and_downcast::<adw::Application>() else { return };
+            backend::start(&app);
             backend::attend(&window);
         }
     ));

@@ -9,3 +9,8 @@ Terminal=false
 Categories=GNOME;GTK;AudioVideo;Audio;Player;
 Keywords=music;audio;player;Navidrome;Subsonic;Seidr;
 StartupNotify=true
+Actions=play;
+
+[Desktop Action play]
+Name=Play
+Exec=seidr --play

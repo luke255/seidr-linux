@@ -704,3 +704,37 @@ async fn when_playlists_were_played() {
     assert!(plays.borrow().is_empty());
     assert_eq!(e.plays.of(&alice).len(), 2);
 }
+
+// PLY-079 to 081, PLY-088.
+#[tokio::test]
+async fn from_outside_the_window_a_kids_rules_count_too() {
+    let server = serve(World::new()).await;
+    let rig = settled(&server).await;
+    let (e, none) = (&rig.engine, std::collections::HashMap::new());
+    let ids = |p: &super::ToPlay| p.songs.iter().map(|s| s.id.clone()).collect::<Vec<_>>();
+    let one = e.library.by_name(" one", &[], &none).await.expect("found");
+    assert_eq!((ids(&one), one.shuffle, one.counts.as_deref()), (vec!["ok".into(), "x".into()], true, Some("One")));
+    let album = e.library.by_name("a", &[], &none).await.expect("found");
+    assert_eq!((ids(&album).len(), album.shuffle, &*album.from.name), (3, false, "A"));
+    let loved = e.library.by_name("LOVED", &[(Stock::Loved, "Loved")], &none).await.expect("found");
+    assert_eq!((ids(&loved), &*loved.from.name), (vec!["ok".into(), "x".into()], "Loved"));
+    let me = e.in_use().borrow().now().cloned().expect("alice");
+    let file = e.cover_files.get(&me, "mf-x").await.expect("there");
+    assert_eq!(std::fs::read(&file).expect("whole"), b"picture");
+    // Slow, or gone: as last seen.
+    server.answer(|_| Answer::hang());
+    assert_eq!(ids(&e.library.by_name("One", &[], &none).await.expect("last seen")), ["ok", "x"]);
+    assert!(e.library.by_name("nothing like it", &[], &none).await.is_none());
+
+    let world = World::new();
+    server.answer(move |a| world.answer(a));
+    let who = kid(&server.url());
+    e.sign_in_a_kid(who.clone());
+    settle(e).await;
+    assert_eq!(e.cover_files.get(&who, "mf-ok").await, None, "no lists yet");
+    e.library.set_kid_rules(&who, rules());
+    assert!(e.cover_files.get(&who, "mf-ok").await.is_some());
+    assert_eq!(e.cover_files.get(&who, "mf-x").await, None, "though it's there already, for alice");
+    let one = seidr_core::by_name::Listed::Playlist("One".into());
+    assert_eq!(ids(&e.library.listed_songs(&one, &[]).await.expect("found")), ["ok"]);
+}

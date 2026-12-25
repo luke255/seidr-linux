@@ -325,6 +325,15 @@ impl Accounts {
         lock(&self.away).get_or_insert_with(boottime);
     }
 
+    /// Opening the window, or going on in it, would ask for a code or who it is. Out of sight it's as if the five minutes
+    /// were up: what's started from outside mustn't get past a lock.
+    pub fn would_ask(&self) -> bool {
+        let now = self.look();
+        let away = lock(&self.away).is_some();
+        let locked = now.account_in_use().is_some_and(|a| a.locked);
+        now.stage != Stage::App || (away && (locked || (self.asks_who() && now.accounts.len() > 1)))
+    }
+
     /// It's back. After five minutes a locked account asks for its code, and the picker asks if it's to.
     pub fn came(&self) {
         let Some(went) = lock(&self.away).take() else { return };

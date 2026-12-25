@@ -25,6 +25,9 @@ const MIGRATIONS: &[&str] = &[
         username TEXT NOT NULL, kid_of TEXT, guest INTEGER NOT NULL, locked INTEGER NOT NULL,
         last_used INTEGER NOT NULL, spelling TEXT);
      CREATE TABLE server_address (url TEXT PRIMARY KEY, pool TEXT NOT NULL) WITHOUT ROWID;",
+    // 5: plays the server hasn't had yet (`scrobbles`): whose, and when it was, in ms.
+    "CREATE TABLE pending_scrobble (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, song_id TEXT NOT NULL, time INTEGER NOT NULL);
+     CREATE INDEX pending_scrobble_owner ON pending_scrobble (owner, time);",
 ];
 
 /// The versions that changed sync's tables: its tests open a full database of each.

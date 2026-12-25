@@ -1,7 +1,7 @@
 //! What the build and release scripts need, in Rust so that version and changelog rules exist only once.
 //!
 //! ```text
-//! cargo xtask data DIR             the desktop file, AppStream metainfo and icons, as DIR/share/…
+//! cargo xtask data DIR             the desktop file, AppStream metainfo, icons and search, as DIR/share/…
 //! cargo xtask install PREFIX       those, and the built release binary
 //! cargo xtask release-check TAG…   may this version be released, TAGs being out already? Prints its notes
 //! ```
@@ -77,6 +77,13 @@ fn data(dir: &Path) -> Result<()> {
         fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()).into())
     };
     write(format!("applications/{id}.desktop"), fill(translated("seidr.desktop.in", dir)?))?;
+    write(
+        format!("gnome-shell/search-providers/{id}.search-provider.ini"),
+        fill(read("data/search-provider.ini.in")?),
+    )?;
+    // So a search can start it.
+    let service = format!("[D-BUS Service]\nName={id}\nExec={}/bin/seidr --gapplication-service\n", dir.display());
+    write(format!("dbus-1/services/{id}.service"), service)?;
     let block = appstream_releases(&releases(version)?, version, &build_date()?);
     write(
         format!("metainfo/{id}.metainfo.xml"),
