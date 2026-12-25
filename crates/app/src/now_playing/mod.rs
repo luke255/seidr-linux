@@ -13,6 +13,7 @@ mod timing;
 
 use std::{
     cell::{Cell, OnceCell, RefCell},
+    iter,
     rc::Rc,
     sync::Arc,
     time::{Duration, Instant},
@@ -300,7 +301,7 @@ impl NowPlaying {
             .tooltip_text(tr!(player_lyrics))
             .css_classes(["flat", "circular"])
             .build();
-        let buttons = gtk::Box::builder().halign(gtk::Align::Center).spacing(12).css_classes(["buttons"]).build();
+        let buttons = gtk::Box::builder().spacing(4).css_classes(["buttons"]).build();
         buttons.append(&heart(window));
         buttons.append(&lyrics);
         buttons.append(&together::button(false));
@@ -309,6 +310,14 @@ impl NowPlaying {
         }
         buttons.append(&round("seidr-visualiser-symbolic", tr!(player_visualiser), "win.visualiser"));
         buttons.append(&queue_button());
+        // Six of them are wider than a phone with the space they'd like between them, so there they come closer.
+        let mut across = 0;
+        for button in iter::successors(buttons.first_child(), |b| b.next_sibling()) {
+            button.set_hexpand(true);
+            button.set_halign(gtk::Align::Center);
+            across += 56;
+        }
+        let buttons = adw::Clamp::builder().maximum_size(across).tightening_threshold(across).child(&buttons).build();
         let controls = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["under"]).build();
         controls.append(&transport);
         controls.append(&buttons);
