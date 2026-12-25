@@ -984,3 +984,10 @@ ACC-100	checked	check-logins	Kid's saved lists cut in half on disk and the serve
 ACC-105	checked	check-logins	An unapproved song's id written into the kid's saved queue, restart with the server gone: not in the queue, Next silent
 ACC-101	checked	check-logins	alice to kid while every reply took 2.5 s and her Library was loading: ten looks over 6 s showed only the kid's own shelves
 ACC-018	blocked	check-logins	Choosing a face can crash the app: kid to guest died with SIGSEGV twice, within 2 rounds of alice, kid, guest. browse/library.rs show_shared hides a header button whose AdwHeaderBar has gone
+ACC-125	checked	check-logins	The guest's Home: others' shared playlists under Playlists, filtered shelves, no Loved, Anthems, Hot, Starred or Shared
+ACC-124	checked	check-logins	As the guest: a song's menu has only the queue, album, artist and sleep timer; Ctrl+L says read-only, Ctrl+N, F2 and Ctrl+Shift+K do nothing; nothing written but the play
+ACC-171	checked	check-logins	Björn, a grown-up here with 25 songs queued, added by alice as her kid: no question, his queue came back with its one approved song, unapproved albums gone from Home
+ACC-102	checked	check-logins	Björn's own Seidr: Kids Approved never counted: not for alice's kid, nor for himself once he was made her kid
+ACC-115	checked	check-logins	Search as the kid: Dimma nothing; harbour only listed songs, one as Waiting for approval, and Night Drive alone of Neon Harbour's
+ACC-127	checked	check-logins	alice playing Everything (200): Ctrl+Shift+K moved on to an approved song and left only those queued; off, the rest came back in their places
+ACC-132	checked	check-logins	Clean mode on, the playing song un-approved on the server: skipped within 10 s
