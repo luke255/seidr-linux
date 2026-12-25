@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# core and engine must stay free of GTK, however indirectly: that's what lets them be tested without a window.
+# core, engine and visualiser must stay free of GTK, however indirectly: that's what lets them be tested without a window.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 bad=0
-for crate in seidr-core seidr-engine; do
+for crate in seidr-core seidr-engine seidr-visualiser; do
     # Its own line first, so an empty or failed listing can't pass.
     tree=$(cargo tree --locked --package "$crate" --edges all --target all --all-features --prefix none)
     grep -q "^$crate " <<<"$tree" || { echo "check-deps: can't list what $crate uses" >&2; exit 1; }
