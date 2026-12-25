@@ -6,6 +6,7 @@
 //! stats each field stands alone: a bad one is dropped, and its page with it.
 
 pub mod making;
+pub mod scene;
 pub mod year;
 
 use std::collections::{BTreeMap, HashSet};
