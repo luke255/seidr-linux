@@ -77,21 +77,25 @@ scripts/check.sh            # everything that must pass before a push
 
 ## Licence
 
-Seiðr is free software under the [GNU GPL 3.0](LICENSE).
+Seiðr is free software under the [GNU GPL 3.0](LICENSE). It includes projectM (GNU LGPL 2.1), and Settings → Open-source
+licences lists everything else in it.
 
 ## Credits
 
-The visualiser isn't in this version yet. It will stand on two decades of other people's work, as Android's does:
+The visualiser stands on two decades of other people's work. Thank you to all of them.
 
-- **MilkDrop**, created by **Ryan Geiss** for Winamp (Nullsoft).
-- **[projectM](https://github.com/projectM-visualizer/projectm)**, the open-source, MilkDrop-compatible engine, by the
-  projectM team and contributors (GNU LGPL 2.1).
-- **Presets**: the ["Cream of the Crop" pack](https://github.com/projectM-visualizer/presets-cream-of-the-crop), curated
-  and sorted by **Jason Fletcher (ISOSCELES)**, each the work of its own author, named in its file name. Seiðr won't ship
-  them, only download them from projectM's repository. Any author who would rather their work wasn't included can ask, and
-  Seiðr will stop using it.
+- **MilkDrop**, created by **Ryan Geiss** for Winamp (Nullsoft). Every preset is written for it.
+- **[projectM](https://github.com/projectM-visualizer/projectm)**, the open-source, MilkDrop-compatible engine that draws it,
+  by the projectM team and contributors. It ships unmodified as its own shared library (version 4.1.8), under the GNU LGPL
+  2.1. `build-aux/projectm-module.yml` says where its full source is and how it's built, so you can swap in your own build.
+- **Presets**: the ["Cream of the Crop" pack](https://github.com/projectM-visualizer/presets-cream-of-the-crop), about 9,800
+  of them, curated and sorted by **Jason Fletcher (ISOSCELES)**. Seiðr doesn't ship them: the first time you open the
+  visualiser, or sooner on a connection that isn't metered, it downloads the pack from projectM's own repository, about
+  36 MB, and checks every file. Each is the work of its author, named in its file name. Few were ever released under a
+  licence. Like projectM, we treat them as freely shared, and **any author who would rather their work wasn't included can
+  ask, and Seiðr will stop using it**.
 - **Textures**: the [MilkDrop texture pack](https://github.com/projectM-visualizer/presets-milkdrop-texture-pack) collected
-  by projectM, on the same terms.
+  by projectM, downloaded the same way. The same offer applies.
 
 Seiðr's smart playlist editor follows the one in [Feishin](https://github.com/jeffvli/feishin), by jeffvli and contributors.
 Thank you for showing how it should work. No Feishin code is used.

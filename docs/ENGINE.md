@@ -142,6 +142,17 @@ as it is now. The rules are `core::sync::edits`. The page's own list is never th
   timing with `examples/play.rs` against the throwaway server too. An hour of joins: `cargo test --release -- --ignored an_hour`.
 - Don't ask GStreamer 1.28 how long an appsink's queue is, or limit it by time: both go wrong, and the second waits for ever.
 
+## The visualiser
+
+`engine.vis` has what's chosen (per person), what the tuner's learned (per computer) and `pack`, the presets: downloaded, never shipped,
+and every file checked against `data/milkdrop/manifest.txt`. `crates/visualiser` draws on a thread and GL context of its own, as projectM
+only draws to framebuffer 0, and hands over textures. GTK's frame clock paces it.
+
+- **It must be let go of to stop.** The app keeps its `View` until the page leaves the window; a hidden one goes on drawing.
+- The mixer copies what it plays only while `sound.tap(true)`, and never waits: a block nobody's taken is dropped. `Ears` finds the part
+  that's being heard now.
+- What's learned about speed is forgotten when the graphics card or its driver changes.
+
 ## Plays, the sleep timer and controls from outside
 
 - `engine.scrobbles` counts what this computer plays, and writes each play down before sending it, so none is lost by quitting, being

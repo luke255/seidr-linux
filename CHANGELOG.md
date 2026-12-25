@@ -7,3 +7,4 @@ released.
 ## 0.1.0
 
 - The beginnings of Seiðr for Linux: a window, What's New and About. It can't sign in or play music yet.
+- The visualiser: thousands of MilkDrop presets that move with your music. It fills the window, and F11 the screen.
