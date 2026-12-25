@@ -1243,23 +1243,32 @@ CON-016	built	C1-connect	engine connect/tests.rs: kept beside the login by login
 CON-017	built	C1-connect	settled() waits; answered and dialled lines both go through it
 CON-018	built	C1-connect	engine connect/tests.rs for the fingerprint; the key is a secret under this id. Restart with a real keyring not tried
 CON-019	built	C1-connect	core vectors; wire.rs over TCP both ways between two apps. Not against a phone
+CON-019	checked	check-connect	Hostile device in the app: random bytes, a junk frame, a huge length, a flipped bit and a replayed op each close the line; the replayed one isn't done twice
 CON-020	built	C1-connect	core line tests; wire.rs reads through Opener
+CON-020	checked	check-connect	Hostile device in the app: random bytes, a junk frame, a huge length, a flipped bit and a replayed op each close the line; the replayed one isn't done twice
 CON-021	built	C1-connect	engine connect/tests.rs: own device, wrong account
 CON-022	built	C1-connect	engine connect/tests.rs and driver: same code both sides
 CON-023	built	C1-connect	engine connect/tests.rs who_may_play_here; shared queues are refused until C5
+CON-023	checked	check-connect	Same: signed in, a stranger's handshake is refused; another account and an old password hung up; signed out, the own-account one says "signed in or out"
 CON-024	blocked	C1-connect	Waiting for D4 (Bluetooth). Done: the handshake in core; wire.rs is TCP only
 CON-025	blocked	C1-connect	Waiting for C5 (shared queues). Done: Handshake::dial_share, connect.around() and public_key()
 CON-026	built	C1-connect	core Hello tests; sign_in checks KIDS, the prompt SIGN_IN_PROMPT. SESSION is for C2 to check
 CON-027	built	C1-connect	core messages vectors and fuzz
 CON-028	built	C1-connect	engine connect/tests.rs and synced: tell_mine sends each settings change, taken only over the own-account line. Android's Own note is C4's
 CON-066	built	C1-connect	engine connect/tests.rs one_thats_changed_its_key_is_asked_about
+CON-066	checked	check-connect	Pretend TV: trusted the first time; with another key, a code on screen, and after Cancel it had been sent only the hello
 CON-067	built	C1-connect	driver, two sessions on nd.py: both dialogs; the 120 s end in engine connect/tests.rs
+CON-067	checked	check-connect	Pretend TV: trusted the first time; with another key, a code on screen, and after Cancel it had been sent only the hello
 CON-068	built	C1-connect	connect::words; Unreachable, WrongAccount and HasChanged by Connect::why. The ones for playing are said by C2
 CON-069	built	C1-connect	driver, two sessions on nd.py: the plays are the sender's, the owner's queue is back after
+CON-069	checked	check-connect	Played for a stranger: heard, Disconnect pressed, sender told and the picker back
 CON-070	built	C1-connect	engine connect/tests.rs what_a_kid_sends_isnt_filtered_again
 CON-071	built	C1-connect	engine connect/tests.rs a_login_that_wont_do_stops_nothing
+CON-071	checked	check-connect	Wrong password from a pretend phone: "Wrong username or password", and the music playing went on
 CON-072	built	C1-connect	engine connect/tests.rs: resume refused, a guest refused; this account's own devices may still take over
+CON-072	checked	check-connect	Resuming another session: "Peer is playing on laptop now"; a second guest took over and the first was told; with guests off a stranger is refused
 CON-073	built	C1-connect	engine connect/tests.rs and driver: the first sender hears who took over
+CON-073	checked	check-connect	Resuming another session: "Peer is playing on laptop now"; a second guest took over and the first was told; with guests off a stranger is refused
 CON-074	built	C1-connect	engine connect/tests.rs and core queue/remote.rs tests
 CON-075	built	C1-connect	engine connect/tests.rs: next, previous and previous item by this queue's rules
 CON-076	built	C1-connect	engine connect/tests.rs and driver: the queue only when it changed, 5 s heartbeat, volume within 1 s
@@ -1269,8 +1278,10 @@ CON-079	built	C1-connect	volumeSteps is never sent: the system scales every outp
 CON-080	built	C1-connect	engine connect/tests.rs its_queue_ends_and_then_so_does_it; once is in the same code, its 1.5 s not tested
 CON-081	built	C1-connect	engine connect/tests.rs and driver
 CON-082	built	C1-connect	engine connect/tests.rs and driver: picker or first page after, no name left in the log's list
+CON-082	checked	check-connect	After visits no name, password or token of the visitor in the app's files or log; the person's queue is back, paused, once picked
 CON-083	built	C1-connect	driver: killed mid-session, it starts signed out with no queue. A play the server refuses wasn't tried
 CON-084	built	C1-connect	driver, two sessions on nd.py: the sender hears "laptop disconnected"
+CON-084	checked	check-connect	Played for a stranger: heard, Disconnect pressed, sender told and the picker back
 CON-085	built	C1-connect	driver, two sessions on nd.py: narrow, wide, queue over it, Back. Visualiser is phase D
 CON-086	built	C1-connect	driver: hue:140.0 is green, unknown is system colours as Android has it, none sent is the signed-out red
 CON-087	built	C1-connect	decision 10, driver: a notification with the window closed, which opens it
@@ -1283,7 +1294,9 @@ CON-093	built	C1-connect	5 s, 130 s, then keepalive; not waited out
 CON-094	built	C1-connect	decision 2: it listens for as long as the engine runs, which Run in background keeps with no window. Login start not tried here
 CON-095	built	C1-connect	stay_awake goes by the player, whoever it is for
 CON-096	built	C1-connect	driver, two sessions on nd.py: the switch, a visit over alice, her queue back
+CON-096	checked	check-connect	Let anyone play here off: strangers refused; on: played. At the picker a stranger may play whatever the switch says
 CON-097	built	C1-connect	engine connect/tests.rs; driver: played on from the picker, refused once somebody was in
+CON-097	checked	check-connect	Let anyone play here off: strangers refused; on: played. At the picker a stranger may play whatever the switch says
 CON-098	built	C1-connect	driver: pill, name and hint under the faces
 CON-099	built	C1-connect	driver, screenshot
 CON-100	built	C1-connect	driver: 360x720, text at 2, 1000x420, 1280x768
@@ -1298,12 +1311,18 @@ CON-108	built	C1-connect	driver, two sessions on nd.py
 CON-109	built	C1-connect	sign_in.rs filters cast; no speakers are found before D1
 CON-110	built	C1-connect	driver: alice or kid, and the text changes with the choice. The guest not tried
 CON-111	built	C1-connect	driver, two sessions on nd.py, end to end
+CON-111	checked	check-connect	To a pretend TV: Cancel at the code sent nothing; It matches sent the login of who was chosen, "TV one is signed in as zed"
 CON-112	built	C1-connect	driver, two sessions on nd.py: refused with Try again, then done
+CON-112	checked	check-connect	To a pretend TV: Cancel at the code sent nothing; It matches sent the login of who was chosen, "TV one is signed in as zed"
 CON-113	built	C1-connect	read: hello.version < 3 stops before SignIn; no old peer to try
 CON-114	built	C1-connect	driver, two sessions on nd.py: Escape refuses, Don't allow has the keyboard
+CON-114	checked	check-connect	A pretend sender's sign-in: names who and where, "a kid's account" for a kid, and <b> in a name is only text
 CON-115	built	C1-connect	engine connect/tests.rs signing_a_device_in
+CON-115	checked	check-connect	Don't allow says "Not allowed on laptop"; unanswered, "No one answered on laptop" after 20 s (version 3)
 CON-116	built	C1-connect	engine connect/tests.rs and driver; nothing kept unless the server takes it
+CON-116	checked	check-connect	Wrong password, allowed: the reason goes back and nothing is saved
 CON-117	built	C1-connect	be_signed_in refuses before asking while somebody is in; not over the own-account line
+CON-117	checked	check-connect	Signed in, with Let anyone play here on: refused with "laptop signed in", nothing asked; closed over the own-account handshake
 CON-118	built	C1-connect	engine connect/tests.rs: address, name and blank kidOf
 CON-119	built	C2-connect	Settings has one queue (C4) and Let other devices play here; driver
 CON-154	blocked	C1-connect	Waiting for D1 (Cast)
@@ -1425,6 +1444,7 @@ CON-043	built	C2-connect	engine connect/away_tests.rs; driver: plays on here at 
 CON-044	built	C2-connect	engine connect/away_tests.rs; engine kids/tests.rs a_kids_music_elsewhere_is_only_whats_approved; UpdateFirst under version 5, read
 CON-045	built	C2-connect	driver: the other screen takes the theme; hue and neutral as LIB-206
 CON-046	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent; kids/tests.rs
+CON-046	checked	check-connect	What a pretend TV was sent: a kid's mix of 30 arrived as the 2 approved songs; Alice's 200 as 198, both of Bad: Songs left out
 CON-047	built	C2-connect	engine connect/away_tests.rs what_may_not_play_here_isnt_sent
 CON-048	built	C2-connect	driver: MPRIS, Now Playing and the queue drive it; engine connect/away_tests.rs
 CON-049	built	C2-connect	engine remote.rs tests; 5 s, then what it last said
@@ -1447,6 +1467,7 @@ CON-065	blocked	C2-connect	Waiting for C5: there's nobody in a queue yet. Done: 
 CON-157	built	C2-connect	the timer pauses engine.queue's player; engine remote.rs tests
 CON-158	blocked	C2-connect	No visualiser yet: its button isn't there. Done: Player says a remote one isn't heard here
 CON-159	built	C2-connect	C1's: engine connect/tests.rs its owner's queue is back, paused, through the picker
+CON-159	checked	check-connect	After visits no name, password or token of the visitor in the app's files or log; the person's queue is back, paused, once picked
 CON-161	built	C2-connect	engine connect/away_tests.rs; engine connect/tests.rs its_queue_ends_and_then_so_does_it
 CON-162	built	C2-connect	engine connect/own_tests.rs sent_to_a_third_it_answers_and_is_shown_by_both; an older device not tried
 CON-165	built	C2-connect	engine connect/away_tests.rs cut off, then moved. Switching account redials too, once, for 5 s: Android loses that Release
