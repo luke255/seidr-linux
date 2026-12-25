@@ -971,7 +971,7 @@ SMT-102	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits
 SMT-103	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-104	built	B6-reports	reports/tests.rs out_of_reach_a_report_counts_and_waits (restart included) and a_bad_song_is_reported_kept_out_and_comes_back_fixed; driver on nd.py: reported song left the queue
 SMT-105	built	B6-reports	reports.rs: the block asks who is in use, and isn't for a visitor. Untested until C1 plays for one
-ACC-028	blocked	B7-settings	Fixed in 496006c, to be checked again. At the code page and the picker Ctrl+Right, L, N, comma do nothing now (the build before played and loved); after the PIN they work
+ACC-028	built	recheck	Fixed in 496006c
 ACC-136	checked	check-logins	As the kid over D-Bus: the desktop's search gave no album, playlist or song outside the lists; ActivateResult with an unapproved album's or alice's private playlist's id, and --play of five unapproved names, played and asked for nothing; Björn's Party played its approved songs only
 ACC-104	checked	check-logins	Changed Approved while every getPlaylist got a 500, then was cut in half: the kid's old rules stood for two minutes; the server well again, the new ones came within a minute
 ACC-108	checked	check-logins	Morning Mix downloaded as the kid: 2 files, the 2 approved. Un-approving one and approving another while the server failed changed nothing; once well, one file went and the other came
@@ -980,7 +980,7 @@ ACC-114	checked	check-logins	Home as the kid: own and shared playlists only, non
 ACC-100	checked	check-logins	Kid's saved lists cut in half on disk and the server refusing: Home empty of albums and songs, with the note; nothing played
 ACC-105	checked	check-logins	An unapproved song's id written into the kid's saved queue, restart with the server gone: not in the queue, Next silent
 ACC-101	checked	check-logins	alice to kid while every reply took 2.5 s and her Library was loading: ten looks over 6 s showed only the kid's own shelves
-ACC-018	blocked	B7-settings	Fixed in 3d6e12b, to be checked again. A Library page never went (its actions held it): now 27 switches round alice, kid, guest with no crash or critical
+ACC-018	built	recheck	Fixed in 3d6e12b
 ACC-125	checked	check-logins	The guest's Home: others' shared playlists under Playlists, filtered shelves, no Loved, Anthems, Hot, Starred or Shared
 ACC-124	checked	check-logins	As the guest: a song's menu has only the queue, album, artist and sleep timer; Ctrl+L says read-only, Ctrl+N, F2 and Ctrl+Shift+K do nothing; nothing written but the play
 ACC-171	checked	check-logins	Björn, a grown-up here with 25 songs queued, added by alice as her kid: no question, his queue came back with its one approved song, unapproved albums gone from Home
@@ -1179,9 +1179,9 @@ SYN-087	checked	check-files	Drive: Björn signed out while his pass hung: within
 ACC-005	checked	check-files	Drive: Björn signed out while his pass hung: within 3 s his 39 songs went, alice's 83 stayed and are right
 SYN-014	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
 ACC-010	checked	check-files	Drive: switched account in the middle of a slow pass: each kept their own claims, nothing mixed or deleted
-SYN-116	blocked	check-files	fixed in fbea5b1 and 6e6f750, to be checked again. Was: Drive: kill -9 between the two settings written as another folder is chosen (folders.rs set_roots): both then name the old folder, and at the next start move_one deletes every downloaded song as already copied
-SYN-169	blocked	check-files	fixed in 882e265, to be checked again. Was: Drive: Download off and on again while a pass waits for the server: once it's over it's off, and all its songs are deleted (mod.rs switch_off removes the source a second time)
-SYN-190	blocked	check-files	fixed in 725f0b3, to be checked again. Was: Drive: server loses most files, playlist's own time unmoved: any unforced pass withdraws the question, and Delete then does nothing (engine.rs: a waiting source counts as Unchanged)
+SYN-116	built	recheck	Fixed in fbea5b1 and 6e6f750
+SYN-169	built	recheck	Fixed in 882e265
+SYN-190	built	recheck	Fixed in 725f0b3
 SYN-131	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
 SYN-134	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
 SYN-135	checked	check-files	Drive: added a song that's there already (asked first); the page, listing and server agreed
@@ -1226,3 +1226,33 @@ SMT-139	checked	check-files	Drive: a folder made from Move to folder, then share
 SMT-140	checked	check-files	Drive: folder deleted, server gone before the names, kill -9: all five playlists kept, renamed at the next start
 SMT-141	checked	check-files	Drive: the only one in a shared folder deleted: folder went, Undo brought both. If another device had added one, the folder stays, but Undo makes a second folder beside it
 SYN-160	blocked	check-files	fixed in 3e29687, to be checked again. Was: Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
+ACC-018	checked	recheck	Drive: 13 switches round Björn, alice and kid, a page open in each of three tabs, on top of 10 or so others: no crash, no critical. After 5 minutes away, picking yourself still asks for the code
+ACC-028	checked	recheck	Drive: every shortcut in shortcuts.rs but close and quit at the code page and the picker after a restart, and at the code page after 5 min 20 s minimised with music on: only the menu, the shortcuts list and Back did anything; music, loves, settings and requests unmoved. After the PIN they work
+SYN-116	checked	recheck	Drive: 16 real kill -9 at choosing and moving, both ways between two disks, from as the folder's made to half-way through the songs: 200 of 200 songs there each time, and all moved after the restart. A disk too small not tried
+SYN-169	checked	recheck	Drive: Download off and on again while a pass waited, with a slow and with a hung server: on afterwards, 200 of 200 kept. Off and left off: all gone
+SYN-190	checked	recheck	Drive: 167 of 200 gone from the server, the playlist's time unmoved: the question outlived another list's change and two restarts, Delete then deleted 167. Keep kept them, and it went by itself once the music was back
+ACC-137	checked	recheck	Drive: alice had no list until she chose a colour; then Profile public, Settings private
+ACC-138	checked	recheck	Drive: written back as Android's SyncedRules writes it, nulls and earlier versions too; read with Björn's
+ACC-139	checked	recheck	Drive, two apps: one offline changing colour and Advanced, the other colour: newest colour won, Advanced kept, each way round. Same setting at the same moment three times: both agreed
+ACC-141	checked	recheck	Drive: Björn's and alice's fresh sign-ins took the server's, wrote nothing
+ACC-142	checked	recheck	Drive: a_setting_from_the_future and a nested one outlived every change, bad listing, sign-out and merge
+ACC-143	checked	recheck	Drive: v 2 with a changed setting here: comment the same to the byte, nothing taken
+ACC-144	checked	recheck	Drive: comment cut to 40 characters: put right from the copy here. First line damaged, second whole: the second used
+ACC-145	checked	recheck	Drive: getPlaylists 503, half a reply, cut, empty, without comments, and the server off: nothing lost, sent once it was back (up to half a minute). An empty listing makes a second Profile, as Android does
+ACC-147	checked	recheck	Drive: two apps, each other's changes within seconds
+ACC-148	checked	recheck	Drive: a second Seidr: Settings by hand: in the oldest, extra deleted. An extra Profile stays
+ACC-149	checked	recheck	Drive: library_grid "yes" and playlists_sort 5: nothing changed here, no crash; as Android, the next write puts this device's in their place
+ACC-150	checked	recheck	Drive: both ways between two apps, and Björn's never to alice when switching in the middle of a write
+ACC-151	checked	recheck	Drive: on, lime stayed here; off, violet again
+ACC-152	checked	recheck	Drive: Björn's picture saved, switched to alice in the middle: his only, his colour kept; then hers
+ACC-153	checked	recheck	Drive: both ways
+ACC-155	checked	recheck	Drive: both ways
+ACC-156	checked	recheck	Drive: both ways
+ACC-157	checked	recheck	Drive: both ways
+ACC-158	checked	recheck	Drive: both ways
+ACC-159	checked	recheck	Drive: both ways
+ACC-160	checked	recheck	Drive: both ways
+ACC-161	checked	recheck	Drive: both ways
+ACC-162	checked	recheck	Drive: both ways
+ACC-164	checked	recheck	Drive: both ways, one playlist
+ACC-169	checked	recheck	Drive: signed out in the middle of a write and with one never sent: server's lists whole, and back on signing in. A write under way at sign-out leaves a few of their settings on this computer
