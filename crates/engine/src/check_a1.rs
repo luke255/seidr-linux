@@ -626,7 +626,9 @@ async fn every_request_is_signed_under_the_path() {
         assert!(
             all.iter().all(|a| ["/rest/", "/api/", "/auth/login"]
                 .iter()
-                .any(|p| a.target.starts_with(&format!("{base}{p}"))))
+                .any(|p| a.target.starts_with(&format!("{base}{p}")))),
+            "{base}: {:?}",
+            all.iter().map(|a| a.target.split('?').next()).collect::<Vec<_>>()
         );
         for a in &subsonic {
             let salt = a.field("s").unwrap();

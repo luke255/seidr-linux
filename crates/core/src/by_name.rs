@@ -83,12 +83,14 @@ mod tests {
     }
 
     fn result(albums: &[&str], songs: &[&str], artists: &[&str]) -> SearchResult {
-        let mut r = SearchResult::default();
-        r.album =
-            albums.iter().map(|n| Album { id: format!("al-{n}"), name: (*n).into(), ..Album::default() }).collect();
-        r.song = songs.iter().map(|n| Song { id: (*n).into(), title: (*n).into(), ..Song::default() }).collect();
-        r.artist = artists.iter().map(|n| Artist { name: (*n).into(), ..Artist::default() }).collect();
-        r
+        let album = |n: &&str| Album { id: format!("al-{n}"), name: (*n).into(), ..Album::default() };
+        let song = |n: &&str| Song { id: (*n).into(), title: (*n).into(), ..Song::default() };
+        let artist = |n: &&str| Artist { name: (*n).into(), ..Artist::default() };
+        SearchResult {
+            album: albums.iter().map(album).collect(),
+            song: songs.iter().map(song).collect(),
+            artist: artists.iter().map(artist).collect(),
+        }
     }
 
     #[test]

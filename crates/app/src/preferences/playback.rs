@@ -9,12 +9,13 @@ use seidr_engine::Engine;
 use seidr_i18n::tr;
 
 use super::{Part, Preferences, Shown, switch};
-use crate::backend;
+use crate::{backend, outside};
 
 pub fn fill(preferences: &Preferences) {
     let Ok(engine) = backend::engine() else { return };
     preferences.add(Part::Playback, &even_out(&engine), Shown::Advanced);
     preferences.add(Part::Playback, &save_data(&engine), Shown::Advanced);
+    preferences.add(Part::Playback, &in_background(&engine), Shown::Advanced);
     let others = switch(tr!(settings_pause_others), tr!(settings_pause_others_hint), "media-playback-pause-symbolic");
     others.set_active(engine.sound.pauses_for_others());
     let engine = Rc::downgrade(&engine);
@@ -107,5 +108,32 @@ fn save_data(engine: &Rc<Engine>) -> adw::SwitchRow {
             }
         }
     });
+    row
+}
+
+fn in_background(engine: &Rc<Engine>) -> adw::SwitchRow {
+    let title = tr!(settings_plays_in_background);
+    let row = switch(title, tr!(settings_plays_in_background_hint), "window-close-symbolic");
+    row.set_active(outside::carries_on(engine));
+    let weak = Rc::downgrade(engine);
+    row.connect_active_notify(move |row| {
+        with(&weak, |e| {
+            if let Some(app) = gtk::gio::Application::default().and_downcast::<adw::Application>() {
+                outside::set_carries_on(&app, e, row.is_active());
+            }
+        });
+    });
+    // Why closing the window stops the music all the same, until it's been allowed.
+    if !outside::can_carry_on(engine) {
+        row.set_subtitle(tr!(settings_background_refused));
+        let (weak, engine) = (row.downgrade(), engine.clone());
+        glib::spawn_future_local(async move {
+            if outside::ask_again(&engine).await
+                && let Some(row) = weak.upgrade()
+            {
+                row.set_subtitle(tr!(settings_plays_in_background_hint));
+            }
+        });
+    }
     row
 }

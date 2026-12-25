@@ -187,8 +187,8 @@ async fn a_no_from_the_server_drops_a_play_only_at_the_next_sync_and_only_if_its
     until("the one it won't have goes", || unsent(&e) == 1).await;
     // The password's been changed on the server: nothing's lost.
     s.answer(|a| if a.what() == "scrobble" { Answer::refused(40, "wrong password") } else { fine(a) });
-    e.scrobbles.log(&client, "later", 9);
     let before = sent(&s).len();
+    e.scrobbles.log(&client, "later", 9);
     e.bus.sync(SyncAsk::All);
     until("asked again", || sent(&s).len() >= before + 2).await;
     assert_eq!(unsent(&e), 2);

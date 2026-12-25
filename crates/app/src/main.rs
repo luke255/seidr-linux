@@ -5,6 +5,7 @@
 
 mod about;
 mod accounts;
+mod app;
 mod backend;
 mod banner;
 mod browse;
@@ -12,6 +13,7 @@ mod config;
 #[cfg(feature = "gallery")]
 mod gallery;
 mod nav;
+mod outside;
 mod page;
 #[cfg_attr(feature = "gallery", allow(dead_code))]
 mod player;
@@ -42,11 +44,10 @@ fn main() -> glib::ExitCode {
     }
     glib::set_application_name(config::NAME);
 
-    // The same resource path for both ids: left alone it would follow the id.
-    let app = adw::Application::builder().application_id(config::APP_ID).resource_base_path(config::RESOURCES).build();
+    let app: adw::Application = app::App::new().upcast();
+    outside::handle_options(&app);
     app.connect_startup(|app| {
-        backend::start();
-        backend::stay_awake(app);
+        backend::start(app);
         app.add_action_entries([
             gio::ActionEntry::builder("quit").activate(|app: &adw::Application, _, _| app.quit()).build(),
             // For notifications: they open the window if it's closed.
@@ -83,6 +84,7 @@ fn show(app: &adw::Application) -> Window {
     let window = app.windows().into_iter().find_map(|w| w.downcast::<Window>().ok()).unwrap_or_else(|| {
         let window = Window::new(app);
         backend::follow(&window);
+        outside::attend(&window);
         #[cfg(not(feature = "gallery"))]
         {
             backend::attend(&window);

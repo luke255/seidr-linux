@@ -40,7 +40,7 @@ mod tests;
 
 pub use engine::{Dirs, Engine, Pace, Setup, StartError};
 pub use task::{Task, Worker};
-pub use tokio::sync::watch;
+pub use tokio::sync::{broadcast, watch};
 
 use std::pin::Pin;
 

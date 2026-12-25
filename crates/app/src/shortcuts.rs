@@ -37,7 +37,15 @@ const SECTIONS: &[(Msg, &[Shortcut])] = &[
             Shortcut { title: msg::shortcuts_quit, keys: &["<Control>q"], does: Action("app.quit") },
         ],
     ),
-    (msg::shortcuts_playback, &[Shortcut { title: msg::shortcuts_play_pause, keys: &["space"], does: Elsewhere }]),
+    (
+        msg::shortcuts_playback,
+        &[
+            Shortcut { title: msg::shortcuts_play_pause, keys: &["space"], does: Elsewhere },
+            Shortcut { title: msg::player_previous, keys: &["<Control>Left"], does: Elsewhere },
+            Shortcut { title: msg::player_next, keys: &["<Control>Right"], does: Elsewhere },
+            Shortcut { title: msg::menu_love, keys: &["<Control>l"], does: Action("app.love") },
+        ],
+    ),
     (
         msg::shortcuts_go_to,
         &[
@@ -79,6 +87,8 @@ fn there(window: &Window, shortcut: &Shortcut) -> bool {
     let name = match shortcut.does {
         Action(name) => name,
         Elsewhere if shortcut.keys == ["space"] => "win.play-pause",
+        Elsewhere if shortcut.keys == ["<Control>Left"] => "win.previous",
+        Elsewhere if shortcut.keys == ["<Control>Right"] => "win.next",
         Elsewhere => return true,
     };
     match name.split("::").next().and_then(|name| name.split_once('.')) {

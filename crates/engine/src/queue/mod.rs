@@ -60,6 +60,7 @@ pub struct Queue {
     inside: Mutex<Inside>,
     shown: watch::Sender<Shown>,
     player: watch::Sender<Arc<dyn Player>>,
+    news: broadcast::Sender<News>,
     /// Asked what's downloaded, and what's allowed.
     sound: Arc<Sound>,
     status: Arc<ServerStatus>,
@@ -122,6 +123,7 @@ impl Queue {
             inside: Mutex::new(inside),
             shown: watch::Sender::default(),
             player: watch::Sender::new(sound.clone()),
+            news: broadcast::Sender::new(64),
             sound,
             status,
             clients,
@@ -147,7 +149,9 @@ impl Queue {
                     tokio::select! {
                         new = players.changed() => if new.is_err() { return } else { break },
                         is = now.changed() => if is.is_err() { break },
-                        n = news.recv() => match n {
+                        n = news.recv() => match n.inspect(|n| {
+                            me.upgrade().inspect(|m| drop(m.news.send(n.clone())));
+                        }) {
                             Err(broadcast::error::RecvError::Closed) => break,
                             Ok(News::Started { .. } | News::Failed { .. } | News::GaveUp) | Err(_) => {
                                 me.upgrade().inspect(|m| lock(&m.inside).going = None);
@@ -181,8 +185,13 @@ impl Queue {
         self.player.borrow().clone()
     }
 
+    /// What the player has to say, whichever it is by then.
+    pub fn news(&self) -> broadcast::Receiver<News> {
+        self.news.subscribe()
+    }
+
     /// The same, as it changes.
-    pub fn players(&self) -> watch::Receiver<Arc<dyn Player>> {
+    pub(crate) fn players(&self) -> watch::Receiver<Arc<dyn Player>> {
         self.player.subscribe()
     }
 
