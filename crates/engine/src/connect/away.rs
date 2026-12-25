@@ -440,12 +440,12 @@ impl Connect {
     // -- the line
 
     /// Where a device is now, as far as anybody knows. Playing for someone, nobody's signed in there, so it's called as a
-    /// stranger's.
+    /// stranger's, if there's a key to know it by. An own one whose key isn't known yet has to show it knows the account.
     fn whereabouts(&self, peer: &Peer) -> Peer {
         let found = lock(&self.found);
         let now = found.values().find_map(|(f, s)| Some(reachable(f.nearby(&self.id).filter(|p| p.id == peer.id)?, s)));
         let now = now.unwrap_or_else(|| peer.clone());
-        Peer { guest: true, name: peer.name.clone(), ..now }
+        Peer { guest: self.known_key(peer).is_some(), name: peer.name.clone(), ..now }
     }
 
     /// Connects to `peer` to play there as `session`. `resume`: it's playing it already, and nothing's asked of anybody.
@@ -483,10 +483,18 @@ impl Connect {
             return failed(Say::LostConnection { device: device() });
         }
         let (tx, first) = oneshot::channel();
+        let own = line.own;
         let link = self.link_to(peer.clone(), session, line, tx);
         let answer = tokio::time::timeout(FIRST_STATE, first).await;
         match answer {
-            Ok(Ok(Ok(()))) => Opened::Yes(link),
+            Ok(Ok(Ok(()))) => {
+                if let Some(at) = own {
+                    let (me, link) = (self.clone(), link.clone());
+                    let learn = async move { me.learn_key(&link.peer, at, || !link.is_gone()).await };
+                    self.p.work.spawn(learn).detach();
+                }
+                Opened::Yes(link)
+            }
             Ok(Ok(Err(why))) => {
                 link.hang_up();
                 Opened::Over(why)

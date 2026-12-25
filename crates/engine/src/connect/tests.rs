@@ -68,6 +68,12 @@ fn started(name: &str, dir: Arc<tempfile::TempDir>, keys: Arc<FakeKeys>) -> Devi
 }
 
 impl Device {
+    /// Another device that says it's `other`: anybody near can read its id.
+    pub async fn poses_as(self, other: &Device) -> Device {
+        self.prefs.set(Store::Device, ID, Some(other.connect.id()));
+        self.restarts("poser").await
+    }
+
     /// Seiðr's quit there, and started again.
     pub async fn restarts(self, name: &str) -> Device {
         let Device { e, dir, keys, .. } = self;
@@ -101,8 +107,16 @@ impl Device {
             .await;
     }
 
-    /// `other`, as this one sees it.
+    /// `other`, as this one sees it, having had its key compared before.
     pub async fn sees(&self, other: &Device) -> Peer {
+        let peer = self.finds(other).await;
+        let key = keys::fingerprint(other.connect.identity().await.public());
+        self.prefs.set(Store::Device, &Connect::host_key_name(&peer), Some(&key));
+        peer
+    }
+
+    /// `other`, as this one sees it, never met before.
+    pub async fn finds(&self, other: &Device) -> Peer {
         self.ready().await;
         other.ready().await;
         self.connect.meet(&other.connect);
@@ -462,7 +476,7 @@ async fn one_thats_changed_its_key_is_asked_about() {
     assert!(a.connect.dial(&peer, false, None, false).await.expect("reached").is_some());
     a.prefs.set(Store::Device, &Connect::host_key_name(&peer), Some("something else"));
     let e = a.connect.dial(&peer, false, None, false).await.err().expect("refused");
-    assert!(matches!(e, Trouble::KeyChanged), "{e:?}");
+    assert!(matches!(e, Trouble::KeyUnknown), "{e:?}");
     let mut check = a.connect.check();
     let yes = async {
         let check = check.wait_for(Option::is_some).await.expect("asked").clone().expect("asked");

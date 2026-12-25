@@ -239,3 +239,74 @@ async fn what_may_not_play_here_isnt_sent() {
     assert_eq!(a.connect.checked(set("yy", 0, 0)), None);
     assert_eq!(a.connect.checked(RemoteOp::Add { index: 0, entries: vec![entry("y")] }), None);
 }
+
+/// The key `a` knows `peer` by.
+fn key_of(a: &Device, peer: &Peer) -> Option<String> {
+    a.prefs.get(Store::Device, &Connect::host_key_name(peer))
+}
+
+/// Says whether the next code matches.
+async fn compares(a: &Device, yes: bool) {
+    until("asked", || a.connect.check().borrow().is_some()).await;
+    a.connect.check().borrow().as_ref().expect("asked").answer.give(yes);
+}
+
+// CON-164
+#[tokio::test(flavor = "multi_thread")]
+async fn one_that_poses_as_her_own_device_is_sent_nothing() {
+    let server = Server::start(long).await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    b.sign_in(&server.url(), "ann").await;
+    let peer = a.finds(&b).await;
+    assert!(!peer.guest && key_of(&a, &peer).is_none());
+    assert!(a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
+    // Nothing's asked: it has shown it knows the account.
+    assert_eq!(a.connect.play_on(Some(peer.clone())).await, Moved::Done);
+    agree("there", &a, &b).await;
+    until("its key's known", || key_of(&a, &peer).is_some()).await;
+    let known = key_of(&a, &peer);
+    let poser = device("poser").poses_as(&b).await;
+    poser.ready().await;
+    for met in [true, false] {
+        if !met {
+            a.prefs.set(Store::Device, &Connect::host_key_name(&peer), None);
+        }
+        a.connect.meet(&poser.connect);
+        a.connect.cut_off();
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        assert!(poser.connect.visit().borrow().is_none() && a.connect.plays_on().borrow().is_some());
+        // The real one again, with nobody asked.
+        a.connect.meet(&b.connect);
+        a.connect.look(true);
+        a.queue.next();
+        agree("driven again", &a, &b).await;
+        assert!(a.connect.check().borrow().is_none());
+        a.connect.look(false);
+    }
+    // Nor when it's picked, unless somebody says its code is right.
+    a.prefs.set(Store::Device, &Connect::host_key_name(&peer), known.as_deref());
+    assert_eq!(a.connect.play_on(None).await, Moved::Done);
+    let posing = a.finds(&poser).await;
+    let (moved, ()) = tokio::join!(a.connect.play_on(Some(posing)), compares(&a, false));
+    assert_eq!(moved, Moved::Not(None));
+    assert!(poser.connect.visit().borrow().is_none() && key_of(&a, &peer) == known);
+}
+
+// CON-066
+#[tokio::test(flavor = "multi_thread")]
+async fn a_strangers_device_is_asked_about_once() {
+    let server = Server::start(long).await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = a.finds(&b).await;
+    assert!(a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
+    for yes in [false, true] {
+        let (moved, ()) = tokio::join!(a.connect.play_on(Some(peer.clone())), compares(&a, yes));
+        assert_eq!((moved, key_of(&a, &peer).is_some()), (if yes { Moved::Done } else { Moved::Not(None) }, yes));
+        assert_eq!(b.connect.visit().borrow().is_some(), yes);
+    }
+    assert_eq!(a.connect.play_on(None).await, Moved::Done);
+    b.left().await;
+    assert_eq!(a.connect.play_on(Some(peer)).await, Moved::Done);
+}
