@@ -192,6 +192,13 @@ A server on this computer is there whatever the network says. The player reports
 queue each fill in the methods they care about. While the window's seen, `Listing` is also fetched every minute, and says what
 changed. `listed` and `seen` are for playlist history: only what the server itself said, and never a visitor's.
 
+## Listening now
+
+`engine.listening` tells the others on the server what this device plays (the person's `Seidr: Listening` list, then the server's own
+now playing), and says who else is listening: `others()`, only while something on screen holds `look()` and the window's seen.
+Songs in it are already as a kid may see them. `private()` is none for
+whoever has no say. Closing says "stopped" and waits up to 2 s for it, also on SIGTERM (`told_to_stop`).
+
 ## Files
 
 `Dirs` is given by the app (the XDG folders plus the app id), so tests use a temporary one.

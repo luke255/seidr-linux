@@ -176,7 +176,9 @@ async fn without_rules_a_kid_sees_nothing() {
     assert_eq!(l.album("al-ok").await.map(|_| ()), Err(Error::Hidden));
     assert_eq!(l.artist("ar-ok").await.map(|_| ()), Err(Error::Hidden));
     assert_eq!(l.song("ok").await.map(|_| ()), Err(Error::Hidden));
-    assert_eq!(l.heard("ok").await.expect("somebody's playing it").title, HIDDEN_TITLE);
+    let client = l.client().expect("signed in");
+    let theirs = client.screens.song("ok").await.expect("the server has it").into_inner();
+    assert_eq!(l.as_heard(client.who(), &theirs).title, HIDDEN_TITLE, "somebody's playing it");
     assert_eq!(l.cover("mf-ok", 300).await, Err(Error::Hidden));
     assert_eq!(l.lyrics("ok", "", "").await, Ok(None));
     assert!(l.playlist("One").await.expect("its name shows").entry.is_empty());

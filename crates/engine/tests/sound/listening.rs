@@ -184,7 +184,13 @@ async fn it_stops_for_whoever_leaves_quits_or_comes_back_online() {
     e.queue.pause();
     until("noticed", || !e.status.online()).await;
     s.up().await;
-    until("told once it's back", || state(&there, "ann") == is("pause", LONG)).await;
+    // Half a minute at worst: a server that fails once more just after it's back is only counted as back again then.
+    let told = async {
+        while state(&there, "ann") != is("pause", LONG) {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(40), told).await.expect("told once it's back");
     sign_in(&e, &s, "bob").await;
     until("ann's stopped", || state(&there, "ann") == is(STOP, "")).await;
     assert_eq!(says(&there, "bob"), None);

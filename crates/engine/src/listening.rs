@@ -539,7 +539,8 @@ impl Listening {
             if server.has_changed().is_ok_and(|c| c) {
                 unknown.clear();
             }
-            let playing = Some(server.borrow_and_update().clone()).filter(|_| online).unwrap_or_default();
+            let heard = server.borrow_and_update().clone();
+            let playing = if online { heard } else { Default::default() };
             let lists = listed.map(|l| l.playlists).unwrap_or_default();
             let me = Some(who.login.username.as_str());
             let mut now = Others {
