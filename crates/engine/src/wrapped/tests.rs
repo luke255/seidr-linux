@@ -207,8 +207,14 @@ impl Bench {
 
     fn device_of(&self, who: Who) -> Device {
         let now = self.now.clone();
+        let db = crate::db::Db::in_memory().expect("a database");
+        // Whoever's signed in; the guest is too.
+        if let Some(id) = who.id() {
+            let sql = "INSERT INTO account (id, pool, url, username, guest, locked, last_used) VALUES (?, '', '', '', 0, 0, 0)";
+            db.with(|c| c.execute(sql, [id.id()])).expect("an account");
+        }
         let maker = Maker {
-            prefs: crate::db::Prefs::new(crate::db::Db::in_memory().expect("a database")),
+            prefs: crate::db::Prefs::new(db),
             draw: Some(Arc::new(|year| Box::pin(async move { Some(format!("cover {year}\r\n").into_bytes()) }))),
             now: Box::new(move || now.load(SeqCst)),
             zone: Box::new(|| TimeZone::UTC),
@@ -436,4 +442,18 @@ async fn every_one_without_a_picture_gets_its_years_once() {
 fn a_new_ones_fields() {
     let fields = making::unfinished(2026, "Björn");
     assert_eq!(json!(fields), json!({"name": "Seidr: Wrapped! 2026 (Björn)", "comment": UNFINISHED, "public": false}));
+}
+
+#[tokio::test]
+async fn nothing_is_noted_for_whoever_has_signed_out() {
+    let b = Bench::new().await;
+    let device = b.device();
+    let id = device.1.who().id().expect("alice").clone();
+    let noted = || device.0.recall(super::MAKING, &id);
+    device.0.note(&id, 2026, super::Verdict::Trying);
+    assert!(noted().is_some());
+    let gone = "DELETE FROM pref; DELETE FROM account;";
+    device.0.prefs.db.with(|c| c.execute_batch(gone)).expect("signed out");
+    device.0.note(&id, 2026, super::Verdict::Trying);
+    assert!(noted().is_none());
 }

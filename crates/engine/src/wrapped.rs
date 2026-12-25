@@ -103,7 +103,7 @@ impl Maker {
 
     fn note(&self, id: &AccountId, year: i16, verdict: Verdict) {
         let text = format!("{year} {} {}", verdict.write(), (self.now)());
-        self.prefs.set(Store::Device, &own_by_id(MAKING, id), Some(&text));
+        self.prefs.set_theirs(MAKING, id, &text);
     }
 
     /// Looks after `client`'s own, making it if it's time. True when the server's playlists changed. `name` is them as
@@ -249,7 +249,7 @@ impl Maker {
         let mut done: Vec<String> = words.map(str::to_owned).collect();
         let note = |done: &[String]| {
             let words: Vec<_> = std::iter::once((self.now)().to_string()).chain(done.iter().cloned()).collect();
-            self.prefs.set(Store::Device, &own_by_id(COVERS, id), Some(&words.join(" ")));
+            self.prefs.set_theirs(COVERS, id, &words.join(" "));
         };
         note(&done);
 

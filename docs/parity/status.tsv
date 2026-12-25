@@ -27,7 +27,7 @@ SET-150	built	F1-skeleton	f1/9-ack.png: About > Acknowledgements names Feishin a
 SET-150	checked	check-F1	Installed Flatpak, About > Acknowledgements, at 360 px: Feishin by jeffvli and pychromecast by Paulus Schoutsen, under 'Learned from, with none of their code used'. README's Credits names both and says the same
 SET-151	blocked	F1-skeleton	CI has never run: there's no remote (DECISIONS #1). Done: .github/workflows/check.yml, actions pinned by hash; scripts/hooks/pre-push stopped a failing test when run directly; scripts/check.sh includes tools/i18n/check.sh, not tried here with a translation missing
 SET-152	blocked	F1-skeleton	Publishing waits for DECISIONS #1, and scripts/release.sh refuses while it's open. Done, tried in a scratch copy: refuses a dirty tree, another branch, a version below a tagged beta, no entries, no date, list not reviewed; with all met it tags locally and never pushes
-SET-145	blocked	check-F1	Had no line in this file. No `demo` cargo feature or id exists; what it would fix in place (position, devices, shuffle) isn't built yet
+SET-145	built	D3-wrapped	two runs on fresh servers gave the same picture but for Navidrome's own mosaics; the normal build has none of it (cfg)
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
 LIB-203	built	B7-settings	All 18, per person, Red when signed out; followed another device both ways in the drive
 LIB-204	built	A2-accounts	GNOME's accent to green and back in the app itself (driver)
@@ -102,13 +102,13 @@ SET-142	built	A1-client	core address.rs, with OlderAndroidTest's ten cases
 LIB-049	blocked	A2-accounts	Waiting for B3's picker. Done: every list and search goes by library.playlists()
 LIB-050	built	B6-kids	As ACC-095, SET-052 and SET-055; library/tests.rs
 LIB-049	built	B34-playlists	library.playlists() feeds lists, search and edit/picker.rs; core shelf.rs tests
-LIB-051	blocked	A1-library	Waiting for A5 and D3 (Past years). Done: library.playlists(), wrapped() and the short name on its page; shelf.rs this_years_wrapped_shows_until_february
+LIB-051	built	D3-wrapped	Past years and the drawn covers seen
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
 LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	blocked	A1-library	The button is A5's. Done: library.can_star_playlists; library/tests.rs a_server_that_isnt_navidrome_cant_star_playlists
 LIB-064	built	B34-playlists	library/tests.rs built_in_playlists; stock_source.rs tests; core stock.rs
-LIB-051	blocked	A2-accounts	Waiting for D3 (Past years). Done: the lists and the short name on its page
+LIB-051	built	D3-wrapped	Past years and the drawn covers seen
 LIB-053	built	B6-kids	engine kids/tests.rs and library/tests.rs; driver on nd.py: as kid and guest on Home, Library, Search, a playlist and the queue. The logins are open now
 LIB-054	built	B6-kids	As ACC-115 and ACC-116
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
@@ -378,7 +378,7 @@ LIB-091	built	A5-pages	See all on Home opened Library's Playlists in Recent orde
 LIB-107	built	A5-pages	F5 on a page asked the server again (nd.py requests)
 LIB-108	built	A5-pages	signed in to nd.py: Offline in the side bar, and under the title when narrow
 LIB-109	built	A5-pages	driver on nd.py as alice: back, star, and the title only once the big one has scrolled away; no ⋮ until something's in it (B2, B3, D3)
-LIB-110	blocked	C3-listening	Waiting for D3 (the banner). Done: the other rows in order, Listening now too, empty ones left out
+LIB-110	built	D3-wrapped	the banner seen over the rows, gone once watched
 LIB-111	built	A5-pages	driver on nd.py as alice: See all and two arrows; none on Starred and Past years
 LIB-112	built	B34-playlists	core sort.rs tests; all four seen in place in Library
 LIB-113	built	B34-playlists	core sort.rs tests; all four seen in place in Library
@@ -388,7 +388,7 @@ LIB-116	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists 
 LIB-117	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-118	built	C3-listening	driver: cards, click and right click as SHR-037 to SHR-045. One for everybody sharing a queue is core's (cards), seen once C5 makes one
 LIB-119	blocked	C3-listening	Jobs C5 (joining) and D4 (Bluetooth). The row's title is shelf::around in listening/row.rs
-LIB-120	blocked	A5-pages	Waiting for D3 (the banner). Done: Past years, seen with Wrapped! 2025
+LIB-120	built	D3-wrapped	the banner and Past years both seen
 LIB-121	built	A5-pages	driver on nd.py as alice: server refused and offline: the note is on top and rows keep what they had. A starred playlist is missing after an offline restart (the engine doesn't keep playlist stars)
 LIB-122	built	B6-kids	As ACC-116
 LIB-123	built	A5-pages	driver on nd.py as alice: a playlist made on the server came without F5; one just played moved to the front
@@ -412,8 +412,8 @@ LIB-145	built	A5-pages	core searches_are_kept_newest_first_and_once; 'ha' came b
 LIB-146	built	A5-pages	driver on nd.py as alice: No results for "zzz"; offline says Couldn't reach the server, with Try again
 LIB-147	built	A5-pages	driver on nd.py as alice: beside at 1280, above at 360, and at 200 % text
 LIB-148	built	A6-player	driver: Play and Shuffle open Now Playing
-LIB-151	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
-LIB-152	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
+LIB-151	built	D3-wrapped	Share as picture's top songs seen
+LIB-152	built	D3-wrapped	Share as picture's top songs seen
 LIB-153	built	B34-playlists	A2's entry in the menus of songs, albums, playlists and artists; framing.rs
 LIB-154	built	A5-pages	nothing with no entries: no page has a ⋮ yet, a locked song has none
 LIB-155	built	A5-pages	driver on nd.py as alice: a mosaic over everything, Escape closes; fades (sheets.rs), 1600 px copy after the 600. 24 px round it, seen on Harbour Lights
@@ -439,7 +439,7 @@ LIB-177	built	B34-playlists	edit/mod.rs copy; tests/navidrome.rs changes_playlis
 LIB-178	built	B34-playlists	edit/picture.rs; driven
 LIB-179	built	B5-smart	playlist.rs offer, app history.rs; driven
 LIB-180	built	B5-smart	playlist.rs offer, smart/mod.rs; driven
-LIB-181	blocked	A5-pages	Waiting for D3. Done: no star, ranked order, short name
+LIB-181	built	D3-wrapped	its page seen: ranked, no star, short name
 LIB-182	built	A5-pages	driver on nd.py as alice: three songs added elsewhere to an open playlist: 33 songs, in place. A rename alone sends no event from Navidrome: it comes with the next look
 LIB-183	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-184	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
@@ -587,7 +587,7 @@ ACC-004	built	B2-downloads	refresh after each pass, seen in the server's log
 ACC-005	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 ACC-006	built	B2-downloads	downloads compared through Theirs::downloads; a second address not driven
 ACC-007	built	B2-downloads	folders.rs, music/<pool>/; a second server not driven
-ACC-009	blocked	C1-connect	Waiting for D3. Done: Connect, the hook, live events, lists, queue, sync, lyrics timing, kids' rules, clean mode, reports, settings
+ACC-009	built	D3-wrapped	engine wrapped tests: a guest makes nothing, only the user's own is touched
 ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
 ACC-010	built	B34-playlists	editor/tests.rs: edits stay with the account that made them; passes and downloads too
 ACC-033	built	C1-connect	driver: Connect's key and the login both gone after signing out; the rest by B2 and B7, driven
@@ -618,7 +618,7 @@ SET-081	built	A2-accounts	certificate offer and link wait for any open question 
 SET-084	built	B2-downloads	seen: Home at once with the server refusing
 SET-086	blocked	C1-connect	Waiting for C5 (shared queues). Done: discovery and live events stop, music, sync and downloads go on
 SET-098	built	B2-downloads	Covers::set_saved: beside downloads first; driven offline
-SET-101	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: own kids' lists, reports, name, settings and picture
+SET-101	built	D3-wrapped	Wrapped! follows whose it is: engine and core wrapped tests
 SET-102	built	B2-downloads	a burst is one ask, and passes follow it; engine tests.rs everything_changed
 SET-128	built	B2-downloads	i18n check: every string in 25 languages
 SET-136	built	B2-downloads	notifications and portal reason go through tr!; seen in English only
@@ -682,13 +682,13 @@ SYN-064	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_k
 SYN-065	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 SYN-066	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-067	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
-SYN-068	blocked	B6-kids	Waiting for D3 (Wrapped!). Done: edits first, plays, lyrics timing, engine, downloads, kids' lists and reports, retry
+SYN-068	built	D3-wrapped	makes Wrapped! after sync: engine wrapped tests, and seen on nd.py
 SYN-079	blocked	B2-downloads	Waiting for A2 (certificates), which asks with bus.sync(SyncAsk::All)
 SYN-079	built	A2-accounts	a change of certificate calls bus.sync(SyncAsk::All); client_cert/tests.rs
 SYN-080	built	B2-downloads	library.rs refresh asks for a pass; not pressed
 SYN-081	built	B2-downloads	Dropped: no such permission on Linux
 SYN-082	built	B2-downloads	45 min timer (not waited out); Run in background switch and --background driven, portal answered in the driver
-SYN-083	blocked	B34-playlists	Waiting for D3 (Wrapped!). Done: everybody else's edits, plays and downloads every 45 minutes, not waited out
+SYN-083	built	D3-wrapped	Wrapped! asked on the same hook: engine wrapped tests
 SYN-084	built	B2-downloads	one retry after a minute, when there is a network; downloads/tests.rs the_server_goes_away_and_comes_back
 SYN-085	built	B2-downloads	passes.rs guarded: a panic ends only that pass; not provoked
 SYN-086	built	B2-downloads	downloads/tests.rs a_sign_out_waits_for_no_server; driven: files gone
@@ -1045,7 +1045,7 @@ SET-127	built	B7-settings	LogExportTest's lines, and home, user, host, D-Bus and
 ACC-146	built	C1-connect	engine: to_say goes to own devices by tell_mine, heard() takes it from them only; the two not run against each other
 ACC-154	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
 SET-056	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
-ACC-166	blocked	B7-settings	Waiting for D3 (Wrapped!). Done: synced.watched() and watch_wrapped(year), which only ever add
+ACC-166	built	D3-wrapped	wrapped.2026 on nd.py once watched
 SET-107	built	C1-connect	decision 2: Run in background starts it at login with no window, listening; no widget. Login start not tried here
 SET-110	blocked	B7-settings	Waiting for our Flatpak repository to be published (DECISIONS #1)
 SET-119	blocked	B7-settings	Waiting for the public address. Done: Seiðr, GTK, libadwaita, GStreamer, projectM, presets, textures and all the crates with their own texts, made by build-aux/licences.py and checked against Cargo.lock
@@ -1617,3 +1617,131 @@ PLY-114	built	D2-visualiser(a3)	As VIS-001 and VIS-002: driven in the hidden ses
 PLY-116	built	D2-visualiser(a3)	engine sound tap in the mixer, before volume and fades, which never waits; 6 s heard with the visualiser on had no gap
 PLY-166	built	D2-visualiser(a3)	pages.rs LyricsPage: Lines::new(.., false), the saved nudge from engine.offsets; seen following. A nudged song not tried
 SET-085	built	D2-visualiser(a3)	C1-connect did devices and reports; presets now too: backend.rs vis.pack.came(), once per coming to the front
+WRP-001	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-002	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-003	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-004	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-005	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-006	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-007	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-008	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-009	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-010	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-011	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-012	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-013	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-014	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
+WRP-015	built	D3-wrapped	core wrapped tests; library.new_day() once a minute's look finds a new date (that timer read, not waited for)
+WRP-016	built	D3-wrapped	core and library tests; Past years seen as alice with 2025
+WRP-017	built	D3-wrapped	core and library tests; Past years seen as alice with 2025
+WRP-018	built	D3-wrapped	core and library tests; Past years seen as alice with 2025
+WRP-019	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-020	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-021	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-022	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-023	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-024	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-025	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-026	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-027	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-028	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-029	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-030	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-031	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-032	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-033	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-034	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-035	built	D3-wrapped	engine wrapped tests on the fake server, and making.json exactly; on nd.py one made for alice, Björn's from a tool left alone
+WRP-036	built	D3-wrapped	driver on nd.py as alice, animations on: seen on Home, wide, in two panes and in German; goes at once when watched
+WRP-037	built	D3-wrapped	driver on nd.py as alice, animations on: seen on Home, wide, in two panes and in German; goes at once when watched
+WRP-038	built	D3-wrapped	driver: a button with its name and Your year in music; Enter by GTK, not pressed
+WRP-039	built	D3-wrapped	driver on nd.py as alice, animations on: seen with 2025's own cover
+WRP-040	built	D3-wrapped	driver on nd.py as alice, animations on: opened by itself from the banner, not a second time
+WRP-041	built	D3-wrapped	driver on nd.py as alice, animations on: wrapped.2026 in Seidr: Settings on nd.py; engine synced tests
+WRP-042	built	D3-wrapped	driver on nd.py as alice, animations on: seen at 360 and 1280; ranked order kept
+WRP-043	built	D3-wrapped	driver on nd.py as alice, animations on: seen at 360 and 1280; ranked order kept
+WRP-044	built	D3-wrapped	driver on nd.py as alice, animations on: seen at 360 and 1280; ranked order kept
+WRP-045	built	D3-wrapped	driver on nd.py as alice, animations on: only Download and Save a copy in its menu; core rights tests
+WRP-046	built	D3-wrapped	driver on nd.py as alice, animations on: seen in the library, Home, its page and full screen
+WRP-047	built	D3-wrapped	driver on nd.py as alice, animations on: seen in the library, Home, its page and full screen
+WRP-048	built	D3-wrapped	driver on nd.py as alice, animations on: seen in the library, Home, its page and full screen
+WRP-049	built	D3-wrapped	driver on nd.py as alice, animations on: seen in the library, Home, its page and full screen
+WRP-050	built	D3-wrapped	driver on nd.py as alice, animations on: CPU 0% minimised and with none in sight, 7% for one small cover, about 20% for a page (debug build, no graphics card)
+WRP-051	built	D3-wrapped	vectors exactly; 2020 to 2031 seen in the gallery
+WRP-052	built	D3-wrapped	vectors exactly; 2020 to 2031 seen in the gallery
+WRP-053	built	D3-wrapped	vectors exactly; 2020 to 2031 seen in the gallery
+WRP-054	built	D3-wrapped	vectors exactly; 2020 to 2031 seen in the gallery
+WRP-055	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen, turning by itself
+WRP-056	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen, turning by itself
+WRP-057	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen, turning by itself
+WRP-058	built	D3-wrapped	driver on nd.py as alice, animations on: left third back; the rest by the same code
+WRP-059	built	D3-wrapped	built, not tried by hand: a press over 0.4 s only waits
+WRP-060	built	D3-wrapped	driver on nd.py as alice, animations on: Right and Escape pressed; Left, Enter, Space and no repeat while held are built, not pressed
+WRP-061	built	D3-wrapped	driver on nd.py as alice, animations on: Escape; the touchpad swipe is built, not tried
+WRP-062	built	D3-wrapped	driver on nd.py as alice, animations on: back on Shuffle play after the story
+WRP-063	built	D3-wrapped	built, not tried with a screen reader: asks the accessibility bus who's listening; labels, hidden Previous and Next, and announcements
+WRP-064	built	D3-wrapped	driver with animations off: every page finished at once, none turns
+WRP-065	built	D3-wrapped	built with now_playing::Awake; not seen, as the session has no idle portal
+WRP-066	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-067	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-068	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-069	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-070	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-071	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-072	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-073	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-074	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-075	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-076	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-077	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-078	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-079	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-080	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
+WRP-081	built	D3-wrapped	driver on nd.py as alice, animations on: seen in English and German; tools/i18n/check.sh
+WRP-082	built	D3-wrapped	driver on nd.py as alice, animations on: seen upright and wide; copied as a picture
+WRP-083	built	D3-wrapped	driver on nd.py as alice, animations on: seen upright and wide; copied as a picture
+WRP-084	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-085	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-086	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-087	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-088	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-089	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-090	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-091	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-092	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-093	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-094	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
+WRP-095	built	D3-wrapped	driver on nd.py as alice, animations on: copied (clipboard has the picture), save window with its name; dragging out is built, not tried
+WRP-096	built	D3-wrapped	driver on nd.py as alice, animations on: Afterimage - Neon Harbour.png offered; core picture_card tests
+WRP-097	built	D3-wrapped	built: a message, and nothing for a cancelled save; not made to fail
+WRP-098	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-099	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-100	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-101	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-102	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-103	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-104	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-105	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-106	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-107	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
+WRP-108	built	D3-wrapped	core picture_card tests with the kids' rules passed in; not seen as a kid
+WRP-109	built	D3-wrapped	driver on nd.py as alice, animations on: seen in German
+WRP-110	built	D3-wrapped	driver on nd.py as alice, animations on: seen in German
+WRP-111	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-112	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-113	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-114	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-115	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-116	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-117	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-118	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-119	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-120	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-121	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
+WRP-122	built	D3-wrapped	2020 to 2031 seen in the gallery
+WRP-123	built	D3-wrapped	2020 to 2031 seen in the gallery
+WRP-124	built	D3-wrapped	2020 to 2031 seen in the gallery
+WRP-125	built	D3-wrapped	engine wrapped tests; on nd.py alice's list got the 1000x1000 picture
+WRP-126	built	D3-wrapped	engine wrapped tests; on nd.py alice's list got the 1000x1000 picture
+WRP-127	built	D3-wrapped	engine wrapped tests; on nd.py alice's list got the 1000x1000 picture
+WRP-128	built	D3-wrapped	engine wrapped tests; on nd.py alice's list got the 1000x1000 picture
