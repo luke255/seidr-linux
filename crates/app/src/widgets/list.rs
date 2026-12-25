@@ -90,9 +90,8 @@ pub fn rows(items: &impl IsA<gio::ListModel>, options: ListOptions) -> gtk::List
         cell.set_focusable(item.is_some());
         row.set_visible(item.is_some());
         row.set_item(item.as_ref());
-        if let Some(item) = item {
-            cell.set_accessible_label(&item.title());
-            cell.set_accessible_description(&item.subtitle());
+        if item.is_some() {
+            row.name(cell);
         } else if let Some(top) = &top {
             if let Some(old) = top.parent().and_downcast::<gtk::Box>() {
                 old.remove(top);
@@ -221,9 +220,8 @@ pub(super) fn cards(menu: Option<MenuFor>, fixed: bool) -> gtk::SignalListItemFa
     factory.connect_bind(|_, cell| {
         let Some(cell) = cell.downcast_ref::<gtk::ListItem>() else { return };
         if let (Some(card), Some(item)) = (cell.child().and_downcast::<Card>(), cell.item().and_downcast::<Item>()) {
-            cell.set_accessible_label(&item.title());
-            cell.set_accessible_description(&item.subtitle());
             card.set_item(Some(&item));
+            card.name(cell);
         }
     });
     factory.connect_unbind(|_, cell| {

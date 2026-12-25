@@ -100,6 +100,15 @@ impl Card {
         self.imp().item.borrow().clone()
     }
 
+    /// Its name to a screen reader, for as long as it shows this item.
+    pub fn name(&self, cell: &gtk::ListItem) {
+        let Some(item) = self.item() else { return };
+        for (from, to) in [("title", "accessible-label"), ("subtitle", "accessible-description")] {
+            let binding = item.bind_property(from, cell, to).sync_create().build();
+            self.imp().bindings.borrow_mut().push(binding);
+        }
+    }
+
     pub fn set_item(&self, item: Option<&Item>) {
         let imp = self.imp();
         for binding in imp.bindings.take() {

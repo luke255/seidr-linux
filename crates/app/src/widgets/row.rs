@@ -183,6 +183,15 @@ impl Row {
         ]);
     }
 
+    /// Its name to a screen reader, for as long as it shows this item.
+    pub fn name(&self, cell: &gtk::ListItem) {
+        let Some(item) = self.item() else { return };
+        for (from, to) in [("title", "accessible-label"), ("subtitle", "accessible-description")] {
+            let binding = item.bind_property(from, cell, to).sync_create().build();
+            self.imp().bindings.borrow_mut().push(binding);
+        }
+    }
+
     fn update(&self, item: &Item) {
         let Some(parts) = self.imp().parts.get() else { return };
         let (number, playing) = (item.number(), item.playing());

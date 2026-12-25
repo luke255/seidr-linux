@@ -15,6 +15,7 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
   everything; `sheets.rs` over everything (Wrapped!, Now Playing, the queue, full-screen art). Hidden while the queue's empty.
 - `tab_pane.rs` is one tab: its first page, and pages opened from it. From 920sp the first page stays on the left. Opening from
   the left replaces what's on the right; opening from the right stacks on it. Never build your own two panes.
+- `player.rs` keeps `playing()` and the bar's actions in step with `engine.queue`. Pages start music through `browse/play.rs`.
 - `state.rs` is what the window shows of the rest: who's signed in, online, and `playing()`. Jobs set its properties; widgets follow.
   Setting an account with another id throws every page away and starts again.
 - **Opening a page:** `nav::open(&widget, "album:123")`, or an action `nav.open::album:123` on a button or menu. The names are
@@ -60,6 +61,7 @@ Every page handles **all** of these:
 | A row of cards that slides sideways | `shelf::new`; it goes away while it's empty |
 | Playlists / Artists / Albums over a page | `switcher::new` |
 | A picture | `Cover`: square, or `round` for an artist |
+| "You're offline", and what there still is | `offline::note` at the top |
 | The big cover you can swipe | `CoverPager`, fed by `core::art_pages` |
 | "Removed", with Undo | `window.toasts().edited(..)`, or `say`. One at a time, over whatever's in front |
 | Settings | `Preferences::add(Part, &row, Shown)` in `preferences::fill`: every row says whether it's Advanced |
@@ -74,14 +76,16 @@ Every page handles **all** of these:
 
 - **Icon buttons need a tooltip** (it's also their name to a screen reader), or an accessible label. So does a slider or a dot.
 - **Keyboard:** everything that works by mouse works by keys. Tab reaches it, Escape goes back one step, focus returns to what opened
-  it. A menu is on ⋮, right click, long press, Menu and Shift+F10: `ListOptions::menu` does all five. New shortcuts go in the
+  it. A menu is on ⋮, right click, long press, Menu and Shift+F10: `ListOptions::menu` does all five.
+  `ListOptions::swiped` is a swipe to the right by touch, or the middle button: a song joins the queue. New shortcuts go in the
   table in `shortcuts.rs`, which also makes the shortcuts window. Space plays unless you're typing or on a button.
 - **Text up to 200 %:** breakpoints in `sp`, widths of text in CSS `em`, no fixed heights, and nothing cut that could wrap. Titles
   ellipsize. At 360 px and 200 % it must still fit: libadwaita logs "exceeds" when it doesn't.
 - **Animations off:** use libadwaita's animations, which obey the setting. Nothing moves for ever, and nothing moves while unmapped.
 - **Colours** only from libadwaita's variables (`var(--accent-color)`). Look in light, dark and high contrast.
 - **Corners** 12 px on a card or highlight; what's inside it, 12 minus the padding.
-- **Text** through `tr!`, in all 25 languages, whole sentences. Names from the server are never markup: escape them for a `StatusPage` or
+- **Text** through `tr!`, in all 25 languages, whole sentences. Names from the server are never markup: escape them for a `StatusPage`'s
+  description (its title isn't markup) or
   toast. It's "Settings", never "Preferences".
 - **Nesting an `AdwNavigationView`** in another swallows touches: see `let_touch_through` in `tab_pane.rs`.
 
