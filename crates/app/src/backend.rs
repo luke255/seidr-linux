@@ -13,7 +13,7 @@ use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
-use crate::{accounts, config, downloads, outside, player, state::State, window::Window};
+use crate::{accounts, config, connect, downloads, outside, player, state::State, window::Window};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -38,7 +38,12 @@ pub fn start(app: &adw::Application) {
         Dirs { data: glib::user_data_dir().join(config::APP_ID), cache: glib::user_cache_dir().join(config::APP_ID) };
     // Let go of first, if this is another try.
     stop();
-    let setup = Setup { app_id: config::APP_ID.into(), ..Setup::new(dirs, config::VERSION, Arc::new(Portal)) };
+    let setup = Setup {
+        app_id: config::APP_ID.into(),
+        words: Arc::new(connect::words),
+        nearby: cfg!(not(feature = "gallery")),
+        ..Setup::new(dirs, config::VERSION, Arc::new(Portal))
+    };
     let started = Engine::start(setup).map(Rc::new).map_err(Rc::new);
     match &started {
         Ok(engine) => watch_network(engine),
@@ -47,6 +52,7 @@ pub fn start(app: &adw::Application) {
     ENGINE.set(Some(started));
     stay_awake(app);
     outside::start(app);
+    connect::start(app);
 }
 
 pub fn stop() {
@@ -104,6 +110,7 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
             if let Some(Ok(e)) = e {
                 let looking = w.is_mapped() && !w.is_suspended();
                 e.live.look(looking);
+                e.connect.look(looking);
                 // On Wayland nobody says a window's minimised, only that it's out of sight.
                 let covered = w.application().is_some_and(|app| app.is_screensaver_active());
                 if looking {
@@ -154,8 +161,11 @@ pub fn attend(window: &Window) {
     accounts::picture::attend(window);
     player::attend(window);
     downloads::ask::attend(window);
+    connect::attend(window);
     if let Ok(engine) = engine() {
-        engine.live.look(window.is_mapped() && !window.is_suspended());
+        let looking = window.is_mapped() && !window.is_suspended();
+        engine.live.look(looking);
+        engine.connect.look(looking);
     }
 }
 

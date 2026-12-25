@@ -12,6 +12,7 @@ mod browse;
 mod clean;
 mod clock;
 mod config;
+mod connect;
 mod downloads;
 mod edit;
 mod framing;
@@ -74,7 +75,12 @@ fn main() -> glib::ExitCode {
             // For notifications: they open the window if it's closed.
             gio::ActionEntry::builder("now-playing")
                 .activate(|app: &adw::Application, _, _| {
-                    show(app).once_in(|window| {
+                    let window = show(app);
+                    // It's what shows, for another device's music.
+                    if window.is_visited() {
+                        return;
+                    }
+                    window.once_in(|window| {
                         window.close_sheet(Layer::Art);
                         if window.state().playing().queued() {
                             window.open_sheet(Layer::NowPlaying);

@@ -23,6 +23,7 @@ use tokio::sync::{Notify, broadcast, mpsc, watch};
 
 use super::wire::{Ear, Mouth, Trouble, random, shake};
 use super::{Answer, CHECK, Connect, Key, Posture, Request, Say, ShownCode, Up, deadline, is_wrong};
+use crate::accounts::NotIn;
 use crate::queue::{Replace, Shown};
 use crate::session::Who;
 use crate::sound::{News, Player};
@@ -260,7 +261,11 @@ impl Connect {
         // Whether it may go unencrypted was for the sender to say, whose login it is.
         let done = accounts.sign_in(login, true).await;
         log::info!("another device signed this one in: {}", if done.is_ok() { "ok" } else { "it didn't work" });
-        done.err().map(|why| self.words(&Say::NotIn(why)))
+        done.err().map(|why| match why {
+            // Somebody here chose something else meanwhile.
+            NotIn::Left => self.words(&Say::SignedIn { device: self.named() }),
+            why => self.words(&Say::NotIn(why)),
+        })
     }
 
     // -- a session

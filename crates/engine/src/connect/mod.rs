@@ -24,7 +24,7 @@ use seidr_core::connect::message::{COMPUTER, Hello, KIDS, PROTOCOL, SignIn};
 use seidr_core::connect::{AccountKey, Handshake, Identity, LineError, Message, Peer, Secret as Password, With, keys};
 use seidr_core::server::{AccountId, Error, Login, Secret};
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::{Notify, broadcast, oneshot, watch};
+use tokio::sync::{Notify, oneshot, watch};
 
 use crate::accounts::{Accounts, NotIn, Stage, Theirs};
 use crate::db::{Prefs, Store};
@@ -245,7 +245,7 @@ pub struct Connect {
     shown: watch::Sender<Option<ShownCode>>,
     request: watch::Sender<Option<Arc<Request>>>,
     check: watch::Sender<Option<Arc<Check>>>,
-    messages: broadcast::Sender<String>,
+    messages: watch::Sender<String>,
     host: host::Host,
 }
 
@@ -277,7 +277,7 @@ impl Connect {
             shown: watch::Sender::default(),
             request: watch::Sender::default(),
             check: watch::Sender::default(),
-            messages: broadcast::Sender::new(8),
+            messages: watch::Sender::default(),
             host: host::Host::default(),
         })
     }
@@ -319,8 +319,8 @@ impl Connect {
         (self.p.words)(say)
     }
 
-    /// Things to tell whoever's here.
-    pub fn messages(&self) -> broadcast::Receiver<String> {
+    /// Something to tell whoever's here, each time it's sent.
+    pub fn messages(&self) -> watch::Receiver<String> {
         self.messages.subscribe()
     }
 

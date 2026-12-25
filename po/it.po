@@ -4926,3 +4926,15 @@ msgstr "Riavvia"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "Apri le Impostazioni di GNOME"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "Porta per gli altri dispositivi"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "Seiðr sugli altri dispositivi raggiunge questo da qui. 0 è una qualsiasi porta libera. Scegline una se un firewall deve lasciarla passare."

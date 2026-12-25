@@ -4900,3 +4900,15 @@ msgstr "Újraindítás"
 msgctxt "settings_open_gnome"
 msgid "Open GNOME Settings"
 msgstr "A GNOME Beállítások megnyitása"
+
+#. Settings, Playback (advanced): a number to choose.
+#: linux
+msgctxt "settings_connect_port"
+msgid "Port for other devices"
+msgstr "Port más eszközökhöz"
+
+#. Under it.
+#: linux
+msgctxt "settings_connect_port_hint"
+msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
+msgstr "Más eszközökön futó Seiðr ezen éri el ezt az eszközt. A 0 bármelyik szabad portot jelenti. Válassz egyet, ha egy tűzfalnak át kell engednie."

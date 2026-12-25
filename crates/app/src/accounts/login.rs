@@ -32,6 +32,12 @@ pub fn words(why: &Error) -> String {
     }
 }
 
+/// Why a login wasn't taken, in whole sentences.
+pub fn why_not(url: &str, error: &Error, api_key: bool) -> String {
+    let said = tr!(account_connect_failed, server = url, error = words(error));
+    if api_key { format!("{said}\n\n{}", tr!(account_api_key)) } else { said }
+}
+
 struct LogIn {
     accounts: std::sync::Weak<Accounts>,
     window: glib::WeakRef<Window>,
@@ -89,11 +95,7 @@ impl LogIn {
                 Ok(()) | Err(NotIn::Left) => {}
                 Err(NotIn::Exposed) => me.ask_anyway(),
                 Err(NotIn::Failed { url, error, api_key }) => {
-                    let mut said = tr!(account_connect_failed, server = url, error = words(&error));
-                    if api_key {
-                        said = format!("{said}\n\n{}", tr!(account_api_key));
-                    }
-                    me.say(&said);
+                    me.say(&why_not(&url, &error, api_key));
                     if error.login_refused() {
                         me.password.grab_focus();
                     }
@@ -162,7 +164,7 @@ fn lay_out(grid: &gtk::Grid, [heading, form, help]: [&gtk::Widget; 3], wide: boo
     grid.queue_resize();
 }
 
-pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
+pub fn page(window: &Window, engine: &Engine, form: &Form) -> Start {
     let upright = |spacing| gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(spacing).build();
     let heading = upright(18);
     heading.append(&banner::new());

@@ -112,8 +112,15 @@ pub fn add(window: &Window) {
             ),
         );
     }
+    if backend::engine().is_ok() {
+        clean::add(window);
+        add_visit(window);
+    }
+}
+
+/// The page alone, wherever the window's queue is now: another device's music has its own.
+pub fn add_visit(window: &Window) {
     let Ok(engine) = backend::engine() else { return };
-    clean::add(window);
     let page = Page::new(window);
     let weak = Rc::downgrade(&page);
     follow(engine.queue.watch(), move |shown| {
@@ -233,7 +240,11 @@ impl Page {
             let (window, key) = (weak.upgrade()?, item.key());
             let song = find(&key)?;
             let menu = gio::Menu::new();
-            menu.append_section(Some(&song.title), &songs::entries(&window, &song, &key));
+            // Nothing but the queue's a visitor's to change here.
+            let visited = window.is_visited();
+            if !visited {
+                menu.append_section(Some(&song.title), &songs::entries(&window, &song, &key));
+            }
             if !item.playing() {
                 let part = gio::Menu::new();
                 let entry = gio::MenuItem::new(Some(tr!(queue_remove)), None);
@@ -241,7 +252,9 @@ impl Page {
                 part.append_item(&entry);
                 menu.append_section(None, &part);
             }
-            reports::end(&menu, &song.id, &key);
+            if !visited {
+                reports::end(&menu, &song.id, &key);
+            }
             Some(menu)
         })
     }
