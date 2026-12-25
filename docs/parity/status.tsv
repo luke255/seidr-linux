@@ -848,7 +848,6 @@ SYN-156	built	B34-playlists	editor/tests.rs; removed and added offline, killed, 
 SYN-157	built	B34-playlists	editor/tests.rs; removed and added offline, killed, back online: each sent once
 SYN-158	built	B34-playlists	Built by an earlier job: scrobbles.rs; tests/sound/plays.rs
 SYN-159	built	B34-playlists	Built by an earlier job: scrobbles.rs; tests/sound/plays.rs
-SYN-160	built	B34-playlists	editor/tests.rs an_edit_is_whoevers_made_it_and_goes_with_them; scrobbles.rs
 ACC-047	built	A2-accounts	Settings row, its three hints, behind Advanced, never for the guest (driver)
 ACC-048	built	A2-accounts	chosen twice, a mismatch starts over (driver)
 ACC-049	built	A2-accounts	asks Change or Remove lock, without the old code (dialog built; driver only changed it from off)
@@ -1153,7 +1152,6 @@ SYN-158	checked	check-files	Drive: three played offline, kill -9, back: each sen
 PLY-068	checked	check-files	Drive: three played offline, kill -9, back: each sent with its own time. With an answer lost that one was counted twice, as Android would
 PLY-067	checked	check-files	Drive: three played offline, kill -9, back: each sent with its own time. With an answer lost that one was counted twice, as Android would
 SYN-159	checked	check-files	Drive: one of three waiting plays refused with code 70: dropped, the one after it still arrived. A wrong password not tried
-SYN-160	checked	check-files	Drive, with a keyring: alice's play offline, switched to Björn, restarted: sent once as alice, his as him
 SYN-189	checked	check-files	Drive: signing out offline with an edit waiting says 1 change will be lost; edits, claims and versions went, Björn's stayed
 SMT-036	checked	check-files	Drive: rules changed elsewhere while editing: asked, nothing written; Load theirs loaded them
 SMT-037	checked	check-files	Drive: rules changed elsewhere while editing: asked, nothing written; Load theirs loaded them
@@ -1170,3 +1168,4 @@ SMT-133	checked	check-files	Drive: a folder made from Move to folder, then share
 SMT-139	checked	check-files	Drive: a folder made from Move to folder, then shared: its playlist too. Stopping sharing not tried
 SMT-140	checked	check-files	Drive: folder deleted, server gone before the names, kill -9: all five playlists kept, renamed at the next start
 SMT-141	checked	check-files	Drive: the only one in a shared folder deleted: folder went, Undo brought both. If another device had added one, the folder stays, but Undo makes a second folder beside it
+SYN-160	blocked	check-files	Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
