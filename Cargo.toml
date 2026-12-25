@@ -51,11 +51,11 @@ todo = "warn"
 undocumented_unsafe_blocks = "warn"
 unwrap_used = "warn"
 
-# A login's key takes 600,000 rounds: half a second unoptimised, for each test and each start of a debug build.
 # Each worktree's target was 30 GB and more. Backtraces still have their lines.
 [profile.dev]
 debug = "line-tables-only"
 
+# A login's key takes 600,000 rounds: half a second unoptimised, for each test and each start of a debug build.
 [profile.dev.package.sha2]
 opt-level = 3
 [profile.dev.package.hmac]
