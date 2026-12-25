@@ -40,6 +40,7 @@ mod theme;
 mod toasts;
 mod together;
 mod update;
+mod visualiser;
 mod whats_new;
 mod widgets;
 mod window;
@@ -102,7 +103,10 @@ fn main() -> glib::ExitCode {
         }
         shortcuts::set(app);
     });
-    app.connect_shutdown(|_| backend::stop());
+    app.connect_shutdown(|_| {
+        visualiser::finish();
+        backend::stop();
+    });
     app.connect_activate(|app| {
         if !outside::starts_quietly(app) {
             show(app);

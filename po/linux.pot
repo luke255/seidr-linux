@@ -712,4 +712,40 @@ msgstr ""
 #: linux
 msgctxt "devices_cant_look"
 msgid "Other devices can't be found from this computer: it can't search the local network."
+
+#. The button over the visualiser that fills the whole screen with it, and its entry in the list of keyboard shortcuts.
+#: linux
+msgctxt "vis_full_screen"
+msgid "Full screen"
+msgstr ""
+
+#. The button over the visualiser that puts it back in its window.
+#: linux
+msgctxt "vis_leave_full_screen"
+msgid "Leave full screen"
+msgstr ""
+
+#. The visualiser was opened, but this computer's graphics can't show it.
+#: linux
+msgctxt "vis_failed"
+msgid "The visualiser couldn't start"
+msgstr ""
+
+#. In the list of keyboard shortcuts, under Visualiser. What's shown over the visualiser is a page: the song, the lyrics, the queue and so on. This goes on to the next.
+#: linux
+msgctxt "shortcuts_vis_next_page"
+msgid "Next page"
+msgstr ""
+
+#. In the list of keyboard shortcuts, under Visualiser: back to the page before. See Next page.
+#: linux
+msgctxt "shortcuts_vis_previous_page"
+msgid "Previous page"
+msgstr ""
+
+#. Under projectM, which draws the visualiser, in the list of what Seiðr includes. Shipped: it comes with the app.
+#. Android's English: The projectM team. Shipped unmodified; its source is in Seiðr's repository
+#: linux
+msgctxt "licences_projectm_by"
+msgid "The projectM team. Shipped unmodified; its source is on GitHub"
 msgstr ""

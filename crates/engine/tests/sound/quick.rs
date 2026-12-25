@@ -589,6 +589,9 @@ fn the_tap_has_the_sound_before_its_volume() {
     let d = Desk::new();
     d.engine.evenly.choose(true);
     d.play(&S[..1]);
+    d.paper.run_to(1.0);
+    assert!(d.sound.audible(4096).is_none(), "nobody's listening");
+    d.sound.tap(true);
     d.paper.run_to(2.0);
     d.until("heard", || d.sound.audible(4096).is_some());
     let h = d.sound.audible(4096).expect("sound");

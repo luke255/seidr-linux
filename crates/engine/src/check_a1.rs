@@ -662,12 +662,12 @@ async fn nine_rows_of_ten() {
             .collect();
         Act::Say(200, "application/json", format!("[{}]", all.join(",")).into())
     };
+    // The server says there are ten. Before anybody signs in: that asks it for a token too, which is shared.
+    front.rule(native(move |_| rows(10)));
     let app = app();
     app.engine.sign_in_as(Some(who(&front.url, "alice"))).unwrap();
     let client = app.engine.client().unwrap();
     let nd = client.native().unwrap();
-    // The server says there are ten.
-    front.rule(native(move |_| rows(10)));
     assert_eq!(nd.plays_since(0).await.unwrap().len(), 10);
     front.rule(native(move |_| rows(9)));
     assert!(nd.plays_since(0).await.is_err() && nd.songs_by_plays(0, 50).await.is_err());

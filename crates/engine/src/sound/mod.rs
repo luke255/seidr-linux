@@ -188,6 +188,8 @@ pub struct Heard {
     pub samples: Vec<f32>,
     /// On a clock that only this player keeps, for telling two answers apart.
     pub at: Duration,
+    /// How much more is ready to be heard.
+    pub ahead: Duration,
 }
 
 /// Whatever plays music: this computer, or something that drives another one, a Cast speaker or someone's shared queue.
@@ -213,8 +215,12 @@ pub trait Player: Send + Sync {
     /// The volume the user's set, from 0 to 1. None while there's nothing to ask.
     fn volume(&self) -> Option<f64>;
     fn set_volume(&self, to: f64);
-    /// The last `frames` heard, for the visualiser. None if this player can't say.
+    /// The last `frames` heard, for the visualiser ([`Sound::tap`]). None if this player can't say.
     fn audible(&self, frames: usize) -> Option<Heard>;
+    /// It's this computer that makes the sound, which is all that the visualiser can draw.
+    fn is_here(&self) -> bool {
+        false
+    }
 
     // What only a player on another device does.
 
@@ -388,6 +394,11 @@ impl Sound {
         }
     }
 
+    /// Whether what's heard is kept for [`Player::audible`]: only while the visualiser's in sight.
+    pub fn tap(&self, on: bool) {
+        self.shared.tap(on);
+    }
+
     /// Headphones or Bluetooth, for whoever's told where the music comes out. None: this computer's own speaker.
     pub fn output_kind(&self) -> watch::Receiver<Option<&'static str>> {
         self.output_kind.subscribe()
@@ -416,6 +427,10 @@ impl Drop for Sound {
 }
 
 impl Player for Sound {
+    fn is_here(&self) -> bool {
+        true
+    }
+
     fn load(&self, line: Line, at: usize, from: f64, play: bool) {
         self.order(Cmd::Load { line, at, from, play });
     }

@@ -27,7 +27,7 @@ use crate::{
     state::{Kind, State},
     tab_pane::TabPane,
     toasts::Toasts,
-    together, whats_new,
+    together, visualiser, whats_new,
     widgets::{avatar, list, offline},
 };
 
@@ -41,7 +41,7 @@ const TWO_PANES: f64 = 920.0;
 const FOR_ANYBODY: [&str; 4] = ["back", "shortcuts", "whats-new", "about"];
 
 /// And these while another device plays here: its music's to be played and put in order, and nothing else is.
-const FOR_VISITORS: [&str; 6] = ["play-pause", "next", "previous", "seek", "queue", "together"];
+const FOR_VISITORS: [&str; 7] = ["play-pause", "next", "previous", "seek", "queue", "together", "visualiser"];
 
 type OnceIn = Box<dyn FnOnce(&Window)>;
 
@@ -261,8 +261,17 @@ impl Window {
         }
     }
 
+    /// In the app and in a visit, whichever it was opened in: whoever's music it was may have gone already.
+    pub fn close_visualiser(&self) {
+        let shells = self.imp().shell.get().map(|shell| &shell.sheets).into_iter().chain(self.imp().visit.get());
+        shells.for_each(|sheets| sheets.close(Layer::Visualiser));
+    }
+
     /// What covers the pages, then the page, then the tab. At Home's first page there's nowhere to go back to.
     pub fn back(&self) -> bool {
+        if self.top_sheet() == Some(Layer::Visualiser) && visualiser::back() {
+            return true;
+        }
         if self.is_visited() {
             return self.sheets().is_some_and(Sheets::close_top);
         }
@@ -364,6 +373,7 @@ impl Window {
         if !made {
             imp.visit_main.set(now_playing::add_visit(self, &ground)).ok();
             play_queue::add_visit(self);
+            visualiser::add(self);
         }
         self.look_open();
         if let Some(main) = imp.visit_main.get() {
@@ -539,6 +549,7 @@ impl Window {
         now_playing::add(self);
         play_queue::add(self);
         together::add(self);
+        visualiser::add(self);
     }
 
     fn tell_widths(&self) {

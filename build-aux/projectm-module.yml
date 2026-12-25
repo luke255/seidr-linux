@@ -1,0 +1,25 @@
+# projectM, which draws the visualiser: exactly as released, as a shared library of its own (LGPL 2.1), so it can be
+# swapped. Shared by both manifests; tools/projectm.sh builds the same for the SDK, reading the address and hash from here.
+name: projectm
+buildsystem: cmake-ninja
+builddir: true
+config-opts:
+  - -DCMAKE_BUILD_TYPE=Release
+  - -DCMAKE_INSTALL_LIBDIR=lib
+  - -DBUILD_SHARED_LIBS=ON
+  - -DBUILD_TESTING=OFF
+  - -DENABLE_GLES=OFF
+  - -DENABLE_PLAYLIST=OFF
+  - -DENABLE_SYSTEM_GLM=OFF
+  - -DENABLE_SYSTEM_PROJECTM_EVAL=OFF
+  # With these it would rewrite its own parser.
+  - -DCMAKE_DISABLE_FIND_PACKAGE_BISON=TRUE
+  - -DCMAKE_DISABLE_FIND_PACKAGE_FLEX=TRUE
+sources:
+  - type: archive
+    url: https://github.com/projectM-visualizer/projectm/releases/download/v4.1.8/libprojectM-4.1.8.tar.gz
+    sha256: f72135e8b8e5fd807f908537255b41ac7ba4830309265e830cb756535487239e
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig

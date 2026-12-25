@@ -1,5 +1,5 @@
-//! What covers the whole window: a Wrapped! story, Now Playing, the queue, art. Each slides up over what's below and down
-//! again, with a finger if you like (art fades instead).
+//! What covers the whole window: a Wrapped! story, Now Playing, the queue, art, the visualiser. Each slides up over what's below and down
+//! again, with a finger if you like (art and the visualiser fade instead).
 //!
 //! `AdwBottomSheet` leaves a strip of the window showing above it and swallows the window's own buttons, which suits a short
 //! visit, not a view people leave open for hours. This one covers everything and has its own header bar. Whatever's fully
@@ -18,10 +18,16 @@ pub enum Layer {
     NowPlaying,
     Queue,
     Art,
+    Visualiser,
 }
 
 impl Layer {
-    const ALL: [Self; 4] = [Self::Story, Self::NowPlaying, Self::Queue, Self::Art];
+    const ALL: [Self; 5] = [Self::Story, Self::NowPlaying, Self::Queue, Self::Art, Self::Visualiser];
+
+    /// Not from below, nor back there with a finger.
+    fn fades(self) -> bool {
+        matches!(self, Self::Art | Self::Visualiser)
+    }
 }
 
 /// How far a finger pulls one down to close it, and how fast a flick does (pixels a second).
@@ -47,7 +53,7 @@ mod imp {
     #[derive(Default)]
     pub struct Sheets {
         pub content: RefCell<Option<gtk::Widget>>,
-        pub slots: [Slot; 4],
+        pub slots: [Slot; 5],
     }
 
     #[glib::object_subclass]
@@ -91,7 +97,7 @@ mod imp {
                     .target(&target)
                     .build();
                 slot.animation.set(animation).ok();
-                if layer != Layer::Art {
+                if !layer.fades() {
                     slot.bin.add_controller(self.pull_down(layer));
                 }
             }
@@ -137,7 +143,9 @@ mod imp {
                     continue;
                 }
                 let p = slot.progress.get();
-                let transform = if layer == Layer::Art {
+                let transform = if layer == Layer::Visualiser {
+                    gsk::Transform::new()
+                } else if layer == Layer::Art {
                     // It grows the last tenth of its size as it fades in.
                     let (w, h, scale) = (width as f32, height as f32, 0.9 + 0.1 * p as f32);
                     gsk::Transform::new()
@@ -156,7 +164,7 @@ mod imp {
         pub fn set_progress(&self, layer: Layer, progress: f64) {
             let slot = &self.slots[layer as usize];
             slot.progress.set(progress);
-            if layer == Layer::Art {
+            if layer.fades() {
                 slot.bin.set_opacity(progress);
             }
             // Whatever the top fully open one covers isn't there at all.
@@ -167,6 +175,15 @@ mod imp {
             }
             if let Some(content) = &*self.content.borrow() {
                 content.set_child_visible(top.is_none());
+            }
+            if layer == Layer::Visualiser && progress <= 0.0 && !slot.open.get() {
+                // It's made anew each time: nothing it needs stays while it isn't looked at.
+                let bin = slot.bin.downgrade();
+                glib::idle_add_local_once(move || {
+                    if let Some(bin) = bin.upgrade().filter(|bin| !bin.is_child_visible()) {
+                        bin.set_child(gtk::Widget::NONE);
+                    }
+                });
             }
             self.obj().queue_resize();
         }

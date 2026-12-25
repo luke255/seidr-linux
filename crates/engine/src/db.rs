@@ -157,6 +157,27 @@ impl Prefs {
         })
     }
 
+    /// All whose names start with this.
+    pub(crate) fn starting(&self, store: Store, start: &str) -> Vec<(String, String)> {
+        let sql = "SELECT key, value FROM pref WHERE store = ? AND substr(key, 1, ?) = ?";
+        let got = self.db.with(|c| {
+            let rows = params![store.name(), start.chars().count() as i64, start];
+            c.prepare(sql)?.query_map(rows, |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<_, _>>()
+        });
+        got.unwrap_or_else(|e| {
+            log::warn!("can't read {start}…: {e}");
+            vec![]
+        })
+    }
+
+    /// Takes all of those away.
+    pub(crate) fn clear(&self, store: Store, start: &str) {
+        let sql = "DELETE FROM pref WHERE store = ? AND substr(key, 1, ?) = ?";
+        if let Err(e) = self.db.with(|c| c.execute(sql, params![store.name(), start.chars().count() as i64, start])) {
+            log::warn!("can't clear {start}…: {e}");
+        }
+    }
+
     /// None takes it away, back to its default.
     pub fn set(&self, store: Store, key: &str, value: Option<&str>) {
         self.set_quietly(store, key, value);

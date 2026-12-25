@@ -60,7 +60,7 @@ impl World {
         let user = a.field("u").unwrap_or_default();
         let writes = ["updatePlaylist", "createPlaylist", "deletePlaylist"].contains(&a.what());
         // Settings sync's own (what's been played), which has tests of its own.
-        if self.mood == Mood::Well && a.field("name").as_deref() == Some(SETTINGS) {
+        if matches!(self.mood, Mood::Well | Mood::Short) && a.field("name").as_deref() == Some(SETTINGS) {
             return Answer::refused(0, "No");
         }
         match self.mood {

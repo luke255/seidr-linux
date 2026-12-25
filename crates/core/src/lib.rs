@@ -51,4 +51,5 @@ pub mod stock;
 pub mod sync;
 pub mod synced;
 pub mod version;
+pub mod vis;
 pub mod wrapped;

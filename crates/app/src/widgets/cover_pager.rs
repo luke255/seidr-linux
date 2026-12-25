@@ -17,7 +17,7 @@ type Picture = Box<dyn Fn(Option<&str>, &Cover)>;
 type Skip = Box<dyn Fn(&str)>;
 
 /// As long as the colours take (`TintedPage`).
-const SLIDE_MS: u32 = 1320;
+pub const SLIDE_MS: u32 = 1320;
 const SPACING: f64 = 24.0;
 /// A swipe's song that the player hasn't gone to by then isn't coming.
 const GIVEN_UP: Duration = Duration::from_secs(2);

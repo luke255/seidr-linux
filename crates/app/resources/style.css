@@ -241,6 +241,28 @@ lyrics button.line.plain { opacity: 1; font-size: 1.25em; font-weight: 600; padd
 stage.short lyrics button.line { font-size: 1.3em; padding: 4px 12px; }
 box.timing { padding: 9px 12px; border-radius: 12px; }
 
+/* The visualiser: white with a dark halo, as a preset can be any colour. */
+.visualiser { color: white; background-color: black; }
+.visualiser label { text-shadow: 0 0 2px rgb(0 0 0 / 90%), 0 1px 5px rgb(0 0 0 / 90%), 0 1px 10px rgb(0 0 0 / 90%), 0 2px 20px black; }
+.visualiser button.over image { -gtk-icon-shadow: 0 0 2px rgb(0 0 0 / 90%), 0 1px 5px rgb(0 0 0 / 90%), 0 1px 12px black; }
+.visualiser button.over { min-width: 48px; min-height: 48px; -gtk-icon-size: 24px; }
+.visualiser button.over:not(.on) { color: white; }
+.visualiser .edge { margin: 24px; }
+.visualiser.big .edge { margin: 48px; }
+.visualiser.big revealer.edge label { font-size: 1.25em; }
+.visualiser .stats { transition: opacity 200ms; }
+.visualiser .stats.away { opacity: 0; }
+/* The accent goes from one cover's to the next with the cover. */
+.visualiser .now, .visualiser button.over.on, .visualiser lyrics { transition: color 1320ms ease-out; }
+.visualiser .faint { color: rgb(255 255 255 / 85%); }
+.visualiser .now { color: var(--accent-color); font-weight: 700; }
+.visualiser .card-cover { border-radius: 6px; box-shadow: 0 2px 10px rgb(0 0 0 / 60%); }
+.visualiser cover.big { border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / 60%); }
+.visualiser .sign { padding: 24px; border-radius: 9999px; background-color: rgb(0 0 0 / 45%); -gtk-icon-shadow: none; }
+.visualiser .dots { margin-right: 18px; }
+.visualiser .dots .dot { min-width: 6px; min-height: 6px; background-color: rgb(255 255 255 / 45%); box-shadow: 0 0 4px rgb(0 0 0 / 80%); }
+.visualiser .dots .dot.now { min-width: 8px; min-height: 8px; background-color: white; }
+
 /* The queue. */
 .queue .part-heading { margin: 18px 8px 6px; }
 .queue .earlier { opacity: 0.5; }

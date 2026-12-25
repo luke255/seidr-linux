@@ -31,4 +31,5 @@ build-options:
     SEIDR_PROFILE: devel
 
 modules:
+  - projectm-module.yml
   - seidr-module.yml

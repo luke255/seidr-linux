@@ -47,6 +47,8 @@ use crate::status::ServerStatus;
 use crate::stock_source::StockSource;
 use crate::synced::{self, Synced};
 use crate::task::{Task, Worker};
+use crate::vis::Visualiser;
+use crate::vis::pack::Source;
 
 /// Changes come in bursts: an event, then the listing.
 const EDITS: Duration = Duration::from_secs(1);
@@ -86,6 +88,8 @@ pub struct Setup {
     pub machine: Option<String>,
     /// Where lyrics are looked up, when somebody asks for that.
     pub lyrics_site: url::Url,
+    /// The visualiser's.
+    pub presets: Source,
     /// What's said to people through other devices, and about them.
     pub words: Words,
     /// Whether other devices on the network can find this one and play on it. A test's must never be: real ones would
@@ -108,6 +112,7 @@ impl Setup {
             keys,
             machine,
             lyrics_site: url::Url::parse(crate::online_lyrics::SITE).expect("an address"),
+            presets: Source::default(),
             words: Arc::new(|say| format!("{say:?}")),
             nearby: false,
         }
@@ -249,6 +254,8 @@ pub struct Engine {
     pub status: Arc<ServerStatus>,
     /// Settings that follow a person to their other devices.
     pub synced: Arc<Synced>,
+    /// The visualiser's presets, and what's chosen and learned for it.
+    pub vis: Arc<Visualiser>,
     seat: Arc<Seat>,
     networks: watch::Sender<u32>,
     wakes: watch::Sender<u32>,
@@ -299,7 +306,21 @@ impl Drop for Engine {
 
 impl Engine {
     pub fn start(setup: Setup) -> Result<Engine, StartError> {
-        let Setup { dirs, agent, tls, limits, pace, app_id, output, keys, machine, lyrics_site, words, nearby } = setup;
+        let Setup {
+            dirs,
+            agent,
+            tls,
+            limits,
+            pace,
+            app_id,
+            output,
+            keys,
+            machine,
+            lyrics_site,
+            words,
+            nearby,
+            presets,
+        } = setup;
         private_dir(&dirs.data)?;
         private_dir(&dirs.cache)?;
         // Left by a visitor when Seiðr was killed.
@@ -599,6 +620,10 @@ impl Engine {
         bus.hook(own.clone());
         going.extend(own.start());
         going.push(sleep.start(&queue, &work));
+        let sits = seat.in_use.subscribe();
+        let (vis, follows) =
+            Visualiser::start(&dirs.data, prefs.clone(), http.clone(), status.clone(), sits, &work, pace, presets);
+        going.push(follows);
         let cover_files = Arc::new(CoverFiles::new(dirs.cache.join("outside"), library.clone()));
         Ok(Engine {
             accounts,
@@ -634,6 +659,7 @@ impl Engine {
             sound,
             status,
             synced,
+            vis,
             seat,
             networks,
             wakes,
