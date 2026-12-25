@@ -4779,3 +4779,9 @@ msgid "Delete {count} downloaded song?"
 msgid_plural "Delete {count} downloaded songs?"
 msgstr[0] "İndirilen {count} şarkı silinsin mi?"
 msgstr[1] "İndirilen {count} şarkı silinsin mi?"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "Temiz mod kapalı"

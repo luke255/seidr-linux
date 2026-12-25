@@ -217,11 +217,13 @@ impl Songs {
     }
 }
 
+type Does = Box<dyn Fn(&Window, &Song)>;
+
 /// `within` does what [`entries`] asks. `find` gives a song by the key it was made with.
 pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl Fn(&str) -> Option<Song> + 'static) {
     let actions = gio::SimpleActionGroup::new();
     let find = Rc::new(find);
-    let on = |name: &str, f: Box<dyn Fn(&Window, &Song)>| {
+    let on = |name: &str, f: Does| {
         let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
         let (window, find) = (window.downgrade(), find.clone());
         action.connect_activate(move |_, key| {

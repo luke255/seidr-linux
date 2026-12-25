@@ -113,6 +113,7 @@ pub fn add(window: &Window) {
         );
     }
     let Ok(engine) = backend::engine() else { return };
+    clean::add(window);
     let page = Page::new(window);
     let weak = Rc::downgrade(&page);
     follow(engine.queue.watch(), move |shown| {

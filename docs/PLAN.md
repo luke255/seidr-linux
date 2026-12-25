@@ -31,7 +31,7 @@ letters and edges can't (WRP-124). The tvOS comparison in `audit/` doesn't cover
 6. **Write down what makes each thing refresh.** A desktop window can stay open for days, so "when the app comes to the
    front" always needs a second trigger.
 7. **Test the joins:** switching person, restarting, suspending, and losing the network, with each feature on.
-8. **Fail safe.** A locked keyring isn't a signed-out person. Until B6 is checked, kids' and guest logins are refused.
+8. **Fail safe.** A locked keyring isn't a signed-out person. No build that kids or guests can sign in to goes to anyone until B6 is checked.
 9. **Don't copy known Android bugs.** Read `docs/parity/audit/android-bugs.md` for the job's area first.
 10. Time limits that must count sleep use CLOCK_BOOTTIME: Rust's `Instant` stops while the computer is suspended.
 

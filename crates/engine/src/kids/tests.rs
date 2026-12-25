@@ -374,6 +374,10 @@ async fn only_approved_songs_are_kept_on_disk() {
     lock(&r.world).broken = vec![];
     e.downloads.sync_now();
     until("b's gone", || files() == ["a.flac"]).await;
+    // The playlist hasn't changed, only what's approved of it.
+    r.songs("ok", "abc");
+    e.downloads.sync_now();
+    until("b's back", || files() == ["a.flac", "b.flac"]).await;
     // Playing goes by the rules before any file is looked for.
     r.songs("ok", "c");
     e.kids.refresh().await.expect("fetched");

@@ -294,7 +294,7 @@ impl Kids {
             return Ok(false);
         }
         let was = self.rules_of(&who);
-        let now = self.refresh_of(&*self.p.clients.of(&who)).await?;
+        let now = self.refresh_of(&self.p.clients.of(&who)).await?;
         Ok(was.is_none_or(|w| !Arc::ptr_eq(&w, &now)))
     }
 
@@ -329,7 +329,7 @@ impl Kids {
             return true;
         }
         let known = self.own().is_some();
-        if !known && let Err(e) = self.refresh_of(&*self.p.clients.of(&who)).await {
+        if !known && let Err(e) = self.refresh_of(&self.p.clients.of(&who)).await {
             log::info!("clean mode stays off: {e}");
             return false;
         }
@@ -367,7 +367,7 @@ impl Kids {
     /// Brings [`Self::own`] up to date: a kid may join where there's no signal to fetch it.
     pub async fn keep_own(&self) -> Result<(), Error> {
         let who = self.p.in_use.borrow().account.clone().filter(|w| !w.login.is_limited()).ok_or(Error::Limited)?;
-        self.refresh_of(&*self.p.clients.of(&who)).await.map(drop)
+        self.refresh_of(&self.p.clients.of(&who)).await.map(drop)
     }
 
     /// From memory, or the disk the first time.

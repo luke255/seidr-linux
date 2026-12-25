@@ -4779,3 +4779,9 @@ msgid "Delete {count} downloaded song?"
 msgid_plural "Delete {count} downloaded songs?"
 msgstr[0] "Ta bort {count} nedladdad låt?"
 msgstr[1] "Ta bort {count} nedladdade låtar?"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "Rent läge är av"

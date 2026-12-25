@@ -2,7 +2,7 @@
 //! nobody leaves it on without noticing.
 
 use adw::prelude::*;
-use gtk::glib;
+use gtk::{gio, glib};
 use seidr_engine::kids::Clean;
 use seidr_i18n::tr;
 
@@ -38,6 +38,37 @@ fn watch<W: IsA<gtk::Widget>>(window: &Window, of: &W, show: impl Fn(&W, Option<
         }
     })
     .for_good();
+}
+
+/// Its keyboard shortcut, there only for whoever can use it.
+pub fn add(window: &Window) {
+    watch(window, window, |window, clean| {
+        if clean.is_none() {
+            return window.remove_action("clean-mode");
+        }
+        if window.has_action("clean-mode") {
+            return;
+        }
+        let toggle = gio::ActionEntry::builder("clean-mode");
+        window.add_action_entries([toggle
+            .activate(|window: &Window, _, _| {
+                let Ok(engine) = backend::engine() else { return };
+                if engine.kids.clean().borrow().on {
+                    engine.kids.clean_off();
+                    return window.toasts().say(tr!(clean_off_said));
+                }
+                let kids = engine.kids.clone();
+                let turned = engine.spawn(async move { kids.clean_on(false).await });
+                let window = window.downgrade();
+                glib::spawn_future_local(async move {
+                    let turned = turned.await;
+                    if let Some(window) = window.upgrade() {
+                        window.toasts().say(if turned { tr!(clean_on_title) } else { tr!(clean_lists_failed) });
+                    }
+                });
+            })
+            .build()]);
+    });
 }
 
 /// The first time, it waits for the lists.

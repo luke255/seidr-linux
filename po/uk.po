@@ -4805,3 +4805,9 @@ msgid_plural "Delete {count} downloaded songs?"
 msgstr[0] "Видалити {count} завантажену пісню?"
 msgstr[1] "Видалити {count} завантажені пісні?"
 msgstr[2] "Видалити {count} завантажених пісень?"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "Чистий режим вимкнено"

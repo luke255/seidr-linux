@@ -4805,3 +4805,9 @@ msgid_plural "Delete {count} downloaded songs?"
 msgstr[0] "Vols esborrar {count} cançó baixada?"
 msgstr[1] "Vols esborrar {count} cançons baixades?"
 msgstr[2] "Vols esborrar {count} cançons baixades?"
+
+#. Said when clean mode is turned off with its keyboard shortcut. The other half of clean_on_title.
+#: linux
+msgctxt "clean_off_said"
+msgid "Clean mode is off"
+msgstr "El mode net està desactivat"

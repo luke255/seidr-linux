@@ -492,7 +492,8 @@ impl Engine {
 
     /// What it said, if it has.
     pub fn has_smaller(&self) -> Option<bool> {
-        self.sound.quality.can(&*self.clients.now().ok()?)
+        let client = self.clients.now().ok()?;
+        self.sound.quality.can(&client)
     }
 
     /// For parts that start work of their own.

@@ -101,7 +101,7 @@ relies on that to stop calling `reportPlayback`. So "not Subsonic" needs an erro
 | WRP-n5 | `data/WrappedMaker.kt:164-169` | One 403 (say, from a proxy) or a web page in place of the login: no Wrapped! made on that device for that year, ever | Retry a few days running before writing `NEVER` |
 | ACC-n2 | `ui/accounts/WhoScreen.kt:252-263`, `data/Account.kt:26` | Forgot your code, with no signal: "wrong password", and a try used up | Tell a refusal from no answer |
 | ACC-n3 | `data/Account.kt:87` | A kid with a made-up password has none to type for a forgotten code. An admin can set a new one on the server, or remove and re-add them | Let the grown-up's password in too |
-| ACC-n8 | `ui/screens/KidAccounts.kt:203-212` | Check fails after the account is made: trying again says it exists. Taking it over resets the password, so it can be recovered | Keep the password for the retry |
+| ACC-n8 | `ui/screens/KidAccounts.kt:203-212` | Check fails after the account is made: trying again says it exists. Taking it over resets the password, so it can be recovered | Keep the password for the retry (Linux does) |
 | ACC-n7, SET-n6 | `data/Settings.kt:624-629` | `HTTPS://host` can't connect (it becomes `http://HTTPS://host`) | Ignore case |
 | CON-n6 | `connect/ConnectProtocol.kt:648-659`, `connect/Connect.kt:389`, `connect/ConnectSession.kt:720` | A device that has since signed in or out: "couldn't reach" and retries, never the message written for it | Send a refusal before closing |
 | CON-n2 | `cast/CastPlayer.kt:124-126`, `connect/ConnectSession.kt:202,291,521` | Moving from Cast to another Seiðr: the shuffle button may be wrong | Send `shuffle` |
