@@ -86,10 +86,16 @@ impl Offsets {
 
     /// Sends what's changed here, then takes everything else from the server. A failure only leaves it for next time.
     pub async fn sync(&self) {
+        if let Some(who) = self.clients.who_now() {
+            self.sync_for(&who).await;
+        }
+    }
+
+    /// `who` may not be the one in use.
+    pub(crate) async fn sync_for(&self, who: &Who) {
         let _one = self.turn.lock().await;
-        let Some(who) = self.clients.who_now() else { return };
         if let Some(id) = who.id()
-            && let Err(e) = self.pass(&who, id).await
+            && let Err(e) = self.pass(who, id).await
         {
             log::info!("lyrics offsets: {e}");
         }

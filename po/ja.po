@@ -4665,3 +4665,91 @@ msgstr "デスクトップがSeiðrのバックグラウンド実行を許可し
 msgctxt "desktop_play"
 msgid "Play"
 msgstr "再生"
+
+#. A setting on the Downloads page: the folder downloaded songs are kept in.
+#: linux
+msgctxt "downloads_where"
+msgid "Where music is kept"
+msgstr "音楽の保存場所"
+
+#. Where music is kept, when no other folder has been chosen.
+#: linux
+msgctxt "downloads_where_usual"
+msgid "In Seiðr's own folder"
+msgstr "Seiðr専用のフォルダー"
+
+#. A button beside where music is kept, and the title of the folder chooser it opens.
+#: linux
+msgctxt "downloads_where_choose"
+msgid "Choose a folder"
+msgstr "フォルダーを選択"
+
+#. A button that puts the music back in the app's own folder.
+#: linux
+msgctxt "downloads_where_back"
+msgid "Use Seiðr's own folder"
+msgstr "Seiðr専用のフォルダーを使う"
+
+#. Shown under where music is kept while the songs move to another folder.
+#: linux
+msgctxt "downloads_moving"
+msgid "Moving the songs…"
+msgstr "曲を移動しています…"
+
+#. Choosing a folder for music didn't work. {error} is the system's own reason.
+#: linux
+#, python-brace-format
+msgctxt "downloads_where_failed"
+msgid "That folder can't be used: {error}"
+msgstr "このフォルダーは使えません：{error}"
+
+#. The folder chosen for music is on a disk that isn't connected.
+#: linux
+msgctxt "downloads_no_folder"
+msgid "The folder with the music isn't there"
+msgstr "音楽のフォルダーが見つかりません"
+
+#. Under 'The folder with the music isn't there'.
+#: linux
+msgctxt "downloads_no_folder_hint"
+msgid "Downloads wait until its disk is back. Nothing was removed."
+msgstr "ディスクが戻るまでダウンロードを待ちます。何も削除されていません。"
+
+#. The question before many downloaded songs are deleted, because the server no longer lists them.
+#: linux
+msgctxt "downloads_ask_text"
+msgid "The server no longer has them in what you've downloaded. If its music is only missing for now, keep them."
+msgstr "ダウンロードしたプレイリストやアルバムから、サーバー上で曲がなくなっています。一時的に見えないだけなら、残しておいてください。"
+
+#. {names} is a list of the playlists and albums the songs are in.
+#: linux
+#, python-brace-format
+msgctxt "downloads_ask_from"
+msgid "From: {names}"
+msgstr "対象：{names}"
+
+#. The button that keeps the downloaded songs.
+#: linux
+msgctxt "downloads_ask_keep"
+msgid "Keep them"
+msgstr "残す"
+
+#. A switch in Settings, off at first.
+#: linux
+msgctxt "settings_run_in_background"
+msgid "Run in background"
+msgstr "バックグラウンドで実行"
+
+#. Under 'Run in background'.
+#: linux
+msgctxt "settings_run_in_background_hint"
+msgid "Starts when you log in, and keeps downloads up to date with the window closed"
+msgstr "ログイン時に起動し、ウィンドウを閉じていてもダウンロードを最新に保ちます"
+
+#. The question before many downloaded songs are deleted, because the server no longer lists them.
+#: linux
+#, python-brace-format
+msgctxt "downloads_ask_title"
+msgid "Delete {count} downloaded song?"
+msgid_plural "Delete {count} downloaded songs?"
+msgstr[0] "ダウンロードした{count}曲を削除しますか？"

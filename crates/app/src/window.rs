@@ -176,9 +176,12 @@ impl Window {
         }
     }
 
-    /// The same in a given tab: from a notification, say.
+    /// The same in a given tab: from a notification, say, which may open the window too. Then it's once somebody's in.
     pub fn open_in(&self, tab: Tab, route: &Route) {
-        let Some(shell) = self.imp().shell.get() else { return };
+        let Some(shell) = self.imp().shell.get().filter(|_| self.is_open()) else {
+            let route = route.clone();
+            return self.once_in(move |window| window.open_in(tab, &route));
+        };
         shell.tabs.set_visible_child_name(tab.name());
         self.open(route);
     }

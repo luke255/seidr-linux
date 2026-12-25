@@ -2,6 +2,7 @@
 
 use std::{
     cell::{Cell, RefCell},
+    collections::HashSet,
     rc::Rc,
     sync::Arc,
 };
@@ -18,8 +19,9 @@ use seidr_core::{
     },
     sort::{AlbumSort, ArtistSort, Listed, PlaylistSort, artist_plays},
     stock::Stock,
+    sync::SourceType,
 };
-use seidr_engine::choices::Chosen;
+use seidr_engine::{bus::SyncAsk, choices::Chosen};
 use seidr_i18n::{compare_names, tr};
 
 use super::{
@@ -29,7 +31,7 @@ use super::{
     pictures::Size,
 };
 use crate::{
-    backend,
+    backend, downloads,
     page::Page,
     screens,
     state::Kind,
@@ -104,6 +106,8 @@ struct Library {
     window: glib::WeakRef<Window>,
     stack: adw::ViewStack,
     shelves: [Shelf; 3],
+    /// Only what's downloaded, in all three.
+    here: gtk::ToggleButton,
     shared: gtk::ToggleButton,
     grid: gtk::Button,
     /// Around the controls: as wide as what's under them.
@@ -145,6 +149,11 @@ pub fn library(window: &Window) -> Page {
             window: window.downgrade(),
             stack: adw::ViewStack::builder().vexpand(true).enable_transitions(false).build(),
             shelves: Part::ALL.map(shelf),
+            here: gtk::ToggleButton::builder()
+                .label(tr!(library_downloaded))
+                .css_classes(["filter"])
+                .valign(gtk::Align::Center)
+                .build(),
             shared: gtk::ToggleButton::builder()
                 .label(tr!(library_shared))
                 .css_classes(["filter"])
@@ -196,6 +205,9 @@ pub fn library(window: &Window) -> Page {
     this.going.keep(follow(engine.plays.watch(), move |_| a()));
     this.going.keep(follow(library.stock(), move |_| b()));
     this.going.keep(follow(library.loved(), move |_| c()));
+    let (d, e) = (again(Library::show_downloaded), again(Library::show_playlists));
+    this.going.keep(follow(engine.downloads.watch(), move |_| d()));
+    this.going.keep(follow(library.playlist_songs(), move |_| e()));
     collection::keep_fresh(&page, &this, |this| &this.going, Which::Other, None, load);
     page
 }
@@ -206,6 +218,9 @@ fn load(this: &Rc<Library>, quiet: bool) {
     // which is nothing once the music has changed.
     let again = !quiet && this.albums.borrow().ready().is_some();
     page.set_refreshing(again);
+    if again {
+        engine.bus.sync(SyncAsk::All);
+    }
     for (shelf, failed) in this.shelves.iter().zip([
         matches!(*this.playlists.borrow(), Load::Failed(_)),
         matches!(*this.artists.borrow(), Load::Failed(_)),
@@ -258,6 +273,7 @@ impl Library {
                 }
             });
         }
+        left.append(&self.here);
         left.append(&self.shared);
         let controls = gtk::Box::builder().spacing(12).css_classes(["controls"]).build();
         controls.append(&left);
@@ -271,6 +287,11 @@ impl Library {
         body.append(&self.search);
         body.append(&switcher::new(&self.stack));
         body.append(&self.across);
+        if let Ok(engine) = backend::engine() {
+            let (strip, held) = downloads::strip(&engine);
+            body.append(&strip);
+            self.going.keep(held);
+        }
         body.append(&self.stack);
         page.loader().set_content(&body);
         page.loader().ready();
@@ -305,6 +326,11 @@ impl Library {
             }
         });
         self.shared.connect_toggled(move |_| toggled());
+        let filtered = on(|this| {
+            this.show_all();
+            this.shelves.iter().for_each(Shelf::to_top);
+        });
+        self.here.connect_toggled(move |_| filtered());
         let pressed = on(|this| {
             if let Ok(engine) = backend::engine() {
                 engine.choices.set_grid(!this.chosen.borrow().grid);
@@ -350,6 +376,7 @@ impl Library {
         };
         self.search.set_search_mode(false);
         self.entry.set_text("");
+        self.here.set_active(false);
         self.stack.set_visible_child_name(part.name());
         if !order.is_empty() {
             self.choose(part, order);
@@ -482,8 +509,18 @@ impl Library {
         self.show_albums();
     }
 
+    /// What's downloaded has changed. Artists have no mark of it.
+    fn show_downloaded(&self) {
+        self.show_playlists();
+        self.show_albums();
+        if self.here.is_active() {
+            self.show_artists();
+        }
+    }
+
     fn show_playlists(&self) {
         self.show_shared();
+        let only = self.here.is_active();
         let (playlists, Ok(engine)) = (self.playlists.borrow(), backend::engine()) else { return };
         let library = &engine.library;
         let (query, grid) = (self.entry.text(), self.chosen.borrow().grid);
@@ -495,17 +532,30 @@ impl Library {
             let built: Vec<Stock> = if others { vec![] } else { stock.keys().copied().collect() };
             let (played, loved) = (engine.plays.watch().borrow().clone(), library.loved().borrow().newest.clone());
             let sort = self.chosen.borrow().playlists;
+            let (here, songs) = (engine.downloads.shown(), library.playlist_songs().borrow().clone());
             let line = |l: Listed| match l {
                 Listed::Server(p) => {
+                    let on = here.source(&SourceType::Playlist.source_id(&p.id)).is_some();
+                    // Every song of it may be here for some other reason.
+                    let whole = on || songs.get(&p.id).is_some_and(|ids| here.has_all(ids.iter()));
                     // A card has room for only one of the two.
                     let subtitle = p.owner.clone().filter(|_| others && grid);
                     let line = line::playlist(&p, others);
-                    Line { subtitle: subtitle.unwrap_or(line.subtitle), ..line }
+                    Line { subtitle: subtitle.unwrap_or(line.subtitle), here: whole, ..line }
                 }
-                Listed::BuiltIn(s) => line::stock(s, stock.get(&s).map(|songs| songs.len())),
+                Listed::BuiltIn(s) => {
+                    let songs = stock.get(&s);
+                    let whole = here.source(s.source_id()).is_some()
+                        || songs.is_some_and(|songs| here.has_all(songs.iter().map(|s| &s.id)));
+                    Line { here: whole, ..line::stock(s, songs.map(|songs| songs.len())) }
+                }
             };
             let sorted = sort.sort(&wanted, &played, &built, loved.as_deref(), compare_names);
-            sorted.into_iter().map(line).filter(|line| find::matches(&line.title, &query)).collect()
+            sorted
+                .into_iter()
+                .map(line)
+                .filter(|line| (!only || line.here) && find::matches(&line.title, &query))
+                .collect()
         });
         self.fill(Part::Playlists, state_of(&playlists), lines);
     }
@@ -522,7 +572,11 @@ impl Library {
             (Load::Loading, _) => State::Loading,
         };
         let artists = self.sorted_artists.borrow();
+        let here = backend::engine().ok().filter(|_| self.here.is_active()).map(|e| e.downloads.shown());
+        let theirs: Option<HashSet<&str>> =
+            here.as_ref().map(|here| here.songs.values().filter_map(|h| h.artist.as_deref()).collect());
         let lines = artists.iter().filter(|a| find::matches(&a.name, &query));
+        let lines = lines.filter(|a| theirs.as_ref().is_none_or(|t| t.contains(a.id.as_str())));
         let lines = lines.map(|a| line::artist(a, line::albums(a))).collect();
         self.fill(Part::Artists, state, Some(lines));
     }
@@ -532,8 +586,13 @@ impl Library {
         let state = state_of(&self.albums.borrow());
         let albums = self.sorted_albums.borrow();
         let found = albums.iter().filter(|a| find::matches(&a.name, &query) || find::matches(a.artist_line(), &query));
-        let line = |a| line::album(a, if grid { a.artist_line().to_owned() } else { line::by_and_year(a) });
-        self.fill(Part::Albums, state, Some(found.map(line).collect()));
+        let here = backend::engine().map(|e| e.downloads.shown()).unwrap_or_default();
+        let only = self.here.is_active();
+        let line = |a: &Album| Line {
+            here: here.source(&SourceType::Album.source_id(&a.id)).is_some(),
+            ..line::album(a, if grid { a.artist_line().to_owned() } else { line::by_and_year(a) })
+        };
+        self.fill(Part::Albums, state, Some(found.map(line).filter(|l| !only || l.here).collect()));
     }
 
     fn fill(&self, part: Part, state: State, lines: Option<Vec<Line>>) {
@@ -546,7 +605,7 @@ impl Library {
                 if lines.is_empty() {
                     let query = self.entry.text();
                     let title = if query.trim().is_empty() {
-                        tr!(library_empty).into()
+                        if self.here.is_active() { tr!(library_none_downloaded) } else { tr!(library_empty) }.into()
                     } else {
                         tr!(library_no_match, query = query.trim())
                     };

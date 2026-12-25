@@ -10,11 +10,16 @@ pub fn is_sandboxed() -> bool {
 
 /// Whether it may. The desktop asks the user at most once and remembers what they said, so this can be asked each time.
 /// Where there's nobody to ask, nobody minds.
-pub async fn ask(reason: &str) -> bool {
+///
+/// `at_login`: start by itself when they log in, with no window (`seidr --background`). Asking without it undoes that.
+pub async fn ask(reason: &str, at_login: bool) -> bool {
     if !is_sandboxed() {
         return true;
     }
-    let asked = async { Background::request().reason(reason).auto_start(false).send().await?.response() };
+    let asked = async {
+        let ask = Background::request().reason(reason).auto_start(at_login);
+        ask.command(["seidr", "--background"]).send().await?.response()
+    };
     match asked.await {
         Ok(answer) => answer.run_in_background(),
         Err(ashpd::Error::Response(_)) => false,

@@ -4690,3 +4690,92 @@ msgstr "Η επιφάνεια εργασίας δεν επιτρέπει στο 
 msgctxt "desktop_play"
 msgid "Play"
 msgstr "Αναπαραγωγή"
+
+#. A setting on the Downloads page: the folder downloaded songs are kept in.
+#: linux
+msgctxt "downloads_where"
+msgid "Where music is kept"
+msgstr "Πού αποθηκεύεται η μουσική"
+
+#. Where music is kept, when no other folder has been chosen.
+#: linux
+msgctxt "downloads_where_usual"
+msgid "In Seiðr's own folder"
+msgstr "Στον φάκελο του ίδιου του Seiðr"
+
+#. A button beside where music is kept, and the title of the folder chooser it opens.
+#: linux
+msgctxt "downloads_where_choose"
+msgid "Choose a folder"
+msgstr "Επιλογή φακέλου"
+
+#. A button that puts the music back in the app's own folder.
+#: linux
+msgctxt "downloads_where_back"
+msgid "Use Seiðr's own folder"
+msgstr "Χρήση του φακέλου του Seiðr"
+
+#. Shown under where music is kept while the songs move to another folder.
+#: linux
+msgctxt "downloads_moving"
+msgid "Moving the songs…"
+msgstr "Μετακίνηση τραγουδιών…"
+
+#. Choosing a folder for music didn't work. {error} is the system's own reason.
+#: linux
+#, python-brace-format
+msgctxt "downloads_where_failed"
+msgid "That folder can't be used: {error}"
+msgstr "Δεν είναι δυνατή η χρήση αυτού του φακέλου: {error}"
+
+#. The folder chosen for music is on a disk that isn't connected.
+#: linux
+msgctxt "downloads_no_folder"
+msgid "The folder with the music isn't there"
+msgstr "Ο φάκελος με τη μουσική δεν βρέθηκε"
+
+#. Under 'The folder with the music isn't there'.
+#: linux
+msgctxt "downloads_no_folder_hint"
+msgid "Downloads wait until its disk is back. Nothing was removed."
+msgstr "Οι λήψεις περιμένουν μέχρι να επανέλθει ο δίσκος. Δεν αφαιρέθηκε τίποτα."
+
+#. The question before many downloaded songs are deleted, because the server no longer lists them.
+#: linux
+msgctxt "downloads_ask_text"
+msgid "The server no longer has them in what you've downloaded. If its music is only missing for now, keep them."
+msgstr "Ο διακομιστής δεν τα έχει πια σε όσα έχεις κατεβάσει. Αν η μουσική του λείπει μόνο προσωρινά, κράτησέ τα."
+
+#. {names} is a list of the playlists and albums the songs are in.
+#: linux
+#, python-brace-format
+msgctxt "downloads_ask_from"
+msgid "From: {names}"
+msgstr "Από: {names}"
+
+#. The button that keeps the downloaded songs.
+#: linux
+msgctxt "downloads_ask_keep"
+msgid "Keep them"
+msgstr "Να μείνουν"
+
+#. A switch in Settings, off at first.
+#: linux
+msgctxt "settings_run_in_background"
+msgid "Run in background"
+msgstr "Εκτέλεση στο παρασκήνιο"
+
+#. Under 'Run in background'.
+#: linux
+msgctxt "settings_run_in_background_hint"
+msgid "Starts when you log in, and keeps downloads up to date with the window closed"
+msgstr "Ξεκινά όταν συνδέεσαι και κρατά τις λήψεις ενημερωμένες με κλειστό το παράθυρο"
+
+#. The question before many downloaded songs are deleted, because the server no longer lists them.
+#: linux
+#, python-brace-format
+msgctxt "downloads_ask_title"
+msgid "Delete {count} downloaded song?"
+msgid_plural "Delete {count} downloaded songs?"
+msgstr[0] "Διαγραφή {count} κατεβασμένου τραγουδιού;"
+msgstr[1] "Διαγραφή {count} κατεβασμένων τραγουδιών;"

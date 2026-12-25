@@ -13,7 +13,7 @@ use seidr_engine::sound::Player;
 use seidr_engine::{Dirs, Engine, Setup, StartError};
 use seidr_i18n::tr;
 
-use crate::{accounts, config, outside, player, state::State, window::Window};
+use crate::{accounts, config, downloads, outside, player, state::State, window::Window};
 
 /// In a Flatpak the system says there's no network for a moment at every start.
 const DOUBTFUL: Duration = Duration::from_secs(3);
@@ -27,9 +27,10 @@ thread_local! {
 pub type Started = Result<Rc<Engine>, Rc<StartError>>;
 
 /// The one engine. Only from GTK's thread, between [`start`] and [`stop`]. The window opens either way: it's where
-/// the reason shows.
+/// the reason shows. What was still waiting for its turn when Seiðr closed finds none.
 pub fn engine() -> Started {
-    ENGINE.with_borrow(|e| e.clone().expect("the engine is started before any window"))
+    let over = || Err(Rc::new(std::io::Error::other("Seiðr is closing").into()));
+    ENGINE.with_borrow(|e| e.clone().unwrap_or_else(over))
 }
 
 pub fn start(app: &adw::Application) {
@@ -107,6 +108,7 @@ pub fn follow(window: &impl IsA<gtk::Window>) {
                 let covered = w.application().is_some_and(|app| app.is_screensaver_active());
                 if looking {
                     e.accounts.came();
+                    e.downloads.came();
                     #[cfg(not(feature = "gallery"))]
                     if let Some(window) = w.downcast_ref() {
                         accounts::draw(window);
@@ -150,6 +152,7 @@ pub fn attend(window: &Window) {
     accounts::certificate::offer(window);
     accounts::picture::attend(window);
     player::attend(window);
+    downloads::ask::attend(window);
     if let Ok(engine) = engine() {
         engine.live.look(window.is_mapped() && !window.is_suspended());
     }

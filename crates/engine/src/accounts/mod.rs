@@ -230,10 +230,15 @@ impl Accounts {
 
     /// Hears of every change of person from now on. Playback joins first, so the music stops before anything else goes.
     pub fn join(&self, theirs: Arc<dyn Theirs>) {
-        if let Some(who) = self.seat.in_use.borrow().account.clone() {
+        // As one, or somebody sitting down meanwhile is never heard of (`sit` below).
+        let who = {
+            let mut all = lock(&self.theirs);
+            all.push(theirs.clone());
+            self.seat.in_use.borrow().account.clone()
+        };
+        if let Some(who) = who {
             theirs.arrive(&who);
         }
-        lock(&self.theirs).push(theirs);
     }
 
     pub fn secrets(&self) -> &Arc<Secrets> {
@@ -502,6 +507,18 @@ impl Accounts {
         Some(Who::account(id.clone(), self.account(id)?.login(password)))
     }
 
+    /// The same, with the password fetched if the keyring's open already. It never asks for anything.
+    pub(crate) async fn who_quietly(&self, id: &AccountId) -> Option<Who> {
+        if *self.secrets.keyring().borrow() == Keyring::Open
+            && !lock(&self.passwords).contains_key(id)
+            && let Ok(Some(password)) = self.secrets.get(&login_name(id)).await
+            && self.account(id).is_some()
+        {
+            lock(&self.passwords).insert(id.clone(), password);
+        }
+        self.who(id)
+    }
+
     // -- the one way who's in use changes
 
     /// False: somebody has asked for something else since, or it can't be.
@@ -527,13 +544,16 @@ impl Accounts {
             }
             return false;
         }
-        let theirs = self.theirs();
         if let Some(was) = &was {
-            for t in &theirs {
+            for t in &self.theirs() {
                 t.leave(was).await;
             }
         }
-        self.seat.sit(who.clone());
+        let theirs = {
+            let all = lock(&self.theirs);
+            self.seat.sit(who.clone());
+            all.clone()
+        };
         saved(self.list.set_in_use(to));
         self.now.send_modify(|now| now.in_use = to.cloned());
         let (Some(who), Some(id)) = (who, to) else { return true };
@@ -573,13 +593,7 @@ impl Accounts {
         let me = self.clone();
         let all = async move {
             for a in me.look().accounts.iter() {
-                if *me.secrets.keyring().borrow() == Keyring::Open
-                    && !lock(&me.passwords).contains_key(&a.id)
-                    && let Ok(Some(password)) = me.secrets.get(&login_name(&a.id)).await
-                {
-                    lock(&me.passwords).insert(a.id.clone(), password);
-                }
-                if let Some(who) = me.who(&a.id) {
+                if let Some(who) = me.who_quietly(&a.id).await {
                     me.refresh(&who).await;
                 }
             }

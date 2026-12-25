@@ -141,6 +141,24 @@ impl<S: SyncStore> SyncStore for Shaky<S> {
     fn remove_source(&self, source: &str) -> Result<(), StoreError> {
         self.get()?.remove_source(source)
     }
+    fn held(&self) -> Result<Option<Held>, StoreError> {
+        self.get()?.held()
+    }
+    fn set_held(&self, held: Option<&Held>) -> Result<(), StoreError> {
+        self.get()?.set_held(held)
+    }
+    fn lost_since(&self, since: i64) -> Result<HashSet<String>, StoreError> {
+        self.get()?.lost_since(since)
+    }
+    fn note_lost(&self, songs: &BTreeSet<String>, now: i64, since: i64) -> Result<(), StoreError> {
+        self.get()?.note_lost(songs, now, since)
+    }
+    fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError> {
+        self.get()?.by_hand(source)
+    }
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>) -> Result<(), StoreError> {
+        self.get()?.by_hand_done(source, songs)
+    }
 }
 
 /// By account and source: the songs claimed.

@@ -1,4 +1,3 @@
-SET-128	blocked	F1-i18n	Waiting for windows, dialogs and notifications that use tr!, and for the build to run 'i18n.py metadata' on data/*.in. Done: 25 po files converted; 18898 messages identical to aapt2's reading of Android's resources; the French .desktop and AppStream text is generated and validates
 SET-129	built	F1-i18n	crates/i18n tests locales_and_their_translation and environment.rs: started with LANG=es_MX.UTF-8 says Configuración, zh_HK.UTF-8 says 設定, with those locales not installed
 SET-129	checked	check-F1	Scratch build showing the Settings title: LANG=es_MX gave Configuración (es_419), es_ES Ajustes, zh_HK 設定, zh_CN 设置. The installed Flatpak is in Traditional Chinese with zh_HK; its .desktop has es_MX and zh_HK
 SET-130	built	F1-i18n	DECISIONS #23: follows the system (LANGUAGE, LC_ALL, LC_MESSAGES, LANG); environment.rs a_program_starts_in_the_readers_language; no setting
@@ -12,7 +11,6 @@ SET-133	checked	check-F1	Scratch build in Russian: common_play is Слушать
 SET-134	blocked	check-F1	Nothing in the app uses it: no Reporting screen, and the server's playlist names aren't constants anywhere in crates/, only typed into an i18n test. The text part is right: a scratch build in Japanese showed Bad: Songs untranslated, and 25 strings are kept out of the po files. Needs B6's Reporting screen (row check: open it in Japanese)
 SET-135	built	F1-i18n	nav_home removed from a copy's fr.po: cargo test fails (fr: no nav_home) and so does tools/i18n/check.sh; selftest.py breaks po files 12 ways and each is noticed
 SET-135	checked	check-F1	nav_home taken out of fr.po in a scratch copy: check.sh fails, and git push with the hook on is refused; the same with it left empty. CI runs the same script but has never run (SET-151)
-SET-136	blocked	F1-i18n	Waiting for a download notification and the background portal to exist, and for the build to run 'i18n.py metadata'. Done: any thread's first text is already in the right language (environment.rs); .desktop, AppStream and portal reason (background_reason) translated
 LIB-226	blocked	F1-skeleton	The login page is job A2's. Done: crates/app/src/banner.rs (Android's wordmark as SVG in the GResources, drawn as shapes) shows on the first window; f1/5-200.png is crisp at 200%
 SET-116	built	F1-skeleton	core version.rs: VersionsTest's codes and refusals ported (its GitHub release picker isn't: Flatpak updates the app); betas become type=development and 1.2.0~beta.N in AppStream, which would sort -beta.N after its release (xtask test)
 SET-116	checked	check-F1	Compared the Rust tests with VersionsTest.kt: every code and refusal is there. RELEASE changed to 98 in a scratch copy: the test fails. As 0.2.0-beta.1, xtask wrote 0.2.0~beta.1, type development; release.sh refused 0.1.0 once v0.2.0-beta.1 was tagged
@@ -30,7 +28,6 @@ SET-150	checked	check-F1	Installed Flatpak, About > Acknowledgements, at 360 px:
 SET-151	blocked	F1-skeleton	CI has never run: there's no remote (DECISIONS #1). Done: .github/workflows/check.yml, actions pinned by hash; scripts/hooks/pre-push stopped a failing test when run directly; scripts/check.sh includes tools/i18n/check.sh, not tried here with a translation missing
 SET-152	blocked	F1-skeleton	Publishing waits for DECISIONS #1, and scripts/release.sh refuses while it's open. Done, tried in a scratch copy: refuses a dirty tree, another branch, a version below a tagged beta, no entries, no date, list not reviewed; with all met it tags locally and never pushes
 LIB-229	blocked	check-F1	Had no line in this file. No projectM binding in crates/, only the prototype in prototypes/projectm: either F1 builds it or jobs.tsv gives it to D2
-SET-144	blocked	check-F1	Had no line in this file. There's no live server test in crates/ and no server client yet (A1) for one to use
 SET-145	blocked	check-F1	Had no line in this file. No `demo` cargo feature or id exists; what it would fix in place (position, devices, shuffle) isn't built yet
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
 LIB-203	blocked	A4-colours	Waiting for accounts and settings sync (A2, B7), for the phone following and Red when signed out. Done: all 18 choices, their dark colours equal to Android's own code in every role (vectors/palette/palette.txt), seen in the gallery
@@ -92,7 +89,6 @@ LIB-038	built	A1-client	engine tests.rs a_scan_that_ends; tests/navidrome.rs (re
 LIB-039	built	A1-client	engine tests.rs everything_changed: one sync, one reload, one listing
 LIB-040	blocked	A1-client	Waiting for C3's Listening now to add a Hook. Done: the event calls Hook::listening; engine tests.rs our_own_lists
 LIB-041	blocked	A1-client	Waiting for C3, C5 and C4 to add their Hooks. Done: the order, and one listing after 500 ms if nobody wants it; engine tests.rs our_own_lists; tests/navidrome.rs (real 0.66.0) a list rung by Björn reaches alice
-LIB-042	blocked	A1-client	Waiting for A5's pages, B1's sync and B6's lists to listen. Done: edits announced, syncs batched for 1 s, listing fetched; engine tests.rs a_playlist_and_loves_changed_elsewhere
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
@@ -100,7 +96,6 @@ LIB-232	blocked	A1-client	Waiting for an LMS to try, and B7, C3, C4 and C5, whic
 SET-074	built	A1-client	engine tests.rs a_restart_keeps_an_accounts_and_drops_a_visitors: same cover address after a restart
 SET-088	built	A1-client	engine tests.rs ten_asks_during_a_slow_ping_make_one_more
 SET-090	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back; hidden session: back within 32 s
-SET-098	blocked	A1-client	Waiting for B2 (covers beside downloads, Covers::set_saved) and A5 (showing and fading). Done: 512 MB kept by server, id and size; covers.rs the_least_wanted_go_first, and engine server/tests.rs covers_are_kept_by_id_and_size_not_by_address
 SET-099	built	A1-client	As LIB-009
 SET-104	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
 SET-141	built	A1-client	limits.rs (OlderAndroidTest ported) and http Reply::up_to. The certificate file itself is A2's
@@ -111,8 +106,6 @@ LIB-051	blocked	A1-library	Waiting for A5 and D3 (Past years). Done: library.pla
 LIB-053	blocked	A1-library	Waiting for B6 to load the lists and be checked; till then such logins are refused. Done: core kids.rs with KidRulesTest and vectors/library/kids.json; every Library answer goes through it, and Engine::client refuses; library/tests.rs without_rules_a_kid_sees_nothing, a_kid_sees_what_the_rules_allow, a_kids_or_guests_login_is_refused_everywhere_else
 LIB-054	blocked	A1-library	Waiting for B6, as LIB-053. Done: library/tests.rs a_kids_lists_are_as_long_as_anybodys, and the numbers asked for in a_kid_sees_what_the_rules_allow
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
-LIB-056	blocked	A1-library	Waiting for B1 to call library.warm() after each sync. Done: 15 minutes, unmetered, smart ones every time, ours skipped; library/tests.rs keeps_every_playlists_songs; real Navidrome, the_library
-LIB-057	blocked	A1-library	Waiting for A5's pages and B2's badges. Done: read off the main thread on signing in; library/tests.rs what_was_seen_is_there_at_once_with_no_server
 LIB-059	blocked	A1-library	Waiting for A5's hearts and B4's Loved page. Done: library.loved() and loved_songs(); library/tests.rs a_heart_changes_at_once_and_goes_back_if_it_fails; real Navidrome, the_library
 LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
@@ -124,75 +117,19 @@ LIB-067	built	A1-library	library.top_songs; library/tests.rs searches_and_an_art
 LIB-068	blocked	A1-library	Waiting for A3 and A5 to call engine.plays.record, A5's order, and B7 to bring devices together with take. Done: library/tests.rs when_playlists_were_played
 LIB-069	built	A1-library	Left out on purpose: DECISIONS #13
 SET-097	blocked	A1-library	The warning is A2's login page. Done: core address::is_private with PlainHttpTest's addresses, and engine http::exposed(url), which looks the name up off the main thread; tests.rs only_plain_http_over_the_internet_is_exposed
-SET-102	blocked	A1-library	Waiting for B1 to sync what's asked for. Done: a burst within 1 s makes one ask; engine tests.rs everything_changed and a_playlist_and_loves_changed_elsewhere
 SET-103	blocked	A1-library	Waiting for A5's pages (engine.reloads) and A3 (Hook::music, for ReplayGain every 10 minutes). Done: albums and artists forgotten, and new kid rules announced only if they differ; library/tests.rs
-SET-144	blocked	A1-library	Waiting for B1 (sync dry run, replay), B3 (conflicts, offline edits) and B4 (built-in playlists). Done: tests/navidrome.rs, nine tests on a throwaway Navidrome that scripts/test-server.sh starts, skipped without it; it never uses anyone's own server or ~/.config/seidr
 SYN-001	built	B1-rules	sync_store.rs a_shared_song_is_one_download_and_a_claim_each: playlist and album share b in real SQLite: 1 download row, 2 claim rows
 SYN-002	built	B1-rules	core an_unknown_type_fails_and_keeps_what_it_has (zzz fails, its file stays); sync_store.rs: the same playlist for two people is two rows; ids by SourceType::source_id, STARRED_ID
-SYN-003	blocked	B1-rules	Waiting for the downloader (B2) to put files in a folder per pool. Done: rows keyed by pool; sync_store.rs two_servers_songs_with_the_same_id_are_kept_apart. Pending plays have no table here: whoever does plays adds it
-SYN-004	blocked	B1-rules	Waiting for the Downloads page (B2). Done: the row keeps all of it (sync_store.rs everything_reads_back_as_it_was_saved)
-SYN-005	blocked	B1-rules	Waiting for the Download switch, to kill the app during. Done: one transaction; sync_store.rs a_source_and_its_claims_go_together_or_not_at_all stops it half-way
-SYN-006	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_source_switched_off_during_its_fetch_stays_off, and the histories switch sources off mid-pass, in memory and in SQLite
 SYN-007	built	B1-rules	sync_store.rs a_big_playlist_can_be_emptied: 5,000 songs claimed, emptied on the fake server, all claims and rows go, no SQL error
 SYN-008	built	B1-rules	sync_store.rs every_older_database_opens_with_everything_in_it: a full database at each version that changed these tables is opened by today's code; a new version with no rows to try fails the test. Migration 2 in db.rs
-SYN-010	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core made_up_histories (100,000 run, 8 million steps) and sync_server.rs a_misbehaving_server_costs_nothing (500, 502, 404, web page, cut short, timeout, hung up, over HTTP); a ClaimChange can't be made any other way (compile_fail)
-SYN-011	blocked	B1-rules	Waiting for Sync now and its report on screen. Done: only Fresh is a StrictReply, Seen won't compile (doctest), scripts/checks/strict-replies.sh; sync_server.rs sync_never_reads_a_kept_copy: a kept listing shows, every source fails
-SYN-012	blocked	B1-rules	Waiting for the downloader's own discard (B2). Done: file_pass is the only caller of FileRemover::remove, which takes a Doomed only the planner can make
-SYN-013	blocked	B1-rules	Waiting for the downloader and the one lock around Files (SYN-068 on). Done: sync, sweep and switch_off can't be called without &mut Files; both accounts' passes in the histories
-SYN-014	blocked	B1-rules	Waiting for accounts and switching (A2). Done: AccountServer asks for its own account's login before each request; sync_server.rs an_account_signs_in_as_itself_and_stops_once_signed_out
 SYN-015	built	B1-rules	core trust_rules and all 60 recorded isTrustworthy cases (vectors/library/sync.json)
 SYN-016	built	B1-rules	core trust_rules, the recorded cases, a_playlist_emptied_by_one_signal_alone_is_left_alone
-SYN-017	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core an_empty_playlist_can_be_switched_on
 SYN-018	built	B1-rules	core diff_adds_new_and_removes_gone and the recorded diffClaims cases
 SYN-019	built	B1-rules	core file_plan_never_deletes_claimed_or_protected_files and the recorded planFiles cases
 SYN-020	built	B1-rules	core suffix_comparison_ignores_case_and_zero_size_is_unknown
 SYN-021	built	B1-rules	core a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
-SYN-022	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core enabling_a_playlist_downloads_all_its_tracks
-SYN-023	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core tracks_added_on_the_server_download_automatically
-SYN-024	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core tracks_removed_on_the_server_are_deleted
-SYN-025	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core duplicate_songs_in_a_playlist_are_one_claim_and_one_file
-SYN-026	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core unchanged_timestamp_skips_the_full_fetch
-SYN-027	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_day_old_fetch_is_redone_even_with_the_same_timestamp
-SYN-028	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core forced_source_is_fetched_even_when_unchanged
-SYN-029	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core size_or_suffix_change_triggers_a_re_download
-SYN-030	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_track_dropped_mid_re_download_loses_its_old_file_too
-SYN-031	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_kept_file_takes_the_servers_new_cover_id_without_re_downloading
-SYN-032	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_downloaded_playlists_picture_follows_the_listing
-SYN-033	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core turning_download_off_deletes_files_nothing_else_claims
-SYN-034	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core edge_1_track_removed_from_playlist_but_in_an_offline_album_stays
-SYN-035	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core edge_2_playlist_deleted_on_the_server_drops_source_claims_and_unclaimed_files
-SYN-036	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core edge_3_track_deleted_from_the_library_loses_its_claims_and_file
-SYN-037	blocked	B1-rules	Waiting for the player to say what's playing (A3), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core edge_4_removed_track_that_is_playing_finishes_then_gets_deleted
-SYN-038	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core edge_5_claimed_files_are_never_evicted_whatever_happens_to_downloads
-SYN-039	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core edge_6_server_unreachable_deletes_nothing
-SYN-040	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core truncated_playlist_response_is_not_read_as_removals
-SYN-041	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core playlist_missing_from_listing_but_still_loadable_is_left_alone, a_playlist_listed_but_not_found_is_left_alone
-SYN-042	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core listing_failure_fails_every_playlist_without_deleting, a_listing_that_fails_leaves_the_rest_to_sync
-SYN-043	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_playlist_emptied_on_the_server_is_mirrored_when_both_signals_agree
-SYN-044	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_single_album_not_found_is_not_a_deletion, sync_server.rs only_code_70_twice_over_is_gone (over HTTP)
-SYN-045	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core album_confirmed_gone_is_removed
-SYN-046	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core album_returning_no_songs_is_not_trusted
 SYN-047	built	B1-rules	sync_server.rs a_misbehaving_server_costs_nothing, over HTTP: getAlbum a song short of its count is 'album response incomplete'; ok with no starred2, album or playlist in it fails the source; nothing deleted
-SYN-048	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core one_failing_source_doesnt_stop_the_others
 SYN-049	built	B1-rules	core disabled_sources_are_not_synced: enabled=false, no call at all, and its claims aren't touched
-SYN-050	blocked	B1-rules	Waiting for the approved list (B6), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_kid_downloads_only_approved_tracks
-SYN-051	blocked	B1-rules	Waiting for the approved list (B6), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core un_approving_deletes_the_file_even_when_the_playlist_is_unchanged
-SYN-052	blocked	B1-rules	Waiting for the approved list (B6), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core approving_downloads_it_even_when_the_playlist_is_unchanged, approving_again_what_was_taken_away_downloads_it_again
-SYN-053	blocked	B1-rules	Waiting for the approved list (B6), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core unreachable_kids_lists_change_nothing, an_approved_list_empty_once_is_not_trusted
-SYN-054	blocked	B1-rules	Waiting for the player to say what's playing (A3), the approved list (B6), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core an_un_approved_track_thats_playing_goes_once_its_finished
-SYN-055	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core loved_list_empty_once_is_not_trusted
-SYN-056	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core loved_list_really_emptied_is_mirrored_after_confirmation
-SYN-057	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core loved_changes_are_diffed_every_pass
-SYN-058	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core unloved_track_in_a_downloaded_playlist_stays
-SYN-059	blocked	B1-rules	Waiting for the built-in lists as Fresh (B4), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_built_in_playlists_songs_come_and_go_with_it
-SYN-060	blocked	B1-rules	Waiting for the built-in lists as Fresh (B4), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core an_empty_built_in_playlist_deletes_nothing_however_often_its_empty
-SYN-061	blocked	B1-rules	Waiting for the built-in lists as Fresh (B4), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads
-SYN-062	blocked	B1-rules	Waiting for the built-in lists as Fresh (B4), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it
-SYN-063	blocked	B1-rules	Waiting for the built-in lists as Fresh (B4), the approved list (B6), something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_kids_built_in_playlist_holds_only_approved_songs
-SYN-064	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core a_song_two_people_want_is_downloaded_once
-SYN-065	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core one_person_letting_go_of_a_song_keeps_it_for_the_other
-SYN-066	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core someone_signed_out_still_has_their_claims
-SYN-067	blocked	B1-rules	Waiting for something to start a pass (SYN-068 on), the downloader (B2) and the Download switch (A5/B2) to try it in the app. Done: core the_last_one_out_takes_the_file
 LIB-080	built	A4-shell	gallery in the driver: tabs by click and Alt+1/2/3 at 360, 800, 1280, 1920
 LIB-081	built	A4-shell	gallery in the driver: Artists scrolled 15 notches, off to Home and back: same place; an open page stays open too
 LIB-082	built	A4-shell	gallery in the driver: Escape and Alt+Left step back, focus returns to the row; Escape on Library goes Home, on Home does nothing. The mouse's back button is wired but the driver can't press it
@@ -205,7 +142,6 @@ LIB-088	built	A4-shell	gallery in the driver: side bar with labels at 800 and up
 LIB-089	built	A4-shell	gallery in the driver: from 920sp the list stays beside the page, its row marked; a second click replaces; resizing with a page open keeps it
 LIB-090	built	A4-shell	gallery in the driver: Go to album from the queue closes the queue and Now Playing
 LIB-092	blocked	A4-shell	Waiting for A2: real accounts. Built: another account id throws every page away, starts at Home and closes Settings; tried in the gallery
-LIB-093	blocked	A4-shell	Waiting for B2 (Downloads page) and A3 (MPRIS Raise, the notifications). Built: app.now-playing and app.open-downloads, which make the window if it's closed; not pressed yet
 LIB-094	built	A4-shell	A covered window is child-invisible; Now Playing open and paused uses 0.4% CPU
 LIB-095	built	A4-shell	gallery in the driver: pulled down by touch, Escape, and the arrow
 LIB-096	built	A4-shell	gallery in the driver: opening a page lands on Shuffle, first load or replaced; back returns to the row; a sheet keeps Tab inside. Orca not run
@@ -234,7 +170,6 @@ SET-010	blocked	A4-shell	Waiting for B7: kept and synced with the person's setti
 SET-015	built	A4-shell	as LIB-202; the picker is in Settings, Appearance
 SET-091	blocked	A4-shell	Waiting for A2: as LIB-092
 SET-095	built	A3-plays	As PLY-088
-SET-101	blocked	A4-shell	Waiting for B1: nothing syncs yet. Nothing of it is in the window
 SET-108	built	A4-shell	Every long list is a GtkListView or GtkGridView (docs/UI.md); see LIB-100
 LIB-001	checked	check-A1	tests/check_a1.rs every_request_is_signed_under_the_path: 6 login fields and a new 16-digit salt each time, a login with spaces, + and &; nobody signed in asks nothing
 LIB-002	checked	check-A1	Same test under /music, /music/ and /a/b%20c/: every request, stream, /api and /auth/login under it
@@ -296,13 +231,7 @@ LIB-065	built	A2-accounts	check_a1 an_ok_with_nothing_in_it_isnt_an_empty_librar
 ACC-001	built	A2-accounts	accounts/tests.rs; driver: two people, restart, the one in use remembered
 ACC-002	built	A2-accounts	core accounts.rs tests (ProfilesTest)
 ACC-003	built	A2-accounts	core accounts.rs tests, owned_by; accounts/tests.rs signs in as " kit" and "Guest"
-ACC-004	blocked	A2-accounts	Waiting for B1 to refresh after a pass. Done: on arrival and when the picker opens, tested
-ACC-005	blocked	A2-accounts	Waiting for B2 (claims and files). Done: pools by address, tested
-ACC-006	blocked	A2-accounts	Waiting for B2, which gives the downloads to compare. Done: the rule by downloads and playlists, tested with a stand-in
-ACC-007	blocked	A2-accounts	Waiting for B2 (folders). Done: naming, tested
 ACC-008	blocked	A2-accounts	Waiting for A3, C1 and C4 to join the Theirs hook. Done: order, live events, token and caches, tested
-ACC-009	blocked	A2-accounts	Waiting for A3, B1 and B7. Done: the hook, live events, lists
-ACC-010	blocked	A2-accounts	Waiting for B1 and B4 (edits). Done: a client per login, late pages thrown away, tested
 ACC-011	blocked	A2-accounts	Waiting for A5 (pages to leave open). Done: a different account resets the tabs
 ACC-012	blocked	A2-accounts	Waiting for A3 (queue)
 ACC-013	blocked	A2-accounts	Waiting for B7 and A5 for the rest. Done: colour and Advanced are each person's own (driver)
@@ -325,7 +254,6 @@ ACC-029	blocked	A2-accounts	Waiting for the locks half. Done: DECISIONS #8 in th
 ACC-030	blocked	A2-accounts	Waiting for A3
 ACC-031	blocked	A2-accounts	Waiting for B6 to add a kid to name. Done: dialog; with() tested
 ACC-032	built	A2-accounts	accounts/tests.rs; driver: picker after, not dismissable, and again after a restart
-ACC-033	blocked	A2-accounts	Waiting for A3, B1, B2, B7. Done: login, lock, replies and per-person settings, tested
 ACC-034	built	A2-accounts	driver: Return moves on and logs in; the example address is under the fields, as a placeholder is drawn over an entry row's title
 ACC-035	built	A2-accounts	driver: half an address, resized both ways across the breakpoint, typing carries on
 ACC-036	built	A2-accounts	AdwPasswordEntryRow; driver lists Show Password
@@ -427,7 +355,6 @@ PLY-047	built	A6-player	driver: click on a row, and a cover swipe
 PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
 PLY-061	blocked	A3-sound	Waiting for reports and kids (B6), Connect and Cast. Done: Queue::set_blocked, rules_changed, tested on this computer
 PLY-064	blocked	A3-sound	Waiting for Connect
-PLY-065	blocked	A3-sound	Waiting for the pass that deletes (B1). Done: Queue::current_song
 LIB-022	built	A5-pages	pages ask at Row 120, Card 300/600, Page 600, Full 1600 (browse/pictures.rs)
 LIB-043	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
 LIB-044	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
@@ -465,18 +392,13 @@ LIB-123	built	A5-pages	driver on nd.py as alice: a playlist made on the server c
 LIB-124	built	A5-pages	shelf.rs keeps a row at its start (items_changed); the playlist just played was there first. Late rows not timed
 LIB-125	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
 LIB-126	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
-LIB-127	blocked	A5-pages	Waiting for B2 (downloads). Done: Playlists, Artists, Albums and Shared, sliding when they don't fit
-LIB-128	blocked	A5-pages	Waiting for B2 (downloads). Done: Playlists, Artists, Albums and Shared, sliding when they don't fit
 LIB-129	built	A5-pages	driver on nd.py as alice: Shared shows for alice, with Björn's Party on Home; the guest waits for B6's login
 LIB-130	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
-LIB-131	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
 LIB-132	built	A5-pages	driver on nd.py as alice: typing anywhere opens it, 'ju' finds albums by title and artist, Escape clears it
-LIB-133	blocked	A5-pages	Waiting for B2 (Nothing downloaded here yet). Done: Nothing matches "qqq", seen; Nothing here yet
 LIB-134	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
 LIB-135	built	A5-pages	driver on nd.py as alice: lists come by themselves; engine.reloads and Try again per tab (failure not forced)
 LIB-136	blocked	A5-pages	Waiting for B3 (playlist editing)
 LIB-137	blocked	A5-pages	Waiting for B5 (rules, earlier versions)
-LIB-138	blocked	A5-pages	Waiting for B2 (downloads). Done: Playlists, Artists, Albums and Shared, sliding when they don't fit
 LIB-139	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
 LIB-140	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
 LIB-141	built	A5-pages	driver on nd.py as alice: typed 'ha': top result, songs, artists, 4 of each; filters; playlists matched here
@@ -487,8 +409,6 @@ LIB-145	built	A5-pages	core searches_are_kept_newest_first_and_once; 'ha' came b
 LIB-146	built	A5-pages	driver on nd.py as alice: No results for "zzz"; offline says Couldn't reach the server, with Try again
 LIB-147	built	A5-pages	driver on nd.py as alice: beside at 1280, above at 360, and at 200 % text
 LIB-148	built	A6-player	driver: Play and Shuffle open Now Playing
-LIB-149	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
-LIB-150	blocked	A5-pages	Waiting for B2 (the Download switch)
 LIB-151	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
 LIB-152	blocked	A5-pages	Waiting for D3 (shared pictures). Done: core sort.rs the_most_played_for_a_picture
 LIB-153	blocked	A5-pages	Waiting for B4 (choosing and framing pictures)
@@ -497,13 +417,10 @@ LIB-155	built	A5-pages	driver on nd.py as alice: a mosaic over everything, Escap
 LIB-156	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
 LIB-157	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
 LIB-158	built	A5-pages	driver on nd.py as alice: Harbour Lights in its colours, numbers, bars on the current one; Collected Works has Disc 2; pressing plays from there
-LIB-159	blocked	A5-pages	Waiting for B1 to act on it. Done: opening one calls bus.sync_source
 LIB-160	blocked	A5-pages	Waiting for C3 (Listening now) and C5 (joining)
-LIB-161	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
 LIB-162	built	A5-pages	driver on nd.py as alice: Popular numbered, covers, album under; more than 5 not seen, the server gives 2
 LIB-163	built	A5-pages	test albums_go_by_kind_and_the_newest_is_first; Albums seen, singles and Appears on not (none on the server)
 LIB-164	built	A5-pages	driver on nd.py as alice: Shuffle on Juniper Vale played; with no popular songs not tried
-LIB-165	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
 LIB-166	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-167	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-168	blocked	A5-pages	Waiting for B3 (playlist editing)
@@ -523,7 +440,6 @@ LIB-181	blocked	A5-pages	Waiting for D3. Done: no star, ranked order, short name
 LIB-182	built	A5-pages	driver on nd.py as alice: three songs added elsewhere to an open playlist: 33 songs, in place. A rename alone sends no event from Navidrome: it comes with the next look
 LIB-183	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-184	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
-LIB-185	blocked	A5-pages	Waiting for B2 (the download marks; Item::badge shows them). Done: everything else it says
 LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-187	blocked	A5-pages	Waiting for B6: such logins are refused until then. Done: padlock, no menu, never played or queued; no star or heart for the guest
 LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button too; dragged onto the player bar it queued (A6)
@@ -537,13 +453,11 @@ LIB-195	blocked	A5-pages	Waiting for B6: such logins are refused until then. Don
 LIB-196	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
 LIB-197	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
 LIB-198	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
-LIB-199	blocked	A5-pages	Waiting for B2 (covers beside downloads). Done: the 512 MB cache, then the server
 LIB-200	built	A5-pages	covers, placeholders and mosaics seen; same picture under a new stamp stays (cover_id::same); pictures::persist tries again when the server's back (not forced)
 LIB-205	built	A5-pages	Home and album pages side by side in the driver: wash on Home, the cover's colours on the album
 LIB-210	built	A5-pages	Home and album pages side by side in the driver: wash on Home, the cover's colours on the album
 LIB-211	built	A5-pages	album and playlist pages take their cover's colours; server's back tries again (pictures::colour)
 LIB-224	built	A5-pages	The Quiet Room is grey, buttons too
-LIB-227	blocked	A5-pages	Waiting for B2, the first screen with a size. Done: lengths on songs and pages; core tests minutes_run_past_59 and sizes
 LIB-233	built	A5-pages	driver on nd.py as alice: rows with a slow server; loader, Try again when everything fails (home.rs look, failure not forced on a first load)
 LIB-234	blocked	A5-pages	Waiting for B3 (playlist editing)
 PLY-056	built	A5-pages	the bar's button is Pause at once, Play when paused; Next, seeking and Pause pressed in the driver
@@ -599,7 +513,6 @@ PLY-100	built	A6-player	driver: light and dark; grey for a black cover
 PLY-101	built	A6-player	theme TintedPage at 1320 ms, with the pager
 PLY-102	built	A6-player	now_playing at_once(), 1.5 s; not tried by hiding the window
 PLY-103	built	A6-player	theme colour cache; not tried with a failing cover
-PLY-104	blocked	A6-player	Waiting for B2 (the downloaded cover). Done: 900 px, placeholder
 PLY-105	built	A6-player	driver: sleep timer messages at the foot of the artwork
 PLY-106	built	A6-player	driver; next hidden at the end, its room kept
 PLY-107	built	A6-player	driver: rolls, flat on pause, click seeks
@@ -633,7 +546,6 @@ PLY-135	built	A6-player	core lyrics, Android's tests
 PLY-136	built	A6-player	core lyrics tests; none in the test music shows one long enough
 PLY-137	built	A6-player	driver
 PLY-138	built	A6-player	driver: touch strip with ruler, Reset; popover and Alt+Up/Down for mouse and keys
-PLY-139	blocked	A6-player	Waiting for B2: a sync pass must call engine.offsets.sync() (SYN-068). Done: sent at once, deleted at zero, dropped on sign-out, open views follow; tests
 PLY-140	built	A6-player	engine offsets tests
 PLY-141	built	A6-player	driver: question, Not now closes the lyrics, Just this once tried once behind the firewall
 PLY-142	built	A6-player	lyrics.rs; the setting seen. Never let near the real site
@@ -664,3 +576,191 @@ SET-028	built	A6-player	driver: switch, kept, behind Advanced; settings search f
 SET-050	blocked	A6-player	Waiting for B7 (settings sync). Done: per person, behind Advanced
 SET-087	built	A6-player	backend.rs watches ScreenSaver, 3 s; not tried with a real one
 SET-143	blocked	A6-player	Waiting for C2
+ACC-004	built	B2-downloads	refresh after each pass, seen in the server's log
+ACC-005	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
+ACC-006	built	B2-downloads	downloads compared through Theirs::downloads; a second address not driven
+ACC-007	built	B2-downloads	folders.rs, music/<pool>/; a second server not driven
+ACC-009	blocked	B2-downloads	Waiting for B6, B7 and C1. Done: the hook, live events, lists, queue, sync, lyrics timing
+ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
+ACC-033	blocked	B2-downloads	Waiting for B5, B7 and C1. Done: downloads, claims, edits, plays, lyrics timing, login; driven
+LIB-042	blocked	B2-downloads	Waiting for B6 (kids' and clean mode lists). Done: edits announced, a downloaded one syncs, listing fetched
+LIB-056	built	B2-downloads	library.warm after each pass; driven offline
+LIB-057	built	B2-downloads	library/tests.rs what_was_seen_is_there_at_once_with_no_server; marks seen
+LIB-093	built	B2-downloads	driven: the storage notification opened Downloads from no window; Now Playing's action not pressed
+LIB-127	built	B2-downloads	driven: Downloaded filter in all three tabs, and Nothing downloaded here yet
+LIB-128	blocked	B2-downloads	Waiting for B4 (built-in lists in Library). Done: playlists, albums and artists, driven
+LIB-131	built	B2-downloads	download marks; seen on songs, playlists and albums, not on an artist's page
+LIB-133	built	B2-downloads	driven: Downloaded filter in all three tabs, and Nothing downloaded here yet
+LIB-138	built	B2-downloads	strip driven, opens Downloads
+LIB-149	built	B2-downloads	download marks; seen on songs, playlists and albums, not on an artist's page
+LIB-150	built	B2-downloads	driven: label with progress, off for the guest not checked
+LIB-159	built	B2-downloads	opening asks, and the pass acts on it: bus.sync_source; not driven
+LIB-161	built	B2-downloads	download marks; seen on songs, playlists and albums, not on an artist's page
+LIB-165	built	B2-downloads	download marks; seen on songs, playlists and albums, not on an artist's page
+LIB-185	built	B2-downloads	download marks; seen on songs, playlists and albums, not on an artist's page
+LIB-199	built	B2-downloads	Covers::set_saved: beside downloads first; driven offline
+LIB-227	built	B2-downloads	seen on the Downloads page
+PLY-065	built	B2-downloads	driven: the playing song stayed, and its file went on Next
+PLY-104	built	B2-downloads	driven offline: the cover beside the download shows
+PLY-139	built	B2-downloads	downloads/tests.rs lyrics_timing_from_a_phone_comes_with_a_pass
+SET-037	built	B2-downloads	driven, opens Downloads
+SET-038	built	B2-downloads	driven with a metered network
+SET-080	built	B2-downloads	Replaced: GNOME asks nothing
+SET-081	blocked	B2-downloads	Waiting for A2 (certificate offers). Done: the question about deleting waits for an open dialog
+SET-084	built	B2-downloads	seen: Home at once with the server refusing
+SET-085	blocked	B2-downloads	Waiting for B6 (reports), C1 (devices) and D2 (presets). Done: reach, stars, sync, live events
+SET-086	blocked	B2-downloads	Waiting for C1 and C5 (discovery, shared queues). Done: live events stop, music, sync and downloads go on
+SET-098	built	B2-downloads	Covers::set_saved: beside downloads first; driven offline
+SET-101	blocked	B2-downloads	Waiting for B6, B7 and D3. Done: lyrics timing first, playlists kept, account name
+SET-102	built	B2-downloads	a burst is one ask, and passes follow it; engine tests.rs everything_changed
+SET-128	built	B2-downloads	i18n check: every string in 25 languages
+SET-136	built	B2-downloads	notifications and portal reason go through tr!; seen in English only
+SET-144	blocked	B2-downloads	Waiting for B3 (conflicts, offline edits) and B4 (built-in playlists). Done: tests/navidrome.rs; sync itself driven against a throwaway Navidrome
+SYN-003	built	B2-downloads	sync_store.rs tests, migration 6
+SYN-004	built	B2-downloads	sync_store.rs tests, migration 6
+SYN-005	built	B2-downloads	sync_store.rs tests, migration 6
+SYN-006	built	B2-downloads	downloads/tests.rs switched_off_while_it_comes_it_never_lands
+SYN-009	built	B2-downloads	Dropped: no database from before accounts
+SYN-010	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
+SYN-011	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
+SYN-012	built	B2-downloads	one tokio mutex around Files (downloads/); mutants two-halves and rows-kept-as-done caught
+SYN-013	built	B2-downloads	one tokio mutex around Files (downloads/); mutants two-halves and rows-kept-as-done caught
+SYN-014	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
+SYN-017	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-022	built	B2-downloads	downloads/tests.rs a_playlist_comes_and_goes; driven
+SYN-023	built	B2-downloads	downloads/tests.rs a_playlist_comes_and_goes; driven
+SYN-024	built	B2-downloads	downloads/tests.rs a_playlist_comes_and_goes; driven
+SYN-025	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-026	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-027	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-028	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-029	built	B2-downloads	downloads/tests.rs a_changed_song_plays_until_the_new_ones_whole
+SYN-030	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-031	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-032	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-033	built	B2-downloads	downloads/tests.rs a_playlist_comes_and_goes; driven
+SYN-034	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-035	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-036	built	B2-downloads	driven: a song removed from the server went at Sync now, the rest stayed
+SYN-037	built	B2-downloads	driven: the playing song stayed, and its file went on Next
+SYN-038	built	B2-downloads	driven on a 340 MB disk: stopped at the reserve, nothing deleted
+SYN-039	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
+SYN-040	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
+SYN-041	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-042	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
+SYN-043	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-044	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-045	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-046	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-048	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-050	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
+SYN-051	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
+SYN-052	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
+SYN-053	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
+SYN-054	blocked	B2-downloads	Waiting for B6 (Built::approved gives an error, so a kid's downloads never change). Rule done: core::sync tests
+SYN-055	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
+SYN-056	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
+SYN-057	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
+SYN-058	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
+SYN-059	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
+SYN-060	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
+SYN-061	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
+SYN-062	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
+SYN-063	blocked	B2-downloads	Waiting for B4 (built-in lists) and B6 (approved songs). Rule done: core::sync tests
+SYN-064	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
+SYN-065	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
+SYN-066	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-067	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
+SYN-068	blocked	B2-downloads	Waiting for B3 (edits first), B6 (kids' lists) and D3 (Wrapped!). Done: plays, lyrics timing, engine, downloads, retry; Hook::before_sync and after_sync
+SYN-079	blocked	B2-downloads	Waiting for A2 (certificates), which asks with bus.sync(SyncAsk::All)
+SYN-080	built	B2-downloads	library.rs refresh asks for a pass; not pressed
+SYN-081	built	B2-downloads	Dropped: no such permission on Linux
+SYN-082	built	B2-downloads	45 min timer (not waited out); Run in background switch and --background driven, portal answered in the driver
+SYN-083	blocked	B2-downloads	Waiting for B3 (edits) and D3 (Wrapped!). Done: everybody else's plays and downloads every 45 minutes, not waited out
+SYN-084	built	B2-downloads	one retry after a minute, when there is a network; downloads/tests.rs the_server_goes_away_and_comes_back
+SYN-085	built	B2-downloads	passes.rs guarded: a panic ends only that pass; not provoked
+SYN-086	built	B2-downloads	downloads/tests.rs a_sign_out_waits_for_no_server; driven: files gone
+SYN-087	built	B2-downloads	downloads/tests.rs a_sign_out_waits_for_no_server; driven: files gone
+SYN-088	built	B2-downloads	only accounts in signed_out are let go; sync_store.rs tests
+SYN-089	built	B2-downloads	library.warm after each pass; driven: a playlist never opened opened offline
+SYN-090	built	B2-downloads	downloads/run.rs, originals one at a time; whole-engine tests
+SYN-091	built	B2-downloads	downloads/run.rs, originals one at a time; whole-engine tests
+SYN-092	built	B2-downloads	downloads/run.rs, originals one at a time; whole-engine tests
+SYN-093	built	B2-downloads	downloads/tests.rs stopped_in_the_middle_it_carries_on_next_time; driven with kill -9
+SYN-094	built	B2-downloads	downloads/run.rs, originals one at a time; whole-engine tests
+SYN-095	built	B2-downloads	downloads/run.rs, originals one at a time; whole-engine tests
+SYN-096	built	B2-downloads	downloads/tests.rs switched_off_while_it_comes_it_never_lands
+SYN-097	built	B2-downloads	downloads/tests.rs half_of_another_version_is_never_gone_on_with; driven: bytes=2000000- and equal md5
+SYN-098	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-099	built	B2-downloads	downloads/tests.rs what_isnt_the_song_is_never_kept
+SYN-100	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-101	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-102	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-103	built	B2-downloads	fetch.rs: fsync, rename, folder fsync; downloads/tests.rs a_changed_song_plays_until_the_new_ones_whole
+SYN-104	built	B2-downloads	fetch.rs: fsync, rename, folder fsync; downloads/tests.rs a_changed_song_plays_until_the_new_ones_whole
+SYN-105	built	B2-downloads	driven on a 340 MB disk: stopped at the reserve, nothing deleted
+SYN-106	built	B2-downloads	plain free space of the music folder
+SYN-107	built	B2-downloads	Replaced by the 300 MB reserve
+SYN-108	built	B2-downloads	driven: shown when full, opened Downloads from no window, gone at the next start with room
+SYN-109	built	B2-downloads	strip and page seen; background status text through the portal, not seen in GNOME's list
+SYN-110	built	B2-downloads	driven: window closed at 17 of 78, all came, then it exited
+SYN-111	built	B2-downloads	400 ms throttle in run.rs
+SYN-112	built	B2-downloads	downloads/tests.rs nothing_comes_over_a_metered_connection_until_its_allowed; driven
+SYN-113	built	B2-downloads	downloads/tests.rs nothing_comes_over_a_metered_connection_until_its_allowed; driven
+SYN-114	built	B2-downloads	driven: refused and offline, back to queued and resumed
+SYN-115	built	B2-downloads	retry_all_failed at each pass; downloads/tests.rs a_size_the_list_has_wrong_every_time_is_taken_the_second
+SYN-116	built	B2-downloads	DECISIONS 6: own folder or a chosen one; driven through the file chooser and back
+SYN-117	built	B2-downloads	folders.rs a_songs_files_go_and_nobody_elses
+SYN-118	built	B2-downloads	driven: offline and refused, downloaded playlist played
+SYN-119	built	B2-downloads	driven: offline and refused, downloaded playlist played
+SYN-120	built	B2-downloads	companions.rs; downloads/tests.rs a_playlist_comes_and_goes; switching during a catch-up not tried
+SYN-121	built	B2-downloads	Covers::set_saved; driven: Now Playing offline has its cover
+SYN-122	built	B2-downloads	core cover_id.rs, Android's tests ported
+SYN-123	built	B2-downloads	core cover_id.rs, Android's tests ported
+SYN-124	built	B2-downloads	core cover_id.rs, Android's tests ported
+SYN-125	built	B2-downloads	folders.rs an_unstamped_cover_is_looked_at_again_after_a_month
+SYN-126	built	B2-downloads	folders.rs covers_stand_in_for_their_other_versions; .tmp, fsync, rename
+SYN-127	built	B2-downloads	folders.rs covers_stand_in_for_their_other_versions; .tmp, fsync, rename
+SYN-128	built	B2-downloads	companions.rs; not driven offline
+SYN-129	built	B2-downloads	companions.rs; not driven offline
+SYN-130	built	B2-downloads	companions.rs; downloads/tests.rs a_playlist_comes_and_goes; switching during a catch-up not tried
+SYN-161	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-162	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-163	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-164	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-165	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-166	built	B2-downloads	core downloads.rs, Android's tests ported
+SYN-167	built	B2-downloads	driven: marks, labels and switch followed the downloads
+SYN-168	built	B2-downloads	driven: marks, labels and switch followed the downloads
+SYN-169	built	B2-downloads	driven: marks, labels and switch followed the downloads
+SYN-170	built	B2-downloads	Dropped: GNOME asks nothing
+SYN-171	built	B2-downloads	Downloads page driven, wide and at 360 px
+SYN-172	built	B2-downloads	Downloads page driven, wide and at 360 px
+SYN-173	built	B2-downloads	Downloads page driven, wide and at 360 px
+SYN-174	built	B2-downloads	Downloads page driven, wide and at 360 px
+SYN-175	built	B2-downloads	Downloads page driven, wide and at 360 px
+SYN-176	built	B2-downloads	driven: failed, then Retry finished it
+SYN-177	built	B2-downloads	Edits::count, on the page; not seen with a real edit (B3)
+SYN-178	built	B2-downloads	Downloads page driven, wide and at 360 px
+SYN-179	built	B2-downloads	shown.rs and page.rs; not seen
+SYN-180	built	B2-downloads	Downloads page driven, wide and at 360 px
+SYN-181	built	B2-downloads	Downloads page driven, wide and at 360 px
+SYN-182	built	B2-downloads	driven: a row opened its playlist, its switch removed the files
+SYN-183	built	B2-downloads	driven: a row opened its playlist, its switch removed the files
+SYN-184	built	B2-downloads	driven with two accounts
+SYN-185	blocked	B2-downloads	Waiting for B6 (approved songs). Done: the page
+SYN-186	blocked	B2-downloads	Waiting for C5 (shared queues)
+SYN-187	built	B2-downloads	Replaced: Flatpak updates it
+SYN-188	built	B2-downloads	Dropped: nothing freezes it
+SYN-189	built	B2-downloads	DECISIONS 20: driven, the dialog counted 2 and they were deleted; plays too
+SYN-190	built	B2-downloads	core ask.rs; downloads/tests.rs a_lot_going_at_once_is_asked_about; driven: dialog and notification, Keep and Delete
+SYN-069	built	B2-downloads	every trigger below asks by bus.sync
+SYN-070	built	B2-downloads	downloads/tests.rs every_start_is_followed_by_a_pass; driven, 10 starts of 10; on coming back once a minute at most, not watched
+SYN-071	built	B2-downloads	the pages call bus.sync_source, and it is ignored when not downloaded; not driven
+SYN-072	built	B2-downloads	engine tests.rs a_playlist_and_loves_changed_elsewhere (1 s), and passes follow it; edits made here come with B3
+SYN-073	built	B2-downloads	set_loved and live.rs ask for Loved; downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
+SYN-074	built	B2-downloads	live.rs News::Sync asks for a pass; engine tests.rs everything_changed
+SYN-075	blocked	B2-downloads	Waiting for B6 (kids' lists)
+SYN-076	built	B2-downloads	the listing on coming back and every minute, moved ones announced (A1); not timed against downloads
+SYN-077	built	B2-downloads	reach.rs; downloads/tests.rs the_server_goes_away_and_comes_back; driven
+SYN-078	built	B2-downloads	Downloads::arrive; driven, signing in and switching

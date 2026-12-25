@@ -6,6 +6,7 @@ use seidr_core::{
     load::{Load, Page as Which},
     server::{Error, model::Album},
     star::Starrable,
+    sync::{Source, SourceType},
 };
 use seidr_i18n::tr;
 
@@ -88,7 +89,6 @@ impl AlbumPage {
         base.say(&album.name, &line::dotted([&line::year(album), &songs, &approved, &length].map(String::as_str)));
         collection::by(&base.hero, album.artist_line(), album.artist_id.as_deref());
         base.picture(album.cover_art.iter().cloned().collect(), album.cover_art.as_deref());
-        base.can_play(&album.song);
         let bare = Album { song: vec![], ..album.clone() };
         base.star(Starrable::Album(bare));
         let keys = songs::keys(&album.song);
@@ -104,6 +104,9 @@ impl AlbumPage {
         let lines: Vec<Line> = album.song.iter().zip(keys).map(row).collect();
         let from = From { name: album.name.clone(), ..From::default() };
         base.songs.show(album.song.clone(), &lines, &discs(album), from);
+        base.can_play(&album.song);
+        let source = Source::new(SourceType::Album, &album.id, &album.name);
+        base.offer(Source { cover_art: album.cover_art.clone(), ..source }, album.cover_art.as_deref());
     }
 }
 

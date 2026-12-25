@@ -11,6 +11,7 @@ mod banner;
 mod browse;
 mod clock;
 mod config;
+mod downloads;
 mod framing;
 #[cfg(feature = "gallery")]
 mod gallery;
@@ -67,7 +68,7 @@ fn main() -> glib::ExitCode {
                 .build(),
             gio::ActionEntry::builder("open-downloads")
                 .activate(|app: &adw::Application, _, _| {
-                    show(app).once_in(|window| window.open_in(Tab::Library, &Route::Downloads));
+                    show(app).open_in(Tab::Library, &Route::Downloads);
                 })
                 .build(),
         ]);
@@ -79,7 +80,9 @@ fn main() -> glib::ExitCode {
     });
     app.connect_shutdown(|_| backend::stop());
     app.connect_activate(|app| {
-        show(app);
+        if !outside::starts_quietly(app) {
+            show(app);
+        }
     });
     #[cfg(devel)]
     if std::env::args().nth(1).as_deref() == Some(accounts::stdin::OPTION) {

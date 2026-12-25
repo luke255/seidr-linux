@@ -1114,6 +1114,184 @@ fn a_list_with_songs_missing_edits_nothing() {
     assert_eq!(Whole::of(Pretend(cut)), None);
 }
 
+// --- asking first (SYN-190) --------------------------------------------------------------------------------------------
+
+fn many(from: usize, to: usize) -> String {
+    (from..to).map(|n| format!("s{n}")).collect::<Vec<_>>().join(" ")
+}
+
+const HOUR: i64 = 60 * 60 * 1000;
+
+impl Desk {
+    fn held(&self) -> Option<Held> {
+        self.store.held().expect("reads")
+    }
+
+    fn answer(&self, answer: Answer) {
+        let mut h = self.held().expect("a question");
+        h.answer = Some((answer, self.around.now()));
+        self.store.set_held(Some(&h)).expect("saved");
+    }
+
+    fn empty(&self, id: &str) {
+        self.server.now().edit(id, Vec::clear);
+    }
+}
+
+/// 100 downloaded, and then the server's empty.
+fn emptied() -> Desk {
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
+    d.empty("p");
+    let r = d.sync();
+    assert_eq!((r.held, r.deleted.len()), (100, 0));
+    d
+}
+
+#[test]
+fn most_of_somebodys_downloads_never_go_unasked() {
+    let mut d = emptied();
+    let h = d.held().expect("asked");
+    assert_eq!((h.songs.len(), h.from.as_slice(), h.answer), (100, &["p".to_string()][..], None));
+    assert_eq!(on_disk(&d.store).len(), 100);
+    // However often it says so, even unforced: it isn't taken as up to date.
+    assert_eq!(d.sync().held, 100);
+    // New songs come all the same.
+    d.playlist("q", "new");
+    d.enable("playlist:q");
+    let r = d.sync();
+    assert_eq!((r.queued, r.held, r.deleted.len()), (1, 100, 0));
+}
+
+#[test]
+fn delete_goes_ahead_and_keep_holds() {
+    let mut d = emptied();
+    d.answer(Answer::Keep);
+    assert_eq!(d.sync().held, 100);
+    assert!(d.held().expect("held").answer.is_some());
+    // After a day it's asked again.
+    d.around.wait(25 * HOUR);
+    d.sync();
+    assert_eq!(d.held().expect("held").answer, None);
+    d.answer(Answer::Delete);
+    // Not on the word of an answer that never came.
+    d.server.now().offline = true;
+    assert_eq!(d.sync().deleted.len(), 0);
+    assert!(d.held().is_some());
+    d.server.now().offline = false;
+    assert_eq!(d.sync().deleted.len(), 100);
+    assert_eq!(d.held(), None);
+}
+
+#[test]
+fn an_answer_is_for_those_songs() {
+    for answer in [Answer::Delete, Answer::Keep] {
+        let mut d = desk("playlist:p playlist:q", |d| {
+            d.playlist("p", &many(0, 100));
+            d.playlist("q", &many(100, 110));
+        });
+        d.empty("p");
+        d.sync();
+        d.answer(answer);
+        d.empty("q");
+        assert_eq!((d.sync().deleted.len(), on_disk(&d.store).len()), (0, 110), "{answer:?}");
+        let h = d.held().expect("asked again");
+        assert_eq!((h.songs.len(), h.answer, h.from.len()), (110, None, 2), "{answer:?}");
+    }
+}
+
+#[test]
+fn the_question_goes_when_the_songs_are_back() {
+    let mut d = emptied();
+    d.server.now().edit("p", |l| *l = tracks(&many(0, 100)));
+    let r = d.sync();
+    assert_eq!((r.held, r.deleted.len(), r.queued), (0, 0, 0));
+    assert_eq!(d.held(), None);
+}
+
+#[test]
+fn a_question_outlasts_a_list_that_cant_be_fetched() {
+    let mut d = desk("playlist:p playlist:q", |d| {
+        d.playlist("p", &many(0, 60));
+        d.playlist("q", &many(60, 200));
+    });
+    d.empty("p");
+    d.server.now().edit("q", |l| l.truncate(60));
+    assert_eq!(d.sync().held, 140);
+    // By itself p's 60 wouldn't be most of 200.
+    d.server.now().lie("playlist:q", Lie::Error);
+    assert_eq!((d.sync().deleted.len(), d.held().expect("held").songs.len()), (0, 140));
+    // They turn up in the one that can be asked.
+    d.server.now().edit("p", |l| *l = tracks(&many(0, 60)));
+    d.sync();
+    assert_eq!(d.held().expect("q's").songs.len(), 80);
+}
+
+#[test]
+fn few_or_less_than_half_just_go() {
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 49)));
+    d.empty("p");
+    assert_eq!(d.sync().deleted.len(), 49);
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 200)));
+    d.server.now().edit("p", |l| l.truncate(100));
+    assert_eq!(d.sync().deleted.len(), 100);
+    // But a day's count together: 101 of 200.
+    d.server.now().edit("p", |l| l.truncate(99));
+    assert_eq!((d.sync().held, on_disk(&d.store).len()), (1, 100));
+    d.around.wait(25 * HOUR);
+    assert_eq!(d.sync().deleted.len(), 1);
+}
+
+#[test]
+fn what_they_did_here_isnt_asked_about() {
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
+    d.store.take_out("playlist:p", &many(0, 80));
+    d.server.now().edit("p", |l| *l = tracks(&many(80, 100)));
+    assert_eq!((d.sync().deleted.len(), d.held()), (80, None));
+    // Once is once: the server emptying the rest of a list changed here is another matter.
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
+    d.store.take_out("playlist:p", "");
+    d.server.now().edit("p", |l| l.truncate(10));
+    assert_eq!(d.sync().deleted.len(), 90);
+    assert!(d.store.by_hand("playlist:p").expect("reads").is_empty());
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
+    let r = switch_off(&mut Files::new(d.disk.clone()), &d.store, "playlist:p", &d.around).expect("off");
+    assert_eq!(r.deleted.len(), 100);
+    assert_eq!(d.sync().held, 0);
+}
+
+#[test]
+fn a_song_taken_out_here_goes_while_the_rest_waits() {
+    let mut d = emptied();
+    d.store.take_out("playlist:p", "s5");
+    assert_eq!(d.sync().deleted, ["s5"]);
+    assert_eq!(on_disk(&d.store).len(), 99);
+}
+
+#[test]
+fn a_list_thats_gone_waits_as_well() {
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
+    d.server.now().playlists.clear();
+    let r = d.sync();
+    assert_eq!((r.held, r.gone.len(), d.store.sources().expect("reads").len()), (100, 0, 1));
+    d.answer(Answer::Delete);
+    assert_eq!((d.sync().gone.len(), on_disk(&d.store).len()), (1, 0));
+}
+
+#[test]
+fn a_kid_is_never_asked_but_it_waits_a_day() {
+    let mut d = Desk::new();
+    d.approve(&many(0, 100));
+    d.playlist("p", &many(0, 100));
+    d.enable("playlist:p");
+    d.sync_and_download();
+    d.approve("s1");
+    assert_eq!(d.sync().held, 99);
+    d.around.wait(23 * HOUR);
+    assert_eq!(d.sync().deleted.len(), 0);
+    d.around.wait(2 * HOUR);
+    assert_eq!((d.sync().deleted.len(), d.held()), (99, None));
+}
+
 /// `SEIDR_HISTORIES=200000` for more; `SEIDR_SEED=42` for that one alone, with everything that happened in it.
 #[test]
 fn made_up_histories_never_lose_a_wanted_file() {

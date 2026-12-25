@@ -10,6 +10,7 @@ type Go = Box<dyn Fn(&Rc<Password>, String)>;
 
 pub struct Password {
     pub dialog: adw::Dialog,
+    all: gtk::Box,
     entry: adw::PasswordEntryRow,
     error: gtk::Label,
     go: gtk::Button,
@@ -19,6 +20,8 @@ pub struct Password {
     /// Under way. Closing the dialog drops it.
     trying: RefCell<Option<glib::JoinHandle<()>>>,
 }
+
+const WIDTH: i32 = 400;
 
 pub struct Words<'a> {
     pub title: &'a str,
@@ -36,15 +39,12 @@ impl Password {
             .justify(gtk::Justification::Center)
             .css_classes(["title-2"])
             .build();
-        // Wrapping as wide as the dialog is, or it's made too short for them.
         let body = super::centred(words.body, &[]);
-        body.set_max_width_chars(36);
         let entry = adw::PasswordEntryRow::builder().title(words.label).build();
         let group = adw::PreferencesGroup::new();
         group.add(&entry);
         let error = gtk::Label::builder()
             .wrap(true)
-            .max_width_chars(36)
             .xalign(0.0)
             .visible(false)
             .css_classes(["error"])
@@ -74,9 +74,10 @@ impl Password {
             .child(&all)
             .build();
         let dialog =
-            adw::Dialog::builder().title(words.title).content_width(400).child(&scroller).focus_widget(&entry).build();
+            adw::Dialog::builder().title(words.title).content_width(WIDTH).child(&scroller).focus_widget(&entry).build();
         let me = Rc::new(Self {
             dialog,
+            all,
             entry,
             error,
             go,
@@ -108,6 +109,8 @@ impl Password {
                 trying.abort();
             }
         });
+        let fit = with(Self::fit);
+        me.all.connect_map(move |_| fit());
         me.look();
         me
     }
@@ -133,18 +136,24 @@ impl Password {
         self.look();
     }
 
-    pub fn wrong(&self, why: &str) {
+    pub fn wrong(self: &Rc<Self>, why: &str) {
         self.say(why);
         self.entry.grab_focus();
     }
 
-    fn say(&self, why: &str) {
+    fn say(self: &Rc<Self>, why: &str) {
         self.error.set_visible(!why.is_empty());
         self.error.set_label(why);
         if !why.is_empty() {
             self.error.announce(why, gtk::AccessibleAnnouncementPriority::High);
         }
+        self.fit();
         self.look();
+    }
+
+    /// As tall as it needs to be: what scrolls doesn't count its lines as they wrap.
+    fn fit(self: &Rc<Self>) {
+        self.dialog.set_content_height(self.all.measure(gtk::Orientation::Vertical, WIDTH).1);
     }
 
     fn look(&self) {

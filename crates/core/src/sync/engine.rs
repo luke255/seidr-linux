@@ -1,11 +1,12 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
+use super::ask::{ClaimChange, DAY_MS, Gone, Held, Theirs, Wanted, judge};
 use super::model::{
     AlbumFetch, Download, DownloadState, FetchError, PlaylistFetch, PlaylistInfo, ServerTrack, Source, SourceType,
     StoreError,
 };
 use super::planner::{Doomed, plan_files};
-use super::trust::{ClaimChange, FetchRecord, Gone, Listing, StrictReply, TrackGate, Trusted};
+use super::trust::{FetchRecord, Listing, StrictReply, TrackGate, Trusted, Vanished};
 
 /// Timestamps don't move when songs are re-tagged, so everything is fetched whole at least this often.
 pub const FULL_RECHECK_MS: i64 = 24 * 60 * 60 * 1000;
@@ -66,6 +67,17 @@ pub trait SyncStore: PoolStore {
     fn switch_on(&self, source: &Source) -> Result<(), StoreError>;
     /// The user switches Download off. Called by [`switch_off`], which sees to the files.
     fn remove_source(&self, source: &str) -> Result<(), StoreError>;
+    /// What's waiting for an answer (see `ask.rs`), and what's lately gone without one.
+    fn held(&self) -> Result<Option<Held>, StoreError>;
+    fn set_held(&self, held: Option<&Held>) -> Result<(), StoreError>;
+    /// Songs passes took from them since then.
+    fn lost_since(&self, since: i64) -> Result<HashSet<String>, StoreError>;
+    /// Those from before `since` can be forgotten.
+    fn note_lost(&self, songs: &BTreeSet<String>, now: i64, since: i64) -> Result<(), StoreError>;
+    /// Songs the person took out of `source` on this computer. An empty id: they changed the whole of it.
+    fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError>;
+    /// Those have now been let go of, and so has the mark on the whole source.
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>) -> Result<(), StoreError>;
 }
 
 /// Deletes from disk: the finished file and any part of one.
@@ -91,6 +103,10 @@ pub trait Around: Sync {
     fn playing(&self) -> HashSet<String>;
     /// Epoch milliseconds.
     fn now(&self) -> i64;
+    /// It's the guest's account, so there's nobody to ask (a kid's shows by its approved list).
+    fn nobody_to_ask(&self) -> bool {
+        false
+    }
 }
 
 /// What a pass did. Sources are by id.
@@ -104,6 +120,8 @@ pub struct SyncReport {
     pub queued: usize,
     pub redownload: usize,
     pub deleted: Vec<String>,
+    /// Songs that would go, if it weren't most of what they have: it's to be asked.
+    pub held: usize,
     /// Nobody wants them, but they're playing.
     pub deferred: Vec<String>,
     /// Nobody wants them, but they couldn't be deleted.
@@ -119,7 +137,7 @@ impl SyncReport {
 enum Outcome {
     Complete(Trusted),
     Unchanged,
-    Gone(Gone),
+    Gone(Vanished),
     Failed(String),
 }
 
@@ -169,6 +187,7 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
 
         let mut known: Vec<ServerTrack> = Vec::new();
         let mut records = Vec::new();
+        let mut wanted = Vec::new();
         for source in &sources {
             let outcome = match &source.kind {
                 SourceType::Playlist => match &listing {
@@ -192,15 +211,10 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
                     report.failed.insert(source.id.clone(), why);
                 }
                 Outcome::Unchanged => report.unchanged.push(source.id.clone()),
-                Outcome::Gone(gone) => {
-                    store.drop_gone(&gone)?;
-                    report.gone.push(source.id.clone());
-                }
+                Outcome::Gone(gone) => wanted.push(Wanted::Gone(gone)),
                 Outcome::Complete(list) => {
                     let (change, tracks, record) = list.settle(&store.claims(&source.id)?, gate.as_ref());
-                    if !change.is_empty() {
-                        store.apply(&change)?;
-                    }
+                    wanted.push(Wanted::Change(change));
                     known.extend(tracks);
                     records.push(record);
                     report.ok.push(source.id.clone());
@@ -208,13 +222,51 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
             }
         }
 
-        if let Some(gate) = &gate {
-            for source in store.sources()? {
-                let change = gate.strip(&source.id, &store.claims(&source.id)?);
-                if !change.is_empty() {
-                    store.apply(&change)?;
-                }
+        // Nothing's been taken away yet, and from here on nothing waits.
+        let mut theirs = Theirs {
+            claims: HashMap::new(),
+            names: HashMap::new(),
+            here: store.downloads()?.into_iter().filter(|d| d.path.is_some()).map(|d| d.track.id).collect(),
+            by_hand: HashMap::new(),
+            lately: store.lost_since(self.around.now() - DAY_MS)?,
+            held: store.held()?,
+            failed: report.failed.keys().cloned().collect(),
+            nobody_to_ask: gate.is_some() || self.around.nobody_to_ask(),
+            now: self.around.now(),
+        };
+        let asked: HashSet<String> = wanted.iter().map(|w| w.source().to_owned()).collect();
+        for source in store.sources()? {
+            let claims = store.claims(&source.id)?;
+            if let Some(gate) = gate.as_ref().filter(|_| !asked.contains(&source.id)) {
+                wanted.push(Wanted::Change(gate.strip(&source.id, &claims)));
             }
+            theirs.by_hand.insert(source.id.clone(), store.by_hand(&source.id)?);
+            theirs.names.insert(source.id.clone(), source.name);
+            theirs.claims.insert(source.id, claims);
+        }
+        let verdict = judge(wanted, &theirs);
+        if verdict.held != theirs.held {
+            store.set_held(verdict.held.as_ref())?;
+        }
+        if !verdict.lost.is_empty() {
+            // First: gone and not counted is worse than counted and still here.
+            store.note_lost(&verdict.lost, theirs.now, theirs.now - DAY_MS)?;
+        }
+        for gone in &verdict.gone {
+            store.drop_gone(gone)?;
+            report.gone.push(gone.source().into());
+        }
+        for change in &verdict.changes {
+            if !change.is_empty() {
+                store.apply(change)?;
+            }
+            if theirs.by_hand.get(change.source()).is_some_and(|b| !b.is_empty()) {
+                store.by_hand_done(change.source(), change.remove())?;
+            }
+        }
+        records.retain(|r| !verdict.waiting.contains(r.source()));
+        if !verdict.waiting.is_empty() {
+            report.held = verdict.held.as_ref().map_or(0, |h| h.songs.len());
         }
 
         // A whole pass is a good moment to give failed downloads another go.
@@ -223,7 +275,7 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
 
         // Only now: a pass cut short before its downloads were queued must fetch these again, or they'd look up to date.
         store.fetched(&records)?;
-        if report.failed.is_empty() {
+        if report.failed.is_empty() && verdict.waiting.is_empty() {
             self.gate_done = gate.map(|g| g.allowed().clone());
         } else if new_gate {
             // Not even the one before: this one's losses are already gone, so going back to it means fetching again.
@@ -295,7 +347,7 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
         };
         match self.server.album(&source.server_id).await {
             Ok(_) => Outcome::Failed("album not-found was not repeatable".into()),
-            Err(second) => match Gone::album(source, &first, &second) {
+            Err(second) => match Vanished::album(source, &first, &second) {
                 Some(gone) => Outcome::Gone(gone),
                 None => Outcome::Failed(second.to_string()),
             },

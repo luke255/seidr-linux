@@ -14,13 +14,14 @@ use seidr_core::{
         model::{Album, Artist, Song},
     },
     star::Starrable,
+    sync::DownloadState,
 };
 use seidr_i18n::tr;
 
 use super::{
     Going, Held,
     collection::{self, play_button_like},
-    go,
+    follow, go,
     line::{self, Line},
     pictures::{self, Size},
     play::{self, From},
@@ -147,6 +148,14 @@ pub fn artist(window: &Window, id: &str) -> Page {
             this.list();
         }
     });
+    if let Ok(engine) = backend::engine() {
+        let weak = Rc::downgrade(&this);
+        this.going.keep(follow(engine.downloads.watch(), move |_| {
+            if let Some(this) = weak.upgrade() {
+                this.mark();
+            }
+        }));
+    }
     collection::keep_fresh(&page, &this, |this| &this.going, Which::Other, None, load);
     page
 }
@@ -207,6 +216,19 @@ impl ArtistPage {
         }
     }
 
+    /// Whether every album's songs are all here, whoever asked for them.
+    fn mark(&self) {
+        let (shown, Ok(engine)) = (self.shown.borrow(), backend::engine()) else { return };
+        let Some(Shown { artist, .. }) = shown.ready() else { return };
+        let here = engine.downloads.shown();
+        let mut done = std::collections::HashMap::<&str, u32>::new();
+        for song in here.songs.values().filter(|h| h.state == DownloadState::Done) {
+            *done.entry(song.album.as_deref().unwrap_or_default()).or_default() += 1;
+        }
+        let whole = |a: &Album| a.song_count > 0 && done.get(a.id.as_str()).is_some_and(|n| *n >= a.song_count);
+        self.hero.here.set_visible(!artist.album.is_empty() && artist.album.iter().all(whole));
+    }
+
     fn fill(&self) {
         let shown = self.shown.borrow();
         let (Some(Shown { artist, .. }), Some(page)) = (shown.ready(), self.page.upgrade()) else { return };
@@ -246,6 +268,7 @@ impl ArtistPage {
         }
         drop(shown);
         self.list();
+        self.mark();
     }
 
     fn list(&self) {

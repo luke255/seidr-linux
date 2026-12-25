@@ -16,6 +16,7 @@ use seidr_core::{
     sort::{SongOrder, SongSort},
     star::Starrable,
     stock::Stock,
+    sync::{Source, SourceType},
 };
 use seidr_i18n::{compare_names, tr};
 
@@ -152,7 +153,8 @@ impl PlaylistPage {
             None => cover_id::mosaic(&p.entry, p.cover_art.as_deref()),
         };
         base.picture(covers, own);
-        base.can_play(&p.entry);
+        let source = Source::new(SourceType::Playlist, &p.id, &p.name);
+        base.offer(Source { cover_art: p.cover_art.clone(), ..source }, own);
         if !wrapped && *engine.library.can_star_playlists().borrow() {
             base.star(Starrable::Playlist(p.id.clone()));
         }
@@ -178,6 +180,7 @@ impl PlaylistPage {
             counts: Some(p.id.clone()),
         };
         self.base.songs.show(songs, &lines, &[], from);
+        self.base.can_play(&p.entry);
         if another {
             self.base.to_top();
         }
@@ -261,10 +264,14 @@ impl StockPage {
         let seconds = songs.iter().map(|s| s.duration).sum();
         let [count, approved, length] = collection::facts(songs.len() as u32, songs, seconds, base.kid());
         base.say(title, &line::dotted([about, &count, &approved, &length]));
-        base.can_play(songs);
         base.star(Starrable::Stock(self.which));
         let lines: Vec<Line> = songs.iter().zip(songs::keys(songs)).map(|(s, key)| line::song(key, s, true)).collect();
         let from = From { name: title.into(), counts: Some(self.which.key().into()), ..From::default() };
         base.songs.show(songs.to_vec(), &lines, &[], from);
+        base.can_play(songs);
+        // The others can't be synced until something makes them afresh (job B4).
+        if self.which == Stock::Loved {
+            base.offer(Source::new(SourceType::Starred, "starred", title), None);
+        }
     }
 }

@@ -7,6 +7,7 @@ pub use seidr_core::load::Change;
 use seidr_core::server::model::Playlist;
 use tokio::sync::broadcast::{self, error::RecvError};
 
+use crate::server::Client;
 use crate::session::Who;
 use crate::{Boxed, lock};
 
@@ -18,7 +19,8 @@ pub enum Edited {
     Any,
 }
 
-/// A sync pass is wanted, of these sources (`playlist:<id>`…) or all of them. What isn't downloaded is ignored.
+/// A sync pass is wanted, of these sources (`playlist:<id>`…) or all of them. What isn't downloaded is ignored, and so is an ask that
+/// names nothing that is. One that names nothing at all is for a pass that forces nothing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SyncAsk {
     All,
@@ -78,6 +80,18 @@ pub trait Hook: Send + Sync {
 
     /// While Seiðr's being looked at, on coming back and then every minute.
     fn every_minute(&self) -> Boxed<'_, ()> {
+        Box::pin(async {})
+    }
+
+    /// A sync of `client`'s owner is about to look at what's on the server: send what's waited for it first (playlist edits,
+    /// lyrics timing). What fails is that part's own to keep for next time.
+    fn before_sync<'a>(&'a self, _client: &'a Arc<Client>) -> Boxed<'a, ()> {
+        Box::pin(async {})
+    }
+
+    /// It's over, and the server could be reached. In the background: kids' own lists, problem reports, Wrapped!. `now`:
+    /// they're the ones in use.
+    fn after_sync<'a>(&'a self, _client: &'a Arc<Client>, _now: bool) -> Boxed<'a, ()> {
         Box::pin(async {})
     }
 

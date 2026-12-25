@@ -54,24 +54,20 @@ impl Listing {
 
     /// Gone if the listing hasn't got it **and** asking for it says so too. One without the other is a server
     /// contradicting itself.
-    pub(super) fn gone(&self, source: &Source, asked: &FetchError) -> Option<Gone> {
+    pub(super) fn gone(&self, source: &Source, asked: &FetchError) -> Option<Vanished> {
         let gone = !self.0.contains_key(&source.server_id) && *asked == FetchError::NotFound;
-        gone.then(|| Gone(source.id.clone()))
+        gone.then(|| Vanished(source.id.clone()))
     }
 }
 
-/// A source the server no longer has, by two signals. Only this lets the engine take a source away.
+/// A source the server no longer has, by two signals. It goes once `ask.rs` has let it.
 #[derive(Debug)]
-pub struct Gone(String);
+pub(super) struct Vanished(pub(super) String);
 
-impl Gone {
+impl Vanished {
     /// Album ids don't change, and a hiccup mustn't wipe one: it takes two answers running.
-    pub(super) fn album(source: &Source, first: &FetchError, second: &FetchError) -> Option<Gone> {
-        (*first == FetchError::NotFound && *second == FetchError::NotFound).then(|| Gone(source.id.clone()))
-    }
-
-    pub fn source(&self) -> &str {
-        &self.0
+    pub(super) fn album(source: &Source, first: &FetchError, second: &FetchError) -> Option<Vanished> {
+        (*first == FetchError::NotFound && *second == FetchError::NotFound).then(|| Vanished(source.id.clone()))
     }
 }
 
@@ -100,41 +96,18 @@ impl TrackGate {
     }
 
     /// Takes away what `source` claims and the kid may no longer have, fetched in this pass or not.
-    pub(super) fn strip(&self, source: &str, claims: &HashSet<String>) -> ClaimChange {
+    pub(super) fn strip(&self, source: &str, claims: &HashSet<String>) -> Proposal {
         let remove = claims.difference(&self.0).cloned().collect();
-        ClaimChange { source: source.into(), add: BTreeSet::new(), remove }
+        Proposal { source: source.into(), add: BTreeSet::new(), remove }
     }
 }
 
-/// What a source claims from now on. Only a [`Trusted`] list or a kid's rules make one:
-///
-/// ```compile_fail,E0451
-/// use seidr_core::sync::ClaimChange;
-/// let wipe = ClaimChange { source: "playlist:p".into(), add: [].into(), remove: ["song".into()].into() };
-/// ```
+/// What a source should claim from now on. Only a [`Trusted`] list or a kid's rules make one, and `ask.rs` decides.
 #[derive(Debug)]
-pub struct ClaimChange {
-    source: String,
-    add: BTreeSet<String>,
-    remove: BTreeSet<String>,
-}
-
-impl ClaimChange {
-    pub fn source(&self) -> &str {
-        &self.source
-    }
-
-    pub fn add(&self) -> &BTreeSet<String> {
-        &self.add
-    }
-
-    pub fn remove(&self) -> &BTreeSet<String> {
-        &self.remove
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.add.is_empty() && self.remove.is_empty()
-    }
+pub(super) struct Proposal {
+    pub(super) source: String,
+    pub(super) add: BTreeSet<String>,
+    pub(super) remove: BTreeSet<String>,
 }
 
 /// What to remember about a source fetched whole, once everything that follows from it has been done.
@@ -267,10 +240,10 @@ impl Trusted {
         self,
         claims: &HashSet<String>,
         gate: Option<&TrackGate>,
-    ) -> (ClaimChange, Vec<ServerTrack>, FetchRecord) {
+    ) -> (Proposal, Vec<ServerTrack>, FetchRecord) {
         let mut tracks = self.tracks;
         tracks.retain(|t| gate.is_none_or(|g| g.0.contains(&t.id)));
         let (add, remove) = diff_claims(tracks.iter().map(|t| t.id.as_str()), claims);
-        (ClaimChange { source: self.record.source.clone(), add, remove }, tracks, self.record)
+        (Proposal { source: self.record.source.clone(), add, remove }, tracks, self.record)
     }
 }
