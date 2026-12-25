@@ -173,7 +173,8 @@ impl Serves {
             Err(Error::NotSignedIn) => return status(to, 503, "Service Unavailable").await,
             Err(_) => return status(to, 502, "Bad Gateway").await,
         };
-        let lines = [("Content-Type", picture_type(&picture).to_owned()), ("Content-Length", picture.len().to_string())];
+        let lines =
+            [("Content-Type", picture_type(&picture).to_owned()), ("Content-Length", picture.len().to_string())];
         write_head(to, 200, "OK", &lines).await?;
         if only_head { Ok(()) } else { to.write_all(&picture).await }
     }

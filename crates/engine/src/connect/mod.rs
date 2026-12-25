@@ -13,9 +13,9 @@ mod away_tests;
 mod cast_tests;
 mod host;
 mod near;
-mod speaker;
 #[cfg(test)]
 mod own_tests;
+mod speaker;
 #[cfg(test)]
 mod tests;
 mod wire;

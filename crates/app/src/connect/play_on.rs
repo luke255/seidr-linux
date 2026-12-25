@@ -190,6 +190,10 @@ struct PlayOn {
     dialog: glib::WeakRef<adw::Dialog>,
     window: glib::WeakRef<Window>,
     list: gtk::ListBox,
+    /// Speakers and TVs, which only play what they're given: apart from the Seiðrs.
+    cast: gtk::ListBox,
+    /// That this computer has to stay on for those.
+    stays: gtk::Label,
     rows: RefCell<Vec<Row>>,
     /// Why it didn't go, by device.
     failed: RefCell<HashMap<String, String>>,
@@ -205,7 +209,10 @@ fn id(peer: Option<&Peer>) -> Option<&str> {
 
 pub fn open(window: &Window) {
     let Ok(engine) = backend::engine() else { return };
-    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let [list, cast] = [(); 2]
+        .map(|()| gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build());
+    let stays = gtk::Label::builder().label(tr!(cast_stays_on)).wrap(true).xalign(0.0).build();
+    stays.set_css_classes(&["dimmed", "caption"]);
     let bar = gtk::ProgressBar::builder().accessible_role(gtk::AccessibleRole::Presentation).build();
     let hint = gtk::Label::builder().wrap(true).xalign(0.0).css_classes(["dimmed"]).build();
     let looking = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).build();
@@ -217,6 +224,8 @@ pub fn open(window: &Window) {
     all.set_margin_start(12);
     all.set_margin_end(12);
     all.append(&list);
+    all.append(&cast);
+    all.append(&stays);
     all.append(&looking);
     let scroller = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
@@ -231,6 +240,8 @@ pub fn open(window: &Window) {
         dialog: dialog.downgrade(),
         window: window.downgrade(),
         list,
+        cast,
+        stays,
         rows: RefCell::default(),
         failed: RefCell::default(),
         looking,
@@ -291,7 +302,11 @@ impl PlayOn {
         if let Some(on) = on.clone().filter(|on| !others.iter().any(|p| p.id == on.id)) {
             others.push(on);
         }
-        others.sort_by_cached_key(|p| (glib::FilenameCollationKey::from(named(&p.name).to_lowercase()), p.id.clone()));
+        let by_name = |p: &Peer| glib::FilenameCollationKey::from(named(&p.name).to_lowercase());
+        others.sort_by_cached_key(|p| (p.cast, by_name(p), p.id.clone()));
+        let any_cast = others.iter().any(|p| p.cast);
+        self.cast.set_visible(any_cast);
+        self.stays.set_visible(any_cast);
         let all: Vec<Option<Peer>> = std::iter::once(None).chain(others.into_iter().map(Some)).collect();
         let same = self.rows.borrow().iter().map(|r| id(r.peer.as_ref())).eq(all.iter().map(|p| id(p.as_ref())));
         if same {
@@ -343,6 +358,7 @@ impl PlayOn {
     fn make(self: &Rc<Self>, all: Vec<Option<Peer>>) {
         let had = self.rows.borrow().iter().find(|r| r.row.has_focus()).map(|r| id(r.peer.as_ref()).map(str::to_owned));
         self.list.remove_all();
+        self.cast.remove_all();
         let new = |peer: Option<Peer>| {
             let row = adw::ActionRow::builder().use_markup(false).activatable(true).build();
             let (image, busy) = (gtk::Image::new(), adw::Spinner::new());
@@ -356,7 +372,11 @@ impl PlayOn {
                     this.pick(which.as_deref());
                 }
             });
-            self.list.append(&row);
+            if peer.as_ref().is_some_and(|p| p.cast) {
+                self.cast.append(&row)
+            } else {
+                self.list.append(&row)
+            }
             if had.as_ref().is_some_and(|had| had.as_deref() == id(peer.as_ref())) {
                 row.grab_focus();
             }

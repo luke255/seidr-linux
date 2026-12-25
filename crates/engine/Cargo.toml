@@ -59,7 +59,13 @@ zip = { version = "9.10", default-features = false, features = ["deflate-flate2"
 seidr-engine = { path = ".", features = ["testing"] }
 seidr-core = { workspace = true, features = ["testing"] }
 tempfile = "3"
+# The pretend Cast device is told what to do on its input.
+tokio = { version = "1.55", features = ["io-std"] }
 
 [features]
 # The fake server (`testing`), for other crates' tests.
 testing = []
+
+[[example]]
+name = "cast_receiver"
+required-features = ["testing"]

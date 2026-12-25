@@ -180,8 +180,12 @@ impl Pretend {
             asked: vec![],
             fetched: vec![],
         };
-        let inner =
-            Arc::new(Inner { state: Mutex::new(state), speed, said: broadcast::Sender::new(256), cut: watch::Sender::new(0) });
+        let inner = Arc::new(Inner {
+            state: Mutex::new(state),
+            speed,
+            said: broadcast::Sender::new(256),
+            cut: watch::Sender::new(0),
+        });
         let accept = tokio::spawn(accept(inner.clone(), listener));
         let play = tokio::spawn(play(inner.clone()));
         Pretend { inner, address, tasks: vec![accept, play] }
@@ -440,7 +444,8 @@ impl Inner {
     /// The start of each song and its cover.
     async fn fetch(self: Arc<Self>, items: Vec<Value>) {
         let held = items.into_iter().map(|item| Held { id: 0, item });
-        let links: Vec<_> = held.flat_map(|h| [Some(h.url().to_owned()), h.art().map(str::to_owned)]).flatten().collect();
+        let links: Vec<_> =
+            held.flat_map(|h| [Some(h.url().to_owned()), h.art().map(str::to_owned)]).flatten().collect();
         for link in links {
             let status = get(&link, "GET", &[("Range", "bytes=0-99")]).await.map_or(0, |r| r.status);
             lock(&self.state).fetched.push((link, status));

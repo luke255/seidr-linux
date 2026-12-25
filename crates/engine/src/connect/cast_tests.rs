@@ -15,7 +15,7 @@ use super::*;
 use crate::Engine;
 use crate::cast::pretend::{Pretend, get};
 use crate::kids::tests::{Rig, choose, from_server, kit};
-use crate::sound::{News, Player as _, Songs, Steps};
+use crate::sound::{News, Songs, Steps};
 use crate::testing::{Answer, Server, until};
 
 const SPEAKS: (&str, &str) = ("Nest Mini", "2052");

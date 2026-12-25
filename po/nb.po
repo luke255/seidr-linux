@@ -4968,3 +4968,9 @@ msgstr "Forrige side"
 msgctxt "licences_projectm_by"
 msgid "The projectM team. Shipped unmodified; its source is on GitHub"
 msgstr "projectM-teamet. Leveres uendret; kildekoden ligger på GitHub"
+
+#. Small print in Play on, under the list of speakers and TVs (Google Cast). They get their music from this computer, so it stops if the computer sleeps, as when its lid is closed.
+#: linux
+msgctxt "cast_stays_on"
+msgid "Speakers and TVs get their music from this computer. It stops if the computer sleeps, for example when you close its lid."
+msgstr "Høyttalere og TV-er får musikken fra denne datamaskinen. Den stopper hvis datamaskinen går i dvale, for eksempel når du lukker lokket."

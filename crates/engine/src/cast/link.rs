@@ -404,3 +404,100 @@ impl ServerCertVerifier for AnyCertificate {
         self.0.clone()
     }
 }
+
+/// A real device, only when `SEIDR_TEST_CAST` names one (`host[:port]`). By itself this asks how it is, which makes no
+/// sound. With `SEIDR_TEST_CAST_URL`, audio it can reach, that's played for a few seconds at `SEIDR_TEST_CAST_VOLUME`
+/// (0.1 if unsaid). Android's `CastLiveTest.kt`.
+#[cfg(test)]
+mod live {
+    use seidr_core::cast::protocol::Item;
+
+    use super::*;
+    use crate::cast::pretend::Pretend;
+
+    #[derive(Default)]
+    struct Ear(Mutex<Option<MediaStatus>>);
+
+    impl Hears for Ear {
+        fn receiver(self: Arc<Self>, _: ReceiverStatus) {}
+        fn media(self: Arc<Self>, status: Option<MediaStatus>) {
+            *lock(&self.0) = status;
+        }
+        fn lost(self: Arc<Self>) {}
+    }
+
+    fn link(host: &str, port: i32) -> (Arc<Ear>, Arc<Link<Ear>>) {
+        let peer = Peer {
+            id: "live".into(),
+            name: "live".into(),
+            hosts: vec![host.into()],
+            port,
+            kind: String::new(),
+            guest: false,
+            cast: true,
+            in_use: false,
+        };
+        let (ear, work) = (Arc::new(Ear::default()), Worker::new(tokio::runtime::Handle::current()));
+        let link = Link::new(peer, Arc::downgrade(&ear), work, Pace(1));
+        (ear, link)
+    }
+
+    async fn how_it_is(link: &Link<Ear>) -> ReceiverStatus {
+        link.connect().await.expect("a line");
+        let said = link.receiver(protocol::get_status).get().await.expect("answered");
+        protocol::receiver_status(&said).expect("read").expect("a status")
+    }
+
+    async fn plays(ear: &Ear, link: &Link<Ear>, url: &str, volume: f64) {
+        link.connect().await.expect("a line");
+        // Before anything's heard.
+        link.receiver(|n| protocol::set_volume(n, volume)).get().await.expect("turned down");
+        link.open().await.expect("launched");
+        let item = |key: &str| Item {
+            key: key.into(),
+            url: url.into(),
+            content_type: "audio/flac".into(),
+            title: "Seiðr test".into(),
+            ..Item::default()
+        };
+        let items = [item("test|1"), item("test|2")];
+        let load = |n| protocol::queue_load(n, &items, true, 0.0, false);
+        link.media_within(Duration::from_secs(20), load).get().await;
+        let state = lock(&ear.0).as_ref().map(|s| s.player_state.clone());
+        let session = link.session();
+        let ids = match session {
+            Some(s) => link.media(|n| protocol::queue_item_ids(n, s)).get().await.map(|a| protocol::item_ids(&a)),
+            None => None,
+        };
+        tokio::time::sleep(Duration::from_secs(if volume > 0.0 { 4 } else { 0 })).await;
+        link.stop().await;
+        println!("{state:?}, {ids:?}");
+        assert!(matches!(state.as_deref(), Some("PLAYING" | "BUFFERING")), "{state:?}");
+        assert_eq!(ids.map(|i| i.len()), Some(2));
+    }
+
+    // CON-154
+    #[tokio::test]
+    #[ignore = "needs a real device: SEIDR_TEST_CAST=host[:port]"]
+    async fn a_real_one() {
+        let Ok(target) = std::env::var("SEIDR_TEST_CAST") else { return };
+        let (host, port) = target.split_once(':').unwrap_or((&target, "8009"));
+        let (ear, link) = link(host, port.parse().expect("a port"));
+        println!("{:?}", how_it_is(&link).await);
+        if let Ok(url) = std::env::var("SEIDR_TEST_CAST_URL") {
+            let volume = std::env::var("SEIDR_TEST_CAST_VOLUME").ok().and_then(|v| v.parse().ok());
+            plays(&ear, &link, &url, volume.unwrap_or(0.1)).await;
+        }
+    }
+
+    /// The same on a pretend one, so it's known to work when there's a real one to try.
+    #[tokio::test]
+    async fn a_pretend_one() {
+        let p = Pretend::start(1.0).await;
+        let (ear, link) = link("127.0.0.1", p.address.port().into());
+        assert_eq!(how_it_is(&link).await.step, Some(0.05));
+        assert!(!p.is_running(), "asking launches nothing");
+        plays(&ear, &link, "http://127.0.0.1:1/x", 0.0).await;
+        assert!(!p.is_running() && p.volume() == 0.0);
+    }
+}

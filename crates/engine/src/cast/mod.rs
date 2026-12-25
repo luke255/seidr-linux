@@ -65,7 +65,9 @@ pub(crate) struct Around {
 /// What there is to tell people.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Said {
-    CantPlay { song: String },
+    CantPlay {
+        song: String,
+    },
     /// It's over: someone else plays there now.
     Taken,
     /// It's over: it can't be reached any more.
