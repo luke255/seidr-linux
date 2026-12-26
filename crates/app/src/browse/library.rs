@@ -112,6 +112,8 @@ struct Library {
     shared: gtk::ToggleButton,
     grid: gtk::Button,
     new: gtk::Button,
+    /// The same, beside the controls: a phone's header has no room for it and the title.
+    new_below: gtk::Button,
     /// Around the controls: as wide as what's under them.
     across: adw::Clamp,
     search: gtk::SearchBar,
@@ -146,6 +148,13 @@ pub fn library(window: &Window) -> Page {
             Shelf { store: gio::ListStore::new::<Item>(), loader, scroller, orders }
         };
         let entry = gtk::SearchEntry::builder().hexpand(true).build();
+        let new = || {
+            gtk::Button::builder()
+                .icon_name("list-add-symbolic")
+                .tooltip_text(tr!(library_create_playlist))
+                .action_name("win.new-playlist")
+                .build()
+        };
         Library {
             page: page.downgrade(),
             window: window.downgrade(),
@@ -163,11 +172,8 @@ pub fn library(window: &Window) -> Page {
                 .visible(false)
                 .build(),
             grid: gtk::Button::new(),
-            new: gtk::Button::builder()
-                .icon_name("list-add-symbolic")
-                .tooltip_text(tr!(library_create_playlist))
-                .action_name("win.new-playlist")
-                .build(),
+            new: new(),
+            new_below: new(),
             across: adw::Clamp::new(),
             search: gtk::SearchBar::builder()
                 .child(&adw::Clamp::builder().maximum_size(500).child(&entry).build())
@@ -286,9 +292,11 @@ impl Library {
         left.append(&self.shared);
         let controls = gtk::Box::builder().spacing(12).css_classes(["controls"]).build();
         controls.append(&left);
-        self.grid.set_valign(gtk::Align::Start);
-        self.grid.add_css_class("flat");
-        controls.append(&self.grid);
+        for button in [&self.new_below, &self.grid] {
+            button.set_valign(gtk::Align::Start);
+            button.add_css_class("flat");
+            controls.append(button);
+        }
         self.across.set_child(Some(&controls));
         self.search.connect_entry(&self.entry);
         self.search.set_key_capture_widget(Some(page));
@@ -322,6 +330,10 @@ impl Library {
                 }
             }
         };
+        if let Some(window) = self.window.upgrade() {
+            let look = on(|this| this.show_new());
+            window.connect_narrow_notify(move |_| look());
+        }
         let turned = on(|this| this.turned());
         self.stack.connect_visible_child_notify(move |_| turned());
         self.entry.connect_changed(super::search::keyboard_to);
@@ -449,6 +461,12 @@ impl Library {
         }
     }
 
+    fn show_new(&self) {
+        let (makes, narrow) = (!self.guest(), self.window.upgrade().is_some_and(|window| window.narrow()));
+        self.new.set_visible(makes && !narrow);
+        self.new_below.set_visible(makes && narrow);
+    }
+
     fn lay_out(&self, grid: bool) {
         self.grid.set_icon_name(if grid { "view-list-symbolic" } else { "view-grid-symbolic" });
         self.grid.set_tooltip_text(Some(if grid { tr!(library_show_list) } else { tr!(library_show_grid) }));
@@ -506,7 +524,7 @@ impl Library {
 
     fn show_shared(&self) {
         self.telling.set(true);
-        self.new.set_visible(!self.guest());
+        self.show_new();
         self.shared.set_active(self.chosen.borrow().shared);
         self.telling.set(false);
         self.shared.set_visible(self.part() == Part::Playlists && !self.guest() && self.has_shared());
