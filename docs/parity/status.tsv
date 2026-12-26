@@ -86,7 +86,6 @@ LIB-037	built	A1-client	engine tests.rs a_scan_that_was_missed; tests/navidrome.
 LIB-038	built	A1-client	engine tests.rs a_scan_that_ends; tests/navidrome.rs (real 0.66.0) a song taken away. Lists in memory and loudness hang on Hook::music
 LIB-039	built	A1-client	engine tests.rs everything_changed: one sync, one reload, one listing
 LIB-040	built	C3-listening	driver: another person starting shows on Home within 4 s; engine tests/sound/listening.rs
-LIB-041	blocked	C4-queue	Waiting for C5 to add its Hook. Done: Listening now's and the one queue's; the order, and one listing after 500 ms if nobody wants it
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
@@ -98,12 +97,10 @@ SET-099	built	A1-client	As LIB-009
 SET-104	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
 SET-141	built	A1-client	limits.rs (OlderAndroidTest ported) and http Reply::up_to. The certificate file itself is A2's
 SET-142	built	A1-client	core address.rs, with OlderAndroidTest's ten cases
-LIB-049	blocked	A2-accounts	Waiting for B3's picker. Done: every list and search goes by library.playlists()
 LIB-050	built	B6-kids	As ACC-095, SET-052 and SET-055; library/tests.rs
 LIB-049	built	B34-playlists	library.playlists() feeds lists, search and edit/picker.rs; core shelf.rs tests
 LIB-051	built	D3-wrapped	Past years and the drawn covers seen
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
-LIB-060	blocked	A1-library	Waiting for A5's hearts, messages and shortcut. Done: library.set_loved, Error::ReadOnly for the guest, and a downloaded Loved syncs; same test, on and off again offline included
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	blocked	A1-library	The button is A5's. Done: library.can_star_playlists; library/tests.rs a_server_that_isnt_navidrome_cant_star_playlists
 LIB-064	built	B34-playlists	library/tests.rs built_in_playlists; stock_source.rs tests; core stock.rs
@@ -112,7 +109,6 @@ LIB-053	built	B6-kids	engine kids/tests.rs and library/tests.rs; driver on nd.py
 LIB-054	built	B6-kids	As ACC-115 and ACC-116
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
 LIB-059	built	A2-accounts	hearts read library.loved(); loved from Search, filled in the bar (driver)
-LIB-060	built	A2-accounts	loved; offline it goes back and says why (driver)
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
 LIB-063	built	A2-accounts	on album, artist and playlist pages (A5), where the server takes it
 LIB-065	built	B5-smart	engine history.rs Hook; missing and changed ones noticed: its tests, tests/navidrome.rs
@@ -151,7 +147,6 @@ LIB-095	built	A4-shell	gallery in the driver: pulled down by touch, Escape, and 
 LIB-096	built	A4-shell	gallery in the driver: opening a page lands on Shuffle, first load or replaced; back returns to the row; a sheet keeps Tab inside. Orca not run
 LIB-097	built	A4-shell	gallery in the driver: each shortcut pressed except Ctrl+W, Ctrl+N and Ctrl+R; Space types in the search box and plays from a row; the shortcuts window lists them
 LIB-098	built	A4-shell	gallery in the driver: rings seen on rows, cards, the coloured Shuffle button and coloured pages
-LIB-099	built	A4-shell	header and shelf title scroll into view with focus (widgets/list.rs, shelf.rs); End and Home in 5000 songs
 LIB-100	built	A4-shell	gallery in the driver: 250 Downs in a row through 5000 songs, focus on the row it should be. The driver can't make a key repeat by itself
 LIB-101	built	A4-shell	Opening a sheet moves the keyboard into it, out of any text box; fields are GTK's own
 LIB-102	built	A4-shell	gallery in the driver: long press by touch opens the menu, nothing chosen on release
@@ -257,16 +252,13 @@ ACC-030	built	A2-accounts	switched off, closed while playing: silent and gone; o
 ACC-031	built	B6-kids	As before; engine kids/tests.rs a_kid_is_added_once_checked: signing in again leaves Bob a kid
 ACC-032	built	A2-accounts	accounts/tests.rs; driver: picker after, not dismissable, and again after a restart
 ACC-034	built	A2-accounts	driver: Return moves on and logs in; the example address is under the fields, as a placeholder is drawn over an entry row's title
-ACC-035	built	A2-accounts	driver: half an address, resized both ways across the breakpoint, typing carries on
 ACC-036	built	A2-accounts	AdwPasswordEntryRow; driver lists Show Password
 ACC-037	built	A2-accounts	Stock entry rows with names and purposes; nothing blocks paste
 ACC-038	built	A2-accounts	core accounts.rs tests: normalise_url, HTTP:// too
 ACC-039	built	A2-accounts	accounts/tests.rs; driver: wrong password and dead address say why, nothing saved
 ACC-040	built	A2-accounts	accounts/tests.rs; driver: the hint shows (Navidrome lists the extension too)
 ACC-041	built	A2-accounts	accounts/tests.rs; driver: http://8.8.8.8 asks before anything is sent
-ACC-042	built	C1-connect	driver: shown on Log in with this computer's name
 ACC-043	built	A2-accounts	accounts/tests.rs; driver: keyring replaced, only the password missing
-ACC-044	built	B6-kids	As before; engine kids/tests.rs a_kid_is_added_once_checked: signing in again leaves Bob a kid
 ACC-045	built	B6-reports	reports.rs signed_in; accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on for alice
 ACC-046	built	A2-accounts	driver: red signed out, Björn purple, alice her own
 ACC-070	built	A2-accounts	secrets.rs tests; driver with oo7's portal: password not in the folder
@@ -310,7 +302,6 @@ PLY-017	built	A3-sound	Drive: with the switch on, pw-cat starting paused it (DEC
 PLY-018	built	A3-sound	Drive: the default output removed while playing: paused at once, stayed paused. Headphone socket: rule tests only, no hardware
 PLY-019	built	A3-sound	Drive: the Inhibit portal is asked for suspend only (4) on play, with its reason, and closed on pause
 PLY-021	built	A3-sound	quick.rs: broken, 404, refused and unapproved songs are skipped; five in a row stop it; one good song starts the count again
-PLY-022	built	A3-sound	quick.rs: to the next downloaded song; none, and it stays where it is
 PLY-023	built	A3-sound	quick.rs: a stream that breaks and can't be had again turns the app offline
 PLY-024	built	A3-sound	quick.rs, ten times faster: 10 s of nothing goes on to a downloaded song
 PLY-025	built	A3-sound	quick.rs: played again without a request; kept.rs: least recently used goes first, limits
@@ -372,7 +363,6 @@ LIB-079	built	A5-pages	engine choices.rs, one set per account; grid, order and r
 LIB-091	built	A5-pages	See all on Home opened Library's Playlists in Recent order
 LIB-107	built	A5-pages	F5 on a page asked the server again (nd.py requests)
 LIB-108	built	A5-pages	signed in to nd.py: Offline in the side bar, and under the title when narrow
-LIB-109	built	A5-pages	driver on nd.py as alice: back, star, and the title only once the big one has scrolled away; no ⋮ until something's in it (B2, B3, D3)
 LIB-110	built	D3-wrapped	the banner seen over the rows, gone once watched
 LIB-111	built	A5-pages	driver on nd.py as alice: See all and two arrows; none on Starred and Past years
 LIB-112	built	B34-playlists	core sort.rs tests; all four seen in place in Library
@@ -382,13 +372,11 @@ LIB-115	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists 
 LIB-116	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-117	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-118	built	C3-listening	driver: cards, click and right click as SHR-037 to SHR-045. One for everybody sharing a queue is core's (cards), seen once C5 makes one
-LIB-119	blocked	C3-listening	Jobs C5 (joining) and D4 (Bluetooth). The row's title is shelf::around in listening/row.rs
 LIB-120	built	D3-wrapped	the banner and Past years both seen
 LIB-121	built	A5-pages	driver on nd.py as alice: server refused and offline: the note is on top and rows keep what they had. A starred playlist is missing after an offline restart (the engine doesn't keep playlist stars)
 LIB-122	built	B6-kids	As ACC-116
 LIB-123	built	A5-pages	driver on nd.py as alice: a playlist made on the server came without F5; one just played moved to the front
 LIB-124	built	A5-pages	shelf.rs keeps a row at its start (items_changed); the playlist just played was there first. Late rows not timed
-LIB-125	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
 LIB-126	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
 LIB-129	built	A5-pages	driver on nd.py as alice: Shared shows for alice, with Björn's Party on Home; the guest waits for B6's login
 LIB-130	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
@@ -422,7 +410,6 @@ LIB-164	built	A5-pages	driver on nd.py as alice: Shuffle on Juniper Vale played;
 LIB-166	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-167	built	A5-pages	driver on nd.py as alice: Everything (mosaic, theme's colours), Morning Mix (own picture and colours); played in the order shown and noted as played
 LIB-168	built	B34-playlists	core rights.rs tests; own and other people's menus seen
-LIB-169	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: all the others, in order; driven
 LIB-170	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-171	built	B34-playlists	edit/mod.rs; driven, undo too
 LIB-172	built	B34-playlists	playlist.rs, widgets/reorder.rs; driven with the mouse and keys, leaving too
@@ -440,8 +427,6 @@ LIB-183	built	A5-pages	driver on nd.py as alice: rows, current one in accent wit
 LIB-184	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent with bars, all grey offline and back; 200 % text keeps the length
 LIB-187	built	B6-kids	As ACC-111 and ACC-124
-LIB-188	built	A5-pages	widgets/swipe.rs: touch swipe right queued a song (toast), from the very edge it goes back; the middle button too; dragged onto the player bar it queued (A6)
-LIB-189	blocked	B6-kids	Waiting for C5 (Share as picture). Done: the rest, Report a problem last; none of it for the guest; driven
 LIB-190	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
 LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
 LIB-192	blocked	A5-pages	Waiting for B3 (playlist editing)
@@ -772,8 +757,6 @@ SMT-083	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core 
 SMT-084	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
 SMT-085	built	B34-playlists	Starrable::Stock; star button on each page
 SMT-086	built	B7-settings	synced/tests.rs: star.<key> with its time, null when taken off, unknown keys kept
-SMT-088	built	B34-playlists	cover.rs sign, style.css; light and dark seen
-SMT-089	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: Use as profile picture, when the songs have one cover between them
 SMT-090	built	B6-kids	The library gives the maker the kid's rules, and it fills up from further down (stock_source.rs anthems_are_the_top_fifty: 1 in 4 approved, still 50); filtered again when shown, library/stock.rs. Not tried with a kid who has plays
 SMT-091	built	B34-playlists	line.rs built_in; not driven as the guest
 SMT-092	built	B34-playlists	stock_source.rs Hook::music
@@ -866,7 +849,6 @@ SET-093	built	A2-accounts	app.open-downloads with the window closed opens Librar
 LIB-228	built	A2-accounts	Dropped: TV only
 LIB-230	built	A2-accounts	Dropped: a headset only
 ACC-058	built	B6-kids	driver on nd.py: "Added. You can lock your own account in Settings."
-ACC-061	blocked	C3-listening	Waiting for C5 (shared queues, requests). Done: shown in Listening now; engine.avatars.faces(), core faces.rs, widgets/avatar.rs
 SET-094	built	C1-connect	driver: closed, music arrives, its notification opens Now Playing
 ACC-087	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
 SET-048	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
@@ -918,7 +900,6 @@ ACC-130	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a fa
 ACC-131	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
 ACC-132	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
 SET-065	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
-ACC-133	blocked	B6-kids	Job C5 (shared queues). kids.clean_on(true) marks it as a kid's, is_clean_for_kids says so
 ACC-135	blocked	B6-kids	Nothing to build: the row is dropped on Linux (no Android Auto). The queue's shield and Ctrl+Shift+K do it
 ACC-136	built	B6-kids	driver on nd.py: as the kid, --play "Morning Mix" played approved songs only and a grown-up's private "Everything" nothing; the desktop's search gave only an album she sees; library/tests.rs from_outside_the_window
 ACC-171	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked: Bob, a grown-up here, becomes Ann's kid with his queue, filtered
@@ -1101,7 +1082,6 @@ SMT-131	built	B5-smart	edit/folders.rs choose; driven: a new folder, one there i
 SMT-132	built	B5-smart	edit/folders.rs; driven, ticked by mouse and keys
 SMT-133	built	B5-smart	edit/folders.rs; driven, ticked by mouse and keys
 SMT-134	built	B5-smart	edit/folders.rs add, core outermost; driven
-SMT-135	built	B5-smart	core is_plain: page, by_name.rs, outside/search.rs; Combine songs driven. Sharing as a picture (C5) and playing elsewhere (C1) must leave a plain one out
 SMT-136	built	B5-smart	widgets/tiles.rs, playlist.rs show_inside; driven at 360 and 1280 px. The Downloaded filter driven with nothing downloaded
 SMT-137	built	B5-smart	library.rs, home.rs, search.rs, line.rs; path in search driven; Downloaded with folders untried
 SMT-138	built	B5-smart	core Tree::cover, tests
@@ -1805,12 +1785,8 @@ SHR-061	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue
 SHR-182	built	C5-together	engine connect/share_tests.rs they_come_along_to_another_of_her_devices
 SHR-185	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: whoever plays is asked. Casting is D1's
 SHR-186	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue_it_is, his_own_queue_is_there_after...; Closing Bluetooth is D4's
-LIB-119	blocked	C5-together	Job D4 (Bluetooth). Done: the button beside Listening now, driven
 LIB-232	blocked	C5-together	Waiting for an LMS to try. Done: the rest; an empty comment is no note, so nobody's found to join there
 SHR-036	blocked	C5-together	Job D4 (Bluetooth): nobody's found by it yet. together::button(true) is the button
-LIB-169	blocked	C5-together	Job D3 (Share as picture: WRP-083, 095 to 100). Done: all the others, in order; driven
-LIB-189	blocked	C5-together	Job D3 (Share as picture). Done: the rest; driven
-SMT-089	blocked	C5-together	Job D3 (Share as picture). Done: the rest
 WRP-001	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-002	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-003	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
@@ -2154,10 +2130,6 @@ PLY-139	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server go
 PLY-140	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server got "Seidr lyrics offset: +150ms", someone's own bookmark was left alone, one without a comment was replaced, Reset deleted it
 PLY-141	checked	final-e1	Song without lyrics: asked about lrclib.net first (three answers); with no internet "Couldn't load lyrics" with a button to try again
 PLY-146	checked	final-e1	Song without lyrics: asked about lrclib.net first (three answers); with no internet "Couldn't load lyrics" with a button to try again
-PLY-083	blocked	final-e1	fixed in 6138717, to be checked again. Was: Close the window while music plays, then MPRIS Raise (what the shell's controls send): it opens on Home, not Now Playing, 3 of 3. With the window open it's right. Likely app/src/main.rs:91: a new window doesn't know the queue yet
-PLY-090	blocked	final-e1	fixed in 5d1daf8, to be checked again. Was: Playing, on Search move to a result with Down and type "Idle Bridge": the letters go to the box but the space pauses the music and is lost. app/src/browse/search.rs:123 (key capture) against Space for play
-WRP-082	blocked	final-e1	fixed in 6329500, to be checked again. Was: Wrapped! with a top artist without a picture (mine for 2020): the summary card's placeholder is 12 % white, so ribbons and confetti show through it. app/src/wrapped/text.rs:260; Android's Cover.kt:58 is opaque
-WRP-097	blocked	final-e1	fixed in d7161be, to be checked again. Was: Story, summary, Share, Copy: "Picture copied" lies over Share and Done, which can't be pressed for about 5 s, or for as long as the pointer rests on it, and it does after choosing from the menu
 PLY-027	checked	final-e1	Child's login: Morning Mix (30 songs) played only the 2 approved ones, clicking one that's only title-safe did nothing, and what an earlier login had queued was taken out
 PLY-040	checked	final-e1	Child's login: Morning Mix (30 songs) played only the 2 approved ones, clicking one that's only title-safe did nothing, and what an earlier login had queued was taken out
 PLY-041	checked	final-e1	Checked again after Connect: alice's music on one computer, album clicked on her other one: "Where should it play?", Play there played it there, Play here moved it here; asked once per stay (CON-119)
@@ -2188,7 +2160,6 @@ PLY-126	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min al
 PLY-161	checked	final-e1	This computer took up the other's queue: "Play this device's last queue" at the end brought its own back at its place
 PLY-162	checked	final-e1	Child in alice's queue: "Added to queue", "already in the queue", "enough for now" at the fourth, remove only on its own, no shuffle, repeat or shield, transport and rows say it can only add
 PLY-163	checked	final-e1	Child in alice's queue: "Added to queue", "already in the queue", "enough for now" at the fourth, remove only on its own, no shuffle, repeat or shield, transport and rows say it can only add
-PLY-125	blocked	final-e1	fixed in 1edd1cc, to be checked again. Was: Keep the screen on, lyrics open, no input for 7 min: after the last line (3 min with nothing to sing) the sides don't swap until the next song. app/src/now_playing/lyrics.rs:167 asks the file's lyrics, not those with the breaks added (Android: NowPlayingScreen.kt:361 withBreaks)
 PLY-004	checked	final-e1	Server's log: the next song's stream was asked for within 3 s of the first one's start, and Next played it at once
 PLY-005	checked	final-e1	Covers made to hang by the proxy, with a screenful waiting: a song still played 0.8 s after the click
 PLY-006	checked	final-e1	MP3 from Mixed Bag, streamed: sought to 60 % and back, right note (612 Hz) and right time after both
@@ -2228,10 +2199,6 @@ PLY-150	checked	final-e1	Queue rows by right click, touch hold and Shift+F10: so
 PLY-154	checked	final-e1	Focus on a row, played it and then the next: focus went to the row that's playing
 PLY-155	checked	final-e1	Only by the core's test, run
 PLY-156	checked	final-e1	Toggles by click; held 2.5 s: ring, bubble, new order; 1 s: nothing; right click offers Reshuffle
-PLY-094	blocked	final-e1	fixed in fd36522, to be checked again. Was: Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
-PLY-148	blocked	final-e1	fixed in fd36522, to be checked again. Was: Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
-VIS-045	blocked	final-e1	fixed in 6fa3175, to be checked again. Was: German, or any language with a decimal comma: projectM reads "0.96" as 0, so presets are almost black, with wrong colours and shapes. Debug build, same pack, only LC_NUMERIC changed: de_DE mean brightness 0.3, en_GB 8-21. LC_ALL is set by GTK; crates/visualiser/src/projectm.rs loads without setting the C locale for its thread (uselocale)
-VIS-086	blocked	final-e1	fixed in aed960f, to be checked again. Was: 1280x768, Morning Mix playing, open the visualiser and go to the playlist page: its picture is 300 px, not 80 % of the room (440), until the window's size changes; then right. app/src/visualiser/pages.rs:196-219 (side starts at 300)
 VIS-001	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
 VIS-011	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
 VIS-012	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
@@ -2352,9 +2319,6 @@ VIS-121	checked	final-e1	README names all five and the offer to remove; projectM
 VIS-125	checked	final-e1	Read: the drawing crate knows no GTK, checked by scripts/check-deps.sh
 PLY-166	checked	final-e1	Björn's song with +650 ms: paused 300 ms before a line, the visualiser already had it lit; no scrolling, clicks or ruler
 WRP-010	checked	final-e1	a child's list with "final":false: no banner on Home, its page opened without a story, Play the story played it; the same list made final: the banner came
-WRP-012	blocked	final-e1	fixed in 33389b3, to be checked again. Was: a real child's story names songs, artists and albums that aren't approved (each hidden as "Waiting for approval" on the playlist's own page), and a grown-up who has kids' lists loses theirs: alice's own story had no top songs, no album and one artist of five after a child was added on that computer. Cause: crates/app/src/wrapped/story.rs:253 asks kids.own() (a grown-up's lists, none for a child) where Android asks for the rules in use (kids.current, WrappedStory.kt:160)
-WRP-106	blocked	final-e1	fixed in 33389b3, to be checked again. Was: for a grown-up who has kids' lists, My top songs leaves out every song not approved or in Safe titles: alice's card for Everything had Smörgåsvisan, The Counting Frog, Winter Hour (17, 12, 12 plays) and not Velvet Hour (14). Cause: crates/app/src/picture_card/mod.rs:24, kids.own() again. Seen right without such lists: no switch on Greatest Hits, five on Everything, off each time
-WRP-108	blocked	final-e1	fixed in 33389b3, to be checked again. Was: a child's playlist with 3 played songs whose titles are hidden and 2 approved ones got the switch, and the card said "Waiting for approval" three times above the two. Cause: crates/app/src/picture_card/mod.rs:24, kids.own() is none for a child
 WRP-014	checked	final-e1	alice in the Flatpak: "Wrapped! 2026" on Home, in Library, Search, on its page and in Downloads; other people's and other names as they are
 WRP-044	checked	final-e1	usual playlist order set to Artist: Wrapped! 2026 still opened in its own order, 1 Tender Orchard, as its stats have it, while Everything opened by artist
 WRP-045	checked	final-e1	its menu has only Download and Save a copy; the add-to-playlist list had the copy but not the real one; the copy, Wrapped! 2026, is an ordinary playlist with every edit in its menu, and took a song
@@ -2919,3 +2883,459 @@ SHR-003	checked	final-e2	Driver as admin, with alice's status list written over 
 SHR-006	checked	final-e2	Read only: sharing.rs:519, off screen it's cheap unless the network is metered and the computer isn't plugged in
 CON-090	checked	final-e2	Engine test only: joining_a_kids_music_and_music_thats_anyones
 CON-158	checked	final-e2	Driver: the Visualiser button is greyed out while another device plays
+WRP-012	built	final-e1	fixed in 33389b3
+WRP-012	checked	final-e3	A kid's 2026 story with 5 top songs of which 2 are approved named only those, their artist and album; alice, whose kid is on this computer, kept all 5 of each
+WRP-106	built	final-e1	fixed in 33389b3
+WRP-106	checked	final-e3	alice, a parent with kids' lists: Everything's card had her five most played, unapproved ones too, switch off at first
+WRP-108	built	final-e1	fixed in 33389b3
+WRP-108	checked	final-e3	kid: 3 hidden and 2 approved played songs gave no switch; with one more in Safe titles, just those three and never a hidden name
+WRP-082	built	final-e1	fixed in 6329500
+WRP-082	checked	final-e3	2020 with a top artist without a picture: the placeholder is solid, ribbons go behind it, wide and at 360 px with 200 % text
+WRP-097	built	final-e1	fixed in d7161be
+WRP-097	checked	final-e3	Copy: 'Picture copied' sits above Share and Done, both pressed at once with it up, 880 px and 360 px at 200 % text. Saving to a folder that refuses wasn't tried again
+PLY-083	built	final-e1	fixed in 6138717
+PLY-083	checked	final-e3	Closed the window while playing, MPRIS Raise: Now Playing, with focus
+PLY-090	built	final-e1	fixed in 5d1daf8
+PLY-090	checked	final-e3	Playing, Down to a result, typed 'Idle Bridge': all of it in the box, music carried on
+PLY-094	built	final-e1	fixed in fd36522
+PLY-094	checked	final-e3	Clean mode emptied the queue with Now Playing open: Nothing playing and Listen together, focus kept, Tab goes round, Escape closes
+PLY-148	built	final-e1	fixed in fd36522
+PLY-148	checked	final-e3	Two computers: emptied by clean mode, The queue is empty and, with an earlier queue, Play this device's last queue, which brought it back held to the approved songs. The clean mode message covers that button for 5 s (in the report)
+VIS-045	built	final-e1	fixed in 6fa3175
+VIS-045	checked	final-e3	LC_ALL=de_DE.UTF-8: six presets in a row, mean brightness 15-204, right colours
+VIS-085	built	final-e1	fixed in 33389b3
+VIS-085	checked	final-e3	Morning Mix's picture as kid, and as Björn (kids' lists of his own); it stayed, from the queue, when alice made the playlist private; a kid's playlist with only a mosaic has no such page
+VIS-086	built	final-e1	fixed in aed960f
+VIS-086	checked	final-e3	First opened at 1280x768: 440 px, centred, at once
+LIB-040	checked	final-e3	Used the app as alice against the test server: Björn's song came up and changed on Home about 2 s after nowPlaying did, and went after he stopped
+LIB-052	checked	final-e3	Used the app as alice against the test server: Björn's Party under Shared as 'by Björn · 25 songs', hers under Playlists; '1 song' for a list of one
+LIB-114	checked	final-e3	Used the app as alice against the test server: Björn's Party under Shared as 'by Björn · 25 songs', hers under Playlists; '1 song' for a list of one
+LIB-126	checked	final-e3	Used the app as alice against the test server: Björn's Party under Shared as 'by Björn · 25 songs', hers under Playlists; '1 song' for a list of one
+LIB-071	checked	final-e3	Used the app as alice against the test server: each order in turn, compared with the server's listing: right, built-in ones where they belong, ties by name
+LIB-072	checked	final-e3	Used the app as alice against the test server: each order in turn, compared with the server's listing: right, built-in ones where they belong, ties by name
+LIB-073	checked	final-e3	Used the app as alice against the test server: each order in turn, compared with the server's listing: right, built-in ones where they belong, ties by name
+LIB-074	checked	final-e3	Used the app as alice against the test server: each order in turn, compared with the server's listing: right, built-in ones where they belong, ties by name
+LIB-075	checked	final-e3	Used the app as alice against the test server: all six song orders both ways, the same again turns round, Play count starts from the most; the button is read as 'Title · Descending'; the server's order unchanged
+LIB-076	checked	final-e3	Used the app as alice against the test server: all six song orders both ways, the same again turns round, Play count starts from the most; the button is read as 'Title · Descending'; the server's order unchanged
+LIB-078	checked	final-e3	Used the app as alice against the test server: all six song orders both ways, the same again turns round, Play count starts from the most; the button is read as 'Title · Descending'; the server's order unchanged
+LIB-080	checked	final-e3	Used the app as alice against the test server: opens on Home; rows in this order with Listening now after Playlists; Starred mixes albums, artists and playlists; a newly starred artist came first on the server's list
+LIB-110	checked	final-e3	Used the app as alice against the test server: opens on Home; rows in this order with Listening now after Playlists; Starred mixes albums, artists and playlists; a newly starred artist came first on the server's list
+LIB-113	checked	final-e3	Used the app as alice against the test server: opens on Home; rows in this order with Listening now after Playlists; Starred mixes albums, artists and playlists; a newly starred artist came first on the server's list
+LIB-111	checked	final-e3	Used the app as alice against the test server: See all of all five rows opened the right Library tab in the right order (Recent, Shared on, Recently added, Most played twice), same firsts as the server's own numbers
+LIB-112	checked	final-e3	Used the app as alice against the test server: See all of all five rows opened the right Library tab in the right order (Recent, Shared on, Recently added, Most played twice), same firsts as the server's own numbers
+LIB-115	checked	final-e3	Used the app as alice against the test server: See all of all five rows opened the right Library tab in the right order (Recent, Shared on, Recently added, Most played twice), same firsts as the server's own numbers
+LIB-116	checked	final-e3	Used the app as alice against the test server: See all of all five rows opened the right Library tab in the right order (Recent, Shared on, Recently added, Most played twice), same firsts as the server's own numbers
+LIB-117	checked	final-e3	Used the app as alice against the test server: See all of all five rows opened the right Library tab in the right order (Recent, Shared on, Recently added, Most played twice), same firsts as the server's own numbers
+LIB-091	checked	final-e3	Used the app as alice against the test server: See all of all five rows opened the right Library tab in the right order (Recent, Shared on, Recently added, Most played twice), same firsts as the server's own numbers
+LIB-088	checked	final-e3	Used the app as alice against the test server: album open at 1400, 880, 360 and 1400 px: same page and place, two panes from 920
+LIB-089	checked	final-e3	Used the app as alice against the test server: album open at 1400, 880, 360 and 1400 px: same page and place, two panes from 920
+LIB-108	checked	final-e3	Used the app as alice against the test server: server refusing: Offline in 1.4 s, the note on Home, its rows stayed, gone by itself when it answered
+LIB-121	checked	final-e3	Used the app as alice against the test server: server refusing: Offline in 1.4 s, the note on Home, its rows stayed, gone by itself when it answered
+LIB-017	checked	final-e3	Used the app as alice against the test server: server back: noticed after 22 and 27 s, untouched, and the waiting rename was sent
+LIB-127	checked	final-e3	Used the app as alice against the test server: tabs, Downloaded and Shared, list and grid for all three, search by name and by an album's artist, box closed and cleared by Escape, the messages for no match and nothing downloaded
+LIB-129	checked	final-e3	Used the app as alice against the test server: tabs, Downloaded and Shared, list and grid for all three, search by name and by an album's artist, box closed and cleared by Escape, the messages for no match and nothing downloaded
+LIB-130	checked	final-e3	Used the app as alice against the test server: tabs, Downloaded and Shared, list and grid for all three, search by name and by an album's artist, box closed and cleared by Escape, the messages for no match and nothing downloaded
+LIB-131	checked	final-e3	Used the app as alice against the test server: tabs, Downloaded and Shared, list and grid for all three, search by name and by an album's artist, box closed and cleared by Escape, the messages for no match and nothing downloaded
+LIB-132	checked	final-e3	Used the app as alice against the test server: tabs, Downloaded and Shared, list and grid for all three, search by name and by an album's artist, box closed and cleared by Escape, the messages for no match and nothing downloaded
+LIB-133	checked	final-e3	Used the app as alice against the test server: tabs, Downloaded and Shared, list and grid for all three, search by name and by an album's artist, box closed and cleared by Escape, the messages for no match and nothing downloaded
+LIB-136	checked	final-e3	Used the app as alice against the test server: Create off for blanks, name trimmed, made and first in Recent; offline 'Couldn't create the playlist (needs the server)'; smart: the editor opened and nothing was made after leaving
+LIB-137	checked	final-e3	Used the app as alice against the test server: Create off for blanks, name trimmed, made and first in Recent; offline 'Couldn't create the playlist (needs the server)'; smart: the editor opened and nothing was made after leaving
+LIB-139	checked	final-e3	Used the app as alice against the test server: one request for fast typing, sections of four, Songs alone without heading, exact names first by kind, 'Seidr' and 'Loved' find no playlist, abba and ABBA one entry, no results and server down
+LIB-140	checked	final-e3	Used the app as alice against the test server: one request for fast typing, sections of four, Songs alone without heading, exact names first by kind, 'Seidr' and 'Loved' find no playlist, abba and ABBA one entry, no results and server down
+LIB-141	checked	final-e3	Used the app as alice against the test server: one request for fast typing, sections of four, Songs alone without heading, exact names first by kind, 'Seidr' and 'Loved' find no playlist, abba and ABBA one entry, no results and server down
+LIB-142	checked	final-e3	Used the app as alice against the test server: one request for fast typing, sections of four, Songs alone without heading, exact names first by kind, 'Seidr' and 'Loved' find no playlist, abba and ABBA one entry, no results and server down
+LIB-143	checked	final-e3	Used the app as alice against the test server: one request for fast typing, sections of four, Songs alone without heading, exact names first by kind, 'Seidr' and 'Loved' find no playlist, abba and ABBA one entry, no results and server down
+LIB-145	checked	final-e3	Used the app as alice against the test server: one request for fast typing, sections of four, Songs alone without heading, exact names first by kind, 'Seidr' and 'Loved' find no playlist, abba and ABBA one entry, no results and server down
+LIB-146	checked	final-e3	Used the app as alice against the test server: one request for fast typing, sections of four, Songs alone without heading, exact names first by kind, 'Seidr' and 'Loved' find no playlist, abba and ABBA one entry, no results and server down
+LIB-144	checked	final-e3	Used the app as alice against the test server: third song of a search played, the next followed, 'Search: ma' on Now Playing; album from the song clicked, shuffle kept; Play put shuffle off, Shuffle on
+LIB-158	checked	final-e3	Used the app as alice against the test server: third song of a search played, the next followed, 'Search: ma' on Now Playing; album from the song clicked, shuffle kept; Play put shuffle off, Shuffle on
+LIB-148	checked	final-e3	Used the app as alice against the test server: third song of a search played, the next followed, 'Search: ma' on Now Playing; album from the song clicked, shuffle kept; Play put shuffle off, Shuffle on
+LIB-149	checked	final-e3	Used the app as alice against the test server: facts of an album, own, shared, smart, built-in and Björn's lists; three discs headed; artist pages with Popular, Albums, Shuffle of all songs where nothing's popular, no menu when it would be empty
+LIB-154	checked	final-e3	Used the app as alice against the test server: facts of an album, own, shared, smart, built-in and Björn's lists; three discs headed; artist pages with Popular, Albums, Shuffle of all songs where nothing's popular, no menu when it would be empty
+LIB-156	checked	final-e3	Used the app as alice against the test server: facts of an album, own, shared, smart, built-in and Björn's lists; three discs headed; artist pages with Popular, Albums, Shuffle of all songs where nothing's popular, no menu when it would be empty
+LIB-157	checked	final-e3	Used the app as alice against the test server: facts of an album, own, shared, smart, built-in and Björn's lists; three discs headed; artist pages with Popular, Albums, Shuffle of all songs where nothing's popular, no menu when it would be empty
+LIB-161	checked	final-e3	Used the app as alice against the test server: facts of an album, own, shared, smart, built-in and Björn's lists; three discs headed; artist pages with Popular, Albums, Shuffle of all songs where nothing's popular, no menu when it would be empty
+LIB-163	checked	final-e3	Used the app as alice against the test server: facts of an album, own, shared, smart, built-in and Björn's lists; three discs headed; artist pages with Popular, Albums, Shuffle of all songs where nothing's popular, no menu when it would be empty
+LIB-164	checked	final-e3	Used the app as alice against the test server: facts of an album, own, shared, smart, built-in and Björn's lists; three discs headed; artist pages with Popular, Albums, Shuffle of all songs where nothing's popular, no menu when it would be empty
+LIB-166	checked	final-e3	Used the app as alice against the test server: menus of own, smart, Björn's, shared and built-in lists as the row says; mosaic of four; by Title, a song clicked plays in that view
+LIB-167	checked	final-e3	Used the app as alice against the test server: menus of own, smart, Björn's, shared and built-in lists as the row says; mosaic of four; by Title, a song clicked plays in that view
+LIB-168	checked	final-e3	Used the app as alice against the test server: menus of own, smart, Björn's, shared and built-in lists as the row says; mosaic of four; by Title, a song clicked plays in that view
+LIB-172	checked	final-e3	Used the app as alice against the test server: a list with songs twice: Alt+arrows and dragging a handle moved only that copy, one POST on Done with the whole order, Escape asks first; the row menu has no Remove meanwhile
+LIB-173	checked	final-e3	Used the app as alice against the test server: a list with songs twice: Alt+arrows and dragging a handle moved only that copy, one POST on Done with the whole order, Escape asks first; the row menu has no Remove meanwhile
+LIB-174	checked	final-e3	Used the app as alice against the test server: a list with songs twice: Alt+arrows and dragging a handle moved only that copy, one POST on Done with the whole order, Escape asks first; the row menu has no Remove meanwhile
+LIB-192	checked	final-e3	Used the app as alice against the test server: added a song already there: asked, Add anyway made 10, Undo 9; new list from a song holds it; Remove and Undo put it back in place; 'Renamed', and offline 'Offline: will save to the server when it's back', which it did
+LIB-193	checked	final-e3	Used the app as alice against the test server: added a song already there: asked, Add anyway made 10, Undo 9; new list from a song holds it; Remove and Undo put it back in place; 'Renamed', and offline 'Offline: will save to the server when it's back', which it did
+LIB-194	checked	final-e3	Used the app as alice against the test server: added a song already there: asked, Add anyway made 10, Undo 9; new list from a song holds it; Remove and Undo put it back in place; 'Renamed', and offline 'Offline: will save to the server when it's back', which it did
+LIB-104	checked	final-e3	Used the app as alice against the test server: added a song already there: asked, Add anyway made 10, Undo 9; new list from a song holds it; Remove and Undo put it back in place; 'Renamed', and offline 'Offline: will save to the server when it's back', which it did
+LIB-105	checked	final-e3	Used the app as alice against the test server: added a song already there: asked, Add anyway made 10, Undo 9; new list from a song holds it; Remove and Undo put it back in place; 'Renamed', and offline 'Offline: will save to the server when it's back', which it did
+LIB-061	checked	final-e3	Used the app as alice against the test server: starred an artist; with the server down it went back with 'Couldn't reach the server'
+LIB-063	checked	final-e3	Used the app as alice against the test server: starred an artist; with the server down it went back with 'Couldn't reach the server'
+LIB-060	blocked	final-e3	Offline, the heart in the player bar or Now Playing, or Ctrl+L: it goes back without 'Couldn't reach the server' (and online without 'Loved'); a song's own menu says both. app/src/outside/mod.rs:119 lets the answer go; browse/songs.rs:354 is right
+LIB-042	checked	final-e3	alice, test server: list made and changed elsewhere shows with its count 2-5 s later (Navidrome itself waits 2-4 s to say so); a deleted one, which it says nothing about, went within the minute
+SMT-002	checked	final-e3	alice, test server: Create, Smart ticked: nothing on the server until saved; first rule's dialog open at once on Artist contains; empty text refused; name trimmed; made private, opened, 'Created Smarty', first in Recent
+SMT-007	checked	final-e3	alice, test server: Create, Smart ticked: nothing on the server until saved; first rule's dialog open at once on Artist contains; empty text refused; name trimmed; made private, opened, 'Created Smarty', first in Recent
+SMT-008	checked	final-e3	alice, test server: Create, Smart ticked: nothing on the server until saved; first rule's dialog open at once on Artist contains; empty text refused; name trimmed; made private, opened, 'Created Smarty', first in Recent
+SMT-042	checked	final-e3	alice, test server: Create, Smart ticked: nothing on the server until saved; first rule's dialog open at once on Artist contains; empty text refused; name trimmed; made private, opened, 'Created Smarty', first in Recent
+SMT-046	checked	final-e3	alice, test server: Create, Smart ticked: nothing on the server until saved; first rule's dialog open at once on Artist contains; empty text refused; name trimmed; made private, opened, 'Created Smarty', first in Recent
+SMT-003	checked	final-e3	alice, test server: menus of own smart, own ordinary, Björn's and built-in lists as written; 'Smart playlist' only on hers
+SMT-004	checked	final-e3	alice, test server: menus of own smart, own ordinary, Björn's and built-in lists as written; 'Smart playlist' only on hers
+SMT-005	checked	final-e3	alice, test server: menus of own smart, own ordinary, Björn's and built-in lists as written; 'Smart playlist' only on hers
+SMT-055	checked	final-e3	alice, test server: menus of own smart, own ordinary, Björn's and built-in lists as written; 'Smart playlist' only on hers
+SMT-009	checked	final-e3	alice, test server: a three-deep set with an unknown field, isMissing, a list that isn't there, limitPercent and order: all shown, two locked; one value edited and saved changed only that value in the server's JSON; Add group made an any-group of one
+SMT-010	checked	final-e3	alice, test server: a three-deep set with an unknown field, isMissing, a list that isn't there, limitPercent and order: all shown, two locked; one value edited and saved changed only that value in the server's JSON; Add group made an any-group of one
+SMT-011	checked	final-e3	alice, test server: a three-deep set with an unknown field, isMissing, a list that isn't there, limitPercent and order: all shown, two locked; one value edited and saved changed only that value in the server's JSON; Add group made an any-group of one
+SMT-012	checked	final-e3	alice, test server: a three-deep set with an unknown field, isMissing, a list that isn't there, limitPercent and order: all shown, two locked; one value edited and saved changed only that value in the server's JSON; Add group made an any-group of one
+SMT-013	checked	final-e3	alice, test server: a three-deep set with an unknown field, isMissing, a list that isn't there, limitPercent and order: all shown, two locked; one value edited and saved changed only that value in the server's JSON; Add group made an any-group of one
+SMT-014	checked	final-e3	alice, test server: a three-deep set with an unknown field, isMissing, a list that isn't there, limitPercent and order: all shown, two locked; one value edited and saved changed only that value in the server's JSON; Add group made an any-group of one
+SMT-015	checked	final-e3	alice, test server: a three-deep set with an unknown field, isMissing, a list that isn't there, limitPercent and order: all shown, two locked; one value edited and saved changed only that value in the server's JSON; Add group made an any-group of one
+SMT-016	checked	final-e3	alice, test server: a three-deep set with an unknown field, isMissing, a list that isn't there, limitPercent and order: all shown, two locked; one value edited and saved changed only that value in the server's JSON; Add group made an any-group of one
+SMT-018	checked	final-e3	alice, test server: Rule dialog by keyboard and mouse: fields and tests against the notes, defaults on changing field and test, abc and no playlist refused with 'Check the value.', 2,5 became 2.5, days 7 as text became 8, picker A to Z with Bad: lists and without itself
+SMT-019	checked	final-e3	alice, test server: Rule dialog by keyboard and mouse: fields and tests against the notes, defaults on changing field and test, abc and no playlist refused with 'Check the value.', 2,5 became 2.5, days 7 as text became 8, picker A to Z with Bad: lists and without itself
+SMT-020	checked	final-e3	alice, test server: Rule dialog by keyboard and mouse: fields and tests against the notes, defaults on changing field and test, abc and no playlist refused with 'Check the value.', 2,5 became 2.5, days 7 as text became 8, picker A to Z with Bad: lists and without itself
+SMT-021	checked	final-e3	alice, test server: Rule dialog by keyboard and mouse: fields and tests against the notes, defaults on changing field and test, abc and no playlist refused with 'Check the value.', 2,5 became 2.5, days 7 as text became 8, picker A to Z with Bad: lists and without itself
+SMT-022	checked	final-e3	alice, test server: Rule dialog by keyboard and mouse: fields and tests against the notes, defaults on changing field and test, abc and no playlist refused with 'Check the value.', 2,5 became 2.5, days 7 as text became 8, picker A to Z with Bad: lists and without itself
+SMT-023	checked	final-e3	alice, test server: Rule dialog by keyboard and mouse: fields and tests against the notes, defaults on changing field and test, abc and no playlist refused with 'Check the value.', 2,5 became 2.5, days 7 as text became 8, picker A to Z with Bad: lists and without itself
+SMT-024	checked	final-e3	alice, test server: Rule dialog by keyboard and mouse: fields and tests against the notes, defaults on changing field and test, abc and no playlist refused with 'Check the value.', 2,5 became 2.5, days 7 as text became 8, picker A to Z with Bad: lists and without itself
+SMT-027	checked	final-e3	alice, test server: Rule dialog by keyboard and mouse: fields and tests against the notes, defaults on changing field and test, abc and no playlist refused with 'Check the value.', 2,5 became 2.5, days 7 as text became 8, picker A to Z with Bad: lists and without itself
+SMT-028	checked	final-e3	alice, test server: order desc shown flipped; adding a sort signed every key and dropped order; artists shows as Artist and is kept; limit takes 6 digits, 0 refused, emptied goes
+SMT-030	checked	final-e3	alice, test server: order desc shown flipped; adding a sort signed every key and dropped order; artists shows as Artist and is kept; limit takes 6 digits, 0 refused, emptied goes
+SMT-031	checked	final-e3	alice, test server: order desc shown flipped; adding a sort signed every key and dropped order; artists shows as Artist and is kept; limit takes 6 digits, 0 refused, emptied goes
+SMT-032	checked	final-e3	alice, test server: order desc shown flipped; adding a sort signed every key and dropped order; artists shows as Artist and is kept; limit takes 6 digits, 0 refused, emptied goes
+SMT-033	checked	final-e3	alice, test server: empty group refused without a request; Save off until something changed; Cancel and closing the window both ask. After Discard the window itself stays open (in the report)
+SMT-034	checked	final-e3	alice, test server: empty group refused without a request; Save off until something changed; Cancel and closing the window both ask. After Discard the window itself stays open (in the report)
+SMT-035	checked	final-e3	alice, test server: empty group refused without a request; Save off until something changed; Cancel and closing the window both ask. After Discard the window itself stays open (in the report)
+SMT-039	checked	final-e3	alice, test server: 'Rules saved: 0 songs match' with Undo, which gave back equal JSON; 422 and server down each said so with the edits kept
+SMT-040	checked	final-e3	alice, test server: 'Rules saved: 0 songs match' with Undo, which gave back equal JSON; 422 and server down each said so with the edits kept
+SMT-041	checked	final-e3	alice, test server: 'Rules saved: 0 songs match' with Undo, which gave back equal JSON; 422 and server down each said so with the edits kept
+LIB-207	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-208	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-209	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-213	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-214	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-215	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-216	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-217	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-218	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-219	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-220	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-221	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-222	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-223	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-224	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); only covers' look was seen in the app: an album green with pink controls, light and dark, black-and-white art grey
+LIB-203	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); seen in the app: 18 choices, Neutral plain with an album still coloured, Orange and Blue washing Home, light and dark
+LIB-205	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); seen in the app: 18 choices, Neutral plain with an album still coloured, Orange and Blue washing Home, light and dark
+LIB-210	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); seen in the app: 18 choices, Neutral plain with an album still coloured, Orange and Blue washing Home, light and dark
+LIB-211	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); seen in the app: 18 choices, Neutral plain with an album still coloured, Orange and Blue washing Home, light and dark
+LIB-204	checked	final-e3	Core's palette tests run and passed (Android's cases, and its numbers to the bit); GNOME's accent changed to green while it ran: the app followed at once
+LIB-202	checked	final-e3	DECISIONS #3: follows GNOME. Light and dark switched while it ran, on Home, Search and an album
+LIB-070	checked	final-e3	Core's sort, names, art_pages, picture_card and format tests run and passed; in the app names sort with Å by A and … first, and a playlist's own order was kept over a restart
+LIB-077	checked	final-e3	Core's sort, names, art_pages, picture_card and format tests run and passed; in the app names sort with Å by A and … first, and a playlist's own order was kept over a restart
+LIB-152	checked	final-e3	Core's sort, names, art_pages, picture_card and format tests run and passed; in the app names sort with Å by A and … first, and a playlist's own order was kept over a restart
+LIB-201	checked	final-e3	Core's sort, names, art_pages, picture_card and format tests run and passed; in the app names sort with Å by A and … first, and a playlist's own order was kept over a restart
+LIB-227	checked	final-e3	Core's sort, names, art_pages, picture_card and format tests run and passed; in the app names sort with Å by A and … first, and a playlist's own order was kept over a restart
+LIB-228	checked	final-e3	TV and headset only, dropped: none of what Android's TV lacks is missing here (downloads, F5, swipe, share, full-screen art, pictures all used); no headset code in the app
+LIB-230	checked	final-e3	TV and headset only, dropped: none of what Android's TV lacks is missing here (downloads, F5, swipe, share, full-screen art, pictures all used); no headset code in the app
+SMT-068	checked	final-e3	Engine tests of stock_source run and passed (limits, log, short and jumbled answers, missing files, no such list); in the app Anthems 50, Hot and Rediscover with songs that fit alice's plays
+SMT-069	checked	final-e3	Engine tests of stock_source run and passed (limits, log, short and jumbled answers, missing files, no such list); in the app Anthems 50, Hot and Rediscover with songs that fit alice's plays
+SMT-070	checked	final-e3	Engine tests of stock_source run and passed (limits, log, short and jumbled answers, missing files, no such list); in the app Anthems 50, Hot and Rediscover with songs that fit alice's plays
+SMT-071	checked	final-e3	Engine tests of stock_source run and passed (limits, log, short and jumbled answers, missing files, no such list); in the app Anthems 50, Hot and Rediscover with songs that fit alice's plays
+SMT-072	checked	final-e3	Engine tests of stock_source run and passed (limits, log, short and jumbled answers, missing files, no such list); in the app Anthems 50, Hot and Rediscover with songs that fit alice's plays
+SMT-073	checked	final-e3	Engine tests of stock_source run and passed (limits, log, short and jumbled answers, missing files, no such list); in the app Anthems 50, Hot and Rediscover with songs that fit alice's plays
+SMT-074	checked	final-e3	Engine tests of stock_source run and passed (limits, log, short and jumbled answers, missing files, no such list); in the app Anthems 50, Hot and Rediscover with songs that fit alice's plays
+SMT-075	checked	final-e3	Engine tests of stock_source run and passed (limits, log, short and jumbled answers, missing files, no such list); in the app Anthems 50, Hot and Rediscover with songs that fit alice's plays
+SMT-048	checked	final-e3	Engine's history tests run and passed: each change once, rules by value, what's left out, 30 versions and 90 days, each account its own
+SMT-049	checked	final-e3	Engine's history tests run and passed: each change once, rules by value, what's left out, 30 versions and 90 days, each account its own
+SMT-050	checked	final-e3	Engine's history tests run and passed: each change once, rules by value, what's left out, 30 versions and 90 days, each account its own
+SMT-051	checked	final-e3	Engine's history tests run and passed: each change once, rules by value, what's left out, 30 versions and 90 days, each account its own
+SMT-053	checked	final-e3	Engine's history tests run and passed: each change once, rules by value, what's left out, 30 versions and 90 days, each account its own
+SMT-017	checked	final-e3	Core's smart tests run and passed: every_real_rule_set_round_trips_exactly, what_was_there_already_doesnt_stop_a_save
+SMT-047	checked	final-e3	Core's smart tests run and passed: every_real_rule_set_round_trips_exactly, what_was_there_already_doesnt_stop_a_save
+PLY-022	blocked	final-e3	Two songs or more left, none downloaded, server refusing connections: at the end of the song that was ready it stops on the next one, but at the old song's place (0:28 of 0:45, or 0:27 of 0:15), kept over a restart; back online, Play starts there, or passes over the song. engine/src/sound/mixer.rs:825: give_up takes spot(), still the last song's
+PLY-125	built	final-e1	fixed in 1edd1cc
+PLY-125	checked	final-e3	Debug build, clock set near seven: the picture stayed while it played and swapped just after 7:02 to 7:20 during a break
+SMT-065	checked	final-e3	alice in the debug build: all four opened from Library in their fixed order, with descriptions, counts and rank order; Hot played: first on Home, queue says Next from: Hot; Anthems' Download switch fetched 50 files and badged it
+SMT-066	checked	final-e3	alice in the debug build: all four opened from Library in their fixed order, with descriptions, counts and rank order; Hot played: first on Home, queue says Next from: Hot; Anthems' Download switch fetched 50 files and badged it
+SMT-076	checked	final-e3	alice in the debug build: all four opened from Library in their fixed order, with descriptions, counts and rank order; Hot played: first on Home, queue says Next from: Hot; Anthems' Download switch fetched 50 files and badged it
+SMT-077	checked	final-e3	alice in the debug build: all four opened from Library in their fixed order, with descriptions, counts and rank order; Hot played: first on Home, queue says Next from: Hot; Anthems' Download switch fetched 50 files and badged it
+SMT-080	checked	final-e3	alice in the debug build: all four opened from Library in their fixed order, with descriptions, counts and rank order; Hot played: first on Home, queue says Next from: Hot; Anthems' Download switch fetched 50 files and badged it
+SMT-082	checked	final-e3	alice in the debug build: all four opened from Library in their fixed order, with descriptions, counts and rank order; Hot played: first on Home, queue says Next from: Hot; Anthems' Download switch fetched 50 files and badged it
+SMT-083	checked	final-e3	alice in the debug build: all four opened from Library in their fixed order, with descriptions, counts and rank order; Hot played: first on Home, queue says Next from: Hot; Anthems' Download switch fetched 50 files and badged it
+SMT-067	checked	final-e3	alice in the debug build: with Loved open, a song starred through the API came in first within 6 s, and went at once when unloved by its menu
+LIB-059	checked	final-e3	alice in the debug build: with Loved open, a song starred through the API came in first within 6 s, and went at once when unloved by its menu
+SMT-079	checked	final-e3	alice in the debug build: Hot starred online, Rediscover and Loved with the server refusing: first in Home's Starred row, and all four opened with their songs after a restart offline
+SMT-085	checked	final-e3	alice in the debug build: Hot starred online, Rediscover and Loved with the server refusing: first in Home's Starred row, and all four opened with their songs after a restart offline
+LIB-057	checked	final-e3	alice in the debug build: Hot starred online, Rediscover and Loved with the server refusing: first in Home's Starred row, and all four opened with their songs after a restart offline
+SMT-086	checked	final-e3	Starring Hot wrote star.hot with its ISO time into alice's Seidr: Settings list on the server; another device reading it is an engine test only
+SMT-081	checked	final-e3	alice in the debug build: her play counts set to 0 in the throwaway server's database: Anthems said Nothing here yet. It fills up as you listen. and left the lists, and its 50 files stayed through a refresh and a restart
+SMT-084	checked	final-e3	alice in the debug build: her play counts set to 0 in the throwaway server's database: Anthems said Nothing here yet. It fills up as you listen. and left the lists, and its 50 files stayed through a refresh and a restart
+SMT-088	blocked	final-e3	The four's art is a button with a pointer and the tooltip Show the art full screen, reachable by keyboard and named so to a screen reader, but pressing it does nothing (the rest is right). Open Anthems, click its art
+SMT-043	checked	final-e3	Rename in a smart playlist's menu, driven earlier on alice's own: name changed, rules on the server the same
+SMT-056	checked	final-e3	debug build, alice: playlist changed through the API with its Earlier versions open: the row came in by itself, 4 songs · 2 removed since · 1 added since; all four texts read; Save a copy opened History one (restored), old songs in the old order, original as it was
+SMT-057	checked	final-e3	debug build, alice: playlist changed through the API with its Earlier versions open: the row came in by itself, 4 songs · 2 removed since · 1 added since; all four texts read; Save a copy opened History one (restored), old songs in the old order, original as it was
+SMT-058	checked	final-e3	debug build, alice: playlist changed through the API with its Earlier versions open: the row came in by itself, 4 songs · 2 removed since · 1 added since; all four texts read; Save a copy opened History one (restored), old songs in the old order, original as it was
+SMT-064	checked	final-e3	debug build, alice: playlist changed through the API with its Earlier versions open: the row came in by itself, 4 songs · 2 removed since · 1 added since; all four texts read; Save a copy opened History one (restored), old songs in the old order, original as it was
+SMT-059	checked	final-e3	debug build, alice: rules changed through the API: 'Hist smart · Year is 2000 · Loved is Yes · Title contains a'; Restore put the rules back, not the name, and said Rules restored; a version differing only by name is listed
+SMT-061	checked	final-e3	debug build, alice: rules changed through the API: 'Hist smart · Year is 2000 · Loved is Yes · Title contains a'; Restore put the rules back, not the name, and said Rules restored; a version differing only by name is listed
+LIB-065	checked	final-e3	debug build, alice: a playlist changed through the API, then Earlier versions in its menu had the state before; ordinary and smart
+LIB-179	checked	final-e3	debug build, alice: a playlist changed through the API, then Earlier versions in its menu had the state before; ordinary and smart
+SMT-091	checked	final-e3	guest account under alice, second session: none of the four in Library or on Home, no stars, create or edit; a song's menu has only queue, album, artist and share; Ctrl+L says The guest account is read-only
+LIB-195	checked	final-e3	guest account under alice, second session: none of the four in Library or on Home, no stars, create or edit; a song's menu has only queue, album, artist and share; Ctrl+L says The guest account is read-only
+LIB-169	built	final-e3	What it waited for (D3) has been merged since
+LIB-189	built	final-e3	What it waited for (D3) has been merged since
+LIB-169	checked	final-e3	Menus read in the driver: Share as picture in its place, the whole list in order; Remove from this playlist and Report a problem last on a song; the guest's without edits
+LIB-189	checked	final-e3	Menus read in the driver: Share as picture in its place, the whole list in order; Remove from this playlist and Report a problem last on a song; the guest's without edits
+SMT-098	checked	final-e3	debug build, alice: song, art and lyrics reported and undone from a song's menu, each message read (offline and HTTP 500 too), the server's lists right after; the reported song left the queue at once, offline as well, the one playing skipped on, and undo put it back third. Now Playing's menu has it. The three have no icons, as no menu here does
+SMT-099	checked	final-e3	debug build, alice: song, art and lyrics reported and undone from a song's menu, each message read (offline and HTTP 500 too), the server's lists right after; the reported song left the queue at once, offline as well, the one playing skipped on, and undo put it back third. Now Playing's menu has it. The three have no icons, as no menu here does
+SMT-101	checked	final-e3	debug build, alice: song, art and lyrics reported and undone from a song's menu, each message read (offline and HTTP 500 too), the server's lists right after; the reported song left the queue at once, offline as well, the one playing skipped on, and undo put it back third. Now Playing's menu has it. The three have no icons, as no menu here does
+SMT-102	checked	final-e3	debug build, alice: song, art and lyrics reported and undone from a song's menu, each message read (offline and HTTP 500 too), the server's lists right after; the reported song left the queue at once, offline as well, the one playing skipped on, and undo put it back third. Now Playing's menu has it. The three have no icons, as no menu here does
+SMT-103	checked	final-e3	debug build, alice: song, art and lyrics reported and undone from a song's menu, each message read (offline and HTTP 500 too), the server's lists right after; the reported song left the queue at once, offline as well, the one playing skipped on, and undo put it back third. Now Playing's menu has it. The three have no icons, as no menu here does
+SMT-104	checked	final-e3	debug build, alice: song, art and lyrics reported and undone from a song's menu, each message read (offline and HTTP 500 too), the server's lists right after; the reported song left the queue at once, offline as well, the one playing skipped on, and undo put it back third. Now Playing's menu has it. The three have no icons, as no menu here does
+SMT-094	checked	final-e3	debug build, alice: on after signing in, as she owns the lists; turned off and restarted: still off, the song back in its place in the queue
+SMT-095	checked	final-e3	debug build, alice: Bad: Lyrics deleted elsewhere: made again once, private; Bad: Art made smart: 'No Bad: Art playlist' greyed, and Settings said Not found on the server: Bad: Art.; a list named 'bad: art ' was used
+SMT-096	checked	final-e3	debug build, alice: Bad: Lyrics deleted elsewhere: made again once, private; Bad: Art made smart: 'No Bad: Art playlist' greyed, and Settings said Not found on the server: Bad: Art.; a list named 'bad: art ' was used
+SMT-100	checked	final-e3	debug build, alice: Bad: Lyrics deleted elsewhere: made again once, private; Bad: Art made smart: 'No Bad: Art playlist' greyed, and Settings said Not found on the server: Bad: Art.; a list named 'bad: art ' was used
+SMT-107	checked	final-e3	debug build, alice: Bad: Lyrics deleted elsewhere: made again once, private; Bad: Art made smart: 'No Bad: Art playlist' greyed, and Settings said Not found on the server: Bad: Art.; a list named 'bad: art ' was used
+SMT-106	checked	final-e3	debug build, alice: switch off: Bad: Art in Library; on: gone, Badlands still there
+LIB-190	checked	final-e3	debug build, alice: with Reporting off no item, on it opens the three in the same menu
+SMT-054	checked	final-e3	debug build, alice: a playlist made through the API and never opened: its songs fetched within 12 s of starting (once, then nothing more for 15 minutes: keeps_every_playlists_songs in the engine)
+LIB-056	checked	final-e3	debug build, alice: a playlist made through the API and never opened: its songs fetched within 12 s of starting (once, then nothing more for 15 minutes: keeps_every_playlists_songs in the engine)
+SMT-092	checked	final-e3	debug build, alice: a song's file taken away and scanned with Hot open: every list fetched again in one go about 3 s after, no spinner, Hot still shown; an open playlist went from 200 to 199 songs and back with one load each
+LIB-044	checked	final-e3	debug build, alice: a song's file taken away and scanned with Hot open: every list fetched again in one go about 3 s after, no spinner, Hot still shown; an open playlist went from 200 to 199 songs and back with one load each
+LIB-182	checked	final-e3	debug build, alice: ten songs added through the API in 3 s to the open playlist: 13 songs by themselves, no flash; four loads, as the server's events came in four lots
+SMT-078	checked	final-e3	Engine tests of stock and library run and passed (every 30 minutes, kept on failure, none for the guest); in the app opening one fetched it anew with the old list showing
+LIB-064	checked	final-e3	Engine tests of stock and library run and passed (every 30 minutes, kept on failure, none for the guest); in the app opening one fetched it anew with the old list showing
+SMT-109	checked	final-e3	debug build, alice, through the file portal: a picture put on a playlist through Navidrome's own API showed in Library and on its page after a refresh, colouring the page; removed, covers and the theme came back
+SMT-111	checked	final-e3	debug build, alice, through the file portal: a picture put on a playlist through Navidrome's own API showed in Library and on its page after a refresh, colouring the page; removed, covers and the theme came back
+SMT-112	checked	final-e3	debug build, alice, through the file portal: Change picture with a PNG: framed, saved, 'Picture changed' in the list and on the page; Remove picture: 'Picture removed', in the list within a second; a text file named .jpg: 'That picture couldn't be opened.'
+SMT-113	checked	final-e3	debug build, alice, through the file portal: Change picture with a PNG: framed, saved, 'Picture changed' in the list and on the page; Remove picture: 'Picture removed', in the list within a second; a text file named .jpg: 'That picture couldn't be opened.'
+SMT-114	checked	final-e3	debug build, alice, through the file portal: Change picture with a PNG: framed, saved, 'Picture changed' in the list and on the page; Remove picture: 'Picture removed', in the list within a second; a text file named .jpg: 'That picture couldn't be opened.'
+LIB-178	checked	final-e3	debug build, alice, through the file portal: Change picture with a PNG: framed, saved, 'Picture changed' in the list and on the page; Remove picture: 'Picture removed', in the list within a second; a text file named .jpg: 'That picture couldn't be opened.'
+SMT-115	checked	final-e3	debug build, alice, through the file portal: a 50 MP JPEG turned by its EXIF opened upright in under 2 s
+SMT-116	checked	final-e3	debug build, alice, through the file portal: opens filled and centred; Fit, wheel, drag, arrows and + -, all in the preview; bands in the picture's own colours. Core's picture_frame tests (Android's) run and passed. Pinch not tried: no touch in the driver
+SMT-117	checked	final-e3	debug build, alice, through the file portal: opens filled and centred; Fit, wheel, drag, arrows and + -, all in the preview; bands in the picture's own colours. Core's picture_frame tests (Android's) run and passed. Pinch not tried: no touch in the driver
+SMT-119	checked	final-e3	debug build, alice, through the file portal: opens filled and centred; Fit, wheel, drag, arrows and + -, all in the preview; bands in the picture's own colours. Core's picture_frame tests (Android's) run and passed. Pinch not tried: no touch in the driver
+SMT-118	checked	final-e3	Core's picture_frame tests (Android's) run and passed; in the app Fill and Fit light up only when exactly so
+SMT-120	checked	final-e3	debug build, alice, through the file portal: the server had a 1200 x 1200 JPEG with the framing; with the server refusing: 'Couldn't save: Can't reach the server', the old picture kept
+SMT-121	checked	final-e3	debug build, alice, through the file portal: the server had a 1200 x 1200 JPEG with the framing; with the server refusing: 'Couldn't save: Can't reach the server', the old picture kept
+SMT-122	checked	final-e3	debug build, alice, through the file portal: Settings, Profile picture: portal, dialog dimmed round the circle, Fit without black bars, 'Profile picture changed', the round picture in Settings and by the name in the side bar at once
+ACC-065	checked	final-e3	debug build, alice, through the file portal: Settings, Profile picture: portal, dialog dimmed round the circle, Fit without black bars, 'Profile picture changed', the round picture in Settings and by the name in the side bar at once
+ACC-068	checked	final-e3	debug build, alice, through the file portal: Settings, Profile picture: portal, dialog dimmed round the circle, Fit without black bars, 'Profile picture changed', the round picture in Settings and by the name in the side bar at once
+SMT-123	checked	final-e3	debug build: the kid put a picture on their own playlist My Songs: in the list and on the page within 3 s; before it, the list had a note, never a mosaic
+LIB-153	checked	final-e3	debug build: the kid's Use as profile picture from an album's menu: with the upload failing 'Couldn't save: HTTP 500' and no Seidr: Profile left on the server; then saved, list made, picture by their name. No artist on the test server has a picture, so an artist's menu wasn't seen
+ACC-067	checked	final-e3	debug build: the kid's Use as profile picture from an album's menu: with the upload failing 'Couldn't save: HTTP 500' and no Seidr: Profile left on the server; then saved, list made, picture by their name. No artist on the test server has a picture, so an artist's menu wasn't seen
+ACC-069	checked	final-e3	debug build: the kid's Use as profile picture from an album's menu: with the upload failing 'Couldn't save: HTTP 500' and no Seidr: Profile left on the server; then saved, list made, picture by their name. No artist on the test server has a picture, so an artist's menu wasn't seen
+ACC-066	checked	final-e3	debug build: alice's row opened the picture, large, with Change and Remove picture; removed: 'Profile picture removed', A again, the list kept with her colour
+SMT-127	checked	final-e3	Core's folder tests (Android's, by name) run and passed; in the app folders made by moving playlists had 'Seidr: plain folder' and any-of inPlaylist rules on the server. Android itself not at hand
+SMT-128	checked	final-e3	Core's folder tests (Android's, by name) run and passed; in the app folders made by moving playlists had 'Seidr: plain folder' and any-of inPlaylist rules on the server. Android itself not at hand
+SMT-129	checked	final-e3	debug build, alice: Decades renamed Eras: everything under it renamed on the server ('Eras - 90s - History one'), here only the folder; pages and menus say 'Eras › 90s'
+SMT-130	checked	final-e3	debug build, alice: after a restart with the server refusing, the folder opened with its four playlists; Björn's Library showed none of it
+SMT-131	checked	final-e3	debug build, alice: in, on into a folder in a folder, and out: 'Moved to Decades', 'Moved out of 90s'; beforehand '90s would be left empty, so it'll be deleted too.', and it was
+SMT-134	checked	final-e3	debug build, alice: Add playlists: ticked a folder, moved with its two playlists still inside it
+SMT-136	checked	final-e3	debug build, alice: facts, tiles in Library's order with the downloaded mark, songs below when combined; two across at 360 px. Not with 40 playlists and 5,000 songs: the server has 200
+SMT-137	checked	final-e3	debug build, alice: a playlist two folders down played: its top folder first on Home; '90s' found by Library's search as 'Eras · 1 playlist'; plain says playlists, combined both
+SMT-138	checked	final-e3	debug build, alice: a new folder with an empty playlist had a note, and its first playlist's cover as soon as one with songs moved in
+SMT-143	checked	final-e3	debug build, alice: folder downloaded (plain and combined marked); a song added to a playlist in it elsewhere: on the folder's page after 10.6 s, and fetched
+SMT-144	checked	final-e3	debug build, alice: folder downloaded (plain and combined marked); a song added to a playlist in it elsewhere: on the folder's page after 10.6 s, and fetched
+SMT-145	checked	final-e3	driver: the kid's own playlist and a playlist for the guest have no Move to folder in their menus
+SMT-135	blocked	final-e3	A plain folder's menu still has Share as picture, and makes a card of it; Android leaves it out (PlaylistScreen.kt:370). The rest is right: Combine songs changes only the comment, and a plain one has no play buttons, songs or length. App: browse/playlist.rs, where set_plays(!plain) is
+SMT-006	checked	final-e3	debug build, alice: Edit rules with the server refusing: Couldn't load this, Couldn't reach the server, Try again; it worked once back
+SMT-025	checked	final-e3	debug build, alice: clock in Los Angeles: a date typed (and the calendar), Loved is No, Album turned round and Random without an arrow; saved: before 2020-01-02, loved false, sort -album,+random
+SMT-026	checked	final-e3	debug build, alice: clock in Los Angeles: a date typed (and the calendar), Loved is No, Album turned round and Random without an arrow; saved: before 2020-01-02, loved false, sort -album,+random
+SMT-029	checked	final-e3	debug build, alice: clock in Los Angeles: a date typed (and the calendar), Loved is No, Album turned round and Random without an arrow; saved: before 2020-01-02, loved false, sort -album,+random
+SMT-126	checked	final-e3	LC_ALL=de_DE: rule editor, Earlier versions, menus, Settings and the four's names all German; Smarty left as it is
+LIB-081	checked	final-e3	debug build, alice: Library, album, artist, scrolled; Home and back: the same place; Library again: the list. Opening an album lands on Play, going back on the artist's name and then the album's row; a failed page on Try again
+LIB-096	checked	final-e3	debug build, alice: Library, album, artist, scrolled; Home and back: the same place; Library again: the list. Opening an album lands on Play, going back on the artist's name and then the album's row; a failed page on Try again
+LIB-082	checked	final-e3	debug build, alice: album from Search, Now Playing, queue: Back went through each, then Search, then Home, and stayed there with the window open
+LIB-090	checked	final-e3	debug build, alice: album from Search, Now Playing, queue: Back went through each, then Search, then Home, and stayed there with the window open
+LIB-092	checked	final-e3	debug build, alice: album and artist open in the tabs, then the kid chosen: Home at its root, Search empty, Library on Playlists
+LIB-100	checked	final-e3	debug build: 30 Downs at speed in Library's albums stopped at the last row, and again after End; the driver can't hold a key down
+LIB-103	checked	final-e3	debug build, alice: three songs queued one after another: one message, Added to queue
+LIB-191	checked	final-e3	debug build, alice: three songs queued one after another: one message, Added to queue
+LIB-106	checked	final-e3	debug build, alice: an album never seen, offline: Couldn't load this, Couldn't reach the server, Try again, which worked once back
+LIB-162	checked	final-e3	debug build, alice: with ten songs rated 5 for Neon Harbour: five numbered, Show all: ten, Show less; second line the album; pressing the second played it, queue Next from: Neon Harbour
+LIB-138	checked	final-e3	debug build, alice: an album at 900 kbit/s: strip Downloading: 3 songs to go with its bar moving to 1 song; rows queued, downloading, downloaded; the page's mark with the last song
+LIB-165	checked	final-e3	debug build, alice: an album at 900 kbit/s: strip Downloading: 3 songs to go with its bar moving to 1 song; rows queued, downloading, downloaded; the page's mark with the last song
+LIB-185	checked	final-e3	debug build, alice: an album at 900 kbit/s: strip Downloading: 3 songs to go with its bar moving to 1 song; rows queued, downloading, downloaded; the page's mark with the last song
+LIB-150	checked	final-e3	debug build, alice: on: down to Downloaded; off: Removed downloads for Älvdans, keeping three that a playlist needs; on offline: Will download when the server is reachable, Waiting to download…, and there 18 s after the server was back
+LIB-160	checked	final-e3	debug build, alice: admin on Näcken: strip under the facts, their picture on the song's row; pressed: Listening now with the times; Home's card opened the album
+LIB-118	checked	final-e3	debug build, alice: admin on Näcken: strip under the facts, their picture on the song's row; pressed: Listening now with the times; Home's card opened the album
+LIB-155	checked	final-e3	debug build, alice: an album's art over everything on its own colours with room round it; Escape closed it. A mosaic seen earlier
+LIB-147	checked	final-e3	debug build, alice: at 360 px centred with the songs starting under it, beside at 1280 and at 1100 x 420, first song in view
+LIB-109	blocked	final-e3	On an album's page the header has the ⋮ menu before the star (Älvdans, any album); on playlists and in Android it's star, then ⋮. The title after scrolling and the see-through header are right. browse/album.rs:96 puts the star in after the menu
+LIB-099	blocked	final-e3	On Home, Down or Up on a card does nothing: focus stays on it (Tab does go on, and brings the row's title along). The row's check is to arrow down Home and back. widgets/shelf.rs. In Library's lists arrows, Home and End are right
+LIB-022	checked	final-e3	debug build, alice: Home scrolled through twice: no cover asked for the second time; Library's tabs switched six times: one request in all
+LIB-058	checked	final-e3	debug build, alice: Home scrolled through twice: no cover asked for the second time; Library's tabs switched six times: one request in all
+LIB-045	checked	final-e3	debug build, alice: playlist open, getPlaylist failing, refreshed: its songs stayed; deleted on the server and refreshed: Couldn't load this, playlist not found
+LIB-079	checked	final-e3	debug build, alice: her Library by name as a list, Björn's by recent as a grid with his own recent searches; each kept after switching and a restart
+LIB-198	checked	final-e3	debug build, alice: cover cache put aside, server refusing, started: every album with a download had its cover, one without a note; the missing one came by itself once back
+LIB-199	checked	final-e3	debug build, alice: cover cache put aside, server refusing, started: every album with a download had its cover, one without a note; the missing one came by itself once back
+LIB-083	checked	final-e3	debug build, alice: by touch in the driver: album swiped back at 500 px, sprang back when let go early; in two panes a page over another slides within its pane; Now Playing sprang back after 60 px and closed after 400; a long press opened a song's menu and chose nothing. A touchpad not tried
+LIB-095	checked	final-e3	debug build, alice: by touch in the driver: album swiped back at 500 px, sprang back when let go early; in two panes a page over another slides within its pane; Now Playing sprang back after 60 px and closed after 400; a long press opened a song's menu and chose nothing. A touchpad not tried
+LIB-102	checked	final-e3	debug build, alice: by touch in the driver: album swiped back at 500 px, sprang back when let go early; in two panes a page over another slides within its pane; Now Playing sprang back after 60 px and closed after 400; a long press opened a song's menu and chose nothing. A touchpad not tried
+LIB-188	blocked	final-e3	Swiping a song right by touch does nothing, in Search, on an album and on a playlist, wide and narrow, quick or slow: no icon, no message, nothing queued. In the queue the same swipe removes. The middle button does queue. widgets/row.rs:154: these rows also get swipe::can_drag's drag source, the queue's don't
+LIB-097	checked	final-e3	debug build, alice: every general, go-to and playback shortcut pressed: Ctrl+comma, N, question mark, D, R, F, W, Left, Right, L, F5, F10, Shift+F10, Alt+1 to 3, Alt+Left, Escape; Space typed in the search box, paused from a row. Ctrl+R fetched again
+LIB-101	checked	final-e3	debug build, alice: every general, go-to and playback shortcut pressed: Ctrl+comma, N, question mark, D, R, F, W, Left, Right, L, F5, F10, Shift+F10, Alt+1 to 3, Alt+Left, Escape; Space typed in the search box, paused from a row. Ctrl+R fetched again
+LIB-107	checked	final-e3	debug build, alice: every general, go-to and playback shortcut pressed: Ctrl+comma, N, question mark, D, R, F, W, Left, Right, L, F5, F10, Shift+F10, Alt+1 to 3, Alt+Left, Escape; Space typed in the search box, paused from a row. Ctrl+R fetched again
+LIB-085	checked	final-e3	debug build, alice: wide: Settings and Switch account at the foot of the side bar; at 360 px the picture is in Library's and Home's header, Settings in the main menu; Library and Home scrolled to the end, their last rows clear of the bars. No dot for updates: Flatpak's business. Library's title is cut to 'Lib…' at 360 px with three window buttons
+LIB-086	checked	final-e3	debug build, alice: wide: Settings and Switch account at the foot of the side bar; at 360 px the picture is in Library's and Home's header, Settings in the main menu; Library and Home scrolled to the end, their last rows clear of the bars. No dot for updates: Flatpak's business. Library's title is cut to 'Lib…' at 360 px with three window buttons
+LIB-087	checked	final-e3	debug build, alice: wide: Settings and Switch account at the foot of the side bar; at 360 px the picture is in Library's and Home's header, Settings in the main menu; Library and Home scrolled to the end, their last rows clear of the bars. No dot for updates: Flatpak's business. Library's title is cut to 'Lib…' at 360 px with three window buttons
+ACC-035	blocked	final-e3	Text box focused on Log in, window narrowed or widened past the change of layout (1280 to 560): the text stays but focus goes to the main menu's button, so what's typed next is lost. The two layouts themselves are right. accounts/login.rs
+ACC-042	blocked	final-e3	Right with nobody signed in. Opened by Add account while others are signed in here and Let anyone play here is off, as it is at first, there's no 'Signed in on another device?' and no Ready to play, still so after 6 s: this device can't be found then, so another can't sign it in. Android has both. engine/src/connect/mod.rs:509: open leaves out the log-in page
+ACC-031	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
+ACC-033	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
+LIB-048	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
+ACC-034	checked	final-e3	debug build, second session: keyboard alone: Return through the fields and in; Log in off until all three are filled, a spinner meanwhile; 10.77.0.1:37803/ and …/rest both worked; the eye shows and hides; wrong password: Couldn't connect to …: Wrong username or password, nobody signed in
+ACC-036	checked	final-e3	debug build, second session: keyboard alone: Return through the fields and in; Log in off until all three are filled, a spinner meanwhile; 10.77.0.1:37803/ and …/rest both worked; the eye shows and hides; wrong password: Couldn't connect to …: Wrong username or password, nobody signed in
+ACC-037	checked	final-e3	debug build, second session: keyboard alone: Return through the fields and in; Log in off until all three are filled, a spinner meanwhile; 10.77.0.1:37803/ and …/rest both worked; the eye shows and hides; wrong password: Couldn't connect to …: Wrong username or password, nobody signed in
+ACC-038	checked	final-e3	debug build, second session: keyboard alone: Return through the fields and in; Log in off until all three are filled, a spinner meanwhile; 10.77.0.1:37803/ and …/rest both worked; the eye shows and hides; wrong password: Couldn't connect to …: Wrong username or password, nobody signed in
+ACC-039	checked	final-e3	debug build, second session: keyboard alone: Return through the fields and in; Log in off until all three are filled, a spinner meanwhile; 10.77.0.1:37803/ and …/rest both worked; the eye shows and hides; wrong password: Couldn't connect to …: Wrong username or password, nobody signed in
+ACC-041	checked	final-e3	debug build, second session: http with a public address: Unencrypted connection, on Go back; Go back: nothing signed in. Connect anyway not pressed: no internet in the session
+ACC-004	checked	final-e3	debug build, second session: signed in as ' ALICE ': shown as alice, her own playlists editable, her one account updated when signed in again
+ACC-002	checked	final-e3	debug build, second session: signed in as ' ALICE ': shown as alice, her own playlists editable, her one account updated when signed in again
+ACC-003	checked	final-e3	debug build, second session: signed in as ' ALICE ': shown as alice, her own playlists editable, her one account updated when signed in again
+ACC-023	checked	final-e3	debug build, second session: Add account: address filled in, username not; Back: the picker on the last person, and Escape doesn't close it then; opened by Switch account it does
+ACC-019	checked	final-e3	debug build, second session: Add account: address filled in, username not; Back: the picker on the last person, and Escape doesn't close it then; opened by Switch account it does
+LIB-226	checked	final-e3	debug build, second session: the wordmark on red on Ready to play and Log in, wide and at 420 px
+ACC-058	checked	final-e3	debug build, second session, as admin: a kid added: 'Added. You can lock your own account in Settings.', on the list and the picker, the three lists made on the server, public; refused: my own name, an admin's login (both ways), one that couldn't be looked up (HTTP 500); Add a guest account gone once there was one. As the kid Settings has none of it
+ACC-087	checked	final-e3	debug build, second session, as admin: a kid added: 'Added. You can lock your own account in Settings.', on the list and the picker, the three lists made on the server, public; refused: my own name, an admin's login (both ways), one that couldn't be looked up (HTTP 500); Add a guest account gone once there was one. As the kid Settings has none of it
+ACC-088	checked	final-e3	debug build, second session, as admin: a kid added: 'Added. You can lock your own account in Settings.', on the list and the picker, the three lists made on the server, public; refused: my own name, an admin's login (both ways), one that couldn't be looked up (HTTP 500); Add a guest account gone once there was one. As the kid Settings has none of it
+ACC-089	checked	final-e3	debug build, second session, as admin: a kid added: 'Added. You can lock your own account in Settings.', on the list and the picker, the three lists made on the server, public; refused: my own name, an admin's login (both ways), one that couldn't be looked up (HTTP 500); Add a guest account gone once there was one. As the kid Settings has none of it
+ACC-094	checked	final-e3	debug build, second session, as admin: a kid added: 'Added. You can lock your own account in Settings.', on the list and the picker, the three lists made on the server, public; refused: my own name, an admin's login (both ways), one that couldn't be looked up (HTTP 500); Add a guest account gone once there was one. As the kid Settings has none of it
+ACC-090	checked	final-e3	debug build, second session, as admin: 'visitor' made on the server with a random password; for carol, who was there: New password? asked first, then her old one stopped working and her address and name were kept
+ACC-091	checked	final-e3	debug build, second session, as admin: 'visitor' made on the server with a random password; for carol, who was there: New password? asked first, then her old one stopped working and her address and name were kept
+ACC-123	checked	final-e3	debug build, second session, as admin: Add a guest account with its text and Guest filled in; the guest sees only what's approved and shared, and changes nothing
+ACC-014	checked	final-e3	debug build, second session, as admin: Who's listening?: alice, admin, carol (kid), visitor (guest), + ; focus on whoever's in use; no two colours alike; from the side bar, Library's header at 360 px and Settings. A kid added before the last grown-up still came after both
+ACC-015	checked	final-e3	debug build, second session, as admin: Who's listening?: alice, admin, carol (kid), visitor (guest), + ; focus on whoever's in use; no two colours alike; from the side bar, Library's header at 360 px and Settings. A kid added before the last grown-up still came after both
+ACC-016	checked	final-e3	debug build, second session, as admin: Who's listening?: alice, admin, carol (kid), visitor (guest), + ; focus on whoever's in use; no two colours alike; from the side bar, Library's header at 360 px and Settings. A kid added before the last grown-up still came after both
+ACC-024	checked	final-e3	debug build, second session, as admin: Who's listening?: alice, admin, carol (kid), visitor (guest), + ; focus on whoever's in use; no two colours alike; from the side bar, Library's header at 360 px and Settings. A kid added before the last grown-up still came after both
+ACC-026	checked	final-e3	debug build, second session, as admin: Who's listening?: alice, admin, carol (kid), visitor (guest), + ; focus on whoever's in use; no two colours alike; from the side bar, Library's header at 360 px and Settings. A kid added before the last grown-up still came after both
+ACC-060	checked	final-e3	debug build, second session, as admin: Who's listening?: alice, admin, carol (kid), visitor (guest), + ; focus on whoever's in use; no two colours alike; from the side bar, Library's header at 360 px and Settings. A kid added before the last grown-up still came after both
+ACC-025	checked	final-e3	debug build, second session, as admin: the line under the name read as grown-up, kid (Kid's account) and guest (Guest account), the guest without Sign in a device
+ACC-116	checked	final-e3	debug build, a new kid with an empty Approved list: the note on Home
+LIB-122	checked	final-e3	debug build, a new kid with an empty Approved list: the note on Home
+ACC-118	checked	final-e3	debug build, a kid while alice played: Waiting for approval with a padlock, no cover, her name; the grown-up saw the song
+ACC-107	checked	final-e3	debug build, a new kid: an album with a safe title only: no cover, 9 songs · 0 approved, Play and Shuffle off, the song greyed with a padlock, no menu, nothing on a press; with safe art only: its cover, 'Waiting for approval'; 2 of 6 approved: both; an artist's albums filtered, no picture; anything else: No results
+ACC-112	checked	final-e3	debug build, a new kid: an album with a safe title only: no cover, 9 songs · 0 approved, Play and Shuffle off, the song greyed with a padlock, no menu, nothing on a press; with safe art only: its cover, 'Waiting for approval'; 2 of 6 approved: both; an artist's albums filtered, no picture; anything else: No results
+ACC-113	checked	final-e3	debug build, a new kid: an album with a safe title only: no cover, 9 songs · 0 approved, Play and Shuffle off, the song greyed with a padlock, no menu, nothing on a press; with safe art only: its cover, 'Waiting for approval'; 2 of 6 approved: both; an artist's albums filtered, no picture; anything else: No results
+LIB-187	checked	final-e3	debug build, a new kid: an album with a safe title only: no cover, 9 songs · 0 approved, Play and Shuffle off, the song greyed with a padlock, no menu, nothing on a press; with safe art only: its cover, 'Waiting for approval'; 2 of 6 approved: both; an artist's albums filtered, no picture; anything else: No results
+ACC-106	checked	final-e3	debug build, a new kid: the song playing taken off the grown-up's list: in 3 s it had moved on and left the queue; put back: in its place again within a second or two; the album followed each time
+ACC-119	checked	final-e3	debug build, a new kid: the song playing taken off the grown-up's list: in 3 s it had moved on and left the queue; put back: in its place again within a second or two; the album followed each time
+ACC-103	checked	final-e3	debug build, a new kid: Kids Safe Titles renamed on the server: its song gone from search in 8 s, the approved ones and the safe art stayed
+ACC-117	checked	final-e3	Engine's kids and lyrics tests run and passed; on the kid's Now Playing nothing offers a search online
+ACC-110	checked	final-e3	Engine tests run and passed: a_kids_speaker_has_only_whats_approved, joining_a_kids_music_and_music_thats_anyones, only_a_whole_answer_counts_and_only_a_change_is_fetched, only_approved_songs_are_kept_on_disk
+ACC-109	checked	final-e3	Engine tests run and passed: a_kids_speaker_has_only_whats_approved, joining_a_kids_music_and_music_thats_anyones, only_a_whole_answer_counts_and_only_a_change_is_fetched, only_approved_songs_are_kept_on_disk
+ACC-120	checked	final-e3	Engine tests run and passed: a_kids_speaker_has_only_whats_approved, joining_a_kids_music_and_music_thats_anyones, only_a_whole_answer_counts_and_only_a_change_is_fetched, only_approved_songs_are_kept_on_disk
+ACC-122	checked	final-e3	Engine tests run and passed: a_kids_speaker_has_only_whats_approved, joining_a_kids_music_and_music_thats_anyones, only_a_whole_answer_counts_and_only_a_change_is_fetched, only_approved_songs_are_kept_on_disk
+LIB-053	checked	final-e3	Engine library tests run and passed (a_kid_sees_what_the_rules_allow, a_kids_lists_are_as_long_as_anybodys); in the app a kid's search, artist and album pages, Home and built-in lists had only what's approved
+LIB-054	checked	final-e3	Engine library tests run and passed (a_kid_sees_what_the_rules_allow, a_kids_lists_are_as_long_as_anybodys); in the app a kid's search, artist and album pages, Home and built-in lists had only what's approved
+LIB-234	checked	final-e3	debug build: a kid's own playlist: Reorder songs offered while all its songs are approved, gone within 2 s of one being taken off the list, back to 2 approved of 3; nothing lost
+SMT-045	checked	final-e3	debug build: the kid's create dialog has no smart option; on a smart playlist of the kid's own no Edit rules, Rename, Earlier versions or Delete, the rest there; the guest has no create
+ACC-092	checked	final-e3	debug build: Remove carol?: This device forgets the login…; gone from the list, still on the server; How kids' accounts work read, three steps, lists in bold, the warning, Got it
+ACC-093	checked	final-e3	debug build: Remove carol?: This device forgets the login…; gone from the list, still on the server; How kids' accounts work read, three steps, lists in bold, the warning, Got it
+ACC-128	checked	final-e3	debug build: alice, twelve songs queued: clean mode by the shield: banner, pill in Now Playing, the two approved left, playing went on to one; off for Björn, on again for alice after a switch and a restart; Turn off brought the queue back
+ACC-129	checked	final-e3	debug build: alice, twelve songs queued: clean mode by the shield: banner, pill in Now Playing, the two approved left, playing went on to one; off for Björn, on again for alice after a switch and a restart; Turn off brought the queue back
+ACC-131	checked	final-e3	debug build: alice, twelve songs queued: clean mode by the shield: banner, pill in Now Playing, the two approved left, playing went on to one; off for Björn, on again for alice after a switch and a restart; Turn off brought the queue back
+ACC-096	checked	final-e3	debug build: kids and the guest on the picker, each with what they may see; a kid's play is in the kid's own log (their Wrapped! and Hot)
+LIB-050	checked	final-e3	debug build, admin: with Other people's private playlists on, everybody's private lists came into Library at once, with Hide the kids' playlists off the three kids' lists too; both back: gone. A kid sees none of them
+ACC-095	checked	final-e3	debug build, admin: with Other people's private playlists on, everybody's private lists came into Library at once, with Hide the kids' playlists off the three kids' lists too; both back: gone. A kid sees none of them
+ACC-130	checked	final-e3	debug build, Björn, whose lists were never fetched, server refusing: Couldn't fetch the songs approved for kids, so clean mode is still off; the queue as it was
+ACC-047	checked	final-e3	debug build, alice: Settings, Lock: only a PIN; 1234 then 1235: Those didn't match. Start again.; Start over; twice 1234: On, with a PIN; pressed again: Change, Remove lock, and none asked after
+ACC-048	checked	final-e3	debug build, alice: Settings, Lock: only a PIN; 1234 then 1235: Those didn't match. Start again.; Start over; twice 1234: On, with a PIN; pressed again: Change, Remove lock, and none asked after
+ACC-049	checked	final-e3	debug build, alice: Settings, Lock: only a PIN; 1234 then 1235: Those didn't match. Start again.; Start over; twice 1234: On, with a PIN; pressed again: Change, Remove lock, and none asked after
+ACC-050	checked	final-e3	debug build, alice: Settings, Lock: only a PIN; 1234 then 1235: Those didn't match. Start again.; Start over; twice 1234: On, with a PIN; pressed again: Change, Remove lock, and none asked after
+ACC-051	checked	final-e3	debug build, alice: locked, by keys and by clicking: '2 of 4 entered' for a screen reader, wrong: That's not it. Try again. in red and cleared, right: in; Backspace; Someone else to the faces, the padlock on hers only; asked for it coming from the kid too
+ACC-052	checked	final-e3	debug build, alice: locked, by keys and by clicking: '2 of 4 entered' for a screen reader, wrong: That's not it. Try again. in red and cleared, right: in; Backspace; Someone else to the faces, the padlock on hers only; asked for it coming from the kid too
+ACC-053	checked	final-e3	debug build, alice: locked, by keys and by clicking: '2 of 4 entered' for a screen reader, wrong: That's not it. Try again. in red and cleared, right: in; Backspace; Someone else to the faces, the padlock on hers only; asked for it coming from the kid too
+ACC-055	checked	final-e3	debug build, alice: locked, by keys and by clicking: '2 of 4 entered' for a screen reader, wrong: That's not it. Try again. in red and cleared, right: in; Backspace; Someone else to the faces, the padlock on hers only; asked for it coming from the kid too
+ACC-017	checked	final-e3	debug build, alice: locked, by keys and by clicking: '2 of 4 entered' for a screen reader, wrong: That's not it. Try again. in red and cleared, right: in; Backspace; Someone else to the faces, the padlock on hers only; asked for it coming from the kid too
+ACC-099	checked	final-e3	debug build, alice: locked, by keys and by clicking: '2 of 4 entered' for a screen reader, wrong: That's not it. Try again. in red and cleared, right: in; Backspace; Someone else to the faces, the padlock on hers only; asked for it coming from the kid too
+ACC-027	checked	final-e3	debug build, alice: Ask who's listening on: the picker at the next start, Escape didn't close it; the kid's Settings has no such row
+ACC-057	checked	final-e3	Core's locks tests and the engine's run and passed; not read back from a keyring here
+ACC-001	checked	final-e3	debug build, two servers and three people here: the same name on a second server is an account of its own, whose downloads went to a folder of their own; all there after restarts, in the one last used
+ACC-007	checked	final-e3	debug build, two servers and three people here: the same name on a second server is an account of its own, whose downloads went to a folder of their own; all there after restarts, in the one last used
+ACC-008	checked	final-e3	debug build, two servers and three people here: switched while playing: silence at once, the next person's own queue paused, theirs back paused where it was; Home at its root
+ACC-009	checked	final-e3	debug build, two servers and three people here: switched while playing: silence at once, the next person's own queue paused, theirs back paused where it was; Home at its root
+ACC-011	checked	final-e3	debug build, two servers and three people here: switched while playing: silence at once, the next person's own queue paused, theirs back paused where it was; Home at its root
+ACC-013	checked	final-e3	debug build, two servers and three people here: green for one and System for another, sort, view and recent searches each their own; Reporting off on the second server stayed on for the same name on the first; Log in is red whatever the colour was
+ACC-046	checked	final-e3	debug build, two servers and three people here: green for one and System for another, sort, view and recent searches each their own; Reporting off on the second server stayed on for the same name on the first; Log in is red whatever the colour was
+SMT-093	checked	final-e3	debug build, two servers and three people here: green for one and System for another, sort, view and recent searches each their own; Reporting off on the second server stayed on for the same name on the first; Log in is red whatever the colour was
+ACC-045	checked	final-e3	debug build, two servers and three people here: signing in on the second server, where her Bad: lists are: Reporting on; off stays off after a restart (seen on the first)
+SMT-124	checked	final-e3	debug build, two servers and three people here: back and forth between the servers: each one's playlist pictures and mosaics, none of the other's
+ACC-140	checked	final-e3	Two sessions of alice: a colour chosen on one was on the other in 0.3 s and in Seidr: Profile with its time, and back; a playlist played on one was first on the other's Home. Clock behind and null: core tests, run
+ACC-146	checked	final-e3	Two sessions of alice: a colour chosen on one was on the other in 0.3 s and in Seidr: Profile with its time, and back; a playlist played on one was first on the other's Home. Clock behind and null: core tests, run
+ACC-167	checked	final-e3	Two sessions of alice: a colour chosen on one was on the other in 0.3 s and in Seidr: Profile with its time, and back; a playlist played on one was first on the other's Home. Clock behind and null: core tests, run
+ACC-154	checked	final-e3	Private listening turned on in Now Playing's menu on one: share_listening false with its time in Seidr: Settings, and the other's Now Playing said Private listening. A kid always shares: core tests
+ACC-165	checked	final-e3	Anthems starred on one session was on the other's Home a second later; star.anthems in Seidr: Settings. Keeping unknown keys: core test
+ACC-166	checked	final-e3	wrapped.2026 is in Seidr: Settings after its story was watched; only ever adding: core test
+ACC-168	checked	final-e3	Turned Even out volume, Keep the screen on, Save data and Only on this device over: Seidr: Settings didn't change by a letter; only the synced names are in it
+ACC-163	checked	final-e3	Settings: Playlist order to Title on one session: title:asc with its time in Seidr: Settings, and a playlist never sorted opened by title on the other; back to artist. Bare names: core tests
+ACC-062	checked	final-e3	Chose a photo: kept as avatars/<key>.jpg, on Seidr: Profile (empty, public), and the other session of alice had it, shown on its button, within 2.5 s. Removed list, same id, not an image: engine avatars tests
+ACC-063	checked	final-e3	Chose a photo: kept as avatars/<key>.jpg, on Seidr: Profile (empty, public), and the other session of alice had it, shown on its button, within 2.5 s. Removed list, same id, not an image: engine avatars tests
+ACC-061	checked	final-e3	alice's photo seen as Björn: on the Listening now card, in Listen together and its line; Björn's on the request and on the song added to alice's queue
+ACC-133	checked	final-e3	A kid joined alice's queue: Clean mode is on, only approved songs left, and the kid's card named nothing else; they left: the pill and the mode went. Turned on by a person it stays: engine share test
+ACC-020	checked	final-e3	Colours and photos changed on another session were on the picker's faces when it opened; faces chosen at once in this run while it was still asking
+ACC-021	checked	final-e3	Picker opened over a kid: Ready to play, laptop and the hint under the faces; alice's other device listed it as laptop, Not signed in
+ACC-022	checked	final-e3	alice played on the device at its picker: ALICE is playing from laptop, over everything; Disconnect: the picker's back, Escape doesn't close it. With the add form open the device can't be picked at all (ACC-042)
+LIB-119	checked	final-e3	Björn's Home: the people button beside Listening now opens Listen together with alice in it. Only Bluetooth having someone: the builder's run, no radio here
+LIB-041	checked	final-e3	Listening now, join requests and the queue's card moved within a second on two sessions, and Home didn't reload or jump for them. The order: read in engine.rs
+ACC-076	checked	final-e3	A proxy of mine that insists on a certificate, in front of nd.py: signed in, browsed, played (stream), covers and a playlist's download all went through it with the imported certificate; without it the log in was refused
+ACC-078	checked	final-e3	As decided here: no system picker, Settings > Connection has only Import from a file and, once there is one, Stop using
+ACC-079	checked	final-e3	Import from a file: .p12 and .pfx shown first, * shows everything; Certificate password names the file; the right password: Using the certificate for alice's laptop
+ACC-080	checked	final-e3	A picture: Seiðr can't read that; a certificate without its key: says so; a wrong password: doesn't open this file, and the box keeps the focus for another go
+ACC-081	checked	final-e3	The row named the certificate, still used after a restart; Stop using the certificate: the row's hint is back and the proxy refused the next call. Not the file's password in the store: engine test
+ACC-082	checked	final-e3	The row named the certificate, still used after a restart; Stop using the certificate: the row's hint is back and the proxy refused the next call. Not the file's password in the store: engine test
+ACC-083	checked	final-e3	With no restart: stopped using it, offline within 3 s; used again, online and syncing within 4 s, music playing on
+ACC-084	checked	final-e3	Logging in at the proxy with none: Your server asks for a certificate, Not now and Choose file (focused); a second log in in the same run didn't ask again
+ACC-085	checked	final-e3	seidr <link> to the running app: Use this certificate? with its name and 10.77.0.1, Cancel focused; cancelled: nothing changed; Use it: back online. A broken one: That certificate link didn't work. Nothing of either in the log
+ACC-086	checked	final-e3	seidr <link> to the running app: Use this certificate? with its name and 10.77.0.1, Cancel focused; cancelled: nothing changed; Use it: back online. A broken one: That certificate link didn't work. Nothing of either in the log
+LIB-186	checked	final-e3	Offline: songs not downloaded are grey, pressing one does nothing, its menu opens; the downloaded ones aren't grey
+SMT-001	checked	final-e3	nd.py with /auth/login answering 404: after a restart Create playlist had no smart switch; answering again: it was back. A plain failure leaving it: offline runs earlier kept Edit rules
+SMT-110	checked	final-e3	With /auth/login at 404: no Change picture in a playlist's menu and no Profile picture in Settings; with Navidrome 0.6x both there. An older Navidrome: tests only
+ACC-064	checked	final-e3	With /auth/login at 404: no Change picture in a playlist's menu and no Profile picture in Settings; with Navidrome 0.6x both there. An older Navidrome: tests only
+LIB-024	checked	final-e3	A proxy counting: exactly one POST /auth/login at a start; 404: no smart playlists or pictures, and nothing said about it
+LIB-233	checked	final-e3	boss, never signed in here, every list answering 500: one Couldn't load this page with Try again (focused), which stays while it fails; the server well again: Home filled by itself on Try again. With copies kept: only the offline note
+LIB-135	checked	final-e3	getArtists answering 500: Artists said Couldn't load this with Try again, Albums and Playlists were fine; well again: Try again filled it. No spinner on later loads
+LIB-134	checked	final-e3	Albums scrolled half way, one opened and back: the same place, also by way of Home; Name in place of Recently added: at the top
+LIB-128	checked	final-e3	Albums: only the one with Download on; Artists: the nine with downloads; Playlists: those switched to download or whole here, built-in too. Off again after a restart
+LIB-084	checked	final-e3	As decided, a player bar: none with an empty queue (boss), filled accent button while playing, plain paused; it opens Now Playing
+LIB-068	checked	final-e3	Playing Smarty and Secret Plans put them first on Home here and on alice's other session; played in Seidr: Settings
+LIB-043	checked	final-e3	An album starred outside was on Home 1.7 s later and gone again after; loves likewise earlier
+LIB-123	checked	final-e3	Three songs added outside, one after another, Home scrolled half way: only that card's count and cover changed, nothing moved, no spinner; a playlist played became first and the row at its start still showed it
+LIB-124	checked	final-e3	Three songs added outside, one after another, Home scrolled half way: only that card's count and cover changed, nothing moved, no spinner; a playlist played became first and the row at its start still showed it
+LIB-177	checked	final-e3	Björn's Party: Save a copy: Saved a copy of Björn's Party to your playlists, opened, private, the same 25 in order
+LIB-159	checked	final-e3	Told of nothing (events answering 503), a song added outside to a downloaded playlist: no file until the page was opened, then there within 3 s
+LIB-197	checked	final-e3	A song added to a playlist, its cover id's stamp changed and covers 0.7 s late: 20 pictures a few tenths apart, the old mosaic until the new, never grey
+LIB-093	checked	final-e3	app.now-playing and app.open-downloads sent to the running app: Now Playing over everything; Downloads on Library. Let into a queue: Now Playing opened
+LIB-094	checked	final-e3	Now Playing open: 5 % of a core playing, 0.6 % paused, the same as Home paused; the pages behind kept their scroll and place
+SMT-105	checked	final-e3	Björn with Velvet Bridge in Bad: Songs and Reporting on, Let anyone play here on: alice sent a playlist with it and it was in the queue there; Björn's own play of it left it out
+LIB-206	checked	final-e3	alice in Orange playing on Björn's green device: its queue in alice's orange; in System with a greyish accent: neutral. Hue in words: core tests
+ACC-030	checked	final-e3	Play in the background off, Ask who's listening on, playing: closing the window ended the app at once, and opening it again asked who's listening. Music on another device being left alone: not tried here
+ACC-044	blocked	final-e3	It stays a kid, but signing in again as the kid already in use (Switch account, Add account, same name and password) leaves nothing approved: Search finds nothing, Bedtime for the kids says 0 approved instead of 8, for minutes, until the app's restarted. Believed: engine/src/kids.rs:221, apply() returns early as who and rules are the same, though the library's were emptied on arriving
+ACC-097	checked	final-e3	alice's Sign in a device offered You and kid (Kid: approved songs only), the kid's own only kid; same code on both, Allow on the other: signed in as kid, 8 of 10 approved, search filtered. The guest seen earlier; a device older than version 3: tests only
+ACC-170	checked	final-e3	Used all through, JSON on stdin: account: OK, or FAILED with why for a wrong password; no password in the process list. Release builds lack it: read, cfg(devel) in main.rs:121
+ACC-043	checked	final-e3	Saved logins taken away (secrets.json moved): Unlock your keyring, Enter password instead opened Log in with server and username filled in and the password focused; it opened again as the kid. Cleared with the last account: seen on signing everyone out
+ACC-072	checked	final-e3	Saved logins taken away (secrets.json moved): Unlock your keyring, Enter password instead opened Log in with server and username filled in and the password focused; it opened again as the kid. Cleared with the last account: seen on signing everyone out
+ACC-074	checked	final-e3	The logins put back: signed in again as if nothing had happened. As decided, none is set aside; order and nobody coming back twice: accounts tests, run
+ACC-075	checked	final-e3	accounts test a_copied_folder_starts_signed_out_with_the_form_filled_in, run; not done by hand
+ACC-121	checked	final-e3	As the kid: playlists with a picture somebody chose show it (My Songs, Morning Mix), all others the note, never a mosaic. Without Navidrome's own API, or out of reach: kids tests, run
+ACC-134	checked	final-e3	alice with a kid here, clean mode off: alice's own lists are kept beside the kid's (kids/); joining offline: engine tests
+SMT-090	checked	final-e3	As the kid: Loved, Anthems and Hot with 3 songs each, all approved and 3 approved in the header, no Rediscover, as none of it is approved
+SMT-089	built	final-e3	What it waited for (D3) has been merged since
+SMT-089	checked	final-e3	alice's Loved card with its heart, Hot's with a mosaic and, with My top songs, the first five; boss's Hot with one cover had Use as profile picture, which became boss's
+LIB-049	checked	final-e3	No Seidr: list in Home, Library, Search or Add to playlist's picker for anybody tried, a kid and an admin among them; Wrapped! doubles: core tests
+LIB-181	checked	final-e3	Björn's, never opened: the story began by itself; behind it the page with the moving cover, ribbons, Play the story, no star, only Download and Save a copy, in its ranked order
+LIB-180	checked	final-e3	Edit rules only on alice's own smart playlists; facts begin Smart playlist; the kid's own smart one hasn't it
+LIB-151	checked	final-e3	In the menus of songs, albums, playlists and the four built-in ones, not of Wrapped!; the card opens with heart, cover or mosaic. Also on a plain folder, which is SMT-135
+LIB-120	checked	final-e3	The banner on Björn's Home until the story had been opened there, none on alice's; Past years a row of its own at the end, as in WRP-015
+LIB-051	checked	final-e3	This year's among the playlists as Wrapped! 2026, past years only in Home's Past years, nobody else's anywhere; 31 January: core tests, the clock can't be set in the driver
+LIB-125	blocked	final-e3	Two title lines aren't reserved: a shelf whose names all fit one line has cards 210 px tall, and 228 once one with a two-line name is there. As Björn on Home, make a playlist 'A Very Long Playlist Name That Needs Two Lines Here' from elsewhere: Playlists grows and all below it moves down (Starred from y 340 to 353). app/src/widgets/card.rs:64 says it's always two lines high, but lines(2) is only the most
+ACC-040	checked	final-e3	A made-up server refusing with code 41 and listing apiKeyAuthentication: the line about API keys under the error; with code 50: not there. A real one: not tried
+ACC-059	checked	final-e3	Photos, and the first letter bold on the account's colour (alice on server two, boss), round, on the picker, the switch button, Settings and Listening now; the name is what a screen reader gets
+ACC-077	checked	final-e3	Engine test the_server_that_asks_is_shown_it_and_nobody_else, run; in the app only my proxy was ever shown it
+LIB-098	checked	final-e3	Tab on Home, Library, an album's coloured page and Now Playing: a ring in the page's accent round cards, covers, rows and buttons, light and dark
+LIB-183	checked	final-e3	Rows: cover or number, title, artist and album, download mark, length never cut, menu; the playing song in the page's accent with bars in place of its number, also paused
+LIB-184	checked	final-e3	Rows: cover or number, title, artist and album, download mark, length never cut, menu; the playing song in the page's accent with bars in place of its number, also paused
+LIB-196	checked	final-e3	No Picture: a note on grey; artists without: a person; covers 0.7 s late faded in over that. The 200 ms: read
+LIB-200	checked	final-e3	Mosaics of the first four different covers on playlists' pages and cards; with three covers the page shows the first alone, a card the server's own picture
+LIB-225	checked	final-e3	Focus and hover round cards, rows and the album's cover: the art's corners sit evenly inside the highlight's, 12 px less the padding as decided
+LIB-229	checked	final-e3	The visualiser's own test with the real library, run (it_draws_passes_over_what_wont_load_and_keeps_what_its_told); seen moving on by itself in the VIS rows. Frame rate on real hardware: Luke
