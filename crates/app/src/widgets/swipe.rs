@@ -131,7 +131,8 @@ pub fn add(row: &Row, swipe: Swipe) {
     let put = glib::clone!(
         #[weak]
         shown,
-        #[weak]
+        // Nobody else keeps it when the row only goes one way.
+        #[strong]
         other,
         #[strong]
         now,
