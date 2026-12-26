@@ -161,6 +161,19 @@ impl Page {
         title.connect_unmap(look);
     }
 
+    /// Among a phone's header buttons there's no room for the title in large text: then it's under them.
+    pub fn title_gives_way(&self) {
+        let imp = self.imp();
+        let Some(window) = imp.window.upgrade() else { return };
+        let words = gtk::Label::builder().ellipsize(pango::EllipsizeMode::End).css_classes(["heading"]).build();
+        self.bind_property("title", &words, "label").sync_create().build();
+        let under = offline::title(&window.state(), &words, window.upcast_ref());
+        under.set_margin_bottom(6);
+        window.bind_property("cramped", &under, "visible").sync_create().build();
+        window.bind_property("cramped", &imp.header, "show-title").sync_create().invert_boolean().build();
+        imp.view.add_top_bar(&under);
+    }
+
     /// Once whatever moved has been laid out.
     fn look_at_title(&self) {
         glib::idle_add_local_once(glib::clone!(

@@ -152,6 +152,7 @@ fn earlier() -> gtk::Button {
         .margin_bottom(6)
         .css_classes(["pill"])
         .build();
+    crate::widgets::let_wrap(&button);
     let Ok(engine) = backend::engine() else { return button };
     let own = engine.own.clone();
     button.connect_clicked(move |_| own.play_earlier());

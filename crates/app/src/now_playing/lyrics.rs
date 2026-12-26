@@ -70,6 +70,7 @@ impl Pane {
         let words =
             gtk::Label::builder().wrap(true).justify(gtk::Justification::Center).css_classes(["title-4"]).build();
         let look_up = gtk::Button::builder().label(tr!(lyrics_look_up)).css_classes(["pill"]).build();
+        crate::widgets::let_wrap(&look_up);
         look_up.set_halign(gtk::Align::Center);
         let note =
             gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).valign(gtk::Align::Center).build();

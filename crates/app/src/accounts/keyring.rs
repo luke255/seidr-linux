@@ -26,6 +26,7 @@ pub struct Page {
 
 fn button(label: &str, classes: &[&str], press: impl Fn() + 'static) -> gtk::Button {
     let button = gtk::Button::builder().label(label).halign(gtk::Align::Center).css_classes(classes.to_vec()).build();
+    crate::widgets::let_wrap(&button);
     button.connect_clicked(move |_| press());
     button
 }

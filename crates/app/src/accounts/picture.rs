@@ -107,6 +107,7 @@ fn view(over: &impl IsA<gtk::Widget>, engine: &Engine, who: &Account, say: &Say)
     let change = gtk::Button::builder().label(tr!(accounts_change)).css_classes(["pill", "suggested-action"]).build();
     let remove =
         gtk::Button::builder().label(tr!(accounts_picture_remove)).css_classes(["pill", "destructive-action"]).build();
+    [&change, &remove].into_iter().for_each(crate::widgets::let_wrap);
     let all = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(12)

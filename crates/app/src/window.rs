@@ -34,6 +34,8 @@ use crate::{
 
 /// Under this wide, a phone's layout: tabs at the bottom, one page at a time. In `sp`, so large text counts as less room.
 const NARROW: f64 = 600.0;
+/// Under this, not even that has room for a title among a header's buttons: a phone's width with large text.
+const CRAMPED: f64 = 300.0;
 /// From this wide, a page opens beside its tab's first one: 720 for the two, and the side bar.
 const TWO_PANES: f64 = 920.0;
 
@@ -64,6 +66,9 @@ mod imp {
         /// Whether it's laid out for a phone's width.
         #[property(get, set)]
         pub narrow: Cell<bool>,
+        /// And whether there's little room even for that.
+        #[property(get, set)]
+        pub cramped: Cell<bool>,
         pub toasts: Toasts,
         /// A page on the way in (`start`), the app (`shell`), or another device's music (`visit`). One of them at a time,
         /// and nothing behind it.
@@ -609,7 +614,7 @@ impl Window {
 
     fn tell_widths(&self) {
         // Only one of these is ever on, and the last that fits wins.
-        for width in [TWO_PANES, NARROW] {
+        for width in [TWO_PANES, NARROW, CRAMPED] {
             self.add_breakpoint(adw::Breakpoint::new(adw::BreakpointCondition::new_length(
                 adw::BreakpointConditionLengthType::MaxWidth,
                 width,
@@ -621,13 +626,18 @@ impl Window {
 
     fn arrange(&self) {
         let width = self.current_breakpoint().and_then(|b| b.condition()).map(|c| c.to_str());
-        // The condition is the only thing that tells the two apart.
-        let narrow = width.as_ref().is_some_and(|w| w.contains(&NARROW.to_string()));
+        // The condition is the only thing that tells them apart.
+        let is = |which: f64| width.as_ref().is_some_and(|w| w.contains(&which.to_string()));
+        let cramped = is(CRAMPED);
+        let narrow = cramped || is(NARROW);
         for pane in self.imp().shell.get().iter().flat_map(|shell| &shell.panes) {
             pane.set_wide(width.is_none());
         }
         if self.narrow() != narrow {
             self.set_narrow(narrow);
+        }
+        if self.cramped() != cramped {
+            self.set_cramped(cramped);
         }
     }
 

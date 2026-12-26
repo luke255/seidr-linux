@@ -190,6 +190,7 @@ fn explain(over: &impl IsA<gtk::Widget>) {
         .halign(gtk::Align::Center)
         .css_classes(["suggested-action", "pill"])
         .build();
+    crate::widgets::let_wrap(&done);
     all.append(&done);
     let dialog = in_a_dialog(tr!(kids_help_title), &all);
     dialog.set_focus(Some(&done));

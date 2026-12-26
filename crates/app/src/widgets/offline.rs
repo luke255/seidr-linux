@@ -77,7 +77,13 @@ pub fn pill(state: &State) -> gtk::Revealer {
 
 /// What there still is, at the top of a page.
 pub fn note(state: &State, words: &str) -> gtk::Revealer {
-    let label = gtk::Label::builder().label(words).wrap(true).xalign(0.0).hexpand(true).build();
+    let label = gtk::Label::builder()
+        .label(words)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .xalign(0.0)
+        .hexpand(true)
+        .build();
     let card = gtk::Box::builder().spacing(12).css_classes(["card", "note"]).build();
     card.append(&gtk::Image::from_icon_name("seidr-cloud-off-symbolic"));
     card.append(&label);

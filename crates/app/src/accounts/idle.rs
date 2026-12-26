@@ -21,6 +21,7 @@ pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
         .margin_top(24)
         .css_classes(["pill", "outlined"])
         .build();
+    crate::widgets::let_wrap(&log_in);
     let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).build();
     words.set_valign(gtk::Align::Center);
     words.append(&ready(&window.state()));

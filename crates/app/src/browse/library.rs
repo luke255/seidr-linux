@@ -274,8 +274,9 @@ fn load(this: &Rc<Library>, quiet: bool) {
 
 impl Library {
     fn build(self: &Rc<Self>, page: &Page) {
-        // On two lines if large text needs it.
-        let left = adw::WrapBox::builder().child_spacing(12).line_spacing(6).hexpand(true).build();
+        // On two lines if large text needs it. It asks for no more than its widest, so the buttons stay beside it if they can.
+        let left =
+            adw::WrapBox::builder().child_spacing(12).line_spacing(6).natural_line_length(1).hexpand(true).build();
         for (part, shelf) in Part::ALL.into_iter().zip(&self.shelves) {
             self.stack.add_titled(shelf.loader.widget(), Some(part.name()), part.title());
             left.append(&shelf.orders.button);
@@ -290,13 +291,14 @@ impl Library {
         }
         left.append(&self.here);
         left.append(&self.shared);
-        let controls = gtk::Box::builder().spacing(12).css_classes(["controls"]).build();
-        controls.append(&left);
+        let buttons = gtk::Box::builder().spacing(12).valign(gtk::Align::Start).build();
         for button in [&self.new_below, &self.grid] {
-            button.set_valign(gtk::Align::Start);
             button.add_css_class("flat");
-            controls.append(button);
+            buttons.append(button);
         }
+        let controls = adw::WrapBox::builder().child_spacing(12).align(1.0).css_classes(["controls"]).build();
+        controls.append(&left);
+        controls.append(&buttons);
         self.across.set_child(Some(&controls));
         self.search.connect_entry(&self.entry);
         self.search.set_key_capture_widget(Some(page));
@@ -320,6 +322,7 @@ impl Library {
             .build();
         page.add_button(&find);
         page.add_button(&self.new);
+        page.title_gives_way();
         find.bind_property("active", &self.search, "search-mode-enabled").sync_create().bidirectional().build();
 
         let on = |f: fn(&Rc<Self>)| {

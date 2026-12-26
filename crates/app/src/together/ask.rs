@@ -22,6 +22,7 @@ impl Ask {
         let widget = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).margin_top(6).build();
         let face = adw::ButtonContent::builder().icon_name("system-users-symbolic").label(tr!(share_ask)).build();
         let ask = gtk::Button::builder().child(&face).halign(gtk::Align::Start).build();
+        crate::widgets::let_wrap(&ask);
         let waiting = gtk::Box::builder().spacing(8).build();
         let words = gtk::Label::builder()
             .label(tr!(share_asking, user = of.user.as_str()))

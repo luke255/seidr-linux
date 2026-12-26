@@ -137,6 +137,7 @@ fn opens(says: bool) -> gtk::Button {
         let face = adw::ButtonContent::builder().icon_name("system-users-symbolic").label(tr!(share_title)).build();
         button.set_child(Some(&face));
         button.set_css_classes(&["pill"]);
+        crate::widgets::let_wrap(&button);
     } else {
         button.set_icon_name("system-users-symbolic");
         button.set_tooltip_text(Some(tr!(share_title)));

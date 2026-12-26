@@ -48,6 +48,7 @@ impl Loader {
             .halign(gtk::Align::Center)
             .css_classes(["pill", "suggested-action"])
             .build();
+        super::let_wrap(&again);
         again.connect_clicked(glib::clone!(
             #[strong]
             retry,
@@ -130,6 +131,7 @@ impl Loader {
         if let Some(action) = action {
             action.set_halign(gtk::Align::Center);
             action.add_css_class("pill");
+            super::let_wrap(action);
         }
         self.empty.set_child(action);
         self.stack.set_visible_child_name("empty");

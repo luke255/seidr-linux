@@ -331,6 +331,7 @@ impl PlaylistPage {
             .valign(gtk::Align::Center)
             .action_name("playlist.story")
             .build();
+        crate::widgets::let_wrap(&story);
         self.base.hero.buttons.append(&story);
     }
 

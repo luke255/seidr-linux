@@ -24,6 +24,7 @@ pub fn page(window: &Window, why: &Rc<StartError>) -> Start {
         .halign(gtk::Align::Center)
         .css_classes(["pill", "suggested-action"])
         .build();
+    crate::widgets::let_wrap(&again);
     again.connect_clicked(glib::clone!(
         #[weak]
         window,

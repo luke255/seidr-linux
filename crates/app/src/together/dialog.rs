@@ -312,6 +312,7 @@ impl Page {
 
     fn way_out(&self, words: &str, class: &str) {
         let out = gtk::Button::builder().label(words).halign(gtk::Align::Center).css_classes(["pill", class]).build();
+        crate::widgets::let_wrap(&out);
         let dialog = self.dialog.clone();
         out.connect_clicked(move |_| {
             if let Ok(engine) = backend::engine() {
