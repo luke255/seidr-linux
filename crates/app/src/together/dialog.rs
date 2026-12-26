@@ -207,7 +207,7 @@ impl Page {
                 let Some(page) = page.upgrade() else { return };
                 let Some((at, key)) = page.focus.take() else { return };
                 let rows = page.rows.borrow();
-                // Gone, it's the one in its place, or else the dialog's: Enter and Escape are to do something.
+                // Gone, it's the one in its place, or else what else there is in the dialog, or Escape would do nothing.
                 let row = rows.iter().find(|(k, _)| *k == key).or(rows.get(at)).or(rows.last());
                 match (row, page.dialog.upgrade()) {
                     (Some((_, row)), _) => row.grab_focus(),
