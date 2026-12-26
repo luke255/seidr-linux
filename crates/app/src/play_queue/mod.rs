@@ -235,7 +235,7 @@ impl Page {
         header.pack_end(&clean::button(window));
         page.shuffle.set(shuffle).ok();
         page.repeat.set(repeat).ok();
-        let whole = adw::ToolbarView::builder().content(&stack).build();
+        let whole = adw::ToolbarView::new();
         whole.add_top_bar(&header);
         whole.add_top_bar(&under);
         whole.add_bottom_bar(&earlier());
@@ -245,6 +245,8 @@ impl Page {
         page.make_rows();
         page.listen();
         window.set_sheet(Layer::Queue, &whole, &view);
+        // Messages here, above the button at the bottom. After the sheet's own place for them, as the last one gets them.
+        whole.set_content(Some(&window.toasts().over(&stack)));
         window.state().connect_only_adds_notify(glib::clone!(
             #[weak]
             page,
