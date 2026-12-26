@@ -332,7 +332,9 @@ async fn one_that_plays_for_somebody_hears_every_listing() {
     let heard = Arc::new(Heard::default());
     b.bus.hook(heard.clone());
     b.listing.refresh().await.expect("listed");
-    assert!(lock(&heard.0).iter().any(|who| who.id().is_none() && who.login.username == "ann"));
+    // Or a newer one, which this one gives way to.
+    let theirs = |who: &Who| who.id().is_none() && who.login.username == "ann";
+    until("heard", || lock(&heard.0).iter().any(theirs)).await;
 }
 
 /// The device that sent it let go of the queue, which the one that plays it may not have heard: its last note says it plays.
