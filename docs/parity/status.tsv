@@ -2036,3 +2036,76 @@ SHR-036	checked	check-d4	Two apps, server down, nobody listed: Listening now wit
 SHR-142	checked	check-d4	App with a BlueZ of my own: advertised once playing, gone 603 s after it stopped, and back by itself after Bluetooth went off and BlueZ was killed and started. A BlueZ that refuses is asked after 3, 6, 12 and 24 s, for looking too, logged once each, and at once when a new one starts. Cast not tried
 SHR-159	built	D4-bluetooth	DECISIONS #21, ask once, then remember. 70fe508: Bluetooth isn't used at all until Allow; near_tests nobodys_looked_for_or_called_before_somebody_says_so, bluetooth/tests.rs it_does_nothing_until_it_may
 SHR-159	checked	check-d4	Two apps, a pretend BlueZ and a made-up host. Unanswered (offline on Home), and after Not now (playing, Listen together, offline, restarted): BlueZ asked for nothing, the host never called, and no second question. The words say it finds people and shows the username. On in Settings, or Allow: found, joined, paused the host. Off again: the advert went and nothing looked. Over the network, unanswered on one and Not now on the other: joined and driven, Bluetooth untouched
+WRP-001	checked	final-e1	Lists made on the server for 2016 to 2026: upper case, "{", no numbers and an admin's list naming alice all stay ordinary under their full names; core tests run
+WRP-002	checked	final-e1	Lists made on the server for 2016 to 2026: upper case, "{", no numbers and an admin's list naming alice all stay ordinary under their full names; core tests run
+WRP-003	checked	final-e1	Lists made on the server for 2016 to 2026: upper case, "{", no numbers and an admin's list naming alice all stay ordinary under their full names; core tests run
+WRP-004	checked	final-e1	Odd stats on the server: "21600.7" read 21,600, a 2025 from on 2024, "lots", three months, 1441 minutes and a 500-letter title: only the bad field's page went; core tests run
+WRP-005	checked	final-e1	Odd stats on the server: "21600.7" read 21,600, a 2025 from on 2024, "lots", three months, 1441 minutes and a 500-letter title: only the bad field's page went; core tests run
+WRP-006	checked	final-e1	Odd stats on the server: "21600.7" read 21,600, a 2025 from on 2024, "lots", three months, 1441 minutes and a 500-letter title: only the bad field's page went; core tests run
+WRP-007	checked	final-e1	Odd stats on the server: "21600.7" read 21,600, a 2025 from on 2024, "lots", three months, 1441 minutes and a 500-letter title: only the bad field's page went; core tests run
+WRP-008	checked	final-e1	Seen: 11 bars to November, no month page from three numbers, no day at 1441 minutes; core tests run
+WRP-009	checked	final-e1	Seen: 11 bars to November, no month page from three numbers, no day at 1441 minutes; core tests run
+WRP-011	checked	final-e1	Stats of only minutes: intro, minutes, top song of the playlist, summary; one top song: no countdown
+WRP-013	checked	final-e1	Stats of only minutes: intro, minutes, top song of the playlist, summary; one top song: no countdown
+WRP-016	checked	final-e1	An admin's public 2026 showed nowhere; two of Seiðr's for 2022 showed the older's 111 minutes, 2021 the script's 444
+WRP-017	checked	final-e1	An admin's public 2026 showed nowhere; two of Seiðr's for 2022 showed the older's 111 minutes, 2021 the script's 444
+WRP-018	checked	final-e1	Past years at Home's foot: 2025, 2024, 2022, 2021, 2020, 2018, newest first with moving covers and song counts; not in Library or search
+WRP-039	checked	final-e1	Past years at Home's foot: 2025, 2024, 2022, 2021, 2020, 2018, newest first with moving covers and song counts; not in Library or search
+WRP-020	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-023	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-025	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-026	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-028	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-019	checked	final-e1	Made at the first sync after signing in; 15 minutes of further syncs asked for the play log no more
+WRP-022	checked	final-e1	Made at the first sync after signing in; 15 minutes of further syncs asked for the play log no more
+WRP-027	checked	final-e1	Counted alice's log again with a script of mine: 247 plays, 132 minutes, all twelve months, top day, top fives and all 91 songs in order are the same
+WRP-029	checked	final-e1	Counted alice's log again with a script of mine: 247 plays, 132 minutes, all twelve months, top day, top fives and all 91 songs in order are the same
+WRP-030	checked	final-e1	Counted alice's log again with a script of mine: 247 plays, 132 minutes, all twelve months, top day, top fives and all 91 songs in order are the same
+WRP-031	checked	final-e1	Requests seen: created, songs, read back, stats last; failures, two devices and extras by the engine's tests, run
+WRP-035	checked	final-e1	setRating 0 on the new list seen in the server's requests
+WRP-036	checked	final-e1	Card on Home; reached by Tab with a ring, Enter opened page and story, back on Home it was gone
+WRP-038	checked	final-e1	Card on Home; reached by Tab with a ring, Enter opened page and story, back on Home it was gone
+WRP-037	checked	final-e1	Looked at in light, green and German: ground, ribbons, confetti, three texts and pill as Android's numbers
+WRP-040	checked	final-e1	Opened once by itself, not again; past years only from Play the story; focus after on the play button, or on Play the story
+WRP-042	checked	final-e1	Opened once by itself, not again; past years only from Play the story; focus after on the play button, or on Play the story
+WRP-062	checked	final-e1	Opened once by itself, not again; past years only from Play the story; focus after on the play button, or on Play the story
+WRP-043	checked	final-e1	2025, 2026 and their covers looked at in light and dark, 360 and 1280 wide: own colours, no edge round the cover, full screen on a click and closed by another
+WRP-048	checked	final-e1	2025, 2026 and their covers looked at in light and dark, 360 and 1280 wide: own colours, no edge round the cover, full screen on a click and closed by another
+WRP-049	checked	final-e1	2025, 2026 and their covers looked at in light and dark, 360 and 1280 wide: own colours, no edge round the cover, full screen on a click and closed by another
+WRP-051	checked	final-e1	All nine pages looked at for 2025 and 2026: colours, ribbons from other corners, waveform on the first two, more confetti on the last
+WRP-052	checked	final-e1	All nine pages looked at for 2025 and 2026: colours, ribbons from other corners, waveform on the first two, more confetti on the last
+WRP-053	checked	final-e1	All nine pages looked at for 2025 and 2026: colours, ribbons from other corners, waveform on the first two, more confetti on the last
+WRP-054	checked	final-e1	All nine pages looked at for 2025 and 2026: colours, ribbons from other corners, waveform on the first two, more confetti on the last
+WRP-055	checked	final-e1	Now Playing over it for 9 s: the page waited, then went on; Escape closed one at a time
+WRP-056	checked	final-e1	Timed: 4, 6, 7.5, 7.5, 7.5, 6, 9 and 9 s, and the summary stays; one bar a page, the last empty
+WRP-057	checked	final-e1	Timed: 4, 6, 7.5, 7.5, 7.5, 6, 9 and 9 s, and the summary stays; one bar a page, the last empty
+WRP-058	checked	final-e1	Clicks left and right, 11 fast ones to the summary, held 5 s without turning, a held arrow turns one page, Right stops at the end, Enter, Escape, Close and Done
+WRP-059	checked	final-e1	Clicks left and right, 11 fast ones to the summary, held 5 s without turning, a held arrow turns one page, Right stops at the end, Enter, Escape, Close and Done
+WRP-060	checked	final-e1	Clicks left and right, 11 fast ones to the summary, held 5 s without turning, a held arrow turns one page, Right stops at the end, Enter, Escape, Close and Done
+WRP-061	checked	final-e1	Clicks left and right, 11 fast ones to the summary, held 5 s without turning, a held arrow turns one page, Right stops at the end, Enter, Escape, Close and Done
+WRP-063	checked	final-e1	With something listening on the accessibility bus the pages waited; Next and Previous as buttons, Next on the last page closed it. Not with Orca itself
+WRP-064	checked	final-e1	Animations off: each page complete at once, two pictures 8 s apart the same, nothing turned
+WRP-065	checked	final-e1	A pretend ScreenSaver: one hold while it's open, let go of on closing
+WRP-066	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-068	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-069	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-070	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-071	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-072	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-073	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-074	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-075	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-076	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-077	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-078	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-067	checked	final-e1	360 with 200 % text, 1280 and 1920 wide: halves side by side or stacked, nothing cut
+WRP-079	checked	final-e1	Summary card upright at 360 and wide at 1280, Share and Done under it and reached by Tab
+WRP-083	checked	final-e1	Saved from a 1280 window: Wrapped-2026.png, 1920 by 1080
+WRP-084	checked	final-e1	The queue and MPRIS stood still, no play sent for the story's songs; it began with the last of the top songs, measured by its note
+WRP-085	checked	final-e1	Measured: the queue faded, waited at its place and came back; a paused one stayed paused; closed and reopened at once it still came back
+WRP-086	checked	final-e1	Measured: the queue faded, waited at its place and came back; a paused one stayed paused; closed and reopened at once it still came back
+WRP-088	checked	final-e1	Measured: the queue faded, waited at its place and came back; a paused one stayed paused; closed and reopened at once it still came back
+WRP-087	checked	final-e1	11 fast clicks to the end: number one's note (428 Hz) heard
+WRP-091	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
+WRP-092	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
+WRP-093	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
