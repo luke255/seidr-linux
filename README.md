@@ -121,7 +121,7 @@ Timing you've nudged for a song's lyrics is kept as a bookmark on that song. A g
 
 Seiðr is written entirely by Claude Opus (Anthropic's AI model), working in Claude Code. It's designed, directed and tested
 by Luke Bradshaw. Its feature list was made by Claude reading the Android app's code, and the rules that matter most, like
-never deleting downloads on the strength of a bad response, are to be ported with their unit tests.
+never deleting downloads on the strength of a bad response, were ported with their unit tests.
 
 ## Building
 
