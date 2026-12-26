@@ -630,7 +630,6 @@ SYN-009	built	B2-downloads	Dropped: no database from before accounts
 SYN-010	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
 SYN-011	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
 SYN-012	built	B2-downloads	one tokio mutex around Files (downloads/); mutants two-halves and rows-kept-as-done caught
-SYN-013	built	B2-downloads	one tokio mutex around Files (downloads/); mutants two-halves and rows-kept-as-done caught
 SYN-014	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 SYN-017	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-022	built	B2-downloads	downloads/tests.rs a_playlist_comes_and_goes; driven
@@ -750,7 +749,6 @@ SYN-174	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-175	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-176	built	B2-downloads	driven: failed, then Retry finished it
 SYN-177	built	B2-downloads	Edits::count, on the page; not seen with a real edit (B3)
-SYN-178	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-179	built	B2-downloads	shown.rs and page.rs; not seen
 SYN-180	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-181	built	B2-downloads	Downloads page driven, wide and at 360 px
@@ -2105,3 +2103,30 @@ SHR-024	checked	final-e2	alice switched to kid with music on: her entry stopped 
 SET-001	checked	final-e2	Björn, Advanced on: every part in the row's order; each row one switch with title, subtitle and state, toggled by a click on its text or Enter (Space does nothing: libadwaita's row). Off hides just what the row lists, On and off kept
 SET-002	checked	final-e2	Björn, Advanced on: every part in the row's order; each row one switch with title, subtitle and state, toggled by a click on its text or Enter (Space does nothing: libadwaita's row). Off hides just what the row lists, On and off kept
 SET-010	checked	final-e2	Björn, Advanced on: every part in the row's order; each row one switch with title, subtitle and state, toggled by a click on its text or Enter (Space does nothing: libadwaita's row). Off hides just what the row lists, On and off kept
+SHR-033	checked	final-e2	The kid's Home while alice and admin play what isn't approved: both named, dimmed, lock, Waiting for approval for the title, no cover, no corner cover; the artist only where the kid has them, in the card and the details
+SYN-178	blocked	final-e2	Downloads says 'Last synced 07:17', a clock time (app downloads/page.rs:318, clock()); the row and Android have a relative one, which ages while the page is open. Syncing…, the button and Sync now weren't driven here
+SYN-050	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-051	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-052	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-075	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-185	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-013	blocked	final-e2	Download off and on again at once while a song's on its way leaves that song failed, 'No such file or directory (os error 2)', still so 45 s later (Sync now put it right): off deletes the .part, the old fetch goes on and its commit finds the song wanted again. nd.py fault slow 600 --match download, off, 1 s, on. engine downloads/run.rs keep()
+SYN-115	checked	final-e2	Two songs made to fail (500 and 404): '2 failed', both reasons, Retry fetched both; one that had failed came with the next full pass (Sync now)
+SYN-176	checked	final-e2	Two songs made to fail (500 and 404): '2 failed', both reasons, Retry fetched both; one that had failed came with the next full pass (Sync now)
+SYN-112	checked	final-e2	Metered: 142 songs waiting with the note; unmetered: starts at once; metered again mid-run: stops, nothing left as downloading; the switch off and on while metered starts and stops it
+SYN-113	checked	final-e2	Metered: 142 songs waiting with the note; unmetered: starts at once; metered again mid-run: stops, nothing left as downloading; the switch off and on while metered starts and stops it
+SYN-175	checked	final-e2	Metered: 142 songs waiting with the note; unmetered: starts at once; metered again mid-run: stops, nothing left as downloading; the switch off and on while metered starts and stops it
+SYN-033	checked	final-e2	Network cut, a playlist switched off on the Downloads page: only the song nothing else holds goes; with 135 queued, off drops them all without fetching
+SYN-095	checked	final-e2	Network cut, a playlist switched off on the Downloads page: only the song nothing else holds goes; with 135 queued, off drops them all without fetching
+SYN-183	checked	final-e2	Network cut, a playlist switched off on the Downloads page: only the song nothing else holds goes; with 135 queued, off drops them all without fetching
+SYN-118	checked	final-e2	A downloaded playlist played with no stream request at the server; one FLAC's sha256 is the server's file's
+SYN-090	checked	final-e2	A downloaded playlist played with no stream request at the server; one FLAC's sha256 is the server's file's
+SYN-177	checked	final-e2	Offline: renamed and a song taken out: 2 playlist edits waiting; back online both on the server in 0.2 s, before the getPlaylists of the pass
+SYN-147	checked	final-e2	Offline: renamed and a song taken out: 2 playlist edits waiting; back online both on the server in 0.2 s, before the getPlaylists of the pass
+SYN-068	checked	final-e2	Offline: renamed and a song taken out: 2 playlist edits waiting; back online both on the server in 0.2 s, before the getPlaylists of the pass
+SYN-025	checked	final-e2	Server's playlist changed from outside: added songs come in under 2 s; one listed twice is one file, and stays when one copy goes; one also in Morning Mix stays when it leaves
+SYN-023	checked	final-e2	Server's playlist changed from outside: added songs come in under 2 s; one listed twice is one file, and stays when one copy goes; one also in Morning Mix stays when it leaves
+SYN-062	checked	final-e2	Server's playlist changed from outside: added songs come in under 2 s; one listed twice is one file, and stays when one copy goes; one also in Morning Mix stays when it leaves
+SYN-128	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
+SYN-121	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
+SET-084	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
