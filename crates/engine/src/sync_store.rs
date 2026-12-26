@@ -83,7 +83,7 @@ CREATE INDEX playlist_version_by_playlist ON playlist_version (owner, playlist_i
 ";
 
 /// `held_deletion`: what a pass wants to know before it takes most of somebody's songs. `sync_lost`: songs that went without
-/// asking. `by_hand`: songs somebody took out of a source here (an empty id is all of it). `signed_out`: accounts whose
+/// asking. `by_hand`: songs somebody took out of a source here (an earlier version had an empty id for all of it, which means nothing now). `signed_out`: accounts whose
 /// downloads are to go, in case Seiðr's stopped before they have.
 pub(crate) const SCHEMA_2: &str = "
 CREATE TABLE held_deletion (
@@ -476,19 +476,19 @@ impl SyncStore for Account {
     }
 
     fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError> {
-        // An edit can wait a long time for the server. A mark on a whole source says too much to last.
-        let sql = "SELECT track_id FROM by_hand WHERE owner = ? AND source_id = ?
-            AND at > ? - CASE track_id WHEN '' THEN ? ELSE ? END";
-        let with = params![self.owner, source, crate::clock::now_ms(), DAY_MS, 30 * DAY_MS];
+        // An edit can wait a long time for the server.
+        let sql = "SELECT track_id FROM by_hand WHERE owner = ? AND source_id = ? AND at > ?";
+        let with = params![self.owner, source, crate::clock::now_ms() - 30 * DAY_MS];
         self.db().with(|c| all(c, sql, with, |r| r.get(0))).map_err(failed)
     }
 
-    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, whole_by: i64) -> Result<(), StoreError> {
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, before: i64) -> Result<(), StoreError> {
         whole(self.db(), |tx| {
-            let sql = "DELETE FROM by_hand WHERE owner = ? AND source_id = ? AND track_id = ? AND at <= ?";
+            let old = "DELETE FROM by_hand WHERE owner = ? AND source_id = ? AND at <= ?";
+            tx.execute(old, params![self.owner, source, before])?;
+            let sql = "DELETE FROM by_hand WHERE owner = ? AND source_id = ? AND track_id = ?";
             let mut s = tx.prepare_cached(sql)?;
-            s.execute(params![self.owner, source, "", whole_by])?;
-            songs.iter().try_for_each(|t| s.execute(params![self.owner, source, t, i64::MAX]).map(drop))
+            songs.iter().try_for_each(|t| s.execute([&self.owner, source, t]).map(drop))
         })
     }
 }
@@ -496,16 +496,11 @@ impl SyncStore for Account {
 impl Account {
     /// The person has taken `songs` out of `source` here, so a sync that lets go of them needn't ask. **Every edit made on this
     /// computer says so**, or taking out enough of them brings up the question about a server that has lost its music.
-    /// `None`: they changed what the whole list is (a smart playlist's rules, an earlier version put back).
-    pub fn took_out(&self, source: &str, songs: Option<&[String]>) -> Result<(), StoreError> {
-        let whole_list = [String::new()];
+    pub fn took_out(&self, source: &str, songs: &[String]) -> Result<(), StoreError> {
         whole(self.db(), |tx| {
             let mut s = tx.prepare_cached("INSERT OR REPLACE INTO by_hand VALUES (?, ?, ?, ?)")?;
             let now = crate::clock::now_ms();
-            songs
-                .unwrap_or(&whole_list)
-                .iter()
-                .try_for_each(|t| s.execute(params![self.owner, source, t, now]).map(drop))
+            songs.iter().try_for_each(|t| s.execute(params![self.owner, source, t, now]).map(drop))
         })
     }
 }
@@ -969,20 +964,16 @@ mod tests {
         sam.note_lost(&songs("z"), 300, 150).expect("noted");
         assert_eq!(luke.lost_since(0).expect("reads"), set("b c"));
 
-        luke.took_out("playlist:p", Some(&["a".into(), "b".into()])).expect("noted");
-        luke.took_out("playlist:p", None).expect("noted");
-        luke.took_out("playlist:q", Some(&["a".into()])).expect("noted");
-        assert_eq!(luke.by_hand("playlist:p").expect("reads").len(), 3);
+        luke.took_out("playlist:p", &["a".into(), "b".into()]).expect("noted");
+        luke.took_out("playlist:q", &["a".into()]).expect("noted");
+        assert_eq!(luke.by_hand("playlist:p").expect("reads"), set("a b"));
         let now = crate::clock::now_ms();
         luke.by_hand_done("playlist:p", &songs("a"), now - 60_000).expect("done");
-        assert_eq!(luke.by_hand("playlist:p").expect("reads"), ["", "b"].map(String::from).into());
-        luke.by_hand_done("playlist:p", &songs(""), now + 60_000).expect("done");
         assert_eq!(luke.by_hand("playlist:p").expect("reads"), set("b"));
         assert_eq!(luke.by_hand("playlist:q").expect("reads"), set("a"));
-        // One about a whole list doesn't last.
-        luke.took_out("playlist:p", None).expect("noted");
-        db.with(|c| c.execute("UPDATE by_hand SET at = at - 90000000", [])).expect("aged");
-        assert_eq!(luke.by_hand("playlist:p").expect("reads"), set("b"));
+        // One the list still has a while later.
+        luke.by_hand_done("playlist:p", &songs(""), now + 60_000).expect("done");
+        assert_eq!(luke.by_hand("playlist:p").expect("reads"), set(""));
         forget_owner(&db, "main|luke").expect("forgotten");
         assert_eq!((count(&db, "by_hand"), count(&db, "sync_lost")), (0, 1));
     }

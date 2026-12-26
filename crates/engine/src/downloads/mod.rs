@@ -310,9 +310,13 @@ impl Downloads {
         }
     }
 
-    /// `who` has taken `songs` out of a playlist here, by its source id, or changed what all of it is (None): see
-    /// [`Account::took_out`].
-    pub fn took_out(&self, who: &Who, source: &str, songs: Option<&[String]>) {
+    /// Whether `who` has it switched on, by its source id.
+    pub(crate) fn has(&self, who: &Who, source: &str) -> bool {
+        self.having(who, source).is_some()
+    }
+
+    /// `who` has taken `songs` out of a playlist here, by its source id: see [`Account::took_out`].
+    pub fn took_out(&self, who: &Who, source: &str, songs: &[String]) {
         if let Some(Err(e)) = self.having(who, source).map(|a| a.took_out(source, songs)) {
             log::warn!("an edit made here isn't noted: {e}");
         }

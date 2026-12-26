@@ -172,7 +172,7 @@ impl Editor {
             if remove.is_empty() {
                 return Ok(Outcome::Applied);
             }
-            me.took_out(&client, &id, Some(&songs));
+            me.took_out(&client, &id, &songs);
             client.strict.update_playlist(&id, &PlaylistChange { remove, ..PlaylistChange::default() }).await?;
             Ok(Outcome::Applied)
         })
@@ -258,7 +258,8 @@ impl Editor {
                     let rules = if p.readonly { rules(&client, &id).await? } else { None };
                     me.note(&client, &p, rules.as_ref());
                     let name = tree.short_of(&id, &p.name);
-                    let songs = p.entry.into_iter().map(|s| s.id).collect();
+                    let songs: Vec<_> = p.entry.into_iter().map(|s| s.id).collect();
+                    me.took_out(&client, &id, &songs);
                     Some(Deleted { id: id.clone(), name, songs, shared: p.public, rules, place })
                 }
                 Err(e) if e.not_found() => None,
@@ -318,12 +319,24 @@ impl Editor {
 
     // -- how
 
-    /// `songs` go from the playlist by hand, or with None, what all of it is changes. So they do from the folders it's in.
-    fn took_out(&self, client: &Client, playlist: &str, songs: Option<&[String]>) {
+    /// `songs` go from the playlist by hand. So they do from the folders it's in, which the server may show only later.
+    fn took_out(&self, client: &Client, playlist: &str, songs: &[String]) {
         self.p.downloads.took_out(client.who(), &source(playlist), songs);
         for folder in self.p.library.folders().borrow().ancestors(playlist) {
             self.p.downloads.took_out(client.who(), &source(&folder), songs);
         }
+    }
+
+    /// The playlist's songs, if a sync may have to know what a change to it takes out: it's downloaded, or a folder it's in is.
+    async fn songs_followed(&self, client: &Client, playlist: &str) -> Option<Vec<String>> {
+        let folders = self.p.library.folders().borrow().ancestors(playlist);
+        let has = |id: &str| self.p.downloads.has(client.who(), &source(id));
+        if !has(playlist) && !folders.iter().any(|f| has(f)) {
+            return None;
+        }
+        let songs =
+            whole(client, playlist).await.inspect_err(|e| log::info!("a change's songs can't be compared: {e}"));
+        songs.ok().map(|w| w.songs().to_vec())
     }
 
     /// How one of theirs is, before something's done to it.
@@ -528,7 +541,7 @@ impl Editor {
             return Err(Trouble::Reading(Error::OutOfReach { why: Why::Connect, sent: false }));
         }
         if !taken.is_empty() {
-            self.took_out(client, playlist, Some(&taken));
+            self.took_out(client, playlist, &taken);
         }
         let sent = client.strict.update_playlist(playlist, &change).await;
         if sent.as_ref().is_err_and(|e| !e.maybe_done()) {

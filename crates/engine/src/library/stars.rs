@@ -267,7 +267,7 @@ impl Library {
         if !on && let Some(id) = self.state().who.as_ref().and_then(Who::id) {
             // Their own doing, so sync doesn't ask about it.
             let account = Account::new(self.p.db.clone(), &id.id(), id.pool());
-            if let Err(e) = account.took_out(LOVED, Some(&[song.to_owned()])) {
+            if let Err(e) = account.took_out(LOVED, &[song.to_owned()]) {
                 log::warn!("a song unloved here isn't noted: {e}");
             }
         }

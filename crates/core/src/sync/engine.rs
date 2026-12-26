@@ -11,9 +11,9 @@ use super::trust::{FetchRecord, Listing, StrictReply, TrackGate, Trusted, Vanish
 /// Timestamps don't move when songs are re-tagged, so everything is fetched whole at least this often.
 pub const FULL_RECHECK_MS: i64 = 24 * 60 * 60 * 1000;
 
-/// A mark on a whole source lasts at least this long: Navidrome works a folder's songs out again only some seconds after it
-/// last did, and a pass before that sees no change.
-const WHOLE_LASTS_MS: i64 = 60_000;
+/// By now a change made here shows on the server: Navidrome works a folder's songs out again only some seconds after it last
+/// did.
+const ARRIVED_MS: i64 = 60_000;
 
 /// What the engine asks of the server, always as one account, whoever is in use by then. The login is looked up at each
 /// call, as its password may have changed; once signed out, every call fails.
@@ -78,10 +78,10 @@ pub trait SyncStore: PoolStore {
     fn lost_since(&self, since: i64) -> Result<HashSet<String>, StoreError>;
     /// Those from before `since` can be forgotten.
     fn note_lost(&self, songs: &BTreeSet<String>, now: i64, since: i64) -> Result<(), StoreError>;
-    /// Songs the person took out of `source` on this computer. An empty id: they changed the whole of it.
+    /// Songs the person took out of `source` on this computer.
     fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError>;
-    /// Those have now been let go of, and so has a mark on the whole source, if it was made by `whole`.
-    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, whole: i64) -> Result<(), StoreError>;
+    /// Those have now been let go of. So are any from `before` then: the list has been seen since, and still has them.
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, before: i64) -> Result<(), StoreError>;
 }
 
 /// Deletes from disk: the finished file and any part of one.
@@ -281,7 +281,9 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
                 store.apply(change)?;
             }
             if theirs.by_hand.get(change.source()).is_some_and(|b| !b.is_empty()) {
-                store.by_hand_done(change.source(), change.remove(), theirs.now - WHOLE_LASTS_MS)?;
+                let seen = asked.contains(change.source());
+                let before = if seen { theirs.now - ARRIVED_MS } else { i64::MIN };
+                store.by_hand_done(change.source(), change.remove(), before)?;
             }
         }
         records.retain(|r| !verdict.waiting.contains(r.source()));

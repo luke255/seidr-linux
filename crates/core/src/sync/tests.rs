@@ -1147,6 +1147,10 @@ impl Desk {
         self.store.take_out(source, songs, self.around.now());
     }
 
+    fn by_hand(&self, source: &str) -> std::collections::HashSet<String> {
+        self.store.by_hand(source).expect("reads")
+    }
+
     fn answer(&self, answer: Answer) {
         let mut h = self.held().expect("a question");
         h.answer = Some((answer, self.around.now()));
@@ -1281,15 +1285,12 @@ fn what_they_did_here_isnt_asked_about() {
     d.took_out("playlist:p", &many(0, 80));
     d.server.now().edit("p", |l| *l = tracks(&many(80, 100)));
     assert_eq!((d.sync().deleted.len(), d.held()), (80, None));
-    // Once is once: the server emptying the rest of a list changed here is another matter.
+    // Only those: the server losing the rest at the same time is another matter.
     let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
-    d.took_out("playlist:p", "");
-    d.server.now().edit("p", |l| l.truncate(10));
-    assert_eq!(d.sync().deleted.len(), 90);
-    d.around.wait(60_000);
-    d.server.now().edit("p", |_| ());
-    d.sync();
-    assert!(d.store.by_hand("playlist:p").expect("reads").is_empty());
+    d.took_out("playlist:p", &many(0, 10));
+    d.server.now().edit("p", |l| l.clear());
+    let r = d.sync();
+    assert_eq!((r.deleted.len(), r.held, d.held().expect("asked").songs.len()), (10, 90, 90));
     let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
     let r = switch_off(&mut Files::new(d.disk.clone()), &d.store, "playlist:p", &d.around).expect("off");
     assert_eq!(r.deleted.len(), 100);
@@ -1300,17 +1301,38 @@ fn what_they_did_here_isnt_asked_about() {
 #[test]
 fn nor_is_a_folders_change_here_that_the_servers_list_only_shows_a_moment_later() {
     let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 80)));
-    d.took_out("playlist:p", "");
+    d.took_out("playlist:p", &many(1, 80));
     d.server.now().edit("p", |_| ());
     d.sync();
     d.around.wait(7_000);
     d.server.now().edit("p", |l| l.truncate(1));
     assert_eq!((d.sync().deleted.len(), d.held()), (79, None));
-    // What the server loses later is another matter.
-    d.around.wait(60_000);
+    assert!(d.by_hand("playlist:p").is_empty());
+}
+
+/// A song taken out of one of a folder's playlists may be in another of them.
+#[test]
+fn a_change_that_has_arrived_excuses_nothing_the_server_loses_later() {
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 80)));
+    d.took_out("playlist:p", &many(0, 60));
+    d.around.wait(61_000);
     d.server.now().edit("p", |_| ());
     d.sync();
-    assert!(d.store.by_hand("playlist:p").expect("reads").is_empty());
+    assert!(d.by_hand("playlist:p").is_empty());
+    // The app's closed, and opened again, and the server's lost its music.
+    d.server.now().edit("p", |l| l.clear());
+    let login = d.server.login("luke");
+    d.engine = SyncEngine::new(login, d.home.account("luke", "main"), d.around.clone());
+    assert_eq!((d.sync().deleted.len(), d.held().expect("asked").songs.len()), (0, 80));
+}
+
+/// The version before this one kept such marks.
+#[test]
+fn a_mark_on_a_whole_list_excuses_nothing() {
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 80)));
+    d.took_out("playlist:p", "");
+    d.server.now().edit("p", |l| l.clear());
+    assert_eq!((d.sync().deleted.len(), d.held().expect("asked").songs.len()), (0, 80));
 }
 
 #[test]

@@ -94,7 +94,7 @@ pub(super) struct Theirs {
     pub(super) names: HashMap<String, String>,
     /// Songs whose file is here, on this server.
     pub(super) here: HashSet<String>,
-    /// By source: songs they took out of it on this computer themselves. An empty id is the whole source.
+    /// By source: songs they took out of it on this computer themselves.
     pub(super) by_hand: HashMap<String, HashSet<String>>,
     /// What passes took from them in the last day without asking.
     pub(super) lately: HashSet<String>,
@@ -121,7 +121,7 @@ pub(super) fn judge(wanted: Vec<Wanted>, theirs: &Theirs) -> Verdict {
     let t = theirs;
     let none = HashSet::new();
     let claims = |source: &str| t.claims.get(source).unwrap_or(&none);
-    let by_hand = |source: &str, song: &str| t.by_hand.get(source).is_some_and(|s| s.contains(song) || s.contains(""));
+    let by_hand = |source: &str, song: &str| t.by_hand.get(source).is_some_and(|s| s.contains(song));
 
     // What nothing of theirs would claim any more, though the file's here, and which they didn't see to themselves.
     let mut after = t.claims.clone();

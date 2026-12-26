@@ -156,8 +156,8 @@ impl<S: SyncStore> SyncStore for Shaky<S> {
     fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError> {
         self.get()?.by_hand(source)
     }
-    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, whole: i64) -> Result<(), StoreError> {
-        self.get()?.by_hand_done(source, songs, whole)
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, before: i64) -> Result<(), StoreError> {
+        self.get()?.by_hand_done(source, songs, before)
     }
 }
 

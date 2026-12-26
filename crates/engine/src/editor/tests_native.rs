@@ -7,12 +7,14 @@ use seidr_core::names::SETTINGS;
 use seidr_core::server::Login;
 use seidr_core::server::model::Playlist;
 use seidr_core::smart::Object;
+use seidr_core::sync::SyncStore;
 use serde_json::json;
 
 use super::*;
 use crate::Engine;
 use crate::engine::{Dirs, Setup};
 use crate::server::tests::quick;
+use crate::sync_store::Account;
 use crate::testing::{Answer, Asked, FakeKeys, Server, until};
 
 #[derive(Clone, Default, Debug, PartialEq)]
@@ -33,6 +35,8 @@ struct World {
     drops_rules: bool,
     /// It has Navidrome's own API.
     native: bool,
+    /// Folders have the songs of what's in them.
+    works_out: bool,
 }
 
 impl World {
@@ -109,6 +113,10 @@ impl World {
                 let all: Vec<_> = self.lists.iter().map(|(id, l)| show(id, l)).collect();
                 Answer::ok(&format!(r#""playlists":{}"#, json!({ "playlist": all })))
             }
+            "getPlaylist" if self.works_out && self.lists.get(&id).is_some_and(|l| l.rules.is_some()) => {
+                self.work_out(&id);
+                Answer::ok(&format!(r#""playlist":{}"#, show(&id, &self.lists[&id])))
+            }
             "getPlaylist" => match self.lists.get(&id) {
                 Some(l) => Answer::ok(&format!(r#""playlist":{}"#, show(&id, l))),
                 None => Answer::refused(70, "not found"),
@@ -171,7 +179,7 @@ fn lists() -> BTreeMap<String, List> {
 
 impl Rig {
     async fn new(lists: BTreeMap<String, List>) -> Rig {
-        let world = World { lists, made: 0, left: usize::MAX, drops_rules: false, native: true };
+        let world = World { lists, made: 0, left: usize::MAX, drops_rules: false, native: true, works_out: false };
         let world = Arc::new(Mutex::new(world));
         let w = world.clone();
         let server = Server::start(move |a| lock(&w).answer(a)).await;
@@ -382,6 +390,46 @@ async fn folders_are_known_offline_and_stay_when_the_server_wont_say() {
     until("folders", || !e.library.folders().borrow().is_empty()).await;
     let kept = crate::library::Pictures::kept(Some(&who(&e)), &e.prefs);
     assert!(kept.native && kept == *e.library.pictures().borrow());
+}
+
+impl World {
+    /// Works out `id`'s songs, as Navidrome does when it's fetched first after its rules changed.
+    fn work_out(&mut self, id: &str) {
+        let Some(inside) = self.lists.get(id).and_then(|l| seidr_core::folders::children(&native(l))) else { return };
+        let songs: BTreeSet<char> =
+            inside.iter().filter_map(|i| self.lists.get(i)).flat_map(|l| l.songs.chars()).collect();
+        self.lists.get_mut(id).expect("there").songs = songs.into_iter().collect();
+    }
+}
+
+// SYN-190
+#[tokio::test]
+async fn what_a_change_here_takes_out_of_a_folder_is_noted_and_nothing_else() {
+    let mut start = lists();
+    for (id, songs) in [("alt", "ab"), ("90", "ab"), ("pop", "bc"), ("d", "abc"), ("gym", "xyz")] {
+        start.get_mut(id).expect("there").songs = songs.into();
+    }
+    let rig = Rig::new(start).await;
+    rig.world().works_out = true;
+    let e = rig.signed_in().await;
+    until("folders", || !e.library.folders().borrow().is_empty()).await;
+    let account = Account::new(e.db.clone(), &who(&e).id().expect("one").id(), who(&e).id().expect("one").pool());
+    for id in ["d", "90"] {
+        account.switch_on(&seidr_core::sync::Source::new(SourceType::Playlist, id, id)).expect("on");
+    }
+    let noted = |id: &str| -> BTreeSet<String> { account.by_hand(&source(id)).expect("reads").into_iter().collect() };
+    let set = |s: &str| s.chars().map(String::from).collect::<BTreeSet<_>>();
+
+    // Moving one in takes nothing out.
+    assert_eq!(e.editor.move_to(ids(&["gym"]), Some("d".into())).await, Outcome::Applied);
+    assert_eq!(noted("d"), set(""));
+    // Out again: only its own, not what the server loses at the same time.
+    rig.world().lists.get_mut("pop").expect("there").songs = "b".into();
+    assert_eq!(e.editor.move_to(ids(&["gym"]), None).await, Outcome::Applied);
+    assert_eq!(noted("d"), set("xyz"));
+    // The folder over a folder hears of it too, as it does of a playlist that's deleted.
+    e.editor.delete("alt").await.expect("deleted");
+    assert_eq!(noted("d"), set("abxyz"));
 }
 
 const ROCK: &str = r#"{"all": [{"is": {"genre": "Rock"}}], "sort": "+title"}"#;

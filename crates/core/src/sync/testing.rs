@@ -491,8 +491,8 @@ impl SyncStore for FakeStore {
         Ok(r.by_hand.keys().filter(|b| b.0 == self.owner && b.1 == source).map(|b| b.2.clone()).collect())
     }
 
-    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, whole: i64) -> Result<(), StoreError> {
-        let done = |s: &String, at: i64| if s.is_empty() { at <= whole } else { songs.contains(s) };
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, before: i64) -> Result<(), StoreError> {
+        let done = |s: &String, at: i64| at <= before || songs.contains(s);
         self.rows().by_hand.retain(|b, at| b.0 != self.owner || b.1 != source || !done(&b.2, *at));
         Ok(())
     }
