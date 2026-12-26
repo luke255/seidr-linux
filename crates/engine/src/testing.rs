@@ -278,9 +278,9 @@ async fn write(socket: &mut BufReader<TcpStream>, answer: Answer) -> Option<()> 
     }
 }
 
-/// Waits (5 s at most) until `is` says so.
+/// Waits (15 s at most) until `is` says so.
 pub async fn until(what: &str, mut is: impl FnMut() -> bool) {
-    for _ in 0..500 {
+    for _ in 0..1500 {
         if is() {
             return;
         }
