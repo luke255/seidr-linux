@@ -740,22 +740,12 @@ impl Window {
             move |_| window.look_new()
         ));
         self.look_new();
-        // Nothing in the queue, nothing to open.
+        // Nothing in the queue, nothing to open. One that's open stays, and says so.
         for name in ["now-playing", "queue"] {
             if let Some(action) = self.own_action(name) {
                 self.state().playing().bind_property("queued", &action, "enabled").sync_create().build();
             }
         }
-        self.state().playing().connect_queued_notify(glib::clone!(
-            #[weak(rename_to = window)]
-            self,
-            move |playing| {
-                if !playing.queued() {
-                    window.close_sheet(Layer::Queue);
-                    window.close_sheet(Layer::NowPlaying);
-                }
-            }
-        ));
     }
 
     fn look_new(&self) {
