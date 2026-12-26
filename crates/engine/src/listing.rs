@@ -89,8 +89,8 @@ impl Listing {
             true
         });
         news.iter().for_each(|id| self.bus.edited(id));
-        // A visitor's history is their own devices' to keep, and a copy on disk is nothing new.
-        if landed && !kept && new.who.id().is_some() {
+        // A copy on disk is nothing new. A visitor's counts: whoever asked for it, their queue may have moved.
+        if landed && !kept {
             self.bus.hooks().iter().for_each(|h| h.listed(&new.who, &new.playlists));
         }
         Ok(new)

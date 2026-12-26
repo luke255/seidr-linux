@@ -672,7 +672,8 @@ async fn history_hears_of_what_the_server_says_and_nothing_else() {
     e.visitor(Some(Login::new(url, "carol", "x"))).expect("in");
     l.refresh_playlists().await.expect("listed");
     l.playlist("One").await.expect("shows");
-    assert!(take().is_empty());
+    // A visitor's listing is for their queue. What's kept of a playlist is their own devices'.
+    assert!(take().iter().all(|heard| heard.starts_with("carol ")));
 }
 
 // LIB-049, LIB-050

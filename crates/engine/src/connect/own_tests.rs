@@ -6,12 +6,14 @@ use seidr_core::connect::message::Guest;
 use seidr_core::listening::{StatusList, is_status_list};
 use seidr_core::names;
 use seidr_core::queue::Context;
+use seidr_core::server::model::Playlist;
 use seidr_core::share::{OwnNote, ShareOp};
 
 use super::away::Moved;
 use super::away_tests::{current, from, long, queued, sounds, timed, timely};
 use super::tests::{Device, Sender, guest, set};
 use super::*;
+use crate::bus::Hook;
 use crate::clock::now_ms;
 use crate::testing::{Answer, Server, until};
 
@@ -309,6 +311,28 @@ async fn one_whose_queue_is_on_its_way_doesnt_give_way() {
     sent.ask(set(&["u", "v"], true)).await;
     until("plays there, and nowhere else", || sounds(&c) && !sounds(&a) && !sounds(&b)).await;
     assert_eq!(queued(&c), "uv");
+}
+
+/// Somebody signed out of it plays for ann, and whatever has it look at the server's lists, her queue hears what they say.
+// SHR-166
+#[tokio::test(flavor = "multi_thread")]
+async fn one_that_plays_for_somebody_hears_every_listing() {
+    #[derive(Default)]
+    struct Heard(Mutex<Vec<Who>>);
+    impl Hook for Heard {
+        fn listed(&self, who: &Who, _: &[Playlist]) {
+            lock(&self.0).push(who.clone());
+        }
+    }
+    let (server, _lists) = server().await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let mut line = Sender::call(&a, &a.sees(&b).await, guest(&server.url(), "ann", "s")).await;
+    line.ask(set(&["x"], true)).await;
+    let heard = Arc::new(Heard::default());
+    b.bus.hook(heard.clone());
+    b.listing.refresh().await.expect("listed");
+    assert!(lock(&heard.0).iter().any(|who| who.id().is_none() && who.login.username == "ann"));
 }
 
 /// The device that sent it let go of the queue, which the one that plays it may not have heard: its last note says it plays.

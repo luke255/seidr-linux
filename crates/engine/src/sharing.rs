@@ -603,9 +603,6 @@ impl Sharing {
                     if let Some((session, _)) = room {
                         // The music's changed devices, and their list turns up once it's there.
                         self.find_room(&session, &l.playlists);
-                    } else if l.who.id().is_none() {
-                        // An account's comes by the hook, and a visitor's doesn't.
-                        self.listed(&l.who, &l.playlists);
                     }
                     Ok(())
                 }

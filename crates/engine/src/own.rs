@@ -1103,11 +1103,9 @@ impl Own {
             if !wanted || !self.p.status.online() {
                 continue;
             }
-            match self.p.listing.refresh().await {
-                // An account's comes by the hook, and a visitor's doesn't.
-                Ok(l) if !l.kept && l.who.id().is_none() => self.listed(&l.who, &l.playlists),
-                Ok(_) => {}
-                Err(e) => log::info!("couldn't look for this person's queue: {e}"),
+            // What it says comes by the hook.
+            if let Err(e) = self.p.listing.refresh().await {
+                log::info!("couldn't look for this person's queue: {e}");
             }
         }
     }

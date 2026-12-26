@@ -296,6 +296,9 @@ mod tests {
         assert_eq!(r.h.deleted(&r.luke)[0].deleted_at, Some(1_000));
         r.h.listed(&r.luke, &[songs("")]);
         assert!(!r.is_deleted() && r.h.deleted(&r.luke).is_empty());
+        // Theirs to keep, when it's only played here for them.
+        r.h.listed(&Who::visitor(r.luke.login.clone()), &[]);
+        assert!(!r.is_deleted());
     }
 
     #[test]
