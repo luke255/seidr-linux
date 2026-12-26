@@ -417,7 +417,7 @@ impl View {
         } else {
             self.root.remove_css_class("big")
         }
-        let card = if self.card.widget.reveals_child() { edge * 2 + if big { 80 } else { 60 } } else { edge };
+        let card = if self.card.widget.reveals_child() { edge * 2 + self.card.height() } else { edge };
         let clear = card.max(64);
         let page = &self.pages.widget;
         page.set_margin_top(clear);
@@ -784,12 +784,15 @@ impl View {
                 self.move_pointer();
                 return false;
             }
+            // There's no music of its own to pause, and the window's own Space would.
+            Key::space | Key::KP_Space if self.preview => return !self.on_a_button(),
             _ if self.preview => return false,
             Key::Menu => self.menu(),
             Key::Up | Key::KP_Up | Key::Page_Up | Key::KP_Page_Up => self.turn(true),
             Key::Down | Key::KP_Down | Key::Page_Down | Key::KP_Page_Down => self.turn(false),
-            // Between its buttons there.
-            Key::Left | Key::KP_Left | Key::Right | Key::KP_Right if self.on_a_button() => return false,
+            // Between its buttons there, and no further: past the last, the next press would skip the song.
+            Key::Left | Key::KP_Left if self.on_a_button() => self.along(gtk::DirectionType::Left),
+            Key::Right | Key::KP_Right if self.on_a_button() => self.along(gtk::DirectionType::Right),
             Key::Left | Key::KP_Left => self.skip(self.root.direction() == gtk::TextDirection::Rtl),
             Key::Right | Key::KP_Right => self.skip(self.root.direction() != gtk::TextDirection::Rtl),
             Key::n | Key::N => self.step(true),
@@ -809,6 +812,12 @@ impl View {
             _ => return false,
         }
         true
+    }
+
+    fn along(&self, to: gtk::DirectionType) {
+        if let Some(row) = self.root.root().and_then(|r| r.focus()).and_then(|button| button.parent()) {
+            row.child_focus(to);
+        }
     }
 
     fn on_a_button(&self) -> bool {

@@ -95,6 +95,11 @@ impl Card {
         }
     }
 
+    /// The cover's, or the words' where large text makes them taller.
+    pub fn height(&self) -> i32 {
+        self.widget.child().map_or(0, |row| row.measure(gtk::Orientation::Vertical, -1).1)
+    }
+
     pub fn set_side(&self, side: i32) {
         self.covers.set_size_request(side, side);
     }

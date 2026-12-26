@@ -72,7 +72,7 @@ fn show(window: &Window, preset: Option<String>) {
         return window.toasts().say(seidr_i18n::tr!(vis_pack_not_ready));
     }
     window.close_visualiser();
-    let settings = preset.is_some();
+    let from = preset.clone();
     let view = View::new(window, &engine, preset);
     OPEN.set(Rc::downgrade(&view));
     window.set_sheet(Layer::Visualiser, &view.root, &view.root);
@@ -83,13 +83,16 @@ fn show(window: &Window, preset: Option<String>) {
         if root.root().is_some() {
             return;
         }
-        let (view, weak) = (kept.take(), weak.clone());
+        let (view, weak, from) = (kept.take(), weak.clone(), from.clone());
         glib::idle_add_local_once(move || {
             let was_open = view.is_some();
             drop(view);
-            let Some(window) = weak.upgrade().filter(|w| was_open && settings && w.is_visible()) else { return };
-            if current().is_none() && window.visible_dialog().is_none() {
-                preferences::visualiser::show(&window);
+            let Some(window) = weak.upgrade().filter(|w| was_open && w.is_visible()) else { return };
+            if let Some(preset) = from
+                && current().is_none()
+                && window.visible_dialog().is_none()
+            {
+                preferences::visualiser::show(&window, &preset);
             }
         });
     });

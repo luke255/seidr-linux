@@ -24,19 +24,19 @@ pub fn fill(preferences: &Rc<Preferences>, window: &Window) {
         preferences,
         #[weak]
         window,
-        move |_| open(&preferences, &window)
+        move |_| open(&preferences, &window, None)
     ));
     preferences.add(Part::Visualiser, &row, Shown::Advanced);
 }
 
-/// Settings with this page open: where a preview goes back to.
-pub fn show(window: &Window) {
+/// Settings with this page open and the keyboard on `preset`'s row: where a preview goes back to.
+pub fn show(window: &Window, preset: &str) {
     let (dialog, preferences) = super::make(window);
-    open(&preferences, window);
+    open(&preferences, window, Some(preset));
     dialog.present(Some(window));
 }
 
-fn open(preferences: &Rc<Preferences>, window: &Window) {
+fn open(preferences: &Rc<Preferences>, window: &Window, back_to: Option<&str>) {
     let Ok(engine) = backend::engine() else { return };
     let now = engine.vis.now();
     let page = adw::PreferencesPage::new();
@@ -76,6 +76,9 @@ fn open(preferences: &Rc<Preferences>, window: &Window) {
     presets.add(&delete);
     let loved = lists(tr!(vissettings_loved), tr!(vissettings_loved_hint));
     let hidden = lists(tr!(vissettings_hidden), tr!(vissettings_hidden_hint));
+    for list in [&loved, &hidden] {
+        list.back_to.replace(back_to.map(str::to_owned));
+    }
     for group in [&first, &loved.group, &hidden.group, &presets] {
         page.add(group);
     }
@@ -135,12 +138,14 @@ struct List {
     /// How many show.
     most: Rc<Cell<usize>>,
     rows: RefCell<Vec<(String, adw::ActionRow)>>,
+    /// The one that gets the keyboard, once it's here.
+    back_to: RefCell<Option<String>>,
 }
 
 fn lists(title: &str, hint: &str) -> List {
     let group = adw::PreferencesGroup::builder().title(title).description(hint).build();
     let all = adw::ButtonRow::builder().title(tr!(home_see_all)).build();
-    List { group, all, most: Rc::new(Cell::new(FIRST)), rows: RefCell::default() }
+    List { group, all, most: Rc::new(Cell::new(FIRST)), rows: RefCell::default(), back_to: RefCell::default() }
 }
 
 impl List {
@@ -156,6 +161,10 @@ impl List {
         let mut rows = self.rows.borrow_mut();
         let mut presets: Vec<&String> = presets.iter().collect();
         seidr_i18n::sort_by_name(&mut presets, |preset| vis::name(preset));
+        let back_to = self.back_to.take().and_then(|back| presets.iter().position(|preset| **preset == back));
+        if back_to.is_some_and(|at| at >= self.most.get()) {
+            self.most.set(usize::MAX);
+        }
         let more = presets.len() > self.most.get();
         presets.truncate(self.most.get());
         if self.all.parent().is_some() {
@@ -210,7 +219,7 @@ impl List {
         if more {
             self.group.add(&self.all);
         }
-        if let Some((_, row)) = had.and_then(|at| rows.get(at).or(rows.last())) {
+        if let Some((_, row)) = back_to.or(had).and_then(|at| rows.get(at).or(rows.last())) {
             row.grab_focus();
         }
     }

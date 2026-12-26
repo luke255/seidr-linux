@@ -397,6 +397,9 @@ fn name(page: Option<vis::Page>) -> &'static str {
 impl Pages {
     pub fn new(place: &Rc<Place>) -> Pages {
         let widget = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade).build();
+        // A tall one that isn't up mustn't push the one that is under the card.
+        widget.set_vhomogeneous(false);
+        widget.set_hhomogeneous(false);
         widget.set_transition_duration(250);
         let (preset, track, playlist) = (PresetPage::new(), TrackPage::new(), PlaylistPage::new());
         let (lyrics, queue) = (Rc::new(LyricsPage::new(place)), QueuePage::new());
