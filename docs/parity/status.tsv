@@ -86,7 +86,6 @@ LIB-040	built	C3-listening	driver: another person starting shows on Home within 
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
-LIB-232	blocked	C4-queue	Waiting for an LMS to try, and C5, whose notes it drops. Done: its web page for an API means not Navidrome; reportPlayback isn't asked again there; settings are written once and then left alone (synced/tests.rs)
 SET-074	built	A1-client	engine tests.rs a_restart_keeps_an_accounts_and_drops_a_visitors: same cover address after a restart
 SET-088	built	A1-client	engine tests.rs ten_asks_during_a_slow_ping_make_one_more
 SET-090	built	A1-client	engine tests.rs notices_the_server_going_and_coming_back; hidden session: back within 32 s
@@ -275,7 +274,6 @@ SET-071	built	B7-settings	synced/tests.rs: wrong kinds and unknown names, null i
 SET-072	built	A2-accounts	As ACC-073
 SET-073	built	A2-accounts	As ACC-038
 SET-075	built	A2-accounts	Dropped: no migration code
-SET-082	blocked	C1-connect	Waiting for D4 (Bluetooth) and phase E. Done: wayland, fallback-x11, ipc, dri, network, which mDNS needs nothing more than; keyring by its portal
 SET-083	built	A2-accounts	driver: a second launch exits 0, the first stays
 SET-092	built	C1-connect	driver: codes and questions stay over whatever page is behind; earlier for the rest
 PLY-001	built	A3-sound	quick.rs: a downloaded song plays from disk, an unapproved one is never asked for, offline fails at once
@@ -1441,7 +1439,6 @@ CON-061	built	C2-connect	engine connect/away_tests.rs; with the line down it red
 CON-061	checked	check-connect	Signed out with the music on a pretend TV: it was sent Release, and the picker came
 CON-063	built	C2-connect	engine connect/away_tests.rs; mind_the_line sends it as it changes
 CON-157	built	C2-connect	the timer pauses engine.queue's player; engine remote.rs tests
-CON-158	blocked	C2-connect	No visualiser yet: its button isn't there. Done: Player says a remote one isn't heard here
 CON-159	built	C2-connect	C1's: engine connect/tests.rs its owner's queue is back, paused, through the picker
 CON-159	checked	check-connect	After visits no name, password or token of the visitor in the app's files or log; the person's queue is back, paused, once picked
 CON-161	built	C2-connect	engine connect/away_tests.rs; engine connect/tests.rs its_queue_ends_and_then_so_does_it
@@ -1457,7 +1454,6 @@ SHR-164	built	recheck2	Fixed in 1f274e7: where music was sent, only a queue chos
 SHR-164	checked	recheck3	Again, driver: paused from A 8 s (twice) and 30 s after sending, B signed out and B minimised, 6 of 6: B paused with the song, A silent, play goes on at B. Back to A on purpose, B playing or paused: A has it, B is free. A quits: B plays on, and A controls it when it's back. A third device takes it: B stops
 SHR-165	built	C4-queue	Device prefs by account; engine connect/own_tests.rs started_again…
 SHR-166	checked	check-connect	Network cut, Play on, This device on the other: both on for a while; back online, only the one chosen last played
-SHR-166	blocked	recheck3	Fixed in 0067122, to be checked again: a listing that somebody else's look had fetched was never passed on for a visitor, so B's queue heard of C only at its own look every 20 s. Now every listing is, whoever asked. engine connect/own_tests.rs one_that_plays_for_somebody_hears_every_listing; driver: C started 1, 3, 6 and 10 s after sending, and 6 s with B minimised: B stops within about 1 s. Android has it right. It was: Two play at once when B is signed out. A sends its music to B (signed out); about 6 s later a third device C, signed in as alice, plays music of its own: B plays on beside it, 22 s and once nearly 2 min. With 25 s between, B stops about 8 s after C starts; B signed in stops within 4 s. The build before the fixes (f7b1337) does the same. Cause not found
 SHR-167	built	C4-queue	engine connect/own_tests.rs a_device_thats_picked_up_shows_it_and_drives_it; driver with two sessions, through a third device in the tests. No phone tried
 SHR-167	checked	check-connect	One account on cc-a and cc-b: each shows the other's queue, position and controls; only the one playing is heard
 SHR-168	built	C4-queue	decision 7: any window that's open and neither minimised nor hidden; 2 min after that, driver
@@ -2368,7 +2364,6 @@ SHR-178	checked	final-e2	Ctrl+Q while playing with Björn in the queue: he's tol
 SHR-108	checked	final-e2	Ctrl+Q while playing with Björn in the queue: he's told and out in 0.3 s, her entry off the list within 0.5 s, her other device has the song paused at the same second and plays on from there; no room list left
 CON-031	built	D1-cast	driver: Seiðrs, then speakers and TVs in a list of their own, A to Z; 360 px at 200 % in German. The Seiðrs were bare adverts; fixed in 5bc156a
 CON-031	checked	recheck6	Björn's device with Let anyone play here on, seen from alice's Play on: just its name; nothing under one at the picker either, as Android
-SHR-069	blocked	recheck6	fixed in ab70a7c, to be checked again: the keyboard was lost now and then on cancelling, and whenever the row went away
 SHR-002	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
 SHR-007	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
 SHR-008	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
@@ -2819,7 +2814,6 @@ SET-136	checked	final-e2	Driver in German with the window closed: the notificati
 SET-137	checked	final-e2	Driver in Swedish: Å, ä och ö after Wrapped! 2026; in English beside A
 SET-139	checked	final-e2	Read the template: no Android, Wi-Fi or tapping; "phone" only for a phone's hotspot and somebody else's phone
 SHR-168	checked	final-e2	Driver, two devices: minimised, it follows the other for 100 s and by 125 s is back on its own queue, paused; opened again it follows the other
-SET-029	blocked	recheck6	fixed in 57dba82, to be checked again: closing with nothing to stay for ended in a crash, as the hold on sleep was let go of after GTK had shut down
 SET-087	checked	final-e2	Read only: app backend.rs follow() doesn't count a covered window as left while the screen saver is on, and looks again 3 s after; the driver has no screen lock
 SET-085	checked	final-e2	Read only: app backend.rs follow() runs the same steps when a window comes into sight, not on focus
 SET-098	checked	final-e2	Driver: with the server away, covers not beside any download show from the cache folder; limit and key read in covers.rs:17 and :53
@@ -2930,7 +2924,6 @@ LIB-104	checked	final-e3	Used the app as alice against the test server: added a 
 LIB-105	checked	final-e3	Used the app as alice against the test server: added a song already there: asked, Add anyway made 10, Undo 9; new list from a song holds it; Remove and Undo put it back in place; 'Renamed', and offline 'Offline: will save to the server when it's back', which it did
 LIB-061	checked	final-e3	Used the app as alice against the test server: starred an artist; with the server down it went back with 'Couldn't reach the server'
 LIB-063	checked	final-e3	Used the app as alice against the test server: starred an artist; with the server down it went back with 'Couldn't reach the server'
-LIB-060	blocked	final-e3	fixed in 900408a, to be checked again: offline, the player bar's heart and Ctrl+L undid themselves without a word
 LIB-042	checked	final-e3	alice, test server: list made and changed elsewhere shows with its count 2-5 s later (Navidrome itself waits 2-4 s to say so); a deleted one, which it says nothing about, went within the minute
 SMT-002	checked	final-e3	alice, test server: Create, Smart ticked: nothing on the server until saved; first rule's dialog open at once on Artist contains; empty text refused; name trimmed; made private, opened, 'Created Smarty', first in Recent
 SMT-007	checked	final-e3	alice, test server: Create, Smart ticked: nothing on the server until saved; first rule's dialog open at once on Artist contains; empty text refused; name trimmed; made private, opened, 'Created Smarty', first in Recent
@@ -3010,7 +3003,6 @@ SMT-051	checked	final-e3	Engine's history tests run and passed: each change once
 SMT-053	checked	final-e3	Engine's history tests run and passed: each change once, rules by value, what's left out, 30 versions and 90 days, each account its own
 SMT-017	checked	final-e3	Core's smart tests run and passed: every_real_rule_set_round_trips_exactly, what_was_there_already_doesnt_stop_a_save
 SMT-047	checked	final-e3	Core's smart tests run and passed: every_real_rule_set_round_trips_exactly, what_was_there_already_doesnt_stop_a_save
-PLY-022	blocked	final-e3	fixed in 8947de3, to be checked again: with nothing in reach the queue moved on to the song that couldn't be fetched, at the old song's position
 PLY-125	built	final-e1	fixed in 1edd1cc
 PLY-125	checked	final-e3	Debug build, clock set near seven: the picture stayed while it played and swapped just after 7:02 to 7:20 during a break
 SMT-065	checked	final-e3	alice in the debug build: all four opened from Library in their fixed order, with descriptions, counts and rank order; Hot played: first on Home, queue says Next from: Hot; Anthems' Download switch fetched 50 files and badged it
@@ -3028,7 +3020,6 @@ LIB-057	checked	final-e3	alice in the debug build: Hot starred online, Rediscove
 SMT-086	checked	final-e3	Starring Hot wrote star.hot with its ISO time into alice's Seidr: Settings list on the server; another device reading it is an engine test only
 SMT-081	checked	final-e3	alice in the debug build: her play counts set to 0 in the throwaway server's database: Anthems said Nothing here yet. It fills up as you listen. and left the lists, and its 50 files stayed through a refresh and a restart
 SMT-084	checked	final-e3	alice in the debug build: her play counts set to 0 in the throwaway server's database: Anthems said Nothing here yet. It fills up as you listen. and left the lists, and its 50 files stayed through a refresh and a restart
-SMT-088	blocked	final-e3	fixed in 675bafc, to be checked again: the four's art said it could be shown full screen and did nothing
 SMT-043	checked	final-e3	Rename in a smart playlist's menu, driven earlier on alice's own: name changed, rules on the server the same
 SMT-056	checked	final-e3	debug build, alice: playlist changed through the API with its Earlier versions open: the row came in by itself, 4 songs · 2 removed since · 1 added since; all four texts read; Save a copy opened History one (restored), old songs in the old order, original as it was
 SMT-057	checked	final-e3	debug build, alice: playlist changed through the API with its Earlier versions open: the row came in by itself, 4 songs · 2 removed since · 1 added since; all four texts read; Save a copy opened History one (restored), old songs in the old order, original as it was
@@ -3097,7 +3088,6 @@ SMT-138	checked	final-e3	debug build, alice: a new folder with an empty playlist
 SMT-143	checked	final-e3	debug build, alice: folder downloaded (plain and combined marked); a song added to a playlist in it elsewhere: on the folder's page after 10.6 s, and fetched
 SMT-144	checked	final-e3	debug build, alice: folder downloaded (plain and combined marked); a song added to a playlist in it elsewhere: on the folder's page after 10.6 s, and fetched
 SMT-145	checked	final-e3	driver: the kid's own playlist and a playlist for the guest have no Move to folder in their menus
-SMT-135	blocked	final-e3	fixed in 80c5d3a, to be checked again: plain folders still offered Share as picture
 SMT-006	checked	final-e3	debug build, alice: Edit rules with the server refusing: Couldn't load this, Couldn't reach the server, Try again; it worked once back
 SMT-025	checked	final-e3	debug build, alice: clock in Los Angeles: a date typed (and the calendar), Loved is No, Album turned round and Random without an arrow; saved: before 2020-01-02, loved false, sort -album,+random
 SMT-026	checked	final-e3	debug build, alice: clock in Los Angeles: a date typed (and the calendar), Loved is No, Album turned round and Random without an arrow; saved: before 2020-01-02, loved false, sort -album,+random
@@ -3121,8 +3111,6 @@ LIB-160	checked	final-e3	debug build, alice: admin on Näcken: strip under the f
 LIB-118	checked	final-e3	debug build, alice: admin on Näcken: strip under the facts, their picture on the song's row; pressed: Listening now with the times; Home's card opened the album
 LIB-155	checked	final-e3	debug build, alice: an album's art over everything on its own colours with room round it; Escape closed it. A mosaic seen earlier
 LIB-147	checked	final-e3	debug build, alice: at 360 px centred with the songs starting under it, beside at 1280 and at 1100 x 420, first song in view
-LIB-109	blocked	final-e3	fixed in 2dfca94, to be checked again: an album's ⋮ came before its star
-LIB-099	blocked	final-e3	fixed in cf205d6, to be checked again: Up and Down did nothing on Home's cards
 LIB-022	checked	final-e3	debug build, alice: Home scrolled through twice: no cover asked for the second time; Library's tabs switched six times: one request in all
 LIB-058	checked	final-e3	debug build, alice: Home scrolled through twice: no cover asked for the second time; Library's tabs switched six times: one request in all
 LIB-045	checked	final-e3	debug build, alice: playlist open, getPlaylist failing, refreshed: its songs stayed; deleted on the server and refreshed: Couldn't load this, playlist not found
@@ -3132,15 +3120,12 @@ LIB-199	checked	final-e3	debug build, alice: cover cache put aside, server refus
 LIB-083	checked	final-e3	debug build, alice: by touch in the driver: album swiped back at 500 px, sprang back when let go early; in two panes a page over another slides within its pane; Now Playing sprang back after 60 px and closed after 400; a long press opened a song's menu and chose nothing. A touchpad not tried
 LIB-095	checked	final-e3	debug build, alice: by touch in the driver: album swiped back at 500 px, sprang back when let go early; in two panes a page over another slides within its pane; Now Playing sprang back after 60 px and closed after 400; a long press opened a song's menu and chose nothing. A touchpad not tried
 LIB-102	checked	final-e3	debug build, alice: by touch in the driver: album swiped back at 500 px, sprang back when let go early; in two panes a page over another slides within its pane; Now Playing sprang back after 60 px and closed after 400; a long press opened a song's menu and chose nothing. A touchpad not tried
-LIB-188	blocked	final-e3	fixed in 4b12ef8, to be checked again: a row that's swiped one way only had let go of the icon its swipe needs, so nothing happened
 LIB-097	checked	final-e3	debug build, alice: every general, go-to and playback shortcut pressed: Ctrl+comma, N, question mark, D, R, F, W, Left, Right, L, F5, F10, Shift+F10, Alt+1 to 3, Alt+Left, Escape; Space typed in the search box, paused from a row. Ctrl+R fetched again
 LIB-101	checked	final-e3	debug build, alice: every general, go-to and playback shortcut pressed: Ctrl+comma, N, question mark, D, R, F, W, Left, Right, L, F5, F10, Shift+F10, Alt+1 to 3, Alt+Left, Escape; Space typed in the search box, paused from a row. Ctrl+R fetched again
 LIB-107	checked	final-e3	debug build, alice: every general, go-to and playback shortcut pressed: Ctrl+comma, N, question mark, D, R, F, W, Left, Right, L, F5, F10, Shift+F10, Alt+1 to 3, Alt+Left, Escape; Space typed in the search box, paused from a row. Ctrl+R fetched again
 LIB-085	checked	final-e3	debug build, alice: wide: Settings and Switch account at the foot of the side bar; at 360 px the picture is in Library's and Home's header, Settings in the main menu; Library and Home scrolled to the end, their last rows clear of the bars. No dot for updates: Flatpak's business. Library's title is cut to 'Lib…' at 360 px with three window buttons
 LIB-086	checked	final-e3	debug build, alice: wide: Settings and Switch account at the foot of the side bar; at 360 px the picture is in Library's and Home's header, Settings in the main menu; Library and Home scrolled to the end, their last rows clear of the bars. No dot for updates: Flatpak's business. Library's title is cut to 'Lib…' at 360 px with three window buttons
 LIB-087	checked	final-e3	debug build, alice: wide: Settings and Switch account at the foot of the side bar; at 360 px the picture is in Library's and Home's header, Settings in the main menu; Library and Home scrolled to the end, their last rows clear of the bars. No dot for updates: Flatpak's business. Library's title is cut to 'Lib…' at 360 px with three window buttons
-ACC-035	blocked	final-e3	fixed in c12aa46, to be checked again: the text box gets the keyboard back, with the cursor where it was
-ACC-042	blocked	final-e3	fixed in 1e712cf, to be checked again: Log in with others signed in didn't count as anybody's
 ACC-031	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
 ACC-033	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
 LIB-048	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
@@ -3270,7 +3255,6 @@ LIB-094	checked	final-e3	Now Playing open: 5 % of a core playing, 0.6 % paused, 
 SMT-105	checked	final-e3	Björn with Velvet Bridge in Bad: Songs and Reporting on, Let anyone play here on: alice sent a playlist with it and it was in the queue there; Björn's own play of it left it out
 LIB-206	checked	final-e3	alice in Orange playing on Björn's green device: its queue in alice's orange; in System with a greyish accent: neutral. Hue in words: core tests
 ACC-030	checked	final-e3	Play in the background off, Ask who's listening on, playing: closing the window ended the app at once, and opening it again asked who's listening. Music on another device being left alone: not tried here
-ACC-044	blocked	final-e3	fixed in c114d89, to be checked again: the library had forgotten the kid's rules while nobody was in use, and wasn't given them again
 ACC-097	checked	final-e3	alice's Sign in a device offered You and kid (Kid: approved songs only), the kid's own only kid; same code on both, Allow on the other: signed in as kid, 8 of 10 approved, search filtered. The guest seen earlier; a device older than version 3: tests only
 ACC-170	checked	final-e3	Used all through, JSON on stdin: account: OK, or FAILED with why for a wrong password; no password in the process list. Release builds lack it: read, cfg(devel) in main.rs:121
 ACC-043	checked	final-e3	Saved logins taken away (secrets.json moved): Unlock your keyring, Enter password instead opened Log in with server and username filled in and the password focused; it opened again as the kid. Cleared with the last account: seen on signing everyone out
@@ -3288,7 +3272,6 @@ LIB-180	checked	final-e3	Edit rules only on alice's own smart playlists; facts b
 LIB-151	checked	final-e3	In the menus of songs, albums, playlists and the four built-in ones, not of Wrapped!; the card opens with heart, cover or mosaic. Also on a plain folder, which is SMT-135
 LIB-120	checked	final-e3	The banner on Björn's Home until the story had been opened there, none on alice's; Past years a row of its own at the end, as in WRP-015
 LIB-051	checked	final-e3	This year's among the playlists as Wrapped! 2026, past years only in Home's Past years, nobody else's anywhere; 31 January: core tests, the clock can't be set in the driver
-LIB-125	blocked	final-e3	fixed in 7f84142, to be checked again: two lines were the most a title got, not what's kept for it
 ACC-040	checked	final-e3	A made-up server refusing with code 41 and listing apiKeyAuthentication: the line about API keys under the error; with code 50: not there. A real one: not tried
 ACC-059	checked	final-e3	Photos, and the first letter bold on the account's colour (alice on server two, boss), round, on the picker, the switch button, Settings and Listening now; the name is what a screen reader gets
 ACC-077	checked	final-e3	Engine test the_server_that_asks_is_shown_it_and_nobody_else, run; in the app only my proxy was ever shown it
@@ -3299,3 +3282,28 @@ LIB-196	checked	final-e3	No Picture: a note on grey; artists without: a person; 
 LIB-200	checked	final-e3	Mosaics of the first four different covers on playlists' pages and cards; with three covers the page shows the first alone, a card the server's own picture
 LIB-225	checked	final-e3	Focus and hover round cards, rows and the album's cover: the art's corners sit evenly inside the highlight's, 12 px less the padding as decided
 LIB-229	checked	final-e3	The visualiser's own test with the real library, run (it_draws_passes_over_what_wont_load_and_keeps_what_its_told); seen moving on by itself in the VIS rows. Frame rate on real hardware: Luke
+LIB-109	built	final-e3b	Fixed since the final check
+LIB-109	checked	final-e3b	Mixed Bag's page: Star, then More, as on Loved, Hot and Twice Over
+LIB-099	built	final-e3b	Fixed since the final check
+LIB-099	checked	final-e3b	Down from a Home card went Playlists, Starred, Shared, New, Albums, each card in view, and Up back to the same card; Right, then Down and Up came back to where it was
+LIB-188	built	final-e3b	Fixed since the final check
+LIB-188	checked	final-e3b	Swiped right by touch: Added to queue in Search, on an album (also quick), a playlist, and at 360 px; left does nothing there; in the queue both ways take one song out
+SMT-088	built	final-e3b	Fixed since the final check
+SMT-088	checked	final-e3b	Loved, Hot and Empty: no art button, and Tab passes it by; an album, Morning Mix and Twice Over still have theirs
+SMT-135	built	final-e3b	Fixed since the final check
+SMT-135	checked	final-e3b	A new folder: no Share as picture; Combine songs on: it's there, first; off: gone. Playlists and Hot kept theirs
+LIB-060	built	final-e3b	Fixed since the final check
+LIB-060	checked	final-e3b	Heart in the player bar and Ctrl+L: Loved, Unloved; server refusing: Couldn't reach the server and the heart back, in Now Playing too
+PLY-022	built	final-e3b	Fixed since the final check
+PLY-022	checked	final-e3b	Server refusing during the first song: the second, already here, played out, then it rested on the third at 0:00, paused, the same after a restart; back online Play began it at 0
+SET-029	built	final-e3b	Fixed since the final check
+SET-029	checked	final-e3b	Play in the background off, 10 closings, each ended with code 0: idle, playing by Ctrl+W and Ctrl+Q, and from Now Playing with the screen held on; with a download under way it went silent, finished the 4 songs whole and ended
+LIB-125	blocked	final-e3	Since 7f84142 the height is right (every shelf 228 px, nothing moves when a two-line name arrives), but the empty second line is between a one-line title and its subtitle: on Home 'Loved', a gap, '24 songs', on nearly every card. In Android the subtitle's right under the title and the spare line is below both (Cards.kt:57-60 says so); before the fix it was too. app/src/widgets/card.rs, two_lines() round the title alone: it belongs round title and subtitle together
+ACC-035	built	final-e3b	Fixed since the final check
+ACC-035	checked	final-e3b	Typing 'ki' on Log in, window to 560 and back, 'd' and the rest of the password typed on: kid, the box kept the keyboard each time
+ACC-042	built	final-e3b	Fixed since the final check
+ACC-042	checked	final-e3b	alice signed in, Let anyone play here off, Add account: Signed in on another device? and Ready to play; a second device signed it in there as the kid, same code on both, Allow: kid, 8 of 10 approved
+ACC-044	built	final-e3b	Fixed since the final check
+ACC-044	checked	final-e3b	The kid in use signed in again by password: still 8 approved, Search finds The Counting Frog
+SHR-069	built	final-e3b	Fixed since the final check
+SHR-069	checked	final-e3b	Listen together by keyboard: Enter asked and took back four times, the row kept the keyboard, Escape closed; the other quitting: the row went, There's nobody to join, Escape closed
