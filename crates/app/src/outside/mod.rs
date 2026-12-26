@@ -25,7 +25,7 @@ pub use background::{
 pub use by_name::handle as handle_options;
 pub use search::export as export_search;
 
-use crate::{backend, downloads, window::Window};
+use crate::{backend, browse::songs, downloads, window::Window};
 
 /// How long a paused song can be gone on with past a lock, and how long a paused Seiðr with no window stays.
 const PAUSED: Duration = Duration::from_secs(10 * 60);
@@ -113,10 +113,7 @@ fn love(window: &Window) {
         window.toasts().say(tr!(common_read_only_guest));
     }
     let Some(song) = engine.queue.current_song().filter(|_| !guest) else { return };
-    let on = !engine.library.loved().borrow().songs.contains(&song);
-    let library = engine.library.clone();
-    // It goes back by itself if the server says no.
-    engine.spawn(async move { library.set_loved(&song, on).await }).detach();
+    songs::toggle_love(window, &song);
 }
 
 /// Love (Ctrl+L), and Ctrl+Left and Ctrl+Right, ahead of the pages: a grid would take them. In a text box they move by a word.

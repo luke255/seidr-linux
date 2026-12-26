@@ -350,8 +350,13 @@ pub fn is_loved(song: &str) -> bool {
 }
 
 fn love(window: &Window, song: &Song) {
+    toggle_love(window, &song.id);
+}
+
+/// Loves it, or not any more, and says how that went. It goes back by itself if the server says no.
+pub fn toggle_love(window: &Window, song: &str) {
     let Ok(engine) = backend::engine() else { return };
-    let (library, id, on) = (engine.library.clone(), song.id.clone(), !is_loved(&song.id));
+    let (library, id, on) = (engine.library.clone(), song.to_owned(), !is_loved(song));
     let done = engine.spawn(async move { library.set_loved(&id, on).await });
     let window = window.downgrade();
     glib::spawn_future_local(async move {
