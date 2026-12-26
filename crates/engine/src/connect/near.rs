@@ -25,15 +25,17 @@ fn cast() -> String {
 }
 
 #[derive(Default)]
-struct State {
+pub(super) struct State {
     daemon: Option<ServiceDaemon>,
     /// The advert that's up, by its full name.
     up: Option<String>,
     down: Option<Instant>,
+    /// Seiðr's closing: nothing's said or heard any more.
+    pub(super) over: bool,
 }
 
 #[derive(Default)]
-pub(super) struct Near(Mutex<State>);
+pub(super) struct Near(pub(super) Mutex<State>);
 
 /// Which network each address that only works on one is on.
 pub(super) type Scopes = Vec<(IpAddr, u32)>;
@@ -57,6 +59,9 @@ impl Near {
     /// Started when it's first needed. None if it can't be, which is tried again next time.
     fn daemon(&self) -> Option<ServiceDaemon> {
         let mut state = lock(&self.0);
+        if state.over {
+            return None;
+        }
         if state.daemon.is_none() {
             let started = ServiceDaemon::new().and_then(|d| {
                 let inside = IfPredicate::new(|i| INSIDE.iter().any(|name| i.name.starts_with(name)));
@@ -114,15 +119,17 @@ impl Near {
             _ = daemon.stop_browse(&cast());
         }
     }
-}
 
-impl Drop for Near {
-    fn drop(&mut self) {
-        if let Some(daemon) = lock(&self.0).daemon.take() {
-            // It says goodbye for the advert, which the end of the program would cut short.
-            if let Ok(done) = daemon.shutdown() {
-                _ = done.recv_timeout(GOODBYE);
-            }
+    /// The last thing it does: a goodbye, or this device would stay in others' lists for minutes. Waits until it's said, as
+    /// the program's about to end.
+    pub fn finish(&self) {
+        let daemon = {
+            let mut state = lock(&self.0);
+            state.over = true;
+            state.daemon.take()
+        };
+        if let Some(Ok(done)) = daemon.map(|d| d.shutdown()) {
+            _ = done.recv_timeout(GOODBYE);
         }
     }
 }

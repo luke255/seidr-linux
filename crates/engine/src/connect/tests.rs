@@ -545,3 +545,13 @@ async fn what_a_kid_sends_isnt_filtered_again() {
     // One with no names to it isn't a kid's.
     assert_eq!(super::host::kid_of(Some("  ".into())), None);
 }
+
+// CON-007
+#[tokio::test(flavor = "multi_thread")]
+async fn quitting_says_goodbye() {
+    let a = device("a");
+    let connect = a.connect.clone();
+    assert!(!lock(&connect.near.0).over);
+    drop(a);
+    assert!(lock(&connect.near.0).over && !connect.near.works());
+}

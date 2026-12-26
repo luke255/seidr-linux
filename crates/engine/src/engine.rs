@@ -319,6 +319,7 @@ impl Drop for Engine {
             self.listening.finish(&r);
             r.shutdown_background();
         }
+        self.connect.vanish();
     }
 }
 

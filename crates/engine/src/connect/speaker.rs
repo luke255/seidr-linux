@@ -157,4 +157,9 @@ impl Connect {
             log::info!("quit before the Cast device had stopped");
         }
     }
+
+    /// The very last: it goes from others' lists. On any thread but the engine's.
+    pub(crate) fn vanish(&self) {
+        self.near.finish();
+    }
 }
