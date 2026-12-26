@@ -3297,8 +3297,8 @@ LIB-060	checked	final-e3b	Heart in the player bar and Ctrl+L: Loved, Unloved; se
 PLY-022	built	final-e3b	Fixed since the final check
 PLY-022	checked	final-e3b	Server refusing during the first song: the second, already here, played out, then it rested on the third at 0:00, paused, the same after a restart; back online Play began it at 0
 SET-029	built	final-e3b	Fixed since the final check
-SET-029	checked	final-e3b	Play in the background off, 10 closings, each ended with code 0: idle, playing by Ctrl+W and Ctrl+Q, and from Now Playing with the screen held on; with a download under way it went silent, finished the 4 songs whole and ended
-LIB-125	blocked	final-e3	Since 7f84142 the height is right (every shelf 228 px, nothing moves when a two-line name arrives), but the empty second line is between a one-line title and its subtitle: on Home 'Loved', a gap, '24 songs', on nearly every card. In Android the subtitle's right under the title and the spare line is below both (Cards.kt:57-60 says so); before the fix it was too. app/src/widgets/card.rs, two_lines() round the title alone: it belongs round title and subtitle together
+SET-029	checked	final-e3b	Play in the background off, 7 closings, each ended with code 0: idle, playing by Ctrl+W and Ctrl+Q, and from Now Playing with the screen held on; with a download under way it went silent, finished the 4 songs whole and ended
+LIB-125	blocked	final-e3b	Since 7f84142 the height is right (every shelf 228 px, nothing moves when a two-line name arrives), but the empty second line is between a one-line title and its subtitle: on Home 'Loved', a gap, '24 songs', on nearly every card. In Android the subtitle's right under the title and the spare line is below both (Cards.kt:57-60 says so); before the fix it was too. app/src/widgets/card.rs, two_lines() round the title alone: it belongs round title and subtitle together
 ACC-035	built	final-e3b	Fixed since the final check
 ACC-035	checked	final-e3b	Typing 'ki' on Log in, window to 560 and back, 'd' and the rest of the password typed on: kid, the box kept the keyboard each time
 ACC-042	built	final-e3b	Fixed since the final check
