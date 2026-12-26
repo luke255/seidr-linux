@@ -83,7 +83,7 @@ pub fn start(app: &adw::Application) {
     let (weak, last) = (app.downgrade(), RefCell::new(None::<Visit>));
     follow(engine.connect.visit(), move |visit| {
         let before = last.replace(visit.clone());
-        if let Some(app) = weak.upgrade() {
+        if let Some(app) = backend::still(&weak) {
             music(&app, before.as_ref(), visit.as_ref());
         }
     })

@@ -151,7 +151,7 @@ fn closed(app: &adw::Application) {
     glib::spawn_future_local(async move {
         let allowed = asked(&engine).await;
         // The window may be open again by now.
-        let Some(app) = app.upgrade().filter(|a| a.windows().is_empty()) else { return };
+        let Some(app) = backend::still(&app).filter(|a| a.windows().is_empty()) else { return };
         if allowed {
             // Whatever that was, it is to be said again, or taken back.
             SAID.replace("?".into());

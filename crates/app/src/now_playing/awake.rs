@@ -5,14 +5,14 @@ use std::cell::Cell;
 use gtk::prelude::*;
 use seidr_i18n::tr;
 
-use crate::window::Window;
+use crate::{backend, window::Window};
 
 #[derive(Default)]
 pub struct Awake(Cell<Option<u32>>);
 
 impl Awake {
     pub fn set(&self, window: &Window, on: bool) {
-        let Some(app) = window.application() else { return };
+        let Some(app) = window.application().and_then(|app| backend::still(&app.downgrade())) else { return };
         match self.0.take() {
             Some(held) if !on => app.uninhibit(held),
             None if on => {

@@ -33,7 +33,7 @@ pub fn start(app: &adw::Application, engine: &Engine) {
         let mut full = None;
         loop {
             let now = news.borrow_and_update().clone();
-            let Some(app) = app.upgrade() else { return };
+            let Some(app) = backend::still(&app) else { return };
             let need = if let Some(Stuck::Full(need)) = now.stuck { Some(need) } else { None };
             if let Some(need) = need.filter(|_| full != Some(true)) {
                 let n = gio::Notification::new(tr!(notif_storage_title));

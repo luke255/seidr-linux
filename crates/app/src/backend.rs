@@ -87,6 +87,12 @@ pub fn stop() {
     ENGINE.take();
 }
 
+/// The app, unless it has shut down. GLib goes round a few more times after that, and then its notifications and what
+/// it keeps from sleeping can't be touched: GTK would crash.
+pub fn still<T: IsA<gio::Application>>(app: &glib::WeakRef<T>) -> Option<T> {
+    app.upgrade().filter(|app| app.is_registered() && ENGINE.with_borrow(Option::is_some))
+}
+
 fn watch_network(engine: &Rc<Engine>) {
     let monitor = gio::NetworkMonitor::default();
     let began = Instant::now();
@@ -229,7 +235,7 @@ fn stay_awake(app: &adw::Application) {
         move || {
             let from_here = on.borrow().as_ref().is_none_or(|p| p.cast);
             let playing = shown.borrow().playing && from_here;
-            let Some(app) = app.upgrade() else { return };
+            let Some(app) = still(&app) else { return };
             if playing && held.get().is_none() {
                 let window = app.active_window();
                 let why = tr!(playing_music_reason);
