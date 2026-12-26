@@ -238,7 +238,6 @@ impl Hero {
         place.set_can_target(does.is_some());
         place.set_focusable(does.is_some());
         place.set_tooltip_text(does);
-        place.update_state(&[gtk::accessible::State::Hidden(does.is_none())]);
     }
 
     pub fn on_cover(&self, f: impl Fn() + 'static) {
