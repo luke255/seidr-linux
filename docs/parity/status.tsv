@@ -11,7 +11,6 @@ SET-133	checked	check-F1	Scratch build in Russian: common_play is Слушать
 SET-134	built	B6-reports	core::kids and core::reports constants, passed to the text as arguments
 SET-135	built	F1-i18n	nav_home removed from a copy's fr.po: cargo test fails (fr: no nav_home) and so does tools/i18n/check.sh; selftest.py breaks po files 12 ways and each is noticed
 SET-135	checked	check-F1	nav_home taken out of fr.po in a scratch copy: check.sh fails, and git push with the hook on is refused; the same with it left empty. CI runs the same script but has never run (SET-151)
-LIB-226	blocked	F1-skeleton	The login page is job A2's. Done: crates/app/src/banner.rs (Android's wordmark as SVG in the GResources, drawn as shapes) shows on the first window; f1/5-200.png is crisp at 200%
 SET-116	built	F1-skeleton	core version.rs: VersionsTest's codes and refusals ported (its GitHub release picker isn't: Flatpak updates the app); betas become type=development and 1.2.0~beta.N in AppStream, which would sort -beta.N after its release (xtask test)
 SET-116	checked	check-F1	Compared the Rust tests with VersionsTest.kt: every code and refusal is there. RELEASE changed to 98 in a scratch copy: the test fails. As 0.2.0-beta.1, xtask wrote 0.2.0~beta.1, type development; release.sh refused 0.1.0 once v0.2.0-beta.1 was tagged
 SET-117	built	F1-skeleton	f1/3-whatsnew.png: 0.1.0 (this version), from the menu, with no network permission; CHANGELOG.md is compiled in, so it can't fail to be read; also in About's What's New
@@ -21,8 +20,6 @@ SET-118	checked	check-F1	Compared with ChangelogTest.kt. In a scratch copy, vers
 SET-138	built	F1-skeleton	f1/7-rtl.png and 8-rtl-whatsnew.png: header, menu, back button and bullets mirror, nothing overlaps. Forced by a throwaway patch, as no right-to-left locale is installed here
 SET-138	checked	check-F1	Unpatched layout under a real Arabic locale (compiled into a scratch folder, LOCPATH): window buttons, menu, back arrow, headings and bullets mirror, nothing overlaps, at 1000 and 360 px
 SET-146	blocked	C1-connect	The two apps still haven't been installed together. Done: own id, name, icon, devel style and data folder; its Connect id and name are its own folder's
-SET-148	blocked	F1-skeleton	The check needs every feature. Done: the promise is in README and AppStream; no update check or crash reporter; the Flatpak has no network permission at all yet
-SET-149	blocked	F1-skeleton	Nothing writes or reads these playlists yet, so deleting them can't be tried. Done: the README table
 SET-150	built	F1-skeleton	f1/9-ack.png: About > Acknowledgements names Feishin and pychromecast, none of their code used; README Credits says the same
 SET-150	checked	check-F1	Installed Flatpak, About > Acknowledgements, at 360 px: Feishin by jeffvli and pychromecast by Paulus Schoutsen, under 'Learned from, with none of their code used'. README's Credits names both and says the same
 SET-151	blocked	F1-skeleton	CI has never run: there's no remote (DECISIONS #1). Done: .github/workflows/check.yml, actions pinned by hash; scripts/hooks/pre-push stopped a failing test when run directly; scripts/check.sh includes tools/i18n/check.sh, not tried here with a translation missing
@@ -102,7 +99,6 @@ LIB-049	built	B34-playlists	library.playlists() feeds lists, search and edit/pic
 LIB-051	built	D3-wrapped	Past years and the drawn covers seen
 LIB-055	built	A1-library	By who's in use, checked as each answer lands, rather than a counter. library/tests.rs nothing_of_the_last_persons_is_left: a page, loves and artists still on their way at the switch
 LIB-062	built	A1-library	core star.rs newest_first_across_both_time_formats (StarTest); library/tests.rs stars
-LIB-063	blocked	A1-library	The button is A5's. Done: library.can_star_playlists; library/tests.rs a_server_that_isnt_navidrome_cant_star_playlists
 LIB-064	built	B34-playlists	library/tests.rs built_in_playlists; stock_source.rs tests; core stock.rs
 LIB-051	built	D3-wrapped	Past years and the drawn covers seen
 LIB-053	built	B6-kids	engine kids/tests.rs and library/tests.rs; driver on nd.py: as kid and guest on Home, Library, Search, a playlist and the queue. The logins are open now
@@ -429,9 +425,6 @@ LIB-186	built	A5-pages	driver on nd.py as alice: rows, current one in accent wit
 LIB-187	built	B6-kids	As ACC-111 and ACC-124
 LIB-190	built	B6-reports	driver on nd.py: the submenu in a playlist's and the queue's song menus, reporting and undoing; same entries in every song menu. GTK's menus have no icons
 LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
-LIB-192	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-193	blocked	A5-pages	Waiting for B3 (playlist editing)
-LIB-194	blocked	A5-pages	Waiting for B3 (playlist editing)
 LIB-195	built	B6-kids	As ACC-111 and ACC-124
 LIB-191	built	A5-pages	driver on nd.py as alice: Added to queue, and Next then played it
 LIB-192	built	B34-playlists	edit/picker.rs, edit/mod.rs add; driven
@@ -552,7 +545,6 @@ ACC-005	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_k
 ACC-006	built	B2-downloads	downloads compared through Theirs::downloads; a second address not driven
 ACC-007	built	B2-downloads	folders.rs, music/<pool>/; a second server not driven
 ACC-009	built	D3-wrapped	engine wrapped tests: a guest makes nothing, only the user's own is touched
-ACC-010	blocked	B2-downloads	Waiting for B3 (edits). Done: a client per login, a pass and its downloads bound to theirs
 ACC-010	built	B34-playlists	editor/tests.rs: edits stay with the account that made them; passes and downloads too
 ACC-033	built	C1-connect	driver: Connect's key and the login both gone after signing out; the rest by B2 and B7, driven
 LIB-042	built	B6-kids	kids.rs Follow::playlists: a pass for a kid, a refresh for clean mode; driver on nd.py: as SYN-075
@@ -580,7 +572,6 @@ SET-038	built	B2-downloads	driven with a metered network
 SET-080	built	B2-downloads	Replaced: GNOME asks nothing
 SET-081	built	A2-accounts	certificate offer and link wait for any open question and each other, as the one about deleting does
 SET-084	built	B2-downloads	seen: Home at once with the server refusing
-SET-086	blocked	C1-connect	Waiting for C5 (shared queues). Done: discovery and live events stop, music, sync and downloads go on
 SET-098	built	B2-downloads	Covers::set_saved: beside downloads first; driven offline
 SET-101	built	D3-wrapped	Wrapped! follows whose it is: engine and core wrapped tests
 SET-102	built	B2-downloads	a burst is one ask, and passes follow it; engine tests.rs everything_changed
@@ -632,10 +623,6 @@ SYN-055	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_em
 SYN-056	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
 SYN-057	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
 SYN-058	built	B2-downloads	downloads/tests.rs loved_songs_come_and_go_and_one_empty_answer_changes_nothing
-SYN-059	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
-SYN-060	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
-SYN-061	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
-SYN-062	blocked	B2-downloads	Waiting for B4 (Built::stock gives an error, so nothing is deleted). Rule done: core::sync tests
 SYN-063	built	B6-kids	core::sync tests; built-in lists downloaded from a kid's approved songs, downloads/passes.rs. Not tried with a kid's
 SYN-059	built	B34-playlists	passes.rs Built::stock; core::sync tests
 SYN-060	built	B34-playlists	passes.rs Built::stock; core::sync tests
@@ -646,7 +633,6 @@ SYN-065	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_k
 SYN-066	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-067	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-068	built	D3-wrapped	makes Wrapped! after sync: engine wrapped tests, and seen on nd.py
-SYN-079	blocked	B2-downloads	Waiting for A2 (certificates), which asks with bus.sync(SyncAsk::All)
 SYN-079	built	A2-accounts	a change of certificate calls bus.sync(SyncAsk::All); client_cert/tests.rs
 SYN-080	built	B2-downloads	library.rs refresh asks for a pass; not pressed
 SYN-081	built	B2-downloads	Dropped: no such permission on Linux
@@ -721,7 +707,6 @@ SYN-182	built	B2-downloads	driven: a row opened its playlist, its switch removed
 SYN-183	built	B2-downloads	driven: a row opened its playlist, its switch removed the files
 SYN-184	built	B2-downloads	driven with two accounts
 SYN-185	built	B6-kids	As ACC-122
-SYN-186	blocked	B2-downloads	Waiting for C5 (shared queues)
 SYN-187	built	B2-downloads	Replaced: Flatpak updates it
 SYN-188	built	B2-downloads	Dropped: nothing freezes it
 SYN-189	built	B2-downloads	DECISIONS 20: driven, the dialog counted 2 and they were deleted; plays too
@@ -878,7 +863,6 @@ ACC-106	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_th
 ACC-119	built	B6-kids	engine kids/tests.rs what_isnt_approved_any_more_leaves_the_queue_and_comes_back; driver on nd.py: un-approved in the server while it was on: gone and moved on, back when approved
 ACC-107	built	B6-kids	engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved (mf, pl, ar); core kids tests and vectors; media controls, search and pictures all ask library.cover. The Cast relay: ACC-110
 ACC-108	built	B6-kids	engine kids/tests.rs only_approved_songs_are_kept_on_disk: 2 of 5, nothing changes when a list fails, un-approving deletes, approving fetches
-ACC-109	blocked	C2-connect	Waiting for C5 (joining). Done: a kid's music on another device, sent only what's approved (kids/tests.rs)
 ACC-110	built	D1-cast	engine connect/cast_tests.rs a_kids_speaker_has_only_whats_approved: 404 for the song, and for a kid's cover
 ACC-111	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
 ACC-113	built	B6-kids	driver on nd.py: Morning Mix as the kid: 2 approved, one greyed with a padlock and no cover, its own picture shown and Björn's Party without; engine kids/tests.rs a_kid_has_what_their_own_grown_up_approved
@@ -1178,8 +1162,6 @@ SMT-133	checked	check-files	Drive: a folder made from Move to folder, then share
 SMT-139	checked	check-files	Drive: a folder made from Move to folder, then shared: its playlist too. Stopping sharing not tried
 SMT-140	checked	check-files	Drive: folder deleted, server gone before the names, kill -9: all five playlists kept, renamed at the next start
 SMT-141	checked	check-files	Drive: the only one in a shared folder deleted: folder went, Undo brought both. If another device had added one, the folder stays, but Undo makes a second folder beside it
-SYN-160	blocked	check-files	fixed in 3e29687, to be checked again. Was: Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
-SYN-160	blocked	check-files	Drive: right with a keyring. Without one (login in the plain file), after a restart alice's play waited while Björn was in use, through three syncs and the pass for everybody: accounts/mod.rs who_quietly wants Keyring::Open
 CON-001	built	C1-connect	engine connect/tests.rs: a v4 uuid in Device prefs, never lists itself; gone if the folder is copied elsewhere
 CON-002	built	C1-connect	the host name (no hostname1 permission); cut to 60 for the advert, whole in Hello; core tests, driver
 CON-003	built	C1-connect	advertises computer; sign_in::icon, unknown is a phone; core vectors
@@ -1205,8 +1187,6 @@ CON-021	built	C1-connect	engine connect/tests.rs: own device, wrong account
 CON-022	built	C1-connect	engine connect/tests.rs and driver: same code both sides
 CON-023	built	C1-connect	engine connect/tests.rs who_may_play_here; shared queues are refused until C5
 CON-023	checked	check-connect	Same: signed in, a stranger's handshake is refused; another account and an old password hung up; signed out, the own-account one says "signed in or out"
-CON-024	blocked	C1-connect	Waiting for D4 (Bluetooth). Done: the handshake in core; wire.rs is TCP only
-CON-025	blocked	C1-connect	Waiting for C5 (shared queues). Done: Handshake::dial_share, connect.around() and public_key()
 CON-026	built	C1-connect	core Hello tests; sign_in checks KIDS, the prompt SIGN_IN_PROMPT. SESSION is for C2 to check
 CON-027	built	C1-connect	core messages vectors and fuzz
 CON-028	built	C1-connect	engine connect/tests.rs and synced: tell_mine sends each settings change, taken only over the own-account line. Android's Own note is C4's
@@ -1242,8 +1222,6 @@ CON-086	built	C1-connect	driver: hue:140.0 is green, unknown is system colours a
 CON-087	built	C1-connect	decision 10, driver: a notification with the window closed, which opens it
 CON-088	built	C1-connect	Engine::play refuses while visited; Stage::Visitor has no win. actions but playing and the queue
 CON-089	built	C1-connect	driver: now playing and plays go to nd.py as the sender; private in scrobbles, read
-CON-090	blocked	C1-connect	Waiting for C5 (joining). Done: refresh_of runs when kidOf is set, engine connect/tests.rs
-CON-091	blocked	C4-queue	Waiting for C5 (joining). Done: an open visit is never one queue (engine connect/own_tests.rs)
 CON-092	built	C1-connect	the new login is pinged through its own client at the start; engine connect/tests.rs
 CON-093	built	C1-connect	5 s, 130 s, then keepalive; not waited out
 CON-094	built	C1-connect	decision 2: it listens for as long as the engine runs, which Run in background keeps with no window. Login start not tried here
@@ -1377,11 +1355,8 @@ SHR-012	built	C3-listening	engine tests/sound/listening.rs, core::listening; dri
 SHR-013	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
 SHR-014	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
 SHR-015	built	C3-listening	engine tests/sound/listening.rs, core::listening; driver on nd.py: the list on the real Navidrome read back as it played
-SHR-003	blocked	C3-listening	Jobs C4 and C5 (one queue, shared queues). Done: Listening now is asked first, and only while it shows
 SHR-004	built	C3-listening	engine tests/sound/listening.rs; driver: Björn comes and goes within 4 s of starting and stopping
 SHR-026	built	C3-listening	engine tests/sound/listening.rs; driver: Björn comes and goes within 4 s of starting and stopping
-SHR-005	blocked	C3-listening	Job C5 (and C4): both are only for a queue that can be joined or followed off screen. live.keep() is ready
-SHR-006	blocked	C3-listening	Job C5 (and C4): both are only for a queue that can be joined or followed off screen. live.keep() is ready
 SHR-016	built	C3-listening	driver: server refused and network off: the row goes; back: it's there and what plays is told
 SHR-027	built	C3-listening	driver: server refused and network off: the row goes; back: it's there and what plays is told
 SHR-017	built	C3-listening	engine tests/sound/listening.rs; driver: getNowPlaying has the song after the list, and nothing once private
@@ -1391,7 +1366,6 @@ SHR-019	checked	recheck3	Again, on nd.py. The guest plays: no list, nothing in g
 SHR-020	built	D1-cast	engine tests/sound/listening.rs on_a_speaker_its_told_by_this_computer_and_through_what; connect/share_tests/casting.rs they_stay_in_it_with_the_computer_that_casts: one entry for the host, through the speaker, and stopped for whoever's in the queue
 SHR-020	checked	recheck2	Driver: on a Cast device this one tells it, with the TV's kind and name, and nothing with private listening on; on another Seiðr that one does and this one says stopped (once, in 7, its old entry was put back by the other's write: SHR-062)
 SHR-021	built	C3-listening	core sound/outputs.rs tests; the engine tells of a change by itself. Not tried with real headphones
-SHR-022	blocked	C3-listening	Job C5: j stays 0 until a queue here can be joined, or others' Ask to join would go unanswered. Reading it is done
 SHR-023	built	C3-listening	driver: SIGTERM mid-song: stopped on the server and getNowPlaying empty within 2 s
 SHR-024	built	C3-listening	engine tests/sound/listening.rs; driver: going private deletes the list and empties getNowPlaying, turning it off puts both back
 SHR-025	built	C3-listening	engine tests/sound/listening.rs; driver: going private deletes the list and empties getNowPlaying, turning it off puts both back
@@ -1403,8 +1377,6 @@ SHR-031	built	C3-listening	engine tests/sound/listening.rs, core::listening with
 SHR-032	built	C3-listening	engine tests/sound/listening.rs, core::listening with Android's tests
 SHR-033	built	C3-listening	driver as the kid: an approved song whole, another "Waiting for approval", greyed, with a padlock; engine tests/sound/listening.rs
 SHR-034	built	C3-listening	driver: between Playlists and Starred, there only while somebody listens; what's scrolled to stays put when it comes and goes. Somebody to join: SHR-035
-SHR-035	blocked	C3-listening	Jobs C5 (joining) and D4 (Bluetooth). The row's title is shelf::around in listening/row.rs
-SHR-036	blocked	C3-listening	Jobs C5 (joining) and D4 (Bluetooth). The row's title is shelf::around in listening/row.rs
 SHR-037	built	C3-listening	core::listening::cards with Android's tests; driver: two of Björn's devices, one card
 SHR-038	built	C3-listening	core::listening::cards with Android's tests; driver: two of Björn's devices, one card
 SHR-039	built	C3-listening	driver, 360/800/1280, light and dark, 100/200 %: pictures. A private playlist's name and cover don't show
@@ -1421,18 +1393,14 @@ SHR-050	built	C3-listening	driver, 1280 light and 360 dark at 200 %, German; app
 SHR-051	built	C3-listening	driver, 1280 light and 360 dark at 200 %, German; app listening/details.rs test. A click on the playlist closes it and opens the page
 SHR-052	built	C3-listening	driver, 1280 light and 360 dark at 200 %, German; app listening/details.rs test. A click on the playlist closes it and opens the page
 SHR-053	built	C3-listening	driver, 1280 light and 360 dark at 200 %, German; app listening/details.rs test. A click on the playlist closes it and opens the page
-SHR-054	blocked	C3-listening	Job C5 (joining), and D4 for Bluetooth
-SHR-055	blocked	C3-listening	Job C5 (joining), and D4 for Bluetooth
 SHR-056	built	C3-listening	driver: Björn's picture and the others' initials in their colours, on cards, rows and in the details. Requests and queue rows come with C5
 SHR-057	built	C3-listening	driver: Turn on / Turn off in Now Playing's menu, not for the kid; engine tests/sound/listening.rs
 SHR-057	checked	recheck2	Driver: on over a restart, and playing then tells nobody (no scrobble submission=false, no reportPlayback, no list)
 SHR-058	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
 SHR-059	built	C3-listening	driver: the pill under Playing from; a click opens the queue
 SHR-060	built	C3-listening	driver, 1280 light and 360 dark at 200 %: the banner, and its Turn off
-SHR-061	blocked	C3-listening	Job C5 (shared queues): follow engine.listening.private()
 CON-029	built	C2-connect	driver: Now Playing's button row, accent while elsewhere; off with nothing queued. Off in someone's queue is C5's
 CON-030	built	C2-connect	driver: the pill opens Play on
-CON-032	blocked	C2-connect	Waiting for C5: there's no Listening together dialog yet
 CON-033	built	C2-connect	play_on.rs keeps the active one; read
 CON-034	built	C2-connect	driver: spinner, the other rows do nothing, closes once it plays
 CON-035	built	C2-connect	driver: "Couldn't reach laptop" in red on the row; a toast if the dialog's closed, read
@@ -1471,10 +1439,7 @@ CON-059	checked	check-connect	Sender killed with kill -9 while a pretend TV play
 CON-060	built	C2-connect	engine connect/away_tests.rs; driver: Disconnect there, queue paused here, toast seen
 CON-061	built	C2-connect	engine connect/away_tests.rs; with the line down it redials once, so the Release isn't lost (CON-165)
 CON-061	checked	check-connect	Signed out with the music on a pretend TV: it was sent Release, and the picker came
-CON-062	blocked	C2-connect	Waiting for C5: it calls connect.put_away() before joining. Done: put_away
 CON-063	built	C2-connect	engine connect/away_tests.rs; mind_the_line sends it as it changes
-CON-064	blocked	C2-connect	Waiting for C5: answering who asks. Done: members kept in Link, nobody moved to one that can't be joined
-CON-065	blocked	C2-connect	Waiting for C5: there's nobody in a queue yet. Done: members go device to device and the old one is told where
 CON-157	built	C2-connect	the timer pauses engine.queue's player; engine remote.rs tests
 CON-158	blocked	C2-connect	No visualiser yet: its button isn't there. Done: Player says a remote one isn't heard here
 CON-159	built	C2-connect	C1's: engine connect/tests.rs its owner's queue is back, paused, through the picker
@@ -1511,11 +1476,8 @@ SHR-178	built	C4-queue	engine connect/own_tests.rs a_copy_is_played_from_a_devic
 SHR-179	built	C4-queue	engine connect/own_tests.rs another_persons_is_never_shown
 SHR-180	built	C4-queue	engine connect/own_tests.rs a_guests_music_that_anyone_may_join_is_nobodys_queue; someone else's shared queue is C5's
 SHR-181	built	C4-queue	engine connect/own_tests.rs sent_to_a_third_it_answers_and_is_shown_by_both; on_a_speaker_the_device_that_sent_it_still_answers
-SHR-182	blocked	C4-queue	Waiting for C5: nobody can be in a queue yet, so Hold.members is empty
 SHR-183	built	C4-queue	dropped here (needs a car); notes from phones that copy are read like any other, core vectors
 SHR-184	built	C4-queue	driver: the slider and MPRIS are the other device's, the keys the computer's own
-SHR-185	blocked	C4-queue	Waiting for C5 (people in the queue)
-SHR-186	blocked	C4-queue	Waiting for C5 (people in the queue)
 SHR-187	built	C4-queue	Own::stand_back, remembered; core own.rs. Read, not seen
 SHR-188	built	C4-queue	Own::at; the question closes when it stops following, read. The picker not tried
 SHR-189	built	C4-queue	engine connect/own_tests.rs it_comes_here… stays; not tried on a slow stream
@@ -1786,7 +1748,6 @@ SHR-182	built	C5-together	engine connect/share_tests.rs they_come_along_to_anoth
 SHR-185	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: whoever plays is asked. Casting is D1's
 SHR-186	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue_it_is, his_own_queue_is_there_after...; Closing Bluetooth is D4's
 LIB-232	blocked	C5-together	Waiting for an LMS to try. Done: the rest; an empty comment is no note, so nobody's found to join there
-SHR-036	blocked	C5-together	Job D4 (Bluetooth): nobody's found by it yet. together::button(true) is the button
 WRP-001	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-002	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-003	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
@@ -2365,7 +2326,6 @@ WRP-126	checked	final-e1	two bare lists of alice's made on the server, 2014 and 
 WRP-128	checked	final-e1	the first of two uploads answered 500: the second still arrived, nothing shown to the user, the drawn covers stayed
 PLY-042	checked	final-e1	Dimma, then Näcken from the menu and dragged onto the player bar: at the end of Next in queue in that order, "Added to queue" each time; a new account with an empty queue: Näcken shown, paused at 0:00. Whose it is in a shared queue: seen with PLY-149
 PLY-043	checked	final-e1	as a child: an approved song says "Added to queue"; one waiting for approval has no menu, can't be dragged there, and says nothing. Only one song at a time can be added in the app, as on Android; counts of several by the engine's test
-VIS-085	blocked	final-e1	fixed in 33389b3, to be checked again. Was: the playlist's own picture is right, but the kids' part can't work: crates/app/src/visualiser/view.rs:394 passes kids.own(), which is none for a child and a grown-up's own lists otherwise, so a child's queue isn't held to their rules and a parent's is. From the code: the same call seen going wrong in WRP-012 and WRP-108
 SHR-166	checked	final-e2	Main built, three sessions: A sends to B (signed out), C (alice) plays its own 1, 5, 6 and 14 s later, once with B minimised: B silent within 0.5 s of Play here each time, C heard
 SHR-062	checked	final-e2	Main built, seen as Björn: playing, network cut, private listening on, quit, network back (entry still there), started again: list and getNowPlaying empty 0.4 s later. Sent to another device: recheck3 did that
 SHR-058	checked	final-e2	Two devices of alice: private on at one, the pill on both; a click on it opens the queue with the banner; Turn off there: pill gone on both, her song on Björn's Home again within 2 s
