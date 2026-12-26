@@ -175,12 +175,11 @@ pub fn share_button(view: &CardView, say: impl Fn(&str) + 'static, done: impl Fn
         action.connect_activate(move |_, _| {
             let (Some(button), Some(view)) = (button.upgrade(), view.upgrade()) else { return };
             let Some(card) = view.card().filter(|_| !busy.replace(true)) else { return };
-            button.set_sensitive(false);
+            // It stays as it is, or it would lose the keyboard: `busy` is enough.
             let (say, done, busy) = (say.clone(), done.clone(), busy.clone());
             glib::spawn_future_local(async move {
                 let went = if saves { save(&button, &card).await } else { copy(&button, &card).await };
                 busy.set(false);
-                button.set_sensitive(true);
                 match went {
                     Ok(true) => {
                         // First: what's said shows over whatever's in front then.

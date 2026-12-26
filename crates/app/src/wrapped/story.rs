@@ -295,6 +295,8 @@ pub fn open(window: &Window, wrapped: &Wrapped, playlist: &Playlist) {
     story.listen();
     story.fetch(songs);
     window.set_sheet(Layer::Story, &view, &story.canvas);
+    // What's said shows over the card, not over Share and Done. After the sheet's own, which would come first.
+    story.summary.prepend(&window.toasts().over(&story.card));
     story.turn(0);
     story.canvas.imp().from.set(None);
     OPEN.set(Some(story.clone()));
@@ -399,7 +401,6 @@ impl Story {
         buttons.append(&share);
         buttons.append(&done);
         self.share.set(share).ok();
-        self.summary.append(&self.card);
         self.summary.append(&buttons);
         self.summary.add_css_class("story-summary");
 
