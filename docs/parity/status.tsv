@@ -378,7 +378,6 @@ LIB-121	built	A5-pages	driver on nd.py as alice: server refused and offline: the
 LIB-122	built	B6-kids	As ACC-116
 LIB-123	built	A5-pages	driver on nd.py as alice: a playlist made on the server came without F5; one just played moved to the front
 LIB-124	built	A5-pages	shelf.rs keeps a row at its start (items_changed); the playlist just played was there first. Late rows not timed
-LIB-125	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
 LIB-126	built	A5-pages	driver on nd.py as alice: seen at 100, 150 and 200 % text; 30 songs, by Björn · 25 songs
 LIB-129	built	A5-pages	driver on nd.py as alice: Shared shows for alice, with Björn's Party on Home; the guest waits for B6's login
 LIB-130	built	A5-pages	driver on nd.py as alice: list and grid, remembered; a new order starts at the top
@@ -2671,7 +2670,7 @@ LIB-085	checked	final-e3	debug build, alice: wide: Settings and Switch account a
 LIB-086	checked	final-e3	debug build, alice: wide: Settings and Switch account at the foot of the side bar; at 360 px the picture is in Library's and Home's header, Settings in the main menu; Library and Home scrolled to the end, their last rows clear of the bars. No dot for updates: Flatpak's business. Library's title is cut to 'Lib…' at 360 px with three window buttons
 LIB-087	checked	final-e3	debug build, alice: wide: Settings and Switch account at the foot of the side bar; at 360 px the picture is in Library's and Home's header, Settings in the main menu; Library and Home scrolled to the end, their last rows clear of the bars. No dot for updates: Flatpak's business. Library's title is cut to 'Lib…' at 360 px with three window buttons
 ACC-035	blocked	final-e3	Text box focused on Log in, window narrowed or widened past the change of layout (1280 to 560): the text stays but focus goes to the main menu's button, so what's typed next is lost. The two layouts themselves are right. accounts/login.rs
-ACC-042	blocked	final-e3	Right with nobody signed in. Opened by Add account while others are signed in here, there's no 'Signed in on another device?' and no Ready to play, still so after 6 s: this device can't be found then, so another can't sign it in. Android has both. engine/src/connect/mod.rs:509: open leaves out the log-in page
+ACC-042	blocked	final-e3	Right with nobody signed in. Opened by Add account while others are signed in here and Let anyone play here is off, as it is at first, there's no 'Signed in on another device?' and no Ready to play, still so after 6 s: this device can't be found then, so another can't sign it in. Android has both. engine/src/connect/mod.rs:509: open leaves out the log-in page
 ACC-031	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
 ACC-033	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
 LIB-048	checked	final-e3	debug build, second session: Sign out alice? named the guest and the downloads; after it kids, queues, responses, avatars and music were empty, only this device's own key was left in the secrets, and no connection to the server
@@ -2819,3 +2818,14 @@ LIB-180	checked	final-e3	Edit rules only on alice's own smart playlists; facts b
 LIB-151	checked	final-e3	In the menus of songs, albums, playlists and the four built-in ones, not of Wrapped!; the card opens with heart, cover or mosaic. Also on a plain folder, which is SMT-135
 LIB-120	checked	final-e3	The banner on Björn's Home until the story had been opened there, none on alice's; Past years a row of its own at the end, as in WRP-015
 LIB-051	checked	final-e3	This year's among the playlists as Wrapped! 2026, past years only in Home's Past years, nobody else's anywhere; 31 January: core tests, the clock can't be set in the driver
+LIB-125	blocked	final-e3	Two title lines aren't reserved: a shelf whose names all fit one line has cards 210 px tall, and 228 once one with a two-line name is there. As Björn on Home, make a playlist 'A Very Long Playlist Name That Needs Two Lines Here' from elsewhere: Playlists grows and all below it moves down (Starred from y 340 to 353). app/src/widgets/card.rs:64 says it's always two lines high, but lines(2) is only the most
+ACC-040	checked	final-e3	A made-up server refusing with code 41 and listing apiKeyAuthentication: the line about API keys under the error; with code 50: not there. A real one: not tried
+ACC-059	checked	final-e3	Photos, and the first letter bold on the account's colour (alice on server two, boss), round, on the picker, the switch button, Settings and Listening now; the name is what a screen reader gets
+ACC-077	checked	final-e3	Engine test the_server_that_asks_is_shown_it_and_nobody_else, run; in the app only my proxy was ever shown it
+LIB-098	checked	final-e3	Tab on Home, Library, an album's coloured page and Now Playing: a ring in the page's accent round cards, covers, rows and buttons, light and dark
+LIB-183	checked	final-e3	Rows: cover or number, title, artist and album, download mark, length never cut, menu; the playing song in the page's accent with bars in place of its number, also paused
+LIB-184	checked	final-e3	Rows: cover or number, title, artist and album, download mark, length never cut, menu; the playing song in the page's accent with bars in place of its number, also paused
+LIB-196	checked	final-e3	No Picture: a note on grey; artists without: a person; covers 0.7 s late faded in over that. The 200 ms: read
+LIB-200	checked	final-e3	Mosaics of the first four different covers on playlists' pages and cards; with three covers the page shows the first alone, a card the server's own picture
+LIB-225	checked	final-e3	Focus and hover round cards, rows and the album's cover: the art's corners sit evenly inside the highlight's, 12 px less the padding as decided
+LIB-229	checked	final-e3	The visualiser's own test with the real library, run (it_draws_passes_over_what_wont_load_and_keeps_what_its_told); seen moving on by itself in the VIS rows. Frame rate on real hardware: Luke
