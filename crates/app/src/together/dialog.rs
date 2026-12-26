@@ -79,8 +79,8 @@ struct Page {
     shown: RefCell<Option<Shows>>,
     rows: RefCell<Vec<(String, adw::ActionRow)>>,
     faces: RefCell<Vec<People>>,
-    /// Whose row is about to get the keyboard back.
-    focus: RefCell<Option<String>>,
+    /// Whose row is about to get the keyboard back, and which it was from the top.
+    focus: RefCell<Option<(usize, String)>>,
     /// Opened to ask: once let in it's done, rather than turning into a way out under their finger.
     asks: bool,
     following: RefCell<Vec<Held>>,
@@ -161,8 +161,14 @@ impl Page {
         if self.shown.borrow().as_ref() == Some(&now) {
             return;
         }
-        let had =
-            self.rows.borrow().iter().find(|(_, r)| r.focus_child().is_some() || r.has_focus()).map(|(k, _)| k.clone());
+        let has = |(_, (_, row)): &(usize, &(String, adw::ActionRow))| row.focus_child().is_some() || row.has_focus();
+        let had = self.rows.borrow().iter().enumerate().find(has).map(|(at, (key, _))| (at, key.clone()));
+        if had.is_some()
+            && let Some(root) = dialog.root()
+        {
+            // Let go of before the row goes: otherwise the window looks for somewhere to put it, and may do that last.
+            root.set_focus(None::<&gtk::Widget>);
+        }
         let had = had.or_else(|| self.focus.take());
         while let Some(old) = self.body.first_child() {
             self.body.remove(&old);
@@ -194,15 +200,20 @@ impl Page {
         self.shown.replace(Some(now));
         (self.fit)();
         // The window doesn't take it for a row that's only just been put there.
-        if let Some(key) = had {
-            self.focus.replace(Some(key));
+        if had.is_some() {
+            self.focus.replace(had);
             let page = Rc::downgrade(self);
             glib::idle_add_local_once(move || {
                 let Some(page) = page.upgrade() else { return };
-                let Some(key) = page.focus.take() else { return };
-                if let Some((_, row)) = page.rows.borrow().iter().find(|(k, _)| *k == key) {
-                    row.grab_focus();
-                }
+                let Some((at, key)) = page.focus.take() else { return };
+                let rows = page.rows.borrow();
+                // Gone, it's the one in its place, or else the dialog's: Enter and Escape are to do something.
+                let row = rows.iter().find(|(k, _)| *k == key).or(rows.get(at)).or(rows.last());
+                match (row, page.dialog.upgrade()) {
+                    (Some((_, row)), _) => row.grab_focus(),
+                    (None, Some(dialog)) => dialog.child_focus(gtk::DirectionType::TabForward),
+                    (None, None) => false,
+                };
             });
         }
     }
