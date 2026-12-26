@@ -114,6 +114,7 @@ something that outlives it) has to hold it weakly.
   table in `shortcuts.rs`, which also makes the shortcuts window. Space plays unless you're typing or on a button.
 - **Text up to 200 %:** breakpoints in `sp`, widths of text in CSS `em`, no fixed heights, and nothing cut that could wrap. Titles
   ellipsize. At 360 px and 200 % it must still fit: libadwaita logs "exceeds" when it doesn't.
+  `widgets::let_wrap` lets a button's words take two lines, and `page.title_gives_way()` puts a title under a crowded header.
 - **Animations off:** use libadwaita's animations, which obey the setting. Nothing moves for ever, and nothing moves while unmapped.
 - **Colours** only from libadwaita's variables (`var(--accent-color)`). Look in light, dark and high contrast.
 - **Corners** 12 px on a card or highlight; what's inside it, 12 minus the padding.

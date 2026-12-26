@@ -3307,3 +3307,9 @@ ACC-044	built	final-e3b	Fixed since the final check
 ACC-044	checked	final-e3b	The kid in use signed in again by password: still 8 approved, Search finds The Counting Frog
 SHR-069	built	final-e3b	Fixed since the final check
 SHR-069	checked	final-e3b	Listen together by keyboard: Enter asked and took back four times, the row kept the keyboard, Escape closed; the other quitting: the row went, There's nobody to join, Escape closed
+LIB-125	blocked	fix-9	fixed in f21c4da, to be checked again: the spare line is under both title and subtitle. Every shelf on Home measured 230 px, with one-line, two-line, Chinese and artists' names
+LIB-087	blocked	fix-9	fixed in f720233, to be checked again: at 360 px and 200 % German, Hungarian and Polish needed 392, 445 and 368 px, and English cut Library's title. Measured on Home, Search and Library in all 25 languages: none needs more than 360. Dialogs weren't measured
+PLY-061	blocked	fix-9	fixed in 516781b, to be checked again: an older queue hidden whole doesn't come back into a later one. Only by tests so far
+PLY-062	blocked	fix-9	fixed in 516781b, to be checked again: hidden songs come back in exactly the old order, whatever order they were hidden and put right in. Only by tests so far
+SYN-006	blocked	fix-9	fixed in 4bf5c03, to be checked again: Download off and on again while a sync fetches the rest keeps the files. Only by tests so far
+SYN-190	blocked	fix-9	fixed in 4bf5c03, to be checked again: a sync between their own change to a folder and Navidrome's late update doesn't ask about it. Only by tests so far
