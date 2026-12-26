@@ -66,6 +66,7 @@ async fn two() -> (TempDir, Server, Lists, Near, Near, crate::sharing::Looks) {
     assert!(play(&a, "xyz"));
     until("plays", || sounds(&a) && sounds(&b)).await;
     a.sharing.let_near(true);
+    b.sharing.let_near(true);
     let looks = b.sharing.look_near(true);
     until("found", || found(&b) == ["ann"]).await;
     (dir, server, lists, a, b, looks)
@@ -189,10 +190,13 @@ async fn only_somebody_else_on_the_same_server_is_told_whose_it_is() {
     let (elsewhere, _) = with_a_mix("other").await;
     let cat = near(dir.path(), 3, "c", &elsewhere.url(), "cat").await;
     let anns = near(dir.path(), 4, "d", &server.url(), "ann").await;
+    cat.sharing.let_near(true);
+    anns.sharing.let_near(true);
     let _looks = (cat.sharing.look_near(true), anns.sharing.look_near(true));
     until("they look", || cat.air.looks() && anns.air.looks()).await;
     tokio::time::sleep(Duration::from_millis(600)).await;
-    assert!(found(&cat).is_empty() && found(&anns).is_empty());
+    // Bob's hers to find, and not herself.
+    assert_eq!((found(&cat), found(&anns)), (vec![], vec!["bob".to_owned()]));
     assert_eq!(found(&b), ["ann"]);
 
     // The name of a visit can be read on the server. It's no way in without its key.
@@ -200,6 +204,7 @@ async fn only_somebody_else_on_the_same_server_is_told_whose_it_is() {
     until("a line", || a.sharing.lines() == 1 && b.sharing.lines() == 1).await;
     let session = rooms(&lists)[0].members[0].session.clone();
     let dan = near(dir.path(), 5, "e", &server.url(), "dan").await;
+    dan.sharing.let_near(true);
     let _looks2 = dan.sharing.look_near(true);
     until("found", || found(&dan) == ["ann"]).await;
     let ask = Ask { session, to_device: a.connect.id().into(), ..Ask::default() };
@@ -230,6 +235,49 @@ async fn nothings_advertised_before_somebody_says_so() {
     // Quitting stops it, and so does another account.
     a.sign_in(&server.url(), "cat").await;
     until("hers has gone", || a.air.adverts().is_empty()).await;
+}
+
+// SHR-159, SHR-146, SHR-147
+#[tokio::test(flavor = "multi_thread")]
+async fn nobodys_looked_for_or_called_before_somebody_says_so() {
+    let (_dir, server, _lists, a, b, looks) = two().await;
+    drop(looks);
+    until("not looked for", || !b.air.looks() && found(&b).is_empty()).await;
+    let dir = tempfile::tempdir().expect("folder");
+    let c = near(dir.path(), 9, "c", &server.url(), "cat").await;
+    let _looks = c.sharing.look_near(true);
+    let quiet = || tokio::time::sleep(Duration::from_millis(400));
+    quiet().await;
+    assert_eq!((c.air.asked(), c.sharing.lets_near().borrow().is_none()), (0, true));
+    c.sharing.let_near(false);
+    quiet().await;
+    assert_eq!(c.air.asked(), 0);
+    c.sharing.let_near(true);
+    until("looks", || c.air.looks()).await;
+
+    // Turned off again, whoever had been found is forgotten at once.
+    let _looks2 = b.sharing.look_near(true);
+    until("found", || found(&b) == ["ann"]).await;
+    b.sharing.let_near(false);
+    assert!(found(&b).is_empty());
+    until("no more looking", || !b.air.looks()).await;
+    let before = b.air.asked();
+    quiet().await;
+    assert_eq!((b.air.asked(), found(&b)), (before, vec![]));
+
+    // Nor for the host of the queue it's in, when the line goes.
+    b.sharing.let_near(true);
+    until("found", || found(&b) == ["ann"]).await;
+    let_in(&a, &b).await;
+    until("a line", || a.sharing.lines() == 1 && b.sharing.lines() == 1).await;
+    b.sharing.let_near(false);
+    until("no more looking", || !b.air.looks()).await;
+    let before = b.air.asked();
+    a.sharing.cut();
+    b.sharing.cut();
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    assert_eq!((b.air.asked(), a.sharing.lines()), (before, 0));
+    assert!(b.sharing.joined().borrow().is_some());
 }
 
 /// Somebody who's only near isn't anybody to a device with no Bluetooth.

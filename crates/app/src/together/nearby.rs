@@ -1,4 +1,4 @@
-//! People near over Bluetooth, on Home, and whether they may find this computer's queue.
+//! People near over Bluetooth, on Home, and whether they may be looked for and find this computer's queue.
 
 use std::{
     cell::{Cell, RefCell},
@@ -6,7 +6,10 @@ use std::{
 };
 
 use adw::prelude::*;
-use seidr_engine::{bluetooth::Radio, sharing::Looks};
+use seidr_engine::{
+    bluetooth::Radio,
+    sharing::{Looks, Sharing},
+};
 use seidr_i18n::tr;
 
 use super::{opens, watching};
@@ -16,17 +19,14 @@ use crate::{
     window::Window,
 };
 
-/// Asks once whether people near may find this computer's queue, when there's somebody on the server to share it with.
-/// Nothing's advertised before. No is remembered as well, and Listen together has the way back.
+/// Asks once whether people near may be looked for, and find this computer's queue, when there's somebody on the server to
+/// share it with. Bluetooth isn't used before. No is remembered as well, and Listen together and Settings have the way back.
 pub fn ask(window: &Window) {
     let Ok(engine) = backend::engine() else { return };
     let weak = window.downgrade();
     let look = Rc::new(move || {
         let (Some(window), Ok(engine)) = (weak.upgrade(), backend::engine()) else { return };
-        let sharing = &engine.sharing;
-        let wanted = sharing.lets_near().borrow().is_none()
-            && *sharing.bluetooth().borrow() == Radio::On
-            && sharing.others_here();
+        let wanted = is_open(&engine.sharing) && engine.sharing.others_here();
         // Never over something else: there'll be another time.
         if wanted && window.is_mapped() && window.visible_dialog().is_none() {
             put(&window);
@@ -42,7 +42,19 @@ pub fn ask(window: &Window) {
     window.connect_map(move |_| mapped());
 }
 
-fn put(window: &Window) {
+/// Nobody's said yet, and there's Bluetooth to say it about.
+fn is_open(sharing: &Sharing) -> bool {
+    sharing.lets_near().borrow().is_none() && *sharing.bluetooth().borrow() == Radio::On
+}
+
+/// The same over Listen together, which somebody has just opened to find people.
+pub fn ask_over(dialog: &adw::Dialog) {
+    if backend::engine().is_ok_and(|e| is_open(&e.sharing)) {
+        put(dialog);
+    }
+}
+
+fn put(over: &impl IsA<gtk::Widget>) {
     let dialog = adw::AlertDialog::builder()
         .heading(tr!(permission_together_title))
         .body(tr!(share_near_ask))
@@ -56,7 +68,7 @@ fn put(window: &Window) {
             engine.sharing.let_near(said == "yes");
         }
     });
-    dialog.present(Some(window));
+    dialog.present(Some(over));
 }
 
 /// Has people near looked for while `widget` is on screen and the server can't be reached: with it, Listening now has them.

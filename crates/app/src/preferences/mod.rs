@@ -15,6 +15,7 @@ use std::cell::RefCell;
 
 use adw::prelude::*;
 use gtk::glib;
+use seidr_engine::bluetooth::Radio;
 use seidr_i18n::tr;
 
 use crate::{
@@ -184,6 +185,7 @@ fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
             }
         }));
     }
+    near_row(preferences);
     if preferences.state.kind() == Some(Kind::GrownUp) {
         lists::hide_kids(preferences);
     }
@@ -218,6 +220,31 @@ fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
     }
     version.add_prefix(&gtk::Image::from_icon_name("help-about-symbolic"));
     preferences.add(Part::About, &version, Shown::Advanced);
+}
+
+/// Whether people near are looked for, and can find this computer, over Bluetooth. Only on a computer that has it, and not for
+/// the guest, who has no queue to share.
+fn near_row(preferences: &Preferences) {
+    let Ok(engine) = backend::engine() else { return };
+    if preferences.state.kind() == Some(Kind::Guest) || *engine.sharing.bluetooth().borrow() == Radio::None {
+        return;
+    }
+    let row = switch(tr!(settings_near), tr!(share_near_ask), "bluetooth-symbolic");
+    row.set_active(*engine.sharing.lets_near().borrow() == Some(true));
+    row.connect_active_notify(|row| {
+        if let Ok(engine) = backend::engine()
+            && *engine.sharing.lets_near().borrow() != Some(row.is_active())
+        {
+            engine.sharing.let_near(row.is_active());
+        }
+    });
+    preferences.add(Part::Connection, &row, Shown::Always);
+    let weak = row.downgrade();
+    preferences.keep(browse::follow(engine.sharing.lets_near(), move |lets| {
+        if let Some(row) = weak.upgrade() {
+            row.set_active(lets == Some(true));
+        }
+    }));
 }
 
 pub fn dialog(window: &Window) -> adw::PreferencesDialog {

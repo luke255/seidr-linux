@@ -10,6 +10,7 @@ const TAG: &str = "0011223344556677";
 
 fn start(ways: Ways) -> (Arc<Bluetooth>, mpsc::Receiver<Line>, Option<Task<()>>) {
     let (b, calls) = Bluetooth::new(Some(ways), Worker::new(tokio::runtime::Handle::current()), Pace(20));
+    b.allow(true);
     let going = b.start();
     (b, calls, going)
 }
@@ -82,6 +83,29 @@ async fn its_off_or_restarted_and_comes_back_by_itself() {
     until("both again", || !a.adverts().is_empty() && a.looks()).await;
     a.restarts().await;
     until("and again", || !a.adverts().is_empty() && a.looks()).await;
+}
+
+// SHR-159
+#[tokio::test(flavor = "multi_thread")]
+async fn it_does_nothing_until_it_may() {
+    let dir = tempfile::tempdir().expect("folder");
+    let (a, b) = (Pretend::new(dir.path(), A).await, Pretend::new(dir.path(), B).await);
+    let (host_, _calls, _going) = start(a.ways());
+    let (it, _calls2, _going2) = start(b.ways());
+    until("on", || host_.is_on() && it.is_on()).await;
+    host_.host(host(TAG, false));
+    let spot = it.find(TAG).await.expect("found");
+    let _looking = it.look(true);
+    it.host(host(TAG, false));
+    until("both", || b.looks() && !b.adverts().is_empty()).await;
+    it.allow(false);
+    until("neither", || !b.looks() && b.adverts().is_empty()).await;
+    let before = b.asked();
+    assert!(it.find(TAG).await.is_none());
+    assert_eq!(it.dial(&spot).await.err().map(|e| e.kind()), Some(io::ErrorKind::PermissionDenied));
+    assert_eq!(b.asked(), before);
+    it.allow(true);
+    until("both again", || b.looks() && !b.adverts().is_empty()).await;
 }
 
 // SHR-156, SHR-160

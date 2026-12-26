@@ -13,7 +13,7 @@ use seidr_engine::bluetooth::Radio;
 use seidr_engine::sharing::{Joined, Sharing, Someone};
 use seidr_i18n::tr;
 
-use super::face;
+use super::{face, nearby};
 use crate::{
     backend,
     browse::{Held, follow},
@@ -100,6 +100,8 @@ pub fn open(window: &Window) {
     whole.add_top_bar(&adw::HeaderBar::new());
     let dialog = adw::Dialog::builder().title(tr!(share_title)).content_width(400).child(&whole).build();
     let fit = widgets::tall::fits(&dialog, &scroller, &body);
+    // Not to somebody who's here to see who's in, or to leave.
+    let joining = matches!(Shows::now(), Some(Shows::Near { .. }));
     let page = Rc::new(Page {
         dialog: dialog.downgrade(),
         body,
@@ -136,6 +138,9 @@ pub fn open(window: &Window) {
     let kept = Cell::new(Some((page, engine.listening.look(), engine.sharing.show(), engine.sharing.look_near(true))));
     dialog.connect_closed(move |_| drop(kept.take()));
     dialog.present(Some(window));
+    if joining {
+        nearby::ask_over(&dialog);
+    }
 }
 
 impl Page {

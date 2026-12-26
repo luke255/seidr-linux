@@ -385,6 +385,7 @@ impl Sharing {
         });
         sharing.p.connect.shares_with(&sharing);
         sharing.p.own.shares_with(&sharing);
+        sharing.p.bluetooth.allow(sharing.may_be_near());
         sharing
     }
 
@@ -946,7 +947,8 @@ impl Sharing {
         let Some(g) = &i.guest else { return };
         let Some(room) = &g.last else { return };
         let Some(key) = room.key.as_deref().and_then(key_bytes) else { return };
-        let (device, tag) = (room.device.clone(), room.tag.clone().filter(|_| self.p.bluetooth.is_on()));
+        let (device, tag) =
+            (room.device.clone(), room.tag.clone().filter(|_| self.p.bluetooth.is_on() && self.may_be_near()));
         let every = self.p.pace.of(i.near.redial(self.p.status.online()));
         let lately = i.dialled.is_some_and(|at| at.elapsed() < every);
         let here = self.p.connect.around().borrow().contains(&device);

@@ -5036,8 +5036,14 @@ msgctxt "wrapped_music"
 msgid "Music"
 msgstr "Música"
 
-#. Asks once whether people nearby may find this computer's queue over Bluetooth, under the title Let people nearby join in? Also in Listen together with an Allow button, until that's been allowed.
+#. Asked once, under the title Let people nearby join in?, before Bluetooth is used to look for people or to be found. Also in Listen together with an Allow button, until it's been allowed, and under the switch in Settings (settings_near).
 #: linux
 msgctxt "share_near_ask"
-msgid "Someone close by can ask to join your queue, over Bluetooth if they're not on your network. Only people who use the same server are told that it's you."
-msgstr "Algú que sigui a prop pot demanar unir-se a la teva cua, per Bluetooth si no és a la teva xarxa. Només la gent que fa servir el mateix servidor sap que ets tu."
+msgid "When you're not on the same network, Seiðr uses Bluetooth to find people close by, and they can find you and ask to join your queue. Other Seiðr devices near you can see your username."
+msgstr "Quan no sou a la mateixa xarxa, Seiðr fa servir el Bluetooth per trobar qui és a prop, i ells et poden trobar i demanar unir-se a la teva cua. Els altres dispositius amb Seiðr que tinguis a prop poden veure el teu nom d'usuari."
+
+#. A switch in Settings: whether Seiðr looks for people nearby, and can be found by them, over Bluetooth. share_near_ask is under it.
+#: linux
+msgctxt "settings_near"
+msgid "People nearby over Bluetooth"
+msgstr "Gent propera per Bluetooth"

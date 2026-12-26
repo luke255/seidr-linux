@@ -218,6 +218,8 @@ fn ours(said: &Properties) -> Option<Vec<u8>> {
 /// What's wanted of it.
 #[derive(Default)]
 struct Asked {
+    /// Somebody has said it may be used. Until then nothing below is done.
+    may: bool,
     /// The tag to be found by, and whether somebody's likely to be looking.
     host: Option<(String, bool)>,
     /// How many are looking, and how many of them hard.
@@ -366,6 +368,12 @@ impl Bluetooth {
 
     // -- what's wanted
 
+    /// Whether it may advertise, look or call at all. Not before this has been called with true.
+    pub fn allow(&self, may: bool) {
+        lock(&self.asked).may = may;
+        self.nudge.notify_one();
+    }
+
     /// Keeps this device findable as this tag (None: not at all), eagerly while somebody's likely to be looking. Cheap to
     /// call again, and it's then that what didn't work is tried again.
     pub fn host(&self, host: Option<(String, bool)>) {
@@ -407,7 +415,13 @@ impl Bluetooth {
 
     pub async fn dial(&self, spot: &Spot) -> io::Result<Line> {
         let _turn = self.dialling.lock().await;
-        lock(&self.asked).dials += 1;
+        {
+            let mut a = lock(&self.asked);
+            if !a.may {
+                return Err(io::ErrorKind::PermissionDenied.into());
+            }
+            a.dials += 1;
+        }
         let _dial = Dial(self);
         self.nudge.notify_one();
         // Looking and connecting at once is too much for some adapters.
@@ -571,7 +585,7 @@ impl Bluetooth {
             let on = adapter.filter(|(_, powered)| *powered).map(|(path, _)| path);
             let (host, looks) = {
                 let a = lock(&self.asked);
-                (a.host.clone(), a.looks)
+                if a.may { (a.host.clone(), a.looks) } else { (None, (0, 0)) }
             };
 
             // Being found.

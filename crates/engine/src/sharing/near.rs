@@ -39,7 +39,7 @@ const MANY_MISSES: u32 = 6;
 const REDIAL: Duration = Duration::from_secs(20);
 const REDIAL_FAR: Duration = Duration::from_secs(5 * 60);
 
-/// Whether people near may find this computer's queue. Not there: nobody's been asked.
+/// Whether Bluetooth may be used for people near: to find them, and to be found. Not there: nobody's been asked.
 const LET: &str = "share_near";
 
 struct Found {
@@ -97,7 +97,8 @@ impl Sharing {
         self.p.bluetooth.radio()
     }
 
-    /// Whether people near may find this computer's queue over Bluetooth. None: that's still to be asked.
+    /// Whether people near may be looked for, and find this computer's queue, over Bluetooth. None: that's still to be asked,
+    /// and it isn't used.
     pub fn lets_near(&self) -> watch::Receiver<Option<bool>> {
         self.lets.subscribe()
     }
@@ -105,7 +106,17 @@ impl Sharing {
     pub fn let_near(&self, on: bool) {
         self.p.prefs.set(Store::Device, LET, Some(if on { "1" } else { "0" }));
         self.lets.send_replace(Some(on));
-        self.be_near(&mut lock(&self.inside));
+        self.p.bluetooth.allow(on);
+        let mut i = lock(&self.inside);
+        if !on {
+            i.near.spots.clear();
+            self.set_found(vec![]);
+        }
+        self.be_near(&mut i);
+    }
+
+    pub(super) fn may_be_near(&self) -> bool {
+        *self.lets.borrow() == Some(true)
     }
 
     pub(super) fn said_of_near(prefs: &crate::db::Prefs) -> Option<bool> {
@@ -134,7 +145,7 @@ impl Sharing {
     pub(super) fn be_near(&self, i: &mut Inside) {
         let hosting = !i.members.is_empty();
         let on = self.who().is_some()
-            && *self.lets.borrow() == Some(true)
+            && self.may_be_near()
             && self.runs_here()
             && i.guest.is_none()
             && i.asking.is_none()
@@ -272,7 +283,7 @@ impl Sharing {
 
     /// Whoever's here, if they may look for people.
     fn looker(&self) -> Option<Who> {
-        let who = self.p.in_use.borrow().account.clone().filter(|w| !w.login.guest)?;
+        let who = self.p.in_use.borrow().account.clone().filter(|w| !w.login.guest && self.may_be_near())?;
         self.p.listing.now().filter(|l| l.who == who).map(|_| who)
     }
 
@@ -409,6 +420,10 @@ impl Sharing {
         ask: Option<Ask>,
     ) -> Option<Someone> {
         let With::Met { salt, .. } = with else { return None };
+        // It may have been turned off while the line was being made.
+        if !self.may_be_near() {
+            return None;
+        }
         let mine = self.places(who, salt);
         let knock = Message::Knock { user: who.login.username.clone(), places: mine.clone(), ask: ask.map(Box::new) };
         within(mouth.say(&knock)).await.ok()?;

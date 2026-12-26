@@ -84,6 +84,9 @@ struct Now {
     /// Those that have been told of since looking was started: an adapter tells once.
     told: HashSet<String>,
     devices: HashSet<String>,
+    refuses: bool,
+    /// How often it's been told to look or to advertise.
+    asked: usize,
 }
 
 /// A computer's Bluetooth.
@@ -199,6 +202,16 @@ impl Pretend {
 
     pub fn looks(&self) -> bool {
         lock(&self.now).scans.is_some()
+    }
+
+    /// Whether it does nothing it's told to.
+    pub fn refuse(&self, all: bool) {
+        lock(&self.now).refuses = all;
+    }
+
+    /// How often it's been told to look or to advertise, whether it did or not.
+    pub fn asked(&self) -> usize {
+        lock(&self.now).asked
     }
 
     /// It's stopped, and started again.
@@ -349,7 +362,8 @@ impl Hci {
 
     fn start_discovery(&self, #[zbus(header)] header: Header<'_>) -> zbus::fdo::Result<()> {
         let mut now = lock(&self.now);
-        if now.off || now.scans.is_some() || !now.filtered {
+        now.asked += 1;
+        if now.refuses || now.off || now.scans.is_some() || !now.filtered {
             return Err(refused("not now"));
         }
         now.scans = Some(header.sender().ok_or_else(|| refused("nobody"))?.to_string());
@@ -387,9 +401,11 @@ impl Adverts {
         let data = super::ours(&said).filter(|d| d.len() == 10);
         let every = said.get("MinInterval").and_then(|v| u32::try_from(v).ok());
         let mut now = lock(&self.now);
+        now.asked += 1;
         match (data, every) {
             (Some(data), Some(every))
                 if !now.off
+                    && !now.refuses
                     && kind == Some("peripheral")
                     && keys == ["MaxInterval", "MinInterval", "ServiceData", "Type"] =>
             {
