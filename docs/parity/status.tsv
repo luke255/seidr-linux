@@ -349,15 +349,11 @@ PLY-060	built	A3-sound	sound/queue.rs: A to B to A; signing out takes theirs awa
 PLY-062	built	A3-sound	core queue tests (Android's HiddenQueueTest, and hide then restore of 80 random queues)
 PLY-063	built	A3-sound	core: three edits at most; sound/queue.rs: 5,000 songs, 500 hidden and back in under a second, unoptimised
 PLY-020	built	A3-plays	Flatpak in the drive: closed while playing it plays on, MPRIS too; closed paused, or with the setting off, it quits. The queue came back each time
-PLY-041	blocked	A3-sound	Waiting for one queue per person (own devices). Queue::start is where it asks
-PLY-042	blocked	A3-sound	Waiting for the pages: toast, dragging. Done: Queue::add (sound/queue.rs)
 PLY-044	built	A6-player	driver: handle drag and Alt+Up/Down in the queue; focus follows
 PLY-045	built	A6-player	driver: button, swipe both ways, menu and Delete
 PLY-046	built	A6-player	driver: Clear queue empties Next in queue only
 PLY-047	built	A6-player	driver: click on a row, and a cover swipe
-PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
 PLY-061	built	D1-cast	engine connect/cast_tests.rs a_reported_song_is_never_sent, a_kids_speaker_has_only_whats_approved; here and on another device as C2 left it
-PLY-064	blocked	A3-sound	Waiting for Connect
 LIB-022	built	A5-pages	pages ask at Row 120, Card 300/600, Page 600, Full 1600 (browse/pictures.rs)
 LIB-043	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
 LIB-044	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
@@ -472,7 +468,6 @@ PLY-066	built	A3-plays	engine tests/sound/plays.rs a_play_is_time_really_heard_o
 PLY-067	built	A3-plays	plays.rs, the same test. Drive: the time sent is when it began
 PLY-068	built	A3-plays	Four tests in plays.rs. Drive: counted offline, killed, started again offline: sent once when back, with its own time
 PLY-069	built	C2-connect	plays.rs private_listening_reports_nothing_and_still_counts; the switch is C3's
-PLY-070	blocked	A3-plays	Waiting for shared queues (D). Done: scrobbles.counted() tells them, scrobbles.log() is for each device
 PLY-071	built	A6-player	driver: menu, 30 min, toast with the time over the artwork
 PLY-072	built	A6-player	driver: Stops at 01:25 in the menu, Turn off, gone after
 PLY-073	built	A3-plays	sleep.rs during_the_fade_play_goes_on_next_plays_and_a_seek_stays_paused
@@ -485,11 +480,9 @@ PLY-079	built	A3-plays	core cover_cache.rs, Android's tests; drive: artUrl once 
 PLY-080	built	A3-plays	Drive: artUrl is a file:// in the cache folder, from the Flatpak too
 PLY-081	built	A3-plays	library/tests.rs from_outside_the_window_a_kids_rules_count_too: none before the lists, none for what is not approved
 PLY-082	built	A3-plays	Drive: Ctrl+L starred the current song on the server. The heart itself is the player bar's and Now Playing's
-PLY-083	built	A6-player	driver: MPRIS Raise opens Now Playing with Play focused
 PLY-084	built	A3-plays	Drive: --play with Seiðr closed went on where it was. The launcher's Play is that command; the menu itself wasn't clicked
 PLY-085	built	A3-plays	core outside.rs, Android's tests, asked at every press. Not tried in the app with a PIN
 PLY-088	built	A3-plays	by_name.rs and library/tests.rs; drive: --play with a name; in the Flatpak, the search provider's calls gave albums with covers and played one. Not seen in GNOME's own overview: the drive's doesn't load it
-PLY-090	built	A6-player	driver: Tab through all of Now Playing and back; arrows seek 10 s; Alt+Down and Delete in the queue
 PLY-161	built	C4-queue	driver: a queue taken up from another device goes on from where it is
 SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
 SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
@@ -510,8 +503,6 @@ SET-137	built	A5-pages	Library's artists by Name in Swedish: Åsa Öberg after V
 PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it. Swipe down and flick: sheets.rs
 PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
 PLY-093	built	A6-player	driver: album, playlist and artist names
-PLY-094	blocked	C1-connect	Waiting for C5 (Listening together). Done: Nothing playing, and Disconnect on a visitor's
-PLY-095	blocked	C3-listening	Waiting for C5 (share picture). Done: the rest, private listening too
 PLY-096	built	A6-player	driver
 PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
 PLY-098	built	A6-player	core art_pages (Android's tests), seen sliding; skip mid-slide not tried
@@ -528,10 +519,6 @@ PLY-109	built	A6-player	driver: Left took 10 s off; Down moves on
 PLY-110	built	A6-player	core song_clock with tests
 PLY-111	built	C2-connect	driver: Play on in Now Playing, Ctrl+D
 PLY-112	built	C1-connect	driver: Disconnect, no menu, the line
-PLY-113	blocked	C2-connect	Waiting for C5 (who added it). Playing on another device is there
-PLY-114	blocked	A6-player	Waiting for D2
-PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
-PLY-113	blocked	A6-player	Waiting for C2
 PLY-117	built	A6-player	driver: Escape goes back to Now Playing
 PLY-118	built	B6-kids	As ACC-127 to ACC-130
 PLY-119	built	C3-listening	driver: the pill under Playing from; a click opens the queue
@@ -540,7 +527,6 @@ PLY-121	built	A6-player	driver: portal Inhibit(idle) while playing, closed on pa
 PLY-122	built	A6-player	awake.rs: a hold each; same call as PLY-121
 PLY-123	built	A6-player	driver: rested at 2 min; wakes on the pointer
 PLY-124	built	A6-player	driver: sides swapped after 5 min and stayed so awake. Stacked it moved within the minute
-PLY-125	built	A6-player	rest.rs with core quiet_at tests; not watched
 PLY-126	built	A6-player	driver: the pointer only woke it; Space too, without pausing
 PLY-127	built	A6-player	driver: button, stays on over songs, none, failed
 PLY-128	built	A6-player	engine library tests; driver: last seen shown offline
@@ -562,8 +548,6 @@ PLY-144	built	A6-player	core online_lyrics tests
 PLY-145	built	A6-player	engine online_lyrics tests
 PLY-146	built	A6-player	driver: failed with its button; none found: engine test
 PLY-147	built	A6-player	driver: opens with the last one just above
-PLY-148	built	A6-player	play_queue/mod.rs; the button is PLY-161
-PLY-149	blocked	C2-connect	Waiting for C5 (who added it). Done: the rest
 PLY-150	built	C1-connect	driver: a visitor's rows have only Remove, none on the current
 PLY-151	built	A6-player	driver: both ways
 PLY-152	built	A6-player	driver: by the handle
@@ -575,8 +559,6 @@ PLY-157	built	A6-player	driver: all three
 PLY-158	built	B6-kids	As ACC-127 to ACC-130
 PLY-159	built	B6-kids	As ACC-127 to ACC-130
 PLY-160	built	C3-listening	driver, 1280 light and 360 dark at 200 %: the banner, and its Turn off
-PLY-162	blocked	B6-kids	Waiting for C5 (someone's queue)
-PLY-163	blocked	B6-kids	Waiting for C5 (someone's queue)
 PLY-164	built	C1-connect	driver: a menu with only Remove, which a narrow window needs; no song menu
 PLY-165	built	A6-player	driver: Play, and Now playing's row; back to the bar on closing
 SET-028	built	A6-player	driver: switch, kept, behind Advanced; settings search finds and shows it
@@ -1570,7 +1552,6 @@ SHR-191	built	C4-queue	Own joins the accounts first, then Connect, then the queu
 SHR-191	checked	check-connect	Kid signed out with Alice in the queue: "kid stopped sharing their queue", the shared list gone, her own queue back paused
 SHR-062	built	recheck2	Fixed in f59044a: private takes the whole list down, so neither device can put the other back. engine share_tests.rs private_listening_while_it_plays_elsewhere_leaves_nothing_behind; driver, seen as Björn, 7 of 7. Turned on offline and Seiðr quit before the server's back: fixed in 1040b71, to be checked again: it's owed, kept with the account, and paid at the next start or once the server's back; engine tests/sound/listening.rs private_while_offline_and_quit_is_made_good_at_the_next_start; driver, seen as Björn: list and getNowPlaying empty within 2 s of starting again. Till then the entry stays, as nobody can tell the server. It was: Turned on here while the music plays on her other device, she's still shown there in 5 of 7 tries: both devices take themselves off 'Seidr: Listening' in the same moment, and the one that writes last puts the other's old entry back. Björn's app went on showing alice playing (looked at for 25 s, and over a change of song) and nothing puts it right before the song's end. listening.rs:368 write: reads, changes, writes, never looks again. See: A plays, send to B, 3 s later private listening on at A; list as Björn. Android writes the same way (Listening.kt:193, read)
 SHR-062	checked	recheck3	Again, seen as Björn. Sent A to B, private on at A 3 s later: 7 of 7 with no list and nothing in getNowPlaying; off again, shown on B only, 7 of 7. Sent B to A and turned on at B: 4 of 4. A minute private while it plays: no POST from either, so they don't correct each other. Only alice's own list goes: Björn's, and her 'Seidr: Listening too', stayed. Turned on offline and quitting isn't covered, and wasn't tried again
-VIS-009	blocked	D2-visualiser(a3)	Job C2 (playing on another device). Ready for it: the card and pages follow engine.queue, the picture goes on over silence
 LIB-229	built	D2-visualiser(a3)	crates/visualiser/src/projectm.rs over libprojectM-4 4.1.8; test draws.rs it_draws_passes_over_what_wont_load_and_keeps_what_its_told, with the real library
 SET-017	built	D2-visualiser(a3)	preferences/visualiser.rs, Part::Visualiser and Shown::Advanced; driven in the hidden session: the row opens the page, and shows only with Advanced on
 SET-018	built	D2-visualiser(a3)	engine vis set_info, per person (test loved_and_hidden_are_each_persons_own); hint reworded for mouse and keys. Row seen; turning it off not tried in the running app
@@ -1622,7 +1603,6 @@ VIS-041	built	D2-visualiser(a3)	render.rs: a thread and channel of its own, the 
 VIS-042	built	D2-visualiser(a3)	egl.rs: own desktop GL 3.3 context with a pbuffer as framebuffer 0, shared textures to GdkGLTexture; driven in the hidden session on the real card (radeonsi)
 VIS-043	built	D2-visualiser(a3)	projectm.rs: textures first, aspect on, 60 fps, asks only
 VIS-044	built	D2-visualiser(a3)	build-aux/projectm-module.yml: 4.1.8 unmodified, pinned by sha256, Release, shared; the same tarball as Android's copy
-VIS-045	built	D2-visualiser(a3)	projectm.rs load: the bytes as they are, NULs dropped; draws.rs
 VIS-046	built	D2-visualiser(a3)	core vis/pace.rs target, test sixty_a_second_on_any_screen; the screen's rate followed by screen.rs. Another monitor not tried
 VIS-047	built	D2-visualiser(a3)	Tests sixty_a_second_on_any_screen (72, 90, 120, 144 Hz) and nothing_is_caught_up_after_a_stall
 VIS-048	built	D2-visualiser(a3)	Nothing to build: the compositor decides
@@ -1661,8 +1641,6 @@ VIS-081	built	D2-visualiser(a3)	View::flash, 1.2 s; not caught in a picture
 VIS-082	built	D2-visualiser(a3)	View::skip and step; not looked at
 VIS-083	built	D2-visualiser(a3)	core vis Page::turn, test turns_through_every_page_and_none; driven in the hidden session
 VIS-084	built	D2-visualiser(a3)	Test passes_the_playlists_page_when_it_has_no_picture; View::look_picture goes to the song's
-VIS-085	built	D2-visualiser(a3)	Tests what_the_server_says_wins, no_playlist_no_page, kids_see_only_chosen_pictures
-VIS-086	built	D2-visualiser(a3)	pages.rs PlaylistPage; seen with Morning Mix's picture. One giving way to another not seen
 VIS-087	built	D2-visualiser(a3)	pages.rs Dots; seen with 6, as the playlist had a picture
 VIS-088	built	D2-visualiser(a3)	pages.rs PresetPage; seen. Under 520 px the name goes over the buttons, as it had no room
 VIS-089	built	D2-visualiser(a3)	Driven in the hidden session: loved with the heart, which had the focus, and unloved from Settings
@@ -1806,7 +1784,6 @@ SHR-139	built	C5-together	engine connect/share_tests.rs on_the_same_network_ther
 SHR-140	built	C5-together	engine connect/share_tests.rs on_the_same_network_theres_a_line_and_only_for_those_let_in: a stranger's is hung up on
 SHR-141	built	C5-together	engine connect/share_tests.rs on_the_same_network...: Ended(left), then 2 s. The same over Bluetooth is D4's
 LIB-041	built	C5-together	Sharing's Hook is between Listening now's and the one queue's (engine wiring)
-PLY-094	built	C5-together	driver, two sessions: Listen together under Nothing playing; engine connect/share_tests.rs they_come_along_to_another...
 PLY-113	built	C5-together	driver, two sessions: the button, its colour, and the line with pictures
 PLY-149	built	C5-together	driver, two sessions: the adder's picture at the end of the row
 PLY-162	built	C5-together	driver, two sessions: as SHR-126; remove only on their own songs
@@ -1841,7 +1818,6 @@ LIB-232	blocked	C5-together	Waiting for an LMS to try. Done: the rest; an empty 
 SHR-036	blocked	C5-together	Job D4 (Bluetooth): nobody's found by it yet. together::button(true) is the button
 LIB-169	blocked	C5-together	Job D3 (Share as picture: WRP-083, 095 to 100). Done: all the others, in order; driven
 LIB-189	blocked	C5-together	Job D3 (Share as picture). Done: the rest; driven
-PLY-095	blocked	C5-together	Job D3 (Share as picture). Done: the rest
 SMT-089	blocked	C5-together	Job D3 (Share as picture). Done: the rest
 WRP-001	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-002	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
@@ -1854,7 +1830,6 @@ WRP-008	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-009	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-010	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-011	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
-WRP-012	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-013	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-014	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-015	built	D3-wrapped	core wrapped tests; library.new_day() once a minute's look finds a new date (that timer read, not waited for)
@@ -1929,7 +1904,6 @@ WRP-078	built	D3-wrapped	driver on nd.py as alice, animations on: every page see
 WRP-079	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
 WRP-080	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
 WRP-081	built	D3-wrapped	driver on nd.py as alice, animations on: seen in English and German; tools/i18n/check.sh
-WRP-082	built	D3-wrapped	driver on nd.py as alice, animations on: seen upright and wide; copied as a picture
 WRP-083	built	D3-wrapped	driver on nd.py as alice, animations on: seen upright and wide; copied as a picture
 WRP-084	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
 WRP-085	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
@@ -1944,7 +1918,6 @@ WRP-093	built	D3-wrapped	engine story tests; the sound heard in the driver, held
 WRP-094	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
 WRP-095	built	D3-wrapped	driver on nd.py as alice, animations on: copied (clipboard has the picture), save window with its name; dragging out is built, not tried
 WRP-096	built	D3-wrapped	driver on nd.py as alice, animations on: Afterimage - Neon Harbour.png offered; core picture_card tests
-WRP-097	built	D3-wrapped	built: a message, and nothing for a cancelled save; not made to fail
 WRP-098	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-099	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-100	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
@@ -1953,9 +1926,7 @@ WRP-102	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, p
 WRP-103	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-104	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-105	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
-WRP-106	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-107	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
-WRP-108	built	D3-wrapped	core picture_card tests with the kids' rules passed in; not seen as a kid
 WRP-109	built	D3-wrapped	driver on nd.py as alice, animations on: seen in German
 WRP-110	built	D3-wrapped	driver on nd.py as alice, animations on: seen in German
 WRP-111	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
@@ -2036,3 +2007,406 @@ SHR-036	checked	check-d4	Two apps, server down, nobody listed: Listening now wit
 SHR-142	checked	check-d4	App with a BlueZ of my own: advertised once playing, gone 603 s after it stopped, and back by itself after Bluetooth went off and BlueZ was killed and started. A BlueZ that refuses is asked after 3, 6, 12 and 24 s, for looking too, logged once each, and at once when a new one starts. Cast not tried
 SHR-159	built	D4-bluetooth	DECISIONS #21, ask once, then remember. 70fe508: Bluetooth isn't used at all until Allow; near_tests nobodys_looked_for_or_called_before_somebody_says_so, bluetooth/tests.rs it_does_nothing_until_it_may
 SHR-159	checked	check-d4	Two apps, a pretend BlueZ and a made-up host. Unanswered (offline on Home), and after Not now (playing, Listen together, offline, restarted): BlueZ asked for nothing, the host never called, and no second question. The words say it finds people and shows the username. On in Settings, or Allow: found, joined, paused the host. Off again: the advert went and nothing looked. Over the network, unanswered on one and Not now on the other: joined and driven, Bluetooth untouched
+WRP-001	checked	final-e1	Lists made on the server for 2016 to 2026: upper case, "{", no numbers and an admin's list naming alice all stay ordinary under their full names; core tests run
+WRP-002	checked	final-e1	Lists made on the server for 2016 to 2026: upper case, "{", no numbers and an admin's list naming alice all stay ordinary under their full names; core tests run
+WRP-003	checked	final-e1	Lists made on the server for 2016 to 2026: upper case, "{", no numbers and an admin's list naming alice all stay ordinary under their full names; core tests run
+WRP-004	checked	final-e1	Odd stats on the server: "21600.7" read 21,600, a 2025 from on 2024, "lots", three months, 1441 minutes and a 500-letter title: only the bad field's page went; core tests run
+WRP-005	checked	final-e1	Odd stats on the server: "21600.7" read 21,600, a 2025 from on 2024, "lots", three months, 1441 minutes and a 500-letter title: only the bad field's page went; core tests run
+WRP-006	checked	final-e1	Odd stats on the server: "21600.7" read 21,600, a 2025 from on 2024, "lots", three months, 1441 minutes and a 500-letter title: only the bad field's page went; core tests run
+WRP-007	checked	final-e1	Odd stats on the server: "21600.7" read 21,600, a 2025 from on 2024, "lots", three months, 1441 minutes and a 500-letter title: only the bad field's page went; core tests run
+WRP-008	checked	final-e1	Seen: 11 bars to November, no month page from three numbers, no day at 1441 minutes; core tests run
+WRP-009	checked	final-e1	Seen: 11 bars to November, no month page from three numbers, no day at 1441 minutes; core tests run
+WRP-011	checked	final-e1	Stats of only minutes: intro, minutes, top song of the playlist, summary; one top song: no countdown
+WRP-013	checked	final-e1	Stats of only minutes: intro, minutes, top song of the playlist, summary; one top song: no countdown
+WRP-016	checked	final-e1	An admin's public 2026 showed nowhere; two of Seiðr's for 2022 showed the older's 111 minutes, 2021 the script's 444
+WRP-017	checked	final-e1	An admin's public 2026 showed nowhere; two of Seiðr's for 2022 showed the older's 111 minutes, 2021 the script's 444
+WRP-018	checked	final-e1	Past years at Home's foot: 2025, 2024, 2022, 2021, 2020, 2018, newest first with moving covers and song counts; not in Library or search
+WRP-039	checked	final-e1	Past years at Home's foot: 2025, 2024, 2022, 2021, 2020, 2018, newest first with moving covers and song counts; not in Library or search
+WRP-020	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-023	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-025	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-026	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-028	checked	final-e1	By engine and core tests, run (dates, one already there, deleted, short log, paging, too little); the running app made alice's in December
+WRP-019	checked	final-e1	Made at the first sync after signing in; 15 minutes of further syncs asked for the play log no more
+WRP-022	checked	final-e1	Made at the first sync after signing in; 15 minutes of further syncs asked for the play log no more
+WRP-027	checked	final-e1	Counted alice's log again with a script of mine: 247 plays, 132 minutes, all twelve months, top day, top fives and all 91 songs in order are the same
+WRP-029	checked	final-e1	Counted alice's log again with a script of mine: 247 plays, 132 minutes, all twelve months, top day, top fives and all 91 songs in order are the same
+WRP-030	checked	final-e1	Counted alice's log again with a script of mine: 247 plays, 132 minutes, all twelve months, top day, top fives and all 91 songs in order are the same
+WRP-031	checked	final-e1	Requests seen: created, songs, read back, stats last; failures, two devices and extras by the engine's tests, run
+WRP-035	checked	final-e1	setRating 0 on the new list seen in the server's requests
+WRP-036	checked	final-e1	Card on Home; reached by Tab with a ring, Enter opened page and story, back on Home it was gone
+WRP-038	checked	final-e1	Card on Home; reached by Tab with a ring, Enter opened page and story, back on Home it was gone
+WRP-037	checked	final-e1	Looked at in light, green and German: ground, ribbons, confetti, three texts and pill as Android's numbers
+WRP-040	checked	final-e1	Opened once by itself, not again; past years only from Play the story; focus after on the play button, or on Play the story
+WRP-042	checked	final-e1	Opened once by itself, not again; past years only from Play the story; focus after on the play button, or on Play the story
+WRP-062	checked	final-e1	Opened once by itself, not again; past years only from Play the story; focus after on the play button, or on Play the story
+WRP-043	checked	final-e1	2025, 2026 and their covers looked at in light and dark, 360 and 1280 wide: own colours, no edge round the cover, full screen on a click and closed by another
+WRP-048	checked	final-e1	2025, 2026 and their covers looked at in light and dark, 360 and 1280 wide: own colours, no edge round the cover, full screen on a click and closed by another
+WRP-049	checked	final-e1	2025, 2026 and their covers looked at in light and dark, 360 and 1280 wide: own colours, no edge round the cover, full screen on a click and closed by another
+WRP-051	checked	final-e1	All nine pages looked at for 2025 and 2026: colours, ribbons from other corners, waveform on the first two, more confetti on the last
+WRP-052	checked	final-e1	All nine pages looked at for 2025 and 2026: colours, ribbons from other corners, waveform on the first two, more confetti on the last
+WRP-053	checked	final-e1	All nine pages looked at for 2025 and 2026: colours, ribbons from other corners, waveform on the first two, more confetti on the last
+WRP-054	checked	final-e1	All nine pages looked at for 2025 and 2026: colours, ribbons from other corners, waveform on the first two, more confetti on the last
+WRP-055	checked	final-e1	Now Playing over it for 9 s: the page waited, then went on; Escape closed one at a time
+WRP-056	checked	final-e1	Timed: 4, 6, 7.5, 7.5, 7.5, 6, 9 and 9 s, and the summary stays; one bar a page, the last empty
+WRP-057	checked	final-e1	Timed: 4, 6, 7.5, 7.5, 7.5, 6, 9 and 9 s, and the summary stays; one bar a page, the last empty
+WRP-058	checked	final-e1	Clicks left and right, 11 fast ones to the summary, held 5 s without turning, a held arrow turns one page, Right stops at the end, Enter, Escape, Close and Done
+WRP-059	checked	final-e1	Clicks left and right, 11 fast ones to the summary, held 5 s without turning, a held arrow turns one page, Right stops at the end, Enter, Escape, Close and Done
+WRP-060	checked	final-e1	Clicks left and right, 11 fast ones to the summary, held 5 s without turning, a held arrow turns one page, Right stops at the end, Enter, Escape, Close and Done
+WRP-061	checked	final-e1	Clicks left and right, 11 fast ones to the summary, held 5 s without turning, a held arrow turns one page, Right stops at the end, Enter, Escape, Close and Done
+WRP-063	checked	final-e1	With something listening on the accessibility bus the pages waited; Next and Previous as buttons, Next on the last page closed it. Not with Orca itself
+WRP-064	checked	final-e1	Animations off: each page complete at once, two pictures 8 s apart the same, nothing turned
+WRP-065	checked	final-e1	A pretend ScreenSaver: one hold while it's open, let go of on closing
+WRP-066	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-068	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-069	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-070	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-071	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-072	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-073	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-074	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-075	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-076	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-077	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-078	checked	final-e1	Watched through for alice and Björn, English and German, and looked at each page: words, numbers, order, long name on one line, ribbons, countdown and "?"
+WRP-067	checked	final-e1	360 with 200 % text, 1280 and 1920 wide: halves side by side or stacked, nothing cut
+WRP-079	checked	final-e1	Summary card upright at 360 and wide at 1280, Share and Done under it and reached by Tab
+WRP-083	checked	final-e1	Saved from a 1280 window: Wrapped-2026.png, 1920 by 1080
+WRP-084	checked	final-e1	The queue and MPRIS stood still, no play sent for the story's songs; it began with the last of the top songs, measured by its note
+WRP-085	checked	final-e1	Measured: the queue faded, waited at its place and came back; a paused one stayed paused; closed and reopened at once it still came back
+WRP-086	checked	final-e1	Measured: the queue faded, waited at its place and came back; a paused one stayed paused; closed and reopened at once it still came back
+WRP-088	checked	final-e1	Measured: the queue faded, waited at its place and came back; a paused one stayed paused; closed and reopened at once it still came back
+WRP-087	checked	final-e1	11 fast clicks to the end: number one's note (428 Hz) heard
+WRP-091	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
+WRP-092	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
+WRP-093	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
+PLY-001	checked	final-e1	Downloaded song played: no stream request at all on the server's log; the same for a song not downloaded: one
+PLY-002	checked	final-e1	Server's log: format=raw on every stream, until Save data on a metered network
+PLY-003	checked	final-e1	Recorded Seam's joined 330 Hz tone over the join: no gap or jump, also after shuffle and on repeat one
+PLY-007	checked	final-e1	Recorded the sound: play up in 0.21-0.25 s, pause down the same, a second press in the fade never reached silence, skip about 0.15 s out and 0.2 s in; the button changed at once
+PLY-008	checked	final-e1	Recorded the sound: play up in 0.21-0.25 s, pause down the same, a second press in the fade never reached silence, skip about 0.15 s out and 0.2 s in; the button changed at once
+PLY-009	checked	final-e1	Recorded the sound: play up in 0.21-0.25 s, pause down the same, a second press in the fade never reached silence, skip about 0.15 s out and 0.2 s in; the button changed at once
+PLY-010	checked	final-e1	Recorded the sound: play up in 0.21-0.25 s, pause down the same, a second press in the fade never reached silence, skip about 0.15 s out and 0.2 s in; the button changed at once
+PLY-011	checked	final-e1	Five Nexts sent at once moved five songs
+PLY-012	checked	final-e1	Recorded a seek while playing: no fade, full level at once
+PLY-013	checked	final-e1	Next while paused played the next song, Previous while paused stayed paused
+PLY-015	checked	final-e1	The Wrapped! story turns the music down and back up over its own times (recorded); the sleep timer's 20 s: PLY-071
+PLY-019	checked	final-e1	Portal calls watched: suspend is held (flags 4) while playing and let go on pause
+PLY-021	checked	final-e1	A queue of seven broken songs: tried five, then stopped
+PLY-022	checked	final-e1	Server refused connections mid-stream: went to the next downloaded song, Offline sign and grey rows at once, back by itself after 19 s
+PLY-023	checked	final-e1	Server refused connections mid-stream: went to the next downloaded song, Offline sign and grey rows at once, back by itself after 19 s
+PLY-024	checked	final-e1	Stream stalled by the proxy: given up at 10.1 s, on to a downloaded song
+PLY-025	checked	final-e1	Replayed a streamed song: only one request for 1 byte (is it the same file?), nothing fetched again. The size limit and the key per server only by the engine's tests, which I ran
+PLY-026	checked	final-e1	Replayed a streamed song: only one request for 1 byte (is it the same file?), nothing fetched again. The size limit and the key per server only by the engine's tests, which I ran
+PLY-028	checked	final-e1	Metered network pretended, Save data on: format=mp3 at 320; seeking asked again with timeOffset=15 and showed the right time; unmetered again, the same song's seek stayed MP3 (timeOffset=11), the next song and the first one's next play were raw
+PLY-030	checked	final-e1	Metered network pretended, Save data on: format=mp3 at 320; seeking asked again with timeOffset=15 and showed the right time; unmetered again, the same song's seek stayed MP3 (timeOffset=11), the next song and the first one's next play were raw
+PLY-031	checked	final-e1	Metered network pretended, Save data on: format=mp3 at 320; seeking asked again with timeOffset=15 and showed the right time; unmetered again, the same song's seek stayed MP3 (timeOffset=11), the next song and the first one's next play were raw
+PLY-032	checked	final-e1	Turning Save data on asked for the extensions, 10 random songs and one conversion at 128
+PLY-035	checked	final-e1	Library with 21 % tagged: the switch is off by itself and says the share. On at 80 % only by the engine's test, which I ran
+PLY-036	checked	final-e1	Queue page and MPRIS: sections in order; a new album kept the songs added by hand right after the new current one
+PLY-037	checked	final-e1	Queue page and MPRIS: sections in order; a new album kept the songs added by hand right after the new current one
+PLY-044	checked	final-e1	By mouse and keys on the queue page: moved, removed, cleared (context stays), clicked earlier and later rows; the current one can't be removed
+PLY-045	checked	final-e1	By mouse and keys on the queue page: moved, removed, cleared (context stays), clicked earlier and later rows; the current one can't be removed
+PLY-046	checked	final-e1	By mouse and keys on the queue page: moved, removed, cleared (context stays), clicked earlier and later rows; the current one can't be removed
+PLY-047	checked	final-e1	By mouse and keys on the queue page: moved, removed, cleared (context stays), clicked earlier and later rows; the current one can't be removed
+PLY-048	checked	final-e1	Shuffle on, off and on again gave the same order; held for 2.5 s dealt a new one, 1 s didn't; added songs stayed first
+PLY-049	checked	final-e1	Shuffle on, off and on again gave the same order; held for 2.5 s dealt a new one, 1 s didn't; added songs stayed first
+PLY-050	checked	final-e1	Shuffle on, off and on again gave the same order; held for 2.5 s dealt a new one, 1 s didn't; added songs stayed first
+PLY-051	checked	final-e1	Shuffle on, off and on again gave the same order; held for 2.5 s dealt a new one, 1 s didn't; added songs stayed first
+PLY-052	checked	final-e1	kill -9 while playing, then started again: same queue, shuffle, repeat and place, paused, and no stream asked for until Play
+PLY-054	checked	final-e1	kill -9 while playing, then started again: same queue, shuffle, repeat and place, paused, and no stream asked for until Play
+PLY-058	checked	final-e1	kill -9 while playing, then started again: same queue, shuffle, repeat and place, paused, and no stream asked for until Play
+PLY-059	checked	final-e1	kill -9 while playing, then started again: same queue, shuffle, repeat and place, paused, and no stream asked for until Play
+PLY-055	checked	final-e1	Previous after 3 s restarted the song, before 3 s went back; Play at the queue's end restarted the last song; a seek before the first Play stuck
+PLY-056	checked	final-e1	Previous after 3 s restarted the song, before 3 s went back; Play at the queue's end restarted the last song; a seek before the first Play stuck
+PLY-057	checked	final-e1	Previous after 3 s restarted the song, before 3 s went back; Play at the queue's end restarted the last song; a seek before the first Play stuck
+PLY-069	checked	final-e1	Private listening from the menu: pill, banner with Turn off, and no now-playing report on the server while it's on; one per song otherwise
+PLY-119	checked	final-e1	Private listening from the menu: pill, banner with Turn off, and no now-playing report on the server while it's on; one per song otherwise
+PLY-120	checked	final-e1	Private listening from the menu: pill, banner with Turn off, and no now-playing report on the server while it's on; one per song otherwise
+PLY-160	checked	final-e1	Private listening from the menu: pill, banner with Turn off, and no now-playing report on the server while it's on; one per song otherwise
+PLY-072	checked	final-e1	German: the menu's words for a time, this song and none, and Turn off
+PLY-074	checked	final-e1	Recorded: silent exactly at the song's end, nothing of the next; Play then went on with the next
+PLY-076	checked	final-e1	Over MPRIS: title, artist, album, cover, length, place, seek, volume, shuffle and loop, each moving the app's own queue
+PLY-077	checked	final-e1	Over MPRIS: title, artist, album, cover, length, place, seek, volume, shuffle and loop, each moving the app's own queue
+PLY-084	checked	final-e1	App closed: --play alone carried on the saved queue at its place
+PLY-091	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-092	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-093	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-106	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-107	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-108	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-109	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-095	checked	final-e1	Checked again after D3: every item is there, Share as picture and private listening too
+PLY-096	checked	final-e1	Clicked the cover: pause and play; dragged it by touch and touchpad: one song each way, springs back when let go early
+PLY-097	checked	final-e1	Clicked the cover: pause and play; dragged it by touch and touchpad: one song each way, springs back when let go early
+PLY-098	checked	final-e1	Pictures frame by frame over a skip: cover and colours move together for about 1.3 s; none after the window had been minimised; grey for a song with no cover
+PLY-100	checked	final-e1	Pictures frame by frame over a skip: cover and colours move together for about 1.3 s; none after the window had been minimised; grey for a song with no cover
+PLY-101	checked	final-e1	Pictures frame by frame over a skip: cover and colours move together for about 1.3 s; none after the window had been minimised; grey for a song with no cover
+PLY-102	checked	final-e1	Pictures frame by frame over a skip: cover and colours move together for about 1.3 s; none after the window had been minimised; grey for a song with no cover
+PLY-105	checked	final-e1	A message with lyrics open and closed lay at the bottom of the artwork, off the buttons
+PLY-117	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-147	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-151	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-152	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-153	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-157	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-165	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-127	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-131	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-133	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-134	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-135	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-136	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-138	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server got "Seidr lyrics offset: +150ms", someone's own bookmark was left alone, one without a comment was replaced, Reset deleted it
+PLY-139	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server got "Seidr lyrics offset: +150ms", someone's own bookmark was left alone, one without a comment was replaced, Reset deleted it
+PLY-140	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server got "Seidr lyrics offset: +150ms", someone's own bookmark was left alone, one without a comment was replaced, Reset deleted it
+PLY-141	checked	final-e1	Song without lyrics: asked about lrclib.net first (three answers); with no internet "Couldn't load lyrics" with a button to try again
+PLY-146	checked	final-e1	Song without lyrics: asked about lrclib.net first (three answers); with no internet "Couldn't load lyrics" with a button to try again
+PLY-083	blocked	final-e1	Close the window while music plays, then MPRIS Raise (what the shell's controls send): it opens on Home, not Now Playing, 3 of 3. With the window open it's right. Likely app/src/main.rs:91: a new window doesn't know the queue yet
+PLY-090	blocked	final-e1	Playing, on Search move to a result with Down and type "Idle Bridge": the letters go to the box but the space pauses the music and is lost. app/src/browse/search.rs:123 (key capture) against Space for play
+WRP-082	blocked	final-e1	Wrapped! with a top artist without a picture (mine for 2020): the summary card's placeholder is 12 % white, so ribbons and confetti show through it. app/src/wrapped/text.rs:260; Android's Cover.kt:58 is opaque
+WRP-097	blocked	final-e1	Story, summary, Share, Copy: "Picture copied" lies over Share and Done, which can't be pressed for about 5 s, or for as long as the pointer rests on it, and it does after choosing from the menu
+PLY-027	checked	final-e1	Child's login: Morning Mix (30 songs) played only the 2 approved ones, clicking one that's only title-safe did nothing, and what an earlier login had queued was taken out
+PLY-040	checked	final-e1	Child's login: Morning Mix (30 songs) played only the 2 approved ones, clicking one that's only title-safe did nothing, and what an earlier login had queued was taken out
+PLY-041	checked	final-e1	Checked again after Connect: alice's music on one computer, album clicked on her other one: "Where should it play?", Play there played it there, Play here moved it here; asked once per stay (CON-119)
+PLY-053	checked	final-e1	Two computers of alice's: Next, volume, title and place over MPRIS on one drove the other that plays; its Shuffle button shuffled the other's queue
+PLY-078	checked	final-e1	Two computers of alice's: Next, volume, title and place over MPRIS on one drove the other that plays; its Shuffle button shuffled the other's queue
+PLY-060	checked	final-e1	Child, then alice, then the child on one computer: each got their own queue back, paused
+PLY-061	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-062	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-063	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-118	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-158	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-159	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-070	checked	final-e1	Shared queue: a song past its half was logged for alice and for the child, each by their own device
+PLY-071	checked	final-e1	15 min over a long song, recorded: fade from 14:40 to silence at 15:00, then paused; menu says when, Turn off works
+PLY-075	checked	final-e1	Signed-out computer playing alice's: End of this song let it end and paused as the next began. The timed one only by the engine's test, run
+PLY-081	checked	final-e1	Child: the approved song's cover is given over MPRIS; one that's not approved can't be current here, and in a shared queue it had no title or picture
+PLY-111	checked	final-e1	Device list from the button and from "Playing on laptop" below; the button is off in someone's queue
+PLY-112	checked	final-e1	Sent alice's queue to a signed-out computer: "alice is playing from laptop", Disconnect, no menu, no love; rows play, go, and offer only Remove from queue; Disconnect ended it and she kept her place, paused
+PLY-164	checked	final-e1	Sent alice's queue to a signed-out computer: "alice is playing from laptop", Disconnect, no menu, no love; rows play, go, and offer only Remove from queue; Disconnect ended it and she kept her place, paused
+PLY-113	checked	final-e1	Shared queue of alice and her child: button, "Listening with ..." with picture, list and end; the child's picture on the rows it added, on both computers
+PLY-149	checked	final-e1	Shared queue of alice and her child: button, "Listening with ..." with picture, list and end; the child's picture on the rows it added, on both computers
+PLY-114	checked	final-e1	Off while the music plays on another device and in someone's queue
+PLY-121	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-122	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-123	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-124	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-126	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-161	checked	final-e1	This computer took up the other's queue: "Play this device's last queue" at the end brought its own back at its place
+PLY-162	checked	final-e1	Child in alice's queue: "Added to queue", "already in the queue", "enough for now" at the fourth, remove only on its own, no shuffle, repeat or shield, transport and rows say it can only add
+PLY-163	checked	final-e1	Child in alice's queue: "Added to queue", "already in the queue", "enough for now" at the fourth, remove only on its own, no shuffle, repeat or shield, transport and rows say it can only add
+PLY-125	blocked	final-e1	Keep the screen on, lyrics open, no input for 7 min: after the last line (3 min with nothing to sing) the sides don't swap until the next song. app/src/now_playing/lyrics.rs:167 asks the file's lyrics, not those with the breaks added (Android: NowPlayingScreen.kt:361 withBreaks)
+PLY-004	checked	final-e1	Server's log: the next song's stream was asked for within 3 s of the first one's start, and Next played it at once
+PLY-005	checked	final-e1	Covers made to hang by the proxy, with a screenful waiting: a song still played 0.8 s after the click
+PLY-006	checked	final-e1	MP3 from Mixed Bag, streamed: sought to 60 % and back, right note (612 Hz) and right time after both
+PLY-014	checked	final-e1	Output taken away while playing: paused at once. That server trouble, restoring and switching pause without a fade: read in the engine and its tests run, not heard apart
+PLY-016	checked	final-e1	pw-dump every 50 ms over pause, play and skip: the stream's own volume never moved; MPRIS volume 0.5 did move it
+PLY-017	checked	final-e1	Setting off: another program's sound mixes; on: Seiðr paused when pw-cat began, and stays paused (decision 9)
+PLY-018	checked	final-e1	A second output made default and then removed while playing: paused at once, didn't come back by itself; Play went on over the other. A real headphone socket and Bluetooth: Luke's list
+PLY-020	checked	final-e1	Window closed while playing: plays on; closed while paused: quits; Ctrl+Q quits, and the queue was there next time
+PLY-029	checked	final-e1	320 on a fast line seen on the server's log (metered); 192 and 128 only by the core's test, run
+PLY-033	checked	final-e1	Measured: Paper Needle 6 dB down within its album and 8 dB down among other albums' songs (its two tags), a song without tags 8 dB down, nothing louder than recorded
+PLY-034	checked	final-e1	Measured: Paper Needle 6 dB down within its album and 8 dB down among other albums' songs (its two tags), a song without tags 8 dB down, nothing louder than recorded
+PLY-038	checked	final-e1	Shuffle play turned shuffle on and began at a random song; clicking a song kept shuffle and began with that one
+PLY-039	checked	final-e1	Offline with one album downloaded: Morning Mix played just its two songs from it; a song that isn't here can't be clicked
+PLY-064	checked	final-e1	Alice's queue sent to a signed-out computer, clean mode on and off here: unapproved songs left the queue there and came back in place, on both
+PLY-066	checked	final-e1	35 s song: seeking past half didn't count it, 17.5 s really played did (over a pause and two seeks), and starting it over by seeking didn't count again
+PLY-073	checked	final-e1	Three timers in their last 20 s: Play brought the music up again and ended the timer; Next played the next song at full level; a seek paused at once and the next Play was at full level
+PLY-079	checked	final-e1	MPRIS cover is a file in the cache's outside folder, there when it's announced; 12 files after an hour. The limits and leftovers only by the core's tests, run
+PLY-080	checked	final-e1	MPRIS cover is a file in the cache's outside folder, there when it's announced; 12 files after an hour. The limits and leftovers only by the core's tests, run
+PLY-082	checked	final-e1	Ctrl+L loved and unloved the current song on the server; hearts in the player bar and Now Playing follow
+PLY-085	checked	final-e1	Alice with a PIN: after a restart MPRIS shows nothing, and Play, Raise and --play do nothing until the PIN is in
+PLY-088	checked	final-e1	--play with an album, a playlist, a song, nonsense and nothing; the desktop search's own calls over D-Bus found an album with its cover and played it. GNOME's overview itself doesn't load it in the driver: Luke's list
+PLY-099	checked	final-e1	Next within an album: not one pixel of the cover moved; to another album it slid
+PLY-103	checked	final-e1	Looked at covers in colour, grey, near black, near white, none and offline: colours right, the note when there's none. Sizes and the 200 kept: read, and the core's tests run
+PLY-104	checked	final-e1	Looked at covers in colour, grey, near black, near white, none and offline: colours right, the note when there's none. Sizes and the 200 kept: read, and the core's tests run
+PLY-110	checked	final-e1	Bar and lyrics move evenly in pictures frame by frame; paused, a seek over MPRIS showed within 0.6 s. The 3 % drift: core's test, run
+PLY-116	checked	final-e1	Read in the engine (copied before the level is set) and its tests run; the visualiser draws while the volume's low, see VIS
+PLY-128	checked	final-e1	Server's log: getLyricsBySongId once per song and none again; mixed, plain, timed and none all right; the child has them only for an approved song and no online button. File offset and several sets: core's tests, run
+PLY-129	checked	final-e1	Server's log: getLyricsBySongId once per song and none again; mixed, plain, timed and none all right; the child has them only for an approved song and no online button. File offset and several sets: core's tests, run
+PLY-130	checked	final-e1	Server's log: getLyricsBySongId once per song and none again; mixed, plain, timed and none all right; the child has them only for an approved song and no online button. File offset and several sets: core's tests, run
+PLY-132	checked	final-e1	Pictures through timed lyrics: scrolls evenly, never back; rewrapped rightly at 360 wide and 200 % text. The curve: core's test, run
+PLY-137	checked	final-e1	Dimma and at 200 % text: plain words, no countdown, clicks do nothing
+PLY-142	checked	final-e1	Setting on: opening a song's missing lyrics looked by itself (no internet here: "Couldn't load lyrics"); off: it asks first
+PLY-143	checked	final-e1	No internet in the driver: only the core's tests, run (matching, reading, what's kept); the engine asks after them, read
+PLY-144	checked	final-e1	No internet in the driver: only the core's tests, run (matching, reading, what's kept); the engine asks after them, read
+PLY-145	checked	final-e1	No internet in the driver: only the core's tests, run (matching, reading, what's kept); the engine asks after them, read
+PLY-150	checked	final-e1	Queue rows by right click, touch hold and Shift+F10: song menu with Remove from queue, the current one without it; only Remove on a signed-out computer
+PLY-154	checked	final-e1	Focus on a row, played it and then the next: focus went to the row that's playing
+PLY-155	checked	final-e1	Only by the core's test, run
+PLY-156	checked	final-e1	Toggles by click; held 2.5 s: ring, bubble, new order; 1 s: nothing; right click offers Reshuffle
+PLY-094	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
+PLY-148	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
+VIS-045	blocked	final-e1	German, or any language with a decimal comma: projectM reads "0.96" as 0, so presets are almost black, with wrong colours and shapes. Debug build, same pack, only LC_NUMERIC changed: de_DE mean brightness 0.3, en_GB 8-21. LC_ALL is set by GTK; crates/visualiser/src/projectm.rs loads without setting the C locale for its thread (uselocale)
+VIS-086	blocked	final-e1	1280x768, Morning Mix playing, open the visualiser and go to the playlist page: its picture is 300 px, not 80 % of the room (440), until the window's size changes; then right. app/src/visualiser/pages.rs:196-219 (side starts at 300)
+VIS-001	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-011	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-012	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-014	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-019	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-002	checked	final-e1	Button off while the music plays on another computer and in someone's queue
+VIS-003	checked	final-e1	Fills the window, F11 and double click for full screen (decisions 14, 15); Close and Full screen show with the pointer and go; Escape puts the page away, then leaves full screen, then closes to Now Playing with the button focused; resized while on
+VIS-005	checked	final-e1	Fills the window, F11 and double click for full screen (decisions 14, 15); Close and Full screen show with the pointer and go; Escape puts the page away, then leaves full screen, then closes to Now Playing with the button focused; resized while on
+VIS-006	checked	final-e1	Fills the window, F11 and double click for full screen (decisions 14, 15); Close and Full screen show with the pointer and go; Escape puts the page away, then leaves full screen, then closes to Now Playing with the button focused; resized while on
+VIS-004	checked	final-e1	Pretend screen saver watched: held as it opens, still held paused, let go on closing
+VIS-007	checked	final-e1	With the pack deleted, a preview from Settings offered the download, as Linux does instead of a message
+VIS-117	checked	final-e1	With the pack deleted, a preview from Settings offered the download, as Linux does instead of a message
+VIS-008	checked	final-e1	Alice's music on a signed-out computer with its visualiser open: taken back, and it closed to "Ready to play"
+VIS-009	checked	final-e1	Checked again after Connect: music moved to her other computer with it open: picture went on, card followed, Right and Space drove the other one
+VIS-010	checked	final-e1	Opened after a restart with the queue paused, played with Space; closing it left the music as it was, playing or paused
+VIS-126	checked	final-e1	Opened after a restart with the queue paused, played with Space; closing it left the music as it was, playing or paused
+VIS-015	checked	final-e1	Pretended metered network: "You're on a metered connection." in the offer
+VIS-016	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-017	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-018	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-022	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-023	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-024	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-025	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-026	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-027	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-028	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-029	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-020	checked	final-e1	Tried quietly at start on an unmetered network (log); Delete the presets removed the folder and its row at once, and after a restart it didn't try by itself
+VIS-021	checked	final-e1	Tried quietly at start on an unmetered network (log); Delete the presets removed the folder and its row at once, and after a restart it didn't try by itself
+VIS-030	checked	final-e1	N and P, and the buttons: new ones each time, back to the same one, forward through the same; reopening began elsewhere. 25 times and the run's rules: core's tests, run
+VIS-031	checked	final-e1	N and P, and the buttons: new ones each time, back to the same one, forward through the same; reopening began elsewhere. 25 times and the run's rules: core's tests, run
+VIS-037	checked	final-e1	N and P, and the buttons: new ones each time, back to the same one, forward through the same; reopening began elsewhere. 25 times and the run's rules: core's tests, run
+VIS-032	checked	final-e1	Timed with the page open: paused, a new one at 30 s, blending over about 3 s in pictures; it opens straight on a preset
+VIS-034	checked	final-e1	Timed with the page open: paused, a new one at 30 s, blending over about 3 s in pictures; it opens straight on a preset
+VIS-035	checked	final-e1	Timed with the page open: paused, a new one at 30 s, blending over about 3 s in pictures; it opens straight on a preset
+VIS-033	checked	final-e1	With my steady tones it cut at 20 s each time (projectM's own sensitivity), without a blend; never in silence or a preview. By ear with real music: Luke's list
+VIS-036	checked	final-e1	Only by the visualiser's drawing test and the core's, run
+VIS-039	checked	final-e1	Only by the visualiser's drawing test and the core's, run
+VIS-038	checked	final-e1	Flag: next one cut in, "Preset hidden. Settings → Visualiser brings it back." for about 3.5 s; a loved one lost its heart; both lists right in Settings
+VIS-120	checked	final-e1	Flag: next one cut in, "Preset hidden. Settings → Visualiser brings it back." for about 3.5 s; a loved one lost its heart; both lists right in Settings
+VIS-040	checked	final-e1	Draws and moves with the music, flat line when paused; that calls keep to one thread, the framebuffer and set-up: read, and the drawing test run
+VIS-041	checked	final-e1	Draws and moves with the music, flat line when paused; that calls keep to one thread, the framebuffer and set-up: read, and the drawing test run
+VIS-042	checked	final-e1	Draws and moves with the music, flat line when paused; that calls keep to one thread, the framebuffer and set-up: read, and the drawing test run
+VIS-043	checked	final-e1	Draws and moves with the music, flat line when paused; that calls keep to one thread, the framebuffer and set-up: read, and the drawing test run
+VIS-044	checked	final-e1	Read: 4.1.8 by checksum, shared, unmodified; the Flatpak's drew
+VIS-046	checked	final-e1	Readout 58-61 of 60 a second at 1280x768; other screens only by the core's tests, run: Luke's list
+VIS-047	checked	final-e1	Readout 58-61 of 60 a second at 1280x768; other screens only by the core's tests, run: Luke's list
+VIS-048	checked	final-e1	Readout 58-61 of 60 a second at 1280x768; other screens only by the core's tests, run: Luke's list
+VIS-049	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-050	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-051	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-052	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-053	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-054	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-055	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-056	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-057	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-058	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-059	checked	final-e1	Only by the engine's test, run; Favour quality was the same for two people
+VIS-119	checked	final-e1	Only by the engine's test, run; Favour quality was the same for two people
+VIS-060	checked	final-e1	Switch kept for the computer; what it does only by the core's tests, run
+VIS-062	checked	final-e1	Readout top left from the switch: rate, size, mesh, blend, level, audio; on by default in a debug build only
+VIS-112	checked	final-e1	Readout top left from the switch: rate, size, mesh, blend, level, audio; on by default in a debug build only
+VIS-063	checked	final-e1	Read; the lines are in the engine's log
+VIS-064	checked	final-e1	Readout -71 to -131 ms; paused goes flat, carries on after a seek and a skip. Whether it looks in time: Luke's list
+VIS-065	checked	final-e1	Readout -71 to -131 ms; paused goes flat, carries on after a seek and a skip. Whether it looks in time: Luke's list
+VIS-066	checked	final-e1	Readout -71 to -131 ms; paused goes flat, carries on after a seek and a skip. Whether it looks in time: Luke's list
+VIS-067	checked	final-e1	24-bit 96 kHz (Hi-Res), MP3 and FLAC songs drew alike; formats and buffer: read, and the engine's tests run
+VIS-068	checked	final-e1	24-bit 96 kHz (Hi-Res), MP3 and FLAC songs drew alike; formats and buffer: read, and the engine's tests run
+VIS-071	checked	final-e1	24-bit 96 kHz (Hi-Res), MP3 and FLAC songs drew alike; formats and buffer: read, and the engine's tests run
+VIS-069	checked	final-e1	CPU: 28 % open, 0 % minimised, 1 % closed
+VIS-070	checked	final-e1	Volume 100 % and 5 %: the picture moved as much
+VIS-072	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-073	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-074	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-075	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-076	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-077	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-079	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-080	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-078	checked	final-e1	Right and Left skip; on the preset page they go between its buttons, but Left past the flag leaves them and Right then skips the song
+VIS-081	checked	final-e1	Pictures 0.45 s after each: pause, play, next, previous on a dark disc; none on the track page or over the preset's name
+VIS-082	checked	final-e1	Pictures 0.45 s after each: pause, play, next, previous on a dark disc; none on the track page or over the preset's name
+VIS-083	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
+VIS-084	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
+VIS-087	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
+VIS-088	checked	final-e1	Preset page: name, folder, buttons, focus on the heart; loved, and it's in Settings. At 360 wide the name goes above
+VIS-089	checked	final-e1	Preset page: name, folder, buttons, focus on the heart; loved, and it's in Settings. At 360 wide the name goes above
+VIS-090	checked	final-e1	Wide and stacked; dragged the cover by touch and mouse to the next song, a short drag springs back
+VIS-091	checked	final-e1	Wide and stacked; dragged the cover by touch and mouse to the next song, a short drag springs back
+VIS-092	checked	final-e1	Follows, can't be scrolled or clicked, no look-up button; "No lyrics" for a song without
+VIS-093	checked	final-e1	Follows, can't be scrolled or clicked, no look-up button; "No lyrics" for a song without
+VIS-094	checked	final-e1	Current in the accent, then as many as fit; headers "Next in queue", "Next from: Morning Mix" seen; "Next from: queue" read
+VIS-095	checked	final-e1	Current in the accent, then as many as fit; headers "Next in queue", "Next from: Morning Mix" seen; "Next from: queue" read
+VIS-096	checked	final-e1	Seen drifting, fading in and out in the picture; its look beside Android's: Luke's list. Bass only: core's test, run
+VIS-097	checked	final-e1	Seen drifting, fading in and out in the picture; its look beside Android's: Luke's list. Bass only: core's test, run
+VIS-098	checked	final-e1	Seen drifting, fading in and out in the picture; its look beside Android's: Luke's list. Bass only: core's test, run
+VIS-099	checked	final-e1	Finger held 4.6 s: the three circles, kept for that page until it closed; let go at 1.5 s nothing
+VIS-102	checked	final-e1	Finger held 4.6 s: the three circles, kept for that page until it closed; let go at 1.5 s nothing
+VIS-100	checked	final-e1	Meters and drop only by the core's tests, run, and pictures of the circles: Luke's list
+VIS-101	checked	final-e1	Meters and drop only by the core's tests, run, and pictures of the circles: Luke's list
+VIS-103	checked	final-e1	Card right on every page but track and queue; off in Settings, only on the preset page; its cover slid in from the right on a skip
+VIS-104	checked	final-e1	Card right on every page but track and queue; off in Settings, only on the preset page; its cover slid in from the right on a skip
+VIS-105	checked	final-e1	Card right on every page but track and queue; off in Settings, only on the preset page; its cover slid in from the right on a skip
+VIS-106	checked	final-e1	Readable over bright and dark pictures; heart, row and line in the cover's colour, grey without one. The fade wasn't caught
+VIS-107	checked	final-e1	Readable over bright and dark pictures; heart, row and line in the cover's colour, grey without one. The fade wasn't caught
+VIS-108	checked	final-e1	24 px at 1280 and 360, centred with the card. At 200 % text in a low or narrow window the card grows over the lyrics (see the report)
+VIS-109	checked	final-e1	Queue emptied by clean mode with it open: picture on, no card, only the preset and logo pages have anything
+VIS-110	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-111	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-113	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-114	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-115	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-116	checked	final-e1	Preview from the list: its name and folder, no pages, skips or taps, Escape goes back to Settings. Space still pauses the music
+VIS-118	checked	final-e1	Two people on one computer: each their own loved, hidden and switches
+VIS-121	checked	final-e1	README names all five and the offer to remove; projectM with its licence in the app
+VIS-125	checked	final-e1	Read: the drawing crate knows no GTK, checked by scripts/check-deps.sh
+PLY-166	checked	final-e1	Björn's song with +650 ms: paused 300 ms before a line, the visualiser already had it lit; no scrolling, clicks or ruler
+WRP-010	checked	final-e1	a child's list with "final":false: no banner on Home, its page opened without a story, Play the story played it; the same list made final: the banner came
+WRP-012	blocked	final-e1	a real child's story names songs, artists and albums that aren't approved (each hidden as "Waiting for approval" on the playlist's own page), and a grown-up who has kids' lists loses theirs: alice's own story had no top songs, no album and one artist of five after a child was added on that computer. Cause: crates/app/src/wrapped/story.rs:253 asks kids.own() (a grown-up's lists, none for a child) where Android asks for the rules in use (kids.current, WrappedStory.kt:160)
+WRP-106	blocked	final-e1	for a grown-up who has kids' lists, My top songs leaves out every song not approved or in Safe titles: alice's card for Everything had Smörgåsvisan, The Counting Frog, Winter Hour (17, 12, 12 plays) and not Velvet Hour (14). Cause: crates/app/src/picture_card/mod.rs:24, kids.own() again. Seen right without such lists: no switch on Greatest Hits, five on Everything, off each time
+WRP-108	blocked	final-e1	a child's playlist with 3 played songs whose titles are hidden and 2 approved ones got the switch, and the card said "Waiting for approval" three times above the two. Cause: crates/app/src/picture_card/mod.rs:24, kids.own() is none for a child
+WRP-014	checked	final-e1	alice in the Flatpak: "Wrapped! 2026" on Home, in Library, Search, on its page and in Downloads; other people's and other names as they are
+WRP-044	checked	final-e1	usual playlist order set to Artist: Wrapped! 2026 still opened in its own order, 1 Tender Orchard, as its stats have it, while Everything opened by artist
+WRP-045	checked	final-e1	its menu has only Download and Save a copy; the add-to-playlist list had the copy but not the real one; the copy, Wrapped! 2026, is an ordinary playlist with every edit in its menu, and took a song
+WRP-046	checked	final-e1	drawn cover on Home, Library, Search, its page, Downloads; the server's uploaded picture never showed; an odd one by admin named after alice kept its server cover. Listening now by code only (listening/row.rs:209): no card there can come from a list only its owner sees
+WRP-110	checked	final-e1	in German: Als Bild teilen, Meine Top-Songs on the switch and the card, von alice, 200 Songs · 2 Std. 51 Min.; wordmark and address unchanged
+WRP-127	checked	final-e1	fetched from the server after the app sent them, 2025 and 2026: JPEG 1000 x 1000, the drawn cover standing still, ground filled to the edges
+WRP-015	checked	final-e1	2026's among the playlists on Home and in Library, 2009 to 2025 only in Home's Past years; the turn itself (31 January and 1 February) by core tests, the clock can't be set in the driver
+WRP-041	checked	final-e1	the child saw the banner's story: the banner went, "wrapped.2026" is in their settings list on the server; alice signed in on a new device: no banner, and the page didn't start the story
+WRP-047	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-111	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-112	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-113	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-114	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-115	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-116	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-117	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-118	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-119	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-120	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-121	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-122	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-123	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-124	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-050	checked	final-e1	debug build, no graphics card: 16 % of a core with the page in sight, 0.3 % with Now Playing over it, 0 minimised, 2 % with no cover in sight
+WRP-080	checked	final-e1	online and offline: the artist without a picture had a song's cover, the album and songs theirs
+WRP-081	checked	final-e1	Polish: 1 odtworzenie, 2 and 22 odtworzenia, 5, 12, 25 and 112 odtworzeń, 122 minuty, 61 minut; German 21.600 Minuten, 97 Wiedergaben. Counts over a billion are left out, as on Android
+WRP-089	checked	final-e1	offline with nothing downloaded: Music shows off and the queue's 328 Hz played on; a child's story only asked for its two approved songs of four
+WRP-090	checked	final-e1	first song answered 404: the next played; all refused: exactly four asked for, then silence and Music shown off
+WRP-094	checked	final-e1	Even out volume on: a song tagged -15 dB went from -7.4 to -22.4 dB, one tagged +12 dB stayed at -34.4
+WRP-095	checked	final-e1	Copy put image/png on the clipboard, Save wrote a PNG that opens, and said so
+WRP-096	checked	final-e1	playlist "???" offered Seidr.png; "AC/DC: Live? *2* é猫 xxx…" offered "ACDC Live 2 é猫 xxx….png", cut at 80
+WRP-098	checked	final-e1	in the menus of a song, an album, own playlists and Loved, for a child too; not on a Wrapped!
+WRP-099	checked	final-e1	covers 6 s late: a spinner, the switch and Share greyed, Return did nothing, then card and both came alive; a click on the veil kept it, Escape closed it
+WRP-100	checked	final-e1	saved card 1080 x 1680; a long playlist name cut after two lines; same card at 360 px and 200 % text
+WRP-101	checked	final-e1	Tin Roof's card purple with a pink line like its page; mosaics, Loved and a cover that won't load grey
+WRP-102	checked	final-e1	first of four covers refused: that tile dark; all refused: the placeholder; fewer than four albums: one cover; Loved its heart
+WRP-103	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-104	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-105	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-107	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-109	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-125	checked	final-e1	two bare lists of alice's made on the server, 2014 and 2015: a new device sent one picture for each right after its sync, none for those with one already; nothing more within the hour
+WRP-126	checked	final-e1	two bare lists of alice's made on the server, 2014 and 2015: a new device sent one picture for each right after its sync, none for those with one already; nothing more within the hour
+WRP-128	checked	final-e1	the first of two uploads answered 500: the second still arrived, nothing shown to the user, the drawn covers stayed
+PLY-042	checked	final-e1	Dimma, then Näcken from the menu and dragged onto the player bar: at the end of Next in queue in that order, "Added to queue" each time; a new account with an empty queue: Näcken shown, paused at 0:00. Whose it is in a shared queue: seen with PLY-149
+PLY-043	checked	final-e1	as a child: an approved song says "Added to queue"; one waiting for approval has no menu, can't be dragged there, and says nothing. Only one song at a time can be added in the app, as on Android; counts of several by the engine's test
+VIS-085	blocked	final-e1	the playlist's own picture is right, but the kids' part can't work: crates/app/src/visualiser/view.rs:394 passes kids.own(), which is none for a child and a grown-up's own lists otherwise, so a child's queue isn't held to their rules and a parent's is. From the code: the same call seen going wrong in WRP-012 and WRP-108
