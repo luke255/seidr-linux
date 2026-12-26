@@ -43,14 +43,22 @@ pub fn new(window: &Window) -> gtk::Box {
     top.append(&picture);
     top.append(&words);
 
+    // In large text it doesn't fit beside the other, or on one line.
+    let words =
+        gtk::Label::builder().label(tr!(settings_sign_in_device)).wrap(true).justify(gtk::Justification::Center);
     let sign_in = gtk::Button::builder()
-        .label(tr!(settings_sign_in_device))
-        .can_shrink(true)
+        .child(&words.build())
+        .css_classes(["text-button"])
         .action_name("win.sign-in-device")
         .hexpand(true)
         .build();
     let sign_out = gtk::Button::builder().label(tr!(settings_sign_out)).action_name("win.sign-out").build();
-    let buttons = gtk::Box::builder().spacing(6).build();
+    let buttons = adw::WrapBox::builder()
+        .child_spacing(6)
+        .line_spacing(6)
+        .justify(adw::JustifyMode::Fill)
+        .justify_last_line(true)
+        .build();
     buttons.append(&sign_in);
     buttons.append(&sign_out);
 
