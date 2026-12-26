@@ -491,7 +491,6 @@ PLY-088	built	A3-plays	by_name.rs and library/tests.rs; drive: --play with a nam
 PLY-090	built	A6-player	driver: Tab through all of Now Playing and back; arrows seek 10 s; Alt+Down and Delete in the queue
 PLY-161	built	C4-queue	driver: a queue taken up from another device goes on from where it is
 SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
-SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
 SET-034	built	A3-plays	Flatpak in the drive: once refused, Play in the background says why and where to allow it; allowed again, it goes back. With a button to GNOME Settings (SET-077)
 SET-035	built	A3-plays	No question of our own: it's the portal's, SET-036
 SET-036	built	A3-plays	Flatpak in the drive: asked at closing with the reason, 'Playing <song>' set; refused, the music stops and it quits
@@ -2340,7 +2339,6 @@ SHR-096	checked	final-e2	One long song playing with another device following, 64
 SHR-177	checked	final-e2	One long song playing with another device following, 64 s: one write by alice's devices, with no ring
 SHR-105	checked	final-e2	One long song playing with another device following, 64 s: one write by alice's devices, with no ring
 SET-028	checked	final-e2	Keep the screen on, traced on the Wayland socket: an idle inhibitor is made when Now Playing is open and music plays, and goes on pause and on closing it. In the Flatpak it isn't a portal call but the same protocol
-SET-029	checked	final-e2	Play in the background on: window closed, music goes on, and opening again shows it. Off: closing ended the app and MPRIS
 SET-083	checked	final-e2	Installed Flatpak started a second time: that one ended at once and there's one window
 SET-121	checked	final-e2	Settings and About: 0.1.0 and build 732865c6760d, the same as flatpak info's commit
 SET-047	checked	final-e2	Installed Flatpak, both switched off: the three Seidr: Kids and three Bad: lists are in the Library; on: gone again
@@ -2517,3 +2515,20 @@ SET-134	checked	final-e2	Driver in Japanese: Reporting still says Bad: Songs, Ba
 SET-136	checked	final-e2	Driver in German with the window closed: the notification is German
 SET-137	checked	final-e2	Driver in Swedish: Å, ä och ö after Wrapped! 2026; in English beside A
 SET-139	checked	final-e2	Read the template: no Android, Wi-Fi or tapping; "phone" only for a phone's hotspot and somebody else's phone
+SHR-168	checked	final-e2	Driver, two devices: minimised, it follows the other for 100 s and by 125 s is back on its own queue, paused; opened again it follows the other
+SET-029	blocked	final-e2	With "Run in background" on (and by the same code while a download is under way, not tried), "Play in the background" off and a song playing, close the window: the music goes on. With Run in background off it stops as it should. Nothing pauses it: app outside/background.rs:125 closed() returns or carries on without looking at carries_on for what's playing
+SET-087	checked	final-e2	Read only: app backend.rs follow() doesn't count a covered window as left while the screen saver is on, and looks again 3 s after; the driver has no screen lock
+SET-085	checked	final-e2	Read only: app backend.rs follow() runs the same steps when a window comes into sight, not on focus
+SET-098	checked	final-e2	Driver: with the server away, covers not beside any download show from the cache folder; limit and key read in covers.rs:17 and :53
+SET-101	checked	final-e2	Driver: after a sync the server went away, and a playlist never opened opened with all its songs
+SET-077	checked	final-e2	Installed Flatpak with background use refused in the permission store: Run in background goes back to off and says why, and Play in the background has the button Open GNOME Settings, reached with Tab; the driver's bus has no GNOME Settings, so its opening wasn't seen
+SET-033	checked	final-e2	Engine tests only: can_convert, and converts_only_when_asked_metered_and_able; no server without a converter in the driver
+SET-081	checked	final-e2	Read only: accounts/certificate.rs settled() waits for any open question; in the driver the certificate's offer never lay over another
+SET-108	checked	final-e2	Read only: the long lists are ListView and GridView; no real held key in the driver
+SET-112	checked	final-e2	Nothing to run before publishing: the notes go into the AppStream data and Flatpak checks what it installs
+SET-113	checked	final-e2	Nothing to run before publishing: the notes go into the AppStream data and Flatpak checks what it installs
+SET-115	checked	final-e2	Read only: app update.rs shows the banner when the portal says another version is installed, and Restart starts it; I may not install one. In use the unseen banner is always read out by a screen reader (reported)
+SET-143	checked	final-e2	Core tests only: sound::outputs::tests; one pretend output in the driver
+SET-144	checked	final-e2	Read only: tests/navidrome.rs is skipped without its variable, and scripts/test-server.sh gives it a throwaway server
+SET-145	checked	final-e2	Read only: everything of it is behind the feature `demo`
+SHR-145	checked	final-e2	Read only: bluetooth/l2cap.rs opens the channel at the lowest security, so nothing asks to pair; needs two real devices
