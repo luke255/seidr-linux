@@ -131,24 +131,26 @@ impl LogIn {
     }
 }
 
-/// Changing the layout hides the page for a frame, and an entry that gets the keyboard back selects all it has: the next
-/// key would replace what's been typed. So the cursor goes back where it was.
+/// Changing the layout hides the page for a frame, and the keyboard goes elsewhere. So `entry` gets it back, with the cursor
+/// where it was and nothing selected: the next key would replace what's been typed.
 fn keep_cursor(entry: &impl IsA<gtk::Editable>) {
     let Some(text) = entry.delegate().and_downcast::<gtk::Text>() else { return };
     let left = Rc::new(std::cell::Cell::new(None::<(Instant, i32)>));
-    text.connect_has_focus_notify(move |text| {
-        if !text.has_focus() {
-            left.set(Some((Instant::now(), text.position())));
-        } else if let Some((_, at)) = left.take().filter(|(when, _)| when.elapsed() < Duration::from_millis(300)) {
-            // It selects just after saying so.
-            let text = text.downgrade();
-            glib::idle_add_local_full(glib::Priority::HIGH, move || {
-                if let Some(text) = text.upgrade() {
-                    text.set_position(at);
-                }
-                glib::ControlFlow::Break
-            });
-        }
+    text.connect_has_focus_notify(glib::clone!(
+        #[strong]
+        left,
+        move |text| left.set((!text.has_focus()).then(|| (Instant::now(), text.position())))
+    ));
+    text.connect_map(move |text| {
+        let Some((_, at)) = left.take().filter(|(when, _)| when.elapsed() < Duration::from_millis(300)) else { return };
+        let text = text.downgrade();
+        // Whatever got the focus meanwhile has it by then.
+        glib::idle_add_local_once(move || {
+            if let Some(text) = text.upgrade() {
+                text.grab_focus_without_selecting();
+                text.set_position(at);
+            }
+        });
     });
 }
 
