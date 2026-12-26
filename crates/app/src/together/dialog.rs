@@ -79,6 +79,8 @@ struct Page {
     shown: RefCell<Option<Shows>>,
     rows: RefCell<Vec<(String, adw::ActionRow)>>,
     faces: RefCell<Vec<People>>,
+    /// Whose row is about to get the keyboard back.
+    focus: RefCell<Option<String>>,
     /// Opened to ask: once let in it's done, rather than turning into a way out under their finger.
     asks: bool,
     following: RefCell<Vec<Held>>,
@@ -109,6 +111,7 @@ pub fn open(window: &Window) {
         shown: RefCell::default(),
         rows: RefCell::default(),
         faces: RefCell::default(),
+        focus: RefCell::default(),
         asks: engine.sharing.joined().borrow().is_none(),
         following: RefCell::default(),
     });
@@ -158,7 +161,9 @@ impl Page {
         if self.shown.borrow().as_ref() == Some(&now) {
             return;
         }
-        let had = self.rows.borrow().iter().find(|(_, r)| r.focus_child().is_some() || r.has_focus()).cloned();
+        let had =
+            self.rows.borrow().iter().find(|(_, r)| r.focus_child().is_some() || r.has_focus()).map(|(k, _)| k.clone());
+        let had = had.or_else(|| self.focus.take());
         while let Some(old) = self.body.first_child() {
             self.body.remove(&old);
         }
@@ -188,11 +193,17 @@ impl Page {
         }
         self.shown.replace(Some(now));
         (self.fit)();
-        if let Some((key, _)) = had {
-            let rows = self.rows.borrow();
-            if let Some((_, row)) = rows.iter().find(|(k, _)| *k == key) {
-                row.grab_focus();
-            }
+        // The window doesn't take it for a row that's only just been put there.
+        if let Some(key) = had {
+            self.focus.replace(Some(key));
+            let page = Rc::downgrade(self);
+            glib::idle_add_local_once(move || {
+                let Some(page) = page.upgrade() else { return };
+                let Some(key) = page.focus.take() else { return };
+                if let Some((_, row)) = page.rows.borrow().iter().find(|(k, _)| *k == key) {
+                    row.grab_focus();
+                }
+            });
         }
     }
 
