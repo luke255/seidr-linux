@@ -541,6 +541,16 @@ async fn coming_back_asks_after_five_minutes() {
     e.accounts.went();
     e.accounts.came();
     assert_eq!(now.borrow().stage, Stage::App);
+    // SET-029: unless they were done here.
+    e.accounts.went();
+    e.accounts.done();
+    e.accounts.came();
+    assert_eq!(now.borrow().stage, code);
+    e.accounts.unlocked(&ann);
+    stage(&mut now, Stage::App).await;
+    e.accounts.went();
+    e.accounts.came();
+    assert_eq!(now.borrow().stage, Stage::App, "once");
     quit(e).await;
 
     let e = rig.start();

@@ -13,7 +13,7 @@ mod locks;
 mod tests;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -173,6 +173,8 @@ pub struct Accounts {
     turn: AtomicU64,
     /// When the window went away.
     away: Mutex<Option<Duration>>,
+    /// See [`Accounts::done`].
+    done: AtomicBool,
 }
 
 impl Accounts {
@@ -210,6 +212,7 @@ impl Accounts {
             trying: tokio::sync::Mutex::default(),
             turn: AtomicU64::new(0),
             away: Mutex::default(),
+            done: AtomicBool::default(),
         });
         let first = accounts.opening(last.as_ref(), None);
         accounts.show(match (&first, &last) {
@@ -353,6 +356,12 @@ impl Accounts {
         lock(&self.away).get_or_insert_with(boottime);
     }
 
+    /// The window's closed, and nothing's to play without it: whoever was here is done, so coming back asks however soon it is.
+    pub fn done(&self) {
+        self.went();
+        self.done.store(true, Ordering::SeqCst);
+    }
+
     /// Opening the window, or going on in it, would ask for a code or who it is. Out of sight it's as if the five minutes
     /// were up: what's started from outside mustn't get past a lock.
     pub fn would_ask(&self) -> bool {
@@ -365,7 +374,8 @@ impl Accounts {
     /// It's back. After five minutes a locked account asks for its code, and the picker asks if it's to.
     pub fn came(&self) {
         let Some(went) = lock(&self.away).take() else { return };
-        self.back_after(boottime().saturating_sub(went));
+        let done = self.done.swap(false, Ordering::SeqCst);
+        self.back_after(if done { Duration::MAX } else { boottime().saturating_sub(went) });
     }
 
     fn back_after(&self, away: Duration) {

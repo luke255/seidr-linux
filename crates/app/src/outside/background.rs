@@ -124,8 +124,18 @@ pub fn look(app: &adw::Application) {
 
 fn closed(app: &adw::Application) {
     let Ok(engine) = backend::engine() else { return };
+    if !app.windows().is_empty() {
+        return;
+    }
+    if !carries_on(&engine) {
+        // What another device plays isn't this one's to stop.
+        if engine.connect.plays_on().borrow().is_none() {
+            engine.queue.pause();
+        }
+        engine.accounts.done();
+    }
     let plays = engine.queue.shown().playing && carries_on(&engine);
-    if !app.windows().is_empty() || !(plays || coming(&engine).is_some() || runs(&engine)) {
+    if !(plays || coming(&engine).is_some() || runs(&engine)) {
         return;
     }
     let app = app.downgrade();
