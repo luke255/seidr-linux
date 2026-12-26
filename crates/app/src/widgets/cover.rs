@@ -20,7 +20,7 @@ mod imp {
         #[property(get, set = Self::set_paintable, nullable, explicit_notify)]
         pub paintable: RefCell<Option<gdk::Paintable>>,
         /// Pixels across, or 0 to fill the width it's given.
-        #[property(get, set)]
+        #[property(get, set = Self::set_size)]
         pub size: Cell<i32>,
         #[property(get, set = Self::set_round)]
         pub round: Cell<bool>,
@@ -161,6 +161,12 @@ mod imp {
             obj.queue_allocate();
             obj.queue_draw();
             obj.notify_paintable();
+        }
+
+        fn set_size(&self, size: i32) {
+            if self.size.replace(size) != size {
+                self.obj().queue_resize();
+            }
         }
 
         fn set_round(&self, round: bool) {
