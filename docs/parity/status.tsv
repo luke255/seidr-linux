@@ -349,13 +349,11 @@ PLY-060	built	A3-sound	sound/queue.rs: A to B to A; signing out takes theirs awa
 PLY-062	built	A3-sound	core queue tests (Android's HiddenQueueTest, and hide then restore of 80 random queues)
 PLY-063	built	A3-sound	core: three edits at most; sound/queue.rs: 5,000 songs, 500 hidden and back in under a second, unoptimised
 PLY-020	built	A3-plays	Flatpak in the drive: closed while playing it plays on, MPRIS too; closed paused, or with the setting off, it quits. The queue came back each time
-PLY-041	blocked	A3-sound	Waiting for one queue per person (own devices). Queue::start is where it asks
 PLY-042	blocked	A3-sound	Waiting for the pages: toast, dragging. Done: Queue::add (sound/queue.rs)
 PLY-044	built	A6-player	driver: handle drag and Alt+Up/Down in the queue; focus follows
 PLY-045	built	A6-player	driver: button, swipe both ways, menu and Delete
 PLY-046	built	A6-player	driver: Clear queue empties Next in queue only
 PLY-047	built	A6-player	driver: click on a row, and a cover swipe
-PLY-053	blocked	A3-sound	Waiting for shared queues and one queue per person
 PLY-061	built	D1-cast	engine connect/cast_tests.rs a_reported_song_is_never_sent, a_kids_speaker_has_only_whats_approved; here and on another device as C2 left it
 PLY-064	blocked	A3-sound	Waiting for Connect
 LIB-022	built	A5-pages	pages ask at Row 120, Card 300/600, Page 600, Full 1600 (browse/pictures.rs)
@@ -472,7 +470,6 @@ PLY-066	built	A3-plays	engine tests/sound/plays.rs a_play_is_time_really_heard_o
 PLY-067	built	A3-plays	plays.rs, the same test. Drive: the time sent is when it began
 PLY-068	built	A3-plays	Four tests in plays.rs. Drive: counted offline, killed, started again offline: sent once when back, with its own time
 PLY-069	built	C2-connect	plays.rs private_listening_reports_nothing_and_still_counts; the switch is C3's
-PLY-070	blocked	A3-plays	Waiting for shared queues (D). Done: scrobbles.counted() tells them, scrobbles.log() is for each device
 PLY-071	built	A6-player	driver: menu, 30 min, toast with the time over the artwork
 PLY-072	built	A6-player	driver: Stops at 01:25 in the menu, Turn off, gone after
 PLY-073	built	A3-plays	sleep.rs during_the_fade_play_goes_on_next_plays_and_a_seek_stays_paused
@@ -525,10 +522,7 @@ PLY-109	built	A6-player	driver: Left took 10 s off; Down moves on
 PLY-110	built	A6-player	core song_clock with tests
 PLY-111	built	C2-connect	driver: Play on in Now Playing, Ctrl+D
 PLY-112	built	C1-connect	driver: Disconnect, no menu, the line
-PLY-113	blocked	C2-connect	Waiting for C5 (who added it). Playing on another device is there
-PLY-114	blocked	A6-player	Waiting for D2
 PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
-PLY-113	blocked	A6-player	Waiting for C2
 PLY-117	built	A6-player	driver: Escape goes back to Now Playing
 PLY-118	built	B6-kids	As ACC-127 to ACC-130
 PLY-119	built	C3-listening	driver: the pill under Playing from; a click opens the queue
@@ -537,7 +531,6 @@ PLY-121	built	A6-player	driver: portal Inhibit(idle) while playing, closed on pa
 PLY-122	built	A6-player	awake.rs: a hold each; same call as PLY-121
 PLY-123	built	A6-player	driver: rested at 2 min; wakes on the pointer
 PLY-124	built	A6-player	driver: sides swapped after 5 min and stayed so awake. Stacked it moved within the minute
-PLY-125	built	A6-player	rest.rs with core quiet_at tests; not watched
 PLY-126	built	A6-player	driver: the pointer only woke it; Space too, without pausing
 PLY-127	built	A6-player	driver: button, stays on over songs, none, failed
 PLY-128	built	A6-player	engine library tests; driver: last seen shown offline
@@ -560,7 +553,6 @@ PLY-145	built	A6-player	engine online_lyrics tests
 PLY-146	built	A6-player	driver: failed with its button; none found: engine test
 PLY-147	built	A6-player	driver: opens with the last one just above
 PLY-148	built	A6-player	play_queue/mod.rs; the button is PLY-161
-PLY-149	blocked	C2-connect	Waiting for C5 (who added it). Done: the rest
 PLY-150	built	C1-connect	driver: a visitor's rows have only Remove, none on the current
 PLY-151	built	A6-player	driver: both ways
 PLY-152	built	A6-player	driver: by the handle
@@ -572,8 +564,6 @@ PLY-157	built	A6-player	driver: all three
 PLY-158	built	B6-kids	As ACC-127 to ACC-130
 PLY-159	built	B6-kids	As ACC-127 to ACC-130
 PLY-160	built	C3-listening	driver, 1280 light and 360 dark at 200 %: the banner, and its Turn off
-PLY-162	blocked	B6-kids	Waiting for C5 (someone's queue)
-PLY-163	blocked	B6-kids	Waiting for C5 (someone's queue)
 PLY-164	built	C1-connect	driver: a menu with only Remove, which a narrow window needs; no song menu
 PLY-165	built	A6-player	driver: Play, and Now playing's row; back to the bar on closing
 SET-028	built	A6-player	driver: switch, kept, behind Advanced; settings search finds and shows it
@@ -2189,3 +2179,34 @@ PLY-083	blocked	final-e1	Close the window while music plays, then MPRIS Raise (w
 PLY-090	blocked	final-e1	Playing, on Search move to a result with Down and type "Idle Bridge": the letters go to the box but the space pauses the music and is lost. app/src/browse/search.rs:123 (key capture) against Space for play
 WRP-082	blocked	final-e1	Wrapped! with a top artist without a picture (mine for 2020): the summary card's placeholder is 12 % white, so ribbons and confetti show through it. app/src/wrapped/text.rs:260; Android's Cover.kt:58 is opaque
 WRP-097	blocked	final-e1	Story, summary, Share, Copy: "Picture copied" lies over Share and Done, which can't be pressed for about 5 s, or for as long as the pointer rests on it, and it does after choosing from the menu
+PLY-027	checked	final-e1	Child's login: Morning Mix (30 songs) played only the 2 approved ones, clicking one that's only title-safe did nothing, and what an earlier login had queued was taken out
+PLY-040	checked	final-e1	Child's login: Morning Mix (30 songs) played only the 2 approved ones, clicking one that's only title-safe did nothing, and what an earlier login had queued was taken out
+PLY-041	checked	final-e1	Checked again after Connect: alice's music on one computer, album clicked on her other one: "Where should it play?", Play there played it there, Play here moved it here; asked once per stay (CON-119)
+PLY-053	checked	final-e1	Two computers of alice's: Next, volume, title and place over MPRIS on one drove the other that plays; its Shuffle button shuffled the other's queue
+PLY-078	checked	final-e1	Two computers of alice's: Next, volume, title and place over MPRIS on one drove the other that plays; its Shuffle button shuffled the other's queue
+PLY-060	checked	final-e1	Child, then alice, then the child on one computer: each got their own queue back, paused
+PLY-061	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-062	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-063	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-118	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-158	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-159	checked	final-e1	Clean mode on with 25 songs queued: 2 approved left, pill, banner, songs back in place when off, by button, banner and Ctrl+Shift+K. If the queue started meanwhile was hidden whole, an older queue's songs come back after it too: Android's HiddenQueue.restore does the same. Three edits: only by the core's test, run
+PLY-070	checked	final-e1	Shared queue: a song past its half was logged for alice and for the child, each by their own device
+PLY-071	checked	final-e1	15 min over a long song, recorded: fade from 14:40 to silence at 15:00, then paused; menu says when, Turn off works
+PLY-075	checked	final-e1	Signed-out computer playing alice's: End of this song let it end and paused as the next began. The timed one only by the engine's test, run
+PLY-081	checked	final-e1	Child: the approved song's cover is given over MPRIS; one that's not approved can't be current here, and in a shared queue it had no title or picture
+PLY-111	checked	final-e1	Device list from the button and from "Playing on laptop" below; the button is off in someone's queue
+PLY-112	checked	final-e1	Sent alice's queue to a signed-out computer: "alice is playing from laptop", Disconnect, no menu, no love; rows play, go, and offer only Remove from queue; Disconnect ended it and she kept her place, paused
+PLY-164	checked	final-e1	Sent alice's queue to a signed-out computer: "alice is playing from laptop", Disconnect, no menu, no love; rows play, go, and offer only Remove from queue; Disconnect ended it and she kept her place, paused
+PLY-113	checked	final-e1	Shared queue of alice and her child: button, "Listening with ..." with picture, list and end; the child's picture on the rows it added, on both computers
+PLY-149	checked	final-e1	Shared queue of alice and her child: button, "Listening with ..." with picture, list and end; the child's picture on the rows it added, on both computers
+PLY-114	checked	final-e1	Off while the music plays on another device and in someone's queue
+PLY-121	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-122	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-123	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-124	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-126	checked	final-e1	Keep the screen on, Now Playing left alone: at 2 min all but cover, title and bar fades and dims, screen held only while playing or with lyrics; at 5 min cover and song swapped sides by a fade and stayed; the first key only woke it
+PLY-161	checked	final-e1	This computer took up the other's queue: "Play this device's last queue" at the end brought its own back at its place
+PLY-162	checked	final-e1	Child in alice's queue: "Added to queue", "already in the queue", "enough for now" at the fourth, remove only on its own, no shuffle, repeat or shield, transport and rows say it can only add
+PLY-163	checked	final-e1	Child in alice's queue: "Added to queue", "already in the queue", "enough for now" at the fourth, remove only on its own, no shuffle, repeat or shield, transport and rows say it can only add
+PLY-125	blocked	final-e1	Keep the screen on, lyrics open, no input for 7 min: after the last line (3 min with nothing to sing) the sides don't swap until the next song. app/src/now_playing/lyrics.rs:167 asks the file's lyrics, not those with the breaks added (Android: NowPlayingScreen.kt:361 withBreaks)
