@@ -122,7 +122,7 @@ impl Look {
             surface_container_low: tone(22.0),
             surface_container: tone(28.0),
             surface_container_high: tone(32.0),
-            surface_container_highest: tone(36.0),
+            surface_container_highest: year.no_picture(),
             surface_bright: tone(38.0),
             surface_variant: tone(40.0),
             outline_variant: tone(44.0),

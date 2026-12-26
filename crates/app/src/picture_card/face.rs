@@ -109,8 +109,9 @@ pub fn draw(card: &Card, list: bool, art: Art, look: Look) -> Option<Drawn> {
     let top = look.top();
     let stops = [(0.0, top), (1.0, top.lerp(Argb::BLACK, 0.45))].map(|(at, c)| gsk::ColorStop::new(at, rgba(c, 1.0)));
     s.append_linear_gradient(&all, &graphene::Point::zero(), &graphene::Point::new(0.0, SIZE.1), &stops);
+    let bare = look.scheme.surface_container_highest;
     let photo = |side: f32| {
-        if card.loved { heart(side) } else { picture(art.clone(), side, 12.0, 0.0, "audio-x-generic-symbolic") }
+        if card.loved { heart(side) } else { picture(art.clone(), side, 12.0, 0.0, "audio-x-generic-symbolic", bare) }
     };
     let bold = |size, line, colour| Style::new(size, line, pango::Weight::Bold, rgba(colour, 1.0));
     let site = bold(12.0, 16.0, look.scheme.on_surface_variant);
@@ -150,7 +151,7 @@ pub fn mosaic(tiles: &[Option<gdk::Texture>]) -> Option<gdk::Paintable> {
     let (s, half) = (gtk::Snapshot::new(), 450.0);
     s.append_color(&rgba(Argb(0xFF1E_1E1E), 1.0), &graphene::Rect::new(0.0, 0.0, 2.0 * half, 2.0 * half));
     for (i, tile) in tiles.iter().enumerate().filter_map(|(i, t)| Some((i, t.clone()?))) {
-        let art = picture(std::rc::Rc::new(move || Some(tile.clone().upcast())), half, 0.0, 0.0, "");
+        let art = picture(std::rc::Rc::new(move || Some(tile.clone().upcast())), half, 0.0, 0.0, "", Argb::BLACK);
         art.draw_at(&s, (i % 2) as f32 * half, (i / 2) as f32 * half, 0.0);
     }
     s.to_paintable(None)

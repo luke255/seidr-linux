@@ -135,6 +135,11 @@ pub fn look(year: i32) -> Arc<Look> {
 }
 
 impl Look {
+    /// Where a picture hasn't come, or there's none.
+    pub fn no_picture(&self) -> Argb {
+        Argb::lch(36.0, 34.0, self.ground_hue)
+    }
+
     /// The one that stands out: big numbers and names, and buttons.
     pub fn loud(&self) -> Argb {
         self.bright_words[0]

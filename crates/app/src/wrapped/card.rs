@@ -135,7 +135,7 @@ pub fn summary(year: i32, stats: &Stats, art: Art, wide: bool) -> Option<gsk::Re
     let title = |i: usize| Style { line: 40.0, colour: rgba(look.lettering[i], 1.0), ..Style::black(38.0) };
     let (one, two) = (letters.text("Wrapped!", title(0), None), letters.text(&year.to_string(), title(1), None));
     let heading = column(vec![one, two], 0.0, false, letters.rtl);
-    let photo = |side| picture(art.clone(), side, 10.0, 0.0, PERSON).tilt(-3.0);
+    let photo = |side| picture(art.clone(), side, 10.0, 0.0, PERSON, look.no_picture()).tilt(-3.0);
     let site = Style::new(13.0, 16.0, pango::Weight::Bold, rgba(CREAM, 1.0));
     // As it would be read: the other way round where that's from the right.
     let start = |x: f32, piece: &Piece| if letters.rtl { w - x - piece.w } else { x };

@@ -353,7 +353,7 @@ impl Pages {
         let w = Self::half(w, wide);
         let mut one = vec![
             self.title(tr!(wrapped_your_artists), w),
-            picture(self.art(&artist_key(first)), 170.0, 85.0, 16.0, PERSON).pop(0.3).top(14.0),
+            picture(self.art(&artist_key(first)), 170.0, 85.0, 16.0, PERSON, self.look.no_picture()).pop(0.3).top(14.0),
             self.big(&first.name, 36.0, self.loud(), w).reveal(0.6).top(10.0),
         ];
         one.extend(first.plays.map(|n| self.line(&plays(n), w, false).reveal(0.8)));
@@ -362,7 +362,7 @@ impl Pages {
             return one;
         }
         let rows = rest.iter().enumerate().map(|(i, a)| {
-            let art = picture(self.art(&artist_key(a)), 46.0, 23.0, 0.0, PERSON);
+            let art = picture(self.art(&artist_key(a)), 46.0, 23.0, 0.0, PERSON, self.look.no_picture());
             let line = self.top_row(i + 2, &a.name, a.plays.map(plays), art, w);
             line.reveal(1.3 + i as f32 * 0.3).pad([0.0, 4.0, 0.0, 4.0])
         });
@@ -386,7 +386,7 @@ impl Pages {
     fn top_one(&self, title: &str, top: &Top, art: Art, w: f32, wide: bool) -> Piece {
         let w = Self::half(w, wide);
         let title = self.title(title, w);
-        let cover = picture(art, 240.0, 12.0, 20.0, NOTE).pop(0.3);
+        let cover = picture(art, 240.0, 12.0, 20.0, NOTE, self.look.no_picture()).pop(0.3);
         let mut words = vec![self.big(&top.name, 38.0, self.loud(), w).reveal(0.7)];
         words.extend(top.artist.as_deref().map(|a| self.line(a, w, true).reveal(0.9)));
         words.extend(top.plays.map(|n| self.line(&plays(n), w, false).reveal(1.1).top(4.0)));
@@ -422,7 +422,14 @@ impl Pages {
         let mut rows = vec![row(vec![self.rank(1), tile], 0.0, rtl).reveal(0.5 + rest.len() as f32 * 1.2)];
         for (i, s) in rest.iter().enumerate() {
             let sub: Vec<String> = [s.artist.clone(), s.plays.map(plays)].into_iter().flatten().collect();
-            let art = picture(self.art(&song_key(s.id.as_deref().unwrap_or_default())), 46.0, 6.0, 0.0, NOTE);
+            let art = picture(
+                self.art(&song_key(s.id.as_deref().unwrap_or_default())),
+                46.0,
+                6.0,
+                0.0,
+                NOTE,
+                self.look.no_picture(),
+            );
             let line = self.top_row(i + 2, &s.name, Some(sub.join(" · ")), art, w);
             rows.push(line.reveal(0.5 + (rest.len() - 1 - i) as f32 * 1.2));
         }

@@ -4,7 +4,9 @@
 use std::rc::Rc;
 
 use gtk::{gdk, graphene, gsk, pango, prelude::*};
-use seidr_core::wrapped::scene::ease_out;
+use seidr_core::{palette::Argb, wrapped::scene::ease_out};
+
+use crate::theme::rgba;
 
 /// The font's the same whatever the desktop's is, so a picture looks the same whoever shares it.
 const FACES: &str = "Adwaita Sans, Cantarell, sans-serif";
@@ -233,8 +235,8 @@ pub fn row(pieces: Vec<Piece>, gap: f32, rtl: bool) -> Piece {
 /// Where a picture will be, once it's here.
 pub type Art = Rc<dyn Fn() -> Option<gdk::Paintable>>;
 
-/// A square picture, or `icon` in its place.
-pub fn picture(art: Art, side: f32, radius: f32, shadow: f32, icon: &'static str) -> Piece {
+/// A square picture, or `icon` in its place, on `bare`: nothing behind shows through.
+pub fn picture(art: Art, side: f32, radius: f32, shadow: f32, icon: &'static str, bare: Argb) -> Piece {
     let all = graphene::Rect::new(0.0, 0.0, side, side);
     let shape = gsk::RoundedRect::from_rect(all, radius);
     Piece::new(side, side, move |s, _| {
@@ -257,7 +259,7 @@ pub fn picture(art: Art, side: f32, radius: f32, shadow: f32, icon: &'static str
                 }
             }
             None => {
-                s.append_color(&gdk::RGBA::new(1.0, 1.0, 1.0, 0.12), &all);
+                s.append_color(&rgba(bare, 1.0), &all);
                 sign(s, icon, side / 3.0, (side - side / 3.0) / 2.0, gdk::RGBA::new(1.0, 1.0, 1.0, 0.6));
             }
         }
