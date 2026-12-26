@@ -2424,7 +2424,6 @@ SET-065	checked	final-e2	Engine test only: clean_mode_hides_and_gives_back
 SET-071	checked	final-e2	Engine and core tests only: synced::tests, all pass
 SET-072	checked	final-e2	Engine and core tests only: synced::tests, all pass
 SET-076	checked	final-e2	Core tests only: permission::tests, all six pass; only the background portal asks here
-SET-089	checked	final-e2	Engine test only: what_was_under_way_on_the_last_network_says_nothing_of_this_one; read: reach.rs:16, 1.5 s
 SET-096	checked	final-e2	Engine test only_the_users_server_is_shown_the_certificate; read: http.rs, 8 s, 30 s and 60 s
 SET-100	checked	final-e2	Engine test only: a_kid_reports_nothing
 SET-114	checked	final-e2	Nothing to do on Linux: no installer, no old installs, no such permission; nothing of the kind in the app
@@ -2453,3 +2452,25 @@ SET-063	checked	final-e2	Driver: "harbour" is under Recent searches after a rest
 SET-069	checked	final-e2	Driver: adding a person fills in the server and not the name
 SET-070	checked	final-e2	Driver: admin starts with every default beside alice's own choices, and hers are back on switching
 SET-092	checked	final-e2	Driver: with asking on, the picker is all there is at the start, page shortcuts do nothing behind it; signed out, the idle screen
+SET-036	checked	final-e2	Installed Flatpak: closing the window while it plays asks the Background portal with the reason "Your music carries on with the window closed.", the permission is kept, the music goes on, and each song sets "Playing <song>"
+SYN-109	checked	final-e2	Installed Flatpak: a download with the window closed sets the background status "Downloading 4 tracks"; GNOME's own list not looked at
+SET-041	checked	final-e2	Driver behind a TLS proxy that asks for one: Stop using the certificate by keyboard, the row goes at once, no question, and the next requests come without it
+SYN-079	checked	final-e2	Driver behind the TLS proxy: imported with its password, the next requests carry it and the lists come again with no restart
+SET-022	checked	final-e2	Driver with the presets put in: Delete the presets removes the folder and its own row at once and is kept for this device
+SET-023	checked	final-e2	Driver: Flashing lights asked the first time the visualiser opened, not after a restart
+SET-089	checked	final-e2	Driver: server refused, Offline shows and Settings loses its Connected dot; back by itself within 30 s. The 1.5 s by engine test what_was_under_way_on_the_last_network_says_nothing_of_this_one
+SET-097	checked	final-e2	Driver: http://8.8.8.8 asks "Unencrypted connection" with Go back focused, Escape returns to the form with what was typed; http://100.101.2.3 doesn't ask. The other addresses by core tests
+SET-107	checked	final-e2	Driver: with Run in background on it stays with the window closed, and seidr --background starts with no window, listens and is in Play on, and music sent to it plays; with it off that start ends by itself. A real login not tried
+CON-094	checked	final-e2	Driver: with Run in background on it stays with the window closed, and seidr --background starts with no window, listens and is in Play on, and music sent to it plays; with it off that start ends by itself. A real login not tried
+SET-125	checked	final-e2	Driver: the page shows this run and the one before, as decided for Linux; a crash's own text not tried
+SET-126	checked	final-e2	Driver: version and build, system, desktop, GTK, libadwaita, GStreamer, graphics, server and its versions; with the server down the page opens at once and says "Server: unreachable"
+SHR-121	checked	final-e2	Driver, server away: Björn in alice's queue still has every song of an album playable and pressing one reaches her device; after leaving they're greyed out
+SET-094	checked	final-e2	Driver: music sent while the window was closed; opening it shows Now Playing with whose it is
+SHR-158	checked	final-e2	Installed Flatpak: signed in, played and shared with no permission dialog but the background one; Bluetooth itself not tried, no adapter here
+SHR-160	checked	final-e2	The installed Flatpak's permissions have org.bluez, bluetooth and the network; no adapter to try them with
+SHR-183	checked	final-e2	Nothing to do on Linux: there's no car; notes from phones that copy read by core vectors only
+CON-037	checked	final-e2	Nothing to ask on a computer: signed in, found and played on other devices and downloaded, in the driver, with no such question
+SET-079	checked	final-e2	Nothing to ask on a computer: signed in, found and played on other devices and downloaded, in the driver, with no such question
+SET-080	checked	final-e2	Nothing to ask on a computer: signed in, found and played on other devices and downloaded, in the driver, with no such question
+SET-066	checked	final-e2	Core and engine tests only: synced::tests; the played list also seen arriving on a second device in its log
+SET-067	checked	final-e2	Driver: the two stores in seidr.db read on both devices: colour, orders and lyrics are in settings, asking who, anyone plays, keep awake, volume and port in device
