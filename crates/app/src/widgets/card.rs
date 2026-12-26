@@ -75,7 +75,9 @@ impl Card {
             .build();
         card.add_css_class("item-card");
         let cover = Cover::new(0);
+        // A screen reader has both from what the card's in (`name`), and would say them again.
         let title = gtk::Label::builder()
+            .accessible_role(gtk::AccessibleRole::Presentation)
             .xalign(0.0)
             .wrap(true)
             .wrap_mode(pango::WrapMode::WordChar)
@@ -87,6 +89,7 @@ impl Card {
             .valign(gtk::Align::Start)
             .build();
         let subtitle = gtk::Label::builder()
+            .accessible_role(gtk::AccessibleRole::Presentation)
             .xalign(0.0)
             .ellipsize(pango::EllipsizeMode::End)
             .max_width_chars(1)

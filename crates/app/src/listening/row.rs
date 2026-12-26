@@ -124,6 +124,8 @@ impl ListeningCard {
             let line = label(classes);
             line.set_max_width_chars(1);
             line.set_hexpand(true);
+            // A screen reader has it from what the card's in, and would say it again.
+            line.set_accessible_role(gtk::AccessibleRole::Presentation);
             line
         };
         let (title, lock, artist) = (line(&[]), padlock(), line(&["caption", "dimmed"]));

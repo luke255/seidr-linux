@@ -77,8 +77,14 @@ impl Row {
             .css_classes(["accent"])
             .width_request(NUMBER)
             .build();
-        let title = gtk::Label::builder().xalign(0.0).ellipsize(pango::EllipsizeMode::End).build();
+        // A screen reader has both from the row (`name`), and would say them again.
+        let title = gtk::Label::builder()
+            .xalign(0.0)
+            .ellipsize(pango::EllipsizeMode::End)
+            .accessible_role(gtk::AccessibleRole::Presentation)
+            .build();
         let subtitle = gtk::Label::builder()
+            .accessible_role(gtk::AccessibleRole::Presentation)
             .xalign(0.0)
             .hexpand(true)
             .ellipsize(pango::EllipsizeMode::End)
