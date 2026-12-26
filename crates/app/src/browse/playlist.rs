@@ -292,7 +292,7 @@ impl PlaylistPage {
             _ => {
                 let user = || self.base.window.upgrade()?.state().account().map(|a| a.name);
                 let by = p.owner.clone().or_else(user).filter(|o| !o.is_empty());
-                base.offer_picture(Card {
+                let card = Card {
                     title: p.name.clone(),
                     line: by.map(|owner| tr!(playlist_by_owner, owner)),
                     facts: Some(line::dotted([songs.as_str(), &length])).filter(|f| !f.is_empty()),
@@ -300,7 +300,9 @@ impl PlaylistPage {
                     name: p.name.clone(),
                     top: picture_card::top(&p.entry, None),
                     ..Card::default()
-                });
+                };
+                // A folder that plays nothing has nothing to show off.
+                base.offer_picture(Some(card).filter(|_| !plain));
                 base.picture(covers, own);
             }
         }
@@ -789,7 +791,7 @@ impl StockPage {
         let mut covers = songs.iter().map(|s| s.cover_art.as_deref());
         let cover = covers.next().flatten().filter(|one| self.which != Stock::Loved && covers.all(|c| c == Some(*one)));
         if !songs.is_empty() {
-            base.offer_picture(Card {
+            let card = Card {
                 title: title.to_owned(),
                 facts: Some(count.clone()),
                 covers: if self.which == Stock::Loved { vec![] } else { cover_id::mosaic(songs, None) },
@@ -797,7 +799,8 @@ impl StockPage {
                 name: title.to_owned(),
                 top: picture_card::top(songs, None),
                 ..Card::default()
-            });
+            };
+            base.offer_picture(Some(card));
         }
         base.offer(Source::new(kind, id, title), cover);
         base.star(Starrable::Stock(self.which));

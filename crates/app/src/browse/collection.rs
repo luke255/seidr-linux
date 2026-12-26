@@ -51,6 +51,8 @@ pub struct Collection {
     download: RefCell<Option<Rc<DownloadSwitch>>>,
     /// What it is as a picture, for Share as picture.
     card: Rc<RefCell<Option<Card>>>,
+    /// The part of the menu it's in.
+    share: OnceCell<gio::Menu>,
 }
 
 impl Collection {
@@ -110,6 +112,7 @@ impl Collection {
             reorder,
             download: RefCell::default(),
             card: Rc::default(),
+            share: OnceCell::new(),
         });
         if let Ok(engine) = backend::engine() {
             let weak = Rc::downgrade(&this);
@@ -203,15 +206,21 @@ impl Collection {
         }
     }
 
-    /// Puts Share as picture in the page's menu, or what it's to show now. Anybody can.
-    pub fn offer_picture(&self, card: Card) {
-        if self.card.replace(Some(card)).is_some() {
+    /// Puts Share as picture in the page's menu, or what it's to show now, or takes it out again. Anybody can.
+    pub fn offer_picture(&self, card: Option<Card>) {
+        let on = card.is_some();
+        if self.card.replace(card).is_some() == on {
             return;
+        }
+        let put = |part: &gio::Menu| part.append(Some(tr!(menu_share_picture)), Some("card.share"));
+        if let Some(part) = self.share.get() {
+            return if on { put(part) } else { part.remove_all() };
         }
         let (Some(page), Some((_, menu))) = (self.page.upgrade(), self.more()) else { return };
         let part = gio::Menu::new();
-        part.append(Some(tr!(menu_share_picture)), Some("card.share"));
-        menu.append_section(None, &part);
+        put(&part);
+        // First, however late it comes.
+        menu.insert_section(0, None, &part);
         let (actions, action) = (gio::SimpleActionGroup::new(), gio::SimpleAction::new("share", None));
         let (window, card) = (self.window.clone(), self.card.clone());
         action.connect_activate(move |_, _| {
@@ -222,6 +231,7 @@ impl Collection {
         });
         actions.add_action(&action);
         page.insert_action_group("card", Some(&actions));
+        self.share.set(part).ok();
     }
 
     /// The page's ⋮ and its menu, there once something wants a part of it.
@@ -272,6 +282,8 @@ impl Collection {
     /// One picture, or a mosaic. The page takes the colours of `own`, a cover, and keeps the theme's without one.
     pub fn picture(&self, ids: Vec<String>, own: Option<&str>) {
         if self.covers.borrow().0 != ids {
+            // What's drawn here, for want of any, is no art to show.
+            self.hero.cover_does(Some(tr!(collection_show_art)).filter(|_| !ids.is_empty()));
             let held = pictures::fill(&self.hero.cover, &ids, pictures::Size::Page);
             self.covers.replace((ids, Some(held)));
         }
@@ -282,8 +294,6 @@ impl Collection {
                 page.tinted().show(None);
             }
             self.colour.replace((own.map(str::to_owned), held));
-            // What's drawn here, for want of any, is no art to show.
-            self.hero.cover_does(Some(tr!(collection_show_art)).filter(|_| !ids.is_empty()));
         }
     }
 
@@ -294,6 +304,8 @@ impl Collection {
             return;
         }
         if let Some((button, held)) = star::button(&window, what) {
+            // What's put in first is at the very end, and that's the ⋮.
+            self.more();
             page.add_button(&button);
             self.starred.replace(Some((button, held)));
         }
@@ -306,8 +318,6 @@ pub fn play_button_like(shuffles: bool, first: bool) -> gtk::Button {
         ("media-playlist-shuffle-symbolic", tr!(common_shuffle_play))
     } else {
         ("media-playback-start-symbolic", if first { tr!(common_play) } else { tr!(common_play_in_order) })
-            // What's put in first is at the very end, and that's the ⋮.
-            self.more();
     };
     let button = if first {
         let content = adw::ButtonContent::builder().icon_name(icon).label(words).can_shrink(true).build();

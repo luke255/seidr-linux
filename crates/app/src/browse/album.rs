@@ -110,7 +110,7 @@ impl AlbumPage {
         base.can_play(&album.song);
         let source = Source::new(SourceType::Album, &album.id, &album.name);
         let artist = album.artist_line();
-        base.offer_picture(Card {
+        let card = Card {
             title: album.name.clone(),
             line: Some(artist.to_owned()).filter(|a| !a.trim().is_empty()),
             facts: Some(line::dotted([line::year(album).as_str(), &line::songs(album.song_count as usize)])),
@@ -118,7 +118,8 @@ impl AlbumPage {
             name: named(&album.name, artist),
             top: picture_card::top(&album.song, Some(artist)),
             ..Card::default()
-        });
+        };
+        base.offer_picture(Some(card));
         base.offer(Source { cover_art: album.cover_art.clone(), ..source }, album.cover_art.as_deref());
     }
 }
