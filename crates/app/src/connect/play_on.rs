@@ -359,14 +359,9 @@ impl PlayOn {
                 _ if goes => tr!(devices_connecting),
                 (None, _) => tr!(devices_this_device),
                 (_, Some(why)) => why,
-                (Some(p), _) if is_on || !p.guest => {
-                    if is_on {
-                        tr!(devices_connected)
-                    } else {
-                        ""
-                    }
-                }
-                _ => tr!(devices_not_signed_in),
+                _ if is_on => tr!(devices_connected),
+                // Whether anyone's signed in on it makes no difference to playing there.
+                _ => "",
             });
             image.set_icon_name(Some(icon(kind)));
             image.set_visible(!goes);
