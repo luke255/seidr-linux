@@ -2274,3 +2274,34 @@ CON-007	blocked	final-e2	Quitting (Ctrl+Q, closing the window; debug build and i
 CON-009	checked	final-e2	A device signing in: its row in an open Play on changed from "Not signed in" to mine after 1.1 s; one started again was there at once
 CON-003	checked	final-e2	Play on: computers, a TV and a speaker each with their own symbolic icon, read in the picture; an unknown kind as a phone by core test
 CON-033	checked	final-e2	Music on a device whose app I froze for 25 s: still listed, Connected
+SYN-003	checked	final-e2	alice and Björn on one computer, both with downloads: 126 claims, 92 files, one for a shared song; the Downloads page has Björn's own total under Other accounts
+SYN-184	checked	final-e2	alice and Björn on one computer, both with downloads: 126 claims, 92 files, one for a shared song; the Downloads page has Björn's own total under Other accounts
+SYN-070	checked	final-e2	Window minimised, a downloaded playlist changed on the server: not before, and 0.4 s after the window came back it was in
+SYN-071	checked	final-e2	Opening the downloaded Morning Mix ran a pass that fetched it whole though nothing had changed (log)
+SYN-078	checked	final-e2	A playlist of alice's changed while Björn was in use: caught up 0.6 s after switching to alice
+SYN-086	checked	final-e2	Signed out of alice with 100 songs on their way: not one more download request, the claims and files gone, Björn's 25 left
+SYN-096	checked	final-e2	Download switched off while a song came: 97 songs before and after, files equal to claims, no part file left
+SYN-106	checked	final-e2	Downloads page says 133.5 GB free; the disk has 133.5 GiB available
+SYN-110	checked	final-e2	Closed the window with 93 songs to go: they came at the same speed, all 200 landed, then the app ended by itself
+SYN-120	checked	final-e2	Album downloaded: its al- cover saved beside the songs
+SYN-126	checked	final-e2	That album's download removed: its cover stayed until the next pass, and went 0.4 s after Sync now
+SYN-127	checked	final-e2	A saved cover cut to 0 bytes, Sync now: whole again after 0.6 s; no .tmp left
+SYN-129	checked	final-e2	Installed Flatpak, server answering 500 to lyrics, 200 songs downloaded: two lyrics requests in all, for the first song
+SYN-153	checked	final-e2	Installed Flatpak: a shared playlist renamed; Björn's open Library had the new name after 0.4 s
+SYN-182	checked	final-e2	Downloads page, clicked Björn's Party in Downloaded: its page opened
+SYN-092	checked	final-e2	Three playlists' Download switched on one after another while the first still came: all 20 songs landed, nothing left queued; the last-moment case by reading downloads/run.rs only
+SYN-094	checked	final-e2	Björn's 21 songs still queued, then switched to the guest: they went on coming, as Björn in the server's log, and all landed
+SYN-083	checked	final-e2	Engine test only (everybody synced after a restart); the 45 minutes not waited out
+SYN-114	checked	final-e2	Server refusing for 12 s with 140 songs to go: back to queued, and all 200 landed 26 s after it answered again
+SYN-167	checked	final-e2	Songs only Björn has downloaded are marked downloaded for alice; alice's own Download is off and their Downloads page says 0 songs
+SYN-149	checked	final-e2	Installed Flatpak: Share playlist off: gone from Björn's open Library at once; on: back at once
+SYN-171	checked	final-e2	Reached from Settings and from the strip; Back leads out again; Queue, Settings, Downloaded and Other accounts in order
+SYN-072	checked	final-e2	Songs added from outside to a downloaded playlist came by themselves, five quick ones by a pass per second at most (as SET-102)
+SYN-069	checked	final-e2	Everything in this run came by itself; Sync now was only pressed to test it
+SYN-004	checked	final-e2	Queued, downloading, done and failed all seen in the table and on the page; the old file kept during a new download by engine test
+SYN-130	checked	final-e2	By reading companions.rs and engine test only: whoever's in use, and nothing another account needs is deleted
+SYN-107	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SYN-081	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SYN-170	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SYN-187	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SYN-188	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
