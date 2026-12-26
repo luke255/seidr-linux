@@ -294,6 +294,30 @@ fn tag(id: &str) -> String {
     format!("\"{}\"", seidr_core::server::md5(&format!("{:?}", bytes(id))))
 }
 
+// SYN-013
+#[tokio::test]
+async fn off_and_on_again_while_its_coming_it_still_comes() {
+    let r = Rig::new().await;
+    lock(&r.music).list("p", &["a"]);
+    let (send, first) = tokio::sync::broadcast::channel(4);
+    let first = Mutex::new(Some(first));
+    r.odd(move |a| {
+        let first = (a.what() == "download").then(|| lock(&first).take()).flatten()?;
+        Some(Answer::stream("audio/flac", first))
+    });
+    let e = r.signed_in("luke").await;
+    switch(&e, "p", true);
+    until("it's coming", || r.files().contains(&"a.part".to_owned())).await;
+    switch(&e, "p", false);
+    until("nothing's here of it", || r.files().is_empty()).await;
+    switch(&e, "p", true);
+    until("it's wanted again", || e.downloads.shown().source("playlist:p").is_some_and(|l| l.songs == 1)).await;
+    send.send(bytes("a")).expect("listening");
+    drop(send);
+    all_here(&e, 1).await;
+    assert_eq!(fs::read(e.downloads.file("a").expect("here")).expect("reads"), bytes("a"));
+}
+
 #[tokio::test]
 async fn half_of_another_version_is_never_gone_on_with() {
     let r = Rig::new().await;

@@ -245,8 +245,9 @@ impl Downloads {
             // The server's has changed meanwhile: that one's waiting to be fetched.
             return Ok(false);
         }
-        if self.folders.part(store.pool(), id)? != part {
-            // The music's going elsewhere, and this was begun in the old folder.
+        if self.folders.part(store.pool(), id)? != part || !part.exists() {
+            // The music's going elsewhere, and this was begun in the old folder. Or it was switched off and on again while
+            // it came, and the sweep in between had the part.
             store.set_state(id, DownloadState::Queued, None, row.updated_at).map_err(broken)?;
             self.fetch.notify_one();
             return Ok(false);
