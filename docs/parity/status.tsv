@@ -2485,3 +2485,35 @@ SET-046	checked	final-e2	Driver: a song's cover cropped and saved as alice's pic
 SET-064	checked	final-e2	Driver: Shuffle on over the media controls is still on after a restart, and not on on the other device
 SET-102	checked	final-e2	Driver: five changes to a downloaded playlist on the server made one pass
 SET-103	checked	final-e2	Driver: a song's file taken out and scanned: gone from the open album within 4 s, and back when put back. ReplayGain's ten minutes read only
+CON-002	checked	final-e2	Core test only: the advert's name cut to 60; the driver's computer has a short name
+CON-008	checked	final-e2	Read only: mdns-sd has no limit on requests and follows records by itself, and no emulator addresses are advertised
+CON-010	checked	final-e2	Read only: mdns-sd has no limit on requests and follows records by itself, and no emulator addresses are advertised
+CON-155	checked	final-e2	Read only: mdns-sd has no limit on requests and follows records by itself, and no emulator addresses are advertised
+CON-014	checked	final-e2	Driver: Björn's device doesn't list alice's in Play on, yet joined her queue over a direct line on the same network
+CON-016	checked	final-e2	Engine tests only: connect::tests (it_has_the_same_key..., signing_a_device_in, it_plays_for_another_device), and vectors_volume
+CON-017	checked	final-e2	Engine tests only: connect::tests (it_has_the_same_key..., signing_a_device_in, it_plays_for_another_device), and vectors_volume
+CON-078	checked	final-e2	Engine tests only: connect::tests (it_has_the_same_key..., signing_a_device_in, it_plays_for_another_device), and vectors_volume
+CON-092	checked	final-e2	Engine tests only: connect::tests (it_has_the_same_key..., signing_a_device_in, it_plays_for_another_device), and vectors_volume
+CON-053	checked	final-e2	Core tests only: remote's its_volume_goes_in_its_own_steps and connect::tests an_hdmi_box...; no such device
+CON-079	checked	final-e2	Core tests only: remote's its_volume_goes_in_its_own_steps and connect::tests an_hdmi_box...; no such device
+CON-087	checked	final-e2	Driver in German: music sent with the window closed gives a notification, "Wiedergabe für alice von laptop", and opening the window lands on Now Playing
+CON-103	checked	final-e2	Driver: the dot changes between pictures with animations on and doesn't with them off
+CON-104	checked	final-e2	Read only: toasts lie over both the idle screen and Now Playing; no session ended with a reason while signed out
+CON-145	checked	final-e2	Read only for the interface used (cast/link.rs:146 takes the connection's own address); the pretend speaker fetched its songs. No suspend, second network or IPv6 tried
+CON-141	checked	final-e2	Read only for the interface used (cast/link.rs:146 takes the connection's own address); the pretend speaker fetched its songs. No suspend, second network or IPv6 tried
+CON-154	checked	final-e2	Only the pretend receiver's test runs; a real speaker's is ignored without its variable, as it should be
+CON-156	checked	final-e2	Core vectors only for minimal messages; neither the bridge nor Home Assistant tried
+CON-163	checked	final-e2	Engine and core tests only: signed_in_host_refuses_a_guest..., it_goes_back_to_a_line_thats_lost, from_one_device_to_another
+CON-165	checked	final-e2	Engine and core tests only: signed_in_host_refuses_a_guest..., it_goes_back_to_a_line_thats_lost, from_one_device_to_another
+SHR-032	checked	final-e2	Core tests only: listening::tests; in the driver one card per person was seen
+SHR-038	checked	final-e2	Core tests only: listening::tests; in the driver one card per person was seen
+SHR-075	checked	final-e2	Read only: together/dialog.rs:88 says it when there's no engine
+SHR-104	checked	final-e2	Read only: what guests get says ready while the host buffers (engine connect/host.rs:614)
+SET-054	checked	final-e2	Driver in Japanese and English: the text above the switch names Bad: Songs, Bad: Art and Bad: Lyrics as they are; the sentence about missing ones not tried
+SET-073	checked	final-e2	Driver: "HTTP://10.77.0.1:53297/rest/" and "  kid " sign in, and are kept as http://10.77.0.1:53297 and kid
+SET-068	checked	final-e2	Engine test only: a_copied_folder_starts_signed_out_with_the_form_filled_in
+SET-093	checked	final-e2	Driver: the notification's action with the window closed opens Library with Downloads beside it
+SET-134	checked	final-e2	Driver in Japanese: Reporting still says Bad: Songs, Bad: Art and Bad: Lyrics; the names aren't in the template
+SET-136	checked	final-e2	Driver in German with the window closed: the notification is German
+SET-137	checked	final-e2	Driver in Swedish: Å, ä och ö after Wrapped! 2026; in English beside A
+SET-139	checked	final-e2	Read the template: no Android, Wi-Fi or tapping; "phone" only for a phone's hotspot and somebody else's phone
