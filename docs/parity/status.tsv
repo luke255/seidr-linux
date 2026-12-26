@@ -47,7 +47,6 @@ LIB-221	built	A4-colours	core palette tests faces_dont_take_both_colours, ported
 LIB-222	built	A4-colours	core palette tests two_muted_colours_use_both, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-223	built	A4-colours	core palette tests dark_art_gives_darker_wash, art_schemes_stay_readable, muted_art_gets_muted_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 SET-011	built	B7-settings	Per person and synced, driven both ways
-SET-012	built	A2-accounts	in Settings; the keyboard tried in the gallery
 SET-013	built	A2-accounts	follows GNOME with System chosen, kept as system (driver); no accent seen in the gallery
 SET-014	built	B7-settings	The row, driven: keeps its own, and gets the shared one back
 LIB-001	built	A1-client	engine server/tests.rs signs_every_request_afresh_under_a_path, with_nobody_signed_in_nothing_is_asked
@@ -2198,7 +2197,6 @@ SYN-089	checked	final-e2	Server down: a playlist never opened on this computer o
 SYN-119	checked	final-e2	Server down, half-downloaded playlist played: only its downloaded songs, no waits (same run as SYN-117/118)
 SET-102	checked	final-e2	Five quick edits from outside to a downloaded playlist: all five in, by three full fetches (one per burst of a second), not five
 SET-011	checked	final-e2	Colour picker by arrow keys: name on the right, ring and app follow at once; the same person's other device followed within a second
-SET-012	checked	final-e2	Colour picker by arrow keys: name on the right, ring and app follow at once; the same person's other device followed within a second
 SET-003	checked	final-e2	Cog at the side bar's foot and Ctrl+comma open Settings; the main menu has Settings too
 SET-007	checked	final-e2	No keyring in the session: the account card warns that the login is stored without encryption
 SET-009	checked	final-e2	Advanced turned on by keyboard: rows come in above, the switch stays in view and focused
@@ -2333,3 +2331,27 @@ SHR-074	checked	final-e2	Server away, Ask to join: "Couldn't reach the server" a
 SHR-001	checked	final-e2	No Seidr: list in Home, Library or a search for Seidr, with four accounts' lists on the server
 SHR-138	checked	final-e2	Music sent from the installed Flatpak to a visited device: the request was asked about on the sender and let in there
 SHR-188	checked	final-e2	At the picker: MPRIS stopped and nothing of alice's queue shown, while their other device played
+SHR-009	checked	final-e2	Stream hanging: MPRIS says Playing at 0.0 s and the list on the server says play
+SHR-179	checked	final-e2	Another account chosen on one computer: that person's own queue there, alice's back on returning, nothing mixed
+SHR-097	checked	final-e2	A sender with open:true, as Home Assistant's, on a computer at the picker: Björn asked to join and was in after 0.9 s, nobody was asked; it's no one's own queue
+CON-091	checked	final-e2	A sender with open:true, as Home Assistant's, on a computer at the picker: Björn asked to join and was in after 0.9 s, nobody was asked; it's no one's own queue
+SHR-180	checked	final-e2	A sender with open:true, as Home Assistant's, on a computer at the picker: Björn asked to join and was in after 0.9 s, nobody was asked; it's no one's own queue
+SHR-184	checked	final-e2	Following: volume set to 0.4 here is 0.4 on the device that plays, from 0.8
+SHR-096	checked	final-e2	One long song playing with another device following, 64 s: one write by alice's devices, with no ring
+SHR-177	checked	final-e2	One long song playing with another device following, 64 s: one write by alice's devices, with no ring
+SHR-105	checked	final-e2	One long song playing with another device following, 64 s: one write by alice's devices, with no ring
+SET-028	checked	final-e2	Keep the screen on, traced on the Wayland socket: an idle inhibitor is made when Now Playing is open and music plays, and goes on pause and on closing it. In the Flatpak it isn't a portal call but the same protocol
+SET-029	checked	final-e2	Play in the background on: window closed, music goes on, and opening again shows it. Off: closing ended the app and MPRIS
+SET-083	checked	final-e2	Installed Flatpak started a second time: that one ended at once and there's one window
+SET-121	checked	final-e2	Settings and About: 0.1.0 and build 732865c6760d, the same as flatpak info's commit
+SET-047	checked	final-e2	Installed Flatpak, both switched off: the three Seidr: Kids and three Bad: lists are in the Library; on: gone again
+SET-055	checked	final-e2	Installed Flatpak, both switched off: the three Seidr: Kids and three Bad: lists are in the Library; on: gone again
+SET-014	checked	final-e2	Only on this device turned on in the Flatpak: kept; the colour side as SET-011/012
+SET-032	checked	final-e2	Network marked metered with Save data on: songs not downloaded are asked for as mp3, 320; unmetered: raw, by range
+SET-038	checked	final-e2	Metered in the middle: "11 songs waiting" and why; unmetered again: all in after 0.6 s
+SET-037	checked	final-e2	Downloads and storage opens Downloads; the guest has no such row
+SET-012	blocked	final-e2	With System (the default) chosen, 360 px and 200 % text: "System (accent colour)" beside Colour neither wraps nor shortens, so all of Settings is 480 px wide in a 360 px window: Close, Sign out and every switch are cut off (from 150 % the Close button is). Red chosen: it fits. The picker itself works: arrows, ring, tick, name, both devices
+SET-013	checked	final-e2	Installed Flatpak, System chosen: the desktop's accent changed to green, then purple, and the app's colours followed within a second
+SET-015	checked	final-e2	Light and dark follow GNOME's, as decided; seen in both
+SET-014	checked	final-e2	Only on this device on, Pink chosen in the Flatpak: alice's other device stayed Red; switched off: back to Red
+SET-128	checked	final-e2	German: Home, Settings and Play on read through at 360 px, all in German and nothing cut
