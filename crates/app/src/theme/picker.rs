@@ -91,8 +91,16 @@ pub fn name(choice: Choice) -> &'static str {
 impl ColourPicker {
     fn build(&self) {
         let imp = self.imp();
-        let title = gtk::Label::builder().label(msg::settings_colour.text()).xalign(0.0).hexpand(true).build();
-        let chosen = gtk::Label::builder().css_classes(["dimmed"]).build();
+        let title =
+            gtk::Label::builder().label(msg::settings_colour.text()).xalign(0.0).hexpand(true).wrap(true).build();
+        // System's is long, and with big text on a narrow window there isn't room for both on one line.
+        let chosen = gtk::Label::builder()
+            .css_classes(["dimmed"])
+            .xalign(1.0)
+            .justify(gtk::Justification::Right)
+            .wrap(true)
+            .wrap_mode(gtk::pango::WrapMode::WordChar)
+            .build();
         let heading = gtk::Box::builder().spacing(12).build();
         heading.append(&title);
         heading.append(&chosen);
