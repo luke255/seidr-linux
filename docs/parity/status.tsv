@@ -2305,3 +2305,31 @@ SYN-081	checked	final-e2	No such prompt, notification or hold anywhere in this r
 SYN-170	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
 SYN-187	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
 SYN-188	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SHR-174	checked	final-e2	Installed Flatpak playing, on alice's other computer Play on, This device: it went on there from 21.3 s and the first one now follows it
+SHR-173	checked	final-e2	"Where should it play?" as CON-119; Play here chosen three times, and nothing asked again after choosing the other device
+SHR-175	checked	final-e2	alice's queue Dimma here, the other device's Källan taken over: "Play this device's last queue" gave Dimma back, pressing again Källan
+SHR-176	checked	final-e2	Pause and Play pressed on the device that follows: done on the one that plays before I could look (0.03 s steps)
+SHR-163	checked	final-e2	Killed and started three times: one own-queue list per device, holding hold or ask as the row says; read from the server
+SHR-162	checked	final-e2	Killed and started three times: one own-queue list per device, holding hold or ask as the row says; read from the server
+SHR-182	checked	final-e2	Björn in alice's queue, the music taken over by alice's other device: Björn came along, and their pause stopped it on both
+SHR-185	checked	final-e2	Björn in alice's queue, the music taken over by alice's other device: Björn came along, and their pause stopped it on both
+SHR-070	checked	final-e2	While hosting Björn, alice asked to join the kid from Listening now's details (device named there): Björn was told "alice stopped sharing their queue" within 0.5 s; let in, the dialog went and Now Playing was on top
+SHR-055	checked	final-e2	While hosting Björn, alice asked to join the kid from Listening now's details (device named there): Björn was told "alice stopped sharing their queue" within 0.5 s; let in, the dialog went and Now Playing was on top
+SHR-053	checked	final-e2	While hosting Björn, alice asked to join the kid from Listening now's details (device named there): Björn was told "alice stopped sharing their queue" within 0.5 s; let in, the dialog went and Now Playing was on top
+SHR-114	checked	final-e2	In the kid's queue alice played Everything: the host's queue starts with that song, and the kid's old one is gone; the limit of 200 by core test
+SHR-089	checked	final-e2	In the kid's queue, music sent here from alice's other device: this one played that and had left the kid's queue, which went on
+SHR-031	checked	final-e2	alice paused: the kid's card moved in front at once; playing again: back in front after 1 s
+SHR-049	checked	final-e2	alice playing from a shared playlist: their picture is on that row on Björn's page, and gone from it when the song changed; the strip above names the new song
+SHR-046	checked	final-e2	Björn and the kid in alice's queue: admin's Home says "alice +2" with three pictures; Now Playing says "Listening with Björn and kid", Björn's own picture in the dialog
+SHR-056	checked	final-e2	Björn and the kid in alice's queue: admin's Home says "alice +2" with three pictures; Now Playing says "Listening with Björn and kid", Björn's own picture in the dialog
+SHR-064	checked	final-e2	Björn and the kid in alice's queue: admin's Home says "alice +2" with three pictures; Now Playing says "Listening with Björn and kid", Björn's own picture in the dialog
+SHR-035	checked	final-e2	People button beside Listening now while somebody near can be joined
+SHR-106	checked	final-e2	Server refusing: pause and play from the guest worked by the direct line within 0.02 s; with /api/events answering 503 a skip got there as fast
+SHR-107	checked	final-e2	Server refusing: pause and play from the guest worked by the direct line within 0.02 s; with /api/events answering 503 a skip got there as fast
+SHR-110	checked	final-e2	alice's public queue list deleted by hand while sharing: Björn stayed in and a new list was there at the next writes
+SHR-122	checked	final-e2	Server away, Björn added a song not downloaded on alice's computer: "alice's computer is offline, so only songs downloaded on it can play", and it wasn't added
+SHR-018	checked	final-e2	Private listening on, next song: getNowPlaying empty; off, next song: alice listed with it
+SHR-074	checked	final-e2	Server away, Ask to join: "Couldn't reach the server" at once, under the row and as a toast
+SHR-001	checked	final-e2	No Seidr: list in Home, Library or a search for Seidr, with four accounts' lists on the server
+SHR-138	checked	final-e2	Music sent from the installed Flatpak to a visited device: the request was asked about on the sender and let in there
+SHR-188	checked	final-e2	At the picker: MPRIS stopped and nothing of alice's queue shown, while their other device played
