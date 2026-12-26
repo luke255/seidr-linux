@@ -2355,3 +2355,17 @@ SET-013	checked	final-e2	Installed Flatpak, System chosen: the desktop's accent 
 SET-015	checked	final-e2	Light and dark follow GNOME's, as decided; seen in both
 SET-014	checked	final-e2	Only on this device on, Pink chosen in the Flatpak: alice's other device stayed Red; switched off: back to Red
 SET-128	checked	final-e2	German: Home, Settings and Play on read through at 360 px, all in German and nothing cut
+SET-042	checked	final-e2	My own TLS server that wants a certificate: signing in to it offered "Your server asks for a certificate" once; Not now, and trying again didn't offer it again
+SET-043	checked	final-e2	Broken seidr-cert link: "That certificate link didn't work…"; a good one: "Use this certificate?" naming E2 client, Cancel focused; Use it, and signing in worked. Neither link nor password in the log
+SET-039	checked	final-e2	The certificate's name is on the row and the server that wants it answers
+SET-040	checked	final-e2	Import through the file portal: a wrong password left the dialog open, the right one said "Using the certificate for E2 client."
+SET-127	checked	final-e2	Copy: 7,900 characters with no user, server, host, device id or home folder; the file on disk has none either. The rules line by line by core tests
+SET-123	checked	final-e2	Share a log at 360 px: explanation, Save, Copy, then the text; Copy gave the same beginning as the page
+SET-119	checked	final-e2	Licences at 360 px: Seiðr, GTK, GStreamer, projectM and the crates; the LGPL opens under its name, paragraphs wrap to the window. Waiting only for the public address
+SET-120	checked	final-e2	Licences at 360 px: Seiðr, GTK, GStreamer, projectM and the crates; the LGPL opens under its name, paragraphs wrap to the window. Waiting only for the public address
+SET-017	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-018	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-019	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-020	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-021	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-045	checked	final-e2	PIN set (asked twice), app restarted: it asked for it before anything of alice's showed, and let in with the right one
