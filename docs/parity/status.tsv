@@ -2162,10 +2162,6 @@ PLY-139	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server go
 PLY-140	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server got "Seidr lyrics offset: +150ms", someone's own bookmark was left alone, one without a comment was replaced, Reset deleted it
 PLY-141	checked	final-e1	Song without lyrics: asked about lrclib.net first (three answers); with no internet "Couldn't load lyrics" with a button to try again
 PLY-146	checked	final-e1	Song without lyrics: asked about lrclib.net first (three answers); with no internet "Couldn't load lyrics" with a button to try again
-PLY-083	blocked	final-e1	fixed in 6138717, to be checked again. Was: Close the window while music plays, then MPRIS Raise (what the shell's controls send): it opens on Home, not Now Playing, 3 of 3. With the window open it's right. Likely app/src/main.rs:91: a new window doesn't know the queue yet
-PLY-090	blocked	final-e1	fixed in 5d1daf8, to be checked again. Was: Playing, on Search move to a result with Down and type "Idle Bridge": the letters go to the box but the space pauses the music and is lost. app/src/browse/search.rs:123 (key capture) against Space for play
-WRP-082	blocked	final-e1	fixed in 6329500, to be checked again. Was: Wrapped! with a top artist without a picture (mine for 2020): the summary card's placeholder is 12 % white, so ribbons and confetti show through it. app/src/wrapped/text.rs:260; Android's Cover.kt:58 is opaque
-WRP-097	blocked	final-e1	fixed in d7161be, to be checked again. Was: Story, summary, Share, Copy: "Picture copied" lies over Share and Done, which can't be pressed for about 5 s, or for as long as the pointer rests on it, and it does after choosing from the menu
 PLY-027	checked	final-e1	Child's login: Morning Mix (30 songs) played only the 2 approved ones, clicking one that's only title-safe did nothing, and what an earlier login had queued was taken out
 PLY-040	checked	final-e1	Child's login: Morning Mix (30 songs) played only the 2 approved ones, clicking one that's only title-safe did nothing, and what an earlier login had queued was taken out
 PLY-041	checked	final-e1	Checked again after Connect: alice's music on one computer, album clicked on her other one: "Where should it play?", Play there played it there, Play here moved it here; asked once per stay (CON-119)
@@ -2236,10 +2232,6 @@ PLY-150	checked	final-e1	Queue rows by right click, touch hold and Shift+F10: so
 PLY-154	checked	final-e1	Focus on a row, played it and then the next: focus went to the row that's playing
 PLY-155	checked	final-e1	Only by the core's test, run
 PLY-156	checked	final-e1	Toggles by click; held 2.5 s: ring, bubble, new order; 1 s: nothing; right click offers Reshuffle
-PLY-094	blocked	final-e1	fixed in fd36522, to be checked again. Was: Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
-PLY-148	blocked	final-e1	fixed in fd36522, to be checked again. Was: Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
-VIS-045	blocked	final-e1	fixed in 6fa3175, to be checked again. Was: German, or any language with a decimal comma: projectM reads "0.96" as 0, so presets are almost black, with wrong colours and shapes. Debug build, same pack, only LC_NUMERIC changed: de_DE mean brightness 0.3, en_GB 8-21. LC_ALL is set by GTK; crates/visualiser/src/projectm.rs loads without setting the C locale for its thread (uselocale)
-VIS-086	blocked	final-e1	fixed in aed960f, to be checked again. Was: 1280x768, Morning Mix playing, open the visualiser and go to the playlist page: its picture is 300 px, not 80 % of the room (440), until the window's size changes; then right. app/src/visualiser/pages.rs:196-219 (side starts at 300)
 VIS-001	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
 VIS-011	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
 VIS-012	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
@@ -2360,9 +2352,6 @@ VIS-121	checked	final-e1	README names all five and the offer to remove; projectM
 VIS-125	checked	final-e1	Read: the drawing crate knows no GTK, checked by scripts/check-deps.sh
 PLY-166	checked	final-e1	Björn's song with +650 ms: paused 300 ms before a line, the visualiser already had it lit; no scrolling, clicks or ruler
 WRP-010	checked	final-e1	a child's list with "final":false: no banner on Home, its page opened without a story, Play the story played it; the same list made final: the banner came
-WRP-012	blocked	final-e1	fixed in 33389b3, to be checked again. Was: a real child's story names songs, artists and albums that aren't approved (each hidden as "Waiting for approval" on the playlist's own page), and a grown-up who has kids' lists loses theirs: alice's own story had no top songs, no album and one artist of five after a child was added on that computer. Cause: crates/app/src/wrapped/story.rs:253 asks kids.own() (a grown-up's lists, none for a child) where Android asks for the rules in use (kids.current, WrappedStory.kt:160)
-WRP-106	blocked	final-e1	fixed in 33389b3, to be checked again. Was: for a grown-up who has kids' lists, My top songs leaves out every song not approved or in Safe titles: alice's card for Everything had Smörgåsvisan, The Counting Frog, Winter Hour (17, 12, 12 plays) and not Velvet Hour (14). Cause: crates/app/src/picture_card/mod.rs:24, kids.own() again. Seen right without such lists: no switch on Greatest Hits, five on Everything, off each time
-WRP-108	blocked	final-e1	fixed in 33389b3, to be checked again. Was: a child's playlist with 3 played songs whose titles are hidden and 2 approved ones got the switch, and the card said "Waiting for approval" three times above the two. Cause: crates/app/src/picture_card/mod.rs:24, kids.own() is none for a child
 WRP-014	checked	final-e1	alice in the Flatpak: "Wrapped! 2026" on Home, in Library, Search, on its page and in Downloads; other people's and other names as they are
 WRP-044	checked	final-e1	usual playlist order set to Artist: Wrapped! 2026 still opened in its own order, 1 Tender Orchard, as its stats have it, while Everything opened by artist
 WRP-045	checked	final-e1	its menu has only Download and Save a copy; the add-to-playlist list had the copy but not the real one; the copy, Wrapped! 2026, is an ordinary playlist with every edit in its menu, and took a song
@@ -2409,4 +2398,27 @@ WRP-126	checked	final-e1	two bare lists of alice's made on the server, 2014 and 
 WRP-128	checked	final-e1	the first of two uploads answered 500: the second still arrived, nothing shown to the user, the drawn covers stayed
 PLY-042	checked	final-e1	Dimma, then Näcken from the menu and dragged onto the player bar: at the end of Next in queue in that order, "Added to queue" each time; a new account with an empty queue: Näcken shown, paused at 0:00. Whose it is in a shared queue: seen with PLY-149
 PLY-043	checked	final-e1	as a child: an approved song says "Added to queue"; one waiting for approval has no menu, can't be dragged there, and says nothing. Only one song at a time can be added in the app, as on Android; counts of several by the engine's test
-VIS-085	blocked	final-e1	fixed in 33389b3, to be checked again. Was: the playlist's own picture is right, but the kids' part can't work: crates/app/src/visualiser/view.rs:394 passes kids.own(), which is none for a child and a grown-up's own lists otherwise, so a child's queue isn't held to their rules and a parent's is. From the code: the same call seen going wrong in WRP-012 and WRP-108
+WRP-012	built	final-e1	fixed in 33389b3
+WRP-012	checked	final-e3	A kid's 2026 story with 5 top songs of which 2 are approved named only those, their artist and album; alice, whose kid is on this computer, kept all 5 of each
+WRP-106	built	final-e1	fixed in 33389b3
+WRP-106	checked	final-e3	alice, a parent with kids' lists: Everything's card had her five most played, unapproved ones too, switch off at first
+WRP-108	built	final-e1	fixed in 33389b3
+WRP-108	checked	final-e3	kid: 3 hidden and 2 approved played songs gave no switch; with one more in Safe titles, just those three and never a hidden name
+WRP-082	built	final-e1	fixed in 6329500
+WRP-082	checked	final-e3	2020 with a top artist without a picture: the placeholder is solid, ribbons go behind it, wide and at 360 px with 200 % text
+WRP-097	built	final-e1	fixed in d7161be
+WRP-097	checked	final-e3	Copy: 'Picture copied' sits above Share and Done, both pressed at once with it up, 880 px and 360 px at 200 % text. Saving to a folder that refuses wasn't tried again
+PLY-083	built	final-e1	fixed in 6138717
+PLY-083	checked	final-e3	Closed the window while playing, MPRIS Raise: Now Playing, with focus
+PLY-090	built	final-e1	fixed in 5d1daf8
+PLY-090	checked	final-e3	Playing, Down to a result, typed 'Idle Bridge': all of it in the box, music carried on
+PLY-094	built	final-e1	fixed in fd36522
+PLY-094	checked	final-e3	Clean mode emptied the queue with Now Playing open: Nothing playing and Listen together, focus kept, Tab goes round, Escape closes
+PLY-148	built	final-e1	fixed in fd36522
+PLY-148	checked	final-e3	Two computers: emptied by clean mode, The queue is empty and, with an earlier queue, Play this device's last queue, which brought it back held to the approved songs. The clean mode message covers that button for 5 s (in the report)
+VIS-045	built	final-e1	fixed in 6fa3175
+VIS-045	checked	final-e3	LC_ALL=de_DE.UTF-8: six presets in a row, mean brightness 15-204, right colours
+VIS-085	built	final-e1	fixed in 33389b3
+VIS-085	checked	final-e3	Morning Mix's picture as kid, and as Björn (kids' lists of his own); it stayed, from the queue, when alice made the playlist private; a kid's playlist with only a mosaic has no such page
+VIS-086	built	final-e1	fixed in aed960f
+VIS-086	checked	final-e3	First opened at 1280x768: 440 px, centred, at once
