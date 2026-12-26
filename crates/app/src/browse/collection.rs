@@ -304,6 +304,8 @@ pub fn play_button_like(shuffles: bool, first: bool) -> gtk::Button {
         ("media-playlist-shuffle-symbolic", tr!(common_shuffle_play))
     } else {
         ("media-playback-start-symbolic", if first { tr!(common_play) } else { tr!(common_play_in_order) })
+            // What's put in first is at the very end, and that's the ⋮.
+            self.more();
     };
     let button = if first {
         let content = adw::ButtonContent::builder().icon_name(icon).label(words).can_shrink(true).build();
