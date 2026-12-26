@@ -11,6 +11,10 @@ use super::trust::{FetchRecord, Listing, StrictReply, TrackGate, Trusted, Vanish
 /// Timestamps don't move when songs are re-tagged, so everything is fetched whole at least this often.
 pub const FULL_RECHECK_MS: i64 = 24 * 60 * 60 * 1000;
 
+/// A mark on a whole source lasts at least this long: Navidrome works a folder's songs out again only some seconds after it
+/// last did, and a pass before that sees no change.
+const WHOLE_LASTS_MS: i64 = 60_000;
+
 /// What the engine asks of the server, always as one account, whoever is in use by then. The login is looked up at each
 /// call, as its password may have changed; once signed out, every call fails.
 pub trait SyncServer: Sync {
@@ -76,8 +80,8 @@ pub trait SyncStore: PoolStore {
     fn note_lost(&self, songs: &BTreeSet<String>, now: i64, since: i64) -> Result<(), StoreError>;
     /// Songs the person took out of `source` on this computer. An empty id: they changed the whole of it.
     fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError>;
-    /// Those have now been let go of, and so has the mark on the whole source.
-    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>) -> Result<(), StoreError>;
+    /// Those have now been let go of, and so has a mark on the whole source, if it was made by `whole`.
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, whole: i64) -> Result<(), StoreError>;
 }
 
 /// Deletes from disk: the finished file and any part of one.
@@ -194,7 +198,7 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
 
         let mut known: Vec<ServerTrack> = Vec::new();
         let mut records = Vec::new();
-        let mut wanted = Vec::new();
+        let mut heard = Vec::new();
         for source in &sources {
             let outcome = match &source.kind {
                 SourceType::Playlist => match &listing {
@@ -219,6 +223,15 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
                     report.failed.insert(source.id.clone(), why);
                 }
                 Outcome::Unchanged => report.unchanged.push(source.id.clone()),
+                outcome => heard.push((source, outcome)),
+            }
+        }
+
+        // Nothing's been taken away yet, and from here on nothing waits. So the lists are put to the claims only now: a
+        // source switched off and on again while others were fetched has none left.
+        let mut wanted = Vec::new();
+        for (source, outcome) in heard {
+            match outcome {
                 Outcome::Gone(gone) => wanted.push(Wanted::Gone(gone)),
                 Outcome::Complete(list) => {
                     let (change, tracks, record) = list.settle(&store.claims(&source.id)?, gate.as_ref());
@@ -227,10 +240,9 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
                     records.push(record);
                     report.ok.push(source.id.clone());
                 }
+                Outcome::Failed(_) | Outcome::Unchanged => {}
             }
         }
-
-        // Nothing's been taken away yet, and from here on nothing waits.
         let mut theirs = Theirs {
             claims: HashMap::new(),
             names: HashMap::new(),
@@ -269,7 +281,7 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
                 store.apply(change)?;
             }
             if theirs.by_hand.get(change.source()).is_some_and(|b| !b.is_empty()) {
-                store.by_hand_done(change.source(), change.remove())?;
+                store.by_hand_done(change.source(), change.remove(), theirs.now - WHOLE_LASTS_MS)?;
             }
         }
         records.retain(|r| !verdict.waiting.contains(r.source()));

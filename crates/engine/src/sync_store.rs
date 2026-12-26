@@ -483,12 +483,12 @@ impl SyncStore for Account {
         self.db().with(|c| all(c, sql, with, |r| r.get(0))).map_err(failed)
     }
 
-    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>) -> Result<(), StoreError> {
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, whole_by: i64) -> Result<(), StoreError> {
         whole(self.db(), |tx| {
-            let sql = "DELETE FROM by_hand WHERE owner = ? AND source_id = ? AND track_id = ?";
+            let sql = "DELETE FROM by_hand WHERE owner = ? AND source_id = ? AND track_id = ? AND at <= ?";
             let mut s = tx.prepare_cached(sql)?;
-            s.execute([&self.owner, source, ""])?;
-            songs.iter().try_for_each(|t| s.execute([&self.owner, source, t]).map(drop))
+            s.execute(params![self.owner, source, "", whole_by])?;
+            songs.iter().try_for_each(|t| s.execute(params![self.owner, source, t, i64::MAX]).map(drop))
         })
     }
 }
@@ -973,7 +973,10 @@ mod tests {
         luke.took_out("playlist:p", None).expect("noted");
         luke.took_out("playlist:q", Some(&["a".into()])).expect("noted");
         assert_eq!(luke.by_hand("playlist:p").expect("reads").len(), 3);
-        luke.by_hand_done("playlist:p", &songs("a")).expect("done");
+        let now = crate::clock::now_ms();
+        luke.by_hand_done("playlist:p", &songs("a"), now - 60_000).expect("done");
+        assert_eq!(luke.by_hand("playlist:p").expect("reads"), ["", "b"].map(String::from).into());
+        luke.by_hand_done("playlist:p", &songs(""), now + 60_000).expect("done");
         assert_eq!(luke.by_hand("playlist:p").expect("reads"), set("b"));
         assert_eq!(luke.by_hand("playlist:q").expect("reads"), set("a"));
         // One about a whole list doesn't last.

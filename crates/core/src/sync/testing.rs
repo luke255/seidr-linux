@@ -310,8 +310,8 @@ struct Rows {
     held: BTreeMap<String, Held>,
     /// Owner, track, when.
     lost: Vec<(String, String, i64)>,
-    /// Owner, source, track.
-    by_hand: BTreeSet<(String, String, String)>,
+    /// Owner, source, track, and when.
+    by_hand: BTreeMap<(String, String, String), i64>,
 }
 
 /// In memory, and as simple as can be.
@@ -340,8 +340,8 @@ pub struct FakeStore {
 
 impl FakeStore {
     /// The person takes `songs` out of `source` themselves.
-    pub fn take_out(&self, source: &str, songs: &str) {
-        let marks = songs.split(' ').map(|s| (self.owner.clone(), source.into(), s.into()));
+    pub fn take_out(&self, source: &str, songs: &str, now: i64) {
+        let marks = songs.split(' ').map(|s| ((self.owner.clone(), source.into(), s.into()), now));
         self.rows().by_hand.extend(marks);
     }
 
@@ -488,12 +488,12 @@ impl SyncStore for FakeStore {
 
     fn by_hand(&self, source: &str) -> Result<HashSet<String>, StoreError> {
         let r = self.rows();
-        Ok(r.by_hand.iter().filter(|b| b.0 == self.owner && b.1 == source).map(|b| b.2.clone()).collect())
+        Ok(r.by_hand.keys().filter(|b| b.0 == self.owner && b.1 == source).map(|b| b.2.clone()).collect())
     }
 
-    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>) -> Result<(), StoreError> {
-        let done = |s: &String| s.is_empty() || songs.contains(s);
-        self.rows().by_hand.retain(|b| b.0 != self.owner || b.1 != source || !done(&b.2));
+    fn by_hand_done(&self, source: &str, songs: &BTreeSet<String>, whole: i64) -> Result<(), StoreError> {
+        let done = |s: &String, at: i64| if s.is_empty() { at <= whole } else { songs.contains(s) };
+        self.rows().by_hand.retain(|b, at| b.0 != self.owner || b.1 != source || !done(&b.2, *at));
         Ok(())
     }
 }

@@ -1010,6 +1010,22 @@ fn a_source_switched_off_during_its_fetch_stays_off() {
 }
 
 #[test]
+fn switched_off_and_on_again_during_a_pass_its_downloads_stay() {
+    let mut d = desk("playlist:p playlist:q", |d| {
+        d.playlist("p", "a b");
+        d.playlist("q", "c");
+    });
+    d.edit("p", with("d"));
+    d.edit("q", with("e"));
+    // While the pass waits for q, having had p.
+    let again = Source::new(SourceType::Playlist, "p", "p");
+    during(&mut d, 3, |s| s.remove_source("playlist:p").and_then(|()| s.switch_on(&again)).is_ok()).expect("finished");
+    assert_eq!(d.store.claims("playlist:p").expect("reads"), set("a b d"));
+    d.sync_and_download();
+    assert_eq!((d.on_disk(), d.disk.deleted()), (strings("a b c d e"), vec![]));
+}
+
+#[test]
 fn a_pass_cut_short_does_the_rest_next_time() {
     let mut d = Desk::new();
     d.playlist("p", "a");
@@ -1125,6 +1141,10 @@ const HOUR: i64 = 60 * 60 * 1000;
 impl Desk {
     fn held(&self) -> Option<Held> {
         self.store.held().expect("reads")
+    }
+
+    fn took_out(&self, source: &str, songs: &str) {
+        self.store.take_out(source, songs, self.around.now());
     }
 
     fn answer(&self, answer: Answer) {
@@ -1258,14 +1278,17 @@ fn few_or_less_than_half_just_go() {
 #[test]
 fn what_they_did_here_isnt_asked_about() {
     let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
-    d.store.take_out("playlist:p", &many(0, 80));
+    d.took_out("playlist:p", &many(0, 80));
     d.server.now().edit("p", |l| *l = tracks(&many(80, 100)));
     assert_eq!((d.sync().deleted.len(), d.held()), (80, None));
     // Once is once: the server emptying the rest of a list changed here is another matter.
     let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
-    d.store.take_out("playlist:p", "");
+    d.took_out("playlist:p", "");
     d.server.now().edit("p", |l| l.truncate(10));
     assert_eq!(d.sync().deleted.len(), 90);
+    d.around.wait(60_000);
+    d.server.now().edit("p", |_| ());
+    d.sync();
     assert!(d.store.by_hand("playlist:p").expect("reads").is_empty());
     let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 100)));
     let r = switch_off(&mut Files::new(d.disk.clone()), &d.store, "playlist:p", &d.around).expect("off");
@@ -1273,10 +1296,27 @@ fn what_they_did_here_isnt_asked_about() {
     assert_eq!(d.sync().held, 0);
 }
 
+/// Navidrome works a folder's songs out again only some seconds after it last did.
+#[test]
+fn nor_is_a_folders_change_here_that_the_servers_list_only_shows_a_moment_later() {
+    let mut d = desk("playlist:p", |d| d.playlist("p", &many(0, 80)));
+    d.took_out("playlist:p", "");
+    d.server.now().edit("p", |_| ());
+    d.sync();
+    d.around.wait(7_000);
+    d.server.now().edit("p", |l| l.truncate(1));
+    assert_eq!((d.sync().deleted.len(), d.held()), (79, None));
+    // What the server loses later is another matter.
+    d.around.wait(60_000);
+    d.server.now().edit("p", |_| ());
+    d.sync();
+    assert!(d.store.by_hand("playlist:p").expect("reads").is_empty());
+}
+
 #[test]
 fn a_song_taken_out_here_goes_while_the_rest_waits() {
     let mut d = emptied();
-    d.store.take_out("playlist:p", "s5");
+    d.took_out("playlist:p", "s5");
     assert_eq!(d.sync().deleted, ["s5"]);
     assert_eq!(on_disk(&d.store).len(), 99);
 }
