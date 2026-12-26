@@ -320,19 +320,85 @@ fn falls_back_to_the_next_neighbour() {
     assert_eq!(back(&left, &gone, "").0, "x y a");
 }
 
-/// Android loses the first of them: its neighbour's hidden too, by then. Which way round two like that
-/// were isn't always known any more.
+/// As [`hide`], on a queue that's lost some already.
+fn hide_more(left: &[Entry], gone: Vec<Hidden>, bad: &str) -> (Vec<Entry>, Vec<Hidden>) {
+    let (now, more) = hidden::hide(left, |s| bad.contains(s)).expect("hidden");
+    (now, hidden::add(left, gone, more))
+}
+
 #[test]
-fn hidden_one_after_another_none_is_lost() {
-    for (songs, order) in [("a b c", ["a", "b"]), ("a b c", ["b", "a"]), ("a b c", ["c", "b"]), ("a b c d", ["b", "c"])]
-    {
-        let (left, gone) = hide(songs, order[0]);
-        let (left, more) = hidden::hide(&left, |s| s == order[1]).expect("hidden");
-        let (now, rest) = back(&left, &hidden::add(gone, more), order[1]);
-        let without: Vec<_> = songs.split(' ').filter(|s| *s != order[1]).collect();
-        assert_eq!((now.as_str(), rest.len()), (without.join(" ").as_str(), 1), "{order:?}");
-        let whole = back(&list(&now), &rest, "").0;
-        assert_eq!(whole.len(), songs.len(), "{whole}");
+fn one_whose_neighbour_is_hidden_too_still_goes_back() {
+    for (first, then) in [("a", "b"), ("d", "c"), ("b", "c"), ("c", "b")] {
+        let (left, gone) = hide("a b c d", first);
+        let (left, gone) = hide_more(&left, gone, then);
+        let (now, rest) = back(&left, &gone, then);
+        let without: Vec<_> = "a b c d".split(' ').filter(|s| *s != then).collect();
+        assert_eq!((now.as_str(), rest.len()), (without.join(" ").as_str(), 1), "{first}, {then}");
+        assert_eq!(back(&list(&now), &rest, "").0, "a b c d", "{first}, {then}");
+    }
+}
+
+/// A queue of its own, as [`super::Queue`] hides and puts back.
+fn queue_of(songs: &str) -> Queue {
+    Queue { entries: list(songs), ..Queue::default() }
+}
+
+fn shows(q: &Queue) -> String {
+    q.entries().iter().map(|e| e.song_id.as_str()).collect::<Vec<_>>().join(" ")
+}
+
+#[test]
+fn a_queue_hidden_whole_doesnt_come_back_into_a_later_one() {
+    let mut q = queue_of("a b");
+    q.hide(|_| true);
+    assert_eq!((shows(&q).as_str(), q.hidden().len()), ("", 2));
+    // Still there while nothing's taken its place.
+    q.hide(|_| true);
+    assert_eq!(q.hidden().len(), 2);
+    // Another is started, and that's hidden whole too.
+    q.entries = list("x y");
+    q.hide(|_| true);
+    assert!(q.unhide(|_| false));
+    assert_eq!(shows(&q), "x y");
+}
+
+#[test]
+fn a_queue_hidden_whole_comes_back_a_piece_at_a_time() {
+    let mut q = queue_of("a b c");
+    q.hide(|_| true);
+    for (bad, now) in [("ac", "b"), ("c", "a b"), ("", "a b c")] {
+        q.unhide(|s| bad.contains(s));
+        q.hide(|s| bad.contains(s));
+        assert_eq!(shows(&q), now);
+    }
+}
+
+#[test]
+fn any_order_of_hiding_and_fixing_ends_up_as_it_was() {
+    // The same numbers every time.
+    let mut seed = 3_u64;
+    let mut random = |n: u64| {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        (seed >> 33) % n
+    };
+    for round in 0..2_000 {
+        let songs: Vec<String> = (0..=random(7)).map(|i| format!("s{i}")).collect();
+        let mut q = queue_of(&songs.join(" "));
+        let mut bad = HashSet::new();
+        for _ in 0..3 {
+            bad.extend(songs.iter().filter(|_| random(3) == 0).cloned());
+            q.hide(|s| bad.contains(s));
+        }
+        // A few at a time, then all.
+        while !bad.is_empty() {
+            let mut left: Vec<String> = bad.drain().collect();
+            left.sort();
+            bad = left.into_iter().filter(|_| random(2) == 0).collect();
+            q.unhide(|s| bad.contains(s));
+            let there: Vec<&str> = songs.iter().map(String::as_str).filter(|s| !bad.contains(*s)).collect();
+            assert_eq!(shows(&q), there.join(" "), "{round}");
+            q.hide(|s| bad.contains(s));
+        }
     }
 }
 
@@ -360,7 +426,7 @@ fn a_wholly_bad_queue_only_returns_to_an_empty_one() {
 fn one_that_came_back_while_hidden_is_put_back_once() {
     let all = "a x b y c";
     let (left, gone) = hide(all, "xy");
-    let twice = hidden::add(gone.clone(), hide(all, "xy").1);
+    let twice = hidden::add(&list(all), gone.clone(), hide(all, "xy").1);
     assert_eq!((twice.len(), back(&left, &twice, "").0.as_str()), (2, all));
     assert_eq!(back(&list(all), &gone, "").0, all);
     assert_eq!(back(&left, &[gone.clone(), gone].concat(), "").0, all);
@@ -371,7 +437,7 @@ fn only_so_many_are_kept_the_newest() {
     let many = |from: usize, n| -> Vec<Hidden> {
         (from..from + n).map(|i| Hidden { entry: e(&format!("s{i}")), before: None, after: None }).collect()
     };
-    let all = hidden::add(many(0, 900), many(900, 300));
+    let all = hidden::add(&[], many(0, 900), many(900, 300));
     assert_eq!((all.len(), all[0].entry.song_id.as_str()), (hidden::MOST, "s200"));
 }
 

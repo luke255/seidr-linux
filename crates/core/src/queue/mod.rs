@@ -329,11 +329,12 @@ impl Queue {
 
     /// Takes out what's `blocked`, to put back later. None if nothing is.
     pub fn hide(&mut self, blocked: impl Fn(&str) -> bool) -> Option<Hid> {
+        hidden::of_this(&self.entries, &mut self.hidden);
         let (left, gone) = hidden::hide(&self.entries, blocked)?;
         let current = self.current().is_some_and(|c| gone.iter().any(|h| h.entry.key == c.key));
         let stay = left.iter().map(|e| e.key.as_str()).collect::<HashSet<_>>();
         let before = self.entries[..self.at].iter().filter(|e| stay.contains(e.key.as_str())).count();
-        self.hidden = hidden::add(std::mem::take(&mut self.hidden), gone);
+        self.hidden = hidden::add(&self.entries, std::mem::take(&mut self.hidden), gone);
         let hid = match current {
             false => Hid::Others,
             true if before < left.len() || (self.repeat == Repeat::All && !left.is_empty()) => Hid::Current,

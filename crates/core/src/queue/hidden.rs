@@ -20,118 +20,114 @@ pub struct Hidden {
 
 /// What's left of `all`, and what's hidden. None if nothing is.
 pub fn hide(all: &[Entry], blocked: impl Fn(&str) -> bool) -> Option<(Vec<Entry>, Vec<Hidden>)> {
+    Some(hide_by(all, |e| blocked(&e.song_id))).filter(|(_, gone)| !gone.is_empty())
+}
+
+fn hide_by(all: &[Entry], out: impl Fn(&Entry) -> bool) -> (Vec<Entry>, Vec<Hidden>) {
     let (mut left, mut gone) = (Vec::with_capacity(all.len()), vec![]);
     // Those from here on are still waiting to hear what comes after them.
     let mut waiting = 0;
     for e in all {
-        if blocked(&e.song_id) {
+        if out(e) {
             let before = left.last().map(|e: &Entry| e.key.clone());
             gone.push(Hidden { entry: e.clone(), before, after: None });
         } else {
-            gone[waiting..].iter_mut().for_each(|h| h.after = Some(e.key.clone()));
+            gone[waiting..].iter_mut().for_each(|h: &mut Hidden| h.after = Some(e.key.clone()));
             waiting = gone.len();
             left.push(e.clone());
         }
     }
-    (!gone.is_empty()).then_some((left, gone))
+    (left, gone)
 }
 
-/// `hidden` with `more`. Each is hidden once, however often it was found: one can come back while it's hidden, in a queue
-/// returning from another device, and would be put back twice.
-pub fn add(hidden: Vec<Hidden>, more: Vec<Hidden>) -> Vec<Hidden> {
-    let mut seen: HashSet<String> = more.iter().map(|h| h.entry.key.clone()).collect();
-    let mut all: Vec<Hidden> = hidden.into_iter().filter(|h| !seen.contains(&h.entry.key)).collect();
-    seen.clear();
-    all.extend(more.into_iter().filter(|h| seen.insert(h.entry.key.clone())));
-    all.drain(..all.len().saturating_sub(MOST));
-    all
+/// `hidden` with `more` of the queue `all`, which still has those in it, in its order. Each is hidden once, however often it
+/// was found: one can come back while it's hidden, in a queue returning from another device, and would be put back twice.
+pub fn add(all: &[Entry], hidden: Vec<Hidden>, more: Vec<Hidden>) -> Vec<Hidden> {
+    let mut seen: HashSet<String> = all.iter().chain(more.iter().map(|h| &h.entry)).map(|e| e.key.clone()).collect();
+    let hidden: Vec<Hidden> = hidden.into_iter().filter(|h| seen.insert(h.entry.key.clone())).collect();
+    let mut out: HashSet<String> = HashSet::new();
+    let more: Vec<Hidden> = more.into_iter().filter(|h| out.insert(h.entry.key.clone())).collect();
+    let order = place(all, &hidden);
+    let placed: HashSet<&str> = order.iter().map(|e| e.key.as_str()).collect();
+    // Those with no place just now keep what they know.
+    let (known, lost): (Vec<_>, Vec<_>) = hidden.iter().partition(|h| placed.contains(h.entry.key.as_str()));
+    out.extend(known.iter().map(|h| h.entry.key.clone()));
+    let mut now: Vec<Hidden> = lost.into_iter().cloned().collect();
+    now.extend(between(&order, &out));
+    now.extend(more.into_iter().filter(|h| !placed.contains(h.entry.key.as_str())));
+    now.drain(..now.len().saturating_sub(MOST));
+    now
 }
 
-/// `all` with every hidden entry that isn't `blocked` any more put back: after the one it followed, else before the one it
-/// preceded. Those hidden side by side keep their order. One whose neighbours have both gone (another queue's been
-/// started) is dropped, blocked or not. One that had none (everything was blocked) only goes back to an empty queue. One
-/// that's there already is dropped too. And what stays hidden.
-pub fn restore(all: &[Entry], hidden: Vec<Hidden>, blocked: impl Fn(&str) -> bool) -> (Vec<Entry>, Vec<Hidden>) {
+/// Drops the queues that were hidden whole before the one that's here now, `all`: they'd come back into it.
+pub fn of_this(all: &[Entry], hidden: &mut Vec<Hidden>) {
+    if !all.is_empty() {
+        hidden.retain(|h| h.before.is_some() || h.after.is_some());
+    }
+}
+
+/// Those of `order` that are `out`, each with its nearest neighbours that aren't.
+fn between(order: &[Entry], out: &HashSet<String>) -> Vec<Hidden> {
+    hide_by(order, |e| out.contains(&e.key)).1
+}
+
+/// `all` with every hidden entry back where it was, as far as that can be told: after the one it followed, else before the
+/// one it preceded. Those hidden side by side keep their order. One whose neighbours have both gone (another queue's been
+/// started) has no place. One that had none (everything was hidden) only has one in an empty queue.
+fn place(all: &[Entry], hidden: &[Hidden]) -> Vec<Entry> {
     // A chain, so that thousands go back without moving everything after each. Its first link holds both ends.
-    let mut entries: Vec<Option<Entry>> = std::iter::once(None).chain(all.iter().cloned().map(Some)).collect();
+    let mut entries: Vec<Option<&Entry>> = std::iter::once(None).chain(all.iter().map(Some)).collect();
     let n = entries.len();
     let mut next: Vec<usize> = (0..n).map(|i| (i + 1) % n).collect();
     let mut last: Vec<usize> = (0..n).map(|i| (i + n - 1) % n).collect();
-    let mut at: HashMap<String, usize> = all.iter().enumerate().map(|(i, e)| (e.key.clone(), i + 1)).collect();
-    let mut seen: HashSet<String> = at.keys().cloned().collect();
-    let mut pending: Vec<Hidden> = hidden.into_iter().filter(|h| seen.insert(h.entry.key.clone())).collect();
+    let mut at: HashMap<&str, usize> = all.iter().enumerate().map(|(i, e)| (e.key.as_str(), i + 1)).collect();
     // The last put back after each, so those side by side stay in order.
-    let mut chain: HashMap<Option<String>, usize> = HashMap::new();
-    // Where those that are hidden were, for one whose neighbours stay hidden: it goes by theirs. Only once nothing's left
-    // that has one of its own.
-    let ends: HashMap<String, (Option<String>, Option<String>)> =
-        pending.iter().map(|h| (h.entry.key.clone(), (h.before.clone(), h.after.clone()))).collect();
-    let mut further = false;
+    let mut chain: HashMap<Option<&str>, usize> = HashMap::new();
+    let mut pending: Vec<&Hidden> = hidden.iter().collect();
     loop {
         let waiting = pending.len();
         pending.retain(|h| {
-            if blocked(&h.entry.song_id) {
-                return true;
-            }
-            let there = |k: &Option<String>| k.as_ref().and_then(|k| at.get(k)).copied();
-            let beyond = |from: &Option<String>, back: bool| {
-                let mut k = from.clone();
-                for _ in 0..ends.len() {
-                    let (before, after) = k.as_ref().and_then(|k| ends.get(k)).filter(|_| further)?;
-                    k = if back { before.clone() } else { after.clone() };
-                    if let Some(i) = there(&k) {
-                        return Some(i);
-                    }
-                }
-                None
-            };
-            let after = chain.get(&h.before).copied().or_else(|| there(&h.before));
-            let follow = match (after, &h.before) {
-                (Some(i), _) => i,
+            let there = |k: &Option<String>| k.as_ref().and_then(|k| at.get(k.as_str())).copied();
+            let after = chain.get(&h.before.as_deref()).copied().or_else(|| there(&h.before));
+            let follow = match (after, &h.before, there(&h.after)) {
+                (Some(i), ..) => i,
                 // It was the first: back before the one it preceded, or into a queue with nothing else in it.
-                (None, None) if there(&h.after).is_some() || (h.after.is_none() && all.is_empty()) => 0,
-                _ => match there(&h.after) {
-                    Some(i) => last[i],
-                    None => match (beyond(&h.before, true), beyond(&h.after, false)) {
-                        (Some(i), _) => i,
-                        (None, Some(i)) => last[i],
-                        (None, None) => return true,
-                    },
-                },
+                (None, None, Some(_)) => 0,
+                (None, None, None) if h.after.is_none() && all.is_empty() => 0,
+                (None, _, Some(i)) => last[i],
+                (None, _, None) => return true,
             };
             let i = entries.len();
-            entries.push(Some(h.entry.clone()));
+            entries.push(Some(&h.entry));
             let then = next[follow];
             next.push(then);
             last.push(follow);
             (next[follow], last[then]) = (i, i);
-            at.insert(h.entry.key.clone(), i);
-            chain.insert(h.before.clone(), i);
+            at.insert(&h.entry.key, i);
+            chain.insert(h.before.as_deref(), i);
             false
         });
-        if pending.len() < waiting {
-            further = false;
-        } else if further {
+        if pending.len() == waiting {
             break;
-        } else {
-            further = true;
         }
     }
     let mut out = Vec::with_capacity(entries.len());
     let mut i = next[0];
     while i != 0 {
-        out.extend(entries[i].take());
+        out.extend(entries[i].cloned());
         i = next[i];
     }
-    // What can still find its place stays: a neighbour's in the queue, or hidden itself.
-    let mut live: HashSet<String> = at.into_keys().collect();
-    live.extend(pending.iter().map(|h| h.entry.key.clone()));
-    let lives = |k: &Option<String>| k.as_ref().is_some_and(|k| live.contains(k));
-    pending.retain(|h| {
-        let alone = h.before.is_none() && h.after.is_none() && all.is_empty();
-        blocked(&h.entry.song_id) && (alone || lives(&h.before) || lives(&h.after))
-    });
-    (out, pending)
+    out
+}
+
+/// `all` with every hidden entry that isn't `blocked` any more put back in its [`place`], and what stays hidden. One that has
+/// no place, or is there already, is dropped.
+pub fn restore(all: &[Entry], hidden: Vec<Hidden>, blocked: impl Fn(&str) -> bool) -> (Vec<Entry>, Vec<Hidden>) {
+    let mut seen: HashSet<String> = all.iter().map(|e| e.key.clone()).collect();
+    let hidden: Vec<Hidden> = hidden.into_iter().filter(|h| seen.insert(h.entry.key.clone())).collect();
+    // All of them have a place, whether they go back or not: a neighbour may be hidden too.
+    let stay = hidden.iter().filter(|h| blocked(&h.entry.song_id)).map(|h| h.entry.key.clone()).collect::<HashSet<_>>();
+    hide_by(&place(all, &hidden), |e| stay.contains(&e.key))
 }
 
 /// Swap `from..to` of the old list for `new_from..new_to` of the new one.
