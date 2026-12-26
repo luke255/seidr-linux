@@ -14,6 +14,8 @@ workspace = true
 gallery = []
 # For the README's and the app store's pictures: everything that's different each time is fixed (`demo.rs`).
 demo = ["seidr-engine/demo", "seidr-visualiser/demo"]
+# Bluetooth that's only sockets in a folder, for two hidden sessions near each other (docs/TESTING.md).
+pretend-bluetooth = ["seidr-engine/testing"]
 
 [dependencies]
 adw.workspace = true

@@ -3,6 +3,7 @@
 
 mod ask;
 mod dialog;
+mod nearby;
 mod requests;
 
 use std::cell::Cell;
@@ -16,6 +17,7 @@ use seidr_i18n::tr;
 
 pub use ask::Ask;
 pub use dialog::open;
+pub use nearby::{alone, look_while_offline};
 
 use crate::{
     backend,
@@ -101,6 +103,7 @@ pub fn add(window: &Window) {
     })
     .for_good();
     requests::attend(window);
+    nearby::ask(window);
 }
 
 /// Has `look` run now, and whenever who's here, or could be, changes.
@@ -124,10 +127,11 @@ fn watching<W: IsA<gtk::Widget>>(widget: &W, look: impl Fn(&W) + 'static) {
     each(widget, engine.sharing.joined(), &look);
     each(widget, engine.sharing.members(), &look);
     each(widget, engine.listing.watch(), &look);
+    each(widget, engine.sharing.found(), &look);
 }
 
-/// It opens [`dialog`]. There while there's anybody to listen with, and lit in company. With `words`, it says what it is.
-pub fn button(says: bool) -> gtk::Button {
+/// It opens [`dialog`]. With words, it says what it is.
+fn opens(says: bool) -> gtk::Button {
     let button = gtk::Button::builder().action_name("win.together").valign(gtk::Align::Center).build();
     if says {
         let face = adw::ButtonContent::builder().icon_name("system-users-symbolic").label(tr!(share_title)).build();
@@ -138,6 +142,12 @@ pub fn button(says: bool) -> gtk::Button {
         button.set_tooltip_text(Some(tr!(share_title)));
         button.set_css_classes(&["flat", "circular"]);
     }
+    button
+}
+
+/// There while there's anybody to listen with, and lit in company.
+pub fn button(says: bool) -> gtk::Button {
+    let button = opens(says);
     watching(&button, |button| {
         let together = !company().is_empty();
         let others = backend::engine().is_ok_and(|e| e.sharing.others_here());
@@ -173,13 +183,7 @@ pub fn line() -> gtk::Button {
 
 /// Beside Listening now's title: there while somebody near could be joined.
 pub fn near_button() -> gtk::Button {
-    let button = gtk::Button::builder()
-        .icon_name("system-users-symbolic")
-        .tooltip_text(tr!(share_title))
-        .action_name("win.together")
-        .valign(gtk::Align::Center)
-        .css_classes(["flat", "circular"])
-        .build();
+    let button = opens(false);
     let look = |button: &gtk::Button| {
         button.set_visible(backend::engine().is_ok_and(|e| !e.sharing.near().is_empty()));
     };

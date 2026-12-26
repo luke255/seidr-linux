@@ -11,6 +11,7 @@ use tokio::time::Instant;
 
 use crate::accounts::Accounts;
 use crate::avatars::{self, Avatars};
+use crate::bluetooth::{self, Bluetooth};
 use crate::bus::{Bus, Edited, SyncAsk};
 use crate::choices::Choices;
 use crate::client_cert::ClientCert;
@@ -101,6 +102,8 @@ pub struct Setup {
     /// Whether other devices on the network can find this one and play on it. A test's must never be: real ones would
     /// list it.
     pub nearby: bool,
+    /// People near, and being found by them. None: as on a computer without it, and a test must never have the real one.
+    pub bluetooth: Option<bluetooth::Ways>,
 }
 
 impl Setup {
@@ -123,6 +126,7 @@ impl Setup {
             presets: Source::default(),
             words: Arc::new(|say| format!("{say:?}")),
             nearby: false,
+            bluetooth: None,
         }
     }
 }
@@ -335,6 +339,7 @@ impl Engine {
             lyrics_site,
             words,
             nearby,
+            bluetooth,
             presets,
         } = setup;
         private_dir(&dirs.data)?;
@@ -611,6 +616,8 @@ impl Engine {
             work: work.clone(),
             pace,
         });
+        let (bluetooth, calls) = Bluetooth::new(bluetooth, work.clone(), pace);
+        going.extend(bluetooth.start());
         let sharing = Sharing::new(sharing::Parts {
             accounts: Arc::downgrade(&accounts),
             in_use: seat.in_use.subscribe(),
@@ -625,6 +632,8 @@ impl Engine {
             own: own.clone(),
             kids: kids.clone(),
             scrobbles: scrobbles.clone(),
+            bluetooth,
+            prefs: prefs.clone(),
             work: work.clone(),
             pace,
         });
@@ -633,7 +642,7 @@ impl Engine {
         // First of all: back from somebody else's queue, theirs is what's put away.
         accounts.join_first(sharing.clone());
         bus.hook(sharing.clone());
-        going.extend(sharing.start());
+        going.extend(sharing.start(calls));
         accounts.join(Arc::new(own::Arrives(own.clone())));
         bus.hook(own.clone());
         going.extend(own.start());

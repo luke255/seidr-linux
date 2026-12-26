@@ -6,6 +6,7 @@ pub mod accounts;
 mod asks;
 pub mod avatars;
 pub mod background;
+pub mod bluetooth;
 pub mod bus;
 pub mod cast;
 #[cfg(test)]

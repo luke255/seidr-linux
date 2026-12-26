@@ -1,7 +1,7 @@
 """Stand-ins for the system services a player listens to, on the session's private system bus.
 
-NetworkManager (online, metered), logind (going to sleep and waking) and nothing else: there's no Bluetooth or Avahi
-here, so nothing can be advertised from a test.
+NetworkManager (online, metered), logind (going to sleep and waking) and nothing else: there's no Avahi
+here, and Bluetooth only if a test brings a pretend one (docs/TESTING.md), so nothing can be advertised from a test.
 """
 import os
 from gi.repository import Gio, GLib

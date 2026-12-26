@@ -47,7 +47,7 @@ impl Ask {
         let last = RefCell::new(None);
         let look = Rc::new(move || {
             let (Some(widget), Ok(engine)) = (weak.upgrade(), backend::engine()) else { return };
-            let near = engine.connect.around().borrow().contains(&of.device_id);
+            let near = engine.sharing.is_near(&of.device_id);
             let asked = engine.sharing.asking().borrow().clone();
             let theirs = asked.as_ref().is_some_and(|a| a.device_id == of.device_id);
             let refused = engine.sharing.refused().borrow().clone().filter(|(id, _)| *id == of.device_id);
@@ -74,9 +74,10 @@ impl Ask {
             let look = look.clone();
             move || look()
         };
-        let [near, asking, refused, joined] = [again(), again(), again(), again()];
+        let [near, found, asking, refused, joined] = [again(), again(), again(), again(), again()];
         let following = vec![
             follow(engine.connect.around(), move |_| near()),
+            follow(engine.sharing.found(), move |_| found()),
             follow(engine.sharing.asking(), move |_| asking()),
             follow(engine.sharing.refused(), move |_| refused()),
             follow(engine.sharing.joined(), move |_| joined()),

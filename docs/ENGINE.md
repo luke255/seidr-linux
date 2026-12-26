@@ -243,6 +243,10 @@ line when there is one (`share` lines, `core::share`), and by the server otherwi
 - The members go along when the host plays on another device (`move_to`, `adopt`); a device being driven never answers for them.
   A Cast device can't answer, so they stay with this computer, or come to it from wherever they were (`speaker.rs`).
 - Locks, in this order: `host.now`, `own`'s, `sharing`'s, the queue's, the remote's, what's asked of it. Never send on a `watch` in a statement that borrows it.
+- **Over Bluetooth** (`near.rs`, on `engine::bluetooth`): a host advertises a tag, a looker calls it once to learn whose it is, and a line
+  stays open for whoever's asking. `bluetooth` is BlueZ over D-Bus, and `l2cap.rs` the sockets, which BlueZ has no API for. `Setup.bluetooth`
+  None, no adapter, or a sandbox without the permission are all `Radio::None`: nothing's offered. Before `let_near(true)`, and after false, `Bluetooth` neither advertises, looks nor calls (`allow`).
+  Looking is started again every 4 s, as an adapter tells of each advert once.
 - `asks.rs` is who's asking, for the app: `requests()`, then `answer(session, bool)`. `near()` is who has the app open on this network.
 
 ## Errors

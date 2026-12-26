@@ -1,4 +1,5 @@
-//! GNOME Settings, at the page about Seiðr: once running in the background's been refused, only there can it be allowed.
+//! GNOME Settings, at the page about Seiðr, as once running in the background's been refused only there can it be allowed;
+//! and at the one that turns Bluetooth on.
 
 use adw::prelude::*;
 use gtk::{gio, glib};
@@ -11,10 +12,18 @@ pub fn is_there() -> bool {
 }
 
 pub fn open() {
-    glib::spawn_future_local(async {
+    show("applications", vec![config::APP_ID.to_variant()]);
+}
+
+pub fn bluetooth() {
+    show("bluetooth", vec![]);
+}
+
+fn show(page: &'static str, about: Vec<glib::Variant>) {
+    glib::spawn_future_local(async move {
         let args: (_, Vec<glib::Variant>, _) = (
             "launch-panel",
-            vec![("applications", vec![config::APP_ID.to_variant()]).to_variant()],
+            vec![(page, about).to_variant()],
             std::collections::HashMap::<String, glib::Variant>::new(),
         );
         let asked = async {

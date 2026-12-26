@@ -226,6 +226,7 @@ seek there probably lands in the wrong place.
 | The same (only read) | Go private while the server can't be reached: the entry stays on the server, as taking it out isn't tried again | Try again once the server's back, as here |
 | `data/Folders.kt`, `placeOf` with `putBack` (only read) | Delete the only playlist in a folder, just after another device added one there, and undo it: the folder rightly stayed, but undo makes a second one of the same name | Make only those folders again that `forget` really took away |
 | `share/ShareSession.kt`, `carry` (only read) | Anyone signed in on the server and on the same Wi-Fi can read a session's name in its list, and dial with it: that takes the place of the real guest's line before anything shows whose key they have. They hear and can do nothing, but the guest is back on the server's slower way until it dials again | Keep the line that's there until the new one's first message has been read, as here |
+| `share/ShareSession.kt`, `knocked` (only read) | The same over Bluetooth, and there a knock needs no list read: one with a session name that's already in takes that guest's line | Only from the key that session came in with, as here |
 
 ## To add on Android (Luke's asked for these)
 

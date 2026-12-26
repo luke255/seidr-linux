@@ -9,15 +9,18 @@ use std::{
 use adw::prelude::*;
 use gtk::glib;
 use seidr_core::share::Member;
-use seidr_engine::sharing::{Joined, Someone};
+use seidr_engine::bluetooth::Radio;
+use seidr_engine::sharing::{Joined, Sharing, Someone};
 use seidr_i18n::tr;
 
-use super::face;
+use super::{face, nearby};
 use crate::{
     backend,
     browse::{Held, follow},
     connect::named,
     listening::People,
+    preferences::allowed,
+    widgets,
     window::Window,
 };
 
@@ -31,7 +34,25 @@ enum Shows {
         all: Vec<Someone>,
         asked: Option<Someone>,
         refused: Option<(String, String)>,
+        help: Option<Help>,
     },
+}
+
+/// What's in the way of being near each other over Bluetooth, on a computer that has it.
+#[derive(Clone, Copy, PartialEq)]
+enum Help {
+    Off,
+    NotLet,
+}
+
+impl Help {
+    fn now(sharing: &Sharing) -> Option<Self> {
+        match *sharing.bluetooth().borrow() {
+            Radio::None => None,
+            Radio::Off => Some(Self::Off),
+            Radio::On => (*sharing.lets_near().borrow() != Some(true)).then_some(Self::NotLet),
+        }
+    }
 }
 
 impl Shows {
@@ -47,13 +68,14 @@ impl Shows {
         let (mut all, asked) = (sharing.near(), sharing.asking().borrow().clone());
         // Whoever's being asked stays, even out of reach.
         all.extend(asked.clone().filter(|a| all.iter().all(|s| s.device_id != a.device_id)));
-        Some(Self::Near { all, asked, refused: sharing.refused().borrow().clone() })
+        Some(Self::Near { all, asked, refused: sharing.refused().borrow().clone(), help: Help::now(sharing) })
     }
 }
 
 struct Page {
     dialog: glib::WeakRef<adw::Dialog>,
     body: gtk::Box,
+    fit: Rc<dyn Fn()>,
     shown: RefCell<Option<Shows>>,
     rows: RefCell<Vec<(String, adw::ActionRow)>>,
     faces: RefCell<Vec<People>>,
@@ -77,9 +99,13 @@ pub fn open(window: &Window) {
     let whole = adw::ToolbarView::builder().content(&scroller).build();
     whole.add_top_bar(&adw::HeaderBar::new());
     let dialog = adw::Dialog::builder().title(tr!(share_title)).content_width(400).child(&whole).build();
+    let fit = widgets::tall::fits(&dialog, &scroller, &body);
+    // Not to somebody who's here to see who's in, or to leave.
+    let joining = matches!(Shows::now(), Some(Shows::Near { .. }));
     let page = Rc::new(Page {
         dialog: dialog.downgrade(),
         body,
+        fit,
         shown: RefCell::default(),
         rows: RefCell::default(),
         faces: RefCell::default(),
@@ -95,7 +121,7 @@ pub fn open(window: &Window) {
             }
         }
     };
-    let [joined, members, asking, refused, listed, around] = std::array::from_fn(|_| again());
+    let [joined, members, asking, refused, listed, around, found, radio, lets] = std::array::from_fn(|_| again());
     page.following.replace(vec![
         follow(engine.sharing.joined(), move |_| joined()),
         follow(engine.sharing.members(), move |_| members()),
@@ -103,12 +129,18 @@ pub fn open(window: &Window) {
         follow(engine.sharing.refused(), move |_| refused()),
         follow(engine.listing.watch(), move |_| listed()),
         follow(engine.connect.around(), move |_| around()),
+        follow(engine.sharing.found(), move |_| found()),
+        follow(engine.sharing.bluetooth(), move |_| radio()),
+        follow(engine.sharing.lets_near(), move |_| lets()),
     ]);
     // Kept up to date while it's open, and it says why nobody was joined.
     engine.sharing.look_again();
-    let kept = Cell::new(Some((page, engine.listening.look(), engine.sharing.show())));
+    let kept = Cell::new(Some((page, engine.listening.look(), engine.sharing.show(), engine.sharing.look_near(true))));
     dialog.connect_closed(move |_| drop(kept.take()));
     dialog.present(Some(window));
+    if joining {
+        nearby::ask_over(&dialog);
+    }
 }
 
 impl Page {
@@ -143,23 +175,51 @@ impl Page {
                 self.people(Some(tr!(share_yours)), rows);
                 self.way_out(tr!(share_stop), "destructive-action");
             }
-            Shows::Near { all, .. } if all.is_empty() => {
-                let nobody = gtk::Label::builder().label(tr!(share_nobody)).wrap(true).xalign(0.0).build();
-                nobody.add_css_class("dimmed");
-                self.body.append(&nobody);
-            }
-            Shows::Near { all, asked, refused } => {
+            Shows::Near { all, asked, refused, help } => {
+                if all.is_empty() {
+                    self.words(tr!(share_nobody), &["dimmed"]);
+                }
                 let rows = all.iter().map(|s| self.someone(s, asked.as_ref(), refused.as_ref())).collect();
                 self.people(None, rows);
+                if let Some(help) = help {
+                    self.help(*help);
+                }
             }
         }
         self.shown.replace(Some(now));
+        (self.fit)();
         if let Some((key, _)) = had {
             let rows = self.rows.borrow();
             if let Some((_, row)) = rows.iter().find(|(k, _)| *k == key) {
                 row.grab_focus();
             }
         }
+    }
+
+    fn words(&self, words: &str, classes: &[&str]) {
+        let label = gtk::Label::builder().label(words).wrap(true).xalign(0.0).css_classes(classes.to_vec()).build();
+        self.body.append(&label);
+    }
+
+    fn help(&self, help: Help) {
+        let (words, does) = match help {
+            Help::Off => (tr!(share_near_off), tr!(settings_open_gnome)),
+            Help::NotLet => (tr!(share_near_ask), tr!(login_allow)),
+        };
+        self.words(words, &["dimmed", "caption"]);
+        if help == Help::Off && !allowed::is_there() {
+            return;
+        }
+        let button = gtk::Button::builder().label(does).halign(gtk::Align::Start).build();
+        button.connect_clicked(move |_| match help {
+            Help::Off => allowed::bluetooth(),
+            Help::NotLet => {
+                if let Ok(engine) = backend::engine() {
+                    engine.sharing.let_near(true);
+                }
+            }
+        });
+        self.body.append(&button);
     }
 
     fn people(&self, title: Option<&str>, rows: Vec<adw::ActionRow>) {

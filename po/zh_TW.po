@@ -248,6 +248,11 @@ msgctxt "report_failed"
 msgid "Couldn't update {playlist}: {error}"
 msgstr "無法更新 {playlist}：{error}"
 
+#: android/strings.xml
+msgctxt "permission_together_title"
+msgid "Let people nearby join in?"
+msgstr "讓附近的人加入？"
+
 #. Visualiser (overlay, warning, activities).
 #: android/strings.xml
 msgctxt "vis_close"
@@ -4979,3 +4984,15 @@ msgstr "已儲存圖片"
 msgctxt "wrapped_music"
 msgid "Music"
 msgstr "音樂"
+
+#. Asked once, under the title Let people nearby join in?, before Bluetooth is used to look for people or to be found. Also in Listen together with an Allow button, until it's been allowed, and under the switch in Settings (settings_near).
+#: linux
+msgctxt "share_near_ask"
+msgid "When you're not on the same network, Seiðr uses Bluetooth to find people close by, and they can find you and ask to join your queue. Other Seiðr devices near you can see your username."
+msgstr "當你們不在同一個網路時，Seiðr 會透過藍牙尋找附近的人，他們也可以找到你並要求加入你的佇列。附近其他執行 Seiðr 的裝置可以看到你的使用者名稱。"
+
+#. A switch in Settings: whether Seiðr looks for people nearby, and can be found by them, over Bluetooth. share_near_ask is under it.
+#: linux
+msgctxt "settings_near"
+msgid "People nearby over Bluetooth"
+msgstr "透過藍牙連接附近的人"

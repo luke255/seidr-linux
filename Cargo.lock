@@ -2860,6 +2860,7 @@ dependencies = [
  "ashpd",
  "base64",
  "bytes",
+ "futures-util",
  "getrandom 0.4.4",
  "gstreamer",
  "gstreamer-app",
@@ -2867,6 +2868,7 @@ dependencies = [
  "gstreamer-base",
  "if-addrs",
  "jiff",
+ "libc",
  "libpulse-binding",
  "log",
  "mdns-sd",
@@ -2888,6 +2890,7 @@ dependencies = [
  "tokio-rustls",
  "url",
  "x509-parser",
+ "zbus",
  "zip",
 ]
 

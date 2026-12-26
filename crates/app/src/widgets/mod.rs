@@ -16,4 +16,5 @@ pub mod scrubber;
 pub mod shelf;
 pub mod swipe;
 pub mod switcher;
+pub mod tall;
 pub mod tiles;
