@@ -87,7 +87,6 @@ LIB-037	built	A1-client	engine tests.rs a_scan_that_was_missed; tests/navidrome.
 LIB-038	built	A1-client	engine tests.rs a_scan_that_ends; tests/navidrome.rs (real 0.66.0) a song taken away. Lists in memory and loudness hang on Hook::music
 LIB-039	built	A1-client	engine tests.rs everything_changed: one sync, one reload, one listing
 LIB-040	built	C3-listening	driver: another person starting shows on Home within 4 s; engine tests/sound/listening.rs
-LIB-041	blocked	C4-queue	Waiting for C5 to add its Hook. Done: Listening now's and the one queue's; the order, and one listing after 500 ms if nobody wants it
 LIB-046	built	A1-client	core listing.rs (PlaylistChangesTest ported); engine tests.rs the_listing_is_whoever_is_in_use_and_never_goes_back
 LIB-047	built	A1-client	listing.open; engine tests.rs a_fresh_page_corrects_the_listing
 LIB-231	blocked	A1-client	Waiting for a gonic to try and for the app's features. Done: engine server/tests.rs a_plainer_server_works_with_what_it_has, with replies written by hand from Android's notes, not recorded
@@ -99,7 +98,6 @@ SET-099	built	A1-client	As LIB-009
 SET-104	built	A1-client	engine server/tests.rs pages_fall_back_and_sync_never_does; tests/navidrome.rs (real 0.66.0) the_server_misbehaves
 SET-141	built	A1-client	limits.rs (OlderAndroidTest ported) and http Reply::up_to. The certificate file itself is A2's
 SET-142	built	A1-client	core address.rs, with OlderAndroidTest's ten cases
-LIB-049	blocked	A2-accounts	Waiting for B3's picker. Done: every list and search goes by library.playlists()
 LIB-050	built	B6-kids	As ACC-095, SET-052 and SET-055; library/tests.rs
 LIB-049	built	B34-playlists	library.playlists() feeds lists, search and edit/picker.rs; core shelf.rs tests
 LIB-051	built	D3-wrapped	Past years and the drawn covers seen
@@ -262,7 +260,6 @@ ACC-039	built	A2-accounts	accounts/tests.rs; driver: wrong password and dead add
 ACC-040	built	A2-accounts	accounts/tests.rs; driver: the hint shows (Navidrome lists the extension too)
 ACC-041	built	A2-accounts	accounts/tests.rs; driver: http://8.8.8.8 asks before anything is sent
 ACC-043	built	A2-accounts	accounts/tests.rs; driver: keyring replaced, only the password missing
-ACC-044	built	B6-kids	As before; engine kids/tests.rs a_kid_is_added_once_checked: signing in again leaves Bob a kid
 ACC-045	built	B6-reports	reports.rs signed_in; accounts/tests.rs whoever_has_the_bad_lists_reports; driver on nd.py: on for alice
 ACC-046	built	A2-accounts	driver: red signed out, Björn purple, alice her own
 ACC-070	built	A2-accounts	secrets.rs tests; driver with oo7's portal: password not in the folder
@@ -376,7 +373,6 @@ LIB-115	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists 
 LIB-116	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-117	built	A5-pages	driver on nd.py as alice: each row seen on Home, artists most played first
 LIB-118	built	C3-listening	driver: cards, click and right click as SHR-037 to SHR-045. One for everybody sharing a queue is core's (cards), seen once C5 makes one
-LIB-119	blocked	C3-listening	Jobs C5 (joining) and D4 (Bluetooth). The row's title is shelf::around in listening/row.rs
 LIB-120	built	D3-wrapped	the banner and Past years both seen
 LIB-121	built	A5-pages	driver on nd.py as alice: server refused and offline: the note is on top and rows keep what they had. A starred playlist is missing after an offline restart (the engine doesn't keep playlist stars)
 LIB-122	built	B6-kids	As ACC-116
@@ -767,7 +763,6 @@ SMT-083	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core 
 SMT-084	built	B34-playlists	playlist.rs StockPage, passes.rs Built::stock; core sync tests
 SMT-085	built	B34-playlists	Starrable::Stock; star button on each page
 SMT-086	built	B7-settings	synced/tests.rs: star.<key> with its time, null when taken off, unknown keys kept
-SMT-089	blocked	B34-playlists	Waiting for C5 (Share as picture). Done: Use as profile picture, when the songs have one cover between them
 SMT-090	built	B6-kids	The library gives the maker the kid's rules, and it fills up from further down (stock_source.rs anthems_are_the_top_fifty: 1 in 4 approved, still 50); filtered again when shown, library/stock.rs. Not tried with a kid who has plays
 SMT-091	built	B34-playlists	line.rs built_in; not driven as the guest
 SMT-092	built	B34-playlists	stock_source.rs Hook::music
@@ -860,7 +855,6 @@ SET-093	built	A2-accounts	app.open-downloads with the window closed opens Librar
 LIB-228	built	A2-accounts	Dropped: TV only
 LIB-230	built	A2-accounts	Dropped: a headset only
 ACC-058	built	B6-kids	driver on nd.py: "Added. You can lock your own account in Settings."
-ACC-061	blocked	C3-listening	Waiting for C5 (shared queues, requests). Done: shown in Listening now; engine.avatars.faces(), core faces.rs, widgets/avatar.rs
 SET-094	built	C1-connect	driver: closed, music arrives, its notification opens Now Playing
 ACC-087	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
 SET-048	built	B6-kids	driver on nd.py: as alice, with the kid and guest rows, their buttons, and Add a guest account gone once there is one; not there for the kid or the guest
@@ -912,7 +906,6 @@ ACC-130	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a fa
 ACC-131	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
 ACC-132	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
 SET-065	built	B6-kids	engine kids/tests.rs clean_mode_hides_and_gives_back: a failed first fetch leaves it off; on after a restart and only for that person; follows the lists
-ACC-133	blocked	B6-kids	Job C5 (shared queues). kids.clean_on(true) marks it as a kid's, is_clean_for_kids says so
 ACC-135	blocked	B6-kids	Nothing to build: the row is dropped on Linux (no Android Auto). The queue's shield and Ctrl+Shift+K do it
 ACC-136	built	B6-kids	driver on nd.py: as the kid, --play "Morning Mix" played approved songs only and a grown-up's private "Everything" nothing; the desktop's search gave only an album she sees; library/tests.rs from_outside_the_window
 ACC-171	built	B6-kids	engine kids/tests.rs a_kid_is_added_once_checked: Bob, a grown-up here, becomes Ann's kid with his queue, filtered
@@ -1801,10 +1794,8 @@ SHR-061	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue
 SHR-182	built	C5-together	engine connect/share_tests.rs they_come_along_to_another_of_her_devices
 SHR-185	built	C5-together	engine connect/share_tests.rs they_come_along_when_it_moves: whoever plays is asked. Casting is D1's
 SHR-186	built	C5-together	engine connect/share_tests.rs let_go_by_whoevers_queue_it_is, his_own_queue_is_there_after...; Closing Bluetooth is D4's
-LIB-119	blocked	C5-together	Job D4 (Bluetooth). Done: the button beside Listening now, driven
 LIB-232	blocked	C5-together	Waiting for an LMS to try. Done: the rest; an empty comment is no note, so nobody's found to join there
 SHR-036	blocked	C5-together	Job D4 (Bluetooth): nobody's found by it yet. together::button(true) is the button
-SMT-089	blocked	C5-together	Job D3 (Share as picture). Done: the rest
 WRP-001	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-002	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-003	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
@@ -2768,3 +2759,63 @@ ACC-154	checked	final-e3	Private listening turned on in Now Playing's menu on on
 ACC-165	checked	final-e3	Anthems starred on one session was on the other's Home a second later; star.anthems in Seidr: Settings. Keeping unknown keys: core test
 ACC-166	checked	final-e3	wrapped.2026 is in Seidr: Settings after its story was watched; only ever adding: core test
 ACC-168	checked	final-e3	Turned Even out volume, Keep the screen on, Save data and Only on this device over: Seidr: Settings didn't change by a letter; only the synced names are in it
+ACC-163	checked	final-e3	Settings: Playlist order to Title on one session: title:asc with its time in Seidr: Settings, and a playlist never sorted opened by title on the other; back to artist. Bare names: core tests
+ACC-062	checked	final-e3	Chose a photo: kept as avatars/<key>.jpg, on Seidr: Profile (empty, public), and the other session of alice had it, shown on its button, within 2.5 s. Removed list, same id, not an image: engine avatars tests
+ACC-063	checked	final-e3	Chose a photo: kept as avatars/<key>.jpg, on Seidr: Profile (empty, public), and the other session of alice had it, shown on its button, within 2.5 s. Removed list, same id, not an image: engine avatars tests
+ACC-061	checked	final-e3	alice's photo seen as Björn: on the Listening now card, in Listen together and its line; Björn's on the request and on the song added to alice's queue
+ACC-133	checked	final-e3	A kid joined alice's queue: Clean mode is on, only approved songs left, and the kid's card named nothing else; they left: the pill and the mode went. Turned on by a person it stays: engine share test
+ACC-020	checked	final-e3	Colours and photos changed on another session were on the picker's faces when it opened; faces chosen at once in this run while it was still asking
+ACC-021	checked	final-e3	Picker opened over a kid: Ready to play, laptop and the hint under the faces; alice's other device listed it as laptop, Not signed in
+ACC-022	checked	final-e3	alice played on the device at its picker: ALICE is playing from laptop, over everything; Disconnect: the picker's back, Escape doesn't close it. With the add form open the device can't be picked at all (ACC-042)
+LIB-119	checked	final-e3	Björn's Home: the people button beside Listening now opens Listen together with alice in it. Only Bluetooth having someone: the builder's run, no radio here
+LIB-041	checked	final-e3	Listening now, join requests and the queue's card moved within a second on two sessions, and Home didn't reload or jump for them. The order: read in engine.rs
+ACC-076	checked	final-e3	A proxy of mine that insists on a certificate, in front of nd.py: signed in, browsed, played (stream), covers and a playlist's download all went through it with the imported certificate; without it the log in was refused
+ACC-078	checked	final-e3	As decided here: no system picker, Settings > Connection has only Import from a file and, once there is one, Stop using
+ACC-079	checked	final-e3	Import from a file: .p12 and .pfx shown first, * shows everything; Certificate password names the file; the right password: Using the certificate for alice's laptop
+ACC-080	checked	final-e3	A picture: Seiðr can't read that; a certificate without its key: says so; a wrong password: doesn't open this file, and the box keeps the focus for another go
+ACC-081	checked	final-e3	The row named the certificate, still used after a restart; Stop using the certificate: the row's hint is back and the proxy refused the next call. Not the file's password in the store: engine test
+ACC-082	checked	final-e3	The row named the certificate, still used after a restart; Stop using the certificate: the row's hint is back and the proxy refused the next call. Not the file's password in the store: engine test
+ACC-083	checked	final-e3	With no restart: stopped using it, offline within 3 s; used again, online and syncing within 4 s, music playing on
+ACC-084	checked	final-e3	Logging in at the proxy with none: Your server asks for a certificate, Not now and Choose file (focused); a second log in in the same run didn't ask again
+ACC-085	checked	final-e3	seidr <link> to the running app: Use this certificate? with its name and 10.77.0.1, Cancel focused; cancelled: nothing changed; Use it: back online. A broken one: That certificate link didn't work. Nothing of either in the log
+ACC-086	checked	final-e3	seidr <link> to the running app: Use this certificate? with its name and 10.77.0.1, Cancel focused; cancelled: nothing changed; Use it: back online. A broken one: That certificate link didn't work. Nothing of either in the log
+LIB-186	checked	final-e3	Offline: songs not downloaded are grey, pressing one does nothing, its menu opens; the downloaded ones aren't grey
+SMT-001	checked	final-e3	nd.py with /auth/login answering 404: after a restart Create playlist had no smart switch; answering again: it was back. A plain failure leaving it: offline runs earlier kept Edit rules
+SMT-110	checked	final-e3	With /auth/login at 404: no Change picture in a playlist's menu and no Profile picture in Settings; with Navidrome 0.6x both there. An older Navidrome: tests only
+ACC-064	checked	final-e3	With /auth/login at 404: no Change picture in a playlist's menu and no Profile picture in Settings; with Navidrome 0.6x both there. An older Navidrome: tests only
+LIB-024	checked	final-e3	A proxy counting: exactly one POST /auth/login at a start; 404: no smart playlists or pictures, and nothing said about it
+LIB-233	checked	final-e3	boss, never signed in here, every list answering 500: one Couldn't load this page with Try again (focused), which stays while it fails; the server well again: Home filled by itself on Try again. With copies kept: only the offline note
+LIB-135	checked	final-e3	getArtists answering 500: Artists said Couldn't load this with Try again, Albums and Playlists were fine; well again: Try again filled it. No spinner on later loads
+LIB-134	checked	final-e3	Albums scrolled half way, one opened and back: the same place, also by way of Home; Name in place of Recently added: at the top
+LIB-128	checked	final-e3	Albums: only the one with Download on; Artists: the nine with downloads; Playlists: those switched to download or whole here, built-in too. Off again after a restart
+LIB-084	checked	final-e3	As decided, a player bar: none with an empty queue (boss), filled accent button while playing, plain paused; it opens Now Playing
+LIB-068	checked	final-e3	Playing Smarty and Secret Plans put them first on Home here and on alice's other session; played in Seidr: Settings
+LIB-043	checked	final-e3	An album starred outside was on Home 1.7 s later and gone again after; loves likewise earlier
+LIB-123	checked	final-e3	Three songs added outside, one after another, Home scrolled half way: only that card's count and cover changed, nothing moved, no spinner; a playlist played became first and the row at its start still showed it
+LIB-124	checked	final-e3	Three songs added outside, one after another, Home scrolled half way: only that card's count and cover changed, nothing moved, no spinner; a playlist played became first and the row at its start still showed it
+LIB-177	checked	final-e3	Björn's Party: Save a copy: Saved a copy of Björn's Party to your playlists, opened, private, the same 25 in order
+LIB-159	checked	final-e3	Told of nothing (events answering 503), a song added outside to a downloaded playlist: no file until the page was opened, then there within 3 s
+LIB-197	checked	final-e3	A song added to a playlist, its cover id's stamp changed and covers 0.7 s late: 20 pictures a few tenths apart, the old mosaic until the new, never grey
+LIB-093	checked	final-e3	app.now-playing and app.open-downloads sent to the running app: Now Playing over everything; Downloads on Library. Let into a queue: Now Playing opened
+LIB-094	checked	final-e3	Now Playing open: 5 % of a core playing, 0.6 % paused, the same as Home paused; the pages behind kept their scroll and place
+SMT-105	checked	final-e3	Björn with Velvet Bridge in Bad: Songs and Reporting on, Let anyone play here on: alice sent a playlist with it and it was in the queue there; Björn's own play of it left it out
+LIB-206	checked	final-e3	alice in Orange playing on Björn's green device: its queue in alice's orange; in System with a greyish accent: neutral. Hue in words: core tests
+ACC-030	checked	final-e3	Play in the background off, Ask who's listening on, playing: closing the window ended the app at once, and opening it again asked who's listening. Music on another device being left alone: not tried here
+ACC-044	blocked	final-e3	It stays a kid, but signing in again as the kid already in use (Switch account, Add account, same name and password) leaves nothing approved: Search finds nothing, Bedtime for the kids says 0 approved instead of 8, for minutes, until the app's restarted. Believed: engine/src/kids.rs:221, apply() returns early as who and rules are the same, though the library's were emptied on arriving
+ACC-097	checked	final-e3	alice's Sign in a device offered You and kid (Kid: approved songs only), the kid's own only kid; same code on both, Allow on the other: signed in as kid, 8 of 10 approved, search filtered. The guest seen earlier; a device older than version 3: tests only
+ACC-170	checked	final-e3	Used all through, JSON on stdin: account: OK, or FAILED with why for a wrong password; no password in the process list. Release builds lack it: read, cfg(devel) in main.rs:121
+ACC-043	checked	final-e3	Saved logins taken away (secrets.json moved): Unlock your keyring, Enter password instead opened Log in with server and username filled in and the password focused; it opened again as the kid. Cleared with the last account: seen on signing everyone out
+ACC-072	checked	final-e3	Saved logins taken away (secrets.json moved): Unlock your keyring, Enter password instead opened Log in with server and username filled in and the password focused; it opened again as the kid. Cleared with the last account: seen on signing everyone out
+ACC-074	checked	final-e3	The logins put back: signed in again as if nothing had happened. As decided, none is set aside; order and nobody coming back twice: accounts tests, run
+ACC-075	checked	final-e3	accounts test a_copied_folder_starts_signed_out_with_the_form_filled_in, run; not done by hand
+ACC-121	checked	final-e3	As the kid: playlists with a picture somebody chose show it (My Songs, Morning Mix), all others the note, never a mosaic. Without Navidrome's own API, or out of reach: kids tests, run
+ACC-134	checked	final-e3	alice with a kid here, clean mode off: alice's own lists are kept beside the kid's (kids/); joining offline: engine tests
+SMT-090	checked	final-e3	As the kid: Loved, Anthems and Hot with 3 songs each, all approved and 3 approved in the header, no Rediscover, as none of it is approved
+SMT-089	built	final-e3	What it waited for (D3) has been merged since
+SMT-089	checked	final-e3	alice's Loved card with its heart, Hot's with a mosaic and, with My top songs, the first five; boss's Hot with one cover had Use as profile picture, which became boss's
+LIB-049	checked	final-e3	No Seidr: list in Home, Library, Search or Add to playlist's picker for anybody tried, a kid and an admin among them; Wrapped! doubles: core tests
+LIB-181	checked	final-e3	Björn's, never opened: the story began by itself; behind it the page with the moving cover, ribbons, Play the story, no star, only Download and Save a copy, in its ranked order
+LIB-180	checked	final-e3	Edit rules only on alice's own smart playlists; facts begin Smart playlist; the kid's own smart one hasn't it
+LIB-151	checked	final-e3	In the menus of songs, albums, playlists and the four built-in ones, not of Wrapped!; the card opens with heart, cover or mosaic. Also on a plain folder, which is SMT-135
+LIB-120	checked	final-e3	The banner on Björn's Home until the story had been opened there, none on alice's; Past years a row of its own at the end, as in WRP-015
+LIB-051	checked	final-e3	This year's among the playlists as Wrapped! 2026, past years only in Home's Past years, nobody else's anywhere; 31 January: core tests, the clock can't be set in the driver
