@@ -1553,7 +1553,6 @@ SHR-191	built	C4-queue	Own joins the accounts first, then Connect, then the queu
 SHR-191	checked	check-connect	Kid signed out with Alice in the queue: "kid stopped sharing their queue", the shared list gone, her own queue back paused
 SHR-062	built	recheck2	Fixed in f59044a: private takes the whole list down, so neither device can put the other back. engine share_tests.rs private_listening_while_it_plays_elsewhere_leaves_nothing_behind; driver, seen as Björn, 7 of 7. Not changed: turned on offline and Seiðr quit before the server's back, the entry stays till that song would have ended. It was: Turned on here while the music plays on her other device, she's still shown there in 5 of 7 tries: both devices take themselves off 'Seidr: Listening' in the same moment, and the one that writes last puts the other's old entry back. Björn's app went on showing alice playing (looked at for 25 s, and over a change of song) and nothing puts it right before the song's end. listening.rs:368 write: reads, changes, writes, never looks again. See: A plays, send to B, 3 s later private listening on at A; list as Björn. Android writes the same way (Listening.kt:193, read)
 SHR-062	checked	recheck3	Again, seen as Björn. Sent A to B, private on at A 3 s later: 7 of 7 with no list and nothing in getNowPlaying; off again, shown on B only, 7 of 7. Sent B to A and turned on at B: 4 of 4. A minute private while it plays: no POST from either, so they don't correct each other. Only alice's own list goes: Björn's, and her 'Seidr: Listening too', stayed. Turned on offline and quitting isn't covered, and wasn't tried again
-VIS-009	blocked	D2-visualiser(a3)	Job C2 (playing on another device). Ready for it: the card and pages follow engine.queue, the picture goes on over silence
 LIB-229	built	D2-visualiser(a3)	crates/visualiser/src/projectm.rs over libprojectM-4 4.1.8; test draws.rs it_draws_passes_over_what_wont_load_and_keeps_what_its_told, with the real library
 SET-017	built	D2-visualiser(a3)	preferences/visualiser.rs, Part::Visualiser and Shown::Advanced; driven in the hidden session: the row opens the page, and shows only with Advanced on
 SET-018	built	D2-visualiser(a3)	engine vis set_info, per person (test loved_and_hidden_are_each_persons_own); hint reworded for mouse and keys. Row seen; turning it off not tried in the running app
@@ -1605,7 +1604,6 @@ VIS-041	built	D2-visualiser(a3)	render.rs: a thread and channel of its own, the 
 VIS-042	built	D2-visualiser(a3)	egl.rs: own desktop GL 3.3 context with a pbuffer as framebuffer 0, shared textures to GdkGLTexture; driven in the hidden session on the real card (radeonsi)
 VIS-043	built	D2-visualiser(a3)	projectm.rs: textures first, aspect on, 60 fps, asks only
 VIS-044	built	D2-visualiser(a3)	build-aux/projectm-module.yml: 4.1.8 unmodified, pinned by sha256, Release, shared; the same tarball as Android's copy
-VIS-045	built	D2-visualiser(a3)	projectm.rs load: the bytes as they are, NULs dropped; draws.rs
 VIS-046	built	D2-visualiser(a3)	core vis/pace.rs target, test sixty_a_second_on_any_screen; the screen's rate followed by screen.rs. Another monitor not tried
 VIS-047	built	D2-visualiser(a3)	Tests sixty_a_second_on_any_screen (72, 90, 120, 144 Hz) and nothing_is_caught_up_after_a_stall
 VIS-048	built	D2-visualiser(a3)	Nothing to build: the compositor decides
@@ -1645,7 +1643,6 @@ VIS-082	built	D2-visualiser(a3)	View::skip and step; not looked at
 VIS-083	built	D2-visualiser(a3)	core vis Page::turn, test turns_through_every_page_and_none; driven in the hidden session
 VIS-084	built	D2-visualiser(a3)	Test passes_the_playlists_page_when_it_has_no_picture; View::look_picture goes to the song's
 VIS-085	built	D2-visualiser(a3)	Tests what_the_server_says_wins, no_playlist_no_page, kids_see_only_chosen_pictures
-VIS-086	built	D2-visualiser(a3)	pages.rs PlaylistPage; seen with Morning Mix's picture. One giving way to another not seen
 VIS-087	built	D2-visualiser(a3)	pages.rs Dots; seen with 6, as the playlist had a picture
 VIS-088	built	D2-visualiser(a3)	pages.rs PresetPage; seen. Under 520 px the name goes over the buttons, as it had no room
 VIS-089	built	D2-visualiser(a3)	Driven in the hidden session: loved with the heart, which had the focus, and unloved from Settings
@@ -2246,3 +2243,125 @@ PLY-155	checked	final-e1	Only by the core's test, run
 PLY-156	checked	final-e1	Toggles by click; held 2.5 s: ring, bubble, new order; 1 s: nothing; right click offers Reshuffle
 PLY-094	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
 PLY-148	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
+VIS-045	blocked	final-e1	German, or any language with a decimal comma: projectM reads "0.96" as 0, so presets are almost black, with wrong colours and shapes. Debug build, same pack, only LC_NUMERIC changed: de_DE mean brightness 0.3, en_GB 8-21. LC_ALL is set by GTK; crates/visualiser/src/projectm.rs loads without setting the C locale for its thread (uselocale)
+VIS-086	blocked	final-e1	1280x768, Morning Mix playing, open the visualiser and go to the playlist page: its picture is 300 px, not 80 % of the room (440), until the window's size changes; then right. app/src/visualiser/pages.rs:196-219 (side starts at 300)
+VIS-001	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-011	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-012	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-014	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-019	checked	final-e1	From Now Playing: download offer without a pack, "didn't finish" in red after a try without internet, then with a pack the flashing-lights warning once (Escape asks again next time), then straight in; a restart didn't ask again
+VIS-002	checked	final-e1	Button off while the music plays on another computer and in someone's queue
+VIS-003	checked	final-e1	Fills the window, F11 and double click for full screen (decisions 14, 15); Close and Full screen show with the pointer and go; Escape puts the page away, then leaves full screen, then closes to Now Playing with the button focused; resized while on
+VIS-005	checked	final-e1	Fills the window, F11 and double click for full screen (decisions 14, 15); Close and Full screen show with the pointer and go; Escape puts the page away, then leaves full screen, then closes to Now Playing with the button focused; resized while on
+VIS-006	checked	final-e1	Fills the window, F11 and double click for full screen (decisions 14, 15); Close and Full screen show with the pointer and go; Escape puts the page away, then leaves full screen, then closes to Now Playing with the button focused; resized while on
+VIS-004	checked	final-e1	Pretend screen saver watched: held as it opens, still held paused, let go on closing
+VIS-007	checked	final-e1	With the pack deleted, a preview from Settings offered the download, as Linux does instead of a message
+VIS-117	checked	final-e1	With the pack deleted, a preview from Settings offered the download, as Linux does instead of a message
+VIS-008	checked	final-e1	Alice's music on a signed-out computer with its visualiser open: taken back, and it closed to "Ready to play"
+VIS-009	checked	final-e1	Checked again after Connect: music moved to her other computer with it open: picture went on, card followed, Right and Space drove the other one
+VIS-010	checked	final-e1	Opened after a restart with the queue paused, played with Space; closing it left the music as it was, playing or paused
+VIS-126	checked	final-e1	Opened after a restart with the queue paused, played with Space; closing it left the music as it was, playing or paused
+VIS-015	checked	final-e1	Pretended metered network: "You're on a metered connection." in the offer
+VIS-016	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-017	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-018	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-022	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-023	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-024	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-025	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-026	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-027	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-028	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-029	checked	final-e1	No internet in the driver: only the engine's tests over a pretend server, run, and its code read; the dialog's failing half seen
+VIS-020	checked	final-e1	Tried quietly at start on an unmetered network (log); Delete the presets removed the folder and its row at once, and after a restart it didn't try by itself
+VIS-021	checked	final-e1	Tried quietly at start on an unmetered network (log); Delete the presets removed the folder and its row at once, and after a restart it didn't try by itself
+VIS-030	checked	final-e1	N and P, and the buttons: new ones each time, back to the same one, forward through the same; reopening began elsewhere. 25 times and the run's rules: core's tests, run
+VIS-031	checked	final-e1	N and P, and the buttons: new ones each time, back to the same one, forward through the same; reopening began elsewhere. 25 times and the run's rules: core's tests, run
+VIS-037	checked	final-e1	N and P, and the buttons: new ones each time, back to the same one, forward through the same; reopening began elsewhere. 25 times and the run's rules: core's tests, run
+VIS-032	checked	final-e1	Timed with the page open: paused, a new one at 30 s, blending over about 3 s in pictures; it opens straight on a preset
+VIS-034	checked	final-e1	Timed with the page open: paused, a new one at 30 s, blending over about 3 s in pictures; it opens straight on a preset
+VIS-035	checked	final-e1	Timed with the page open: paused, a new one at 30 s, blending over about 3 s in pictures; it opens straight on a preset
+VIS-033	checked	final-e1	With my steady tones it cut at 20 s each time (projectM's own sensitivity), without a blend; never in silence or a preview. By ear with real music: Luke's list
+VIS-036	checked	final-e1	Only by the visualiser's drawing test and the core's, run
+VIS-039	checked	final-e1	Only by the visualiser's drawing test and the core's, run
+VIS-038	checked	final-e1	Flag: next one cut in, "Preset hidden. Settings → Visualiser brings it back." for about 3.5 s; a loved one lost its heart; both lists right in Settings
+VIS-120	checked	final-e1	Flag: next one cut in, "Preset hidden. Settings → Visualiser brings it back." for about 3.5 s; a loved one lost its heart; both lists right in Settings
+VIS-040	checked	final-e1	Draws and moves with the music, flat line when paused; that calls keep to one thread, the framebuffer and set-up: read, and the drawing test run
+VIS-041	checked	final-e1	Draws and moves with the music, flat line when paused; that calls keep to one thread, the framebuffer and set-up: read, and the drawing test run
+VIS-042	checked	final-e1	Draws and moves with the music, flat line when paused; that calls keep to one thread, the framebuffer and set-up: read, and the drawing test run
+VIS-043	checked	final-e1	Draws and moves with the music, flat line when paused; that calls keep to one thread, the framebuffer and set-up: read, and the drawing test run
+VIS-044	checked	final-e1	Read: 4.1.8 by checksum, shared, unmodified; the Flatpak's drew
+VIS-046	checked	final-e1	Readout 58-61 of 60 a second at 1280x768; other screens only by the core's tests, run: Luke's list
+VIS-047	checked	final-e1	Readout 58-61 of 60 a second at 1280x768; other screens only by the core's tests, run: Luke's list
+VIS-048	checked	final-e1	Readout 58-61 of 60 a second at 1280x768; other screens only by the core's tests, run: Luke's list
+VIS-049	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-050	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-051	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-052	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-053	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-054	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-055	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-056	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-057	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-058	checked	final-e1	Readout showed level 3 in a narrow window start and climb to 0, stretched and sharp; the ladder's rules, the too-heavy list and 30 fps only by the core's tests, run: Luke's list
+VIS-059	checked	final-e1	Only by the engine's test, run; Favour quality was the same for two people
+VIS-119	checked	final-e1	Only by the engine's test, run; Favour quality was the same for two people
+VIS-060	checked	final-e1	Switch kept for the computer; what it does only by the core's tests, run
+VIS-062	checked	final-e1	Readout top left from the switch: rate, size, mesh, blend, level, audio; on by default in a debug build only
+VIS-112	checked	final-e1	Readout top left from the switch: rate, size, mesh, blend, level, audio; on by default in a debug build only
+VIS-063	checked	final-e1	Read; the lines are in the engine's log
+VIS-064	checked	final-e1	Readout -71 to -131 ms; paused goes flat, carries on after a seek and a skip. Whether it looks in time: Luke's list
+VIS-065	checked	final-e1	Readout -71 to -131 ms; paused goes flat, carries on after a seek and a skip. Whether it looks in time: Luke's list
+VIS-066	checked	final-e1	Readout -71 to -131 ms; paused goes flat, carries on after a seek and a skip. Whether it looks in time: Luke's list
+VIS-067	checked	final-e1	24-bit 96 kHz (Hi-Res), MP3 and FLAC songs drew alike; formats and buffer: read, and the engine's tests run
+VIS-068	checked	final-e1	24-bit 96 kHz (Hi-Res), MP3 and FLAC songs drew alike; formats and buffer: read, and the engine's tests run
+VIS-071	checked	final-e1	24-bit 96 kHz (Hi-Res), MP3 and FLAC songs drew alike; formats and buffer: read, and the engine's tests run
+VIS-069	checked	final-e1	CPU: 28 % open, 0 % minimised, 1 % closed
+VIS-070	checked	final-e1	Volume 100 % and 5 %: the picture moved as much
+VIS-072	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-073	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-074	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-075	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-076	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-077	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-079	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-080	checked	final-e1	Mouse, touch and keys: click and tap play or pause, double tap next preset, hold, right click, Menu and Shift+F10 the preset page, swipes turn pages and skip (not from the edge, nor short ones), wheel and arrows a page each, Enter plays, held it opens the page, MPRIS works
+VIS-078	checked	final-e1	Right and Left skip; on the preset page they go between its buttons, but Left past the flag leaves them and Right then skips the song
+VIS-081	checked	final-e1	Pictures 0.45 s after each: pause, play, next, previous on a dark disc; none on the track page or over the preset's name
+VIS-082	checked	final-e1	Pictures 0.45 s after each: pause, play, next, previous on a dark disc; none on the track page or over the preset's name
+VIS-083	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
+VIS-084	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
+VIS-087	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
+VIS-085	checked	final-e1	Morning Mix's own picture; a playlist without one, an album and a search have no such page. Kids: core's test, run
+VIS-088	checked	final-e1	Preset page: name, folder, buttons, focus on the heart; loved, and it's in Settings. At 360 wide the name goes above
+VIS-089	checked	final-e1	Preset page: name, folder, buttons, focus on the heart; loved, and it's in Settings. At 360 wide the name goes above
+VIS-090	checked	final-e1	Wide and stacked; dragged the cover by touch and mouse to the next song, a short drag springs back
+VIS-091	checked	final-e1	Wide and stacked; dragged the cover by touch and mouse to the next song, a short drag springs back
+VIS-092	checked	final-e1	Follows, can't be scrolled or clicked, no look-up button; "No lyrics" for a song without
+VIS-093	checked	final-e1	Follows, can't be scrolled or clicked, no look-up button; "No lyrics" for a song without
+VIS-094	checked	final-e1	Current in the accent, then as many as fit; headers "Next in queue", "Next from: Morning Mix" seen; "Next from: queue" read
+VIS-095	checked	final-e1	Current in the accent, then as many as fit; headers "Next in queue", "Next from: Morning Mix" seen; "Next from: queue" read
+VIS-096	checked	final-e1	Seen drifting, fading in and out in the picture; its look beside Android's: Luke's list. Bass only: core's test, run
+VIS-097	checked	final-e1	Seen drifting, fading in and out in the picture; its look beside Android's: Luke's list. Bass only: core's test, run
+VIS-098	checked	final-e1	Seen drifting, fading in and out in the picture; its look beside Android's: Luke's list. Bass only: core's test, run
+VIS-099	checked	final-e1	Finger held 4.6 s: the three circles, kept for that page until it closed; let go at 1.5 s nothing
+VIS-102	checked	final-e1	Finger held 4.6 s: the three circles, kept for that page until it closed; let go at 1.5 s nothing
+VIS-100	checked	final-e1	Meters and drop only by the core's tests, run, and pictures of the circles: Luke's list
+VIS-101	checked	final-e1	Meters and drop only by the core's tests, run, and pictures of the circles: Luke's list
+VIS-103	checked	final-e1	Card right on every page but track and queue; off in Settings, only on the preset page; its cover slid in from the right on a skip
+VIS-104	checked	final-e1	Card right on every page but track and queue; off in Settings, only on the preset page; its cover slid in from the right on a skip
+VIS-105	checked	final-e1	Card right on every page but track and queue; off in Settings, only on the preset page; its cover slid in from the right on a skip
+VIS-106	checked	final-e1	Readable over bright and dark pictures; heart, row and line in the cover's colour, grey without one. The fade wasn't caught
+VIS-107	checked	final-e1	Readable over bright and dark pictures; heart, row and line in the cover's colour, grey without one. The fade wasn't caught
+VIS-108	checked	final-e1	24 px at 1280 and 360, centred with the card. At 200 % text in a low or narrow window the card grows over the lyrics (see the report)
+VIS-109	checked	final-e1	Queue emptied by clean mode with it open: picture on, no card, only the preset and logo pages have anything
+VIS-110	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-111	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-113	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-114	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-115	checked	final-e1	Settings, Visualiser: switches at work at once, both lists by name with folders, Unlove and Unhide
+VIS-116	checked	final-e1	Preview from the list: its name and folder, no pages, skips or taps, Escape goes back to Settings. Space still pauses the music
+VIS-118	checked	final-e1	Two people on one computer: each their own loved, hidden and switches
+VIS-121	checked	final-e1	README names all five and the offer to remove; projectM with its licence in the app
+VIS-125	checked	final-e1	Read: the drawing crate knows no GTK, checked by scripts/check-deps.sh
+PLY-166	checked	final-e1	Björn's song with +650 ms: paused 300 ms before a line, the visualiser already had it lit; no scrolling, clicks or ruler
