@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android app in `../seidr` and the tvOS one in
-`../seidr-tvos`. Only the skeleton is built. Read `docs/PLAN.md` first, then your job's rows (`docs/parity/jobs.tsv`).
+`../seidr-tvos`. Every planned feature is built; the final pass (phase E in `docs/PLAN.md`) is under way.
 
 - **Both sibling repos are read-only from here.** Server rules, names and protocols come from Android's `CLAUDE.md`.
 - Never drop, shrink or postpone a row yourself: mark it `blocked` in `docs/parity/status.tsv` and say why.

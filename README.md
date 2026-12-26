@@ -9,14 +9,13 @@ shared as a picture too.
 *Seiðr* (Old Norse, a kind of sorcery) is said "SAY-ther": like "safer", with the *th* of "weather" in place of the *f*.
 ASCII spelling: Seidr.
 
-**It isn't finished, and you can't use it yet.** So far there's a window, What's New and About. It can't sign in or play
-music. The plan is everything the Android app does that makes sense on a desktop: `docs/PLAN.md` has the steps, and
-`docs/parity/` every feature and how far each has got. The rest of this page says how it will behave once it's built.
+**It isn't released yet.** Everything planned for the first version is built and being tested: everything the Android app
+does that makes sense on a desktop. `docs/parity/` lists every feature and how far each has got.
 
 ## Privacy
 
 Seiðr has no analytics, tracking, ads or accounts of its own, and no crash reporter. It doesn't check for updates either:
-that's Flatpak's job. The only places it will talk to:
+that's Flatpak's job. The only places it talks to:
 
 - **your server**, for everything to do with your music;
 - **GitHub**, once, to download the visualiser's presets from projectM's repositories;
@@ -27,14 +26,14 @@ that's Flatpak's job. The only places it will talk to:
 - **Google Cast speakers and TVs** on your local network, to list them and when you play on one. They get the music from
   your computer, never your login.
 
-Your password will stay on your computer, in the system keyring. It will go only to your server and, encrypted with a key
+Your password stays on your computer, in the system keyring. It goes only to your server and, encrypted with a key
 the two agree, to a device you choose to sign in or play on. Signing a device in has you check a code on both screens. A
 device you only play on keeps it in memory, until you disconnect.
 
 ### What Seiðr keeps on your server
 
 Subsonic servers have nowhere for an app to keep things, so Seiðr uses playlists: mostly empty ones, with a short note in
-the description. The Android app makes these now, and the Linux one will share them. Seiðr hides them, but **other apps
+the description. The Android and Linux apps share them. Seiðr hides them, but **other apps
 and Navidrome's own web player show them**. A public one can be read by everyone on your server, and an admin can read
 private ones too.
 
