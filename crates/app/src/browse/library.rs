@@ -324,6 +324,7 @@ impl Library {
         };
         let turned = on(|this| this.turned());
         self.stack.connect_visible_child_notify(move |_| turned());
+        self.entry.connect_changed(super::search::keyboard_to);
         let typed = on(|this| this.show_all());
         self.entry.connect_search_changed(move |_| typed());
         page.on_search(on(|this| {

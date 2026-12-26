@@ -176,6 +176,15 @@ pub fn search(window: &Window) -> Page {
     page
 }
 
+/// To the box somebody's typing in from elsewhere on the page. GTK puts the letters there but leaves the keyboard where it
+/// was, and never sends a space, which would pause the music.
+pub fn keyboard_to(entry: &gtk::SearchEntry) {
+    let text = entry.delegate().and_downcast::<gtk::Text>();
+    if let Some(text) = text.filter(|text| entry.is_mapped() && !text.has_focus()) {
+        text.grab_focus_without_selecting();
+    }
+}
+
 fn scrolled(list: &gtk::ListView) -> gtk::ScrolledWindow {
     let clamp = adw::ClampScrollable::builder().maximum_size(1000).tightening_threshold(1000).child(list).build();
     gtk::ScrolledWindow::builder().vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).child(&clamp).build()
@@ -330,7 +339,13 @@ impl Search {
                 }
             }
         };
-        let typed = on(|this| this.ask(if this.now.take() { Duration::ZERO } else { PAUSE }));
+        let typed = on(|this| {
+            let now = this.now.take();
+            if !now {
+                keyboard_to(&this.entry);
+            }
+            this.ask(if now { Duration::ZERO } else { PAUSE });
+        });
         self.entry.connect_changed(move |_| typed());
         let entered = on(|this| this.remember());
         self.entry.connect_activate(move |_| entered());
