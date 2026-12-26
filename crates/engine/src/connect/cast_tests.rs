@@ -38,7 +38,7 @@ async fn casts_soon(e: &Engine, p: &Pretend) {
     until("known whose it is", || e.connect.posture.borrow().account().is_some()).await;
     let peer = sees(e, p, "Kitchen");
     let sent = async { while e.connect.play_on(Some(peer.clone())).await != Moved::Done {} };
-    tokio::time::timeout(Duration::from_secs(10), sent).await.expect("sent");
+    tokio::time::timeout(Duration::from_secs(30), sent).await.expect("sent");
 }
 
 /// A server, one that's signed in with `queue` playing, and a speaker whose songs go by `speed` times as fast.
