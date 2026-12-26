@@ -1832,7 +1832,6 @@ WRP-008	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-009	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-010	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-011	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
-WRP-012	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-013	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-014	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-015	built	D3-wrapped	core wrapped tests; library.new_day() once a minute's look finds a new date (that timer read, not waited for)
@@ -1929,9 +1928,7 @@ WRP-102	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, p
 WRP-103	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-104	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-105	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
-WRP-106	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-107	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
-WRP-108	built	D3-wrapped	core picture_card tests with the kids' rules passed in; not seen as a kid
 WRP-109	built	D3-wrapped	driver on nd.py as alice, animations on: seen in German
 WRP-110	built	D3-wrapped	driver on nd.py as alice, animations on: seen in German
 WRP-111	built	D3-wrapped	vectors/wrapped/years.json exactly, every year in it; Android's wrapped-years.txt has the same and less, so it isn't copied
@@ -2365,3 +2362,51 @@ VIS-118	checked	final-e1	Two people on one computer: each their own loved, hidde
 VIS-121	checked	final-e1	README names all five and the offer to remove; projectM with its licence in the app
 VIS-125	checked	final-e1	Read: the drawing crate knows no GTK, checked by scripts/check-deps.sh
 PLY-166	checked	final-e1	Björn's song with +650 ms: paused 300 ms before a line, the visualiser already had it lit; no scrolling, clicks or ruler
+WRP-010	checked	final-e1	a child's list with "final":false: no banner on Home, its page opened without a story, Play the story played it; the same list made final: the banner came
+WRP-012	blocked	final-e1	a real child's story names songs, artists and albums that aren't approved (each hidden as "Waiting for approval" on the playlist's own page), and a grown-up who has kids' lists loses theirs: alice's own story had no top songs, no album and one artist of five after a child was added on that computer. Cause: crates/app/src/wrapped/story.rs:253 asks kids.own() (a grown-up's lists, none for a child) where Android asks for the rules in use (kids.current, WrappedStory.kt:160)
+WRP-106	blocked	final-e1	for a grown-up who has kids' lists, My top songs leaves out every song not approved or in Safe titles: alice's card for Everything had Smörgåsvisan, The Counting Frog, Winter Hour (17, 12, 12 plays) and not Velvet Hour (14). Cause: crates/app/src/picture_card/mod.rs:24, kids.own() again. Seen right without such lists: no switch on Greatest Hits, five on Everything, off each time
+WRP-108	blocked	final-e1	a child's playlist with 3 played songs whose titles are hidden and 2 approved ones got the switch, and the card said "Waiting for approval" three times above the two. Cause: crates/app/src/picture_card/mod.rs:24, kids.own() is none for a child
+WRP-014	checked	final-e1	alice in the Flatpak: "Wrapped! 2026" on Home, in Library, Search, on its page and in Downloads; other people's and other names as they are
+WRP-044	checked	final-e1	usual playlist order set to Artist: Wrapped! 2026 still opened in its own order, 1 Tender Orchard, as its stats have it, while Everything opened by artist
+WRP-045	checked	final-e1	its menu has only Download and Save a copy; the add-to-playlist list had the copy but not the real one; the copy, Wrapped! 2026, is an ordinary playlist with every edit in its menu, and took a song
+WRP-046	checked	final-e1	drawn cover on Home, Library, Search, its page, Downloads; the server's uploaded picture never showed; an odd one by admin named after alice kept its server cover. Listening now by code only (listening/row.rs:209): no card there can come from a list only its owner sees
+WRP-110	checked	final-e1	in German: Als Bild teilen, Meine Top-Songs on the switch and the card, von alice, 200 Songs · 2 Std. 51 Min.; wordmark and address unchanged
+WRP-127	checked	final-e1	fetched from the server after the app sent them, 2025 and 2026: JPEG 1000 x 1000, the drawn cover standing still, ground filled to the edges
+WRP-015	checked	final-e1	2026's among the playlists on Home and in Library, 2009 to 2025 only in Home's Past years; the turn itself (31 January and 1 February) by core tests, the clock can't be set in the driver
+WRP-041	checked	final-e1	the child saw the banner's story: the banner went, "wrapped.2026" is in their settings list on the server; alice signed in on a new device: no banner, and the page didn't start the story
+WRP-047	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-111	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-112	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-113	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-114	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-115	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-116	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-117	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-118	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-119	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-120	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-121	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-122	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-123	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-124	checked	final-e1	2009 to 2026 looked at in the app: ground, ribbons, waveform, confetti and lettering differ each year, 2026 and 2025 as the rows describe; the numbers themselves by core tests against Android's vectors, which passed here. Beside a phone: for Luke
+WRP-050	checked	final-e1	debug build, no graphics card: 16 % of a core with the page in sight, 0.3 % with Now Playing over it, 0 minimised, 2 % with no cover in sight
+WRP-080	checked	final-e1	online and offline: the artist without a picture had a song's cover, the album and songs theirs
+WRP-081	checked	final-e1	Polish: 1 odtworzenie, 2 and 22 odtworzenia, 5, 12, 25 and 112 odtworzeń, 122 minuty, 61 minut; German 21.600 Minuten, 97 Wiedergaben. Counts over a billion are left out, as on Android
+WRP-089	checked	final-e1	offline with nothing downloaded: Music shows off and the queue's 328 Hz played on; a child's story only asked for its two approved songs of four
+WRP-090	checked	final-e1	first song answered 404: the next played; all refused: exactly four asked for, then silence and Music shown off
+WRP-094	checked	final-e1	Even out volume on: a song tagged -15 dB went from -7.4 to -22.4 dB, one tagged +12 dB stayed at -34.4
+WRP-095	checked	final-e1	Copy put image/png on the clipboard, Save wrote a PNG that opens, and said so
+WRP-096	checked	final-e1	playlist "???" offered Seidr.png; "AC/DC: Live? *2* é猫 xxx…" offered "ACDC Live 2 é猫 xxx….png", cut at 80
+WRP-098	checked	final-e1	in the menus of a song, an album, own playlists and Loved, for a child too; not on a Wrapped!
+WRP-099	checked	final-e1	covers 6 s late: a spinner, the switch and Share greyed, Return did nothing, then card and both came alive; a click on the veil kept it, Escape closed it
+WRP-100	checked	final-e1	saved card 1080 x 1680; a long playlist name cut after two lines; same card at 360 px and 200 % text
+WRP-101	checked	final-e1	Tin Roof's card purple with a pink line like its page; mosaics, Loved and a cover that won't load grey
+WRP-102	checked	final-e1	first of four covers refused: that tile dark; all refused: the placeholder; fewer than four albums: one cover; Loved its heart
+WRP-103	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-104	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-105	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-107	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-109	checked	final-e1	cards of a song, albums with and without a year, playlists with a mosaic and with their own picture, Loved, and with top songs on: lines, facts and artists as the rows say
+WRP-125	checked	final-e1	two bare lists of alice's made on the server, 2014 and 2015: a new device sent one picture for each right after its sync, none for those with one already; nothing more within the hour
+WRP-126	checked	final-e1	two bare lists of alice's made on the server, 2014 and 2015: a new device sent one picture for each right after its sync, none for those with one already; nothing more within the hour
+WRP-128	checked	final-e1	the first of two uploads answered 500: the second still arrived, nothing shown to the user, the drawn covers stayed
