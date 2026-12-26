@@ -581,21 +581,15 @@ impl PlaylistPage {
     fn leave(self: &Rc<Self>) {
         let moved = self.moving.borrow().as_ref().is_some_and(|m| m.seen != self.order_now());
         let Some(window) = self.base.window.upgrade().filter(|_| moved) else { return self.stop_moving() };
-        let dialog = adw::AlertDialog::builder()
-            .heading(tr!(edit_order_leave))
-            .body(tr!(edit_order_leave_body))
-            .default_response("keep")
-            .close_response("keep")
-            .build();
+        let dialog =
+            adw::AlertDialog::builder().heading(tr!(edit_order_leave)).body(tr!(edit_order_leave_body)).build();
         dialog.add_responses(&[("keep", tr!(edit_order_keep)), ("discard", tr!(edit_order_discard))]);
-        dialog.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
         let weak = Rc::downgrade(self);
-        dialog.connect_response(Some("discard"), move |_, _| {
+        window.ask_to_leave(&dialog, move || {
             if let Some(this) = weak.upgrade() {
                 this.stop_moving();
             }
         });
-        dialog.present(Some(&window));
     }
 
     /// Whether the moves made so far stand, though the playlist's come again.

@@ -82,6 +82,8 @@ mod imp {
         pub settled: Cell<Option<Tab>>,
         pub who: RefCell<Option<String>>,
         pub ends: RefCell<Vec<adw::Bin>>,
+        /// What a page was asked to let go for: closing the window, or quitting.
+        pub leaving: RefCell<Option<Box<dyn Fn()>>>,
         pub gallery: Cell<bool>,
     }
 
@@ -105,7 +107,13 @@ mod imp {
             window.tell_widths();
             // A page with something to lose asks first, as it does before going back.
             window.connect_close_request(|window| {
-                if window.asks_first() { glib::Propagation::Stop } else { glib::Propagation::Proceed }
+                let weak = window.downgrade();
+                let close = move || {
+                    if let Some(window) = weak.upgrade() {
+                        window.close();
+                    }
+                };
+                if window.asks_first(close) { glib::Propagation::Stop } else { glib::Propagation::Proceed }
             });
             self.state.connect_account_notify(glib::clone!(
                 #[weak]
@@ -307,8 +315,9 @@ impl Window {
         elsewhere
     }
 
-    /// Whether a page, in any tab, has something somebody would lose, and is asking about it now.
-    pub fn asks_first(&self) -> bool {
+    /// Whether a page, in any tab, has something somebody would lose, and is asking about it now. `then` runs if they'd rather
+    /// lose it.
+    pub fn asks_first(&self, then: impl Fn() + 'static) -> bool {
         let Some(shell) = self.imp().shell.get().filter(|_| self.is_open()) else { return false };
         for (tab, pane) in Tab::ALL.into_iter().zip(&shell.panes) {
             if let Some(page) = pane.top().filter(|page| !page.can_pop()) {
@@ -317,11 +326,33 @@ impl Window {
                 page.ask("leave", None);
                 // It may have had nothing to lose after all.
                 if !page.can_pop() {
+                    self.imp().leaving.replace(Some(Box::new(then)));
                     return true;
                 }
             }
         }
         false
+    }
+
+    /// A page's question on leaving it, with "keep" and "discard" in `dialog`: `discard` lets go of what's there, and the
+    /// window closes if that's what they were leaving for.
+    pub fn ask_to_leave(&self, dialog: &adw::AlertDialog, discard: impl Fn() + 'static) {
+        dialog.set_default_response(Some("keep"));
+        dialog.set_close_response("keep");
+        dialog.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
+        let weak = self.downgrade();
+        dialog.connect_response(None, move |_, answer| {
+            let then = weak.upgrade().and_then(|window| window.imp().leaving.take());
+            if answer != "discard" {
+                return;
+            }
+            discard();
+            if let Some(then) = then {
+                // Once the question's gone.
+                glib::idle_add_local_once(then);
+            }
+        });
+        dialog.present(Some(self));
     }
 
     /// Everything back to the start: somebody else is using it.

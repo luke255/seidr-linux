@@ -74,7 +74,15 @@ fn main() -> glib::ExitCode {
         app.add_action_entries([
             gio::ActionEntry::builder("quit")
                 .activate(|app: &adw::Application, _, _| {
-                    let asks = |window: gtk::Window| window.downcast::<window::Window>().is_ok_and(|w| w.asks_first());
+                    let asks = |window: gtk::Window| {
+                        let app = app.downgrade();
+                        let quit = move || {
+                            if let Some(app) = app.upgrade() {
+                                app.activate_action("quit", None);
+                            }
+                        };
+                        window.downcast::<window::Window>().is_ok_and(|w| w.asks_first(quit))
+                    };
                     if !app.windows().into_iter().any(asks) {
                         app.quit();
                     }

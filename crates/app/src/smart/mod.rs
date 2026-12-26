@@ -735,20 +735,14 @@ impl Editor {
     /// Back, Escape or closing the window, with something changed.
     fn leave(self: &Rc<Self>) {
         let Some(window) = self.window.upgrade() else { return };
-        let dialog = adw::AlertDialog::builder()
-            .heading(tr!(smart_discard_title))
-            .default_response("keep")
-            .close_response("keep")
-            .build();
+        let dialog = adw::AlertDialog::builder().heading(tr!(smart_discard_title)).build();
         dialog.add_responses(&[("keep", tr!(smart_keep_editing)), ("discard", tr!(smart_discard))]);
-        dialog.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
         let weak: Weak<Self> = Rc::downgrade(self);
-        dialog.connect_response(Some("discard"), move |_, _| {
+        window.ask_to_leave(&dialog, move || {
             if let Some(this) = weak.upgrade() {
                 this.done();
             }
         });
-        dialog.present(Some(&window));
     }
 }
 
