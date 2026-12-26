@@ -2474,3 +2474,14 @@ SET-079	checked	final-e2	Nothing to ask on a computer: signed in, found and play
 SET-080	checked	final-e2	Nothing to ask on a computer: signed in, found and played on other devices and downloaded, in the driver, with no such question
 SET-066	checked	final-e2	Core and engine tests only: synced::tests; the played list also seen arriving on a second device in its log
 SET-067	checked	final-e2	Driver: the two stores in seidr.db read on both devices: colour, orders and lyrics are in settings, asking who, anyone plays, keep awake, volume and port in device
+CON-012	checked	final-e2	Driver: alice's list has her other device; switched to Björn it's gone at once, back to alice and it's there
+CON-028	checked	final-e2	Driver: a colour chosen on one device was kept on the other within a second
+CON-045	checked	final-e2	Driver: Björn's green device turns alice's red while her music plays there (its queue page), and the picker is red when it ends
+SET-016	checked	final-e2	Driver: Björn's green device turns alice's red while her music plays there (its queue page), and the picker is red when it ends
+CON-068	checked	final-e2	Driver: the other device killed, then picked: "Couldn't reach laptop. Is Seiðr open on it?" in under a second. The other sentences by engine tests and reading
+CON-105	checked	final-e2	Driver: "laptop disconnected" as a toast over Library
+CON-109	checked	final-e2	Driver with a pretend Cast speaker: in Play on, not on Sign in a device
+SET-046	checked	final-e2	Driver: a song's cover cropped and saved as alice's picture, on her other device within a second; Settings shows it with Change and Remove picture, and removing takes it off both
+SET-064	checked	final-e2	Driver: Shuffle on over the media controls is still on after a restart, and not on on the other device
+SET-102	checked	final-e2	Driver: five changes to a downloaded playlist on the server made one pass
+SET-103	checked	final-e2	Driver: a song's file taken out and scanned: gone from the open album within 4 s, and back when put back. ReplayGain's ten minutes read only
