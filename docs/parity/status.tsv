@@ -485,11 +485,9 @@ PLY-079	built	A3-plays	core cover_cache.rs, Android's tests; drive: artUrl once 
 PLY-080	built	A3-plays	Drive: artUrl is a file:// in the cache folder, from the Flatpak too
 PLY-081	built	A3-plays	library/tests.rs from_outside_the_window_a_kids_rules_count_too: none before the lists, none for what is not approved
 PLY-082	built	A3-plays	Drive: Ctrl+L starred the current song on the server. The heart itself is the player bar's and Now Playing's
-PLY-083	built	A6-player	driver: MPRIS Raise opens Now Playing with Play focused
 PLY-084	built	A3-plays	Drive: --play with Seiðr closed went on where it was. The launcher's Play is that command; the menu itself wasn't clicked
 PLY-085	built	A3-plays	core outside.rs, Android's tests, asked at every press. Not tried in the app with a PIN
 PLY-088	built	A3-plays	by_name.rs and library/tests.rs; drive: --play with a name; in the Flatpak, the search provider's calls gave albums with covers and played one. Not seen in GNOME's own overview: the drive's doesn't load it
-PLY-090	built	A6-player	driver: Tab through all of Now Playing and back; arrows seek 10 s; Alt+Down and Delete in the queue
 PLY-161	built	C4-queue	driver: a queue taken up from another device goes on from where it is
 SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
 SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
@@ -511,7 +509,6 @@ PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it
 PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
 PLY-093	built	A6-player	driver: album, playlist and artist names
 PLY-094	blocked	C1-connect	Waiting for C5 (Listening together). Done: Nothing playing, and Disconnect on a visitor's
-PLY-095	blocked	C3-listening	Waiting for C5 (share picture). Done: the rest, private listening too
 PLY-096	built	A6-player	driver
 PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
 PLY-098	built	A6-player	core art_pages (Android's tests), seen sliding; skip mid-slide not tried
@@ -1841,7 +1838,6 @@ LIB-232	blocked	C5-together	Waiting for an LMS to try. Done: the rest; an empty 
 SHR-036	blocked	C5-together	Job D4 (Bluetooth): nobody's found by it yet. together::button(true) is the button
 LIB-169	blocked	C5-together	Job D3 (Share as picture: WRP-083, 095 to 100). Done: all the others, in order; driven
 LIB-189	blocked	C5-together	Job D3 (Share as picture). Done: the rest; driven
-PLY-095	blocked	C5-together	Job D3 (Share as picture). Done: the rest
 SMT-089	blocked	C5-together	Job D3 (Share as picture). Done: the rest
 WRP-001	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
 WRP-002	built	D3-wrapped	core wrapped tests and vectors/wrapped (exact)
@@ -1929,7 +1925,6 @@ WRP-078	built	D3-wrapped	driver on nd.py as alice, animations on: every page see
 WRP-079	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
 WRP-080	built	D3-wrapped	driver on nd.py as alice, animations on: every page seen at 360x720, 1280x768 and full screen
 WRP-081	built	D3-wrapped	driver on nd.py as alice, animations on: seen in English and German; tools/i18n/check.sh
-WRP-082	built	D3-wrapped	driver on nd.py as alice, animations on: seen upright and wide; copied as a picture
 WRP-083	built	D3-wrapped	driver on nd.py as alice, animations on: seen upright and wide; copied as a picture
 WRP-084	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
 WRP-085	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
@@ -1944,7 +1939,6 @@ WRP-093	built	D3-wrapped	engine story tests; the sound heard in the driver, held
 WRP-094	built	D3-wrapped	engine story tests; the sound heard in the driver, held while minimised
 WRP-095	built	D3-wrapped	driver on nd.py as alice, animations on: copied (clipboard has the picture), save window with its name; dragging out is built, not tried
 WRP-096	built	D3-wrapped	driver on nd.py as alice, animations on: Afterimage - Neon Harbour.png offered; core picture_card tests
-WRP-097	built	D3-wrapped	built: a message, and nothing for a cancelled save; not made to fail
 WRP-098	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-099	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
 WRP-100	built	D3-wrapped	driver on nd.py as alice, animations on: song, album, playlist and Loved cards seen, with and without top songs; core picture_card tests
@@ -2109,3 +2103,89 @@ WRP-087	checked	final-e1	11 fast clicks to the end: number one's note (428 Hz) h
 WRP-091	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
 WRP-092	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
 WRP-093	checked	final-e1	Music button off and on with the pages going on; Play from MPRIS stopped it and the queue went on after; minimised silent, back again on return. Unplugging: engine test
+PLY-001	checked	final-e1	Downloaded song played: no stream request at all on the server's log; the same for a song not downloaded: one
+PLY-002	checked	final-e1	Server's log: format=raw on every stream, until Save data on a metered network
+PLY-003	checked	final-e1	Recorded Seam's joined 330 Hz tone over the join: no gap or jump, also after shuffle and on repeat one
+PLY-007	checked	final-e1	Recorded the sound: play up in 0.21-0.25 s, pause down the same, a second press in the fade never reached silence, skip about 0.15 s out and 0.2 s in; the button changed at once
+PLY-008	checked	final-e1	Recorded the sound: play up in 0.21-0.25 s, pause down the same, a second press in the fade never reached silence, skip about 0.15 s out and 0.2 s in; the button changed at once
+PLY-009	checked	final-e1	Recorded the sound: play up in 0.21-0.25 s, pause down the same, a second press in the fade never reached silence, skip about 0.15 s out and 0.2 s in; the button changed at once
+PLY-010	checked	final-e1	Recorded the sound: play up in 0.21-0.25 s, pause down the same, a second press in the fade never reached silence, skip about 0.15 s out and 0.2 s in; the button changed at once
+PLY-011	checked	final-e1	Five Nexts sent at once moved five songs
+PLY-012	checked	final-e1	Recorded a seek while playing: no fade, full level at once
+PLY-013	checked	final-e1	Next while paused played the next song, Previous while paused stayed paused
+PLY-015	checked	final-e1	The Wrapped! story turns the music down and back up over its own times (recorded); the sleep timer's 20 s: PLY-071
+PLY-019	checked	final-e1	Portal calls watched: suspend is held (flags 4) while playing and let go on pause
+PLY-021	checked	final-e1	A queue of seven broken songs: tried five, then stopped
+PLY-022	checked	final-e1	Server refused connections mid-stream: went to the next downloaded song, Offline sign and grey rows at once, back by itself after 19 s
+PLY-023	checked	final-e1	Server refused connections mid-stream: went to the next downloaded song, Offline sign and grey rows at once, back by itself after 19 s
+PLY-024	checked	final-e1	Stream stalled by the proxy: given up at 10.1 s, on to a downloaded song
+PLY-025	checked	final-e1	Replayed a streamed song: only one request for 1 byte (is it the same file?), nothing fetched again. The size limit and the key per server only by the engine's tests, which I ran
+PLY-026	checked	final-e1	Replayed a streamed song: only one request for 1 byte (is it the same file?), nothing fetched again. The size limit and the key per server only by the engine's tests, which I ran
+PLY-028	checked	final-e1	Metered network pretended, Save data on: format=mp3 at 320; seeking asked again with timeOffset=15 and showed the right time; unmetered again, the same song's seek stayed MP3 (timeOffset=11), the next song and the first one's next play were raw
+PLY-030	checked	final-e1	Metered network pretended, Save data on: format=mp3 at 320; seeking asked again with timeOffset=15 and showed the right time; unmetered again, the same song's seek stayed MP3 (timeOffset=11), the next song and the first one's next play were raw
+PLY-031	checked	final-e1	Metered network pretended, Save data on: format=mp3 at 320; seeking asked again with timeOffset=15 and showed the right time; unmetered again, the same song's seek stayed MP3 (timeOffset=11), the next song and the first one's next play were raw
+PLY-032	checked	final-e1	Turning Save data on asked for the extensions, 10 random songs and one conversion at 128
+PLY-035	checked	final-e1	Library with 21 % tagged: the switch is off by itself and says the share. On at 80 % only by the engine's test, which I ran
+PLY-036	checked	final-e1	Queue page and MPRIS: sections in order; a new album kept the songs added by hand right after the new current one
+PLY-037	checked	final-e1	Queue page and MPRIS: sections in order; a new album kept the songs added by hand right after the new current one
+PLY-044	checked	final-e1	By mouse and keys on the queue page: moved, removed, cleared (context stays), clicked earlier and later rows; the current one can't be removed
+PLY-045	checked	final-e1	By mouse and keys on the queue page: moved, removed, cleared (context stays), clicked earlier and later rows; the current one can't be removed
+PLY-046	checked	final-e1	By mouse and keys on the queue page: moved, removed, cleared (context stays), clicked earlier and later rows; the current one can't be removed
+PLY-047	checked	final-e1	By mouse and keys on the queue page: moved, removed, cleared (context stays), clicked earlier and later rows; the current one can't be removed
+PLY-048	checked	final-e1	Shuffle on, off and on again gave the same order; held for 2.5 s dealt a new one, 1 s didn't; added songs stayed first
+PLY-049	checked	final-e1	Shuffle on, off and on again gave the same order; held for 2.5 s dealt a new one, 1 s didn't; added songs stayed first
+PLY-050	checked	final-e1	Shuffle on, off and on again gave the same order; held for 2.5 s dealt a new one, 1 s didn't; added songs stayed first
+PLY-051	checked	final-e1	Shuffle on, off and on again gave the same order; held for 2.5 s dealt a new one, 1 s didn't; added songs stayed first
+PLY-052	checked	final-e1	kill -9 while playing, then started again: same queue, shuffle, repeat and place, paused, and no stream asked for until Play
+PLY-054	checked	final-e1	kill -9 while playing, then started again: same queue, shuffle, repeat and place, paused, and no stream asked for until Play
+PLY-058	checked	final-e1	kill -9 while playing, then started again: same queue, shuffle, repeat and place, paused, and no stream asked for until Play
+PLY-059	checked	final-e1	kill -9 while playing, then started again: same queue, shuffle, repeat and place, paused, and no stream asked for until Play
+PLY-055	checked	final-e1	Previous after 3 s restarted the song, before 3 s went back; Play at the queue's end restarted the last song; a seek before the first Play stuck
+PLY-056	checked	final-e1	Previous after 3 s restarted the song, before 3 s went back; Play at the queue's end restarted the last song; a seek before the first Play stuck
+PLY-057	checked	final-e1	Previous after 3 s restarted the song, before 3 s went back; Play at the queue's end restarted the last song; a seek before the first Play stuck
+PLY-069	checked	final-e1	Private listening from the menu: pill, banner with Turn off, and no now-playing report on the server while it's on; one per song otherwise
+PLY-119	checked	final-e1	Private listening from the menu: pill, banner with Turn off, and no now-playing report on the server while it's on; one per song otherwise
+PLY-120	checked	final-e1	Private listening from the menu: pill, banner with Turn off, and no now-playing report on the server while it's on; one per song otherwise
+PLY-160	checked	final-e1	Private listening from the menu: pill, banner with Turn off, and no now-playing report on the server while it's on; one per song otherwise
+PLY-072	checked	final-e1	German: the menu's words for a time, this song and none, and Turn off
+PLY-074	checked	final-e1	Recorded: silent exactly at the song's end, nothing of the next; Play then went on with the next
+PLY-076	checked	final-e1	Over MPRIS: title, artist, album, cover, length, place, seek, volume, shuffle and loop, each moving the app's own queue
+PLY-077	checked	final-e1	Over MPRIS: title, artist, album, cover, length, place, seek, volume, shuffle and loop, each moving the app's own queue
+PLY-084	checked	final-e1	App closed: --play alone carried on the saved queue at its place
+PLY-091	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-092	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-093	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-106	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-107	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-108	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-109	checked	final-e1	Now Playing by mouse, touch and keys at 1280x800, 360 wide with 200 % text, German and dark: layout both ways, header, buttons, bar and times right; arrows move 10 s, focus always seen
+PLY-095	checked	final-e1	Checked again after D3: every item is there, Share as picture and private listening too
+PLY-096	checked	final-e1	Clicked the cover: pause and play; dragged it by touch and touchpad: one song each way, springs back when let go early
+PLY-097	checked	final-e1	Clicked the cover: pause and play; dragged it by touch and touchpad: one song each way, springs back when let go early
+PLY-098	checked	final-e1	Pictures frame by frame over a skip: cover and colours move together for about 1.3 s; none after the window had been minimised; grey for a song with no cover
+PLY-100	checked	final-e1	Pictures frame by frame over a skip: cover and colours move together for about 1.3 s; none after the window had been minimised; grey for a song with no cover
+PLY-101	checked	final-e1	Pictures frame by frame over a skip: cover and colours move together for about 1.3 s; none after the window had been minimised; grey for a song with no cover
+PLY-102	checked	final-e1	Pictures frame by frame over a skip: cover and colours move together for about 1.3 s; none after the window had been minimised; grey for a song with no cover
+PLY-105	checked	final-e1	A message with lyrics open and closed lay at the bottom of the artwork, off the buttons
+PLY-117	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-147	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-151	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-152	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-153	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-157	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-165	checked	final-e1	Queue page by mouse, touch and keys: opens on the current row, Escape goes back, swipe removes, handle drags and moves by Enter and arrows within its section, repeat's three states; focus stayed inside and came back
+PLY-127	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-131	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-133	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-134	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-135	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-136	checked	final-e1	Lyrics: current line a third down, a click seeks, after scrolling it glided back at 2.7 s, notes with a countdown (54) in the gaps; stay open from song to song
+PLY-138	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server got "Seidr lyrics offset: +150ms", someone's own bookmark was left alone, one without a comment was replaced, Reset deleted it
+PLY-139	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server got "Seidr lyrics offset: +150ms", someone's own bookmark was left alone, one without a comment was replaced, Reset deleted it
+PLY-140	checked	final-e1	Nudged by touch strip, button and Alt+Up: the server got "Seidr lyrics offset: +150ms", someone's own bookmark was left alone, one without a comment was replaced, Reset deleted it
+PLY-141	checked	final-e1	Song without lyrics: asked about lrclib.net first (three answers); with no internet "Couldn't load lyrics" with a button to try again
+PLY-146	checked	final-e1	Song without lyrics: asked about lrclib.net first (three answers); with no internet "Couldn't load lyrics" with a button to try again
+PLY-083	blocked	final-e1	Close the window while music plays, then MPRIS Raise (what the shell's controls send): it opens on Home, not Now Playing, 3 of 3. With the window open it's right. Likely app/src/main.rs:91: a new window doesn't know the queue yet
+PLY-090	blocked	final-e1	Playing, on Search move to a result with Down and type "Idle Bridge": the letters go to the box but the space pauses the music and is lost. app/src/browse/search.rs:123 (key capture) against Space for play
+WRP-082	blocked	final-e1	Wrapped! with a top artist without a picture (mine for 2020): the summary card's placeholder is 12 % white, so ribbons and confetti show through it. app/src/wrapped/text.rs:260; Android's Cover.kt:58 is opaque
+WRP-097	blocked	final-e1	Story, summary, Share, Copy: "Picture copied" lies over Share and Done, which can't be pressed for about 5 s, or for as long as the pointer rests on it, and it does after choosing from the menu
