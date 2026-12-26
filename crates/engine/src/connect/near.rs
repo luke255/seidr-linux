@@ -44,6 +44,15 @@ pub(super) enum Heard {
     Gone(String),
 }
 
+/// In lower case, which is the same name to everybody else. `mdns-sd` 0.23.1 looks its own up by that, so with a capital
+/// it's announced only once, and one that had to become "… (2)" (the last run's was still there) isn't answered for: it's
+/// gone from everybody's list 2 minutes later.
+fn advert(id: &str, port: u16, txt: &[(&'static str, String)]) -> mdns_sd::Result<ServiceInfo> {
+    // Its host needs a name of its own, whatever the computer's called.
+    let host = format!("seidr-{id}.local.").to_lowercase();
+    ServiceInfo::new(&kind(), &instance(id).to_lowercase(), &host, "", port, txt).map(ServiceInfo::enable_addr_auto)
+}
+
 impl Near {
     /// Started when it's first needed. None if it can't be, which is tried again next time.
     fn daemon(&self) -> Option<ServiceDaemon> {
@@ -67,14 +76,10 @@ impl Near {
         if let Some(down) = down {
             tokio::time::sleep_until(down + GOODBYE).await;
         }
-        // Its host needs a name of its own, whatever the computer's called.
-        let host = format!("seidr-{id}.local.");
-        let up = ServiceInfo::new(&kind(), &instance(id), &host, "", port, txt)
-            .map(ServiceInfo::enable_addr_auto)
-            .and_then(|info| {
-                let name = info.get_fullname().to_owned();
-                daemon.register(info).map(|()| name)
-            });
+        let up = advert(id, port, txt).and_then(|info| {
+            let name = info.get_fullname().to_owned();
+            daemon.register(info).map(|()| name)
+        });
         match up {
             Ok(name) => lock(&self.0).up = Some(name),
             Err(e) => log::warn!("can't be found nearby: {e}"),
@@ -142,5 +147,19 @@ pub(super) fn read(event: ServiceEvent) -> Option<Heard> {
         }
         ServiceEvent::ServiceRemoved(_, name) => Some(Heard::Gone(name)),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // CON-007. See `advert`.
+    #[test]
+    fn its_name_has_no_capitals() {
+        let info = advert("50771DED-ab", 5000, &[("id", "50771DED-ab".into())]).unwrap();
+        assert_eq!(info.get_fullname(), "seiðr 50771ded._seidr._tcp.local.");
+        assert_eq!(info.get_hostname(), "seidr-50771ded-ab.local.");
+        assert_eq!(info.get_property_val_str("id"), Some("50771DED-ab"), "what they go by");
     }
 }
