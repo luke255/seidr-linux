@@ -789,7 +789,7 @@ impl Mixer {
         let next = (self.failures < MOST_FAILURES).then(|| self.instead(self.around.status.online())).flatten();
         match next {
             Some(at) => self.carry_on(at),
-            None => self.give_up(),
+            None => self.give_up(&cur),
         }
     }
 
@@ -821,18 +821,17 @@ impl Mixer {
         }
     }
 
-    fn give_up(&mut self) {
-        let here = self.shared.spot();
+    /// Rests on `cur`, which wouldn't play, for Play to try again. What's heard may still be the song before.
+    fn give_up(&mut self, cur: &Deck) {
         self.playing = false;
         self.leaving = false;
         self.failures = 0;
-        self.rest = here.as_ref().map_or(0.0, |s| s.at);
+        self.rest = self.stands(cur, self.when());
         self.put_down();
         self.fade.silence();
         self.arrive();
-        if let Some(here) = here {
-            self.ask(here);
-        }
+        let played = cur.played.load(SeqCst) as f64 / 1e9;
+        self.ask(Spot { key: cur.item.key.clone(), at: self.rest, played });
         self.shared.say(News::GaveUp);
     }
 
@@ -994,17 +993,22 @@ impl Mixer {
         }
     }
 
+    /// Where in `cur` it has got to by `when`, or where it's to start.
+    fn stands(&self, cur: &Deck, when: u64) -> f64 {
+        let trail = lock(&self.shared.trail);
+        let last = trail.marks.iter().rev().find(|m| m.serial == cur.serial && m.epoch == self.epoch);
+        last.map_or_else(
+            || cur.starts(),
+            |m| m.pos + if m.moving { when.saturating_sub(m.at) as f64 / 1e9 } else { 0.0 },
+        )
+    }
+
     /// Fills the block with silence from here.
     fn still(&mut self, want: usize) {
         let when = self.when();
         let pos = match &self.cur {
             None => self.rest,
-            Some(cur) => {
-                let trail = lock(&self.shared.trail);
-                let asked = trail.asked.as_ref().filter(|a| a.0 == self.epoch).map_or(0.0, |a| a.1.at);
-                let last = trail.marks.iter().rev().find(|m| m.serial == cur.serial && m.epoch == self.epoch);
-                last.map_or(asked, |m| m.pos + if m.moving { when.saturating_sub(m.at) as f64 / 1e9 } else { 0.0 })
-            }
+            Some(cur) => self.stands(cur, when),
         };
         self.mark(when, pos, false);
         self.raw.resize(want * 2, 0.0);

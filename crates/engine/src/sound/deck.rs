@@ -259,6 +259,11 @@ impl Deck {
         self.file.is_some()
     }
 
+    /// Where it was last asked to go, or opened at.
+    pub fn starts(&self) -> f64 {
+        lock(&self.goal).0
+    }
+
     /// Goes to `pos`. Not for one that's converted: that takes another stream.
     pub fn seek(&self, pos: f64) {
         let mut decode = lock(&self.decode);

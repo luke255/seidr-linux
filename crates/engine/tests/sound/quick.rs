@@ -371,6 +371,27 @@ fn out_of_reach_it_goes_to_the_next_downloaded_song() {
     assert_eq!(d.spot().key, "1", "where it was");
 }
 
+#[test]
+fn with_nothing_in_reach_it_stops_at_the_start_of_the_song_that_wont_play() {
+    let d = Desk::new();
+    d.down.store(true, SeqCst);
+    d.play(&[S[1], "ok/s48_1.flac", "ok/s48_2.flac"]);
+    d.quiet();
+    d.until("given up", || d.has(&News::GaveUp));
+    let here = d.spot();
+    assert_eq!((here.key.as_str(), here.at, here.played), ("2", 0.0, 0.0));
+    // Within reach again, that's the one that plays.
+    d.down.store(false, SeqCst);
+    d.until("online", || {
+        d.engine.status.answered();
+        std::thread::sleep(Duration::from_millis(100));
+        d.engine.status.online()
+    });
+    d.sound.play(FADE);
+    d.until("started", || d.started().contains(&"2".to_owned()));
+    assert!(d.spot().at < 1.0, "{:?}", d.spot());
+}
+
 // PLY-023, 024: ten times faster.
 #[test]
 fn a_stall_goes_on_to_a_downloaded_song_and_the_app_offline() {
