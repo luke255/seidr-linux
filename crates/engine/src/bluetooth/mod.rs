@@ -43,8 +43,9 @@ const OBJECTS: &str = "org.freedesktop.DBus.ObjectManager";
 const OURS: &str = "/eu/bradshaw/seidr";
 /// BlueZ answers at once, or not at all.
 const REPLY: Duration = Duration::from_secs(10);
-/// After something BlueZ wouldn't do.
+/// After something BlueZ wouldn't do, and twice as long each time it won't again, up to the second.
 const RETRY: Duration = Duration::from_secs(3);
+const RETRY_MOST: Duration = Duration::from_secs(5 * 60);
 /// How long it looks at a time. The adapter tells of each advert once for each time it's started, so looking on and on
 /// would hear a host once and then lose it: it's started again well within `sharing`'s 12 s.
 const LOOK: Duration = Duration::from_secs(4);
@@ -279,10 +280,32 @@ struct Advertised {
     gone: Arc<AtomicBool>,
 }
 
+/// How often in a row BlueZ has refused something, and when it last did. What's asked for is wanted for hours.
+#[derive(Default)]
+struct Refusals {
+    times: u32,
+    last: Option<Instant>,
+}
+
+impl Refusals {
+    /// One more. Whether it's the first, which is the one to log.
+    fn add(&mut self) -> bool {
+        self.times += 1;
+        self.last = Some(Instant::now());
+        self.times == 1
+    }
+
+    /// When to ask again, if that's still to come.
+    fn until(&self, pace: Pace) -> Option<Instant> {
+        let wait = RETRY.saturating_mul(1 << self.times.saturating_sub(1).min(16)).min(RETRY_MOST);
+        self.last.map(|at| at + pace.of(wait)).filter(|at| *at > Instant::now())
+    }
+}
+
 enum Scan {
     Off,
     On { adapter: String, since: Instant },
-    Rest { since: Instant, failed: bool },
+    Rest { since: Instant },
 }
 
 pub(crate) struct Bluetooth {
@@ -559,13 +582,15 @@ impl Bluetooth {
         let mut bluez = None;
         let mut allowed = None;
         let (mut door, mut shown): (Option<Door>, Option<Advertised>) = (None, None);
-        let mut failed: Option<Instant> = None;
+        let (mut unshown, mut unlooked) = (Refusals::default(), Refusals::default());
+        let mut was_on = None;
         let mut scan = Scan::Off;
         loop {
             let now_running = lock(&self.known).bluez.clone();
             if now_running != bluez {
                 // A new one knows nothing of what the last was asked.
                 (shown, scan, bluez) = (None, Scan::Off, now_running);
+                was_on = None;
                 if bluez.is_some()
                     && let Err(e) = self.fetch(bus).await
                 {
@@ -583,6 +608,11 @@ impl Bluetooth {
             };
             self.radio.send_if_modified(|r| std::mem::replace(r, radio) != radio);
             let on = adapter.filter(|(_, powered)| *powered).map(|(path, _)| path);
+            if was_on != on {
+                // What it wouldn't do before, it may now.
+                (unshown, unlooked) = (Refusals::default(), Refusals::default());
+                was_on.clone_from(&on);
+            }
             let (host, looks) = {
                 let a = lock(&self.asked);
                 if a.may { (a.host.clone(), a.looks) } else { (None, (0, 0)) }
@@ -593,15 +623,17 @@ impl Bluetooth {
             if host.is_none() || door.as_ref().is_some_and(|d| d.task.is_finished()) {
                 door = None;
             }
-            let rested = failed.is_none_or(|at| at.elapsed() >= self.pace.of(RETRY));
-            if host.is_some() && door.is_none() && rested {
-                door = self.open().inspect_err(|e| log::info!("can't take calls over Bluetooth: {e}")).ok();
-                failed = door.is_none().then(Instant::now);
+            if host.is_some() && door.is_none() && unshown.until(self.pace).is_none() {
+                match self.open() {
+                    Ok(new) => door = Some(new),
+                    Err(e) if unshown.add() => log::info!("can't take calls over Bluetooth: {e}"),
+                    Err(_) => {}
+                }
             }
             let wanted = on.as_ref().zip(host).zip(door.as_ref()).map(|((path, host), d)| (path, host, d.psm));
             if let Some(old) = shown.take_if(|s| s.gone.load(Ordering::SeqCst)) {
                 Self::forget(bus, &old).await;
-                failed = Some(Instant::now());
+                unshown.add();
             }
             if shown.as_ref().map(|s| (&s.adapter, s.host.clone(), s.psm)) != wanted {
                 if let Some(old) = shown.take() {
@@ -612,14 +644,11 @@ impl Bluetooth {
                     }
                     Self::forget(bus, &old).await;
                 }
-                let rested = failed.is_none_or(|at| at.elapsed() >= self.pace.of(RETRY));
-                if let Some((adapter, host, psm)) = wanted.filter(|_| rested) {
+                if let Some((adapter, host, psm)) = wanted.filter(|_| unshown.until(self.pace).is_none()) {
                     match self.advertise(bus, adapter, &host, psm).await {
-                        Ok(new) => (shown, failed) = (Some(new), None),
-                        Err(e) => {
-                            log::info!("BlueZ won't advertise: {e}");
-                            failed = Some(Instant::now());
-                        }
+                        Ok(new) => (shown, unshown) = (Some(new), Refusals::default()),
+                        Err(e) if unshown.add() => log::info!("BlueZ won't advertise: {e}"),
+                        Err(_) => {}
                     }
                 }
             }
@@ -637,23 +666,28 @@ impl Bluetooth {
                 (Scan::On { adapter, .. }, from) => {
                     _ = bus.call_method(Some(BLUEZ), &*adapter, Some(ADAPTER), "StopDiscovery", &()).await;
                     self.nudge.notify_one();
-                    if from.is_some() { Scan::Rest { since: Instant::now(), failed: false } } else { Scan::Off }
+                    if from.is_some() { Scan::Rest { since: Instant::now() } } else { Scan::Off }
                 }
-                (Scan::Rest { since, failed }, Some(_))
-                    if (failed || !hard) && since.elapsed() < self.pace.of(if failed { RETRY } else { REST }) =>
-                {
-                    again = Some(since + self.pace.of(if failed { RETRY } else { REST }));
-                    Scan::Rest { since, failed }
+                (Scan::Rest { since }, Some(_)) if !hard && since.elapsed() < self.pace.of(REST) => {
+                    again = Some(since + self.pace.of(REST));
+                    Scan::Rest { since }
+                }
+                (_, Some(_)) if let Some(at) = unlooked.until(self.pace) => {
+                    again = Some(at);
+                    Scan::Off
                 }
                 (_, Some(path)) => match Self::scan(bus, &path).await {
                     Ok(()) => {
+                        unlooked = Refusals::default();
                         again = Some(Instant::now() + turn);
                         Scan::On { adapter: path, since: Instant::now() }
                     }
                     Err(e) => {
-                        log::info!("BlueZ won't look: {e}");
-                        again = Some(Instant::now() + self.pace.of(RETRY));
-                        Scan::Rest { since: Instant::now(), failed: true }
+                        if unlooked.add() {
+                            log::info!("BlueZ won't look: {e}");
+                        }
+                        again = unlooked.until(self.pace);
+                        Scan::Off
                     }
                 },
                 (_, None) => Scan::Off,

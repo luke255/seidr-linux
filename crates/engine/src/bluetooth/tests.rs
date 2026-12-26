@@ -85,6 +85,64 @@ async fn its_off_or_restarted_and_comes_back_by_itself() {
     until("and again", || !a.adverts().is_empty() && a.looks()).await;
 }
 
+// SHR-142, SHR-146
+#[tokio::test(flavor = "multi_thread")]
+async fn one_that_refuses_is_asked_less_and_less() {
+    let dir = tempfile::tempdir().expect("folder");
+    let a = Pretend::new(dir.path(), A).await;
+    let (it, _calls, _going) = start(a.ways());
+    until("on", || it.is_on()).await;
+    // As sharing does: it says again and again what it wants.
+    let wants = async |millis: u64| {
+        for _ in 0..millis / 20 {
+            it.host(host(TAG, false));
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    };
+    a.refuse(true);
+    let looking = it.look(true);
+    // Every 150 ms would be 13 times each, and doubling is 4.
+    wants(2000).await;
+    let asked = a.asked();
+    assert!((4..=10).contains(&asked), "{asked}");
+    // Not at once for the next who looks, either.
+    drop(looking);
+    until("nobody looks", || !a.looks()).await;
+    let _looking = it.look(true);
+    wants(100).await;
+    assert!(a.asked() <= asked + 2, "{} after {asked}", a.asked());
+
+    // Back on, or started again, it's asked at once.
+    a.refuse(false);
+    a.turn(false).await;
+    until("off", || !it.is_on()).await;
+    a.turn(true).await;
+    until("on", || it.is_on()).await;
+    wants(100).await;
+    assert!(a.looks() && !a.adverts().is_empty());
+    a.refuse(true);
+    until("won't look again", || !a.looks()).await;
+    wants(1500).await;
+    a.restarts().await;
+    wants(300).await;
+    assert!(a.looks() && !a.adverts().is_empty());
+}
+
+/// It's logged once, however often it's refused.
+#[test]
+fn refusals_wait_longer_and_longer() {
+    let mut r = Refusals::default();
+    assert!(r.until(Pace(1)).is_none());
+    let mut waits = vec![];
+    for n in 0..40 {
+        assert_eq!(r.add(), n == 0);
+        let wait = r.until(Pace(1)).expect("a wait") - Instant::now();
+        waits.push(wait.as_secs_f32().round() as u32);
+    }
+    assert_eq!(waits[..9], [3, 6, 12, 24, 48, 96, 192, 300, 300]);
+    assert_eq!(waits[39], 300);
+}
+
 // SHR-159
 #[tokio::test(flavor = "multi_thread")]
 async fn it_does_nothing_until_it_may() {
