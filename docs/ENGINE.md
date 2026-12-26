@@ -186,6 +186,7 @@ the phones read: `set` sends at once, and **a sync pass calls `offsets.sync()` b
 here. Adverts, the device list and every line go by it. While it isn't known whose this computer is, nothing's advertised and callers wait.
 
 - `near.rs`: mDNS with `mdns-sd`, only if `Setup::nearby` (the app). **A test never sets it**: `connect.meet(&other)` does the same by hand.
+  Names go out in lower case, or `mdns-sd` doesn't answer for them (`advert`).
 - `host.rs`: playing for another device. Its login is `InUse::visitor`; whoever was here is put away (`Accounts::make_way`).
   Ops are carried out on `engine.queue` (`queue/remote.rs`) in order, under one lock, and always acknowledged. No kids' or Bad: rules: the sender has asked.
 - `dial` greets a device and has somebody compare a code where that's due; `sign_in` and `tell_mine` are made of it.
@@ -268,14 +269,15 @@ A server on this computer is there whatever the network says. The player reports
 `Live` listens while `engine.look(true)` (the window's being looked at) or while anything holds a `Keeper`. It turns each event into
 `core::events::News`. What acts on them is a `Hook`, added with `engine.bus.hook(…)`: the library, kids, Listening now, sharing and one
 queue each fill in the methods they care about. While the window's seen, `Listing` is also fetched every minute, and says what
-changed. `listed` and `seen` are for playlist history: only what the server itself said, and never a visitor's.
+changed. `listed` and `seen` say only what the server itself said. `listed` comes for a visitor too, as their queue goes by it;
+playlist history leaves theirs out.
 
 ## Listening now
 
 `engine.listening` tells the others on the server what this device plays (the person's `Seidr: Listening` list, then the server's own
 now playing), and says who else is listening: `others()`, only while something on screen holds `look()` and the window's seen.
 Songs in it are already as a kid may see them. `private()` is none for
-whoever has no say. Closing says "stopped" and waits up to 2 s for it, also on SIGTERM (`told_to_stop`).
+whoever has no say. Going private is owed until the server's been told, also over a restart. Closing says "stopped" and waits up to 2 s for it, also on SIGTERM (`told_to_stop`).
 
 ## Files
 
