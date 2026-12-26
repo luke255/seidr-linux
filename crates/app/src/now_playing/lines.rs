@@ -274,9 +274,12 @@ impl Lines {
                 .natural_wrap_mode(gtk::NaturalWrapMode::None)
                 .xalign(0.0)
                 .build();
-            let button = gtk::Button::builder().child(&words).focusable(false).build();
+            let pressed = synced && imp.interactive.get();
+            // Only words, to a screen reader, where there's nothing to press.
+            let role = if pressed { gtk::AccessibleRole::Button } else { gtk::AccessibleRole::Generic };
+            let button = gtk::Button::builder().child(&words).focusable(false).accessible_role(role).build();
             button.set_css_classes(if synced { &["flat", "line"] } else { &["flat", "line", "plain"] });
-            button.set_can_target(synced && imp.interactive.get());
+            button.set_can_target(pressed);
             button.connect_clicked(glib::clone!(
                 #[weak(rename_to = all)]
                 self,

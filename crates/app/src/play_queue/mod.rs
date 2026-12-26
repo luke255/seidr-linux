@@ -207,18 +207,19 @@ impl Page {
             names: Cell::default(),
         });
 
-        // Unlike a label's, its words can go altogether where the buttons need the room.
-        let title = gtk::Inscription::builder()
-            .text(tr!(queue_title))
-            .tooltip_text(tr!(queue_title))
-            .xalign(0.5)
-            .yalign(0.5)
-            .min_chars(0)
-            .nat_chars(tr!(queue_title).chars().count() as u32 + 3)
-            .text_overflow(gtk::InscriptionOverflow::EllipsizeEnd)
-            .css_classes(["title"])
-            .build();
-        let header = adw::HeaderBar::builder().title_widget(&title).build();
+        let title = |classes: &[&str]| {
+            gtk::Label::builder()
+                .label(tr!(queue_title))
+                .ellipsize(gtk::pango::EllipsizeMode::End)
+                .css_classes(classes.to_vec())
+                .build()
+        };
+        let header = adw::HeaderBar::builder().title_widget(&title(&["title"])).build();
+        // Among all those buttons a phone's width has no room for it, so there it's under them.
+        let under = title(&["heading"]);
+        under.set_margin_bottom(6);
+        window.bind_property("narrow", &under, "visible").sync_create().build();
+        window.bind_property("narrow", &header, "show-title").sync_create().invert_boolean().build();
         header.pack_start(
             &gtk::Button::builder()
                 .icon_name("go-down-symbolic")
@@ -236,6 +237,7 @@ impl Page {
         page.repeat.set(repeat).ok();
         let whole = adw::ToolbarView::builder().content(&stack).build();
         whole.add_top_bar(&header);
+        whole.add_top_bar(&under);
         whole.add_bottom_bar(&earlier());
         whole.add_top_bar(&clean::banner(window));
         whole.add_top_bar(&private::banner());
@@ -413,11 +415,8 @@ impl Page {
         by.widget.set_accessible_role(gtk::AccessibleRole::Img);
         by.widget.set_size_request(24, -1);
         by.widget.set_margin_end(6);
-        let handle = gtk::Image::builder()
-            .icon_name("list-drag-handle-symbolic")
-            .tooltip_text(tr!(common_drag_to_reorder))
-            .css_classes(["handle", "dimmed"])
-            .build();
+        let handle =
+            gtk::Image::builder().icon_name("list-drag-handle-symbolic").css_classes(["handle", "dimmed"]).build();
         handle.set_cursor_from_name(Some("grab"));
         place.append(&row);
         place.append(&by.widget);
@@ -472,6 +471,8 @@ impl Page {
             // Their room stays, so lengths line up. A narrow window has none to spare: there's the menu, and swiping.
             handle.set_opacity(if moves { 1.0 } else { 0.0 });
             handle.set_can_target(moves);
+            handle.set_tooltip_text(moves.then_some(tr!(common_drag_to_reorder)));
+            handle.update_state(&[gtk::accessible::State::Hidden(!moves)]);
             if let Some(remove) = handle.prev_sibling() {
                 remove.set_visible(!self.window.upgrade().is_some_and(|w| w.narrow()));
                 remove.set_can_target(goes);
