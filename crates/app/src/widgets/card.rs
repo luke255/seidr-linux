@@ -26,13 +26,20 @@ pub fn fit_shelf(card: &impl IsA<gtk::Widget>, cover: &Cover) {
     ));
 }
 
-/// `title` at the top of the height of two lines, however short it is, so a shelf doesn't change height as cards come and go.
-pub fn two_lines(title: &gtk::Label) -> gtk::Overlay {
-    let height = gtk::Label::builder().label("\n").accessible_role(gtk::AccessibleRole::Presentation).build();
+/// `words`, a title with a line under it, at the top of the height of a title of two lines, however short it is, so a shelf
+/// doesn't change height as cards come and go. The spare line is below both: they belong together.
+fn two_lines(words: &gtk::Box) -> gtk::Overlay {
+    let height = gtk::Box::builder().orientation(words.orientation()).spacing(words.spacing()).build();
+    for (lines, class) in [("\n", None), ("", Some("caption"))] {
+        let line = gtk::Label::builder().label(lines).accessible_role(gtk::AccessibleRole::Presentation).build();
+        line.set_css_classes(class.as_slice());
+        height.append(&line);
+    }
+    words.set_valign(gtk::Align::Start);
     let both = gtk::Overlay::builder().child(&height).build();
-    both.add_overlay(title);
+    both.add_overlay(words);
     // Some scripts' lines are taller.
-    both.set_measure_overlay(title, true);
+    both.set_measure_overlay(words, true);
     both
 }
 
@@ -96,14 +103,14 @@ impl Card {
             .css_classes(["caption", "dimmed"])
             .build();
         let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3).build();
-        words.append(&two_lines(&title));
+        words.append(&title);
         subtitle.set_hexpand(true);
         let badge = gtk::Image::builder().css_classes(["badge", "accent"]).build();
         let second = gtk::Box::builder().spacing(6).build();
         second.append(&badge);
         second.append(&subtitle);
         words.append(&second);
-        let clamp = adw::Clamp::builder().child(&words).build();
+        let clamp = adw::Clamp::builder().child(&two_lines(&words)).build();
         if fixed {
             // However long the title, no wider than the cover.
             cover.bind_property("size", &clamp, "maximum-size").build();
