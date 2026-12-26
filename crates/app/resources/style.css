@@ -150,6 +150,10 @@ button.clean.on { color: var(--warning-color); }
   color: var(--warning-fg-color);
   background-color: var(--warning-bg-color);
 }
+
+.way-out > button.company {
+  margin: 6px;
+}
 .clean-pill {
   min-height: 0;
   margin-top: 4px;

@@ -17,7 +17,7 @@ use seidr_i18n::tr;
 use crate::{
     about,
     accounts::{self, Start},
-    config, connect, edit, nav, now_playing,
+    clean, config, connect, edit, nav, now_playing,
     page::Page,
     play_queue,
     player_bar::PlayerBar,
@@ -550,21 +550,27 @@ impl Window {
             .build();
         whole.add_top_bar(&crate::update::banner());
         whole.add_bottom_bar(bar.widget());
+        let playing = self.state().playing();
+        let way_out = self.way_out(&playing);
+        whole.add_bottom_bar(&way_out);
         whole.add_bottom_bar(&bottom_tabs);
         // With nothing in it, its edge would still show.
-        let playing = self.state().playing();
         let needed = glib::clone!(
             #[weak]
             whole,
             #[weak]
             playing,
+            #[weak]
+            way_out,
             #[weak(rename_to = window)]
             self,
-            move || whole.set_reveal_bottom_bars(playing.queued() || window.narrow())
+            move || whole.set_reveal_bottom_bars(playing.queued() || way_out.get_visible() || window.narrow())
         );
         needed();
         let again = needed.clone();
         playing.connect_queued_notify(move |_| again());
+        let again = needed.clone();
+        way_out.connect_visible_notify(move |_| again());
         self.connect_narrow_notify(move |_| needed());
 
         let sheets = Sheets::new(&whole);
@@ -789,6 +795,33 @@ impl Window {
                 self.state().playing().bind_property("queued", &action, "enabled").sync_create().build();
             }
         }
+    }
+
+    /// Clean mode, or the kids' rules in somebody else's queue, can leave nothing to play. The player bar goes then, and with
+    /// it the way to the queue and Now Playing, so turning it off and leaving are here instead.
+    fn way_out(&self, playing: &crate::state::Playing) -> gtk::Box {
+        let (clean, company) = (clean::banner(self), together::line());
+        let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["way-out"]).build();
+        all.append(&clean);
+        all.append(&company);
+        let look = glib::clone!(
+            #[weak]
+            all,
+            #[weak]
+            playing,
+            #[weak]
+            clean,
+            #[weak]
+            company,
+            move || all.set_visible(!playing.queued() && (clean.get_visible() || company.get_visible()))
+        );
+        look();
+        for part in [clean.upcast_ref::<gtk::Widget>(), company.upcast_ref()] {
+            let look = look.clone();
+            part.connect_visible_notify(move |_| look());
+        }
+        playing.connect_queued_notify(move |_| look());
+        all
     }
 
     fn look_new(&self) {
