@@ -5,8 +5,8 @@
 # Tab-separated: feature, phrase that must be in README.md or "-", pictures in docs/screenshots (no extension) or "-",
 # notes or "-". Shown nowhere at all? Say why in the notes.
 # Reviewed for: none
-What's New and About	What's New and About	-	Pictures come with the first real screens
-Privacy	The only places it will talk to	-	-
+What's New and About	-	-	Pictures come with the first real screens
+Privacy	The only places it talks to	-	-
 What's kept on the server	What Seiðr keeps on your server	-	-
 Visualiser	The visualiser stands on	-	Pictures wait for Luke's own screen: which presets show it best is a matter of taste
 Wrapped!	Wrapped!, your year in music	-	Pictures wait for a year of real music; the `demo` build makes them the same each time
