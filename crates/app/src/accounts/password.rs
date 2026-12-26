@@ -50,9 +50,6 @@ impl Password {
         let go = gtk::Button::builder().child(&face).css_classes(["suggested-action", "pill"]).build();
         go.update_property(&[gtk::accessible::Property::Label(words.go)]);
         let cancel = gtk::Button::builder().label(tr!(common_cancel)).css_classes(["pill"]).build();
-        let buttons = gtk::Box::builder().spacing(12).homogeneous(true).build();
-        buttons.append(&cancel);
-        buttons.append(&go);
         let all = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(18)
@@ -62,7 +59,7 @@ impl Password {
         for part in [title.upcast_ref::<gtk::Widget>(), body.upcast_ref(), group.upcast_ref(), error.upcast_ref()] {
             all.append(part);
         }
-        all.append(&buttons);
+        all.append(&crate::widgets::two_buttons(&cancel, &go));
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .propagate_natural_height(true)

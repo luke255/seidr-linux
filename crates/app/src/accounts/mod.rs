@@ -351,7 +351,7 @@ fn ready(state: &State) -> gtk::Box {
     let dot = gtk::Box::builder().css_classes(["ready-dot"]).valign(gtk::Align::Center).build();
     let pill = gtk::Box::builder().spacing(8).halign(gtk::Align::Center).css_classes(["ready-pill"]).build();
     pill.append(&dot);
-    pill.append(&gtk::Label::new(Some(tr!(login_idle_ready))));
+    pill.append(&centred(tr!(login_idle_ready), &[]));
     let name = centred("", &["heading"]);
     let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
     all.append(&pill);

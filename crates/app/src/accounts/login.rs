@@ -212,6 +212,7 @@ pub fn page(window: &Window, engine: &Engine, form: &Form) -> Start {
         .halign(gtk::Align::Center)
         .css_classes(["pill", "suggested-action"])
         .build();
+    crate::widgets::let_wrap(&button);
     button.update_property(&[gtk::accessible::Property::Label(tr!(login_log_in))]);
     let boxed = upright(18);
     boxed.set_valign(gtk::Align::Center);

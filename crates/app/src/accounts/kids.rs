@@ -268,10 +268,7 @@ impl Adding {
         face.add_named(&adw::Spinner::new(), Some("busy"));
         let go = gtk::Button::builder().child(&face).css_classes(["suggested-action", "pill"]).build();
         let cancel = gtk::Button::builder().label(tr!(kids_cancel)).css_classes(["pill"]).build();
-        let buttons = gtk::Box::builder().spacing(12).homogeneous(true).build();
-        buttons.append(&cancel);
-        buttons.append(&go);
-        all.append(&buttons);
+        all.append(&crate::widgets::two_buttons(&cancel, &go));
         let dialog = in_a_dialog(title, &all);
         dialog.set_focus(Some(&name));
 

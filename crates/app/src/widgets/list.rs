@@ -195,6 +195,7 @@ fn heading_over_each() -> gtk::SignalListItemFactory {
             let label = gtk::Label::builder()
                 .xalign(0.0)
                 .wrap(true)
+                .wrap_mode(gtk::pango::WrapMode::WordChar)
                 .css_classes(["title-3", "part-heading"])
                 .accessible_role(gtk::AccessibleRole::Heading)
                 .build();

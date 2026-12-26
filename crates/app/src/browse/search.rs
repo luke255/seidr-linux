@@ -196,6 +196,8 @@ impl TopCard {
         let heading = gtk::Label::builder()
             .label(tr!(search_top_result))
             .xalign(0.0)
+            .wrap(true)
+            .wrap_mode(pango::WrapMode::WordChar)
             .css_classes(["title-3", "part-heading"])
             .accessible_role(gtk::AccessibleRole::Heading)
             .build();

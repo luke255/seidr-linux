@@ -151,18 +151,18 @@ fn all(requests: &[Request]) -> (adw::ToolbarView, Vec<People>) {
                 .build()
         };
         let who = line(&tr!(share_request, user = r.user.as_str()), "title-3");
-        let buttons = gtk::Box::builder().spacing(12).homogeneous(true).margin_top(6).build();
-        for (words, let_in) in [(tr!(share_not_now), false), (tr!(share_let_in), true)] {
+        let button = |words: &str, let_in: bool| {
             let button = gtk::Button::builder().label(words).css_classes(["pill"]).build();
-            if let_in {
-                button.add_css_class("suggested-action");
-            }
             // Whose, where there's more than one.
             button.update_relation(&[gtk::accessible::Relation::DescribedBy(&[who.upcast_ref()])]);
             let session = r.session.clone();
             button.connect_clicked(move |_| answer(&session, let_in));
-            buttons.append(&button);
-        }
+            button
+        };
+        let yes = button(tr!(share_let_in), true);
+        yes.add_css_class("suggested-action");
+        let buttons = crate::widgets::two_buttons(&button(tr!(share_not_now), false), &yes);
+        buttons.set_margin_top(6);
         let one = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).build();
         one.append(&picture.widget);
         one.append(&who);

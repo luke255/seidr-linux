@@ -87,9 +87,8 @@ fn page(dialog: &adw::PreferencesDialog) -> Option<adw::NavigationPage> {
     waiting.append(&waits);
     let close = gtk::Button::builder().css_classes(["pill"]).build();
     let again = gtk::Button::builder().label(tr!(common_try_again)).css_classes(["pill", "suggested-action"]).build();
-    let buttons = gtk::Box::builder().halign(gtk::Align::Center).spacing(12).build();
-    buttons.append(&close);
-    buttons.append(&again);
+    let buttons = crate::widgets::two_buttons(&close, &again);
+    buttons.set_halign(gtk::Align::Center);
     let came = adw::StatusPage::builder().child(&buttons).build();
     let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade).build();
     stack.add_named(&list, Some("list"));

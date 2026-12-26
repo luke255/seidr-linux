@@ -87,6 +87,8 @@ pub fn artist(window: &Window, id: &str) -> Page {
     let title = gtk::Label::builder()
         .label(tr!(artist_popular))
         .xalign(0.0)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
         .css_classes(["title-3", "part-heading", "outside"])
         .accessible_role(gtk::AccessibleRole::Heading)
         .build();

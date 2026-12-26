@@ -34,6 +34,23 @@ pub fn let_wrap(button: &gtk::Button) {
     }
 }
 
+/// A dialog's two big buttons: beside each other and as wide as each other, or one under the other if large text needs it.
+pub fn two_buttons(no: &gtk::Button, yes: &gtk::Button) -> adw::WrapBox {
+    let both = adw::WrapBox::builder()
+        .child_spacing(12)
+        .line_spacing(12)
+        .justify(adw::JustifyMode::Fill)
+        .justify_last_line(true)
+        .build();
+    let alike = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+    for button in [no, yes] {
+        let_wrap(button);
+        alike.add_widget(button);
+        both.append(button);
+    }
+    both
+}
+
 /// A row with a number in it, from 0 to `most`. libadwaita's own has no role, and nothing without one is read out, nor
 /// anything in it.
 pub fn number_row(most: f64) -> adw::SpinRow {

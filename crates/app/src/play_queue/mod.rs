@@ -360,6 +360,7 @@ impl Page {
                 .xalign(0.0)
                 .hexpand(true)
                 .wrap(true)
+                .wrap_mode(gtk::pango::WrapMode::WordChar)
                 .css_classes(["title-4", "part-heading"])
                 .accessible_role(gtk::AccessibleRole::Heading)
                 .build();
