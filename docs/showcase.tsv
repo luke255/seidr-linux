@@ -5,9 +5,33 @@
 # Tab-separated: feature, phrase that must be in README.md or "-", pictures in docs/screenshots (no extension) or "-",
 # notes or "-". Shown nowhere at all? Say why in the notes.
 # Reviewed for: none
-What's New and About	-	-	Pictures come with the first real screens
+What's New and About	-	-	Every app has them: nothing to show off
 Privacy	The only places it talks to	-	-
 What's kept on the server	What Seiðr keeps on your server	-	-
+Home, Library and Search	Home, Library and Search	home album	-
+Playlist editing, offline too	Edit playlists	-	-
+Earlier versions of playlists	Earlier versions	-	-
+Smart playlists and folders	Smart playlists	-	-
+Anthems, Hot and Rediscover	Anthems, Hot and Rediscover	home	-
+Downloads	keep up with your server	-	-
+Colours from the cover	Colours from the cover	now-playing album narrow	-
+Lyrics	Lyrics that follow the song	lyrics	Timed ones, with a line part-way down picked out
+Queue and shuffle	A queue that makes sense	queue	Has to include songs added by hand, under Next in queue
+Gapless, fades, ReplayGain, sleep timer	No gaps	-	-
 Visualiser	The visualiser stands on	-	Pictures wait for Luke's own screen: which presets show it best is a matter of taste
-Wrapped!	Wrapped!, your year in music	-	Pictures wait for a year of real music; the `demo` build makes them the same each time
-Share as picture	shared as a picture too	-	Goes with Wrapped!'s
+Any size of window	Any size of window	narrow album	-
+Media controls, playing with the window closed	GNOME's media controls	-	-
+Keyboard shortcuts	Keyboard shortcuts	-	-
+Light and dark, colours, languages	Light or dark	-	-
+Play on another device, Google Cast	Play on another device	-	-
+One queue on all your devices	One queue on all your devices	-	-
+Listen together	Listen together	-	-
+Listening now and private listening	Listening now	-	-
+Sign in from another device	Sign in from another device	-	-
+Several accounts, pictures and locks	Several accounts	-	-
+Kids' accounts and Clean mode	Kids' accounts	-	-
+Guest account	A guest account	-	-
+Wrapped!	Wrapped!, your year in music	wrapped	The test server's made-up year
+Share as picture	Share as picture	-	-
+GNOME's search	-	-	Goes in the README once it's been seen working in GNOME's own overview
+Client certificates, Report a problem	-	-	For the few who need them: Settings says enough

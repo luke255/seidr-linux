@@ -3,14 +3,78 @@
 A music player for your own [Navidrome](https://www.navidrome.org/) server, for the GNOME desktop. It's the Linux
 sibling of [Seiðr for Android](https://github.com/luke255/seidr).
 
-Every December there's Wrapped!, your year in music, worked out from your own server. Any song, album or playlist can be
-shared as a picture too.
+<p align="center"><img src="docs/screenshots/home.webp" alt="Home: playlists, starred albums and what's playing" width="800"></p>
 
 *Seiðr* (Old Norse, a kind of sorcery) is said "SAY-ther": like "safer", with the *th* of "weather" in place of the *f*.
 ASCII spelling: Seidr.
 
 **It isn't released yet.** Everything planned for the first version is built and being tested: everything the Android app
 does that makes sense on a desktop. `docs/parity/` lists every feature and how far each has got.
+
+## Features
+
+The music and people in the pictures are made up.
+
+### Your library
+
+- **Home, Library and Search**: your playlists, albums, artists and songs, what's new on your server, and what you play most.
+- **Edit playlists**, with or without a connection. Changes made offline are sent when you're back. Earlier versions, and
+  playlists you've deleted, are kept on your computer for 90 days.
+- **Smart playlists** fill themselves from rules you choose, and **folders** keep playlists tidy.
+- **Anthems, Hot and Rediscover**: your most played songs, the last three months' favourites, and old ones you haven't
+  played for a while.
+- **Downloads** keep up with your server. Switch Download on for a playlist or album: new songs arrive, removed ones go, and
+  a dropped connection never deletes anything. They're your original files.
+
+<p align="center"><img src="docs/screenshots/album.webp" alt="An album page, in the colours of its cover" width="800"></p>
+
+### Now Playing
+
+- **Colours from the cover**, so every album looks like itself.
+- **Lyrics that follow the song.** Click a line to jump to it, or nudge the timing if it's off. If your server has none, Seiðr
+  can look online, if you say so.
+- **A queue that makes sense.** Songs you add play before the rest of the album or playlist. Drag to reorder, and turn
+  shuffle off to get the old order back.
+- **No gaps** between songs, gentle fades when you pause or skip, even volume from your music's ReplayGain tags, and a
+  sleep timer.
+- **A visualiser** with thousands of MilkDrop presets that move with your music. It fills the window, and F11 the screen.
+
+<p align="center">
+  <img src="docs/screenshots/now-playing.webp" alt="Now Playing" width="49%">
+  <img src="docs/screenshots/lyrics.webp" alt="Lyrics, with the line being sung picked out" width="49%">
+</p>
+<p align="center"><img src="docs/screenshots/queue.webp" alt="The queue: what's playing, what you've added, and the rest of the playlist" width="800"></p>
+
+### On your desktop
+
+- **Any size of window**, from two panes side by side down to as narrow as a phone.
+- **Media keys and GNOME's media controls** work, and music can play on with the window closed.
+- **Keyboard shortcuts** for what you do most, listed under Ctrl+?.
+- **Light or dark** with your desktop, in its colour or one of 16 others, in 25 languages.
+
+<p align="center"><img src="docs/screenshots/narrow.webp" alt="An album in a narrow window" width="300"></p>
+
+### With other devices and people
+
+- **Play on another device** running Seiðr on your network, or on a **Google Cast** speaker or TV.
+- **One queue on all your devices**: carry on where you left off.
+- **Listen together**: ask to join what somebody on your server is playing, and choose the songs between you.
+- **Listening now** shows what others on your server have on. Private listening keeps yours to yourself.
+- **Sign in from another device**, by checking a code on both screens.
+
+### For the whole house
+
+- **Several accounts** on one computer, each with their own queue, downloads and settings, a picture, and a PIN if they like.
+- **Kids' accounts**: they see and play only what you've approved. **Clean mode** does the same for your own queue.
+- **A guest account** for visitors, who can listen but not change anything.
+
+### Your year, and sharing
+
+- **Wrapped!, your year in music**, every December: a story to watch, a playlist of the year's songs and a card to share. It's
+  worked out from your own server's record of your plays, which Navidrome keeps from version 0.59.
+- **Share as picture**: any song, album or playlist as a picture, in its cover's colours, to copy or save.
+
+<p align="center"><img src="docs/screenshots/wrapped.webp" alt="A page of Wrapped!: the year's top artists" width="800"></p>
 
 ## Privacy
 
