@@ -328,7 +328,7 @@ impl Listening {
             self.owe(who, None);
         } else if told.is_news(None) {
             // Before it's tried: it may be quit meanwhile.
-            self.owe(who, Some(told.status.as_ref().and_then(|s| s.song.as_deref()).unwrap_or_default()));
+            self.owe(who, Some(told.song()));
         } else if let Some(song) = self.owed(who) {
             // From before Seiðr was quit.
             told.status = Some(DeviceStatus { song: Some(song).filter(|s| !s.is_empty()), ..self.stopped(now_ms()) });
@@ -374,6 +374,11 @@ impl Listening {
         self.quitting.store(true, Ordering::SeqCst);
         let bye = async {
             if let Some(told) = &mut *self.told.lock().await {
+                let who = told.client.who().clone();
+                // They went private a moment ago, and it hasn't come to telling the server.
+                if !self.p.scrobbles.shares(&who) && told.is_news(None) {
+                    self.owe(&who, Some(told.song()));
+                }
                 _ = self.stop(told).await;
             }
         };
@@ -628,6 +633,11 @@ impl Listening {
 }
 
 impl Told {
+    /// What they were last down for.
+    fn song(&self) -> &str {
+        self.status.as_ref().and_then(|s| s.song.as_deref()).unwrap_or_default()
+    }
+
     /// Whether `status` says anything the server wasn't told: another song or state, or a place it wouldn't be at by now.
     fn is_news(&self, status: Option<&DeviceStatus>) -> bool {
         let (was, is) = match (&self.status, status) {
