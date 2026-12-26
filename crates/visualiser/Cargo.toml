@@ -18,6 +18,8 @@ demo = []
 # OpenGL's functions as the driver gives them, with their types. No C, and nothing else comes with it.
 glow = "0.18"
 image.workspace = true
+# The number format, for projectM's thread.
+libc = "0.2"
 seidr-core.workspace = true
 log = "0.4"
 seidr-engine.workspace = true

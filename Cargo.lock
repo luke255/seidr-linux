@@ -2911,6 +2911,7 @@ version = "0.1.0"
 dependencies = [
  "glow",
  "image",
+ "libc",
  "log",
  "seidr-core",
  "seidr-engine",

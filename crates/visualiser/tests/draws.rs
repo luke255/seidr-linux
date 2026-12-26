@@ -1,7 +1,7 @@
 //! The whole of it, off screen: a made-up pack, projectM, the logos and the tuner. It asks for no particular picture, as
 //! presets differ by driver, but there has to be one.
 
-use std::sync::Arc;
+use std::sync::{Arc, Once};
 use std::time::{Duration, Instant};
 
 use seidr_engine::testing::FakeKeys;
@@ -28,8 +28,29 @@ fn preset(name: &str) -> Vec<u8> {
     [b"[preset00]\n// \xe9\n".as_slice(), colour.as_bytes(), frame.as_bytes()].concat()
 }
 
+/// All of it, as where a decimal has a comma, which GTK sets for the whole app: a preset's 0.5 is still a half (VIS-045).
+#[allow(unsafe_code)] // Its own process's settings, before anything here reads them.
+fn in_german() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| {
+        let dir = tempfile::tempdir().expect("a folder").keep();
+        let mut make = std::process::Command::new("localedef");
+        make.args(["-i", "de_DE", "-f", "UTF-8"]).arg(dir.join("de"));
+        assert!(make.status().expect("the SDK has localedef").success());
+        // SAFETY: every test waits here before it starts anything.
+        let point = unsafe {
+            std::env::set_var("LOCPATH", &dir);
+            assert!(!libc::setlocale(libc::LC_ALL, c"de".as_ptr()).is_null(), "there's no German");
+            *(*libc::localeconv()).decimal_point
+        };
+        std::fs::remove_dir_all(dir).expect("read already");
+        assert_eq!(point as u8, b',');
+    });
+}
+
 impl Desk {
     async fn new(preview: Option<&str>) -> Desk {
+        in_german();
         let dir = tempfile::tempdir().expect("a folder");
         let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
         let all = ["red.milk", "bad.milk", "blue.milk"].map(|name| (name, preset(name)));

@@ -68,6 +68,18 @@ unsafe extern "C" fn failed(_file: *const c_char, why: *const c_char, to: *mut c
     }
 }
 
+/// It reads a preset's numbers as this thread's language writes them, and GTK sets the user's for the whole app: with a
+/// decimal comma "0.96" would be 0, and the picture black. So its thread has C's, for as long as it lives.
+fn plain_numbers() {
+    // SAFETY: a new locale, never freed, as the thread goes by it to its end. If there's no memory for one, all stays.
+    unsafe {
+        let plain = libc::newlocale(libc::LC_NUMERIC_MASK, c"C".as_ptr(), std::ptr::null_mut());
+        if !plain.is_null() {
+            libc::uselocale(plain);
+        }
+    }
+}
+
 /// Made, used and dropped on one thread, while its OpenGL context is current: the pointer keeps it from being sent.
 pub struct ProjectM {
     it: Handle,
@@ -80,6 +92,7 @@ impl ProjectM {
         let textures = CString::new(textures.as_os_str().as_encoded_bytes()).ok()?;
         let events = Box::<Events>::default();
         let to = std::ptr::from_ref(&*events).cast_mut().cast();
+        plain_numbers();
         // SAFETY: the path's copied, and `events` lives as long as the handle and doesn't move.
         unsafe {
             let it = projectm_create();
