@@ -2191,3 +2191,36 @@ SYN-181	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files a
 SYN-091	checked	final-e2	200 songs with a slow server: one file at a time, and the count and bar go with it; the window stayed usable
 SYN-111	checked	final-e2	200 songs with a slow server: one file at a time, and the count and bar go with it; the window stayed usable
 SYN-103	checked	final-e2	Killed in the middle of a batch: started again it finished, all 200 files their right size, no .part left. A power cut can't be tried here
+SYN-043	checked	final-e2	Emptied a downloaded playlist on the server: its files went in 3.6 s, Download stayed on, and refilling it brought them back
+SYN-076	checked	final-e2	With the event stream answering 503, a song added from outside was found and downloaded after 6 s by the listing
+SYN-148	checked	final-e2	Björn made a playlist in the app: private on the server and first in Library. Server down: "Couldn't create the playlist (needs the server)", nothing made or queued afterwards
+SYN-150	checked	final-e2	Björn saved a copy of alice's shared Morning Mix: a private one of the same name with the 30 songs in order
+SYN-077	checked	final-e2	Server refusing, a playlist renamed in the app (one pending edit), server back with nothing touched: the new name was on the server after 11 s
+SYN-089	checked	final-e2	Server down: a playlist never opened on this computer opened with its 10 songs and header
+SYN-119	checked	final-e2	Server down, half-downloaded playlist played: only its downloaded songs, no waits (same run as SYN-117/118)
+SET-102	checked	final-e2	Five quick edits from outside to a downloaded playlist: all five in, by three full fetches (one per burst of a second), not five
+SET-011	checked	final-e2	Colour picker by arrow keys: name on the right, ring and app follow at once; the same person's other device followed within a second
+SET-012	checked	final-e2	Colour picker by arrow keys: name on the right, ring and app follow at once; the same person's other device followed within a second
+SET-003	checked	final-e2	Cog at the side bar's foot, the main menu's Preferences and Ctrl+comma all open Settings
+SET-007	checked	final-e2	No keyring in the session: the account card warns that the login is stored without encryption
+SET-009	checked	final-e2	Advanced turned on by keyboard: rows come in above, the switch stays in view and focused
+SET-026	checked	final-e2	"Uses your music's ReplayGain tags. About 21 % of your library is tagged. It turns on by itself once most of it is."
+SET-106	checked	final-e2	Kid's Settings with Advanced on, read row by row: none of the grown-ups' rows, the others there; the missing One queue row is SET-030
+SET-004	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-034	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-035	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-109	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-111	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-095	checked	final-e2	seidr --play "long haul" started the playlist in the running app
+SET-126	checked	final-e2	Log page: version, build, desktop, GTK/libadwaita/GStreamer, "not a Flatpak" and the server's lines come before the log
+SHR-120	checked	final-e2	A song a guest added carries their picture at the row's end in the host's queue and in theirs
+SHR-013	checked	final-e2	A guest's account that had played nothing had no Seiðr: Listening list on the server
+CON-032	checked	final-e2	In alice's queue Ctrl+D opened "Listening with alice" with Leave, not Play on
+CON-029	checked	final-e2	Music on the laptop: Play on button there and accented, "Playing on laptop" under the buttons opens the picker
+CON-030	checked	final-e2	Music on the laptop: Play on button there and accented, "Playing on laptop" under the buttons opens the picker
+CON-158	checked	final-e2	Music on another device: the visualiser button is there and disabled. What it was blocked for is built
+CON-085	checked	final-e2	A visitor's page: "alice is playing from laptop", Disconnect, no ⋮ and no way to a library
+CON-099	checked	final-e2	Signed-out screen and the picker: Ready to play, the device's name and "Open Seiðr on another device…"
+CON-098	checked	final-e2	Signed-out screen and the picker: Ready to play, the device's name and "Open Seiðr on another device…"
+CON-006	checked	final-e2	TXT records read with my own listener on the drive's network: id, n, k, a, and u/g only when somebody uses it / guests may play
+CON-119	checked	final-e2	Music on the laptop, another playlist started here: "Where should it play?" with Play here and Play on laptop; not asked again in that stay
