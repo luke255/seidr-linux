@@ -150,7 +150,6 @@ LIB-095	built	A4-shell	gallery in the driver: pulled down by touch, Escape, and 
 LIB-096	built	A4-shell	gallery in the driver: opening a page lands on Shuffle, first load or replaced; back returns to the row; a sheet keeps Tab inside. Orca not run
 LIB-097	built	A4-shell	gallery in the driver: each shortcut pressed except Ctrl+W, Ctrl+N and Ctrl+R; Space types in the search box and plays from a row; the shortcuts window lists them
 LIB-098	built	A4-shell	gallery in the driver: rings seen on rows, cards, the coloured Shuffle button and coloured pages
-LIB-099	built	A4-shell	header and shelf title scroll into view with focus (widgets/list.rs, shelf.rs); End and Home in 5000 songs
 LIB-100	built	A4-shell	gallery in the driver: 250 Downs in a row through 5000 songs, focus on the row it should be. The driver can't make a key repeat by itself
 LIB-101	built	A4-shell	Opening a sheet moves the keyboard into it, out of any text box; fields are GTK's own
 LIB-102	built	A4-shell	gallery in the driver: long press by touch opens the menu, nothing chosen on release
@@ -370,7 +369,6 @@ LIB-079	built	A5-pages	engine choices.rs, one set per account; grid, order and r
 LIB-091	built	A5-pages	See all on Home opened Library's Playlists in Recent order
 LIB-107	built	A5-pages	F5 on a page asked the server again (nd.py requests)
 LIB-108	built	A5-pages	signed in to nd.py: Offline in the side bar, and under the title when narrow
-LIB-109	built	A5-pages	driver on nd.py as alice: back, star, and the title only once the big one has scrolled away; no ⋮ until something's in it (B2, B3, D3)
 LIB-110	built	D3-wrapped	the banner seen over the rows, gone once watched
 LIB-111	built	A5-pages	driver on nd.py as alice: See all and two arrows; none on Starred and Past years
 LIB-112	built	B34-playlists	core sort.rs tests; all four seen in place in Library
@@ -2643,3 +2641,31 @@ SMT-143	checked	final-e3	debug build, alice: folder downloaded (plain and combin
 SMT-144	checked	final-e3	debug build, alice: folder downloaded (plain and combined marked); a song added to a playlist in it elsewhere: on the folder's page after 10.6 s, and fetched
 SMT-145	checked	final-e3	driver: the kid's own playlist and a playlist for the guest have no Move to folder in their menus
 SMT-135	blocked	final-e3	A plain folder's menu still has Share as picture, and makes a card of it; Android leaves it out (PlaylistScreen.kt:370). The rest is right: Combine songs changes only the comment, and a plain one has no play buttons, songs or length. App: browse/playlist.rs, where set_plays(!plain) is
+SMT-006	checked	final-e3	debug build, alice: Edit rules with the server refusing: Couldn't load this, Couldn't reach the server, Try again; it worked once back
+SMT-025	checked	final-e3	debug build, alice: clock in Los Angeles: a date typed (and the calendar), Loved is No, Album turned round and Random without an arrow; saved: before 2020-01-02, loved false, sort -album,+random
+SMT-026	checked	final-e3	debug build, alice: clock in Los Angeles: a date typed (and the calendar), Loved is No, Album turned round and Random without an arrow; saved: before 2020-01-02, loved false, sort -album,+random
+SMT-029	checked	final-e3	debug build, alice: clock in Los Angeles: a date typed (and the calendar), Loved is No, Album turned round and Random without an arrow; saved: before 2020-01-02, loved false, sort -album,+random
+SMT-126	checked	final-e3	LC_ALL=de_DE: rule editor, Earlier versions, menus, Settings and the four's names all German; Smarty left as it is
+LIB-081	checked	final-e3	debug build, alice: Library, album, artist, scrolled; Home and back: the same place; Library again: the list. Opening an album lands on Play, going back on the artist's name and then the album's row; a failed page on Try again
+LIB-096	checked	final-e3	debug build, alice: Library, album, artist, scrolled; Home and back: the same place; Library again: the list. Opening an album lands on Play, going back on the artist's name and then the album's row; a failed page on Try again
+LIB-082	checked	final-e3	debug build, alice: album from Search, Now Playing, queue: Back went through each, then Search, then Home, and stayed there with the window open
+LIB-090	checked	final-e3	debug build, alice: album from Search, Now Playing, queue: Back went through each, then Search, then Home, and stayed there with the window open
+LIB-092	checked	final-e3	debug build, alice: album and artist open in the tabs, then the kid chosen: Home at its root, Search empty, Library on Playlists
+LIB-100	checked	final-e3	debug build: 30 Downs at speed in Library's albums stopped at the last row, and again after End; the driver can't hold a key down
+LIB-103	checked	final-e3	debug build, alice: three songs queued one after another: one message, Added to queue
+LIB-191	checked	final-e3	debug build, alice: three songs queued one after another: one message, Added to queue
+LIB-106	checked	final-e3	debug build, alice: an album never seen, offline: Couldn't load this, Couldn't reach the server, Try again, which worked once back
+LIB-162	checked	final-e3	debug build, alice: with ten songs rated 5 for Neon Harbour: five numbered, Show all: ten, Show less; second line the album; pressing the second played it, queue Next from: Neon Harbour
+LIB-138	checked	final-e3	debug build, alice: an album at 900 kbit/s: strip Downloading: 3 songs to go with its bar moving to 1 song; rows queued, downloading, downloaded; the page's mark with the last song
+LIB-165	checked	final-e3	debug build, alice: an album at 900 kbit/s: strip Downloading: 3 songs to go with its bar moving to 1 song; rows queued, downloading, downloaded; the page's mark with the last song
+LIB-185	checked	final-e3	debug build, alice: an album at 900 kbit/s: strip Downloading: 3 songs to go with its bar moving to 1 song; rows queued, downloading, downloaded; the page's mark with the last song
+LIB-150	checked	final-e3	debug build, alice: on: down to Downloaded; off: Removed downloads for Älvdans, keeping three that a playlist needs; on offline: Will download when the server is reachable, Waiting to download…, and there 18 s after the server was back
+LIB-160	checked	final-e3	debug build, alice: admin on Näcken: strip under the facts, their picture on the song's row; pressed: Listening now with the times; Home's card opened the album
+LIB-118	checked	final-e3	debug build, alice: admin on Näcken: strip under the facts, their picture on the song's row; pressed: Listening now with the times; Home's card opened the album
+LIB-155	checked	final-e3	debug build, alice: an album's art over everything on its own colours with room round it; Escape closed it. A mosaic seen earlier
+LIB-147	checked	final-e3	debug build, alice: at 360 px centred with the songs starting under it, beside at 1280 and at 1100 x 420, first song in view
+LIB-109	blocked	final-e3	On an album's page the header has the ⋮ menu before the star (Älvdans, any album); on playlists and in Android it's star, then ⋮. The title after scrolling and the see-through header are right. browse/album.rs:96 puts the star in after the menu
+LIB-099	blocked	final-e3	On Home, Down or Up on a card does nothing: focus stays on it (Tab does go on, and brings the row's title along). The row's check is to arrow down Home and back. widgets/shelf.rs. In Library's lists arrows, Home and End are right
+LIB-022	checked	final-e3	debug build, alice: Home scrolled through twice: no cover asked for the second time; Library's tabs switched six times: one request in all
+LIB-058	checked	final-e3	debug build, alice: Home scrolled through twice: no cover asked for the second time; Library's tabs switched six times: one request in all
+LIB-045	checked	final-e3	debug build, alice: playlist open, getPlaylist failing, refreshed: its songs stayed; deleted on the server and refreshed: Couldn't load this, playlist not found
