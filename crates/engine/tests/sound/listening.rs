@@ -240,6 +240,40 @@ async fn it_stops_for_whoever_leaves_quits_or_comes_back_online() {
     assert_eq!(state(&there, "bob"), is(STOP, ""));
 }
 
+// SHR-062. Going private is owed while the server can't be reached, and quitting doesn't settle it.
+#[tokio::test(flavor = "multi_thread")]
+async fn private_while_offline_and_quit_is_made_good_at_the_next_start() {
+    let (mut s, there) = world().await;
+    let rig = Rig::new();
+    let e = started(&rig);
+    sign_in(&e, &s, "ann").await;
+    play(&e, LONG);
+    until("told", || state(&there, "ann") == is(PLAY, LONG)).await;
+    s.down().await;
+    e.listening.set_private(true);
+    until("noticed", || !e.status.online()).await;
+    tokio::task::block_in_place(|| drop(e));
+    assert_eq!(state(&there, "ann"), is(PLAY, LONG), "nobody could be told");
+    s.up().await;
+    let e = started(&rig);
+    until("gone", || says(&there, "ann").is_none()).await;
+    until("the server's own list too", || reports(&s).last().is_some_and(|r| r == "stopped")).await;
+    tokio::task::block_in_place(|| drop(e));
+    // Once it's done it's done: a list that another of their devices makes later is left alone.
+    let theirs = List {
+        id: "later".into(),
+        name: "Seidr: Listening".into(),
+        owner: "ann".into(),
+        comment: String::new(),
+        public: true,
+    };
+    there.lock().unwrap().lists.push(theirs);
+    let before = s.count("deletePlaylist");
+    let _e = started(&rig);
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert_eq!(s.count("deletePlaylist"), before);
+}
+
 // SHR-019, ACC-126.
 #[tokio::test(flavor = "multi_thread")]
 async fn a_kid_always_shares_and_the_guest_never() {

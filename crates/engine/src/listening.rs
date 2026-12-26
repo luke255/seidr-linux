@@ -56,6 +56,8 @@ const QUIT: Duration = Duration::from_secs(2);
 /// A place this near where it's expected isn't news.
 const SLACK: i64 = 5000;
 const SONGS: usize = 200;
+/// They went private and the server hasn't been told: the song it still has them down for. Kept, as Seiðr may be quit first.
+const OWED: &str = "listening_owed";
 
 /// Everybody else who's listening.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -205,6 +207,9 @@ impl Listening {
             if !is_same(now.as_ref(), who.as_ref()) {
                 (idle, playing, due, owed) = (true, false, None, false);
                 self.look_at_private();
+                if now.as_ref().is_some_and(|w| self.owed(w).is_some()) {
+                    due = Some(Instant::now());
+                }
                 // In the background, as they don't wait for each other. The lock keeps them in order.
                 let (me, here) = (self.clone(), now.clone());
                 p.work.spawn(async move { me.put_away(here.as_ref()).await }).detach();
@@ -319,7 +324,34 @@ impl Listening {
         };
         // Their password may be another by now.
         told.client = self.p.clients.of(who);
-        !told.is_news(status.as_ref()) || (self.p.status.online() && self.say(told, status).await.is_ok())
+        if status.is_some() {
+            self.owe(who, None);
+        } else if told.is_news(None) {
+            // Before it's tried: it may be quit meanwhile.
+            self.owe(who, Some(told.status.as_ref().and_then(|s| s.song.as_deref()).unwrap_or_default()));
+        } else if let Some(song) = self.owed(who) {
+            // From before Seiðr was quit.
+            told.status = Some(DeviceStatus { song: Some(song).filter(|s| !s.is_empty()), ..self.stopped(now_ms()) });
+        }
+        let is_private = status.is_none();
+        let done = !told.is_news(status.as_ref()) || (self.p.status.online() && self.say(told, status).await.is_ok());
+        if done && is_private {
+            self.owe(who, None);
+        }
+        done
+    }
+
+    fn owed(&self, who: &Who) -> Option<String> {
+        self.p.prefs.get(Store::Device, &own_by_id(OWED, who.id()?))
+    }
+
+    fn owe(&self, who: &Who, song: Option<&str>) {
+        let Some(id) = who.id() else { return };
+        match song {
+            Some(song) => self.p.prefs.set_theirs(OWED, id, song),
+            None if self.owed(who).is_some() => self.p.prefs.set(Store::Device, &own_by_id(OWED, id), None),
+            None => {}
+        }
     }
 
     /// Whoever was here before `now` doesn't listen here any more.
