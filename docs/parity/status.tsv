@@ -2209,7 +2209,6 @@ SET-109	checked	final-e2	Walked all of Settings and the first start: no such row
 SET-111	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
 SET-095	checked	final-e2	seidr --play "long haul" started the playlist in the running app
 SET-126	checked	final-e2	Log page: version, build, desktop, GTK/libadwaita/GStreamer, "not a Flatpak" and the server's lines come before the log
-SHR-120	checked	final-e2	A song a guest added carries their picture at the row's end in the host's queue and in theirs
 SHR-013	checked	final-e2	A guest's account that had played nothing had no Seiðr: Listening list on the server
 CON-032	checked	final-e2	In alice's queue Ctrl+D opened "Listening with alice" with Leave, not Play on
 CON-029	checked	final-e2	Music on the laptop: Play on button there and accented, "Playing on laptop" under the buttons opens the picker
@@ -2354,7 +2353,6 @@ SET-012	blocked	final-e2	With System (the default) chosen, 360 px and 200 % text
 SET-013	checked	final-e2	Installed Flatpak, System chosen: the desktop's accent changed to green, then purple, and the app's colours followed within a second
 SET-015	checked	final-e2	Light and dark follow GNOME's, as decided; seen in both
 SET-014	checked	final-e2	Only on this device on, Pink chosen in the Flatpak: alice's other device stayed Red; switched off: back to Red
-SET-128	checked	final-e2	German: Home, Settings and Play on read through at 360 px, all in German and nothing cut
 SET-042	checked	final-e2	My own TLS server that wants a certificate: signing in to it offered "Your server asks for a certificate" once; Not now, and trying again didn't offer it again
 SET-043	checked	final-e2	Broken seidr-cert link: "That certificate link didn't work…"; a good one: "Use this certificate?" naming E2 client, Cancel focused; Use it, and signing in worked. Neither link nor password in the log
 SET-039	checked	final-e2	The certificate's name is on the row and the server that wants it answers
@@ -2369,3 +2367,89 @@ SET-019	checked	final-e2	Advanced on: Track info and presets opens its page with
 SET-020	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
 SET-021	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
 SET-045	checked	final-e2	PIN set (asked twice), app restarted: it asked for it before anything of alice's showed, and let in with the right one
+CON-001	checked	final-e2	Restart in the driver: the advert carries the same id before and after, and a device doesn't list itself
+CON-004	checked	final-e2	Driver: one port, answers on 127.0.0.1 and ::1
+CON-011	checked	final-e2	Engine and core tests only: who_may_play_here and the discovery rules pass
+CON-013	checked	final-e2	Core and engine tests only (order of addresses); a dead first address not tried
+CON-015	checked	final-e2	Core vectors for the keys and handshakes pass; driver: two devices of alice's found each other, and the pairing showed the same six digits on both
+CON-021	checked	final-e2	Core vectors for the keys and handshakes pass; driver: two devices of alice's found each other, and the pairing showed the same six digits on both
+CON-022	checked	final-e2	Core vectors for the keys and handshakes pass; driver: two devices of alice's found each other, and the pairing showed the same six digits on both
+CON-018	checked	final-e2	Engine test only: it_has_the_same_key_after_a_restart_keyring_or_not
+CON-026	checked	final-e2	Core Hello tests pass; read: below 5 refused in connect/away.rs:484, below 3 no kid's login in connect/mod.rs:972. No old peer to try
+CON-027	checked	final-e2	Core vectors and fuzz only
+CON-038	checked	final-e2	Engine test only: each_device_is_listed_once
+CON-070	checked	final-e2	Engine test only: what_a_kid_sends_isnt_filtered_again
+CON-077	checked	final-e2	Engine tests only: two lines to one visit, and its_queue_ends_and_then_so_does_it; the five minutes not waited out in the app
+CON-080	checked	final-e2	Engine tests only: two lines to one visit, and its_queue_ends_and_then_so_does_it; the five minutes not waited out in the app
+CON-161	checked	final-e2	Engine tests only: two lines to one visit, and its_queue_ends_and_then_so_does_it; the five minutes not waited out in the app
+CON-083	checked	final-e2	Driver: killed while playing for a visitor, it starts signed out with no queue and no play waiting
+CON-100	checked	final-e2	Driver: 360x600, 700x720 and 1280x500, Log in never cut off; side by side when wide
+CON-101	checked	final-e2	Driver: Enter at the start opens nothing; Tab goes to Log in and Enter opens it
+CON-102	checked	final-e2	Driver: Log in slides over, Escape and Back return to the idle screen with Log in focused; from the picker's Add account it opens straight on it
+CON-106	checked	final-e2	Driver, two devices: Pairing code with the same six digits on both, Escape doesn't close it, and it goes at once when the sender cancels
+CON-113	checked	final-e2	Read only: connect/mod.rs:972 refuses a limited login below version 3 before SignIn; no old peer to try
+CON-118	checked	final-e2	Engine test only: address, name and blank kidOf
+CON-122	checked	final-e2	Core wire vectors and the engine's pretend receiver over TLS; the pretend Cast speakers also played in the driver. No real one, and no silent line
+CON-124	checked	final-e2	Core wire vectors and the engine's pretend receiver over TLS; the pretend Cast speakers also played in the driver. No real one, and no silent line
+CON-132	checked	final-e2	Driver on a pretend speaker: Repeat all shown and LoopStatus Playlist; repeat one by engine test each_round_of_one_song_is_a_play
+CON-133	checked	final-e2	Engine tests only: songs_go_by_and_each_playing_counts, what_it_cant_play_is_passed_over_but_not_for_ever
+CON-135	checked	final-e2	Engine tests only: songs_go_by_and_each_playing_counts, what_it_cant_play_is_passed_over_but_not_for_ever
+CON-143	checked	final-e2	Engine tests only: share_tests::casting, all pass
+CON-151	checked	final-e2	Core and engine tests only: byte ranges, long and broken heads, the_relay_gives_only_whats_in_the_queue
+CON-152	checked	final-e2	Core and engine tests only: byte ranges, long and broken heads, the_relay_gives_only_whats_in_the_queue
+CON-160	checked	final-e2	Shared log read after both devices had found each other: no device or person's name in it
+CON-162	checked	final-e2	Engine tests only: sent_to_a_third_it_answers_and_is_shown_by_both, on_a_speaker_the_device_that_sent_it_still_answers
+SHR-021	checked	final-e2	Core tests only: whats_told_of_an_output_is_its_kind; no real headphones or Bluetooth here
+SHR-080	checked	final-e2	Engine test only: only_whoever_asks_for_this_queue_is_asked_about
+SHR-094	checked	final-e2	Read and core rule tests only: 8 min and 60 min in core share/rules.rs:20-22; not waited out
+SHR-095	checked	final-e2	Read and core rule tests only: 8 min and 60 min in core share/rules.rs:20-22; not waited out
+SHR-100	checked	final-e2	Core vectors and engine share_tests only
+SHR-101	checked	final-e2	Core vectors and engine share_tests only
+SHR-103	checked	final-e2	Core vectors and engine share_tests only
+SHR-111	checked	final-e2	Engine tests only: they_come_along_when_it_moves, a_play_counts_for_everyone_once; a real sleep not tried
+SHR-125	checked	final-e2	Engine tests only: they_come_along_when_it_moves, a_play_counts_for_everyone_once; a real sleep not tried
+SHR-112	checked	final-e2	Core rule test only
+SHR-115	checked	final-e2	Engine tests only: someone_let_in_drives_it_and_their_own_waits, a_kid_may_only_add_whats_approved, core's turns
+SHR-129	checked	final-e2	Engine tests only: someone_let_in_drives_it_and_their_own_waits, a_kid_may_only_add_whats_approved, core's turns
+SHR-137	checked	final-e2	Read only: connect/away.rs:312, nobody is sent to a device that reports no members; no such device
+SHR-140	checked	final-e2	Engine test only: on_the_same_network_theres_a_line_and_only_for_those_let_in
+SHR-165	checked	final-e2	Engine test only: started_again_its_queue_is_there_to_copy_and_theres_one_list
+SHR-169	checked	final-e2	Read, with core's own-queue tests passing: engine own.rs:478 and 739; the ten minutes not waited out
+SHR-170	checked	final-e2	Read, with core's own-queue tests passing: engine own.rs:478 and 739; the ten minutes not waited out
+SHR-187	checked	final-e2	Read, with core's own-queue tests passing: engine own.rs:478 and 739; the ten minutes not waited out
+SHR-181	checked	final-e2	Engine tests only: sent_to_a_third_it_answers_and_is_shown_by_both, on_a_speaker_the_device_that_sent_it_still_answers
+SHR-189	checked	final-e2	Engine test only: it_comes_here_from_where_it_was_and_stops_there
+SYN-082	checked	final-e2	Read only: downloads/passes.rs:24, every 45 min while it runs; the wait not sat out
+SET-065	checked	final-e2	Engine test only: clean_mode_hides_and_gives_back
+SET-071	checked	final-e2	Engine and core tests only: synced::tests, all pass
+SET-072	checked	final-e2	Engine and core tests only: synced::tests, all pass
+SET-076	checked	final-e2	Core tests only: permission::tests, all six pass; only the background portal asks here
+SET-089	checked	final-e2	Engine test only: what_was_under_way_on_the_last_network_says_nothing_of_this_one; read: reach.rs:16, 1.5 s
+SET-096	checked	final-e2	Engine test only_the_users_server_is_shown_the_certificate; read: http.rs, 8 s, 30 s and 60 s
+SET-100	checked	final-e2	Engine test only: a_kid_reports_nothing
+SET-114	checked	final-e2	Nothing to do on Linux: no installer, no old installs, no such permission; nothing of the kind in the app
+SET-075	checked	final-e2	Nothing to do on Linux: no installer, no old installs, no such permission; nothing of the kind in the app
+SET-078	checked	final-e2	Nothing to do on Linux: no installer, no old installs, no such permission; nothing of the kind in the app
+SET-128	checked	final-e2	German: Home, Settings' first page and Play on at 360 px, all in German and nothing cut; the other languages by the i18n check only
+SHR-120	checked	final-e2	A song a guest added carries their picture at the row's end in the host's queue; the guest's own view not looked at
+CON-005	checked	final-e2	Driver: port 47319 typed in Settings, the app listens there at once, advertises it, and still after a restart. It isn't in the accessibility tree, though: focus on the field reports nothing (reported)
+CON-107	checked	final-e2	Driver: "Sign in a device" beside alice's account, not for the guest
+SET-005	checked	final-e2	Driver: name, server and the "Connected" dot at the top of Settings
+SET-025	checked	final-e2	Driver: off at 21 % measured songs; pressed, replay_gain is kept for this device only and doesn't go to the other
+SET-027	checked	final-e2	Driver: rg_fraction 0.21 and rg_checked kept per server; the ten minutes and the day by reading evenly.rs only
+SET-031	checked	final-e2	Driver, two devices: off at first, kept in the device store, not sent to the other
+SET-044	checked	final-e2	Driver: the row comes with a second account; on, a restart asks who's listening
+SET-049	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-057	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-058	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-059	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-060	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-062	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-050	checked	final-e2	Driver: off at first; turned on it reached alice's other device
+SET-052	checked	final-e2	Driver as admin: the row is there and on shows Björn's Private under Shared; alice hasn't got the row
+SET-053	checked	final-e2	Driver: turning it off for alice is kept for her only and isn't sent to her other device
+SET-061	checked	final-e2	Driver: kept over a restart for this person, not sent to the other device
+SET-063	checked	final-e2	Driver: "harbour" is under Recent searches after a restart and didn't go to the other device
+SET-069	checked	final-e2	Driver: adding a person fills in the server and not the name
+SET-070	checked	final-e2	Driver: admin starts with every default beside alice's own choices, and hers are back on switching
+SET-092	checked	final-e2	Driver: with asking on, the picker is all there is at the start, page shortcuts do nothing behind it; signed out, the idle screen
