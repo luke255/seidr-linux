@@ -178,8 +178,6 @@ impl Hero {
         let cover = widget.imp().cover.clone();
         let place = &widget.imp().place;
         place.set_css_classes(&["flat", "hero-cover"]);
-        place.set_can_target(false);
-        place.set_focusable(false);
         cover.set_icon("audio-x-generic-symbolic");
         cover.add_css_class("big");
         let text = |class: &str| {
@@ -218,7 +216,9 @@ impl Hero {
         words.append(&by);
         words.append(&line);
         words.append(&buttons);
-        Self { widget, cover, kind, title, by, about, here, buttons }
+        let this = Self { widget, cover, kind, title, by, about, here, buttons };
+        this.cover_does(None);
+        this
     }
 
     /// The cover says what it is, moving straight on the page: a Wrapped!'s, once that's in it. `name` is for whoever can't
@@ -232,12 +232,16 @@ impl Hero {
         self.widget.queue_resize();
     }
 
-    /// Pressing the picture does something: `does` is what, for a tooltip.
-    pub fn on_cover(&self, does: &str, f: impl Fn() + 'static) {
+    /// What pressing the picture does, for a tooltip. With None it's only a picture.
+    pub fn cover_does(&self, does: Option<&str>) {
         let place = &self.widget.imp().place;
-        place.set_can_target(true);
-        place.set_focusable(true);
-        place.set_tooltip_text(Some(does));
-        place.connect_clicked(move |_| f());
+        place.set_can_target(does.is_some());
+        place.set_focusable(does.is_some());
+        place.set_tooltip_text(does);
+        place.update_state(&[gtk::accessible::State::Hidden(does.is_none())]);
+    }
+
+    pub fn on_cover(&self, f: impl Fn() + 'static) {
+        self.widget.imp().place.connect_clicked(move |_| f());
     }
 }

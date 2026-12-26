@@ -120,7 +120,7 @@ impl Collection {
             }));
         }
         let weak = Rc::downgrade(&this);
-        this.hero.on_cover(tr!(collection_show_art), move || {
+        this.hero.on_cover(move || {
             let Some(this) = weak.upgrade() else { return };
             let ids = this.covers.borrow().0.clone();
             if let Some(window) = this.window.upgrade().filter(|_| !ids.is_empty()) {
@@ -282,6 +282,8 @@ impl Collection {
                 page.tinted().show(None);
             }
             self.colour.replace((own.map(str::to_owned), held));
+            // What's drawn here, for want of any, is no art to show.
+            self.hero.cover_does(Some(tr!(collection_show_art)).filter(|_| !ids.is_empty()));
         }
     }
 
