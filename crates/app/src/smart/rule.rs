@@ -12,6 +12,7 @@ use seidr_core::smart::{Field, FieldType, Given, Rule, Shape, Test, number_text,
 use seidr_i18n::tr;
 
 use super::words::{self, Names};
+use crate::widgets;
 
 /// What's typed or chosen, or None if it won't do.
 type Read = Box<dyn Fn() -> Option<Given>>;
@@ -202,7 +203,7 @@ impl Editing {
         let kind = field.kind();
         let (rows, read): (Vec<gtk::Widget>, Read) = match (shape, now) {
             (Shape::Days, now) => {
-                let row = adw::SpinRow::with_range(0.0, f64::from(i32::MAX), 1.0);
+                let row = widgets::number_row(f64::from(i32::MAX));
                 row.set_title(tr!(smart_days_label));
                 row.set_value(if let Some(Given::Days(n)) = now { n.into() } else { 30.0 });
                 let from = row.clone();

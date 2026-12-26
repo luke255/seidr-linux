@@ -40,7 +40,10 @@ pub fn watch(app: &adw::Application) {
             if signal.parameters.child_value(0).get::<glib::VariantDict>().is_some_and(|about| is_newer(&about)) {
                 INSTALLED.set(true);
                 BANNERS.with_borrow(|all| {
-                    all.iter().filter_map(glib::WeakRef::upgrade).for_each(|b| b.set_revealed(true))
+                    all.iter().filter_map(glib::WeakRef::upgrade).for_each(|b| {
+                        b.set_visible(true);
+                        b.set_revealed(true);
+                    })
                 });
             }
         },
@@ -71,6 +74,8 @@ pub fn banner() -> adw::Banner {
         .title(tr!(update_installed))
         .button_label(tr!(update_restart))
         .revealed(INSTALLED.get())
+        // One that's only folded away is still read out.
+        .visible(INSTALLED.get())
         .build();
     banner.connect_button_clicked(|_| {
         AGAIN.set(true);

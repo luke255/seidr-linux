@@ -101,6 +101,11 @@ impl Preferences {
         }
     }
 
+    /// Whose they are.
+    pub fn kind(&self) -> Option<Kind> {
+        self.state.kind()
+    }
+
     /// Goes on until the dialog's closed.
     pub fn keep(&self, held: Held) {
         self.going.borrow_mut().push(held);

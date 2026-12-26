@@ -20,7 +20,8 @@ use crate::{
     backend,
     browse::{follow, go},
     preferences::{Part, Preferences, Shown, switch},
-    together,
+    state::Kind,
+    together, widgets,
     window::Window,
 };
 
@@ -308,6 +309,10 @@ pub fn fill(preferences: &Preferences) {
         });
         preferences.add(Part::Playback, &one, Shown::Advanced);
     }
+    // Whose device it is isn't a kid's to say, nor a visitor's.
+    if preferences.kind() != Some(Kind::GrownUp) {
+        return;
+    }
     let anyone = switch(tr!(settings_anyone_plays), tr!(settings_anyone_plays_hint), "network-wireless-symbolic");
     anyone.set_active(engine.connect.anyone_plays());
     anyone.connect_active_notify(|row| {
@@ -317,7 +322,7 @@ pub fn fill(preferences: &Preferences) {
     });
     preferences.add(Part::Playback, &anyone, Shown::Advanced);
 
-    let port = adw::SpinRow::with_range(0.0, 65535.0, 1.0);
+    let port = widgets::number_row(f64::from(u16::MAX));
     port.set_title(tr!(settings_connect_port));
     port.set_subtitle(tr!(settings_connect_port_hint));
     port.add_prefix(&gtk::Image::from_icon_name("network-wired-symbolic"));

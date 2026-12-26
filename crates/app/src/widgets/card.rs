@@ -4,7 +4,11 @@ use std::cell::{OnceCell, RefCell};
 
 use gtk::{glib, pango, prelude::*, subclass::prelude::*};
 
-use super::{cover::Cover, item::Item, list::MenuFor};
+use super::{
+    cover::Cover,
+    item::Item,
+    list::{self, MenuFor},
+};
 
 /// How wide a cover is on a shelf, in `sp`, and at most in pixels.
 const SHELF: f64 = 156.0;
@@ -153,11 +157,7 @@ impl Card {
             #[weak(rename_to = card)]
             self,
             move |item: &Item| {
-                if item.available() {
-                    card.remove_css_class("unavailable");
-                } else {
-                    card.add_css_class("unavailable");
-                }
+                list::grey(&card, !item.available());
             }
         );
         dim(item);

@@ -8,7 +8,7 @@ use seidr_i18n::tr;
 use super::{
     cover::Cover,
     item::Item,
-    list::MenuFor,
+    list::{self, MenuFor},
     swipe::{self, Dragged, Swipe, Swiped},
 };
 use crate::listening::{self, People};
@@ -261,7 +261,8 @@ impl Row {
         parts.playing.set_visible(number != 0 && playing);
         parts.locked.set_visible(item.locked());
         parts.menu.set_visible(parts.has_menu && !item.locked() && !item.menuless());
-        for (class, on) in [("playing", playing), ("unavailable", !item.available()), ("lifted", item.lifted())] {
+        list::grey(self, !item.available());
+        for (class, on) in [("playing", playing), ("lifted", item.lifted())] {
             if on {
                 self.add_css_class(class);
             } else {

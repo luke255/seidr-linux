@@ -392,6 +392,28 @@ pub fn on_menu_press(widget: &impl IsA<gtk::Widget>, show: impl Fn(Option<(f64, 
     widget.insert_action_group("item", Some(&actions));
 }
 
+/// Greys a row or card, or not, and has it said on the cell that has its name.
+pub fn grey(widget: &impl IsA<gtk::Widget>, off: bool) {
+    const CLASS: &str = "unavailable";
+    if widget.has_css_class(CLASS) == off {
+        return;
+    }
+    if off {
+        widget.add_css_class(CLASS)
+    } else {
+        widget.remove_css_class(CLASS)
+    }
+    // Not while it's bound: a new cell is nobody's yet, and looking at it from here would be the end of it.
+    let widget = widget.upcast_ref::<gtk::Widget>().downgrade();
+    glib::idle_add_local_once(move || {
+        let Some(widget) = widget.upgrade() else { return };
+        let mut around = std::iter::successors(widget.parent(), WidgetExt::parent);
+        if let Some(cell) = around.find(|w| w.type_().name() == "GtkListItemWidget") {
+            cell.update_state(&[gtk::accessible::State::Disabled(widget.has_css_class(CLASS))]);
+        }
+    });
+}
+
 /// The cell around a row or card, which is what has the keyboard.
 fn cell_of(widget: &impl IsA<gtk::Widget>) -> Option<gtk::Widget> {
     let mut cell = widget.clone().upcast::<gtk::Widget>();
