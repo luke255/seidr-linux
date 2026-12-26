@@ -88,6 +88,18 @@ paths). What's written to `tv.in` (`pause`, `taken`, `cut`, `refuse`…) happens
 
 **The installed Flatpak:** `$D run -- flatpak run --no-documents-portal eu.bradshaw.Seidr.Devel`. Always with that option.
 
+**The visualiser's presets** (35 MB) come by themselves in a session started with `--internet`. Keep them in `~/.cache/seidr-linux/milkdrop`,
+and give them to one without it before the app runs:
+
+```sh
+$D start --app-id eu.bradshaw.Seidr -- sleep 100000
+H=$($D state | sed -n 's/.*"home": "\(.*\)".*/\1/p')/.local/share/eu.bradshaw.Seidr.Devel
+mkdir -p "$H"; cp -r ~/.cache/seidr-linux/milkdrop "$H/"      # and the other way, after `--internet`, to keep them
+$D end; $D run --app-id eu.bradshaw.Seidr -- target/debug/seidr
+```
+
+**Another country's numbers and dates**, with the words still in English: `$D run --env LC_ALL=de_DE.UTF-8 --env LANGUAGE=en …`.
+
 **From Python**, for a check worth keeping: `sys.path.insert(0, "tests/drive")`, then
 
 ```python
