@@ -212,6 +212,18 @@ impl Window {
         };
         shell.tabs.set_visible_child_name(tab.name());
         self.open(route);
+        // The keyboard too, once a dialog that sent them here has put it back where it was.
+        glib::idle_add_local_once(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move || {
+                if window.visible_dialog().is_none()
+                    && let Some(page) = window.pane(tab).and_then(|pane| pane.top())
+                {
+                    page.child_focus(gtk::DirectionType::TabForward);
+                }
+            }
+        ));
     }
 
     /// Library's first page, on one of its parts, from the top with nothing filtered (See all on Home).

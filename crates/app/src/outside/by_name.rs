@@ -39,12 +39,12 @@ pub fn handle(app: &adw::Application) {
             app.activate_action(name, Some(&about.to_variant()));
         }
         if options.contains("background") {
-            // What the desktop starts when they log in. If there's a Seiðr already, or it isn't wanted any more, that's all.
+            // What the desktop starts when they log in. If there's a Seiðr already, that's all.
             if let Err(e) = app.register(gio::Cancellable::NONE) {
                 eprintln!("seidr: {e}");
                 return ControlFlow::Break(glib::ExitCode::FAILURE);
             }
-            if app.is_remote() || !backend::engine().is_ok_and(|e| super::runs(&e)) {
+            if app.is_remote() {
                 return ControlFlow::Break(glib::ExitCode::SUCCESS);
             }
             super::background::QUIET.set(true);

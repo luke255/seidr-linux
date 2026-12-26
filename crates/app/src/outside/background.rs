@@ -56,11 +56,20 @@ pub async fn set_runs(app: &adw::Application, engine: &Engine, on: bool) -> bool
     allowed
 }
 
-/// Once, for the first activation after `--background`: it's running, and shows nothing.
+/// Once, for the first activation after `--background`: it's running, and shows nothing. It isn't to stay if that's been
+/// switched off since, and then goes once what was started with it has had its first turn, which GLib needs it whole for.
 pub fn starts_quietly(app: &adw::Application) -> bool {
     let quiet = QUIET.replace(false);
-    if quiet {
+    if quiet && backend::engine().is_ok_and(|e| runs(&e)) {
         look(app);
+    } else if quiet {
+        let (held, weak) = (app.hold(), app.downgrade());
+        glib::idle_add_local_once(move || {
+            if let Some(app) = weak.upgrade().filter(|app| app.windows().is_empty()) {
+                app.quit();
+            }
+            drop(held);
+        });
     }
     quiet
 }
