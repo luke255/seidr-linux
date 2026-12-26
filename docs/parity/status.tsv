@@ -2201,7 +2201,7 @@ SYN-119	checked	final-e2	Server down, half-downloaded playlist played: only its 
 SET-102	checked	final-e2	Five quick edits from outside to a downloaded playlist: all five in, by three full fetches (one per burst of a second), not five
 SET-011	checked	final-e2	Colour picker by arrow keys: name on the right, ring and app follow at once; the same person's other device followed within a second
 SET-012	checked	final-e2	Colour picker by arrow keys: name on the right, ring and app follow at once; the same person's other device followed within a second
-SET-003	checked	final-e2	Cog at the side bar's foot, the main menu's Preferences and Ctrl+comma all open Settings
+SET-003	checked	final-e2	Cog at the side bar's foot and Ctrl+comma open Settings; the main menu has Settings too
 SET-007	checked	final-e2	No keyring in the session: the account card warns that the login is stored without encryption
 SET-009	checked	final-e2	Advanced turned on by keyboard: rows come in above, the switch stays in view and focused
 SET-026	checked	final-e2	"Uses your music's ReplayGain tags. About 21 % of your library is tagged. It turns on by itself once most of it is."
@@ -2224,3 +2224,35 @@ CON-099	checked	final-e2	Signed-out screen and the picker: Ready to play, the de
 CON-098	checked	final-e2	Signed-out screen and the picker: Ready to play, the device's name and "Open Seiðr on another device…"
 CON-006	checked	final-e2	TXT records read with my own listener on the drive's network: id, n, k, a, and u/g only when somebody uses it / guests may play
 CON-119	checked	final-e2	Music on the laptop, another playlist started here: "Where should it play?" with Play here and Play on laptop; not asked again in that stay
+CON-040	checked	final-e2	Paused in the middle of a song, then Play on: it's there at the same 8.442 s, paused; a playing one played
+CON-034	checked	final-e2	Play on closes by itself once the other device plays; the row says Connected and is chosen
+CON-048	checked	final-e2	Music sent to another device: MPRIS play, pause, next and a click in the queue all act there, and both queues show the same songs
+CON-050	checked	final-e2	Position read each second while elsewhere: goes on by 1.00 s each time between reports
+CON-052	checked	final-e2	Volume set to half here: the other's level is 10 of 20; set to 0.8 there: 16 of 20 here
+CON-054	checked	final-e2	Shuffle pressed three times 0.15 s apart: on, off, on, and it never bounced; the other device ended on
+CON-056	checked	final-e2	Other device killed with the window open: "Lost connection to laptop" after 7.6 s and the queue here, paused; frozen for 25 s with the window minimised: still attached afterwards
+CON-058	checked	final-e2	With the line gone: pause was kept and done when it came back, a volume change was dropped
+CON-060	checked	final-e2	Disconnect on the receiving screen: the music stops, the sender shows "laptop disconnected" and has its queue, paused
+CON-084	checked	final-e2	Disconnect on the receiving screen: the music stops, the sender shows "laptop disconnected" and has its queue, paused
+CON-081	checked	final-e2	Brought back to This device: the other was quiet at once and on its idle screen within 2 s, the song went on here from the same place
+CON-074	checked	final-e2	Phone-like sender: moves, removes and seeks out of range changed nothing, add at 99 went to the end, and every op was acknowledged in order
+CON-051	checked	final-e2	Phone-like sender with two entries of one key: both in the queue, and playing one works
+CON-075	checked	final-e2	Phone-like sender pressed Previous 23 s into a song: started again from 0, still the same song
+CON-076	checked	final-e2	Read what comes back: state after each change and about every 5 s, the queue only when it had changed
+CON-086	checked	final-e2	hue:140.0 and green sent: the queue page is green; Now Playing goes by the cover and is grey without one, as on Android
+CON-088	checked	final-e2	While playing for somebody, seidr --play changed nothing
+CON-089	checked	final-e2	Björn's Home listed alice with the song a visitor's phone plays here
+CON-093	checked	final-e2	Connected with nothing said: closed after 5.0 s
+CON-082	checked	final-e2	After Disconnect: Who's listening with this computer's accounts, nothing of the visitor's
+CON-057	checked	final-e2	A line quiet for 13.2 s, then Pause pressed: done on the other device at once, still attached (installed Flatpak as sender)
+CON-035	checked	final-e2	Installed Flatpak, picked a device whose app I'd frozen: after 13 s "Couldn't reach laptop. Is Seiðr open on it?" under its row, picking again cleared it, and with the dialog closed the same came as a toast; the music here went on
+CON-041	checked	final-e2	While one device was Connecting…, a click on another did nothing
+CON-036	checked	final-e2	Björn's Play on with nobody near: "Looking for devices. Open Seiðr on another device on the same network: one signed in as you, or one that isn't signed in."
+CON-042	checked	final-e2	Straight from one device to another: the first quiet at once, the second on 0.1 s later at the same place, nothing played here
+CON-095	checked	final-e2	Installed Flatpak: the Inhibit portal is asked not to suspend ("Playing music") when music starts and let go of on pause, read on the session bus; for a visitor it's the same code by the player's state, not seen
+CON-063	checked	final-e2	Private listening switched on while another device plays: gone from Björn's Home after 0.5 s; off: back after 0.5 s
+CON-157	checked	final-e2	Sleep timer at End of this song with the music elsewhere: it paused 0.4 s into the next song
+CON-064	checked	final-e2	Björn asked to join music playing on a visited device: asked about on the sender, Let in there let them in after 0.4 s
+CON-065	checked	final-e2	Moved the music with Björn in the queue: they stayed in, and their pause worked on the new device at once
+CON-025	checked	final-e2	Joined on the same network: the log says a direct line for the shared queue opened, and closed on leaving
+CON-062	checked	final-e2	Björn's music on another device, then joining alice's queue: that device stopped and went to its idle screen; after leaving, their own queue was here, paused
