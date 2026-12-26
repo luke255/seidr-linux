@@ -355,7 +355,6 @@ PLY-045	built	A6-player	driver: button, swipe both ways, menu and Delete
 PLY-046	built	A6-player	driver: Clear queue empties Next in queue only
 PLY-047	built	A6-player	driver: click on a row, and a cover swipe
 PLY-061	built	D1-cast	engine connect/cast_tests.rs a_reported_song_is_never_sent, a_kids_speaker_has_only_whats_approved; here and on another device as C2 left it
-PLY-064	blocked	A3-sound	Waiting for Connect
 LIB-022	built	A5-pages	pages ask at Row 120, Card 300/600, Page 600, Full 1600 (browse/pictures.rs)
 LIB-043	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
 LIB-044	built	A5-pages	Home and pages listen (collection::keep_fresh); songs added elsewhere appeared, and an offline page kept what it had
@@ -522,7 +521,6 @@ PLY-109	built	A6-player	driver: Left took 10 s off; Down moves on
 PLY-110	built	A6-player	core song_clock with tests
 PLY-111	built	C2-connect	driver: Play on in Now Playing, Ctrl+D
 PLY-112	built	C1-connect	driver: Disconnect, no menu, the line
-PLY-116	blocked	A6-player	Waiting for D2, which takes the tap from the mixer
 PLY-117	built	A6-player	driver: Escape goes back to Now Playing
 PLY-118	built	B6-kids	As ACC-127 to ACC-130
 PLY-119	built	C3-listening	driver: the pill under Playing from; a click opens the queue
@@ -1793,7 +1791,6 @@ SHR-139	built	C5-together	engine connect/share_tests.rs on_the_same_network_ther
 SHR-140	built	C5-together	engine connect/share_tests.rs on_the_same_network_theres_a_line_and_only_for_those_let_in: a stranger's is hung up on
 SHR-141	built	C5-together	engine connect/share_tests.rs on_the_same_network...: Ended(left), then 2 s. The same over Bluetooth is D4's
 LIB-041	built	C5-together	Sharing's Hook is between Listening now's and the one queue's (engine wiring)
-PLY-094	built	C5-together	driver, two sessions: Listen together under Nothing playing; engine connect/share_tests.rs they_come_along_to_another...
 PLY-113	built	C5-together	driver, two sessions: the button, its colour, and the line with pictures
 PLY-149	built	C5-together	driver, two sessions: the adder's picture at the end of the row
 PLY-162	built	C5-together	driver, two sessions: as SHR-126; remove only on their own songs
@@ -2210,3 +2207,44 @@ PLY-161	checked	final-e1	This computer took up the other's queue: "Play this dev
 PLY-162	checked	final-e1	Child in alice's queue: "Added to queue", "already in the queue", "enough for now" at the fourth, remove only on its own, no shuffle, repeat or shield, transport and rows say it can only add
 PLY-163	checked	final-e1	Child in alice's queue: "Added to queue", "already in the queue", "enough for now" at the fourth, remove only on its own, no shuffle, repeat or shield, transport and rows say it can only add
 PLY-125	blocked	final-e1	Keep the screen on, lyrics open, no input for 7 min: after the last line (3 min with nothing to sing) the sides don't swap until the next song. app/src/now_playing/lyrics.rs:167 asks the file's lyrics, not those with the breaks added (Android: NowPlayingScreen.kt:361 withBreaks)
+PLY-004	checked	final-e1	Server's log: the next song's stream was asked for within 3 s of the first one's start, and Next played it at once
+PLY-005	checked	final-e1	Covers made to hang by the proxy, with a screenful waiting: a song still played 0.8 s after the click
+PLY-006	checked	final-e1	MP3 from Mixed Bag, streamed: sought to 60 % and back, right note (612 Hz) and right time after both
+PLY-014	checked	final-e1	Output taken away while playing: paused at once. That server trouble, restoring and switching pause without a fade: read in the engine and its tests run, not heard apart
+PLY-016	checked	final-e1	pw-dump every 50 ms over pause, play and skip: the stream's own volume never moved; MPRIS volume 0.5 did move it
+PLY-017	checked	final-e1	Setting off: another program's sound mixes; on: Seiðr paused when pw-cat began, and stays paused (decision 9)
+PLY-018	checked	final-e1	A second output made default and then removed while playing: paused at once, didn't come back by itself; Play went on over the other. A real headphone socket and Bluetooth: Luke's list
+PLY-020	checked	final-e1	Window closed while playing: plays on; closed while paused: quits; Ctrl+Q quits, and the queue was there next time
+PLY-029	checked	final-e1	320 on a fast line seen on the server's log (metered); 192 and 128 only by the core's test, run
+PLY-033	checked	final-e1	Measured: Paper Needle 6 dB down within its album and 8 dB down among other albums' songs (its two tags), a song without tags 8 dB down, nothing louder than recorded
+PLY-034	checked	final-e1	Measured: Paper Needle 6 dB down within its album and 8 dB down among other albums' songs (its two tags), a song without tags 8 dB down, nothing louder than recorded
+PLY-038	checked	final-e1	Shuffle play turned shuffle on and began at a random song; clicking a song kept shuffle and began with that one
+PLY-039	checked	final-e1	Offline with one album downloaded: Morning Mix played just its two songs from it; a song that isn't here can't be clicked
+PLY-064	checked	final-e1	Alice's queue sent to a signed-out computer, clean mode on and off here: unapproved songs left the queue there and came back in place, on both
+PLY-066	checked	final-e1	35 s song: seeking past half didn't count it, 17.5 s really played did (over a pause and two seeks), and starting it over by seeking didn't count again
+PLY-073	checked	final-e1	Three timers in their last 20 s: Play brought the music up again and ended the timer; Next played the next song at full level; a seek paused at once and the next Play was at full level
+PLY-079	checked	final-e1	MPRIS cover is a file in the cache's outside folder, there when it's announced; 12 files after an hour. The limits and leftovers only by the core's tests, run
+PLY-080	checked	final-e1	MPRIS cover is a file in the cache's outside folder, there when it's announced; 12 files after an hour. The limits and leftovers only by the core's tests, run
+PLY-082	checked	final-e1	Ctrl+L loved and unloved the current song on the server; hearts in the player bar and Now Playing follow
+PLY-085	checked	final-e1	Alice with a PIN: after a restart MPRIS shows nothing, and Play, Raise and --play do nothing until the PIN is in
+PLY-088	checked	final-e1	--play with an album, a playlist, a song, nonsense and nothing; the desktop search's own calls over D-Bus found an album with its cover and played it. GNOME's overview itself doesn't load it in the driver: Luke's list
+PLY-099	checked	final-e1	Next within an album: not one pixel of the cover moved; to another album it slid
+PLY-103	checked	final-e1	Looked at covers in colour, grey, near black, near white, none and offline: colours right, the note when there's none. Sizes and the 200 kept: read, and the core's tests run
+PLY-104	checked	final-e1	Looked at covers in colour, grey, near black, near white, none and offline: colours right, the note when there's none. Sizes and the 200 kept: read, and the core's tests run
+PLY-110	checked	final-e1	Bar and lyrics move evenly in pictures frame by frame; paused, a seek over MPRIS showed within 0.6 s. The 3 % drift: core's test, run
+PLY-116	checked	final-e1	Read in the engine (copied before the level is set) and its tests run; the visualiser draws while the volume's low, see VIS
+PLY-128	checked	final-e1	Server's log: getLyricsBySongId once per song and none again; mixed, plain, timed and none all right; the child has them only for an approved song and no online button. File offset and several sets: core's tests, run
+PLY-129	checked	final-e1	Server's log: getLyricsBySongId once per song and none again; mixed, plain, timed and none all right; the child has them only for an approved song and no online button. File offset and several sets: core's tests, run
+PLY-130	checked	final-e1	Server's log: getLyricsBySongId once per song and none again; mixed, plain, timed and none all right; the child has them only for an approved song and no online button. File offset and several sets: core's tests, run
+PLY-132	checked	final-e1	Pictures through timed lyrics: scrolls evenly, never back; rewrapped rightly at 360 wide and 200 % text. The curve: core's test, run
+PLY-137	checked	final-e1	Dimma and at 200 % text: plain words, no countdown, clicks do nothing
+PLY-142	checked	final-e1	Setting on: opening a song's missing lyrics looked by itself (no internet here: "Couldn't load lyrics"); off: it asks first
+PLY-143	checked	final-e1	No internet in the driver: only the core's tests, run (matching, reading, what's kept); the engine asks after them, read
+PLY-144	checked	final-e1	No internet in the driver: only the core's tests, run (matching, reading, what's kept); the engine asks after them, read
+PLY-145	checked	final-e1	No internet in the driver: only the core's tests, run (matching, reading, what's kept); the engine asks after them, read
+PLY-150	checked	final-e1	Queue rows by right click, touch hold and Shift+F10: song menu with Remove from queue, the current one without it; only Remove on a signed-out computer
+PLY-154	checked	final-e1	Focus on a row, played it and then the next: focus went to the row that's playing
+PLY-155	checked	final-e1	Only by the core's test, run
+PLY-156	checked	final-e1	Toggles by click; held 2.5 s: ring, bubble, new order; 1 s: nothing; right click offers Reshuffle
+PLY-094	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
+!PLY-148	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
