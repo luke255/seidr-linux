@@ -234,6 +234,18 @@ impl Stage {
         self.queue_draw();
     }
 
+    /// While it rests nothing under the pointer answers, so a button's tooltip goes with the button.
+    pub fn set_resting(&self, resting: bool) {
+        if let Some(parts) = self.imp().parts.get() {
+            parts.header.set_can_target(!resting);
+            parts.controls.set_can_target(!resting);
+        }
+        if let Some(button) = self.imp().button.get() {
+            button.set_can_target(!resting);
+        }
+        self.trigger_tooltip_query();
+    }
+
     pub fn place(&self) -> (f32, f32) {
         self.imp().place.get()
     }

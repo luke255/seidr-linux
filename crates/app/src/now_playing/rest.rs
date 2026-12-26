@@ -129,6 +129,7 @@ impl Rest {
                 *resting = Some(Resting { moved: now, swapped: now, due: None });
                 drop(resting);
                 self.stage.set_cursor_from_name(Some("none"));
+                self.stage.set_resting(true);
                 self.fade(0, self.stage.depth(), 1.0, SETTLE_MS, |rest, depth| rest.stage.set_depth(depth));
                 self.move_on();
             }
@@ -208,6 +209,7 @@ impl Rest {
         let was = self.resting.take().is_some();
         if was {
             self.stage.set_cursor(None);
+            self.stage.set_resting(false);
             self.fade(0, self.stage.depth(), 0.0, WAKE_MS, |rest, depth| rest.stage.set_depth(depth));
             if let Some(swapping) = self.fades.borrow_mut()[2].take() {
                 swapping.pause();
