@@ -504,7 +504,6 @@ SET-137	built	A5-pages	Library's artists by Name in Swedish: Åsa Öberg after V
 PLY-091	built	A6-player	driver: opens over everything, arrow and Escape close it. Swipe down and flick: sheets.rs
 PLY-092	built	A6-player	driver: 1280, 800, 640x360, 360, 360x294
 PLY-093	built	A6-player	driver: album, playlist and artist names
-PLY-094	blocked	C1-connect	Waiting for C5 (Listening together). Done: Nothing playing, and Disconnect on a visitor's
 PLY-096	built	A6-player	driver
 PLY-097	built	A6-player	driver: touch swipe left, mouse drag right
 PLY-098	built	A6-player	core art_pages (Android's tests), seen sliding; skip mid-slide not tried
@@ -550,7 +549,6 @@ PLY-144	built	A6-player	core online_lyrics tests
 PLY-145	built	A6-player	engine online_lyrics tests
 PLY-146	built	A6-player	driver: failed with its button; none found: engine test
 PLY-147	built	A6-player	driver: opens with the last one just above
-PLY-148	built	A6-player	play_queue/mod.rs; the button is PLY-161
 PLY-150	built	C1-connect	driver: a visitor's rows have only Remove, none on the current
 PLY-151	built	A6-player	driver: both ways
 PLY-152	built	A6-player	driver: by the handle
@@ -2247,4 +2245,4 @@ PLY-154	checked	final-e1	Focus on a row, played it and then the next: focus went
 PLY-155	checked	final-e1	Only by the core's test, run
 PLY-156	checked	final-e1	Toggles by click; held 2.5 s: ring, bubble, new order; 1 s: nothing; right click offers Reshuffle
 PLY-094	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
-!PLY-148	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
+PLY-148	blocked	final-e1	Can't be seen at all: when the queue empties (clean mode with nothing approved, say) Now Playing and the queue close, and neither opens with an empty queue, so "Nothing playing", "The queue is empty" and its last-queue button never show. app/src/window.rs:743-757. On Android an open one stays
