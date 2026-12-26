@@ -2126,7 +2126,68 @@ SYN-147	checked	final-e2	Offline: renamed and a song taken out: 2 playlist edits
 SYN-068	checked	final-e2	Offline: renamed and a song taken out: 2 playlist edits waiting; back online both on the server in 0.2 s, before the getPlaylists of the pass
 SYN-025	checked	final-e2	Server's playlist changed from outside: added songs come in under 2 s; one listed twice is one file, and stays when one copy goes; one also in Morning Mix stays when it leaves
 SYN-023	checked	final-e2	Server's playlist changed from outside: added songs come in under 2 s; one listed twice is one file, and stays when one copy goes; one also in Morning Mix stays when it leaves
-SYN-062	checked	final-e2	Server's playlist changed from outside: added songs come in under 2 s; one listed twice is one file, and stays when one copy goes; one also in Morning Mix stays when it leaves
 SYN-128	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
 SYN-121	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
 SET-084	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
+SYN-006	checked	final-e2	Only by test, run on main: core sync a_source_switched_off_during_its_fetch_stays_off
+SYN-007	checked	final-e2	Only by test, run: engine sync_store a_big_playlist_can_be_emptied
+SYN-008	checked	final-e2	Only by test, run: engine sync_store every_older_database_opens_with_everything_in_it, db migrations_run_once_and_in_order
+SYN-009	checked	final-e2	Nothing to migrate; test run: sync_store no_row_is_nobodys. In the driven database every source and claim had an owner
+SYN-002	checked	final-e2	In the driven app's database: playlist:, album:, starred:starred and stock: rows with one of each on; the unknown type by test, run: an_unknown_type_fails_and_keeps_what_it_has
+SYN-011	checked	final-e2	Only by test, run: engine sync_server sync_never_reads_a_kept_copy; the types are in ENGINE.md
+SYN-015	checked	final-e2	Only by test, run: core sync trust_rules, an_empty_playlist_can_be_switched_on, suffix_comparison_ignores_case_and_zero_size_is_unknown, a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SYN-017	checked	final-e2	Only by test, run: core sync trust_rules, an_empty_playlist_can_be_switched_on, suffix_comparison_ignores_case_and_zero_size_is_unknown, a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SYN-020	checked	final-e2	Only by test, run: core sync trust_rules, an_empty_playlist_can_be_switched_on, suffix_comparison_ignores_case_and_zero_size_is_unknown, a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SYN-021	checked	final-e2	Only by test, run: core sync trust_rules, an_empty_playlist_can_be_switched_on, suffix_comparison_ignores_case_and_zero_size_is_unknown, a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SYN-026	checked	final-e2	By test, run: core sync unchanged_timestamp_skips_the_full_fetch, a_day_old_fetch_is_redone_even_with_the_same_timestamp, a_downloaded_playlists_picture_follows_the_listing. Not driven
+SYN-027	checked	final-e2	By test, run: core sync unchanged_timestamp_skips_the_full_fetch, a_day_old_fetch_is_redone_even_with_the_same_timestamp, a_downloaded_playlists_picture_follows_the_listing. Not driven
+SYN-032	checked	final-e2	By test, run: core sync unchanged_timestamp_skips_the_full_fetch, a_day_old_fetch_is_redone_even_with_the_same_timestamp, a_downloaded_playlists_picture_follows_the_listing. Not driven
+SYN-030	checked	final-e2	Only by test, run: core sync a_track_dropped_mid_re_download_loses_its_old_file_too, a_kept_file_takes_the_servers_new_cover_id_without_re_downloading
+SYN-031	checked	final-e2	Only by test, run: core sync a_track_dropped_mid_re_download_loses_its_old_file_too, a_kept_file_takes_the_servers_new_cover_id_without_re_downloading
+SYN-044	checked	final-e2	Only by test, run: core sync a_single_album_not_found_is_not_a_deletion, album_confirmed_gone_is_removed, disabled_sources_are_not_synced
+SYN-045	checked	final-e2	Only by test, run: core sync a_single_album_not_found_is_not_a_deletion, album_confirmed_gone_is_removed, disabled_sources_are_not_synced
+SYN-049	checked	final-e2	Only by test, run: core sync a_single_album_not_found_is_not_a_deletion, album_confirmed_gone_is_removed, disabled_sources_are_not_synced
+SYN-053	checked	final-e2	Only by test, run: core sync unreachable_kids_lists_change_nothing, an_un_approved_track_thats_playing_goes_once_its_finished, a_kids_built_in_playlist_holds_only_approved_songs
+SYN-054	checked	final-e2	Only by test, run: core sync unreachable_kids_lists_change_nothing, an_un_approved_track_thats_playing_goes_once_its_finished, a_kids_built_in_playlist_holds_only_approved_songs
+SYN-063	checked	final-e2	Only by test, run: core sync unreachable_kids_lists_change_nothing, an_un_approved_track_thats_playing_goes_once_its_finished, a_kids_built_in_playlist_holds_only_approved_songs
+SYN-056	checked	final-e2	By test, run: core sync loved_list_really_emptied..., an_empty_built_in_playlist_deletes_nothing_however_often_its_empty, a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads, a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it. Not driven
+SYN-060	checked	final-e2	By test, run: core sync loved_list_really_emptied..., an_empty_built_in_playlist_deletes_nothing_however_often_its_empty, a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads, a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it. Not driven
+SYN-061	checked	final-e2	By test, run: core sync loved_list_really_emptied..., an_empty_built_in_playlist_deletes_nothing_however_often_its_empty, a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads, a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it. Not driven
+SYN-062	checked	final-e2	By test, run: core sync loved_list_really_emptied..., an_empty_built_in_playlist_deletes_nothing_however_often_its_empty, a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads, a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it. Not driven
+SYN-059	checked	final-e2	Hot downloaded, another song played 9 times: it came with the next pass. One leaving Hot only by test, run: a_built_in_playlists_songs_come_and_go_with_it
+SYN-057	checked	final-e2	Loved downloaded, one song loved and one unloved from outside: the first came in 2 s, the second's file went at once
+SYN-073	checked	final-e2	Loved downloaded, one song loved and one unloved from outside: the first came in 2 s, the second's file went at once
+SYN-036	checked	final-e2	A song deleted from the server's library went with Sync now. If a downloaded album had it, Navidrome goes on counting it, so the album 'couldn't be checked' and keeps it: Android's rule too (AppSyncAdapters.kt:50, read)
+SYN-028	checked	final-e2	Sync now with nothing changed: getPlaylist and getAlbum for the downloaded ones in the server's log
+SYN-084	checked	final-e2	One playlist answered with 500: 1 playlist or album couldn't be checked; nothing was removed, no file gone; put right by itself within a minute; with half a listing, 4
+SYN-179	checked	final-e2	One playlist answered with 500: 1 playlist or album couldn't be checked; nothing was removed, no file gone; put right by itself within a minute; with half a listing, 4
+SYN-085	checked	final-e2	Half a reply to getPlaylists: not left on Syncing…, files as they were
+SYN-074	checked	final-e2	A song taken from the library and scanned: alice's app asked for its lists again within 4 s, nothing pressed
+SYN-080	checked	final-e2	F5 in Library: it loads again, and a pass follows in the server's log
+SYN-100	checked	final-e2	Only by test, run: core downloads a_416_on_a_resume_restarts_and_other_errors_fail, the_message_is_read_from_either_envelope, engine what_isnt_the_song_is_never_kept
+SYN-122	checked	final-e2	Only by test, run: core cover_id a_stamp_comes_off, they_mean_what_android_takes_them_for
+SYN-123	checked	final-e2	Only by test, run: core cover_id a_stamp_comes_off, they_mean_what_android_takes_them_for
+SYN-124	checked	final-e2	Only by test, run: core cover_id a_stamp_comes_off, they_mean_what_android_takes_them_for
+SYN-125	checked	final-e2	Only by test, run: engine downloads folders an_unstamped_cover_is_looked_at_again_after_a_month, a_songs_files_go_and_nobody_elses, core no_two_ids_share_a_file
+SYN-117	checked	final-e2	Only by test, run: engine downloads folders an_unstamped_cover_is_looked_at_again_after_a_month, a_songs_files_go_and_nobody_elses, core no_two_ids_share_a_file
+SYN-066	checked	final-e2	Only by test, run: core sync someone_signed_out_still_has_their_claims, one_person_letting_go_of_a_song_keeps_it_for_the_other
+SYN-088	checked	final-e2	Only by test, run: engine without_a_keyring_everybodys_synced_after_a_restart, accounts a_locked_keyring_signs_nobody_out
+SYN-137	checked	final-e2	Only by test, run: core sync undo_add_of_a_song_no_longer_there_removes_nothing, remove_of_a_song_already_gone_is_dropped, move_applies_only_to_the_list_the_user_saw; engine editor a_no_drops_it_and_a_wrong_password_doesnt
+SYN-141	checked	final-e2	Only by test, run: core sync undo_add_of_a_song_no_longer_there_removes_nothing, remove_of_a_song_already_gone_is_dropped, move_applies_only_to_the_list_the_user_saw; engine editor a_no_drops_it_and_a_wrong_password_doesnt
+SYN-145	checked	final-e2	Only by test, run: core sync undo_add_of_a_song_no_longer_there_removes_nothing, remove_of_a_song_already_gone_is_dropped, move_applies_only_to_the_list_the_user_saw; engine editor a_no_drops_it_and_a_wrong_password_doesnt
+SYN-157	checked	final-e2	Only by test, run: core sync undo_add_of_a_song_no_longer_there_removes_nothing, remove_of_a_song_already_gone_is_dropped, move_applies_only_to_the_list_the_user_saw; engine editor a_no_drops_it_and_a_wrong_password_doesnt
+SYN-161	checked	final-e2	142 songs on their way with 58 there: the bar began near 0 and only went forward over 4 s, title and artist above it; no bar once done
+SYN-162	checked	final-e2	142 songs on their way with 58 there: the bar began near 0 and only went forward over 4 s, title and artist above it; no bar once done
+SYN-163	checked	final-e2	142 songs on their way with 58 there: the bar began near 0 and only went forward over 4 s, title and artist above it; no bar once done
+SYN-174	checked	final-e2	142 songs on their way with 58 there: the bar began near 0 and only went forward over 4 s, title and artist above it; no bar once done
+SYN-164	checked	final-e2	Only by test, run: core downloads failed_and_removed_leave_the_batch, a_new_batch_starts_afresh, with_no_sizes_its_songs_that_count
+SYN-165	checked	final-e2	Only by test, run: core downloads failed_and_removed_leave_the_batch, a_new_batch_starts_afresh, with_no_sizes_its_songs_that_count
+SYN-166	checked	final-e2	Only by test, run: core downloads failed_and_removed_leave_the_batch, a_new_batch_starts_afresh, with_no_sizes_its_songs_that_count
+SYN-168	checked	final-e2	Twice Over, all of whose songs others brought, is under the Downloaded filter with its Download off
+SYN-172	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files add up to, free space, Everything is downloaded, Nothing yet, and a playlist, album and Hot by name with kind, count and size
+SYN-173	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files add up to, free space, Everything is downloaded, Nothing yet, and a playlist, album and Hot by name with kind, count and size
+SYN-180	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files add up to, free space, Everything is downloaded, Nothing yet, and a playlist, album and Hot by name with kind, count and size
+SYN-181	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files add up to, free space, Everything is downloaded, Nothing yet, and a playlist, album and Hot by name with kind, count and size
+SYN-091	checked	final-e2	200 songs with a slow server: one file at a time, and the count and bar go with it; the window stayed usable
+SYN-111	checked	final-e2	200 songs with a slow server: one file at a time, and the count and bar go with it; the window stayed usable
+SYN-103	checked	final-e2	Killed in the middle of a batch: started again it finished, all 200 files their right size, no .part left. A power cut can't be tried here
