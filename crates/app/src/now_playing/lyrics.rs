@@ -26,6 +26,7 @@ const SENT_AFTER: Duration = Duration::from_millis(800);
 enum Found {
     #[default]
     Busy,
+    /// With its breaks: what shows, and what a break is looked for in.
     There(Rc<Lyrics>),
     /// The server has none.
     None,
@@ -122,6 +123,11 @@ impl Pane {
         }
         pane.show(Found::Busy);
         pane
+    }
+
+    /// The timing's, over the lyrics.
+    pub fn button(&self) -> Option<&gtk::MenuButton> {
+        self.timing.get().map(|timing| &timing.button)
     }
 
     pub fn is_open(&self) -> bool {
@@ -300,6 +306,13 @@ impl Pane {
     }
 
     fn show(&self, found: Found) {
+        let found = match found {
+            Found::There(lyrics) => {
+                let length = self.of.borrow().as_ref().and_then(|of| of.length);
+                Found::There(Rc::new(lyrics.with_breaks(length)))
+            }
+            other => other,
+        };
         let words = match &found {
             Found::Busy | Found::There(_) => "",
             Found::None => tr!(lyrics_none),
@@ -311,8 +324,7 @@ impl Pane {
             Found::Busy => "busy",
             Found::There(lyrics) => {
                 timed = lyrics.synced;
-                let length = self.of.borrow().as_ref().and_then(|of| of.length);
-                self.lines.show(Rc::new(if timed { lyrics.with_breaks(length) } else { (**lyrics).clone() }));
+                self.lines.show(lyrics.clone());
                 "lines"
             }
             _ => "note",

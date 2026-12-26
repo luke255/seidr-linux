@@ -43,6 +43,7 @@ mod imp {
     #[derive(Default)]
     pub struct Stage {
         pub parts: OnceCell<Parts>,
+        pub button: OnceCell<gtk::Widget>,
         /// How far into resting it is, to 1.
         pub depth: Cell<f32>,
         /// The song's on the other side.
@@ -206,6 +207,11 @@ impl Stage {
         }
     }
 
+    /// One among the art that goes with the controls.
+    pub fn set_button(&self, button: &impl IsA<gtk::Widget>) {
+        self.imp().button.set(button.clone().upcast()).ok();
+    }
+
     pub fn is_wide(&self) -> bool {
         self.imp().wide.get()
     }
@@ -220,6 +226,9 @@ impl Stage {
         if let Some(parts) = self.imp().parts.get() {
             parts.header.set_opacity(1.0 - depth);
             parts.controls.set_opacity(1.0 - depth);
+        }
+        if let Some(button) = self.imp().button.get() {
+            button.set_opacity(1.0 - depth);
         }
         self.queue_allocate();
         self.queue_draw();

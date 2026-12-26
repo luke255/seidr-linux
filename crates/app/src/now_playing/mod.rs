@@ -398,6 +398,9 @@ impl NowPlaying {
         };
         let pane = Pane::new(window, &self.place, this(Self::look_lyrics));
         self.art.add_named(&pane.root, Some("lyrics"));
+        if let Some(button) = pane.button() {
+            self.stage.set_button(button);
+        }
         self.pane.set(pane).ok();
         self.lyrics.connect_clicked({
             let weak = Rc::downgrade(self);
