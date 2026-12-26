@@ -47,7 +47,6 @@ LIB-221	built	A4-colours	core palette tests faces_dont_take_both_colours, ported
 LIB-222	built	A4-colours	core palette tests two_muted_colours_use_both, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 LIB-223	built	A4-colours	core palette tests dark_art_gives_darker_wash, art_schemes_stay_readable, muted_art_gets_muted_accent, ported from ArtPaletteTest; pictures_give_androids_colours: 600 recorded pictures equal to Android's own code
 SET-011	built	B7-settings	Per person and synced, driven both ways
-SET-012	built	A2-accounts	in Settings; the keyboard tried in the gallery
 SET-013	built	A2-accounts	follows GNOME with System chosen, kept as system (driver); no accent seen in the gallery
 SET-014	built	B7-settings	The row, driven: keeps its own, and gets the shared one back
 LIB-001	built	A1-client	engine server/tests.rs signs_every_request_afresh_under_a_path, with_nobody_signed_in_nothing_is_asked
@@ -485,8 +484,6 @@ PLY-085	built	A3-plays	core outside.rs, Android's tests, asked at every press. N
 PLY-088	built	A3-plays	by_name.rs and library/tests.rs; drive: --play with a name; in the Flatpak, the search provider's calls gave albums with covers and played one. Not seen in GNOME's own overview: the drive's doesn't load it
 PLY-161	built	C4-queue	driver: a queue taken up from another device goes on from where it is
 SET-027	built	A3-plays	evenly.rs measures in front once a day, after a scan at most every 10 minutes; keeps the old figure on failure
-SET-029	built	A3-plays	Drive: Advanced, on at first; switched off, closing the window quits
-SET-030	built	C4-queue	driver: Settings, Playback, One queue on all your devices
 SET-034	built	A3-plays	Flatpak in the drive: once refused, Play in the background says why and where to allow it; allowed again, it goes back. With a button to GNOME Settings (SET-077)
 SET-035	built	A3-plays	No question of our own: it's the portal's, SET-036
 SET-036	built	A3-plays	Flatpak in the drive: asked at closing with the reason, 'Playing <song>' set; refused, the music stops and it quits
@@ -613,7 +610,6 @@ SYN-009	built	B2-downloads	Dropped: no database from before accounts
 SYN-010	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
 SYN-011	built	B2-downloads	downloads/tests.rs no_answer_a_wrong_one_or_an_old_one_deletes_nothing
 SYN-012	built	B2-downloads	one tokio mutex around Files (downloads/); mutants two-halves and rows-kept-as-done caught
-SYN-013	built	B2-downloads	one tokio mutex around Files (downloads/); mutants two-halves and rows-kept-as-done caught
 SYN-014	built	B2-downloads	downloads/tests.rs two_people_share_a_song_and_each_keeps_it_from_the_other
 SYN-017	built	B2-downloads	core::sync tests and made-up histories; the app syncs with it
 SYN-022	built	B2-downloads	downloads/tests.rs a_playlist_comes_and_goes; driven
@@ -733,7 +729,6 @@ SYN-174	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-175	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-176	built	B2-downloads	driven: failed, then Retry finished it
 SYN-177	built	B2-downloads	Edits::count, on the page; not seen with a real edit (B3)
-SYN-178	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-179	built	B2-downloads	shown.rs and page.rs; not seen
 SYN-180	built	B2-downloads	Downloads page driven, wide and at 360 px
 SYN-181	built	B2-downloads	Downloads page driven, wide and at 360 px
@@ -1211,7 +1206,6 @@ CON-003	built	C1-connect	advertises computer; sign_in::icon, unknown is a phone;
 CON-004	built	C1-connect	driver: ss shows one dual-stack listener on a free port, and two lines at once in engine connect/tests.rs
 CON-005	built	C1-connect	Settings, Playback (advanced): Port for other devices, 0 is any; a taken one falls back. Not tried behind a firewall
 CON-006	built	C1-connect	driver, two sessions on nd.py: found by its advert; TXT is core discovery::txt with g only while open. Not seen from a phone
-CON-007	built	C1-connect	Connect::follow: on account, picker, setting, network and wake; withdrawn while a key is worked out, and at quit. engine connect/tests.rs for the posture; not listened to on the wire. Fixed in a7ecad3, to be checked again: a device missing from the picker for minutes, advertised as "… (2)". Its name was taken by its last run's advert, and mdns-sd 0.23.1 doesn't answer for a renamed name with a capital in it, so everybody dropped it when its record ran out, 2 min later; nor was any advert said twice. The name's in lower case now, the same name to mDNS; Android and tvOS go by id. near.rs its_name_has_no_capitals; in the driver's network, renamed both ways and left 2 min: with the capital gone at 122 s, without it still there; in the app, A renamed to "(2)" is still in C's picker after 135 s
 CON-008	built	C1-connect	mdns-sd has no limit and no daemon to restart; put up again after a network change or waking (read, not seen)
 CON-009	built	C1-connect	driver, two sessions on nd.py: listed within seconds; only while the window is looked at and somebody is in
 CON-010	built	C1-connect	mdns-sd follows TXT changes by itself; nothing to poll
@@ -1458,7 +1452,6 @@ SHR-060	built	C3-listening	driver, 1280 light and 360 dark at 200 %: the banner,
 SHR-061	blocked	C3-listening	Job C5 (shared queues): follow engine.listening.private()
 CON-029	built	C2-connect	driver: Now Playing's button row, accent while elsewhere; off with nothing queued. Off in someone's queue is C5's
 CON-030	built	C2-connect	driver: the pill opens Play on
-CON-031	built	D1-cast	driver: Seiðrs, then speakers and TVs in a list of their own, A to Z; 360 px at 200 % in German. The Seiðrs were bare adverts
 CON-032	blocked	C2-connect	Waiting for C5: there's no Listening together dialog yet
 CON-033	built	C2-connect	play_on.rs keeps the active one; read
 CON-034	built	C2-connect	driver: spinner, the other rows do nothing, closes once it plays
@@ -1691,7 +1684,6 @@ SHR-066	built	C5-together	Text in together/dialog.rs when the list's empty; the 
 SHR-067	built	C5-together	engine connect/share_tests.rs on_the_same_network...: only a device mDNS sees (connect.around(), by id). Bluetooth is D4's
 SHR-068	built	C5-together	sharing.rs is_allowed and whose; engine connect/share_tests.rs joining_a_kids_music...; the guest account has no button (driver)
 SHR-068	checked	check-connect	Signed in as the server's guest: no Listen together button, no Ask to join under Alice in Listening now, and her song says "Waiting for approval"
-SHR-069	built	C5-together	driver, two sessions: Asking <name> with Cancel; engine connect/share_tests.rs someone_let_in_drives_it_and_their_own_waits
 SHR-070	built	C5-together	sharing.rs ask() lets everyone go first; answer() stops its own request
 SHR-071	built	C5-together	engine connect/share_tests.rs turned_away_or_never_answered (2 min, fifty times shorter). Asking by Bluetooth is D4's
 SHR-072	built	C5-together	driver, two sessions: Not now; engine connect/share_tests.rs turned_away_or_never_answered
@@ -2410,3 +2402,514 @@ WRP-128	checked	final-e1	the first of two uploads answered 500: the second still
 PLY-042	checked	final-e1	Dimma, then Näcken from the menu and dragged onto the player bar: at the end of Next in queue in that order, "Added to queue" each time; a new account with an empty queue: Näcken shown, paused at 0:00. Whose it is in a shared queue: seen with PLY-149
 PLY-043	checked	final-e1	as a child: an approved song says "Added to queue"; one waiting for approval has no menu, can't be dragged there, and says nothing. Only one song at a time can be added in the app, as on Android; counts of several by the engine's test
 VIS-085	blocked	final-e1	fixed in 33389b3, to be checked again. Was: the playlist's own picture is right, but the kids' part can't work: crates/app/src/visualiser/view.rs:394 passes kids.own(), which is none for a child and a grown-up's own lists otherwise, so a child's queue isn't held to their rules and a parent's is. From the code: the same call seen going wrong in WRP-012 and WRP-108
+SHR-166	checked	final-e2	Main built, three sessions: A sends to B (signed out), C (alice) plays its own 1, 5, 6 and 14 s later, once with B minimised: B silent within 0.5 s of Play here each time, C heard
+SHR-062	checked	final-e2	Main built, seen as Björn: playing, network cut, private listening on, quit, network back (entry still there), started again: list and getNowPlaying empty 0.4 s later. Sent to another device: recheck3 did that
+SHR-058	checked	final-e2	Two devices of alice: private on at one, the pill on both; a click on it opens the queue with the banner; Turn off there: pill gone on both, her song on Björn's Home again within 2 s
+SHR-059	checked	final-e2	Two devices of alice: private on at one, the pill on both; a click on it opens the queue with the banner; Turn off there: pill gone on both, her song on Björn's Home again within 2 s
+SHR-060	checked	final-e2	Two devices of alice: private on at one, the pill on both; a click on it opens the queue with the banner; Turn off there: pill gone on both, her song on Björn's Home again within 2 s
+SET-056	checked	final-e2	Two devices of alice: private on at one, the pill on both; a click on it opens the queue with the banner; Turn off there: pill gone on both, her song on Björn's Home again within 2 s
+SHR-034	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-037	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-039	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-040	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-041	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-044	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-045	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-050	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-051	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-052	checked	final-e2	Björn watching alice (Morning Mix) and admin in another app: cards with cover, face, corner cover, four lines, paused wording; click opens the playlist, right click the details, which count on with the music; album link closes them and opens it; heading between Playlists and Starred
+SHR-047	checked	final-e2	Strip on the playlist and on the album while alice plays from it, with '· paused' when she pauses; a click opens the details
+SHR-048	checked	final-e2	Strip on the playlist and on the album while alice plays from it, with '· paused' when she pauses; a click opens the details
+SHR-066	checked	final-e2	Seen on the host once the only other person had gone: There's nobody to join right now, in full
+SHR-072	checked	final-e2	Two sessions: Not now shows red on the row; let in, the dialog closes and Now Playing says You're in alice's queue now; the line on both ends opens In your queue with Remove and Stop sharing, or Leave; removed: alice took you out of their queue. The toast with no dialog open wasn't seen
+SHR-073	checked	final-e2	Two sessions: Not now shows red on the row; let in, the dialog closes and Now Playing says You're in alice's queue now; the line on both ends opens In your queue with Remove and Stop sharing, or Leave; removed: alice took you out of their queue. The toast with no dialog open wasn't seen
+SHR-082	checked	final-e2	Two sessions: Not now shows red on the row; let in, the dialog closes and Now Playing says You're in alice's queue now; the line on both ends opens In your queue with Remove and Stop sharing, or Leave; removed: alice took you out of their queue. The toast with no dialog open wasn't seen
+SHR-083	checked	final-e2	Two sessions: Not now shows red on the row; let in, the dialog closes and Now Playing says You're in alice's queue now; the line on both ends opens In your queue with Remove and Stop sharing, or Leave; removed: alice took you out of their queue. The toast with no dialog open wasn't seen
+SHR-084	checked	final-e2	Two sessions: Not now shows red on the row; let in, the dialog closes and Now Playing says You're in alice's queue now; the line on both ends opens In your queue with Remove and Stop sharing, or Leave; removed: alice took you out of their queue. The toast with no dialog open wasn't seen
+SHR-085	checked	final-e2	Two sessions: Not now shows red on the row; let in, the dialog closes and Now Playing says You're in alice's queue now; the line on both ends opens In your queue with Remove and Stop sharing, or Leave; removed: alice took you out of their queue. The toast with no dialog open wasn't seen
+SHR-093	checked	final-e2	Two sessions: Not now shows red on the row; let in, the dialog closes and Now Playing says You're in alice's queue now; the line on both ends opens In your queue with Remove and Stop sharing, or Leave; removed: alice took you out of their queue. The toast with no dialog open wasn't seen
+SHR-087	checked	final-e2	Björn in alice's queue, by MPRIS: pause, play, next, seek, repeat, shuffle and volume there at once (under 0.3 s, so the direct line); left again: his own song back, paused, shuffle off
+SHR-090	checked	final-e2	Björn in alice's queue, by MPRIS: pause, play, next, seek, repeat, shuffle and volume there at once (under 0.3 s, so the direct line); left again: his own song back, paused, shuffle off
+SHR-116	checked	final-e2	Björn in alice's queue, by MPRIS: pause, play, next, seek, repeat, shuffle and volume there at once (under 0.3 s, so the direct line); left again: his own song back, paused, shuffle off
+SHR-117	checked	final-e2	Björn in alice's queue, by MPRIS: pause, play, next, seek, repeat, shuffle and volume there at once (under 0.3 s, so the direct line); left again: his own song back, paused, shuffle off
+SHR-118	checked	final-e2	Björn in alice's queue, by MPRIS: pause, play, next, seek, repeat, shuffle and volume there at once (under 0.3 s, so the direct line); left again: his own song back, paused, shuffle off
+SHR-139	checked	final-e2	Björn in alice's queue, by MPRIS: pause, play, next, seek, repeat, shuffle and volume there at once (under 0.3 s, so the direct line); left again: his own song back, paused, shuffle off
+SHR-077	checked	final-e2	alice's window closed with music on: a notification 0.6 s after Björn asks; gone 0.3 s after he cancels; Let in on it lets him in and opens no window; a request left waiting is notified when the window is minimised or closed
+SHR-078	checked	final-e2	alice's window closed with music on: a notification 0.6 s after Björn asks; gone 0.3 s after he cancels; Let in on it lets him in and opens no window; a request left waiting is notified when the window is minimised or closed
+SHR-079	checked	final-e2	alice's window closed with music on: a notification 0.6 s after Björn asks; gone 0.3 s after he cancels; Let in on it lets him in and opens no window; a request left waiting is notified when the window is minimised or closed
+SYN-186	checked	final-e2	alice's window closed with music on: a notification 0.6 s after Björn asks; gone 0.3 s after he cancels; Let in on it lets him in and opens no window; a request left waiting is notified when the window is minimised or closed
+SHR-005	checked	final-e2	alice's window closed with music on: a notification 0.6 s after Björn asks; gone 0.3 s after he cancels; Let in on it lets him in and opens no window; a request left waiting is notified when the window is minimised or closed
+SHR-023	checked	final-e2	Ctrl+Q while playing with Björn in the queue: he's told and out in 0.3 s, her entry off the list within 0.5 s, her other device has the song paused at the same second and plays on from there; no room list left
+SHR-178	checked	final-e2	Ctrl+Q while playing with Björn in the queue: he's told and out in 0.3 s, her entry off the list within 0.5 s, her other device has the song paused at the same second and plays on from there; no room list left
+SHR-108	checked	final-e2	Ctrl+Q while playing with Björn in the queue: he's told and out in 0.3 s, her entry off the list within 0.5 s, her other device has the song paused at the same second and plays on from there; no room list left
+CON-031	blocked	final-e2	Play on says 'Not signed in' under a device that is signed in: Björn's, with Let anyone play here on, seen from alice's. Android says nothing under a guest device. app connect/play_on.rs:369 goes by p.guest and never asks p.in_use
+SHR-069	blocked	final-e2	In Listen together, asking loses the keyboard: open it, Enter on the row (Asking…), then Enter doesn't cancel and Escape doesn't close it, until Tab. By mouse the same. Asking and Cancel by mouse work. app together/dialog.rs:162-195 builds the rows again, and the focus isn't put back
+SHR-002	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-007	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-008	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-010	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-011	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-012	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-014	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-015	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-017	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-022	checked	final-e2	The server's log and the list itself while a second device of alice's plays Long Haul: public list, computer, no song's list name, until = end + 60 s; five quick skips one write, a 30 s seek one, 30 s of playing none; each write rung, and reportPlayback after it; a second list goes at the next start's write, a deleted one is made again
+SHR-004	checked	final-e2	Björn's Home: pause and play there show in 1 s; polls every 30 s, and not at all 7 s after leaving Home; the server stopped, the row goes and comes back; another app (a now-playing scrobble by admin) shows in 0.6 s as test-setup with just Playing; alice never sees her own other device
+SHR-026	checked	final-e2	Björn's Home: pause and play there show in 1 s; polls every 30 s, and not at all 7 s after leaving Home; the server stopped, the row goes and comes back; another app (a now-playing scrobble by admin) shows in 0.6 s as test-setup with just Playing; alice never sees her own other device
+SHR-027	checked	final-e2	Björn's Home: pause and play there show in 1 s; polls every 30 s, and not at all 7 s after leaving Home; the server stopped, the row goes and comes back; another app (a now-playing scrobble by admin) shows in 0.6 s as test-setup with just Playing; alice never sees her own other device
+SHR-028	checked	final-e2	Björn's Home: pause and play there show in 1 s; polls every 30 s, and not at all 7 s after leaving Home; the server stopped, the row goes and comes back; another app (a now-playing scrobble by admin) shows in 0.6 s as test-setup with just Playing; alice never sees her own other device
+SHR-029	checked	final-e2	Björn's Home: pause and play there show in 1 s; polls every 30 s, and not at all 7 s after leaving Home; the server stopped, the row goes and comes back; another app (a now-playing scrobble by admin) shows in 0.6 s as test-setup with just Playing; alice never sees her own other device
+SHR-030	checked	final-e2	Björn's Home: pause and play there show in 1 s; polls every 30 s, and not at all 7 s after leaving Home; the server stopped, the row goes and comes back; another app (a now-playing scrobble by admin) shows in 0.6 s as test-setup with just Playing; alice never sees her own other device
+SHR-016	checked	final-e2	Song changed with the network cut: Björn sees the new one within 2 s of its return, nothing pressed
+SHR-042	checked	final-e2	Bars with animations off in the driver: still, at their heights, playing and paused. Movement not watched here
+SET-030	blocked	final-e2	A kid's Settings, Advanced on, has no 'One queue on all your devices'; Android hides it from the guest only (SettingsScreen.kt:192). See: add nd.py's kid, Settings, Advanced. app preferences/playback.rs near 46 leaves connect::fill out for a kid. A grown-up has it, the guest rightly not
+SET-006	checked	final-e2	Kid and guest added in Settings and switched to: Kid's account and Guest account after the host; the guest has only Sign out, no Downloads row, no Playback section with Advanced off, no Only on this device, lock, picture or one queue, and made no list on the server; the kid has no Kids and guests
+SET-008	checked	final-e2	Kid and guest added in Settings and switched to: Kid's account and Guest account after the host; the guest has only Sign out, no Downloads row, no Playback section with Advanced off, no Only on this device, lock, picture or one queue, and made no list on the server; the kid has no Kids and guests
+SET-024	checked	final-e2	Kid and guest added in Settings and switched to: Kid's account and Guest account after the host; the guest has only Sign out, no Downloads row, no Playback section with Advanced off, no Only on this device, lock, picture or one queue, and made no list on the server; the kid has no Kids and guests
+SET-048	checked	final-e2	Kid and guest added in Settings and switched to: Kid's account and Guest account after the host; the guest has only Sign out, no Downloads row, no Playback section with Advanced off, no Only on this device, lock, picture or one queue, and made no list on the server; the kid has no Kids and guests
+SET-105	checked	final-e2	Kid and guest added in Settings and switched to: Kid's account and Guest account after the host; the guest has only Sign out, no Downloads row, no Playback section with Advanced off, no Only on this device, lock, picture or one queue, and made no list on the server; the kid has no Kids and guests
+SET-091	checked	final-e2	alice switched to kid with music on: her entry stopped on the server in 0.1 s, the kid's Home up, Alt+Left goes nowhere of hers
+SHR-024	checked	final-e2	alice switched to kid with music on: her entry stopped on the server in 0.1 s, the kid's Home up, Alt+Left goes nowhere of hers
+SET-001	checked	final-e2	Björn, Advanced on: every part in the row's order; each row one switch with title, subtitle and state, toggled by a click on its text or Enter (Space does nothing: libadwaita's row). Off hides just what the row lists, On and off kept
+SET-002	checked	final-e2	Björn, Advanced on: every part in the row's order; each row one switch with title, subtitle and state, toggled by a click on its text or Enter (Space does nothing: libadwaita's row). Off hides just what the row lists, On and off kept
+SET-010	checked	final-e2	Björn, Advanced on: every part in the row's order; each row one switch with title, subtitle and state, toggled by a click on its text or Enter (Space does nothing: libadwaita's row). Off hides just what the row lists, On and off kept
+SHR-033	checked	final-e2	The kid's Home while alice and admin play what isn't approved: both named, dimmed, lock, Waiting for approval for the title, no cover, no corner cover; the artist only where the kid has them, in the card and the details
+SYN-178	blocked	final-e2	Downloads says 'Last synced 07:17', a clock time (app downloads/page.rs:318, clock()); the row and Android have a relative one, which ages while the page is open. Syncing…, the button and Sync now weren't driven here
+SYN-050	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-051	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-052	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-075	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-185	checked	final-e2	A kid's session: Morning Mix downloaded gives its approved songs only (2 of 30); approving one more on alice's list, its file came after 14 s, taken off, it went after 4 s; the page counts approved ones only and has no Other accounts
+SYN-013	blocked	final-e2	Download off and on again at once while a song's on its way leaves that song failed, 'No such file or directory (os error 2)', still so 45 s later (Sync now put it right): off deletes the .part, the old fetch goes on and its commit finds the song wanted again. nd.py fault slow 600 --match download, off, 1 s, on. engine downloads/run.rs keep()
+SYN-115	checked	final-e2	Two songs made to fail (500 and 404): '2 failed', both reasons, Retry fetched both; one that had failed came with the next full pass (Sync now)
+SYN-176	checked	final-e2	Two songs made to fail (500 and 404): '2 failed', both reasons, Retry fetched both; one that had failed came with the next full pass (Sync now)
+SYN-112	checked	final-e2	Metered: 142 songs waiting with the note; unmetered: starts at once; metered again mid-run: stops, nothing left as downloading; the switch off and on while metered starts and stops it
+SYN-113	checked	final-e2	Metered: 142 songs waiting with the note; unmetered: starts at once; metered again mid-run: stops, nothing left as downloading; the switch off and on while metered starts and stops it
+SYN-175	checked	final-e2	Metered: 142 songs waiting with the note; unmetered: starts at once; metered again mid-run: stops, nothing left as downloading; the switch off and on while metered starts and stops it
+SYN-033	checked	final-e2	Network cut, a playlist switched off on the Downloads page: only the song nothing else holds goes; with 135 queued, off drops them all without fetching
+SYN-095	checked	final-e2	Network cut, a playlist switched off on the Downloads page: only the song nothing else holds goes; with 135 queued, off drops them all without fetching
+SYN-183	checked	final-e2	Network cut, a playlist switched off on the Downloads page: only the song nothing else holds goes; with 135 queued, off drops them all without fetching
+SYN-118	checked	final-e2	A downloaded playlist played with no stream request at the server; one FLAC's sha256 is the server's file's
+SYN-090	checked	final-e2	A downloaded playlist played with no stream request at the server; one FLAC's sha256 is the server's file's
+SYN-177	checked	final-e2	Offline: renamed and a song taken out: 2 playlist edits waiting; back online both on the server in 0.2 s, before the getPlaylists of the pass
+SYN-147	checked	final-e2	Offline: renamed and a song taken out: 2 playlist edits waiting; back online both on the server in 0.2 s, before the getPlaylists of the pass
+SYN-068	checked	final-e2	Offline: renamed and a song taken out: 2 playlist edits waiting; back online both on the server in 0.2 s, before the getPlaylists of the pass
+SYN-025	checked	final-e2	Server's playlist changed from outside: added songs come in under 2 s; one listed twice is one file, and stays when one copy goes; one also in Morning Mix stays when it leaves
+SYN-023	checked	final-e2	Server's playlist changed from outside: added songs come in under 2 s; one listed twice is one file, and stays when one copy goes; one also in Morning Mix stays when it leaves
+SYN-128	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
+SYN-121	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
+SET-084	checked	final-e2	Restarted with no network: Home's playlists at once; a downloaded song plays, its timed lyrics and a cover for the desktop's controls there
+SYN-006	checked	final-e2	Only by test, run on main: core sync a_source_switched_off_during_its_fetch_stays_off
+SYN-007	checked	final-e2	Only by test, run: engine sync_store a_big_playlist_can_be_emptied
+SYN-008	checked	final-e2	Only by test, run: engine sync_store every_older_database_opens_with_everything_in_it, db migrations_run_once_and_in_order
+SYN-009	checked	final-e2	Nothing to migrate; test run: sync_store no_row_is_nobodys. In the driven database every source and claim had an owner
+SYN-002	checked	final-e2	In the driven app's database: playlist:, album:, starred:starred and stock: rows with one of each on; the unknown type by test, run: an_unknown_type_fails_and_keeps_what_it_has
+SYN-011	checked	final-e2	Only by test, run: engine sync_server sync_never_reads_a_kept_copy; the types are in ENGINE.md
+SYN-015	checked	final-e2	Only by test, run: core sync trust_rules, an_empty_playlist_can_be_switched_on, suffix_comparison_ignores_case_and_zero_size_is_unknown, a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SYN-017	checked	final-e2	Only by test, run: core sync trust_rules, an_empty_playlist_can_be_switched_on, suffix_comparison_ignores_case_and_zero_size_is_unknown, a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SYN-020	checked	final-e2	Only by test, run: core sync trust_rules, an_empty_playlist_can_be_switched_on, suffix_comparison_ignores_case_and_zero_size_is_unknown, a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SYN-021	checked	final-e2	Only by test, run: core sync trust_rules, an_empty_playlist_can_be_switched_on, suffix_comparison_ignores_case_and_zero_size_is_unknown, a_queued_row_with_a_stale_size_is_re_queued_with_the_servers
+SYN-026	checked	final-e2	By test, run: core sync unchanged_timestamp_skips_the_full_fetch, a_day_old_fetch_is_redone_even_with_the_same_timestamp, a_downloaded_playlists_picture_follows_the_listing. Not driven
+SYN-027	checked	final-e2	By test, run: core sync unchanged_timestamp_skips_the_full_fetch, a_day_old_fetch_is_redone_even_with_the_same_timestamp, a_downloaded_playlists_picture_follows_the_listing. Not driven
+SYN-032	checked	final-e2	By test, run: core sync unchanged_timestamp_skips_the_full_fetch, a_day_old_fetch_is_redone_even_with_the_same_timestamp, a_downloaded_playlists_picture_follows_the_listing. Not driven
+SYN-030	checked	final-e2	Only by test, run: core sync a_track_dropped_mid_re_download_loses_its_old_file_too, a_kept_file_takes_the_servers_new_cover_id_without_re_downloading
+SYN-031	checked	final-e2	Only by test, run: core sync a_track_dropped_mid_re_download_loses_its_old_file_too, a_kept_file_takes_the_servers_new_cover_id_without_re_downloading
+SYN-044	checked	final-e2	Only by test, run: core sync a_single_album_not_found_is_not_a_deletion, album_confirmed_gone_is_removed, disabled_sources_are_not_synced
+SYN-045	checked	final-e2	Only by test, run: core sync a_single_album_not_found_is_not_a_deletion, album_confirmed_gone_is_removed, disabled_sources_are_not_synced
+SYN-049	checked	final-e2	Only by test, run: core sync a_single_album_not_found_is_not_a_deletion, album_confirmed_gone_is_removed, disabled_sources_are_not_synced
+SYN-053	checked	final-e2	Only by test, run: core sync unreachable_kids_lists_change_nothing, an_un_approved_track_thats_playing_goes_once_its_finished, a_kids_built_in_playlist_holds_only_approved_songs
+SYN-054	checked	final-e2	Only by test, run: core sync unreachable_kids_lists_change_nothing, an_un_approved_track_thats_playing_goes_once_its_finished, a_kids_built_in_playlist_holds_only_approved_songs
+SYN-063	checked	final-e2	Only by test, run: core sync unreachable_kids_lists_change_nothing, an_un_approved_track_thats_playing_goes_once_its_finished, a_kids_built_in_playlist_holds_only_approved_songs
+SYN-056	checked	final-e2	By test, run: core sync loved_list_really_emptied..., an_empty_built_in_playlist_deletes_nothing_however_often_its_empty, a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads, a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it. Not driven
+SYN-060	checked	final-e2	By test, run: core sync loved_list_really_emptied..., an_empty_built_in_playlist_deletes_nothing_however_often_its_empty, a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads, a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it. Not driven
+SYN-061	checked	final-e2	By test, run: core sync loved_list_really_emptied..., an_empty_built_in_playlist_deletes_nothing_however_often_its_empty, a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads, a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it. Not driven
+SYN-062	checked	final-e2	By test, run: core sync loved_list_really_emptied..., an_empty_built_in_playlist_deletes_nothing_however_often_its_empty, a_built_in_playlist_that_cant_be_worked_out_keeps_its_downloads, a_song_that_leaves_a_built_in_playlist_stays_while_something_else_claims_it. Not driven
+SYN-059	checked	final-e2	Hot downloaded, another song played 9 times: it came with the next pass. One leaving Hot only by test, run: a_built_in_playlists_songs_come_and_go_with_it
+SYN-057	checked	final-e2	Loved downloaded, one song loved and one unloved from outside: the first came in 2 s, the second's file went at once
+SYN-073	checked	final-e2	Loved downloaded, one song loved and one unloved from outside: the first came in 2 s, the second's file went at once
+SYN-036	checked	final-e2	A song deleted from the server's library went with Sync now. If a downloaded album had it, Navidrome goes on counting it, so the album 'couldn't be checked' and keeps it: Android's rule too (AppSyncAdapters.kt:50, read)
+SYN-028	checked	final-e2	Sync now with nothing changed: getPlaylist and getAlbum for the downloaded ones in the server's log
+SYN-084	checked	final-e2	One playlist answered with 500: 1 playlist or album couldn't be checked; nothing was removed, no file gone; put right by itself within a minute; with half a listing, 4
+SYN-179	checked	final-e2	One playlist answered with 500: 1 playlist or album couldn't be checked; nothing was removed, no file gone; put right by itself within a minute; with half a listing, 4
+SYN-085	checked	final-e2	Half a reply to getPlaylists: not left on Syncing…, files as they were
+SYN-074	checked	final-e2	A song taken from the library and scanned: alice's app asked for its lists again within 4 s, nothing pressed
+SYN-080	checked	final-e2	F5 in Library: it loads again, and a pass follows in the server's log
+SYN-100	checked	final-e2	Only by test, run: core downloads a_416_on_a_resume_restarts_and_other_errors_fail, the_message_is_read_from_either_envelope, engine what_isnt_the_song_is_never_kept
+SYN-122	checked	final-e2	Only by test, run: core cover_id a_stamp_comes_off, they_mean_what_android_takes_them_for
+SYN-123	checked	final-e2	Only by test, run: core cover_id a_stamp_comes_off, they_mean_what_android_takes_them_for
+SYN-124	checked	final-e2	Only by test, run: core cover_id a_stamp_comes_off, they_mean_what_android_takes_them_for
+SYN-125	checked	final-e2	Only by test, run: engine downloads folders an_unstamped_cover_is_looked_at_again_after_a_month, a_songs_files_go_and_nobody_elses, core no_two_ids_share_a_file
+SYN-117	checked	final-e2	Only by test, run: engine downloads folders an_unstamped_cover_is_looked_at_again_after_a_month, a_songs_files_go_and_nobody_elses, core no_two_ids_share_a_file
+SYN-066	checked	final-e2	Only by test, run: core sync someone_signed_out_still_has_their_claims, one_person_letting_go_of_a_song_keeps_it_for_the_other
+SYN-088	checked	final-e2	Only by test, run: engine without_a_keyring_everybodys_synced_after_a_restart, accounts a_locked_keyring_signs_nobody_out
+SYN-137	checked	final-e2	Only by test, run: core sync undo_add_of_a_song_no_longer_there_removes_nothing, remove_of_a_song_already_gone_is_dropped, move_applies_only_to_the_list_the_user_saw; engine editor a_no_drops_it_and_a_wrong_password_doesnt
+SYN-141	checked	final-e2	Only by test, run: core sync undo_add_of_a_song_no_longer_there_removes_nothing, remove_of_a_song_already_gone_is_dropped, move_applies_only_to_the_list_the_user_saw; engine editor a_no_drops_it_and_a_wrong_password_doesnt
+SYN-145	checked	final-e2	Only by test, run: core sync undo_add_of_a_song_no_longer_there_removes_nothing, remove_of_a_song_already_gone_is_dropped, move_applies_only_to_the_list_the_user_saw; engine editor a_no_drops_it_and_a_wrong_password_doesnt
+SYN-157	checked	final-e2	Only by test, run: core sync undo_add_of_a_song_no_longer_there_removes_nothing, remove_of_a_song_already_gone_is_dropped, move_applies_only_to_the_list_the_user_saw; engine editor a_no_drops_it_and_a_wrong_password_doesnt
+SYN-161	checked	final-e2	142 songs on their way with 58 there: the bar began near 0 and only went forward over 4 s, title and artist above it; no bar once done
+SYN-162	checked	final-e2	142 songs on their way with 58 there: the bar began near 0 and only went forward over 4 s, title and artist above it; no bar once done
+SYN-163	checked	final-e2	142 songs on their way with 58 there: the bar began near 0 and only went forward over 4 s, title and artist above it; no bar once done
+SYN-174	checked	final-e2	142 songs on their way with 58 there: the bar began near 0 and only went forward over 4 s, title and artist above it; no bar once done
+SYN-164	checked	final-e2	Only by test, run: core downloads failed_and_removed_leave_the_batch, a_new_batch_starts_afresh, with_no_sizes_its_songs_that_count
+SYN-165	checked	final-e2	Only by test, run: core downloads failed_and_removed_leave_the_batch, a_new_batch_starts_afresh, with_no_sizes_its_songs_that_count
+SYN-166	checked	final-e2	Only by test, run: core downloads failed_and_removed_leave_the_batch, a_new_batch_starts_afresh, with_no_sizes_its_songs_that_count
+SYN-168	checked	final-e2	Twice Over, all of whose songs others brought, is under the Downloaded filter with its Download off
+SYN-172	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files add up to, free space, Everything is downloaded, Nothing yet, and a playlist, album and Hot by name with kind, count and size
+SYN-173	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files add up to, free space, Everything is downloaded, Nothing yet, and a playlist, album and Hot by name with kind, count and size
+SYN-180	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files add up to, free space, Everything is downloaded, Nothing yet, and a playlist, album and Hot by name with kind, count and size
+SYN-181	checked	final-e2	Downloads driven: 57 songs · 31 MB is what the files add up to, free space, Everything is downloaded, Nothing yet, and a playlist, album and Hot by name with kind, count and size
+SYN-091	checked	final-e2	200 songs with a slow server: one file at a time, and the count and bar go with it; the window stayed usable
+SYN-111	checked	final-e2	200 songs with a slow server: one file at a time, and the count and bar go with it; the window stayed usable
+SYN-103	checked	final-e2	Killed in the middle of a batch: started again it finished, all 200 files their right size, no .part left. A power cut can't be tried here
+SYN-043	checked	final-e2	Emptied a downloaded playlist on the server: its files went in 3.6 s, Download stayed on, and refilling it brought them back
+SYN-076	checked	final-e2	With the event stream answering 503, a song added from outside was found and downloaded after 6 s by the listing
+SYN-148	checked	final-e2	Björn made a playlist in the app: private on the server and first in Library. Server down: "Couldn't create the playlist (needs the server)", nothing made or queued afterwards
+SYN-150	checked	final-e2	Björn saved a copy of alice's shared Morning Mix: a private one of the same name with the 30 songs in order
+SYN-077	checked	final-e2	Server refusing, a playlist renamed in the app (one pending edit), server back with nothing touched: the new name was on the server after 11 s
+SYN-089	checked	final-e2	Server down: a playlist never opened on this computer opened with its 10 songs and header
+SYN-119	checked	final-e2	Server down, half-downloaded playlist played: only its downloaded songs, no waits (same run as SYN-117/118)
+SET-102	checked	final-e2	Five quick edits from outside to a downloaded playlist: all five in, by three full fetches (one per burst of a second), not five
+SET-011	checked	final-e2	Colour picker by arrow keys: name on the right, ring and app follow at once; the same person's other device followed within a second
+SET-003	checked	final-e2	Cog at the side bar's foot and Ctrl+comma open Settings; the main menu has Settings too
+SET-007	checked	final-e2	No keyring in the session: the account card warns that the login is stored without encryption
+SET-009	checked	final-e2	Advanced turned on by keyboard: rows come in above, the switch stays in view and focused
+SET-026	checked	final-e2	"Uses your music's ReplayGain tags. About 21 % of your library is tagged. It turns on by itself once most of it is."
+SET-106	checked	final-e2	Kid's Settings with Advanced on, read row by row: none of the grown-ups' rows, the others there; the missing One queue row is SET-030
+SET-004	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-034	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-035	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-109	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-111	checked	final-e2	Walked all of Settings and the first start: no such row, dot or question, as our column says
+SET-095	checked	final-e2	seidr --play "long haul" started the playlist in the running app
+SET-126	checked	final-e2	Log page: version, build, desktop, GTK/libadwaita/GStreamer, "not a Flatpak" and the server's lines come before the log
+SHR-013	checked	final-e2	A guest's account that had played nothing had no Seiðr: Listening list on the server
+CON-032	checked	final-e2	In alice's queue Ctrl+D opened "Listening with alice" with Leave, not Play on
+CON-029	checked	final-e2	Music on the laptop: Play on button there and accented, "Playing on laptop" under the buttons opens the picker
+CON-030	checked	final-e2	Music on the laptop: Play on button there and accented, "Playing on laptop" under the buttons opens the picker
+CON-158	checked	final-e2	Music on another device: the visualiser button is there and disabled. What it was blocked for is built
+CON-085	checked	final-e2	A visitor's page: "alice is playing from laptop", Disconnect, no ⋮ and no way to a library
+CON-099	checked	final-e2	Signed-out screen and the picker: Ready to play, the device's name and "Open Seiðr on another device…"
+CON-098	checked	final-e2	Signed-out screen and the picker: Ready to play, the device's name and "Open Seiðr on another device…"
+CON-006	checked	final-e2	TXT records read with my own listener on the drive's network: id, n, k, a, and u/g only when somebody uses it / guests may play
+CON-119	checked	final-e2	Music on the laptop, another playlist started here: "Where should it play?" with Play here and Play on laptop; not asked again in that stay
+CON-040	checked	final-e2	Paused in the middle of a song, then Play on: it's there at the same 8.442 s, paused; a playing one played
+CON-034	checked	final-e2	Play on closes by itself once the other device plays; the row says Connected and is chosen
+CON-048	checked	final-e2	Music sent to another device: MPRIS play, pause, next and a click in the queue all act there, and both queues show the same songs
+CON-050	checked	final-e2	Position read each second while elsewhere: goes on by 1.00 s each time between reports
+CON-052	checked	final-e2	Volume set to half here: the other's level is 10 of 20; set to 0.8 there: 16 of 20 here
+CON-054	checked	final-e2	Shuffle pressed three times 0.15 s apart: on, off, on, and it never bounced; the other device ended on
+CON-056	checked	final-e2	Other device killed with the window open: "Lost connection to laptop" after 7.6 s and the queue here, paused; frozen for 25 s with the window minimised: still attached afterwards
+CON-058	checked	final-e2	With the line gone: pause was kept and done when it came back, a volume change was dropped
+CON-060	checked	final-e2	Disconnect on the receiving screen: the music stops, the sender shows "laptop disconnected" and has its queue, paused
+CON-084	checked	final-e2	Disconnect on the receiving screen: the music stops, the sender shows "laptop disconnected" and has its queue, paused
+CON-081	checked	final-e2	Brought back to This device: the other was quiet at once and on its idle screen within 2 s, the song went on here from the same place
+CON-074	checked	final-e2	Phone-like sender: moves, removes and seeks out of range changed nothing, add at 99 went to the end, and every op was acknowledged in order
+CON-051	checked	final-e2	Phone-like sender with two entries of one key: both in the queue, and playing one works
+CON-075	checked	final-e2	Phone-like sender pressed Previous 23 s into a song: started again from 0, still the same song
+CON-076	checked	final-e2	Read what comes back: state after each change and about every 5 s, the queue only when it had changed
+CON-086	checked	final-e2	hue:140.0 and green sent: the queue page is green; Now Playing goes by the cover and is grey without one, as on Android
+CON-088	checked	final-e2	While playing for somebody, seidr --play changed nothing
+CON-089	checked	final-e2	Björn's Home listed alice with the song a visitor's phone plays here
+CON-093	checked	final-e2	Connected with nothing said: closed after 5.0 s
+CON-082	checked	final-e2	After Disconnect: Who's listening with this computer's accounts, nothing of the visitor's
+CON-057	checked	final-e2	A line quiet for 13.2 s, then Pause pressed: done on the other device at once, still attached (installed Flatpak as sender)
+CON-035	checked	final-e2	Installed Flatpak, picked a device whose app I'd frozen: after 13 s "Couldn't reach laptop. Is Seiðr open on it?" under its row, picking again cleared it, and with the dialog closed the same came as a toast; the music here went on
+CON-041	checked	final-e2	While one device was Connecting…, a click on another did nothing
+CON-036	checked	final-e2	Björn's Play on with nobody near: "Looking for devices. Open Seiðr on another device on the same network: one signed in as you, or one that isn't signed in."
+CON-042	checked	final-e2	Straight from one device to another: the first quiet at once, the second on 0.1 s later at the same place, nothing played here
+CON-095	checked	final-e2	Installed Flatpak: the Inhibit portal is asked not to suspend ("Playing music") when music starts and let go of on pause, read on the session bus; for a visitor it's the same code by the player's state, not seen
+CON-063	checked	final-e2	Private listening switched on while another device plays: gone from Björn's Home after 0.5 s; off: back after 0.5 s
+CON-157	checked	final-e2	Sleep timer at End of this song with the music elsewhere: it paused 0.4 s into the next song
+CON-064	checked	final-e2	Björn asked to join music playing on a visited device: asked about on the sender, Let in there let them in after 0.4 s
+CON-065	checked	final-e2	Moved the music with Björn in the queue: they stayed in, and their pause worked on the new device at once
+CON-025	checked	final-e2	Joined on the same network: the log says a direct line for the shared queue opened, and closed on leaving
+CON-062	checked	final-e2	Björn's music on another device, then joining alice's queue: that device stopped and went to its idle screen; after leaving, their own queue was here, paused
+CON-120	checked	final-e2	Two pretend Cast devices in the drive (a Chromecast, a Nest Mini): both in the installed Flatpak's Play on by name, the TV with a TV icon, the other with a speaker's; group by core test only
+CON-121	checked	final-e2	Two pretend Cast devices in the drive (a Chromecast, a Nest Mini): both in the installed Flatpak's Play on by name, the TV with a TV icon, the other with a speaker's; group by core test only
+CON-123	checked	final-e2	Speaker set to refuse: "Couldn't reach Living room TV." under its row, and what was playing here went on
+CON-125	checked	final-e2	Line cut while casting: still attached and playing 4 s later. Taken by another app: "Living room TV is playing something else now." and the queue here, paused at 22.7 s
+CON-127	checked	final-e2	Mid-song to the speaker: it went on from 19 s with the queue, and coming back carried on from its place, paused if it was
+CON-128	checked	final-e2	The speaker holds the playing song and the next two each time I looked; Shuffle here changed the next two on it and the song went on
+CON-142	checked	final-e2	The speaker holds the playing song and the next two each time I looked; Shuffle here changed the next two on it and the song went on
+CON-129	checked	final-e2	Relay: songs and covers fetched with 206 and 200; server refusing: 502 and playback went on with what it held. Types and downloaded files by engine tests
+CON-149	checked	final-e2	Relay: songs and covers fetched with 206 and 200; server refusing: 502 and playback went on with what it held. Types and downloaded files by engine tests
+CON-150	checked	final-e2	Relay: songs and covers fetched with 206 and 200; server refusing: 502 and playback went on with what it held. Types and downloaded files by engine tests
+CON-130	checked	final-e2	Next while casting: the new song plays there 1.2 s later, from what it held
+CON-131	checked	final-e2	Pause, play and next pressed on the speaker itself: here at once. Within 2.5 s of a press here they're not taken in, and no later word corrects it (Android's CastPlayer.kt:174 is the same)
+CON-134	checked	final-e2	Two songs it can't play in a row: passed over, one toast "Living room TV couldn't play Morgon över sjön."; stopping after five by engine test
+CON-136	checked	final-e2	Song taken out of the queue while casting: gone here, the playing one went on, the next two topped up; taking out the playing one by engine test
+CON-137	checked	final-e2	Volume 0.5 set from here is 0.50 on the speaker; 0.8 set there moves the slider here to 16 of 20
+CON-140	checked	final-e2	Björn's Listening now, details of alice: "laptop, playing through Living room TV"
+CON-007	blocked	final-e2	Quitting (Ctrl+Q, closing the window; debug build and installed Flatpak) sends no mDNS goodbye, heard with my own listener, so the device stays in others' Play on: still there 3 min later. The row's own test: quit, and the entry goes at once. Near's drop is never reached: crates/app/src/backend.rs:85 stop() and crates/engine/src/engine.rs:309 don't call near.withdraw(). The rest holds: a, u and g=1 follow sign-in, the picker and the setting; a new login's key: goodbye, then a new advert; the '(2)' name stays listed
+CON-009	checked	final-e2	A device signing in: its row in an open Play on changed from "Not signed in" to mine after 1.1 s; one started again was there at once
+CON-003	checked	final-e2	Play on: computers, a TV and a speaker each with their own symbolic icon, read in the picture; an unknown kind as a phone by core test
+CON-033	checked	final-e2	Music on a device whose app I froze for 25 s: still listed, Connected
+SYN-003	checked	final-e2	alice and Björn on one computer, both with downloads: 126 claims, 92 files, one for a shared song; the Downloads page has Björn's own total under Other accounts
+SYN-184	checked	final-e2	alice and Björn on one computer, both with downloads: 126 claims, 92 files, one for a shared song; the Downloads page has Björn's own total under Other accounts
+SYN-070	checked	final-e2	Window minimised, a downloaded playlist changed on the server: not before, and 0.4 s after the window came back it was in
+SYN-071	checked	final-e2	Opening the downloaded Morning Mix ran a pass that fetched it whole though nothing had changed (log)
+SYN-078	checked	final-e2	A playlist of alice's changed while Björn was in use: caught up 0.6 s after switching to alice
+SYN-086	checked	final-e2	Signed out of alice with 100 songs on their way: not one more download request, the claims and files gone, Björn's 25 left
+SYN-096	checked	final-e2	Download switched off while a song came: 97 songs before and after, files equal to claims, no part file left
+SYN-106	checked	final-e2	Downloads page says 133.5 GB free; the disk has 133.5 GiB available
+SYN-110	checked	final-e2	Closed the window with 93 songs to go: they came at the same speed, all 200 landed, then the app ended by itself
+SYN-120	checked	final-e2	Album downloaded: its al- cover saved beside the songs
+SYN-126	checked	final-e2	That album's download removed: its cover stayed until the next pass, and went 0.4 s after Sync now
+SYN-127	checked	final-e2	A saved cover cut to 0 bytes, Sync now: whole again after 0.6 s; no .tmp left
+SYN-129	checked	final-e2	Installed Flatpak, server answering 500 to lyrics, 200 songs downloaded: two lyrics requests in all, for the first song
+SYN-153	checked	final-e2	Installed Flatpak: a shared playlist renamed; Björn's open Library had the new name after 0.4 s
+SYN-182	checked	final-e2	Downloads page, clicked Björn's Party in Downloaded: its page opened
+SYN-092	checked	final-e2	Three playlists' Download switched on one after another while the first still came: all 20 songs landed, nothing left queued; the last-moment case by reading downloads/run.rs only
+SYN-094	checked	final-e2	Björn's 21 songs still queued, then switched to the guest: they went on coming, as Björn in the server's log, and all landed
+SYN-083	checked	final-e2	Engine test only (everybody synced after a restart); the 45 minutes not waited out
+SYN-114	checked	final-e2	Server refusing for 12 s with 140 songs to go: back to queued, and all 200 landed 26 s after it answered again
+SYN-167	checked	final-e2	Songs only Björn has downloaded are marked downloaded for alice; alice's own Download is off and their Downloads page says 0 songs
+SYN-149	checked	final-e2	Installed Flatpak: Share playlist off: gone from Björn's open Library at once; on: back at once
+SYN-171	checked	final-e2	Reached from Settings and from the strip; Back leads out again; Queue, Settings, Downloaded and Other accounts in order
+SYN-072	checked	final-e2	Songs added from outside to a downloaded playlist came by themselves, five quick ones by a pass per second at most (as SET-102)
+SYN-069	checked	final-e2	Everything in this run came by itself; Sync now was only pressed to test it
+SYN-004	checked	final-e2	Queued, downloading, done and failed all seen in the table and on the page; the old file kept during a new download by engine test
+SYN-130	checked	final-e2	By reading companions.rs and engine test only: whoever's in use, and nothing another account needs is deleted
+SYN-107	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SYN-081	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SYN-170	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SYN-187	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SYN-188	checked	final-e2	No such prompt, notification or hold anywhere in this run, as our column says
+SHR-174	checked	final-e2	Installed Flatpak playing, on alice's other computer Play on, This device: it went on there from 21.3 s and the first one now follows it
+SHR-173	checked	final-e2	"Where should it play?" as CON-119; Play here chosen three times, and nothing asked again after choosing the other device
+SHR-175	checked	final-e2	alice's queue Dimma here, the other device's Källan taken over: "Play this device's last queue" gave Dimma back, pressing again Källan
+SHR-176	checked	final-e2	Pause and Play pressed on the device that follows: done on the one that plays before I could look (0.03 s steps)
+SHR-163	checked	final-e2	Killed and started three times: one own-queue list per device, holding hold or ask as the row says; read from the server
+SHR-162	checked	final-e2	Killed and started three times: one own-queue list per device, holding hold or ask as the row says; read from the server
+SHR-182	checked	final-e2	Björn in alice's queue, the music taken over by alice's other device: Björn came along, and their pause stopped it on both
+SHR-185	checked	final-e2	Björn in alice's queue, the music taken over by alice's other device: Björn came along, and their pause stopped it on both
+SHR-070	checked	final-e2	While hosting Björn, alice asked to join the kid from Listening now's details (device named there): Björn was told "alice stopped sharing their queue" within 0.5 s; let in, the dialog went and Now Playing was on top
+SHR-055	checked	final-e2	While hosting Björn, alice asked to join the kid from Listening now's details (device named there): Björn was told "alice stopped sharing their queue" within 0.5 s; let in, the dialog went and Now Playing was on top
+SHR-053	checked	final-e2	While hosting Björn, alice asked to join the kid from Listening now's details (device named there): Björn was told "alice stopped sharing their queue" within 0.5 s; let in, the dialog went and Now Playing was on top
+SHR-114	checked	final-e2	In the kid's queue alice played Everything: the host's queue starts with that song, and the kid's old one is gone; the limit of 200 by core test
+SHR-089	checked	final-e2	In the kid's queue, music sent here from alice's other device: this one played that and had left the kid's queue, which went on
+SHR-031	checked	final-e2	alice paused: the kid's card moved in front at once; playing again: back in front after 1 s
+SHR-049	checked	final-e2	alice playing from a shared playlist: their picture is on that row on Björn's page, and gone from it when the song changed; the strip above names the new song
+SHR-046	checked	final-e2	Björn and the kid in alice's queue: admin's Home says "alice +2" with three pictures; Now Playing says "Listening with Björn and kid", Björn's own picture in the dialog
+SHR-056	checked	final-e2	Björn and the kid in alice's queue: admin's Home says "alice +2" with three pictures; Now Playing says "Listening with Björn and kid", Björn's own picture in the dialog
+SHR-064	checked	final-e2	Björn and the kid in alice's queue: admin's Home says "alice +2" with three pictures; Now Playing says "Listening with Björn and kid", Björn's own picture in the dialog
+SHR-035	checked	final-e2	People button beside Listening now while somebody near can be joined
+SHR-106	checked	final-e2	Server refusing: pause and play from the guest worked by the direct line within 0.02 s; with /api/events answering 503 a skip got there as fast
+SHR-107	checked	final-e2	Server refusing: pause and play from the guest worked by the direct line within 0.02 s; with /api/events answering 503 a skip got there as fast
+SHR-110	checked	final-e2	alice's public queue list deleted by hand while sharing: Björn stayed in and a new list was there at the next writes
+SHR-122	checked	final-e2	Server away, Björn added a song not downloaded on alice's computer: "alice's computer is offline, so only songs downloaded on it can play", and it wasn't added
+SHR-018	checked	final-e2	Private listening on, next song: getNowPlaying empty; off, next song: alice listed with it
+SHR-074	checked	final-e2	Server away, Ask to join: "Couldn't reach the server" at once, under the row and as a toast
+SHR-001	checked	final-e2	No Seidr: list in Home, Library or a search for Seidr, with four accounts' lists on the server
+SHR-138	checked	final-e2	Music sent from the installed Flatpak to a visited device: the request was asked about on the sender and let in there
+SHR-188	checked	final-e2	At the picker: MPRIS stopped and nothing of alice's queue shown, while their other device played
+SHR-009	checked	final-e2	Stream hanging: MPRIS says Playing at 0.0 s and the list on the server says play
+SHR-179	checked	final-e2	Another account chosen on one computer: that person's own queue there, alice's back on returning, nothing mixed
+SHR-097	checked	final-e2	A sender with open:true, as Home Assistant's, on a computer at the picker: Björn asked to join and was in after 0.9 s, nobody was asked; it's no one's own queue
+CON-091	checked	final-e2	A sender with open:true, as Home Assistant's, on a computer at the picker: Björn asked to join and was in after 0.9 s, nobody was asked; it's no one's own queue
+SHR-180	checked	final-e2	A sender with open:true, as Home Assistant's, on a computer at the picker: Björn asked to join and was in after 0.9 s, nobody was asked; it's no one's own queue
+SHR-184	checked	final-e2	Following: volume set to 0.4 here is 0.4 on the device that plays, from 0.8
+SHR-096	checked	final-e2	One long song playing with another device following, 64 s: one write by alice's devices, with no ring
+SHR-177	checked	final-e2	One long song playing with another device following, 64 s: one write by alice's devices, with no ring
+SHR-105	checked	final-e2	One long song playing with another device following, 64 s: one write by alice's devices, with no ring
+SET-028	checked	final-e2	Keep the screen on, traced on the Wayland socket: an idle inhibitor is made when Now Playing is open and music plays, and goes on pause and on closing it. In the Flatpak it isn't a portal call but the same protocol
+SET-083	checked	final-e2	Installed Flatpak started a second time: that one ended at once and there's one window
+SET-121	checked	final-e2	Settings and About: 0.1.0 and build 732865c6760d, the same as flatpak info's commit
+SET-047	checked	final-e2	Installed Flatpak, both switched off: the three Seidr: Kids and three Bad: lists are in the Library; on: gone again
+SET-055	checked	final-e2	Installed Flatpak, both switched off: the three Seidr: Kids and three Bad: lists are in the Library; on: gone again
+SET-014	checked	final-e2	Only on this device turned on in the Flatpak: kept; the colour side as SET-011/012
+SET-032	checked	final-e2	Network marked metered with Save data on: songs not downloaded are asked for as mp3, 320; unmetered: raw, by range
+SET-038	checked	final-e2	Metered in the middle: "11 songs waiting" and why; unmetered again: all in after 0.6 s
+SET-037	checked	final-e2	Downloads and storage opens Downloads; the guest has no such row
+SET-012	blocked	final-e2	With System (the default) chosen, 360 px and 200 % text: "System (accent colour)" beside Colour neither wraps nor shortens, so all of Settings is 480 px wide in a 360 px window: Close, Sign out and every switch are cut off (from 150 % the Close button is). Red chosen: it fits. The picker itself works: arrows, ring, tick, name, both devices
+SET-013	checked	final-e2	Installed Flatpak, System chosen: the desktop's accent changed to green, then purple, and the app's colours followed within a second
+SET-015	checked	final-e2	Light and dark follow GNOME's, as decided; seen in both
+SET-014	checked	final-e2	Only on this device on, Pink chosen in the Flatpak: alice's other device stayed Red; switched off: back to Red
+SET-042	checked	final-e2	My own TLS server that wants a certificate: signing in to it offered "Your server asks for a certificate" once; Not now, and trying again didn't offer it again
+SET-043	checked	final-e2	Broken seidr-cert link: "That certificate link didn't work…"; a good one: "Use this certificate?" naming E2 client, Cancel focused; Use it, and signing in worked. Neither link nor password in the log
+SET-039	checked	final-e2	The certificate's name is on the row and the server that wants it answers
+SET-040	checked	final-e2	Import through the file portal: a wrong password left the dialog open, the right one said "Using the certificate for E2 client."
+SET-127	checked	final-e2	Copy: 7,900 characters with no user, server, host, device id or home folder; the file on disk has none either. The rules line by line by core tests
+SET-123	checked	final-e2	Share a log at 360 px: explanation, Save, Copy, then the text; Copy gave the same beginning as the page
+SET-119	checked	final-e2	Licences at 360 px: Seiðr, GTK, GStreamer, projectM and the crates; the LGPL opens under its name, paragraphs wrap to the window. Waiting only for the public address
+SET-120	checked	final-e2	Licences at 360 px: Seiðr, GTK, GStreamer, projectM and the crates; the LGPL opens under its name, paragraphs wrap to the window. Waiting only for the public address
+SET-017	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-018	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-019	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-020	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-021	checked	final-e2	Advanced on: Track info and presets opens its page with the three switches and the two lists, both still empty with what they're for; no presets here to play, so their effect in the visualiser wasn't seen
+SET-045	checked	final-e2	PIN set (asked twice), app restarted: it asked for it before anything of alice's showed, and let in with the right one
+CON-001	checked	final-e2	Restart in the driver: the advert carries the same id before and after, and a device doesn't list itself
+CON-004	checked	final-e2	Driver: one port, answers on 127.0.0.1 and ::1
+CON-011	checked	final-e2	Engine and core tests only: who_may_play_here and the discovery rules pass
+CON-013	checked	final-e2	Core and engine tests only (order of addresses); a dead first address not tried
+CON-015	checked	final-e2	Core vectors for the keys and handshakes pass; driver: two devices of alice's found each other, and the pairing showed the same six digits on both
+CON-021	checked	final-e2	Core vectors for the keys and handshakes pass; driver: two devices of alice's found each other, and the pairing showed the same six digits on both
+CON-022	checked	final-e2	Core vectors for the keys and handshakes pass; driver: two devices of alice's found each other, and the pairing showed the same six digits on both
+CON-018	checked	final-e2	Engine test only: it_has_the_same_key_after_a_restart_keyring_or_not
+CON-026	checked	final-e2	Core Hello tests pass; read: below 5 refused in connect/away.rs:484, below 3 no kid's login in connect/mod.rs:972. No old peer to try
+CON-027	checked	final-e2	Core vectors and fuzz only
+CON-038	checked	final-e2	Engine test only: each_device_is_listed_once
+CON-070	checked	final-e2	Engine test only: what_a_kid_sends_isnt_filtered_again
+CON-077	checked	final-e2	Engine tests only: two lines to one visit, and its_queue_ends_and_then_so_does_it; the five minutes not waited out in the app
+CON-080	checked	final-e2	Engine tests only: two lines to one visit, and its_queue_ends_and_then_so_does_it; the five minutes not waited out in the app
+CON-161	checked	final-e2	Engine tests only: two lines to one visit, and its_queue_ends_and_then_so_does_it; the five minutes not waited out in the app
+CON-083	checked	final-e2	Driver: killed while playing for a visitor, it starts signed out with no queue and no play waiting
+CON-100	checked	final-e2	Driver: 360x600, 700x720 and 1280x500, Log in never cut off; side by side when wide
+CON-101	checked	final-e2	Driver: Enter at the start opens nothing; Tab goes to Log in and Enter opens it
+CON-102	checked	final-e2	Driver: Log in slides over, Escape and Back return to the idle screen with Log in focused; from the picker's Add account it opens straight on it
+CON-106	checked	final-e2	Driver, two devices: Pairing code with the same six digits on both, Escape doesn't close it, and it goes at once when the sender cancels
+CON-113	checked	final-e2	Read only: connect/mod.rs:972 refuses a limited login below version 3 before SignIn; no old peer to try
+CON-118	checked	final-e2	Engine test only: address, name and blank kidOf
+CON-122	checked	final-e2	Core wire vectors and the engine's pretend receiver over TLS; the pretend Cast speakers also played in the driver. No real one, and no silent line
+CON-124	checked	final-e2	Core wire vectors and the engine's pretend receiver over TLS; the pretend Cast speakers also played in the driver. No real one, and no silent line
+CON-132	checked	final-e2	Driver on a pretend speaker: Repeat all shown and LoopStatus Playlist; repeat one by engine test each_round_of_one_song_is_a_play
+CON-133	checked	final-e2	Engine tests only: songs_go_by_and_each_playing_counts, what_it_cant_play_is_passed_over_but_not_for_ever
+CON-135	checked	final-e2	Engine tests only: songs_go_by_and_each_playing_counts, what_it_cant_play_is_passed_over_but_not_for_ever
+CON-143	checked	final-e2	Engine tests only: share_tests::casting, all pass
+CON-151	checked	final-e2	Core and engine tests only: byte ranges, long and broken heads, the_relay_gives_only_whats_in_the_queue
+CON-152	checked	final-e2	Core and engine tests only: byte ranges, long and broken heads, the_relay_gives_only_whats_in_the_queue
+CON-160	checked	final-e2	Shared log read after both devices had found each other: no device or person's name in it
+CON-162	checked	final-e2	Engine tests only: sent_to_a_third_it_answers_and_is_shown_by_both, on_a_speaker_the_device_that_sent_it_still_answers
+SHR-021	checked	final-e2	Core tests only: whats_told_of_an_output_is_its_kind; no real headphones or Bluetooth here
+SHR-080	checked	final-e2	Engine test only: only_whoever_asks_for_this_queue_is_asked_about
+SHR-094	checked	final-e2	Read and core rule tests only: 8 min and 60 min in core share/rules.rs:20-22; not waited out
+SHR-095	checked	final-e2	Read and core rule tests only: 8 min and 60 min in core share/rules.rs:20-22; not waited out
+SHR-100	checked	final-e2	Core vectors and engine share_tests only
+SHR-101	checked	final-e2	Core vectors and engine share_tests only
+SHR-103	checked	final-e2	Core vectors and engine share_tests only
+SHR-111	checked	final-e2	Engine tests only: they_come_along_when_it_moves, a_play_counts_for_everyone_once; a real sleep not tried
+SHR-125	checked	final-e2	Engine tests only: they_come_along_when_it_moves, a_play_counts_for_everyone_once; a real sleep not tried
+SHR-112	checked	final-e2	Core rule test only
+SHR-115	checked	final-e2	Engine tests only: someone_let_in_drives_it_and_their_own_waits, a_kid_may_only_add_whats_approved, core's turns
+SHR-129	checked	final-e2	Engine tests only: someone_let_in_drives_it_and_their_own_waits, a_kid_may_only_add_whats_approved, core's turns
+SHR-137	checked	final-e2	Read only: connect/away.rs:312, nobody is sent to a device that reports no members; no such device
+SHR-140	checked	final-e2	Engine test only: on_the_same_network_theres_a_line_and_only_for_those_let_in
+SHR-165	checked	final-e2	Engine test only: started_again_its_queue_is_there_to_copy_and_theres_one_list
+SHR-169	checked	final-e2	Read, with core's own-queue tests passing: engine own.rs:478 and 739; the ten minutes not waited out
+SHR-170	checked	final-e2	Read, with core's own-queue tests passing: engine own.rs:478 and 739; the ten minutes not waited out
+SHR-187	checked	final-e2	Read, with core's own-queue tests passing: engine own.rs:478 and 739; the ten minutes not waited out
+SHR-181	checked	final-e2	Engine tests only: sent_to_a_third_it_answers_and_is_shown_by_both, on_a_speaker_the_device_that_sent_it_still_answers
+SHR-189	checked	final-e2	Engine test only: it_comes_here_from_where_it_was_and_stops_there
+SYN-082	checked	final-e2	Read only: downloads/passes.rs:24, every 45 min while it runs; the wait not sat out
+SET-065	checked	final-e2	Engine test only: clean_mode_hides_and_gives_back
+SET-071	checked	final-e2	Engine and core tests only: synced::tests, all pass
+SET-072	checked	final-e2	Engine and core tests only: synced::tests, all pass
+SET-076	checked	final-e2	Core tests only: permission::tests, all six pass; only the background portal asks here
+SET-096	checked	final-e2	Engine test only_the_users_server_is_shown_the_certificate; read: http.rs, 8 s, 30 s and 60 s
+SET-100	checked	final-e2	Engine test only: a_kid_reports_nothing
+SET-114	checked	final-e2	Nothing to do on Linux: no installer, no old installs, no such permission; nothing of the kind in the app
+SET-075	checked	final-e2	Nothing to do on Linux: no installer, no old installs, no such permission; nothing of the kind in the app
+SET-078	checked	final-e2	Nothing to do on Linux: no installer, no old installs, no such permission; nothing of the kind in the app
+SET-128	checked	final-e2	German: Home, Settings' first page and Play on at 360 px, all in German and nothing cut; the other languages by the i18n check only
+SHR-120	checked	final-e2	A song a guest added carries their picture at the row's end in the host's queue; the guest's own view not looked at
+CON-005	checked	final-e2	Driver: port 47319 typed in Settings, the app listens there at once, advertises it, and still after a restart. It isn't in the accessibility tree, though: focus on the field reports nothing (reported)
+CON-107	checked	final-e2	Driver: "Sign in a device" beside alice's account, not for the guest
+SET-005	checked	final-e2	Driver: name, server and the "Connected" dot at the top of Settings
+SET-025	checked	final-e2	Driver: off at 21 % measured songs; pressed, replay_gain is kept for this device only and doesn't go to the other
+SET-027	checked	final-e2	Driver: rg_fraction 0.21 and rg_checked kept per server; the ten minutes and the day by reading evenly.rs only
+SET-031	checked	final-e2	Driver, two devices: off at first, kept in the device store, not sent to the other
+SET-044	checked	final-e2	Driver: the row comes with a second account; on, a restart asks who's listening
+SET-049	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-057	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-058	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-059	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-060	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-062	checked	final-e2	Driver, two devices of alice's: changed on one, on the other within 3 s under Android's names and still there after a restart
+SET-050	checked	final-e2	Driver: off at first; turned on it reached alice's other device
+SET-052	checked	final-e2	Driver as admin: the row is there and on shows Björn's Private under Shared; alice hasn't got the row
+SET-053	checked	final-e2	Driver: turning it off for alice is kept for her only and isn't sent to her other device
+SET-061	checked	final-e2	Driver: kept over a restart for this person, not sent to the other device
+SET-063	checked	final-e2	Driver: "harbour" is under Recent searches after a restart and didn't go to the other device
+SET-069	checked	final-e2	Driver: adding a person fills in the server and not the name
+SET-070	checked	final-e2	Driver: admin starts with every default beside alice's own choices, and hers are back on switching
+SET-092	checked	final-e2	Driver: with asking on, the picker is all there is at the start, page shortcuts do nothing behind it; signed out, the idle screen
+SET-036	checked	final-e2	Installed Flatpak: closing the window while it plays asks the Background portal with the reason "Your music carries on with the window closed.", the permission is kept, the music goes on, and each song sets "Playing <song>"
+SYN-109	checked	final-e2	Installed Flatpak: a download with the window closed sets the background status "Downloading 4 tracks"; GNOME's own list not looked at
+SET-041	checked	final-e2	Driver behind a TLS proxy that asks for one: Stop using the certificate by keyboard, the row goes at once, no question, and the next requests come without it
+SYN-079	checked	final-e2	Driver behind the TLS proxy: imported with its password, the next requests carry it and the lists come again with no restart
+SET-022	checked	final-e2	Driver with the presets put in: Delete the presets removes the folder and its own row at once and is kept for this device
+SET-023	checked	final-e2	Driver: Flashing lights asked the first time the visualiser opened, not after a restart
+SET-089	checked	final-e2	Driver: server refused, Offline shows and Settings loses its Connected dot; back by itself within 30 s. The 1.5 s by engine test what_was_under_way_on_the_last_network_says_nothing_of_this_one
+SET-097	checked	final-e2	Driver: http://8.8.8.8 asks "Unencrypted connection" with Go back focused, Escape returns to the form with what was typed; http://100.101.2.3 doesn't ask. The other addresses by core tests
+SET-107	checked	final-e2	Driver: with Run in background on it stays with the window closed, and seidr --background starts with no window, listens and is in Play on, and music sent to it plays; with it off that start ends by itself. A real login not tried
+CON-094	checked	final-e2	Driver: with Run in background on it stays with the window closed, and seidr --background starts with no window, listens and is in Play on, and music sent to it plays; with it off that start ends by itself. A real login not tried
+SET-125	checked	final-e2	Driver: the page shows this run and the one before, as decided for Linux; a crash's own text not tried
+SET-126	checked	final-e2	Driver: version and build, system, desktop, GTK, libadwaita, GStreamer, graphics, server and its versions; with the server down the page opens at once and says "Server: unreachable"
+SHR-121	checked	final-e2	Driver, server away: Björn in alice's queue still has every song of an album playable and pressing one reaches her device; after leaving they're greyed out
+SET-094	checked	final-e2	Driver: music sent while the window was closed; opening it shows Now Playing with whose it is
+SHR-158	checked	final-e2	Installed Flatpak: signed in, played and shared with no permission dialog but the background one; Bluetooth itself not tried, no adapter here
+SHR-160	checked	final-e2	The installed Flatpak's permissions have org.bluez, bluetooth and the network; no adapter to try them with
+SHR-183	checked	final-e2	Nothing to do on Linux: there's no car; notes from phones that copy read by core vectors only
+CON-037	checked	final-e2	Nothing to ask on a computer: signed in, found and played on other devices and downloaded, in the driver, with no such question
+SET-079	checked	final-e2	Nothing to ask on a computer: signed in, found and played on other devices and downloaded, in the driver, with no such question
+SET-080	checked	final-e2	Nothing to ask on a computer: signed in, found and played on other devices and downloaded, in the driver, with no such question
+SET-066	checked	final-e2	Core and engine tests only: synced::tests; the played list also seen arriving on a second device in its log
+SET-067	checked	final-e2	Driver: the two stores in seidr.db read on both devices: colour, orders and lyrics are in settings, asking who, anyone plays, keep awake, volume and port in device
+CON-012	checked	final-e2	Driver: alice's list has her other device; switched to Björn it's gone at once, back to alice and it's there
+CON-028	checked	final-e2	Driver: a colour chosen on one device was kept on the other within a second
+CON-045	checked	final-e2	Driver: Björn's green device turns alice's red while her music plays there (its queue page), and the picker is red when it ends
+SET-016	checked	final-e2	Driver: Björn's green device turns alice's red while her music plays there (its queue page), and the picker is red when it ends
+CON-068	checked	final-e2	Driver: the other device killed, then picked: "Couldn't reach laptop. Is Seiðr open on it?" in under a second. The other sentences by engine tests and reading
+CON-105	checked	final-e2	Driver: "laptop disconnected" as a toast over Library
+CON-109	checked	final-e2	Driver with a pretend Cast speaker: in Play on, not on Sign in a device
+SET-046	checked	final-e2	Driver: a song's cover cropped and saved as alice's picture, on her other device within a second; Settings shows it with Change and Remove picture, and removing takes it off both
+SET-064	checked	final-e2	Driver: Shuffle on over the media controls is still on after a restart, and not on on the other device
+SET-102	checked	final-e2	Driver: five changes to a downloaded playlist on the server made one pass
+SET-103	checked	final-e2	Driver: a song's file taken out and scanned: gone from the open album within 4 s, and back when put back. ReplayGain's ten minutes read only
+CON-002	checked	final-e2	Core test only: the advert's name cut to 60; the driver's computer has a short name
+CON-008	checked	final-e2	Read only: mdns-sd has no limit on requests and follows records by itself, and no emulator addresses are advertised
+CON-010	checked	final-e2	Read only: mdns-sd has no limit on requests and follows records by itself, and no emulator addresses are advertised
+CON-155	checked	final-e2	Read only: mdns-sd has no limit on requests and follows records by itself, and no emulator addresses are advertised
+CON-014	checked	final-e2	Driver: Björn's device doesn't list alice's in Play on, yet joined her queue over a direct line on the same network
+CON-016	checked	final-e2	Engine tests only: connect::tests (it_has_the_same_key..., signing_a_device_in, it_plays_for_another_device), and vectors_volume
+CON-017	checked	final-e2	Engine tests only: connect::tests (it_has_the_same_key..., signing_a_device_in, it_plays_for_another_device), and vectors_volume
+CON-078	checked	final-e2	Engine tests only: connect::tests (it_has_the_same_key..., signing_a_device_in, it_plays_for_another_device), and vectors_volume
+CON-092	checked	final-e2	Engine tests only: connect::tests (it_has_the_same_key..., signing_a_device_in, it_plays_for_another_device), and vectors_volume
+CON-053	checked	final-e2	Core tests only: remote's its_volume_goes_in_its_own_steps and connect::tests an_hdmi_box...; no such device
+CON-079	checked	final-e2	Core tests only: remote's its_volume_goes_in_its_own_steps and connect::tests an_hdmi_box...; no such device
+CON-087	checked	final-e2	Driver in German: music sent with the window closed gives a notification, "Wiedergabe für alice von laptop", and opening the window lands on Now Playing
+CON-103	checked	final-e2	Driver: the dot changes between pictures with animations on and doesn't with them off
+CON-104	checked	final-e2	Read only: toasts lie over both the idle screen and Now Playing; no session ended with a reason while signed out
+CON-145	checked	final-e2	Read only for the interface used (cast/link.rs:146 takes the connection's own address); the pretend speaker fetched its songs. No suspend, second network or IPv6 tried
+CON-141	checked	final-e2	Read only for the interface used (cast/link.rs:146 takes the connection's own address); the pretend speaker fetched its songs. No suspend, second network or IPv6 tried
+CON-154	checked	final-e2	Only the pretend receiver's test runs; a real speaker's is ignored without its variable, as it should be
+CON-156	checked	final-e2	Core vectors only for minimal messages; neither the bridge nor Home Assistant tried
+CON-163	checked	final-e2	Engine and core tests only: signed_in_host_refuses_a_guest..., it_goes_back_to_a_line_thats_lost, from_one_device_to_another
+CON-165	checked	final-e2	Engine and core tests only: signed_in_host_refuses_a_guest..., it_goes_back_to_a_line_thats_lost, from_one_device_to_another
+SHR-032	checked	final-e2	Core tests only: listening::tests; in the driver one card per person was seen
+SHR-038	checked	final-e2	Core tests only: listening::tests; in the driver one card per person was seen
+SHR-075	checked	final-e2	Read only: together/dialog.rs:88 says it when there's no engine
+SHR-104	checked	final-e2	Read only: what guests get says ready while the host buffers (engine connect/host.rs:614)
+SET-073	checked	final-e2	Driver: "HTTP://10.77.0.1:53297/rest/" and "  kid " sign in, and are kept as http://10.77.0.1:53297 and kid
+SET-068	checked	final-e2	Engine test only: a_copied_folder_starts_signed_out_with_the_form_filled_in
+SET-093	checked	final-e2	Driver: the notification's action with the window closed opens Library with Downloads beside it
+SET-134	checked	final-e2	Driver in Japanese: Reporting still says Bad: Songs, Bad: Art and Bad: Lyrics; the names aren't in the template
+SET-136	checked	final-e2	Driver in German with the window closed: the notification is German
+SET-137	checked	final-e2	Driver in Swedish: Å, ä och ö after Wrapped! 2026; in English beside A
+SET-139	checked	final-e2	Read the template: no Android, Wi-Fi or tapping; "phone" only for a phone's hotspot and somebody else's phone
+SHR-168	checked	final-e2	Driver, two devices: minimised, it follows the other for 100 s and by 125 s is back on its own queue, paused; opened again it follows the other
+SET-029	blocked	final-e2	With "Run in background" on (and by the same code while a download is under way, not tried), "Play in the background" off and a song playing, close the window: the music goes on. With Run in background off it stops as it should. Nothing pauses it: app outside/background.rs:125 closed() returns or carries on without looking at carries_on for what's playing
+SET-087	checked	final-e2	Read only: app backend.rs follow() doesn't count a covered window as left while the screen saver is on, and looks again 3 s after; the driver has no screen lock
+SET-085	checked	final-e2	Read only: app backend.rs follow() runs the same steps when a window comes into sight, not on focus
+SET-098	checked	final-e2	Driver: with the server away, covers not beside any download show from the cache folder; limit and key read in covers.rs:17 and :53
+SET-101	checked	final-e2	Driver: after a sync the server went away, and a playlist never opened opened with all its songs
+SET-077	checked	final-e2	Installed Flatpak with background use refused in the permission store: Run in background goes back to off and says why, and Play in the background has the button Open GNOME Settings, reached with Tab; the driver's bus has no GNOME Settings, so its opening wasn't seen
+SET-033	checked	final-e2	Engine tests only: can_convert, and converts_only_when_asked_metered_and_able; no server without a converter in the driver
+SET-081	checked	final-e2	Read only: accounts/certificate.rs settled() waits for any open question; in the driver the certificate's offer never lay over another
+SET-108	checked	final-e2	Read only: the long lists are ListView and GridView; no real held key in the driver
+SET-112	checked	final-e2	Nothing to run before publishing: the notes go into the AppStream data and Flatpak checks what it installs
+SET-113	checked	final-e2	Nothing to run before publishing: the notes go into the AppStream data and Flatpak checks what it installs
+SET-115	checked	final-e2	Read only: app update.rs shows the banner when the portal says another version is installed, and Restart starts it; I may not install one. In use the unseen banner is always read out by a screen reader (reported)
+SET-143	checked	final-e2	Core tests only: sound::outputs::tests; one pretend output in the driver
+SET-144	checked	final-e2	Read only: tests/navidrome.rs is skipped without its variable, and scripts/test-server.sh gives it a throwaway server
+SET-145	checked	final-e2	Read only: everything of it is behind the feature `demo`
+SHR-145	checked	final-e2	Read only: bluetooth/l2cap.rs opens the channel at the lowest security, so nothing asks to pair; needs two real devices
+SET-054	checked	final-e2	Driver in Japanese and English: the text above the switch names Bad: Songs, Bad: Art and Bad: Lyrics as they are; with all three deleted and the list fetched again it adds "Not found on the server: Bad: Songs, Bad: Art, Bad: Lyrics."
+SET-149	checked	final-e2	Driver: all 16 of alice's hidden playlists deleted while two devices ran: no error, and Listening, Queue, Settings and Profile came back when next needed; the Bad ones by turning reporting on. README has the table
+SET-086	checked	final-e2	Driver: with the window closed, playing, a change on the server is heard of for some seconds more and after 11 s no longer, and music and plays go on
+SET-148	checked	final-e2	Read: the only addresses in the code are the server's, lrclib.net and codeload.github.com, as README and AppStream say. No day's capture made
+SHR-003	checked	final-e2	Driver as admin, with alice's status list written over and over: on Library only the listing is asked for, on Home who's listening too; the open playlist isn't fetched and no sync is logged
+SHR-006	checked	final-e2	Read only: sharing.rs:519, off screen it's cheap unless the network is metered and the computer isn't plugged in
+CON-090	checked	final-e2	Engine test only: joining_a_kids_music_and_music_thats_anyones
+CON-158	checked	final-e2	Driver: the Visualiser button is greyed out while another device plays
