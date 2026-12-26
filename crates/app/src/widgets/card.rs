@@ -26,6 +26,16 @@ pub fn fit_shelf(card: &impl IsA<gtk::Widget>, cover: &Cover) {
     ));
 }
 
+/// `title` at the top of the height of two lines, however short it is, so a shelf doesn't change height as cards come and go.
+pub fn two_lines(title: &gtk::Label) -> gtk::Overlay {
+    let height = gtk::Label::builder().label("\n").accessible_role(gtk::AccessibleRole::Presentation).build();
+    let both = gtk::Overlay::builder().child(&height).build();
+    both.add_overlay(title);
+    // Some scripts' lines are taller.
+    both.set_measure_overlay(title, true);
+    both
+}
+
 mod imp {
     use super::*;
 
@@ -65,7 +75,6 @@ impl Card {
             .build();
         card.add_css_class("item-card");
         let cover = Cover::new(0);
-        // Always the height of two lines, so a shelf doesn't change height as cards scroll into it.
         let title = gtk::Label::builder()
             .xalign(0.0)
             .wrap(true)
@@ -75,6 +84,7 @@ impl Card {
             .max_width_chars(1)
             .hexpand(true)
             .halign(gtk::Align::Fill)
+            .valign(gtk::Align::Start)
             .build();
         let subtitle = gtk::Label::builder()
             .xalign(0.0)
@@ -83,7 +93,7 @@ impl Card {
             .css_classes(["caption", "dimmed"])
             .build();
         let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(3).build();
-        words.append(&title);
+        words.append(&two_lines(&title));
         subtitle.set_hexpand(true);
         let badge = gtk::Image::builder().css_classes(["badge", "accent"]).build();
         let second = gtk::Box::builder().spacing(6).build();
