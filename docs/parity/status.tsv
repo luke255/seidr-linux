@@ -2507,7 +2507,6 @@ SHR-032	checked	final-e2	Core tests only: listening::tests; in the driver one ca
 SHR-038	checked	final-e2	Core tests only: listening::tests; in the driver one card per person was seen
 SHR-075	checked	final-e2	Read only: together/dialog.rs:88 says it when there's no engine
 SHR-104	checked	final-e2	Read only: what guests get says ready while the host buffers (engine connect/host.rs:614)
-SET-054	checked	final-e2	Driver in Japanese and English: the text above the switch names Bad: Songs, Bad: Art and Bad: Lyrics as they are; the sentence about missing ones not tried
 SET-073	checked	final-e2	Driver: "HTTP://10.77.0.1:53297/rest/" and "  kid " sign in, and are kept as http://10.77.0.1:53297 and kid
 SET-068	checked	final-e2	Engine test only: a_copied_folder_starts_signed_out_with_the_form_filled_in
 SET-093	checked	final-e2	Driver: the notification's action with the window closed opens Library with Downloads beside it
@@ -2532,3 +2531,11 @@ SET-143	checked	final-e2	Core tests only: sound::outputs::tests; one pretend out
 SET-144	checked	final-e2	Read only: tests/navidrome.rs is skipped without its variable, and scripts/test-server.sh gives it a throwaway server
 SET-145	checked	final-e2	Read only: everything of it is behind the feature `demo`
 SHR-145	checked	final-e2	Read only: bluetooth/l2cap.rs opens the channel at the lowest security, so nothing asks to pair; needs two real devices
+SET-054	checked	final-e2	Driver in Japanese and English: the text above the switch names Bad: Songs, Bad: Art and Bad: Lyrics as they are; with all three deleted and the list fetched again it adds "Not found on the server: Bad: Songs, Bad: Art, Bad: Lyrics."
+SET-149	checked	final-e2	Driver: all 16 of alice's hidden playlists deleted while two devices ran: no error, and Listening, Queue, Settings and Profile came back when next needed; the Bad ones by turning reporting on. README has the table
+SET-086	checked	final-e2	Driver: with the window closed, playing, a change on the server is heard of for some seconds more and after 11 s no longer, and music and plays go on
+SET-148	checked	final-e2	Read: the only addresses in the code are the server's, lrclib.net and codeload.github.com, as README and AppStream say. No day's capture made
+SHR-003	checked	final-e2	Driver as admin, with alice's status list written over and over: on Library only the listing is asked for, on Home who's listening too; the open playlist isn't fetched and no sync is logged
+SHR-006	checked	final-e2	Read only: sharing.rs:519, off screen it's cheap unless the network is metered and the computer isn't plugged in
+CON-090	checked	final-e2	Engine test only: joining_a_kids_music_and_music_thats_anyones
+CON-158	checked	final-e2	Driver: the Visualiser button is greyed out while another device plays
