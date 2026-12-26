@@ -196,7 +196,7 @@ enum Key {
 struct Posture {
     /// The account in use's, or while another device plays here, whoever's it was before.
     key: Key,
-    /// Who's listening is up: it's anyone's, as when nobody's signed in.
+    /// Who's listening is up, or Log in: it's anyone's, as when nobody's signed in.
     picker: bool,
     /// Anyone may play here: it's nobody's, the picker's up, or the setting says so.
     open: bool,
@@ -505,7 +505,8 @@ impl Connect {
     async fn stand(&self, owner: &mut Option<AccountKey>, said: &mut Option<Advertised>) -> Option<(Posture, bool)> {
         let accounts = self.p.accounts.upgrade()?.watch().borrow().clone();
         let in_use = self.p.in_use.borrow().clone();
-        let picker = matches!(accounts.stage, Stage::Picker { .. } | Stage::Code { .. });
+        // The log-in page too, with others signed in: this computer's nobody's while it's up, and another device may sign it in.
+        let picker = matches!(accounts.stage, Stage::Picker { .. } | Stage::Code { .. } | Stage::LogIn(_));
         let open = picker || self.anyone_plays() || accounts.accounts.is_empty();
         let mut posture = Posture { key: Key::Unknown, picker, open, visited: false };
         match &in_use.account {

@@ -276,6 +276,9 @@ async fn who_may_play_here() {
     assert!(a.connect.devices().borrow()[0].guest);
     b.connect.let_anyone_play(false);
     until("not again", || b.connect.welcomes_as().borrow().is_none()).await;
+    // Adding an account, it can be signed in from another device.
+    b.accounts.add();
+    until("welcoming a new account", || b.connect.welcomes_as().borrow().is_some()).await;
     // And for the same account it's one of theirs.
     b.sign_in(&server.url(), "ann").await;
     let peer = a.sees(&b).await;
