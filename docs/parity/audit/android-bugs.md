@@ -219,6 +219,7 @@ seek there probably lands in the wrong place.
 | Where | What the user would see | Fix |
 | --- | --- | --- |
 | `data/BadReports.kt` with `HiddenQueue.restore` | Report the first song of a queue, then the next. Once only the first is put right, it never comes back into that queue: its neighbour is hidden too | Go by the hidden neighbour's own neighbours |
+| `ui/MainScreen.kt:447`, `NowPlayingItem` (only read) | Clean mode on with nothing approved in the queue, or a kid in somebody's queue with nothing approved in it: once Now Playing is closed it can't be opened again, so neither Turn off nor Leave can be reached | Leave a way in while clean mode's on or they're in somebody's queue. Here both show at the bottom of the window then |
 | `data/Kids.kt`, `setClean` | Switch account while clean mode fetches its list the first time, and it comes on for the other person | Take the key before the fetch |
 | `sync/SyncCoordinator.kt`, `setOffline` (only read) | Switch Download off, then on again, while a sync is waiting for a slow server: it ends up off, and the songs are deleted. Off waits for the sync's lock and on doesn't, so off is done last | Take the source away at once, and only sweep the files once the lock's free |
 | `sync/Logins.kt`, `catchUp` (only read) | A waiting play whose answer is lost (a timeout after the server has it) is sent again next time, and counts twice | Before sending one again, ask the server whether it has that play |
