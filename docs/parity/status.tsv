@@ -1972,7 +1972,6 @@ SHR-155	built	D4-bluetooth	engine near_tests with_no_signal_anywhere_theyre_in_a
 SHR-156	built	D4-bluetooth	engine near_tests a_computer_without_it_does_without, bluetooth/tests.rs without_sockets_or_a_bus_theres_none: BlueZ missing, no adapter, no sockets. Goes by Roles and the advertising manager, not SupportedInstances. Not run on a PC with none
 SHR-157	built	D4-bluetooth	driver: turned off with the dialog open, the text and "Open GNOME Settings" came, and went once it was on. The button wasn't pressed: the hidden session has no Settings
 SHR-158	built	D4-bluetooth	Replaced by SHR-159's question (DECISIONS #21). Not tried in the Flatpak
-SHR-159	built	D4-bluetooth	DECISIONS #21, ask once, then remember: driver: asked once somebody else on the server is listening, no advert before Allow; near_tests nothings_advertised_before_somebody_says_so. "Not now" is remembered; Listen together has the way back
 SHR-160	built	D4-bluetooth	Both manifests: system-talk-name=org.bluez, allow=bluetooth, with share=network. In the SDK's sandbox socket() needs both of the last two, and either alone is refused, which is as no adapter. The Flatpak itself wasn't built or run: needs a real adapter
 SHR-035	built	D4-bluetooth	driver, two sessions on separate networks: beside Listening now once Bluetooth has found them
 SHR-036	built	D4-bluetooth	driver, server down, nobody listed: the title and a Listen together button; it opened with who's near
@@ -1989,3 +1988,28 @@ SHR-186	built	D4-bluetooth	engine near_tests a_line_that_went_is_found_again_and
 CON-024	built	D4-bluetooth	engine connect/wire.rs is generic over the stream; near_tests do both handshakes over socket pairs, and a knock with another's session name but another key is refused
 LIB-119	built	D4-bluetooth	driver: beside Listening now, under its title when only Bluetooth has someone, looked for only while offline and Home's on screen
 SET-082	blocked	D4-bluetooth	Phase E only. Done now: org.bluez, allow=bluetooth, and those C1 lists
+SHR-143	checked	check-d4	My own BlueZ read the advert: Type, ServiceData (10 bytes) and the intervals, nothing else; a new tag after private listening went on and off, and after Bluetooth went off and on. On air: only the builder's VM
+SHR-144	checked	check-d4	Two apps with a pretend BlueZ: 1000 ms while nobody's in, 250 once somebody is
+SHR-146	checked	check-d4	App with a pretend BlueZ: looks while Listen together is open and stops when it closes; on Home on and off, only while offline; not while in a queue. That it looks after a no is SHR-159
+SHR-147	checked	check-d4	A made-up host of mine was called once by each app in 22 s, and heard a name and hashes; nobody was listed as it named no place. The 60 s not timed
+SHR-148	checked	check-d4	My own caller got in with core's hashes of the public lists; made-up ones, none, and another handshake's were hung up on
+SHR-149	checked	check-d4	My own caller: made-up places, none, replayed ones and the host's own user: hung up on at once, nothing said. Damaged, replayed, 300 KB and 2 GB frames, bad keys and the network's handshakes too
+SHR-150	checked	check-d4	Two apps, no server: björn asked, alice let in, play and next went over, and left. An asker who hung up took the request along; two at once were both asked about
+SHR-151	checked	check-d4	My caller asked as kid and as guest with no login of theirs, and alice was asked about each by that name
+SHR-152	checked	check-d4	My caller, silent, dripping a byte each 0.8 s, or with no knock after the handshake: hung up on after 12.0 s each. 40 silent lines held up nobody. Range not tried
+SHR-153	checked	check-d4	Own engine test, server up: the host's Bluetooth off and on, and the line was back by its new tag. With no server too it isn't, as on Android: only the note tells the new tag. The 5 min not timed
+SHR-154	checked	check-d4	Two apps: in with no server, still in once it was back. Own engine test: then Bluetooth off on both, and pausing still got there
+SHR-155	checked	check-d4	Two apps: joined offline, then the server came back: alice's note had björn within half a minute and björn's had his ask; no list was left once he'd gone
+SHR-156	checked	check-d4	App against BlueZs of my own with no adapter, and with one that can't be found (central only), and with no BlueZ: no question, no Bluetooth text, never asked for anything
+SHR-157	checked	check-d4	App with Listen together open: the text and Open GNOME Settings came when Bluetooth went off, and went when it was on. The button not pressed
+SHR-054	checked	check-d4	Two apps over Bluetooth: Ask to join, Asking alice… with Cancel, and alice didn't answer under it
+SHR-061	checked	check-d4	App: private listening with a guest in over Bluetooth: they were told no and goodbye, and the advert went; still so after a restart. Whoever's waiting being hung up on not tried in the app
+SHR-065	checked	check-d4	Two apps: somebody only Bluetooth found was listed with name, device and Ask to join, and while asked
+SHR-067	checked	check-d4	Two apps on separate networks: alice in Listening now with no Listen together beside it; once Bluetooth had found her, Ask to join
+SHR-071	checked	check-d4	App, offline: a host of mine never answered and hung up, and it said alice didn't answer. The 2 min not timed
+SHR-102	checked	check-d4	Decoded alice's note: device, members, state, beat, key, rev, played and the tag her advert had
+SHR-141	checked	check-d4	My guest over Bluetooth heard Ended(left), and was hung up on 2 s later; an app that left was gone from the host's queue at once
+SHR-186	checked	check-d4	Quit with my guest in: no advert, no list left, and the line hung up on. No goodbye goes over the line, as on Android, so with no server they only find out later
+CON-024	checked	check-d4	My own caller and host did SLB1 with the apps and read each other's knock; SLS1 with somebody else's key got nothing, and the guest's own line stayed
+SHR-159	blocked	check-d4	Nothing's advertised before Allow, but it looks, and calls whoever advertises with this person's username, before the question's answered and after Not now (sharing/near.rs looker() never reads `lets`). Not now, then open Listen together, or Home while offline: the pretend BlueZ says looks: true, and a made-up host hears the knock. Android can't look until Nearby devices is allowed
+SHR-036	checked	check-d4	Two apps, server down, nobody listed: Listening now with a Listen together button under it, which opened with alice in it
