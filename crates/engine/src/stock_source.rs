@@ -239,7 +239,9 @@ mod tests {
                 let part = &part[..part.len().saturating_sub(self.dropped)];
                 Answer::json(json!(part).to_string()).header("X-Total-Count", &rows.len().to_string())
             };
-            let at = |days: i64| now_ms() - days * DAY;
+            // One now for every answer, or a log made as a second passes is out of order.
+            static NOW: std::sync::LazyLock<i64> = std::sync::LazyLock::new(now_ms);
+            let at = |days: i64| *NOW - days * DAY;
             let row = |s: &Heard| {
                 let last = jiff::Timestamp::from_millisecond(at(s.days)).expect("a time").to_string();
                 json!({"id": s.id, "playCount": s.plays, "missing": s.missing, "playDate": last})
