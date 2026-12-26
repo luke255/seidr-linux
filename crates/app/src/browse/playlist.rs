@@ -302,7 +302,7 @@ impl PlaylistPage {
                     ..Card::default()
                 };
                 // A folder that plays nothing has nothing to show off.
-                base.offer_picture(Some(card).filter(|_| !plain));
+                base.offer_picture((!plain).then_some(card));
                 base.picture(covers, own);
             }
         }

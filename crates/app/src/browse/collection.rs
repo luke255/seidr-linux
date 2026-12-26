@@ -283,7 +283,7 @@ impl Collection {
     pub fn picture(&self, ids: Vec<String>, own: Option<&str>) {
         if self.covers.borrow().0 != ids {
             // What's drawn here, for want of any, is no art to show.
-            self.hero.cover_does(Some(tr!(collection_show_art)).filter(|_| !ids.is_empty()));
+            self.hero.cover_does((!ids.is_empty()).then_some(tr!(collection_show_art)));
             let held = pictures::fill(&self.hero.cover, &ids, pictures::Size::Page);
             self.covers.replace((ids, Some(held)));
         }
