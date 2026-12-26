@@ -9,7 +9,7 @@ use std::{
 
 use adw::prelude::*;
 use gtk::glib;
-use seidr_core::server::{Error, Login, Why};
+use seidr_core::server::{Error, Login, Tls, Why};
 use seidr_engine::{
     Engine,
     accounts::{Accounts, Form, NotIn},
@@ -28,6 +28,12 @@ pub fn words(why: &Error) -> String {
         Error::OutOfReach { why: Why::Connect | Why::Timeout, .. } => tr!(login_no_answer).to_owned(),
         Error::OutOfReach { why: Why::WebPage | Why::Garbled, .. } => tr!(login_web_page).to_owned(),
         Error::OutOfReach { why: Why::BadAddress, .. } => tr!(login_bad_address).to_owned(),
+        Error::OutOfReach { why: Why::Tls(about, _), .. } => match about {
+            Tls::Ours => tr!(login_wants_certificate),
+            Tls::Theirs => tr!(login_not_trusted),
+            Tls::Other => tr!(login_not_secure),
+        }
+        .to_owned(),
         why => why.to_string(),
     }
 }

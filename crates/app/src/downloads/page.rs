@@ -315,7 +315,7 @@ impl Downloads {
         let title = match now.last {
             _ if now.running => tr!(downloads_syncing).to_owned(),
             None => tr!(downloads_not_synced).to_owned(),
-            Some(at) => tr!(downloads_last_synced, when = clock(at)),
+            Some(at) => tr!(downloads_last_synced, when = ago(at)),
         };
         self.sync.set_title(&title);
         let unchecked = tr!(downloads_unchecked, count = now.failed);
@@ -456,13 +456,37 @@ impl Downloads {
     }
 }
 
-/// When, today, or the day too.
-fn clock(at: i64) -> String {
-    let said = || {
-        let (at, now) = (glib::DateTime::from_unix_local(at / 1000).ok()?, glib::DateTime::now_local().ok()?);
-        at.format(if at.ymd() == now.ymd() { "%R" } else { "%x %R" }).ok()
-    };
-    said().map(String::from).unwrap_or_default()
+/// "5 minutes ago". After a week, the day.
+fn ago(at: i64) -> String {
+    let now = glib::DateTime::now_local().map_or(at, |now| now.to_unix() * 1000);
+    match since(now - at) {
+        Since::Minutes(n) => tr!(ago_minutes, count = n),
+        Since::Hours(n) => tr!(ago_hours, count = n),
+        Since::Days(n) => tr!(ago_days, count = n),
+        Since::Long => {
+            let day = glib::DateTime::from_unix_local(at / 1000).and_then(|t| t.format("%x"));
+            day.map(String::from).unwrap_or_default()
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+enum Since {
+    Minutes(i64),
+    Hours(i64),
+    Days(i64),
+    Long,
+}
+
+/// As Android says it.
+fn since(ms: i64) -> Since {
+    let minutes = ms.max(0) / 60_000;
+    match minutes {
+        0..60 => Since::Minutes(minutes),
+        60..1440 => Since::Hours(minutes / 60),
+        1440..10_080 => Since::Days(minutes / 1440),
+        _ => Since::Long,
+    }
 }
 
 /// In a Flatpak a chosen folder has another path inside: the user's own is what they know it by.
@@ -471,4 +495,26 @@ fn shown_path(at: &Path) -> String {
     let info = gio::File::for_path(at).query_info(HOST, gio::FileQueryInfoFlags::NONE, gio::Cancellable::NONE);
     let host = info.ok().and_then(|i| i.attribute_string(HOST)).filter(|h| !h.is_empty());
     host.map_or_else(|| at.display().to_string(), Into::into)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // SYN-178
+    #[test]
+    fn how_long_since() {
+        const MINUTE: i64 = 60_000;
+        for (ms, is) in [
+            (-5, Since::Minutes(0)),
+            (MINUTE - 1, Since::Minutes(0)),
+            (59 * MINUTE, Since::Minutes(59)),
+            (60 * MINUTE, Since::Hours(1)),
+            (24 * 60 * MINUTE - 1, Since::Hours(23)),
+            (24 * 60 * MINUTE, Since::Days(1)),
+            (7 * 24 * 60 * MINUTE, Since::Long),
+        ] {
+            assert_eq!(since(ms), is, "{ms}");
+        }
+    }
 }

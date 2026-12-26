@@ -9,7 +9,7 @@ pub mod model;
 pub mod native;
 
 pub use call::{Call, PlaylistChange, Signed, Starred, UNAVAILABLE, address, form, kept_key, native_address};
-pub use error::{Error, Why};
+pub use error::{Error, Tls, Why};
 pub use login::{AccountId, Login, Secret, same_user};
 
 /// Lowercase hex, as every hash and salt here is written.

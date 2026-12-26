@@ -15,7 +15,7 @@ use rustls::client::{ResolvesClientCert, Resumption};
 use rustls::crypto::ring;
 use rustls::sign::CertifiedKey;
 use rustls_platform_verifier::BuilderVerifierExt;
-use seidr_core::server::{Error, Signed, Why};
+use seidr_core::server::{Error, Signed, Tls, Why};
 use tokio::sync::watch;
 use url::Url;
 
@@ -330,6 +330,24 @@ fn out_of_reach(why: Why, sent: bool) -> Error {
     Error::OutOfReach { why, sent }
 }
 
+fn about(e: &rustls::Error) -> Tls {
+    use rustls::AlertDescription as Said;
+    match e {
+        rustls::Error::InvalidCertificate(_) => Tls::Theirs,
+        rustls::Error::AlertReceived(
+            Said::CertificateRequired
+            | Said::BadCertificate
+            | Said::UnsupportedCertificate
+            | Said::CertificateRevoked
+            | Said::CertificateExpired
+            | Said::CertificateUnknown
+            | Said::UnknownCA
+            | Said::AccessDenied,
+        ) => Tls::Ours,
+        _ => Tls::Other,
+    }
+}
+
 /// Ours, and without the address.
 fn trouble(e: reqwest::Error, sent: bool) -> Error {
     let sent = sent && !e.is_connect() && !e.is_builder();
@@ -343,7 +361,7 @@ fn trouble(e: reqwest::Error, sent: bool) -> Error {
             return out_of_reach(Why::Downgrade, false);
         }
         if let Some(tls) = now.downcast_ref::<rustls::Error>() {
-            return out_of_reach(Why::Broken(tls.to_string()), sent);
+            return out_of_reach(Why::Tls(about(tls), tls.to_string()), sent);
         }
         if !now.is::<reqwest::Error>() {
             cause = Some(now.to_string());

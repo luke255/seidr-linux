@@ -4402,16 +4402,18 @@ msgid "music;audio;player;Navidrome;Subsonic;Seidr;"
 msgstr "音楽;オーディオ;プレーヤー;曲;Navidrome;Subsonic;Seidr;"
 
 #. The app's page in the software shop, first paragraph.
+#. Android's English: Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet.
 #: linux
 msgctxt "metainfo_about"
-msgid "Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet."
-msgstr "Seiðrは、あなた自身のNavidromeサーバーのための音楽プレーヤーです。このLinux版はまだ開発中で、ウィンドウは開きますが、サインインや音楽の再生はまだできません。"
+msgid "Seiðr plays the music on your own Navidrome server. Browse and search everything you have, make playlists, follow the lyrics, and download music to play without a connection."
+msgstr "Seiðrは、あなた自身のNavidromeサーバーにある音楽を再生します。持っている曲をすべて見て探し、プレイリストを作り、歌詞を追い、接続がなくても聴けるように音楽をダウンロードできます。"
 
 #. The app's page in the software shop, above a list.
+#. Android's English: It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:
 #: linux
 msgctxt "metainfo_privacy"
-msgid "It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:"
-msgstr "分析も追跡も広告もなく、独自のアカウントもありません。完成後に通信する相手は次のものだけです。"
+msgid "It has no analytics, tracking or ads, and no accounts of its own. The only places it talks to are:"
+msgstr "分析も追跡も広告もなく、独自のアカウントもありません。通信する相手は次のものだけです。"
 
 #. In the list under metainfo_privacy.
 #: linux
@@ -4995,3 +4997,58 @@ msgstr "同じネットワークにいないとき、SeiðrはBluetoothで近く
 msgctxt "settings_near"
 msgid "People nearby over Bluetooth"
 msgstr "Bluetoothで近くの人とつながる"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} minutes ago
+#: linux
+#, python-brace-format
+msgctxt "ago_minutes"
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "{count}分前"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} hours ago
+#: linux
+#, python-brace-format
+msgctxt "ago_hours"
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "{count}時間前"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} days ago
+#: linux
+#, python-brace-format
+msgctxt "ago_days"
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count}日前"
+
+#. The {error} of account_connect_failed: the server wants a client certificate (settings_client_cert), and there's none here or it didn't take it.
+#. Android's English: it only lets in devices with a certificate it accepts
+#: linux
+msgctxt "login_wants_certificate"
+msgid "it only lets in devices with a certificate it accepts"
+msgstr "サーバーが認める証明書を持つデバイスしか接続できません"
+
+#. The {error} of account_connect_failed: the server's own https certificate is out of date, for another address, or made by nobody this computer trusts.
+#. Android's English: its security certificate can't be trusted
+#: linux
+msgctxt "login_not_trusted"
+msgid "its security certificate can't be trusted"
+msgstr "サーバーのセキュリティ証明書を信頼できません"
+
+#. The {error} of account_connect_failed: https went wrong some other way than login_not_trusted and login_wants_certificate.
+#. Android's English: a secure connection couldn't be made
+#: linux
+msgctxt "login_not_secure"
+msgid "a secure connection couldn't be made"
+msgstr "安全な接続を確立できませんでした"
+
+#. The app's page in the software shop, second paragraph. Wrapped! is the name of the year in music.
+#. Android's English: Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music.
+#: linux
+msgctxt "metainfo_more"
+msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
+msgstr "Seiðrが動いている別のデバイスや、Google Cast対応のスピーカーやテレビに音楽を移せます。同じサーバーの人と一緒に聴いたり、音楽に合わせて動くビジュアライザーを楽しんだりできます。毎年12月には、あなたの音楽の一年をまとめたWrapped!が届きます。"

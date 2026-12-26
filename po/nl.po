@@ -4426,16 +4426,18 @@ msgid "music;audio;player;Navidrome;Subsonic;Seidr;"
 msgstr "muziek;audio;speler;nummers;Navidrome;Subsonic;Seidr;"
 
 #. The app's page in the software shop, first paragraph.
+#. Android's English: Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet.
 #: linux
 msgctxt "metainfo_about"
-msgid "Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet."
-msgstr "Seiðr is een muziekspeler voor je eigen Navidrome-server. Deze Linux-versie is nog in aanbouw: hij opent een venster, maar kan nog niet aanmelden of muziek afspelen."
+msgid "Seiðr plays the music on your own Navidrome server. Browse and search everything you have, make playlists, follow the lyrics, and download music to play without a connection."
+msgstr "Seiðr speelt de muziek op je eigen Navidrome-server. Blader en zoek in alles wat je hebt, maak playlists, lees mee met de songteksten en download muziek om zonder verbinding af te spelen."
 
 #. The app's page in the software shop, above a list.
+#. Android's English: It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:
 #: linux
 msgctxt "metainfo_privacy"
-msgid "It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:"
-msgstr "Er zijn geen statistieken, tracking of advertenties, en geen eigen accounts. Als hij klaar is, praat hij alleen met:"
+msgid "It has no analytics, tracking or ads, and no accounts of its own. The only places it talks to are:"
+msgstr "Er zijn geen statistieken, tracking of advertenties, en geen eigen accounts. Seiðr praat alleen met:"
 
 #. In the list under metainfo_privacy.
 #: linux
@@ -5021,3 +5023,61 @@ msgstr "Als jullie niet op hetzelfde netwerk zitten, zoekt Seiðr via bluetooth 
 msgctxt "settings_near"
 msgid "People nearby over Bluetooth"
 msgstr "Mensen in de buurt via bluetooth"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} minutes ago
+#: linux
+#, python-brace-format
+msgctxt "ago_minutes"
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "{count} minuut geleden"
+msgstr[1] "{count} minuten geleden"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} hours ago
+#: linux
+#, python-brace-format
+msgctxt "ago_hours"
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "{count} uur geleden"
+msgstr[1] "{count} uur geleden"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} days ago
+#: linux
+#, python-brace-format
+msgctxt "ago_days"
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "{count} dag geleden"
+msgstr[1] "{count} dagen geleden"
+
+#. The {error} of account_connect_failed: the server wants a client certificate (settings_client_cert), and there's none here or it didn't take it.
+#. Android's English: it only lets in devices with a certificate it accepts
+#: linux
+msgctxt "login_wants_certificate"
+msgid "it only lets in devices with a certificate it accepts"
+msgstr "alleen apparaten met een certificaat dat de server accepteert, worden toegelaten"
+
+#. The {error} of account_connect_failed: the server's own https certificate is out of date, for another address, or made by nobody this computer trusts.
+#. Android's English: its security certificate can't be trusted
+#: linux
+msgctxt "login_not_trusted"
+msgid "its security certificate can't be trusted"
+msgstr "het beveiligingscertificaat is niet te vertrouwen"
+
+#. The {error} of account_connect_failed: https went wrong some other way than login_not_trusted and login_wants_certificate.
+#. Android's English: a secure connection couldn't be made
+#: linux
+msgctxt "login_not_secure"
+msgid "a secure connection couldn't be made"
+msgstr "er kon geen beveiligde verbinding worden gemaakt"
+
+#. The app's page in the software shop, second paragraph. Wrapped! is the name of the year in music.
+#. Android's English: Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music.
+#: linux
+msgctxt "metainfo_more"
+msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
+msgstr "Verplaats de muziek naar een ander apparaat met Seiðr, of naar een Google Cast-speaker of -tv. Luister samen met anderen op je server, laat de visualizer met de muziek meebewegen, en elke december is er Wrapped!, jouw jaar in muziek."

@@ -35,8 +35,10 @@ pub enum Why {
     BadAddress,
     Connect,
     Timeout,
-    /// The line broke, or a certificate didn't hold.
+    /// The line broke.
     Broken(String),
+    /// There's no secure connection to be had, and what was said about it.
+    Tls(Tls, String),
     /// A redirect from https to http, which would have shown the login to anyone listening.
     Downgrade,
     /// A proxy whose server is down or restarting (HTTP 502 to 504).
@@ -45,6 +47,15 @@ pub enum Why {
     WebPage,
     /// A reply cut short, or not one at all.
     Garbled,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tls {
+    /// The server wants a certificate of ours: it got none, or won't take the one it got.
+    Ours,
+    /// The server's own doesn't hold.
+    Theirs,
+    Other,
 }
 
 /// Subsonic's and OpenSubsonic's codes about the login rather than the request.
@@ -101,7 +112,7 @@ impl fmt::Display for Error {
                 Why::BadAddress => f.write_str("not a server address"),
                 Why::Connect => f.write_str("couldn't connect"),
                 Why::Timeout => f.write_str("no answer in time"),
-                Why::Broken(why) => f.write_str(why),
+                Why::Broken(why) | Why::Tls(_, why) => f.write_str(why),
                 Why::Downgrade => f.write_str("The server redirects from https to http"),
                 Why::Proxy(code) => write!(f, "HTTP {code}"),
                 Why::WebPage => f.write_str("a web page answered instead of the server"),

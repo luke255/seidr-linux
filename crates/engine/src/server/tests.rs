@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use rustls::pki_types::{CertificateDer, PrivatePkcs8KeyDer};
-use seidr_core::server::{AccountId, Login, PlaylistChange, Secret, Starred, md5};
+use seidr_core::server::{AccountId, Login, PlaylistChange, Secret, Starred, Tls, md5};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::broadcast;
 
@@ -372,7 +372,7 @@ async fn never_follows_https_to_http() {
     // The certificate is checked: nobody else trusts that one.
     let set = Set::new();
     let e = set.sign_in(&alice(&secure)).strict.playlists().await.expect_err("untrusted");
-    assert!(matches!(&e, Error::OutOfReach { why: Why::Broken(_), .. }), "{e:?}");
+    assert!(matches!(&e, Error::OutOfReach { why: Why::Tls(Tls::Theirs, _), .. }), "{e:?}");
 }
 
 const CERT: &[u8] = include_bytes!("../testdata/cert.der");

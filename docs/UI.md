@@ -94,7 +94,7 @@ something that outlives it) has to hold it weakly.
 | A built-in playlist's sign for a cover | `Item`'s `sign` with its `icon` |
 | Changing a playlist | `edit::…`: asks, sends, says how it went, with Undo. `edit::rights` is who may do what |
 | "Removed", with Undo | `window.toasts().edited(..)`, or `say`. One at a time, over whatever's in front |
-| Settings | `Preferences::add(Part, &row, Shown)` in `preferences::fill`: every row says whether it's Advanced |
+| Settings | `Preferences::add(Part, &row, Shown)` in `preferences::fill`: every row says whether it's Advanced. A number: `widgets::number_row`, as libadwaita's isn't read out |
 | Who else is listening | `listening::watch(&page, ..)`, which asks the server only while the page shows; `People` for a few overlapping pictures |
 | Somebody else's queue | `state.in_anothers()`, and `together::only_adds` for a kid in one: refuse with `together::words`, never hide. `together` has the dialog, requests and the line under Now Playing's buttons |
 | A right click, long press or Menu key that isn't a menu | `list::on_menu_press` |

@@ -4426,16 +4426,18 @@ msgid "music;audio;player;Navidrome;Subsonic;Seidr;"
 msgstr "μουσική;ήχος;αναπαραγωγή;τραγούδια;Navidrome;Subsonic;Seidr;"
 
 #. The app's page in the software shop, first paragraph.
+#. Android's English: Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet.
 #: linux
 msgctxt "metainfo_about"
-msgid "Seiðr is a music player for your own Navidrome server. This Linux version is still being built: it opens a window, but can’t sign in or play music yet."
-msgstr "Το Seiðr είναι πρόγραμμα αναπαραγωγής μουσικής για τον δικό σου διακομιστή Navidrome. Αυτή η έκδοση για Linux είναι ακόμα υπό κατασκευή: ανοίγει ένα παράθυρο, αλλά δεν μπορεί ακόμα να συνδεθεί ή να παίξει μουσική."
+msgid "Seiðr plays the music on your own Navidrome server. Browse and search everything you have, make playlists, follow the lyrics, and download music to play without a connection."
+msgstr "Το Seiðr παίζει τη μουσική του δικού σου διακομιστή Navidrome. Περιηγήσου και ψάξε σε όλα όσα έχεις, φτιάξε playlist, ακολούθησε τους στίχους και κατέβασε μουσική για να παίζει χωρίς σύνδεση."
 
 #. The app's page in the software shop, above a list.
+#. Android's English: It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:
 #: linux
 msgctxt "metainfo_privacy"
-msgid "It has no analytics, tracking or ads, and no accounts of its own. Once it’s finished, the only places it will talk to are:"
-msgstr "Δεν έχει στατιστικά χρήσης, παρακολούθηση ή διαφημίσεις, ούτε δικούς του λογαριασμούς. Όταν ολοκληρωθεί, θα επικοινωνεί μόνο με:"
+msgid "It has no analytics, tracking or ads, and no accounts of its own. The only places it talks to are:"
+msgstr "Δεν έχει στατιστικά χρήσης, παρακολούθηση ή διαφημίσεις, ούτε δικούς του λογαριασμούς. Επικοινωνεί μόνο με:"
 
 #. In the list under metainfo_privacy.
 #: linux
@@ -5021,3 +5023,61 @@ msgstr "Όταν δεν είστε στο ίδιο δίκτυο, το Seiðr β�
 msgctxt "settings_near"
 msgid "People nearby over Bluetooth"
 msgstr "Όσοι είναι κοντά, μέσω Bluetooth"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} minutes ago
+#: linux
+#, python-brace-format
+msgctxt "ago_minutes"
+msgid "{count} minute ago"
+msgid_plural "{count} minutes ago"
+msgstr[0] "πριν από {count} λεπτό"
+msgstr[1] "πριν από {count} λεπτά"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} hours ago
+#: linux
+#, python-brace-format
+msgctxt "ago_hours"
+msgid "{count} hour ago"
+msgid_plural "{count} hours ago"
+msgstr[0] "πριν από {count} ώρα"
+msgstr[1] "πριν από {count} ώρες"
+
+#. {when} of downloads_last_synced: "Last synced 5 minutes ago". Whole sentences elsewhere may use it too.
+#. Android's English: {count} days ago
+#: linux
+#, python-brace-format
+msgctxt "ago_days"
+msgid "{count} day ago"
+msgid_plural "{count} days ago"
+msgstr[0] "πριν από {count} ημέρα"
+msgstr[1] "πριν από {count} ημέρες"
+
+#. The {error} of account_connect_failed: the server wants a client certificate (settings_client_cert), and there's none here or it didn't take it.
+#. Android's English: it only lets in devices with a certificate it accepts
+#: linux
+msgctxt "login_wants_certificate"
+msgid "it only lets in devices with a certificate it accepts"
+msgstr "δέχεται μόνο συσκευές με πιστοποιητικό που αναγνωρίζει"
+
+#. The {error} of account_connect_failed: the server's own https certificate is out of date, for another address, or made by nobody this computer trusts.
+#. Android's English: its security certificate can't be trusted
+#: linux
+msgctxt "login_not_trusted"
+msgid "its security certificate can't be trusted"
+msgstr "το πιστοποιητικό ασφαλείας του δεν είναι αξιόπιστο"
+
+#. The {error} of account_connect_failed: https went wrong some other way than login_not_trusted and login_wants_certificate.
+#. Android's English: a secure connection couldn't be made
+#: linux
+msgctxt "login_not_secure"
+msgid "a secure connection couldn't be made"
+msgstr "δεν ήταν δυνατή η δημιουργία ασφαλούς σύνδεσης"
+
+#. The app's page in the software shop, second paragraph. Wrapped! is the name of the year in music.
+#. Android's English: Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music.
+#: linux
+msgctxt "metainfo_more"
+msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
+msgstr "Μετάφερε τη μουσική σε άλλη συσκευή με Seiðr ή σε ηχείο ή τηλεόραση Google Cast. Άκου μαζί με άλλους στον διακομιστή σου, άσε την οπτικοποίηση να κινείται με τη μουσική, και κάθε Δεκέμβριο έρχεται το Wrapped!, η χρονιά σου στη μουσική."
