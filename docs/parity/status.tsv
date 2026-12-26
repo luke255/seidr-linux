@@ -349,7 +349,6 @@ PLY-060	built	A3-sound	sound/queue.rs: A to B to A; signing out takes theirs awa
 PLY-062	built	A3-sound	core queue tests (Android's HiddenQueueTest, and hide then restore of 80 random queues)
 PLY-063	built	A3-sound	core: three edits at most; sound/queue.rs: 5,000 songs, 500 hidden and back in under a second, unoptimised
 PLY-020	built	A3-plays	Flatpak in the drive: closed while playing it plays on, MPRIS too; closed paused, or with the setting off, it quits. The queue came back each time
-PLY-042	blocked	A3-sound	Waiting for the pages: toast, dragging. Done: Queue::add (sound/queue.rs)
 PLY-044	built	A6-player	driver: handle drag and Alt+Up/Down in the queue; focus follows
 PLY-045	built	A6-player	driver: button, swipe both ways, menu and Delete
 PLY-046	built	A6-player	driver: Clear queue empties Next in queue only
@@ -1642,7 +1641,6 @@ VIS-081	built	D2-visualiser(a3)	View::flash, 1.2 s; not caught in a picture
 VIS-082	built	D2-visualiser(a3)	View::skip and step; not looked at
 VIS-083	built	D2-visualiser(a3)	core vis Page::turn, test turns_through_every_page_and_none; driven in the hidden session
 VIS-084	built	D2-visualiser(a3)	Test passes_the_playlists_page_when_it_has_no_picture; View::look_picture goes to the song's
-VIS-085	built	D2-visualiser(a3)	Tests what_the_server_says_wins, no_playlist_no_page, kids_see_only_chosen_pictures
 VIS-087	built	D2-visualiser(a3)	pages.rs Dots; seen with 6, as the playlist had a picture
 VIS-088	built	D2-visualiser(a3)	pages.rs PresetPage; seen. Under 520 px the name goes over the buttons, as it had no room
 VIS-089	built	D2-visualiser(a3)	Driven in the hidden session: loved with the heart, which had the focus, and unloved from Settings
@@ -2329,7 +2327,6 @@ VIS-082	checked	final-e1	Pictures 0.45 s after each: pause, play, next, previous
 VIS-083	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
 VIS-084	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
 VIS-087	checked	final-e1	All pages round and back, playlist page and sixth dot only with Morning Mix's own picture
-VIS-085	checked	final-e1	Morning Mix's own picture; a playlist without one, an album and a search have no such page. Kids: core's test, run
 VIS-088	checked	final-e1	Preset page: name, folder, buttons, focus on the heart; loved, and it's in Settings. At 360 wide the name goes above
 VIS-089	checked	final-e1	Preset page: name, folder, buttons, focus on the heart; loved, and it's in Settings. At 360 wide the name goes above
 VIS-090	checked	final-e1	Wide and stacked; dragged the cover by touch and mouse to the next song, a short drag springs back
@@ -2410,3 +2407,6 @@ WRP-109	checked	final-e1	cards of a song, albums with and without a year, playli
 WRP-125	checked	final-e1	two bare lists of alice's made on the server, 2014 and 2015: a new device sent one picture for each right after its sync, none for those with one already; nothing more within the hour
 WRP-126	checked	final-e1	two bare lists of alice's made on the server, 2014 and 2015: a new device sent one picture for each right after its sync, none for those with one already; nothing more within the hour
 WRP-128	checked	final-e1	the first of two uploads answered 500: the second still arrived, nothing shown to the user, the drawn covers stayed
+PLY-042	checked	final-e1	Dimma, then Näcken from the menu and dragged onto the player bar: at the end of Next in queue in that order, "Added to queue" each time; a new account with an empty queue: Näcken shown, paused at 0:00. Whose it is in a shared queue: seen with PLY-149
+PLY-043	checked	final-e1	as a child: an approved song says "Added to queue"; one waiting for approval has no menu, can't be dragged there, and says nothing. Only one song at a time can be added in the app, as on Android; counts of several by the engine's test
+VIS-085	blocked	final-e1	the playlist's own picture is right, but the kids' part can't work: crates/app/src/visualiser/view.rs:394 passes kids.own(), which is none for a child and a grown-up's own lists otherwise, so a child's queue isn't held to their rules and a parent's is. From the code: the same call seen going wrong in WRP-012 and WRP-108
