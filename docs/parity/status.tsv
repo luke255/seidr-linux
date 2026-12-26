@@ -2256,3 +2256,19 @@ CON-064	checked	final-e2	Björn asked to join music playing on a visited device:
 CON-065	checked	final-e2	Moved the music with Björn in the queue: they stayed in, and their pause worked on the new device at once
 CON-025	checked	final-e2	Joined on the same network: the log says a direct line for the shared queue opened, and closed on leaving
 CON-062	checked	final-e2	Björn's music on another device, then joining alice's queue: that device stopped and went to its idle screen; after leaving, their own queue was here, paused
+CON-120	checked	final-e2	Two pretend Cast devices in the drive (a Chromecast, a Nest Mini): both in the installed Flatpak's Play on by name, the TV with a TV icon, the other with a speaker's; group by core test only
+CON-121	checked	final-e2	Two pretend Cast devices in the drive (a Chromecast, a Nest Mini): both in the installed Flatpak's Play on by name, the TV with a TV icon, the other with a speaker's; group by core test only
+CON-123	checked	final-e2	Speaker set to refuse: "Couldn't reach Living room TV." under its row, and what was playing here went on
+CON-125	checked	final-e2	Line cut while casting: still attached and playing 4 s later. Taken by another app: "Living room TV is playing something else now." and the queue here, paused at 22.7 s
+CON-127	checked	final-e2	Mid-song to the speaker: it went on from 19 s with the queue, and coming back carried on from its place, paused if it was
+CON-128	checked	final-e2	The speaker holds the playing song and the next two each time I looked; Shuffle here changed the next two on it and the song went on
+CON-142	checked	final-e2	The speaker holds the playing song and the next two each time I looked; Shuffle here changed the next two on it and the song went on
+CON-129	checked	final-e2	Relay: songs and covers fetched with 206 and 200; server refusing: 502 and playback went on with what it held. Types and downloaded files by engine tests
+CON-149	checked	final-e2	Relay: songs and covers fetched with 206 and 200; server refusing: 502 and playback went on with what it held. Types and downloaded files by engine tests
+CON-150	checked	final-e2	Relay: songs and covers fetched with 206 and 200; server refusing: 502 and playback went on with what it held. Types and downloaded files by engine tests
+CON-130	checked	final-e2	Next while casting: the new song plays there 1.2 s later, from what it held
+CON-131	checked	final-e2	Pause, play and next pressed on the speaker itself: here at once. Within 2.5 s of a press here they're not taken in, and no later word corrects it (Android's CastPlayer.kt:174 is the same)
+CON-134	checked	final-e2	Two songs it can't play in a row: passed over, one toast "Living room TV couldn't play Morgon över sjön."; stopping after five by engine test
+CON-136	checked	final-e2	Song taken out of the queue while casting: gone here, the playing one went on, the next two topped up; taking out the playing one by engine test
+CON-137	checked	final-e2	Volume 0.5 set from here is 0.50 on the speaker; 0.8 set there moves the slider here to 16 of 20
+CON-140	checked	final-e2	Björn's Listening now, details of alice: "laptop, playing through Living room TV"
