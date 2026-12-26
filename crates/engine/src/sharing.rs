@@ -1131,10 +1131,10 @@ impl Sharing {
             if !grown_up || kids.clean().borrow().on {
                 return;
             }
-            if kids.own().is_none() {
+            if kids.for_their_kids().is_none() {
                 _ = kids.keep_own().await;
             }
-            let any = kids.own().is_some_and(|k| !k.lists().approved.is_empty());
+            let any = kids.for_their_kids().is_some_and(|k| !k.lists().approved.is_empty());
             if !any || !kids.clean_on(true).await {
                 return log::info!("no songs approved here, so no clean mode");
             }
@@ -1339,7 +1339,7 @@ impl Sharing {
     /// this one's while clean mode is on.
     fn is_approved(&self, i: &Inside, song: &str, m: &Member) -> bool {
         let kids = &self.p.kids;
-        (!i.ours.contains(&m.session) || kids.own().is_some_and(|r| r.playable(song)))
+        (!i.ours.contains(&m.session) || kids.for_their_kids().is_some_and(|r| r.playable(song)))
             && kids.may_play(song)
             && kids.visiting().is_none_or(|r| r.playable(song))
     }

@@ -459,6 +459,20 @@ async fn nobody_goes_by_another_ones_rules() {
     assert_eq!(plays(&e), "abc", "as last seen, at once");
 }
 
+// WRP-012, WRP-106, WRP-108, VIS-085: a story, a card and the visualiser name what these rules let them.
+#[tokio::test]
+async fn a_childs_rules_hold_for_what_shows_and_a_grown_ups_lists_dont() {
+    let r = Rig::new().await;
+    let e = kit(&r).await;
+    let rules = e.kids.current().expect("kit's");
+    assert!(rules.playable("a") && !rules.playable("x") && !rules.shows_title("x"));
+    choose(&e, "ann").await;
+    e.kids.keep_own().await.expect("fetched");
+    assert!(e.kids.for_their_kids().is_some_and(|own| !own.shows_title("x")));
+    assert!(e.kids.current().is_none(), "ann sees everything, clean mode or not");
+    assert!(e.kids.clean_on(false).await && e.kids.current().is_none());
+}
+
 // ACC-127, ACC-130 to ACC-132, SET-065
 #[tokio::test]
 async fn clean_mode_hides_and_gives_back() {
@@ -497,7 +511,7 @@ async fn clean_mode_hides_and_gives_back() {
     assert!(e.kids.clean_on(true).await && e.kids.is_clean_for_kids());
     choose(&e, "kit").await;
     assert!(!e.kids.clean_on(false).await, "never a kid's");
-    assert_eq!(e.kids.own().map(|_| ()), None);
+    assert_eq!(e.kids.for_their_kids().map(|_| ()), None);
 }
 
 // ACC-088, ACC-089, ACC-094, ACC-134, ACC-171
@@ -538,7 +552,7 @@ async fn a_kid_is_added_once_checked() {
     // Kept ready, clean mode or not.
     until("ann's own", || {
         e.downloads.sync_now();
-        e.kids.own().is_some_and(|o| o.playable("a"))
+        e.kids.for_their_kids().is_some_and(|o| o.playable("a"))
     })
     .await;
 

@@ -250,7 +250,7 @@ pub fn open(window: &Window, wrapped: &Wrapped, playlist: &Playlist) {
         return;
     }
     let songs = &playlist.entry;
-    let stats = wrapped.stats_for(songs, engine.kids.own().as_deref());
+    let stats = wrapped.stats_for(songs, engine.kids.current().as_deref());
     let (year, pages) = (i32::from(wrapped.year), stats.pages());
     let look = look(year);
     let arts = Arts::default();

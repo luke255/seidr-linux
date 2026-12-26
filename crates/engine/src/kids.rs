@@ -355,7 +355,7 @@ impl Kids {
         if self.is_clean(&who) {
             return true;
         }
-        let known = self.own().is_some();
+        let known = self.for_their_kids().is_some();
         if !known && let Err(e) = self.refresh_of(&self.p.clients.of(&who)).await {
             log::info!("clean mode stays off: {e}");
             return false;
@@ -394,9 +394,9 @@ impl Kids {
         })
     }
 
-    /// A grown-up's own lists as last fetched, clean mode or not: what their kids may add to a queue here. None: never
-    /// fetched, or it's a kid's login.
-    pub fn own(&self) -> Option<Arc<KidRules>> {
+    /// Not what may show here, which is [`Self::current`]: a grown-up's own lists as last fetched, clean mode or not, for what
+    /// their kids may add to a queue here. None: never fetched, or it's a kid's login. The app never needs it.
+    pub(crate) fn for_their_kids(&self) -> Option<Arc<KidRules>> {
         let who = self.p.in_use.borrow().now().cloned().filter(|w| !w.login.is_limited())?;
         if who.id().is_none() { self.of_visitor(&who) } else { self.load(&who) }
     }
@@ -413,8 +413,8 @@ impl Kids {
         Some(self.of_visitor(who).unwrap_or_default())
     }
 
-    /// The rules of whoever's in use, if they're a kid.
-    pub(crate) fn current(&self) -> Option<Arc<KidRules>> {
+    /// What may show and be named here: the rules of whoever's in use, if they're a kid. None: a grown-up, who sees everything.
+    pub fn current(&self) -> Option<Arc<KidRules>> {
         let who = self.p.in_use.borrow().account.clone().filter(|w| w.login.is_limited())?;
         Some(self.rules_of(&who).unwrap_or_default())
     }

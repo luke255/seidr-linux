@@ -21,7 +21,7 @@ use crate::{backend, wrapped::paint::render};
 
 /// The songs a card can list, by the rules of whoever's looking.
 pub fn top(songs: &[Song], by: Option<&str>) -> Vec<Top> {
-    let kid = backend::engine().ok().and_then(|e| e.kids.own());
+    let kid = backend::engine().ok().and_then(|e| e.kids.current());
     seidr_core::picture_card::top(songs, by, |id| kid.as_ref().is_none_or(|kid| kid.shows_title(id)))
 }
 
