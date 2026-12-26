@@ -90,7 +90,8 @@ fn main() -> glib::ExitCode {
                     }
                     window.once_in(|window| {
                         window.close_sheet(Layer::Art);
-                        if window.state().playing().queued() {
+                        // Not `playing()`: a window that's only just been made hasn't heard of the queue yet.
+                        if backend::engine().is_ok_and(|e| !e.queue.shown().queue.is_empty()) {
                             window.open_sheet(Layer::NowPlaying);
                         }
                     });
