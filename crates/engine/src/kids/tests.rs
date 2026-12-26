@@ -233,6 +233,20 @@ fn plays(e: &Engine) -> String {
     ('a'..='z').filter(|c| e.kids.may_play(&c.to_string())).collect()
 }
 
+// ACC-044
+#[tokio::test]
+async fn a_kid_signed_in_again_keeps_what_was_approved() {
+    let r = Rig::new().await;
+    let e = kit(&r).await;
+    // From Add account, where nobody's in use.
+    e.accounts.add();
+    until("nobody", || e.accounts.watch().borrow().in_use.is_none() && e.library.playlists().borrow().is_none()).await;
+    e.accounts.sign_in(Login::new(r.server.url(), "kit", "right"), false).await.expect("in again");
+    assert_eq!(plays(&e), "abc");
+    let found = e.library.search("song").await.expect("found").song;
+    assert_eq!(found.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), ["a"]);
+}
+
 // ACC-096, ACC-100 to ACC-105, ACC-111, ACC-112, ACC-114
 #[tokio::test]
 async fn a_kid_has_what_their_own_grown_up_approved() {

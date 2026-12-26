@@ -201,7 +201,7 @@ impl Kids {
     /// Puts what plays, and what shows, in step with what's loaded for `who`. Nothing once somebody else is in use.
     fn apply(&self, who: &Who) {
         let limited = who.login.is_limited();
-        let rules = {
+        let (rules, changed) = {
             let mut playing = self.playing.write().unwrap_or_else(std::sync::PoisonError::into_inner);
             // In here, so that whoever sits down next comes after.
             if self.p.in_use.borrow().account.as_ref() != Some(who) {
@@ -220,13 +220,14 @@ impl Kids {
             }
             let now = Clean { on: clean, approved: if clean { rules.lists().approved.len() } else { 0 } };
             self.clean.send_if_modified(|c| std::mem::replace(c, now) != now);
-            if was && same {
-                return;
-            }
-            rules
+            (rules, !was || !same)
         };
+        // Also when it's the same kid again after nobody: the library has forgotten theirs meanwhile.
         if limited {
             self.p.library.set_kid_rules(who, rules);
+        }
+        if !changed {
+            return;
         }
         let queue = lock(&self.queue).upgrade();
         if let Some(queue) = queue {
