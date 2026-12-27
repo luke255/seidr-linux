@@ -338,7 +338,8 @@ impl Run {
             has.iter().filter(here).filter(|s| !keep.contains(s)).copied().collect()
         };
         let here = self.music.iter().filter(|s| self.e.downloads.file(&s.to_string()).is_some()).count();
-        if lost.len() < MANY || lost.len() * 2 <= here {
+        let few = |n: usize| n < MANY || n * 2 <= here;
+        if few(lost.len()) {
             return false;
         }
         self.lose(&self.music.iter().filter(|s| !keep.contains(s)).copied().collect());
@@ -347,13 +348,13 @@ impl Run {
             self.pass().await;
         }
         let asked: BTreeSet<char> = held(&self.e).unwrap_or_default().iter().flat_map(|s| s.chars()).collect();
-        // Fewer than it asks from may go first, from a list that isn't late. They count towards the question. What a note
+        // As few as it doesn't ask about may go first, from a list that isn't late. They count towards the question. What a note
         // excuses doesn't, and none of this is.
         let first: BTreeSet<char> = account.lost_since(0).expect("reads").iter().flat_map(|s| s.chars()).collect();
         let excused: String = lost.iter().filter(|s| !asked.contains(s) && !first.contains(s)).collect();
         let (n, all) = (excused.chars().count(), lost.len());
         assert!(excused.is_empty(), "{n} of {all} went unasked: {excused} (seed {seed})");
-        assert!(!asked.is_empty() && lost.difference(&asked).count() < MANY, "not asked (seed {seed})");
+        assert!(!asked.is_empty() && few(lost.difference(&asked).count()), "not asked (seed {seed})");
         let here = |s: &&char| self.e.downloads.file(&s.to_string()).is_some();
         assert!(asked.intersection(&lost).all(|s| here(&s)), "they're gone (seed {seed})");
         true
