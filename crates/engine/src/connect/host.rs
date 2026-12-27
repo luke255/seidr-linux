@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use seidr_core::accounts::normalise_url;
+use seidr_core::connect::message::SESSION;
 use seidr_core::connect::message::{
     BUFFERING, ENDED, Guest, IDLE, READY, SEEK_NEXT, SEEK_NEXT_ITEM, SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM, SIGN_IN_PROMPT,
     SignIn,
@@ -16,14 +17,14 @@ use seidr_core::connect::message::{
 use seidr_core::connect::volume::{Action, Link, Output};
 use seidr_core::connect::{Handshake, LineError, Message, QueueEntry, RemoteOp, State, Takes, VolumeRules, With};
 use seidr_core::queue::Entry;
-use seidr_core::server::{Login, Secret};
+use seidr_core::server::{Login, Secret, is_address};
 use seidr_core::share::SharedState;
 use seidr_core::share::rules::window;
 use tokio::net::TcpStream;
 use tokio::sync::{Notify, broadcast, mpsc, watch};
 
 use super::wire::{Ear, Mouth, Trouble, random, shake};
-use super::{Answer, CHECK, Connect, Key, Posture, Request, Say, ShownCode, Up, deadline, fresh, is_wrong};
+use super::{Answer, CHECK, Caller, Connect, Key, Posture, Request, Say, ShownCode, Up, deadline, fresh, is_wrong};
 use crate::accounts::NotIn;
 use crate::queue::{Replace, Shown};
 use crate::remote::{mode, repeat_of};
@@ -32,6 +33,12 @@ use crate::sound::{News, Player};
 use crate::{clock, lock};
 
 const HANDSHAKE: Duration = Duration::from_secs(5);
+/// For all a caller has to say before it's let in.
+const AT_THE_DOOR: Duration = Duration::from_secs(15);
+/// The server's answer to a sign-in, once it's allowed.
+const SIGN_IN_CHECK: Duration = Duration::from_secs(90);
+/// For one session at once: a sender that's back may not be missed on its last one yet, but none needs many.
+const LINES: usize = 4;
 /// How long a sender's login may take to check before it's taken on trust.
 const LOGIN_CHECK: Duration = Duration::from_secs(3);
 /// For someone here to allow a sign-in; and for a sender from before there was a question, which gives up after 30 s.
@@ -165,12 +172,18 @@ impl Connect {
     // -- a call
 
     pub(super) async fn serve(self: Arc<Self>, stream: TcpStream) {
-        if let Err(e) = self.answer(stream).await {
+        let from = stream.peer_addr().ok().map(|a| a.ip().to_canonical());
+        let caller = self.door.come(from, self.p.pace.of(AT_THE_DOOR));
+        let over = tokio::select! {
+            over = self.answer(stream, &caller) => over,
+            () = caller.over() => Err(Trouble::Late),
+        };
+        if let Err(e) = over {
             log::info!("a device that called has gone: {e}");
         }
     }
 
-    async fn answer(self: &Arc<Self>, stream: TcpStream) -> Result<(), Trouble> {
+    async fn answer(self: &Arc<Self>, stream: TcpStream, caller: &Caller) -> Result<(), Trouble> {
         let greet = async {
             let posture = self.settled().await;
             // Whoever's been let into the queue here, by the key they asked with.
@@ -185,7 +198,7 @@ impl Connect {
             tokio::time::timeout(HANDSHAKE, greet).await.unwrap_or(Err(Trouble::Late))?;
         if let With::Share { session } = with {
             let Some(sharing) = self.sharing() else { return Err(Trouble::Unexpected) };
-            return sharing.serve(&session, mouth, ear).await;
+            return sharing.serve(&session, mouth, ear, Some(caller)).await;
         }
         let greet = async {
             let Message::Hello(hello) = ear.next().await? else { return Err(Trouble::Unexpected) };
@@ -203,7 +216,10 @@ impl Connect {
             With::Guest { code, .. } => Some(code),
             With::Refused | With::Share { .. } | With::Met { .. } => return Err(Trouble::Unexpected),
         };
-        let wait = self.p.pace.of(CHECK + Duration::from_secs(10));
+        // Somebody's comparing the code. (A sender from before SESSION always has them do it, and doesn't say.)
+        let compared = code.is_some() && (hello.verify || hello.version < SESSION);
+        let wait = self.p.pace.of(if compared { CHECK + Duration::from_secs(10) } else { AT_THE_DOOR });
+        caller.within(wait);
         if hello.visit && code.is_none() {
             let said = ear.next_within(wait).await?;
             // While somebody else plays here there's nobody it's for.
@@ -224,15 +240,29 @@ impl Connect {
         };
         match wants {
             Message::SignIn(login) if code.is_some() => {
+                if !is_address(&normalise_url(&login.url)) {
+                    return Err(Trouble::NoSense);
+                }
+                caller.within(self.p.pace.of(ASK + SIGN_IN_CHECK));
                 let error = self.be_signed_in(&hello.name, hello.version, login).await;
                 mouth.say(&Message::SignedIn { error }).await
             }
             Message::Guest(guest) => {
-                let session = guest.session.clone();
-                let own = code.is_none().then_some(&posture);
-                if let Err(reason) = self.receive(&hello.name, *guest, own).await {
-                    return mouth.say(&Message::Ended { reason }).await;
+                // Coming back, it doesn't say one.
+                if !guest.resume && !is_address(&normalise_url(&guest.url)) {
+                    return Err(Trouble::NoSense);
                 }
+                let session = guest.session.clone();
+                let own = code.is_none().then_some(posture);
+                // To the end, whatever becomes of the line: half-way, whoever was here is put away for nobody.
+                let (me, from) = (self.clone(), hello.name);
+                let receive = async move { me.receive(&from, *guest, own.as_ref()).await };
+                match self.p.work.to_the_end(receive).await {
+                    Some(Ok(())) => {}
+                    Some(Err(reason)) => return mouth.say(&Message::Ended { reason }).await,
+                    None => return Err(Trouble::Gone),
+                }
+                caller.let_in();
                 ear.trust();
                 self.control(session, mouth, ear).await
             }
@@ -421,6 +451,13 @@ impl Connect {
             }
             now.next += 1;
             let n = now.next;
+            let its = |c: &Client| c.session == session;
+            if now.clients.iter().filter(|c| its(c)).count() >= LINES
+                && let Some(oldest) = now.clients.iter().position(its)
+            {
+                // It hangs up.
+                now.clients.remove(oldest);
+            }
             now.clients.push(Client { n, session, ack: 0, sent_version: None, sent_volume: 0, out });
             self.report_to(&mut now, |c| c.n == n);
             n
@@ -445,6 +482,12 @@ impl Connect {
         };
         lock(&self.host.now).clients.retain(|c| c.n != n);
         over
+    }
+
+    /// How many control it now.
+    #[cfg(test)]
+    pub(super) fn lines(&self) -> usize {
+        lock(&self.host.now).clients.len()
     }
 
     fn told(&self, n: u64, message: Message) {

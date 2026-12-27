@@ -36,7 +36,7 @@ pub(super) fn answer(a: &Asked) -> Answer {
         "stream" | "download" => Answer::new(200, "audio/wav", silence(3)),
         "getPlaylists" => Answer::ok(r#""playlists":{}"#),
         // So the password's all their devices have to know each other by.
-        "createPlaylist" => Answer::refused(0, "Not here"),
+        "createPlaylist" => Answer::refused(50, "Not here"),
         _ => Answer::ok(""),
     }
 }
@@ -64,13 +64,27 @@ pub(super) fn device_near(name: &str, bluetooth: Ways) -> Device {
     started(name, Arc::new(tempfile::tempdir().expect("folder")), FakeKeys::open(), Some(bluetooth))
 }
 
+/// One that waits as long as a real one.
+pub(super) fn patient(name: &str) -> Device {
+    at_pace(name, Arc::new(tempfile::tempdir().expect("folder")), FakeKeys::open(), None, Pace(1))
+}
+
 fn started(name: &str, dir: Arc<tempfile::TempDir>, keys: Arc<FakeKeys>, bluetooth: Option<Ways>) -> Device {
+    at_pace(name, dir, keys, bluetooth, Pace(50))
+}
+
+fn at_pace(
+    name: &str,
+    dir: Arc<tempfile::TempDir>,
+    keys: Arc<FakeKeys>,
+    bluetooth: Option<Ways>,
+    pace: Pace,
+) -> Device {
     let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
     let paper = Paper::default();
     let output = Some(paper.pen());
     let machine = Some(name.to_owned());
-    let setup =
-        Setup { limits: quick(), pace: Pace(50), machine, output, bluetooth, ..Setup::new(dirs, "test", keys.clone()) };
+    let setup = Setup { limits: quick(), pace, machine, output, bluetooth, ..Setup::new(dirs, "test", keys.clone()) };
     let e = Engine::start(setup).expect("starts");
     e.connect.set_name(name);
     Device { e, paper, dir, keys }
@@ -195,6 +209,11 @@ impl Sender {
             Message::Ended { reason } => Some(reason),
             other => panic!("{other:?}"),
         }
+    }
+
+    /// Hung up on, without a word.
+    pub async fn is_cut_off(&mut self) {
+        while self.line.ear.next_within(Duration::from_secs(8)).await.is_ok() {}
     }
 
     async fn ended(&mut self) -> String {

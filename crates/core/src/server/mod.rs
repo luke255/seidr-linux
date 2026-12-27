@@ -8,7 +8,9 @@ mod login;
 pub mod model;
 pub mod native;
 
-pub use call::{Call, PlaylistChange, Signed, Starred, UNAVAILABLE, address, form, kept_key, native_address};
+pub use call::{
+    Call, PlaylistChange, Signed, Starred, UNAVAILABLE, address, form, is_address, kept_key, native_address,
+};
 pub use error::{Error, Tls, Why};
 pub use login::{AccountId, Login, Secret, same_user};
 

@@ -1,6 +1,7 @@
 //! What somebody near, or on the same server, might try with an app of their own. Each of these worked before protocol 7.
 
-use seidr_core::connect::Takes;
+use seidr_core::connect::message::Guest;
+use seidr_core::connect::{QueueEntry, RemoteOp, Takes};
 use seidr_core::names;
 use seidr_core::queue::Context;
 use seidr_core::share::{Ask, ShareNote};
@@ -12,7 +13,7 @@ use super::away::Moved;
 use super::away_tests::{agree, current, from, key_of, queued, sounds, timed};
 use super::own_tests::{List, server};
 use super::share_tests::asking;
-use super::tests::Device;
+use super::tests::{Device, Sender, guest, patient};
 use super::*;
 use crate::testing::until;
 
@@ -205,4 +206,101 @@ async fn a_visit_that_two_people_come_as_is_nobodys() {
     a.listing.refresh().await.expect("a listing");
     tokio::time::sleep(Duration::from_millis(400)).await;
     assert_eq!(key().as_deref(), Some("bob's"));
+}
+
+/// Whoever has called `of` as a guest, and said hello.
+async fn stranger(of: &Device, verify: bool) -> (Mouth, Ear) {
+    let stream = TcpStream::connect(("127.0.0.1", of.connect.port())).await.expect("reached");
+    let (mut mouth, mut ear, _) = shake(stream, Handshake::dial_guest(fresh(), random())).await.expect("taken");
+    let hello = Hello { id: "x".into(), name: "x".into(), version: PROTOCOL, verify, visit: false, key: None };
+    mouth.say(&Message::Hello(hello)).await.expect("said");
+    assert!(matches!(ear.next().await, Ok(Message::Hello(_))));
+    (mouth, ear)
+}
+
+/// Android closed on this. Here it stopped whoever's music it was, for nobody's.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_address_that_isnt_one_is_hung_up_on() {
+    let (server, _lists) = server().await;
+    let a = timed("a");
+    a.sign_in(&server.url(), "ann").await;
+    a.connect.let_anyone_play(true);
+    until("open", || a.connect.welcomes_as().borrow().is_some()).await;
+    for url in ["http://[", "", "http://a b/", "http://:80", "http://x:99999"] {
+        for signs_in in [false, true] {
+            let (mut mouth, mut ear) = stranger(&a, false).await;
+            let (url, username) = (url.to_owned(), "x".to_owned());
+            let wants = if signs_in {
+                Message::SignIn(SignIn { url, username, ..SignIn::default() })
+            } else {
+                Message::Guest(Box::new(Guest { url, username, session: "s".into(), ..Guest::default() }))
+            };
+            mouth.say(&wants).await.expect("said");
+            let said = ear.next_within(Duration::from_secs(8)).await;
+            assert!(matches!(said, Err(Trouble::Gone | Trouble::Io(_))), "{said:?}");
+        }
+    }
+    assert!(a.connect.visit().borrow().is_none() && a.in_use().borrow().account.is_some());
+}
+
+/// Nothing a player or a list on screen would choke on.
+#[tokio::test(flavor = "multi_thread")]
+async fn numbers_and_keys_that_cant_be_do_no_harm() {
+    let (server, _lists) = server().await;
+    let (a, b) = (timed("a"), timed("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = a.sees(&b).await;
+    let mut s = Sender::call(&a, &peer, guest(&server.url(), "ann", "s")).await;
+    let song = |key: &str| QueueEntry { duration: i32::MIN, ctx_index: i32::MIN, ..QueueEntry::new(key, "x", "x") };
+    let three = || vec![song("k"), song("k"), song("k#1")];
+    for (index, position_ms) in [(i32::MIN, i64::MIN), (i32::MAX, i64::MAX)] {
+        let (entries, play, shuffle) = (three(), Some(true), None);
+        s.ask(RemoteOp::SetQueue { entries, index, position_ms, play, shuffle, repeat: Some(index) }).await;
+        s.ask(RemoteOp::Add { index, entries: three() }).await;
+        s.ask(RemoteOp::Move { from: index, to: index, new_index: index }).await;
+        s.ask(RemoteOp::Remove { from: index, to: index }).await;
+        s.ask(RemoteOp::Seek { index: 1, position_ms, command: 0 }).await;
+        s.ask(RemoteOp::Seek { index, position_ms, command: index }).await;
+        s.ask(RemoteOp::Repeat { mode: index }).await;
+        s.ask(RemoteOp::Volume { volume: index, step: index }).await;
+        let shown = b.queue.shown();
+        let keys: BTreeSet<_> = shown.queue.entries().iter().map(|e| e.key.clone()).collect();
+        assert_eq!((shown.queue.entries().len(), keys.len()), (6, 6));
+    }
+    s.ask(super::tests::set(&["y"], true)).await;
+    until("plays on", || sounds(&b) && current(&b) == "y").await;
+}
+
+/// Each holds a socket while it's listened to, and there are only so many.
+#[tokio::test(flavor = "multi_thread")]
+async fn callers_who_say_nothing_dont_keep_anybody_out() {
+    let (server, _lists) = server().await;
+    let (a, b) = (timed("a"), patient("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = a.sees(&b).await;
+    let mut idle = vec![];
+    for i in 0..30 {
+        if i % 2 == 0 {
+            idle.push(TcpStream::connect(("127.0.0.1", b.connect.port())).await.expect("reached"));
+        } else {
+            // A guest that has said hello was waited for much longer.
+            let (mouth, ear) = stranger(&b, true).await;
+            tokio::spawn(async move { (mouth, { ear }.next().await.is_err()) });
+        }
+    }
+    let gone = async |s: &mut TcpStream| {
+        let mut byte = [0; 1];
+        let read = tokio::io::AsyncReadExt::read(s, &mut byte);
+        matches!(tokio::time::timeout(Duration::from_millis(500), read).await, Ok(Ok(0) | Err(_)))
+    };
+    assert!(gone(&mut idle[0]).await && gone(&mut idle[8]).await && !gone(&mut idle[14]).await);
+    let mut s = Sender::call(&a, &peer, guest(&server.url(), "ann", "s")).await;
+    s.ask(super::tests::set(&["x"], false)).await;
+    // Nor does one session have more lines than it needs.
+    let mut more = vec![];
+    for _ in 0..4 {
+        more.push(Sender::call(&a, &peer, guest(&server.url(), "ann", "s")).await);
+    }
+    s.is_cut_off().await;
+    assert_eq!(b.connect.lines(), 4);
 }

@@ -39,7 +39,7 @@ use crate::asks::{self, Asked};
 use crate::bluetooth::{self, Bluetooth};
 use crate::bus::Hook;
 use crate::clock::now_ms;
-use crate::connect::{Connect, Ear, Mouth, Say, Share, Trouble};
+use crate::connect::{Caller, Connect, Ear, Mouth, Say, Share, Trouble};
 use crate::db::Prefs;
 use crate::engine::Pace;
 use crate::kids::Kids;
@@ -821,8 +821,14 @@ impl Sharing {
     }
 
     /// Someone who's in has got through. Done when they've gone.
-    pub(crate) async fn serve(self: &Arc<Self>, session: &str, mouth: Mouth, ear: Ear) -> Result<(), Trouble> {
-        self.carry(session, mouth, ear, true).await
+    pub(crate) async fn serve(
+        self: &Arc<Self>,
+        session: &str,
+        mouth: Mouth,
+        ear: Ear,
+        caller: Option<&Caller>,
+    ) -> Result<(), Trouble> {
+        self.carry(session, mouth, ear, true, caller).await
     }
 
     /// Runs a line until it drops: this one's notes go out on it, and theirs come in.
@@ -832,6 +838,8 @@ impl Sharing {
         mut mouth: Mouth,
         mut ear: Ear,
         hosted: bool,
+        // Whoever has called over the network, to be let in once it's really them.
+        caller: Option<&Caller>,
     ) -> Result<(), Trouble> {
         // The handshake doesn't show whose key they have, and what they say does. A guest speaks first: until then the line
         // that's there stays, as anyone on the server can read what a session is called.
@@ -859,6 +867,7 @@ impl Sharing {
             (n, out)
         };
         ear.trust();
+        caller.into_iter().for_each(Caller::let_in);
         self.changed();
         log::info!("a direct line for a shared queue is open");
         let speak = async {
@@ -969,7 +978,7 @@ impl Sharing {
             }
             lock(&me.inside).dialling = false;
             if let Some((mouth, ear)) = line
-                && let Err(e) = me.carry(&session, mouth, ear, false).await
+                && let Err(e) = me.carry(&session, mouth, ear, false, None).await
             {
                 log::info!("the line to a shared queue went: {e}");
             }

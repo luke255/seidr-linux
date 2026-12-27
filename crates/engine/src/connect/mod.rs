@@ -13,6 +13,7 @@ mod away;
 mod away_tests;
 #[cfg(test)]
 mod cast_tests;
+mod door;
 mod host;
 mod near;
 #[cfg(test)]
@@ -59,6 +60,8 @@ use crate::synced::Synced;
 use crate::{Boxed, Pace, Task, Worker, clock, lock};
 
 pub use away::Moved;
+pub(crate) use door::Caller;
+use door::Door;
 pub use host::Visit;
 use near::{Heard, Near, Scopes};
 pub use wire::Trouble;
@@ -349,6 +352,7 @@ pub struct Connect {
     shown: watch::Sender<Option<ShownCode>>,
     request: watch::Sender<Option<Arc<Request>>>,
     check: watch::Sender<Option<Arc<Check>>>,
+    door: Arc<Door>,
     messages: watch::Sender<String>,
     host: host::Host,
     away: away::Away,
@@ -386,6 +390,7 @@ impl Connect {
             shown: watch::Sender::default(),
             request: watch::Sender::default(),
             check: watch::Sender::default(),
+            door: Arc::default(),
             messages: watch::Sender::default(),
             host: host::Host::default(),
             away: away::Away::default(),

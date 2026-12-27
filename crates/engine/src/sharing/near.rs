@@ -183,7 +183,7 @@ impl Sharing {
         };
         let (mut mouth, mut ear, with) = within(shake).await?;
         let (key, salt) = match with {
-            With::Share { session } => return self.serve(&session, mouth, ear).await,
+            With::Share { session } => return self.serve(&session, mouth, ear, None).await,
             With::Met { key, salt } => (key, salt),
             _ => return Err(Trouble::Unexpected),
         };
@@ -216,7 +216,7 @@ impl Sharing {
         if !self.knocked(&user, *ask, &key) {
             return Ok(());
         }
-        let over = self.serve(&session, mouth, ear).await;
+        let over = self.serve(&session, mouth, ear, None).await;
         let mut i = lock(&self.inside);
         // They gave up before anyone answered, unless the server's asking too.
         if i.near.knocks.remove(&session).is_some() && !i.askers.contains_key(&session) {
@@ -460,7 +460,7 @@ impl Sharing {
                     let theirs = me.knock(&who, &mut mouth, &mut ear, &with, Some(ask)).await;
                     if theirs.is_some_and(|s| s.device_id == to)
                         && asked(&lock(&me.inside)).is_some()
-                        && let Err(e) = me.carry(&session, mouth, ear, false).await
+                        && let Err(e) = me.carry(&session, mouth, ear, false, None).await
                     {
                         log::info!("the line to somebody near went: {e}");
                     }

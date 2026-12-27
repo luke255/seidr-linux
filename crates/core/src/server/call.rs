@@ -294,6 +294,11 @@ fn under(server: &str, path: &[&str]) -> Result<Url, Error> {
     Ok(url)
 }
 
+/// Whether requests can be sent to `server` at all.
+pub fn is_address(server: &str) -> bool {
+    under(server, &[]).is_ok()
+}
+
 /// `%20` for a space, not `+`: every server reads that in an address.
 fn query<'a>(fields: impl IntoIterator<Item = (&'a str, &'a str)>) -> String {
     Serializer::new(String::new()).extend_pairs(fields).finish().replace('+', "%20")
