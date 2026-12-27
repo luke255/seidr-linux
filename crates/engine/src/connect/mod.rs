@@ -548,6 +548,9 @@ impl Connect {
                 }
             }
             None if in_use.visitor.is_some() => {
+                // They may have signed out meanwhile.
+                let is_here = |o: &Owner| accounts.accounts.iter().any(|a| Some(&a.id) == o.who.as_ref());
+                owner.take_if(|o| !is_here(o));
                 posture.visited = true;
                 posture.key = owner.as_ref().map_or(Key::Nobodys, |o| self.key_of(o));
             }
@@ -633,9 +636,11 @@ impl Connect {
 
     fn txt(&self, posture: &Posture) -> Vec<(&'static str, String)> {
         let name = self.named();
-        let (own, open, welcoming) = (posture.own(), posture.open, posture.picker);
-        let signed_in = posture.is_someones();
-        txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, own, lent: None, signed_in, open, welcoming })
+        // While another device plays here it's nobody's to sign in or out of, but whoever's it was can still have it back.
+        let (own, lent) = if posture.visited { (None, posture.own()) } else { (posture.own(), None) };
+        let signed_in = posture.is_someones() && !posture.visited;
+        let (open, welcoming) = (posture.open, posture.picker);
+        txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, own, lent, signed_in, open, welcoming })
     }
 
     /// The key that was worked out for this login before. It's slow on purpose, so that's done once for each.

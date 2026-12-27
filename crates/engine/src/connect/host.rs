@@ -206,7 +206,8 @@ impl Connect {
         let wait = self.p.pace.of(CHECK + Duration::from_secs(10));
         if hello.visit && code.is_none() {
             let said = ear.next_within(wait).await?;
-            if self.is_still(&posture) {
+            // While somebody else plays here there's nobody it's for.
+            if self.is_still(&posture) && !posture.visited {
                 match said {
                     Message::Synced { lists } => self.p.synced.heard(&lists).await,
                     Message::Own { note } => self.own().into_iter().for_each(|own| own.heard_directly((*note).clone())),

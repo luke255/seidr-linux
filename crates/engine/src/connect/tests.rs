@@ -257,7 +257,7 @@ async fn who_may_play_here() {
     b.ready().await;
     until("welcoming", || b.connect.welcomes_as().borrow().as_deref() == Some("b")).await;
     a.sign_in(&server.url(), "ann").await;
-    let peer = a.sees(&b).await;
+    let peer = a.finds(&b).await;
     assert!(peer.guest);
     // Signed in, it's only its own account's.
     b.sign_in(&server.url(), "bob").await;
@@ -393,6 +393,28 @@ async fn it_plays_for_another_device() {
     assert!(!b.connect.names().iter().any(|(n, _)| n == "ann"));
 }
 
+/// Signed out there while somebody else plays on it, it isn't theirs to have back.
+#[tokio::test(flavor = "multi_thread")]
+async fn it_stays_whose_it_was_until_they_sign_out() {
+    let server = Server::start(answer).await;
+    let (a, b, c) = (device("a"), device("b"), device("c"));
+    a.sign_in(&server.url(), "ann").await;
+    b.sign_in(&server.url(), "ann").await;
+    c.sign_in(&server.url(), "bob").await;
+    b.connect.let_anyone_play(true);
+    until("open", || b.connect.welcomes_as().borrow().is_some()).await;
+    let id = b.in_use().borrow().account.as_ref().and_then(|w| w.id().cloned()).expect("ann");
+    let peer = c.sees(&b).await;
+    let mut s = Sender::call(&c, &peer, guest(&server.url(), "bob", "one")).await;
+    s.hear().await;
+    b.visits().await;
+    until("still ann's", || b.connect.posture.borrow().visited && b.connect.posture.borrow().own().is_some()).await;
+    assert!(!a.finds(&b).await.guest);
+    b.accounts.sign_out(&id).await;
+    until("nobody's", || !b.connect.posture.borrow().is_someones()).await;
+    assert!(b.connect.visit().borrow().is_some() && a.finds(&b).await.guest);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn its_queue_ends_and_then_so_does_it() {
     let server = Server::start(answer).await;
@@ -434,7 +456,14 @@ async fn whoever_was_here_makes_way_and_can_take_it_back() {
     // Its owner's devices still see it as theirs.
     until("still ann's", || b.connect.posture.borrow().visited && b.connect.posture.borrow().is_someones()).await;
     let peer = a.sees(&b).await;
-    assert!(!peer.guest);
+    assert!(!peer.guest && !peer.in_use);
+    // What they tell each other isn't for whoever plays there.
+    let lists =
+        [("Seidr: Settings".to_owned(), r#"{"v":1,"set":{"library_grid":{"v":true,"t":5}}}"#.to_owned())].into();
+    let mut line = a.connect.dial(&peer, false, None, true).await.expect("reached").expect("not asked");
+    line.mouth.say(&Message::Synced { lists }).await.expect("said");
+    assert!(matches!(line.ear.next().await, Err(Trouble::Gone | Trouble::Io(_))));
+    assert!(b.connect.visit().borrow().is_some());
     let mut t = Sender::call(&a, &peer, guest(&server.url(), "ann", "two")).await;
     assert!(s.ended().await.starts_with("TakenOver"));
     t.hear().await;
