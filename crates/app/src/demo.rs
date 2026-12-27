@@ -9,9 +9,16 @@ pub const HOST: &str = "music.example.com";
 /// This computer's name.
 pub const NAME: &str = "Laptop";
 
+/// Whether songs move on as they do for anyone: for a film of the lyrics (`scripts/film.py`).
+pub fn plays() -> bool {
+    static PLAYS: std::sync::LazyLock<bool> =
+        std::sync::LazyLock::new(|| std::env::var_os("SEIDR_DEMO_PLAYS").is_some());
+    *PLAYS
+}
+
 /// Where every song is: a good part of the way in.
-pub fn position(length: f64) -> f64 {
-    length * 0.38
+pub fn position(at: f64, length: f64) -> f64 {
+    if plays() { at } else { length * 0.38 }
 }
 
 /// The other devices Play on lists, in place of whoever's real ones.

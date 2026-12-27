@@ -176,7 +176,7 @@ impl Bar {
             return;
         }
         #[cfg(feature = "demo")]
-        let spot = seidr_engine::sound::Spot { at: crate::demo::position(playing.duration()), ..spot };
+        let spot = seidr_engine::sound::Spot { at: crate::demo::position(spot.at, playing.duration()), ..spot };
         playing.set_position(spot.at);
     }
 

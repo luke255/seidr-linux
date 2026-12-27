@@ -29,4 +29,6 @@ Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android ap
 - Changed a dependency? `build-aux/cargo-sources.py`, or the offline Flatpak build fails, and `build-aux/licences.py`, for the licences page.
 - `flatpak-builder --user --install --force-clean build/devel build-aux/eu.bradshaw.Seidr.Devel.yml`. A new Flatpak
   permission goes in both manifests, with its reason.
+- In the same commit as a change people would notice: a line in `CHANGELOG.md` (What's new), written for them; and, if
+  `docs/pictures.tsv` says a picture or clip shows it, that one retaken (`scripts/film.py NAME`), looked at, and its line corrected.
 - A feature that shows in the README has a row in `docs/showcase.tsv`.
