@@ -104,6 +104,8 @@ mod imp {
         fn constructed(&self) {
             self.parent_constructed();
             let window = self.obj();
+            // What's out of sight doesn't say how wide what's shown must be.
+            self.outer.set_hhomogeneous(false);
             self.outer.add_named(&self.toasts.over(&self.start), Some("start"));
             window.set_content(Some(&self.outer));
             window.guard_actions();

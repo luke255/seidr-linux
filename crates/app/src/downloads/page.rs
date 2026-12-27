@@ -26,7 +26,7 @@ use crate::{
     page::Page,
     preferences,
     state::Kind,
-    widgets::cover::Cover,
+    widgets::{cover::Cover, end_buttons},
     window::Window,
 };
 
@@ -124,7 +124,7 @@ pub fn page(window: &Window) -> Page {
         others: adw::PreferencesGroup::builder().title(tr!(accounts_other_downloads)).visible(false).build(),
         other_rows: RefCell::default(),
     });
-    this.build(&body);
+    this.build(window, &body);
     let clamp = adw::Clamp::builder().maximum_size(700).tightening_threshold(600).child(&body).build();
     page.set_body(&clamp);
     page.loader().ready();
@@ -169,7 +169,7 @@ pub fn page(window: &Window) -> Page {
 }
 
 impl Downloads {
-    fn build(self: &Rc<Self>, body: &gtk::Box) {
+    fn build(self: &Rc<Self>, window: &Window, body: &gtk::Box) {
         let card = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(9)
@@ -201,7 +201,6 @@ impl Downloads {
                 engine.downloads.retry_failed();
             }
         });
-        self.failed.add_suffix(&retry);
         self.edits.set_subtitle(tr!(downloads_edits_note));
         for row in [
             self.all_done.upcast_ref::<gtk::Widget>(),
@@ -209,10 +208,11 @@ impl Downloads {
             self.coming.upcast_ref(),
             self.waiting.upcast_ref(),
             self.failed.upcast_ref(),
-            self.edits.upcast_ref(),
         ] {
             queue.add(row);
         }
+        end_buttons(window, &queue, &self.failed, &[&retry]);
+        queue.add(&self.edits);
         body.append(&queue);
 
         let settings = adw::PreferencesGroup::builder().title(tr!(downloads_settings)).build();
@@ -222,8 +222,6 @@ impl Downloads {
             }
         });
         self.folder.set_title(tr!(downloads_where));
-        self.folder.add_suffix(&self.back);
-        self.folder.add_suffix(&self.choose);
         let weak = Rc::downgrade(self);
         self.choose.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
@@ -236,7 +234,6 @@ impl Downloads {
                 this.put_in(None);
             }
         });
-        self.sync.add_suffix(&self.sync_now);
         self.sync_now.connect_clicked(|_| {
             if let Ok(engine) = backend::engine() {
                 engine.downloads.sync_now();
@@ -244,7 +241,9 @@ impl Downloads {
         });
         settings.add(&self.unmetered);
         settings.add(&self.folder);
+        end_buttons(window, &settings, &self.folder, &[&self.back, &self.choose]);
         settings.add(&self.sync);
+        end_buttons(window, &settings, &self.sync, &[&self.sync_now]);
         body.append(&settings);
 
         self.kept.add(&self.nothing);

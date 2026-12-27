@@ -192,6 +192,7 @@ pub fn page(window: &Window, engine: &Engine, who: &Account) -> Start {
     let bottom = upright(12);
     bottom.append(&pad.keys);
     let others = adw::WrapBox::builder().align(0.5).child_spacing(8).line_spacing(4).build();
+    [&someone_else, &forgot].into_iter().for_each(crate::widgets::let_wrap);
     others.append(&someone_else);
     others.append(&forgot);
     bottom.append(&others);

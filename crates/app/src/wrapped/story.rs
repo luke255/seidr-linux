@@ -397,7 +397,7 @@ impl Story {
         };
         let share = share_button(&self.card, say, || ());
         share.add_css_class("pill");
-        let buttons = gtk::Box::builder().spacing(12).halign(gtk::Align::Center).build();
+        let buttons = adw::WrapBox::builder().child_spacing(12).line_spacing(12).align(0.5).build();
         buttons.append(&share);
         buttons.append(&done);
         self.share.set(share).ok();

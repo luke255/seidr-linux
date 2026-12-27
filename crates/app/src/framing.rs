@@ -377,7 +377,7 @@ pub fn ask(
     header.pack_start(&cancel);
     header.pack_end(&keep);
 
-    let ways = gtk::Box::builder().spacing(12).halign(gtk::Align::Center).build();
+    let ways = adw::WrapBox::builder().child_spacing(12).line_spacing(12).align(0.5).build();
     let way = |label: &str, to: fn(PictureFrame) -> PictureFrame, is: fn(&PictureFrame) -> bool| {
         let button = gtk::ToggleButton::builder().label(label).active(framing.shown().is_some_and(|f| is(&f))).build();
         button.connect_clicked(glib::clone!(
@@ -395,6 +395,7 @@ pub fn ask(
                 button.set_active(is(&f));
             }
         });
+        crate::widgets::let_wrap(button.upcast_ref());
         ways.append(&button);
     };
     way(tr!(playlist_picture_fill), PictureFrame::fill, PictureFrame::is_fill);

@@ -106,12 +106,12 @@ impl Choosing {
             if self.says.has_css_class("error") && !pad.is_empty() {
                 self.say(tr!(accounts_lock_choose_pin), false);
             }
-            self.over.set_visible(!pad.is_empty());
+            self.over.set_sensitive(!pad.is_empty());
             return;
         }
         let code = pad.code();
         pad.clear();
-        self.over.set_visible(false);
+        self.over.set_sensitive(false);
         let first = self.first.take();
         match first {
             None => {
@@ -139,10 +139,12 @@ fn choose(over: &impl IsA<gtk::Widget>, who: &Account) {
     let title = tr!(accounts_lock_title, user = who.name());
     let says = centred(tr!(accounts_lock_choose_pin), &["dimmed"]);
     let cancel = gtk::Button::builder().label(tr!(common_cancel)).build();
-    let again = gtk::Button::builder().label(tr!(accounts_start_over)).visible(false).build();
+    // Under the keys, as the ways out of a code are: beside Cancel there's no room for it with large text.
+    let again = gtk::Button::builder().label(tr!(accounts_start_over)).css_classes(["flat"]).sensitive(false).build();
+    crate::widgets::let_wrap(&again);
+    again.set_halign(gtk::Align::Center);
     let bar = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
     bar.pack_start(&cancel);
-    bar.pack_end(&again);
     let dialog = adw::Dialog::builder().title(&title).content_width(360).build();
     let choosing = Rc::new(Choosing {
         id: who.id.clone(),
@@ -161,6 +163,7 @@ fn choose(over: &impl IsA<gtk::Widget>, who: &Account) {
     all.append(&says);
     all.append(&pad.dots);
     all.append(&pad.keys);
+    all.append(&again);
     let scroller = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .propagate_natural_height(true)
@@ -177,7 +180,7 @@ fn choose(over: &impl IsA<gtk::Widget>, who: &Account) {
             pad.clear();
             pad.keys.grab_focus();
         }
-        again.set_visible(false);
+        again.set_sensitive(false);
     });
     cancel.connect_clicked(glib::clone!(
         #[weak]

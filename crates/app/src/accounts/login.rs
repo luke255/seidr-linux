@@ -175,7 +175,10 @@ fn lay_out(grid: &gtk::Grid, [heading, form, help]: [&gtk::Widget; 3], wide: boo
 pub fn page(window: &Window, engine: &Engine, form: &Form) -> Start {
     let upright = |spacing| gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(spacing).build();
     let heading = upright(18);
-    heading.append(&banner::new());
+    let logo = banner::new();
+    // Words that need more room than there is make the page scroll, not the logo vanish.
+    logo.set_height_request(64);
+    heading.append(&logo);
     let why = if form.lost { tr!(keyring_replaced) } else { tr!(login_heading) };
     heading.append(&centred(why, if form.lost { &[] } else { &["dimmed"] }));
 

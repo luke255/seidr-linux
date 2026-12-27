@@ -190,7 +190,14 @@ impl Editor {
         self.all.append(&limit);
         let most = boxed();
         // Its title moves up once there's something in it.
-        let none = gtk::Label::builder().label(tr!(smart_limit_none)).css_classes(["dimmed"]).build();
+        let none = gtk::Label::builder()
+            .label(tr!(smart_limit_none))
+            .justify(gtk::Justification::Right)
+            .css_classes(["dimmed"])
+            .build();
+        if let Some(window) = self.window.upgrade() {
+            window.bind_property("cramped", &none, "wrap").sync_create().build();
+        }
         self.limit.add_suffix(&none);
         self.limit.connect_changed(move |row| none.set_visible(row.text().is_empty()));
         most.append(&self.limit);

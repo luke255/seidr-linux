@@ -111,7 +111,8 @@ pub fn page(preferences: &Rc<Preferences>) -> adw::NavigationPage {
     let save = button(tr!(playlist_save), "document-save-symbolic");
     save.add_css_class("suggested-action");
     let copy = button(tr!(log_copy), "edit-copy-symbolic");
-    let buttons = gtk::Box::builder().spacing(12).build();
+    let buttons = adw::WrapBox::builder().child_spacing(12).line_spacing(12).build();
+    [&save, &copy].into_iter().for_each(crate::widgets::let_wrap);
     buttons.append(&save);
     buttons.append(&copy);
     let intro = gtk::Label::builder()

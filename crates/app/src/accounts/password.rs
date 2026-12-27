@@ -33,12 +33,7 @@ pub struct Words<'a> {
 impl Password {
     /// `on_go` has what's typed; it answers with [`Password::wrong`], or by closing the dialog.
     pub fn new(words: &Words, empty_will_do: bool, on_go: impl Fn(&Rc<Self>, String) + 'static) -> Rc<Self> {
-        let title = gtk::Label::builder()
-            .label(words.title)
-            .wrap(true)
-            .justify(gtk::Justification::Center)
-            .css_classes(["title-2"])
-            .build();
+        let title = super::centred(words.title, &["title-2"]);
         let body = super::centred(words.body, &[]);
         let entry = adw::PasswordEntryRow::builder().title(words.label).build();
         let group = adw::PreferencesGroup::new();
