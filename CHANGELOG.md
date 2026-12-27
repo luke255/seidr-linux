@@ -19,4 +19,5 @@ released.
 - Wrapped!: your year in music, every December. A story to watch, a playlist of the year's songs, and a card to share.
 - Share as picture: a song, album or playlist as a picture to copy, save or drag out.
 - The visualiser: thousands of MilkDrop presets that move with your music. It fills the window, and F11 the screen.
+- Full screen for the whole app: F11, or the main menu. F11, Escape or the button at the top gets you out.
 - Play on Google Cast speakers and TVs. They get the music from your computer, so your login stays on it.

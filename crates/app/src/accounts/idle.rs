@@ -36,7 +36,7 @@ pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
     all.append(&art);
     all.append(&words);
     let clamp = adw::Clamp::builder().maximum_size(520).child(&all).build();
-    let view = bare(&clamp, None);
+    let view = bare(window, &clamp, None);
     view.add_css_class("start-ground");
     let bin = adw::BreakpointBin::builder().child(&view).width_request(300).height_request(200).build();
     if let Ok(condition) = adw::BreakpointCondition::parse("min-aspect-ratio: 5/4") {
@@ -66,10 +66,6 @@ pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
         move |_| pages.push_by_tag("login")
     ));
     let back = pages.downgrade();
-    let back = Rc::new(move || {
-        if let Some(pages) = back.upgrade() {
-            pages.pop();
-        }
-    });
+    let back = Rc::new(move || back.upgrade().is_some_and(|pages| pages.pop()));
     Start { page: pages.upcast(), focus: Some(all.upcast()), back: Some(back) }
 }

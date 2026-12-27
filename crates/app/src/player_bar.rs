@@ -2,12 +2,108 @@
 //! while there's a queue. Buttons run the window's actions (`win.play-pause`, `win.next`, `win.previous`,
 //! `win.seek(seconds)`), which whoever plays the music adds: without them the buttons are off.
 
-use adw::prelude::*;
-use gtk::{glib, pango};
+use adw::{prelude::*, subclass::prelude::*};
+use gtk::{glib, graphene, gsk, pango};
 use seidr_core::format::duration;
 use seidr_i18n::tr;
 
 use crate::{state::Playing, widgets::cover::Cover, window::Window};
+
+/// Between the parts.
+const GAP: i32 = 12;
+/// How much wider than its least the seek bar is, given room.
+const STRETCH: i32 = 407;
+
+/// How wide the controls are in the middle of `width`, when they need `least` and the wider side `side`. The sides give way
+/// first, down to that; then the seek bar.
+fn controls(width: i32, least: i32, side: i32) -> i32 {
+    (least + STRETCH).min(width - 2 * (side + GAP)).max(least)
+}
+
+mod imp {
+    use super::*;
+
+    /// The song, the controls and the extras. The controls are in the middle however long the song's name is; with no
+    /// extras (a narrow window) they're at the end, and the song has the rest.
+    #[derive(Default)]
+    pub struct Middle;
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Middle {
+        const NAME: &'static str = "SeidrPlayerBarLayout";
+        type Type = super::Middle;
+        type ParentType = gtk::LayoutManager;
+    }
+
+    impl ObjectImpl for Middle {}
+
+    fn parts(bar: &gtk::Widget) -> Option<[gtk::Widget; 3]> {
+        let song = bar.first_child()?;
+        let controls = song.next_sibling()?;
+        let end = controls.next_sibling()?;
+        Some([song, controls, end])
+    }
+
+    fn across(part: &gtk::Widget) -> (i32, i32) {
+        let (min, nat, ..) = part.measure(gtk::Orientation::Horizontal, -1);
+        (min, nat)
+    }
+
+    impl LayoutManagerImpl for Middle {
+        fn request_mode(&self, _: &gtk::Widget) -> gtk::SizeRequestMode {
+            gtk::SizeRequestMode::ConstantSize
+        }
+
+        fn measure(&self, bar: &gtk::Widget, orientation: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
+            let Some(parts) = parts(bar) else { return (0, 0, -1, -1) };
+            if orientation == gtk::Orientation::Vertical {
+                let tall = parts.iter().map(|part| part.measure(orientation, -1));
+                let (min, nat) = tall.fold((0, 0), |(min, nat), (m, n, ..)| (min.max(m), nat.max(n)));
+                return (min, nat, -1, -1);
+            }
+            let [song, controls, end] = [across(&parts[0]), across(&parts[1]), across(&parts[2])];
+            let (min, nat) = if parts[2].get_visible() {
+                (2 * (song.0.max(end.0) + GAP) + controls.0, 2 * (song.1.max(end.1) + GAP) + controls.0 + STRETCH)
+            } else {
+                (song.0 + controls.0, song.1 + controls.1)
+            };
+            (min, nat, -1, -1)
+        }
+
+        fn allocate(&self, bar: &gtk::Widget, width: i32, height: i32, _: i32) {
+            let Some(parts) = parts(bar) else { return };
+            let [song, controls, end] = [across(&parts[0]), across(&parts[1]), across(&parts[2])];
+            let rtl = bar.direction() == gtk::TextDirection::Rtl;
+            let put = |part: &gtk::Widget, x: i32, wide: i32| {
+                let x = if rtl { width - x - wide } else { x };
+                let to = gsk::Transform::new().translate(&graphene::Point::new(x as f32, 0.0));
+                part.allocate(wide, height, -1, Some(to));
+            };
+            if parts[2].get_visible() {
+                let middle = super::controls(width, controls.0, song.0.max(end.0));
+                let x = (width - middle) / 2;
+                let side = x - GAP;
+                put(&parts[0], 0, song.1.min(side).max(song.0));
+                put(&parts[1], x, middle);
+                let wide = end.1.min(side).max(end.0);
+                put(&parts[2], width - wide, wide);
+            } else {
+                put(&parts[0], 0, (width - controls.1).max(song.0));
+                put(&parts[1], width - controls.1, controls.1);
+            }
+        }
+    }
+}
+
+glib::wrapper! {
+    pub struct Middle(ObjectSubclass<imp::Middle>) @extends gtk::LayoutManager;
+}
+
+impl Default for Middle {
+    fn default() -> Self {
+        glib::Object::new()
+    }
+}
 
 pub struct PlayerBar {
     revealer: gtk::Revealer,
@@ -134,21 +230,18 @@ impl PlayerBar {
         let middle = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .valign(gtk::Align::Center)
+            // The seek bar's handle passes under Play without touching it.
+            .spacing(10)
             .css_classes(["middle"])
             .build();
         middle.append(&buttons);
         middle.append(&progress);
         let end = gtk::Box::builder().spacing(6).halign(gtk::Align::End).valign(gtk::Align::Center).build();
 
-        // The controls stay in the middle of the window, however long the song's name is.
-        let controls = adw::Clamp::builder().maximum_size(560).child(&middle).build();
-        let bar = gtk::CenterBox::builder()
-            .start_widget(&open)
-            .center_widget(&controls)
-            .end_widget(&end)
-            .shrink_center_last(true)
-            .css_classes(["player-bar"])
-            .build();
+        let bar = gtk::Box::builder().layout_manager(&Middle::default()).css_classes(["player-bar"]).build();
+        bar.append(&open);
+        bar.append(&middle);
+        bar.append(&end);
         // Pressing the bar itself does as well as pressing the song.
         let click = gtk::GestureClick::new();
         click.connect_released(|click, _, x, y| {
@@ -187,16 +280,8 @@ impl PlayerBar {
                 progress.set_visible(!narrow);
                 previous.set_visible(!narrow);
                 thin.set_visible(narrow);
-                bar.set_center_widget(None::<&gtk::Widget>);
-                bar.set_end_widget(None::<&gtk::Widget>);
-                if narrow {
-                    bar.set_end_widget(Some(&controls));
-                    bar.add_css_class("narrow");
-                } else {
-                    bar.set_center_widget(Some(&controls));
-                    bar.set_end_widget(Some(&end));
-                    bar.remove_css_class("narrow");
-                }
+                end.set_visible(!narrow);
+                if narrow { bar.add_css_class("narrow") } else { bar.remove_css_class("narrow") }
             }
         );
         arrange(window);
@@ -214,5 +299,21 @@ impl PlayerBar {
 
     pub fn end(&self) -> &gtk::Box {
         &self.end
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::controls;
+
+    #[test]
+    fn the_sides_give_way_before_the_seek_bar() {
+        // All of it with room, whatever's beside it.
+        assert_eq!(controls(1256, 153, 114), 560);
+        assert_eq!(controls(812, 153, 114), 560);
+        // Then the sides have only what they need, and it shares what's left.
+        assert_eq!(controls(700, 153, 114), 448);
+        // Never less than it needs.
+        assert_eq!(controls(300, 153, 114), 153);
     }
 }

@@ -10,6 +10,7 @@ use seidr_engine::{Engine, accounts::Accounts};
 use seidr_i18n::tr;
 
 use super::{Start, page as bare};
+use crate::window::Window;
 
 /// It's nearly always open, and answers in no time: a page that flashed past would only worry people.
 const PATIENCE: Duration = Duration::from_millis(1200);
@@ -32,7 +33,7 @@ fn button(label: &str, classes: &[&str], press: impl Fn() + 'static) -> gtk::But
 }
 
 impl Page {
-    pub fn new(engine: &Engine, id: &AccountId, others: bool) -> Self {
+    pub fn new(window: &Window, engine: &Engine, id: &AccountId, others: bool) -> Self {
         let with = |f: fn(&std::sync::Arc<Accounts>, &AccountId)| {
             let (accounts, id) = (std::sync::Arc::downgrade(&engine.accounts), id.clone());
             move || {
@@ -72,7 +73,7 @@ impl Page {
                 }
             ),
         );
-        Self { id: id.clone(), view: bare(&status, None), status, choices, again, up }
+        Self { id: id.clone(), view: bare(window, &status, None), status, choices, again, up }
     }
 
     pub fn id(&self) -> &AccountId {

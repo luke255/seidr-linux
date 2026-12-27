@@ -222,7 +222,7 @@ pub fn page(window: &Window, engine: &Engine, who: &Account) -> Start {
         window,
         move |_| code.ask_password(&window)
     ));
-    let view = bare(&all, Some(&back));
+    let view = bare(window, &all, Some(&back));
     view.add_css_class("start-ground");
     pad.listen(&view);
     let bin = adw::BreakpointBin::builder().child(&view).width_request(300).height_request(200).build();
@@ -233,5 +233,5 @@ pub fn page(window: &Window, engine: &Engine, who: &Account) -> Start {
         bin.add_breakpoint(wide);
     }
     code.waits();
-    Start { page: bin.upcast(), focus: Some(pad.keys.clone().upcast()), back: Some(back) }
+    Start { page: bin.upcast(), focus: Some(pad.keys.clone().upcast()), back: Some(super::always(back)) }
 }

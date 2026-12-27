@@ -378,6 +378,7 @@ impl Story {
         let top = gtk::Box::builder().spacing(6).valign(gtk::Align::Start).css_classes(["story-top"]).build();
         top.append(&bare);
         top.append(&sound);
+        top.append(&window.restore_button());
         top.append(&close);
 
         let done = gtk::Button::builder().label(tr!(common_done)).css_classes(["pill", "story-done"]).build();

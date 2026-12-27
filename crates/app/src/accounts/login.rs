@@ -324,7 +324,7 @@ pub fn page(window: &Window, engine: &Engine, form: &Form) -> Start {
             }
         }) as Rc<dyn Fn()>
     });
-    let view = bare(&clamp, back.as_ref());
+    let view = bare(window, &clamp, back.as_ref());
     let bin = adw::BreakpointBin::builder().child(&view).width_request(300).height_request(200).build();
     if let Ok(condition) = adw::BreakpointCondition::parse("min-width: 700sp and min-aspect-ratio: 1/1") {
         let wide = adw::Breakpoint::new(condition);
@@ -351,5 +351,5 @@ pub fn page(window: &Window, engine: &Engine, form: &Form) -> Start {
         (_, true) => name.upcast(),
         _ => password.upcast(),
     };
-    Start { page: bin.upcast(), focus: Some(first), back }
+    Start { page: bin.upcast(), focus: Some(first), back: back.map(super::always) }
 }

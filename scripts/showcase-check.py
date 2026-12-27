@@ -29,6 +29,8 @@ for n, line in enumerate((root / "docs/showcase.tsv").read_text().splitlines(), 
     if phrase == pictures == note == "-":
         problems.append(f"{name}: shown nowhere, with no reason in Notes")
 problems += [f"{p}: a picture no feature names" for p in sorted(shots - listed)]
+told = {l.split("\t")[0] for l in (root / "docs/pictures.tsv").read_text().splitlines() if "\t" in l and not l.startswith("#")}
+problems += [f"{p}: docs/pictures.tsv and docs/screenshots don't both have it" for p in sorted(shots ^ told)]
 if len(sys.argv) > 1 and reviewed != sys.argv[1]:
     problems.append(f"docs/showcase.tsv was reviewed for {reviewed}, not {sys.argv[1]}")
 for p in problems:

@@ -271,6 +271,7 @@ impl TabPane {
         if let Some(first) = &*self.first.borrow() {
             let page = self.beside.navigation_stack().item(0).and_downcast::<Page>().and_then(|page| page.route());
             first.set_pane(two);
+            first.set_left(two);
             first.set_opened(page.filter(|_| two).map(|route| route.to_string()).unwrap_or_default());
         }
         for (i, page) in self.beside.navigation_stack().iter::<glib::Object>().flatten().enumerate() {

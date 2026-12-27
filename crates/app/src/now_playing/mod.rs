@@ -235,6 +235,7 @@ impl NowPlaying {
             where_from.append(&pills);
         }
         let header = adw::HeaderBar::builder().title_widget(&where_from).css_classes(["flat"]).build();
+        header.pack_end(&window.restore_button());
         if visit {
             header.pack_end(&disconnect_button());
         } else {
@@ -263,7 +264,8 @@ impl NowPlaying {
             label.set_xalign(0.0);
             label
         };
-        let (title, artist) = (line(&["title-2"]), line(&["artist"]));
+        // Over the middle of the controls, whatever the window's shape.
+        let (title, artist) = (small(&["title-2"]), small(&["artist"]));
         let (passed, left) = (line(&["numeric", "caption"]), line(&["numeric", "caption"]));
         left.set_hexpand(true);
         left.set_xalign(1.0);
@@ -303,12 +305,13 @@ impl NowPlaying {
             .css_classes(["flat", "circular"])
             .build();
         let buttons = gtk::Box::builder().spacing(4).css_classes(["buttons"]).build();
+        // As on Android, after the heart: devices, people, lyrics, visualiser, queue.
         buttons.append(&heart(window));
-        buttons.append(&lyrics);
-        buttons.append(&together::button(false));
         if !visit {
             buttons.append(&play_on::button());
         }
+        buttons.append(&together::button(false));
+        buttons.append(&lyrics);
         buttons.append(&round("seidr-visualiser-symbolic", tr!(player_visualiser), "win.visualiser"));
         buttons.append(&queue_button());
         // Six of them are wider than a phone with the space they'd like between them, so there they come closer.
@@ -340,6 +343,7 @@ impl NowPlaying {
             )
             .build();
         let bare = adw::HeaderBar::builder().show_title(false).build();
+        bare.pack_end(&window.restore_button());
         if visit {
             bare.set_title_widget(Some(&visitor()));
             bare.set_show_title(true);

@@ -47,7 +47,7 @@ The music and people in the pictures are made up.
 
 ### On your desktop
 
-- **Any size of window**, from two panes side by side down to as narrow as a phone.
+- **Any size of window**, from two panes side by side down to as narrow as a phone, or full screen (F11).
 - **Media keys and GNOME's media controls** work, and music can play on with the window closed.
 - **Keyboard shortcuts** for what you do most, listed under Ctrl+?.
 - **Light or dark** with your desktop, in its colour or one of 16 others, in 25 languages.

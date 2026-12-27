@@ -89,6 +89,12 @@ pub fn choose(window: &Window, song: &Song) {
             }
         }
     ));
+    // The box keeps Escape to itself.
+    entry.connect_stop_search(glib::clone!(
+        #[weak]
+        dialog,
+        move |_| _ = dialog.close()
+    ));
     let held = follow(engine.library.playlists(), move |_| show());
     dialog.connect_closed(move |_| {
         let _ = &held;
