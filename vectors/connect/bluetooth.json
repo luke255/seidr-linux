@@ -1,7 +1,7 @@
 {
  "about": "The service data a host advertises over Bluetooth LE under `service`, what's read out of it, the filter that finds it, and the hashes that show two devices are on one server. The rest of the advert is put together by the phone's Bluetooth stack, so it isn't here.",
  "from": ["share/ShareRules.kt", "share/Nearby.kt"],
- "commit": "3714b632",
+ "commit": "9fbfacdf",
  "service": "7d1f6a52-3c0e-4b7b-9a53-5e1dd75e1d72",
  "cases": [
   {"fn": "advert", "in": {"psm": 128, "tag": "0011223344556677"}, "out": "01800011223344556677"},

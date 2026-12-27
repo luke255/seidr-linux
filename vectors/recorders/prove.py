@@ -44,7 +44,15 @@ by = {}
 for c in load("keys.json")["cases"]: by.setdefault(c["fn"], []).append((c["in"], c["out"]))
 for i, o in by["account"]:
     key = account(i["username"], i["password"])
-    same("account", {"key": key.hex(), "tag": mac(key, b"tag")[:6].hex()}, o)
+    same("account", {"key": key.hex(), "oldTag": mac(key, b"tag")[:6].hex()}, o)
+from cryptography.hazmat.primitives.hashes import SHA256
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+hkdf = lambda salt, ikm, info, n: HKDF(algorithm=SHA256(), length=n, salt=salt, info=info).derive(ikm)
+own_key = lambda key, ikm, ck, hk: hkdf(key, ikm, join(b"seidr-connect/3 session", ck, hk), 32)
+for i, o in by["own"]:
+    of = (b(i["secret"]) if i["secret"] else bytes(32)), b(i["account"])
+    same("own", {"tag": hkdf(*of, b"seidr-connect/3 tag", 6).hex(), "key": hkdf(*of, b"seidr-connect/3 key", 32).hex()}, o)
+for i, o in by["ownSession"]: same("ownSession", own_key(b(i["own"]["key"]), b(i["shared"]), b(i["cKey"]), b(i["hKey"])).hex(), o)
 for i, o in by["agree"]:
     if "ok" in o: same("agree", ecdh(i["mine"]["scalar"], b(i["theirs"])).hex(), o["ok"])
 for i, o in by["fingerprint"]: same("fingerprint", sha(b(i))[:16].hex(), o)
@@ -60,8 +68,11 @@ for c in hands["cases"]:
     same("magic", heard[:4], magic)
     s, h = sent[4:], heard[4:]
     settled = {}
-    if magic == b"SLC2":
-        key = mac(b(c["given"]["account"]), b"session", s, h)
+    if magic == b"SLC3":
+        (ck,), (hk,) = blobs(s), blobs(h)
+        shared = ecdh(c["given"]["controllerKey"]["scalar"], hk)
+        same("both ends agree", ecdh(c["given"]["hostKey"]["scalar"], ck), shared)
+        key = own_key(b(c["given"]["own"]["key"]), shared, ck, hk)
     elif magic == b"SLG1":
         (ck, cn), (hk, commitment, hn) = blobs(s), blobs(h)
         same("commitment", sha(join(b"seidr-guest/commit", hn, ck, hk)), commitment)

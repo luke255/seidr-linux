@@ -68,7 +68,7 @@ async fn two(queue: &str) -> (Server, Device, Device, Peer) {
 }
 
 /// Both have the same queue, at the same song.
-async fn agree(what: &str, a: &Device, b: &Device) {
+pub(super) async fn agree(what: &str, a: &Device, b: &Device) {
     until(what, || queued(a) == queued(b) && current(a) == current(b) && !a.queue.player().is_behind()).await;
 }
 
@@ -244,7 +244,7 @@ async fn what_may_not_play_here_isnt_sent() {
 }
 
 /// The key `a` knows `peer` by.
-fn key_of(a: &Device, peer: &Peer) -> Option<String> {
+pub(super) fn key_of(a: &Device, peer: &Peer) -> Option<String> {
     a.prefs.get(Store::Device, &Connect::host_key_name(peer))
 }
 

@@ -118,6 +118,10 @@ impl<'a> Value<'a> {
         if let Value::List(l) = self { Some(l) } else { None }
     }
 
+    pub fn as_text(&self) -> Option<&str> {
+        if let Value::Text(s) = self { Some(s) } else { None }
+    }
+
     /// Text or a bare word, but not null.
     pub fn as_word(&self) -> Option<&str> {
         match self {

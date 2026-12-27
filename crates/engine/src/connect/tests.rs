@@ -35,6 +35,8 @@ pub(super) fn answer(a: &Asked) -> Answer {
         }
         "stream" | "download" => Answer::new(200, "audio/wav", silence(3)),
         "getPlaylists" => Answer::ok(r#""playlists":{}"#),
+        // So the password's all their devices have to know each other by.
+        "createPlaylist" => Answer::refused(0, "Not here"),
         _ => Answer::ok(""),
     }
 }
@@ -97,14 +99,13 @@ impl Device {
         self.accounts.sign_in(login, false).await.expect("signs in");
         let who = self.in_use().borrow().account.clone().expect("in use");
         for i in 0.. {
-            assert!(
-                i < 1500,
-                "{:?}",
-                (self.connect.kept_key(&who).await.is_some(), self.connect.posture.borrow().account().is_some())
-            );
-            if self.connect.kept_key(&who).await.is_some_and(|k| self.connect.posture.borrow().account() == Some(&k)) {
+            let kept = self.connect.kept_key(&who).await.map(|k| k.old_tag());
+            let is =
+                |p: &Posture| matches!(&p.key, Key::Is { own: Some(_), old_tag } if Some(old_tag) == kept.as_ref());
+            if is(&self.connect.posture.borrow()) {
                 break;
             }
+            assert!(i < 1500, "{:?}", (kept, self.connect.posture.borrow().own()));
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
     }
@@ -238,6 +239,7 @@ fn a_link_local_address_keeps_its_network() {
         guest: false,
         cast: false,
         in_use: false,
+        old: false,
     };
     let peer = reachable(peer, &vec![(v6, 3)]);
     assert_eq!(peer.hosts, ["10.0.0.2", "fe80::1%3"]);
@@ -268,7 +270,7 @@ async fn who_may_play_here() {
     assert!(b.connect.kept_key(&who).await.is_some());
     // By the old advert, a stranger's told it has changed.
     let e = a.connect.dial(&peer, false, None, false).await.err().expect("refused");
-    assert!(matches!(e, Trouble::Line(LineError::SignedInOrOut)), "{e:?}");
+    assert!(matches!(e, Trouble::Refused), "{e:?}");
     // Unless anyone may.
     b.connect.let_anyone_play(true);
     until("welcoming again", || b.connect.welcomes_as().borrow().is_some()).await;
@@ -284,6 +286,39 @@ async fn who_may_play_here() {
     let peer = a.sees(&b).await;
     assert!(!peer.guest);
     assert!(a.connect.dial(&peer, false, None, false).await.expect("reached").is_some());
+}
+
+/// Else keeping the server away would do to have it say a tag the password can be guessed from.
+#[tokio::test(flavor = "multi_thread")]
+async fn till_the_accounts_secret_is_known_it_says_no_tag_and_has_no_devices_of_its_own() {
+    let (server, _lists) = own_tests::server().await;
+    let (a, b) = (device("a"), device("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let away = Server::start(|a| if a.what() == "createPlaylist" { Answer::status(503) } else { answer(a) }).await;
+    b.accounts.sign_in(Login::new(away.url(), "ann", "right"), false).await.expect("signs in");
+    until("in", || b.connect.posture.borrow().is_someones()).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let said = || b.connect.txt(&b.connect.posture.borrow());
+    assert!(said().iter().all(|(k, _)| *k != "a" && *k != "g") && said().contains(&("u", "1".into())), "{:?}", said());
+    a.connect.meet(&b.connect);
+    b.connect.meet(&a.connect);
+    assert!(a.connect.devices().borrow().is_empty() && b.connect.devices().borrow().is_empty());
+    // Called all the same, it's told nothing but that.
+    let mut peer = a.connect.found_as(&b.connect);
+    let e = a.connect.dial(&peer, false, None, false).await.err().expect("refused");
+    assert!(matches!(e, Trouble::Line(LineError::SignedInOrOut)), "{e:?}");
+    // It can still play on one that's anybody's, and ask to be let in a queue.
+    let c = device("c");
+    assert!(b.sees(&c).await.guest);
+    // One of theirs from before protocol 7 is there, to be updated.
+    peer.old = true;
+    assert!(matches!(a.connect.dial(&peer, true, None, false).await, Err(Trouble::TooOld)));
+    // The server's back.
+    until("asked", || away.count("createPlaylist") > 0).await;
+    away.answer(answer);
+    b.synced.sync(&b.in_use().borrow().account.clone().expect("ann")).await;
+    until("known", || b.connect.posture.borrow().own().is_some()).await;
+    assert!(said().iter().any(|(k, _)| *k == "a"));
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -397,7 +432,7 @@ async fn whoever_was_here_makes_way_and_can_take_it_back() {
     b.visits().await;
     assert!(b.in_use().borrow().account.is_none());
     // Its owner's devices still see it as theirs.
-    until("still ann's", || b.connect.posture.borrow().visited && b.connect.posture.borrow().account().is_some()).await;
+    until("still ann's", || b.connect.posture.borrow().visited && b.connect.posture.borrow().is_someones()).await;
     let peer = a.sees(&b).await;
     assert!(!peer.guest);
     let mut t = Sender::call(&a, &peer, guest(&server.url(), "ann", "two")).await;

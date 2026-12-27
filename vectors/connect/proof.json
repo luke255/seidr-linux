@@ -1,0 +1,243 @@
+{
+ "about": "What says whose a device is: its key's fingerprint in its people's `Seidr: Profile` lists (DeviceKeys), the secret one person's devices share in `Seidr: Settings` (ConnectSecret; what's random is only told by its size), one owner for each visit to a queue (`asks`), and what an advert says (Advert).",
+ "from": ["data/DeviceKeys.kt", "data/ConnectSecret.kt", "data/SyncedRules.kt", "share/ShareRules.kt", "connect/HostKeys.kt", "connect/Advert.kt"],
+ "commit": "9fbfacdf",
+ "identities": {
+  "host": {
+   "scalar": "f4ed16ffa15d59ad6c907d1a780af0405b9242795a434f8c020004847c2763e1",
+   "public": "3059301306072a8648ce3d020106082a8648ce3d03010703420004449707155039f92b778426c692a6317d20401de953cfed37ec00683fa0ed4ab4c4796d9bbfa9082b9a5eb3736ce0bded37ae7c6508086b4e26889bd678b8f0c3"
+  },
+  "guest": {
+   "scalar": "0644cd805416b0f5591ede0643f2aa678c8bb79d604bb585e741a293d3e33bb4",
+   "public": "3059301306072a8648ce3d020106082a8648ce3d030107034200042c950bd7341f4958c0c11c52ec7d197ff26764a83baf42c16d3f98e9d2e6d3bb0ec625a53024a8ce8609359635d12e209c5a35d8b8bf933e8e66455b6027fb55"
+  }
+ },
+ "day": 86400000,
+ "lists": [
+  {
+   "owner": "robin",
+   "name": "Seidr: Profile",
+   "comment": "{\"v\":1,\"at\":0,\"set\":{\"device:tv\":{\"v\":\"9fc6499c76c7f9ea1c2d897da9ff964c\",\"t\":1800000000000}}}"
+  },
+  {
+   "owner": "mallory",
+   "name": "Seidr: Profile",
+   "comment": "{\"v\":1,\"at\":0,\"set\":{\"device:tv\":{\"v\":\"4e7307f1ab5292065070b1cee2512287\",\"t\":1800000000000},\"device:x\":{\"v\":\"4e7307f1ab5292065070b1cee2512287\",\"t\":1800000000000}}}"
+  },
+  {
+   "owner": "mallory",
+   "name": "Seidr: Settings",
+   "comment": "{\"v\":1,\"at\":0,\"set\":{\"device:tv\":{\"v\":\"9fc6499c76c7f9ea1c2d897da9ff964c\",\"t\":1800000000000}}}"
+  }
+ ],
+ "posts": [
+  {
+   "owner": "holly",
+   "ask": {"session": "visit", "device": "h", "toUser": "robin", "toDevice": "car", "kidOf": null, "ops": [], "beat": 0, "key": "holly's", "turns": false}
+  },
+  {
+   "owner": "mallory",
+   "ask": {"session": "visit", "device": "x", "toUser": "robin", "toDevice": "car", "kidOf": null, "ops": [], "beat": 0, "key": "mallory's", "turns": false}
+  },
+  {
+   "owner": "sam",
+   "ask": {"session": "other", "device": "h", "toUser": "kit", "toDevice": "car", "kidOf": null, "ops": [], "beat": 0, "key": "holly's", "turns": false}
+  }
+ ],
+ "ownTag": "061356fc06c5",
+ "lentTag": "c2931d72f649",
+ "oldTag": "c8414fcd8b41",
+ "cases": [
+  {
+   "fn": "put",
+   "name": "the first time",
+   "in": {"set": {"theme": {"v": "teal", "t": 5}}, "id": "tv", "fingerprint": "9fc6499c76c7f9ea1c2d897da9ff964c", "now": 1800000000000},
+   "out": {"theme": {"v": "teal", "t": 5}, "device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1800000000000}}
+  },
+  {
+   "fn": "put",
+   "name": "there already",
+   "in": {
+    "set": {"device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1797494400000}},
+    "id": "tv",
+    "fingerprint": "9fc6499c76c7f9ea1c2d897da9ff964c",
+    "now": 1800000000000
+   },
+   "out": {"device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1797494400000}}
+  },
+  {
+   "fn": "put",
+   "name": "due again",
+   "in": {
+    "set": {"device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1797408000000}},
+    "id": "tv",
+    "fingerprint": "9fc6499c76c7f9ea1c2d897da9ff964c",
+    "now": 1800000000000
+   },
+   "out": {"device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1800000000000}}
+  },
+  {
+   "fn": "put",
+   "name": "another key",
+   "in": {
+    "set": {"device:tv": {"v": "4e7307f1ab5292065070b1cee2512287", "t": 1799913600000}},
+    "id": "tv",
+    "fingerprint": "9fc6499c76c7f9ea1c2d897da9ff964c",
+    "now": 1800000000000
+   },
+   "out": {"device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1800000000000}}
+  },
+  {
+   "fn": "put",
+   "name": "taken back before",
+   "in": {"set": {"device:tv": {"v": null, "t": 1800000000005}}, "id": "tv", "fingerprint": "9fc6499c76c7f9ea1c2d897da9ff964c", "now": 1800000000000},
+   "out": {"device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1800000000006}}
+  },
+  {
+   "fn": "takeBack",
+   "name": "it's there",
+   "in": {"set": {"device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 5}, "theme": {"v": "teal", "t": 5}}, "id": "tv", "now": 1800000000000},
+   "out": {"device:tv": {"v": null, "t": 1800000000000}, "theme": {"v": "teal", "t": 5}}
+  },
+  {
+   "fn": "takeBack",
+   "name": "it isn't",
+   "in": {"set": {"device:fold": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 5}}, "id": "tv", "now": 1800000000000},
+   "out": null
+  },
+  {"fn": "takeBack", "name": "taken back already", "in": {"set": {"device:tv": {"v": null, "t": 5}}, "id": "tv", "now": 1800000000000}, "out": null},
+  {
+   "fn": "read",
+   "name": "only those that still count",
+   "in": {
+    "set": {
+     "device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1792224000001},
+     "device:old": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1792224000000},
+     "device:gone": {"v": null, "t": 1800000000000},
+     "device:odd": {"v": 7, "t": 1800000000000},
+     "theme": {"v": "teal", "t": 1800000000000}
+    },
+    "now": 1800000000000
+   },
+   "out": {"tv": "9fc6499c76c7f9ea1c2d897da9ff964c"}
+  },
+  {
+   "fn": "isTheirs",
+   "name": "robin's own",
+   "in": {"lists": "lists", "user": "Robin", "device": "tv", "key": "host", "now": 1800000000000},
+   "out": true
+  },
+  {
+   "fn": "isTheirs",
+   "name": "any of robin's",
+   "in": {"lists": "lists", "user": "robin", "device": null, "key": "host", "now": 1800000000000},
+   "out": true
+  },
+  {
+   "fn": "isTheirs",
+   "name": "robin's, by another id",
+   "in": {"lists": "lists", "user": "robin", "device": "fold", "key": "host", "now": 1800000000000},
+   "out": false
+  },
+  {
+   "fn": "isTheirs",
+   "name": "somebody else's key",
+   "in": {"lists": "lists", "user": "robin", "device": "tv", "key": "guest", "now": 1800000000000},
+   "out": false
+  },
+  {
+   "fn": "isTheirs",
+   "name": "somebody else's name for it",
+   "in": {"lists": "lists", "user": "mallory", "device": "tv", "key": "host", "now": 1800000000000},
+   "out": false
+  },
+  {
+   "fn": "isTheirs",
+   "name": "nobody by that name",
+   "in": {"lists": "lists", "user": "kit", "device": null, "key": "host", "now": 1800000000000},
+   "out": false
+  },
+  {
+   "fn": "secret",
+   "name": "one",
+   "in": {"connect": {"v": "iJYb36806c79w7Krow/i2od+hQlWVjuwmSUhFfsUfno=", "t": 5}},
+   "out": "iJYb36806c79w7Krow/i2od+hQlWVjuwmSUhFfsUfno="
+  },
+  {"fn": "secret", "name": "31 bytes", "in": {"connect": {"v": "iJYb36806c79w7Krow/i2od+hQlWVjuwmSUhFfsUfg==", "t": 5}}, "out": null},
+  {"fn": "secret", "name": "taken back", "in": {"connect": {"v": null, "t": 5}}, "out": null},
+  {"fn": "secret", "name": "not base64", "in": {"connect": {"v": "!", "t": 5}}, "out": null},
+  {"fn": "secret", "name": "a number", "in": {"connect": {"v": 7, "t": 5}}, "out": null},
+  {"fn": "secret", "name": "none", "in": {}, "out": null},
+  {"fn": "secretOf", "in": {"guestAccount": false, "known": false, "serverCant": false}, "out": "Unknown"},
+  {"fn": "secretOf", "in": {"guestAccount": false, "known": true, "serverCant": false}, "out": "Kept"},
+  {"fn": "secretOf", "in": {"guestAccount": false, "known": false, "serverCant": true}, "out": "None"},
+  {"fn": "secretOf", "in": {"guestAccount": false, "known": true, "serverCant": true}, "out": "Kept"},
+  {"fn": "secretOf", "in": {"guestAccount": true, "known": false, "serverCant": false}, "out": "None"},
+  {"fn": "secretOf", "in": {"guestAccount": true, "known": true, "serverCant": false}, "out": "None"},
+  {
+   "fn": "merge",
+   "name": "two made at once: the newer is everybody's",
+   "in": [
+    {"connect": {"v": "iJYb36806c79w7Krow/i2od+hQlWVjuwmSUhFfsUfno=", "t": 5}},
+    {"connect": {"v": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERJcHFVA=", "t": 6}}
+   ],
+   "out": {"connect": {"v": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERJcHFVA=", "t": 6}}
+  },
+  {
+   "fn": "next",
+   "name": "an earlier version keeps neither the secret, nor devices, nor plays",
+   "in": {
+    "was": "{\"v\":1,\"at\":1,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":1},\"connect\":{\"v\":\"iJYb36806c79w7Krow/i2od+hQlWVjuwmSUhFfsUfno=\",\"t\":1},\"device:tv\":{\"v\":\"9fc6499c76c7f9ea1c2d897da9ff964c\",\"t\":1},\"played\":{\"v\":{},\"t\":1}}}",
+    "set": {
+     "theme": {"v": "red", "t": 1800000000000},
+     "connect": {"v": "iJYb36806c79w7Krow/i2od+hQlWVjuwmSUhFfsUfno=", "t": 1},
+     "device:tv": {"v": "9fc6499c76c7f9ea1c2d897da9ff964c", "t": 1},
+     "played": {"v": {}, "t": 1}
+    },
+    "now": 1800000000000
+   },
+   "out": "{\"v\":1,\"at\":1800000000000,\"set\":{\"theme\":{\"v\":\"red\",\"t\":1800000000000},\"connect\":{\"v\":\"iJYb36806c79w7Krow/i2od+hQlWVjuwmSUhFfsUfno=\",\"t\":1},\"device:tv\":{\"v\":\"9fc6499c76c7f9ea1c2d897da9ff964c\",\"t\":1},\"played\":{\"v\":{},\"t\":1}}}\n{\"v\":1,\"at\":1800000000000,\"set\":{\"theme\":{\"v\":\"teal\",\"t\":1}}}"
+  },
+  {"fn": "asks", "name": "nobody's in yet: two people as one visit is nobody", "in": {"posts": "posts", "me": "robin", "owners": {}}, "out": []},
+  {"fn": "asks", "name": "it's holly's", "in": {"posts": "posts", "me": "robin", "owners": {"visit": "Holly"}}, "out": ["holly"]},
+  {"fn": "asks", "name": "it's mallory's", "in": {"posts": "posts", "me": "robin", "owners": {"visit": "mallory"}}, "out": ["mallory"]},
+  {"fn": "asks", "name": "it's somebody else's altogether", "in": {"posts": "posts", "me": "robin", "owners": {"visit": "kit"}}, "out": []},
+  {"fn": "kidRefusal", "in": {"answer": "OK", "turns": true}, "out": null},
+  {"fn": "kidRefusal", "in": {"answer": "OK", "turns": false}, "out": null},
+  {"fn": "kidRefusal", "in": {"answer": "TOO_MANY", "turns": true}, "out": "turns"},
+  {"fn": "kidRefusal", "in": {"answer": "TOO_MANY", "turns": false}, "out": null},
+  {"fn": "kidRefusal", "in": {"answer": "ALREADY_THERE", "turns": true}, "out": null},
+  {"fn": "kidRefusal", "in": {"answer": "ALREADY_THERE", "turns": false}, "out": null},
+  {
+   "fn": "advert",
+   "name": "signed in",
+   "in": {"own": true, "lent": false, "signedIn": true, "open": false, "welcoming": false},
+   "out": {"a": "061356fc06c5", "u": "1"}
+  },
+  {
+   "fn": "advert",
+   "name": "signed in, letting anyone play",
+   "in": {"own": true, "lent": false, "signedIn": true, "open": true, "welcoming": false},
+   "out": {"a": "061356fc06c5", "g": "1", "u": "1"}
+  },
+  {
+   "fn": "advert",
+   "name": "the picker's up",
+   "in": {"own": true, "lent": false, "signedIn": true, "open": true, "welcoming": true},
+   "out": {"a": "061356fc06c5", "g": "1"}
+  },
+  {"fn": "advert", "name": "signed out", "in": {"own": false, "lent": false, "signedIn": false, "open": true, "welcoming": false}, "out": {"g": "1"}},
+  {
+   "fn": "advert",
+   "name": "signed in, the secret not known yet",
+   "in": {"own": false, "lent": true, "signedIn": true, "open": false, "welcoming": false},
+   "out": {"u": "1"}
+  },
+  {
+   "fn": "advert",
+   "name": "playing for somebody else, robin put away",
+   "in": {"own": false, "lent": true, "signedIn": false, "open": false, "welcoming": false},
+   "out": {"a": "c2931d72f649"}
+  }
+ ]
+}

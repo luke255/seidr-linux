@@ -436,6 +436,7 @@ mod live {
             guest: false,
             cast: true,
             in_use: false,
+            old: false,
         };
         let (ear, work) = (Arc::new(Ear::default()), Worker::new(tokio::runtime::Handle::current()));
         let link = Link::new(peer, Arc::downgrade(&ear), work, Pace(1));

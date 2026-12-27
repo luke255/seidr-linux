@@ -1,7 +1,7 @@
 {
  "about": "One person's own devices' notes: OwnRules.encode and decode, `seidr-own1:` and the Base64 of the gzip of JSON. `comment` is one Android wrote; its gzip may be packed another way, so what must agree is that it reads as `means` and holds the JSON `json`. `means` has every field written.",
  "from": ["share/OwnRules.kt"],
- "commit": "3714b632",
+ "commit": "9fbfacdf",
  "cases": [
   {
    "fn": "encode",
@@ -122,7 +122,17 @@
       "volumeSteps": true
      },
      "until": 1800000200000,
-     "through": {"id": "cast1", "name": "Kitchen speaker", "hosts": ["192.0.2.7"], "port": 8009, "kind": "speaker", "guest": false, "cast": true, "inUse": false},
+     "through": {
+      "id": "cast1",
+      "name": "Kitchen speaker",
+      "hosts": ["192.0.2.7"],
+      "port": 8009,
+      "kind": "speaker",
+      "guest": false,
+      "cast": true,
+      "inUse": false,
+      "old": false
+     },
      "members": [
       {
        "session": "a-visit",

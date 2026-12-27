@@ -7,7 +7,7 @@
 //!
 //! | Module | What's in it |
 //! | --- | --- |
-//! | [`keys`] | [`AccountKey`] (slow: derive once, keep it, give it back with `from_bytes`), its advertised `tag`, [`Identity`] (this device's long-term key), `fingerprint`, the six-digit `code` |
+//! | [`keys`] | [`AccountKey`] (slow: derive once, keep it, give it back with `from_bytes`), [`OwnKeys`] (from it and the account's secret: the advertised `tag`, and what own lines open with), [`Identity`] (this device's long-term key), `fingerprint`, the six-digit `code` |
 //! | [`line`] | [`Handshake`] (dial or answer, fed with bytes) and the [`Line`] it ends in: [`Sealer::seal`] and [`Opener::next`] |
 //! | [`message`] | [`Message`], [`RemoteOp`], [`State`], [`Peer`], [`QueueEntry`] and the versions |
 //! | [`discovery`] | the mDNS service and TXT record, and what one that's found counts as |
@@ -17,7 +17,7 @@
 //! Dialling, in full (a host does the same with [`Handshake::answer`]):
 //!
 //! ```text
-//! let mut h = Handshake::dial_account(&key, nonce);
+//! let mut h = Handshake::dial_account(&own, fresh);
 //! let line = loop {
 //!     write(h.outgoing());                        // also after an error: the other side may be owed an answer
 //!     if let Some(line) = h.feed(&read())? { break line }
@@ -53,7 +53,7 @@ pub mod message;
 pub mod text;
 pub mod volume;
 
-pub use keys::{AccountKey, Identity};
+pub use keys::{AccountKey, Identity, OwnKeys};
 pub use line::{Handshake, Line, LineError, Opener, Sealer, Takes, With};
 pub use message::{Message, Peer, QueueEntry, RemoteOp, Secret, State};
 pub use volume::{StepPacer, VolumeRules};

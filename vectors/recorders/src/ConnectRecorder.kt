@@ -1,10 +1,13 @@
 package eu.bradshaw.seidr.vectors
 
 import eu.bradshaw.seidr.connect.*
+import eu.bradshaw.seidr.data.*
 import eu.bradshaw.seidr.data.api.Playlist
 import eu.bradshaw.seidr.playback.QueueEntry
 import eu.bradshaw.seidr.share.*
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -83,7 +86,12 @@ private fun seal(key: ByteArray, text: ByteArray, side: String, seq: Long, nonce
     (nonce + aes(Cipher.ENCRYPT_MODE, key, nonce, "seidr-connect/1/$side/$seq", text)).let { int(it.size) + it }
 
 private val ACCOUNT by lazy { ConnectKeys.account("robin", "not a real password") }
-private val OTHER by lazy { ConnectKeys.account("robin", "an older password") }
+private val SECRET by lazy { Chance.bytes("the account's secret", 32) }
+private val OWN by lazy { ConnectKeys.own(ACCOUNT, SECRET) }
+private val PEER by lazy { Chance.keys("their throwaway key") }
+/** All a peer says to open an SLC3 line. */
+private val OPENING by lazy { "SLC3".toByteArray() + blob(PEER.public.encoded) }
+private fun own(k: OwnKeys) = obj("tag" to k.tag, "key" to k.key)
 private val HOST by lazy { Chance.keys("host's long-term key") }
 private val GUEST by lazy { Chance.keys("guest's long-term key") }
 
@@ -114,15 +122,18 @@ class ConnectRecorder : Recorder() {
             Triple("robin", " not a real password", "and its spaces"),
             Triple("Zoë", "pässwörd ♪", "UTF-8"),
             Triple("robin", "", "an empty password"),
-        )) call("account", note, obj("username" to u, "password" to p), ConnectKeys.account(u, p).let { obj("key" to it, "tag" to ConnectKeys.tag(it)) })
+        )) call("account", note, obj("username" to u, "password" to p), ConnectKeys.account(u, p).let { obj("key" to it, "oldTag" to ConnectKeys.oldTag(it)) })
         for ((u, note) in listOf("Robin" to "plain", "İzmir" to "dotted capital I", "ΟΔΥΣΣΕΥΣ" to "final sigma", "STRAẞE" to "capital sharp s",
             "\u00a0robin\u3000" to "wide and unbroken spaces are trimmed", "\u001crobin\u001f" to "so are the separators U+001C to U+001F, which Rust's trim leaves",
             "\u0085robin" to "U+0085, which Rust's trim takes", "\u200brobin" to "a zero-width space"))
             call("loginId", note, obj("username" to u, "password" to "x"), ConnectKeys.loginId(u, "x"))
         val a = Chance.bytes("controller nonce", 16); val b = Chance.bytes("host nonce", 16)
-        call("session", null, obj("account" to ACCOUNT, "cNonce" to a, "hNonce" to b), ConnectKeys.session(ACCOUNT, a, b))
         val shared = Chance.bytes("shared secret", 32)
         val c = GUEST.public.encoded; val h = HOST.public.encoded
+        call("own", "with the account's secret", obj("account" to ACCOUNT, "secret" to SECRET), own(OWN))
+        call("own", "with none to be had (the guest account, or a server that can't keep one)", obj("account" to ACCOUNT, "secret" to null), own(ConnectKeys.own(ACCOUNT, null)))
+        call("own", "another secret", obj("account" to ACCOUNT, "secret" to Chance.bytes("another secret", 32)), own(ConnectKeys.own(ACCOUNT, Chance.bytes("another secret", 32))))
+        call("ownSession", null, obj("own" to own(OWN), "shared" to shared, "cKey" to c, "hKey" to h), ConnectKeys.ownSession(OWN, shared, c, h))
         call("commit", null, obj("hNonce" to b, "cKey" to c, "hKey" to h), ConnectKeys.commit(b, c, h))
         call("guestSession", null, obj("shared" to shared, "cKey" to c, "hKey" to h, "cNonce" to a, "hNonce" to b), ConnectKeys.guestSession(shared, c, h, a, b))
         for (s in listOf("a-visit", "met", "places", "")) call("shareSession", "session '$s'", obj("shared" to shared, "session" to s, "cNonce" to a, "hNonce" to b), ConnectKeys.shareSession(shared, s, a, b))
@@ -161,13 +172,17 @@ class ConnectRecorder : Recorder() {
 
     @Test fun handshakes() = record("connect/handshakes", listOf(PROTOCOL),
         "ConnectChannel's four handshakes, whole: each side's bytes in the order it sent them (one entry for each flush), the key both came to, and one frame each way after it. " +
-            "`controllerKey` is the guest handshake's fresh key, whose scalar only the controller has.") {
+            "`controllerKey` and `hostKey` are keys made for the one line, whose scalars only that side has.") {
         shared("identities", obj("host" to keys(HOST), "guest" to keys(GUEST)))
-        handshake("SLC2, one person's devices", obj("account" to ACCOUNT), { ConnectChannel.accept(it, ACCOUNT) { HOST } }, { ConnectChannel.open(it, ACCOUNT, isHost = false) })
+        for ((what, keys) in listOf("one person's devices" to OWN, "one person's devices, no secret to be had" to ConnectKeys.own(ACCOUNT, null))) {
+            val name = "SLC3, $what"
+            fun fresh(side: String) = keys(Chance.with("$name/$side") { ConnectKeys.newKeyPair() })
+            handshake(name, obj("own" to own(keys), "controllerKey" to fresh("controller"), "hostKey" to fresh("host")), { ConnectChannel.accept(it, keys) { HOST } }, { ConnectChannel.open(it, keys, isHost = false) })
+        }
         // The controller's fresh key is the first thing its thread asks for.
         val fresh = Chance.with("SLG1, a device that takes guests/controller") { ConnectKeys.newKeyPair() }
         handshake("SLG1, a device that takes guests", obj("controllerKey" to keys(fresh)), { ConnectChannel.accept(it, null) { HOST } }, { ConnectChannel.dialGuest(it) })
-        handshake("SLS1, someone in the queue", obj("session" to "a-visit"), { ConnectChannel.accept(it, ACCOUNT, sharer = { s -> GUEST.public.encoded.takeIf { s == "a-visit" } }) { HOST } },
+        handshake("SLS1, someone in the queue", obj("session" to "a-visit"), { ConnectChannel.accept(it, OWN, sharer = { s -> GUEST.public.encoded.takeIf { s == "a-visit" } }) { HOST } },
             { ConnectChannel.dialShare(it, "a-visit", GUEST, HOST.public.encoded) })
         handshake("SLB1, strangers over Bluetooth", obj(), { s -> ConnectChannel.acceptNear(s, s.getInputStream(), s.getOutputStream(), HOST) { null } },
             { s -> ConnectChannel.meet(s, s.getInputStream(), s.getOutputStream(), GUEST) })
@@ -175,28 +190,44 @@ class ConnectRecorder : Recorder() {
 
     @Test fun handshakeRefusals() = record("connect/handshake-refusals", listOf(PROTOCOL),
         "One side of a handshake. `hears` is all the other side ever says, then it hangs up; `answers` is what this side had sent by the end. " +
-            "`refused` names Android's exception: EOFException means it was still waiting for more, SignedInOrOutException that the peer wanted the other handshake.") {
+            "`refused` names Android's exception: EOFException means it was still waiting for more, SignedInOrOutException that the peer wanted the other handshake.\n" +
+            "A host taking no guests finishes theirs all the same and answers their hello with Ended, sealed (frames 0): `sealed` has the line's key and what it says.") {
         shared("identities", obj("host" to keys(HOST), "guest" to keys(GUEST)))
-        fun host(name: String, hears: ByteArray, account: ByteArray? = null, guests: Boolean = account == null, near: Boolean = false) {
+        fun host(name: String, hears: ByteArray, own: OwnKeys? = null, guests: Boolean = own == null, near: Boolean = false, forgotten: Boolean = false) {
             val s = Script(hears)
             val r = Chance.with(name) { outcome {
                 val sharer = { v: String -> GUEST.public.encoded.takeIf { v == "a-visit" } }
-                if (near) ConnectChannel.acceptNear(s, s.getInputStream(), s.getOutputStream(), HOST, sharer) else ConnectChannel.accept(s, account, guests, sharer) { HOST }
+                if (near) ConnectChannel.acceptNear(s, s.getInputStream(), s.getOutputStream(), HOST, sharer) else ConnectChannel.accept(s, own, guests, sharer, meets = forgotten, refusal = { "Kitchen signed in" }) { HOST }
                 "accepted"
             } }
-            case("name" to name, "side" to "host", "takes" to obj("account" to account, "guests" to guests, "bluetooth" to near), "hears" to hears, "answers" to s.heard.toByteArray(), "out" to r)
+            val sealed = if (guests || own == null || !name.startsWith("a guest,")) null else hears.let {
+                val fresh = Chance.with(name) { ByteArray(16).also(Chance::fill) }
+                val said = s.heard.toByteArray()
+                val k = ConnectKeys.guestSession(ConnectKeys.agreeOrFail(GUEST.private, HOST.public.encoded), GUEST.public.encoded, HOST.public.encoded, Chance.bytes("their nonce", 16), fresh)
+                val f = said.copyOfRange(said.size - (ByteBuffer.wrap(said, 4 + 2 + 91 + 2 + 32 + 2 + 16, 4).int), said.size)
+                obj("key" to k, "json" to inflate(aes(Cipher.DECRYPT_MODE, k, f.copyOf(12), "seidr-connect/1/h/0", f.copyOfRange(12, f.size))).decodeToString())
+            }
+            case("name" to name, "sealed" to sealed, "side" to "host", "takes" to obj("own" to own?.let(::own), "guests" to guests, "bluetooth" to near, "forgotten" to forgotten), "hears" to hears, "answers" to s.heard.toByteArray(), "out" to r)
         }
         val n = Chance.bytes("their nonce", 16)
         val key = GUEST.public.encoded
         val off = key.copyOf().also { it[90] = (it[90] + 1).toByte() }
         fun says(magic: String, vararg parts: ByteArray) = parts.fold(magic.toByteArray()) { a, b -> a + b }
-        host("a guest, and it's signed in", says("SLG1", blob(key), blob(n)), ACCOUNT)
-        host("an account's device, and it's signed out", says("SLC2", n))
-        host("both, with the picker up: an account's device", says("SLC2", n), ACCOUNT, guests = true)
-        host("both, with the picker up: a guest", says("SLG1", blob(key), blob(n)), ACCOUNT, guests = true)
-        host("the first protocol", says("SLC1", n), ACCOUNT)
+        val guestKey = run {
+            val hNonce = Chance.with("a guest, and it's signed in") { ByteArray(16).also(Chance::fill) }
+            ConnectKeys.guestSession(ConnectKeys.agreeOrFail(GUEST.private, HOST.public.encoded), key, HOST.public.encoded, n, hNonce)
+        }
+        host("a guest, and it's signed in", says("SLG1", blob(key), blob(n)) + seal(guestKey, deflate(HELLO), "c", 0), OWN)
+        host("an account's device, and it's signed out", OPENING)
+        host("both, with the picker up: an account's device", OPENING, OWN, guests = true)
+        host("an account's device from before SLC3", says("SLC2", n), OWN)
+        host("an account's device from before SLC3, and it's signed out", says("SLC2", n))
+        host("an account's device, whose key isn't on the curve", says("SLC3", blob(off)), OWN)
+        host("both, with the picker up: a guest", says("SLG1", blob(key), blob(n)), OWN, guests = true)
+        host("the first protocol", says("SLC1", n), OWN)
         host("strangers' handshake isn't for the network", says("SLB1", blob(key), blob(n)))
-        host("over Bluetooth, an account's device", says("SLC2", n), near = true)
+        host("unless a code's been forgotten here", says("SLB1", blob(key), blob(n)), OWN, guests = true, forgotten = true)
+        host("over Bluetooth, an account's device", OPENING, near = true)
         host("over Bluetooth, a guest", says("SLG1", blob(key), blob(n)), near = true)
         host("a web browser", "GET / HTTP/1.1\r\n\r\n".toByteArray())
         host("hangs up at once", ByteArray(0))
@@ -214,23 +245,23 @@ class ConnectRecorder : Recorder() {
         }
         val hKey = HOST.public.encoded
         controller("a commitment that doesn't match the nonce", says("SLG1", blob(hKey), blob(ByteArray(32) { 7 }), blob(n))) { ConnectChannel.dialGuest(it) }
-        controller("a guest dial answered as an account", says("SLC2", n)) { ConnectChannel.dialGuest(it) }
-        controller("an account dial answered as a guest", says("SLG1", blob(hKey))) { ConnectChannel.open(it, ACCOUNT, isHost = false) }
-        controller("an account dial, hung up on", ByteArray(0)) { ConnectChannel.open(it, ACCOUNT, isHost = false) }
+        controller("a guest dial answered as an account", OPENING) { ConnectChannel.dialGuest(it) }
+        controller("a guest dial answered by one from before SLC3", says("SLC2", n)) { ConnectChannel.dialGuest(it) }
+        controller("an account dial answered as a guest", says("SLG1", blob(hKey))) { ConnectChannel.open(it, OWN, isHost = false) }
+        controller("an account dial, hung up on", ByteArray(0)) { ConnectChannel.open(it, OWN, isHost = false) }
         controller("a share dial answered as a guest", says("SLG1", blob(hKey))) { ConnectChannel.dialShare(it, "a-visit", GUEST, hKey) }
-        controller("an account dial answered with a share", says("SLS1", blob(n))) { ConnectChannel.open(it, ACCOUNT, isHost = false) }
+        controller("an account dial answered with a share", says("SLS1", blob(n))) { ConnectChannel.open(it, OWN, isHost = false) }
     }
 
     // --- Frames ----------------------------------------------------------------------
 
     /** Android's host, its handshake done (and a hello heard, unless [first]), about to hear what [frames] makes with the key. */
     private fun host(first: Boolean = false, frames: (ByteArray) -> ByteArray): Pair<ConnectChannel, ByteArray> {
-        val nonce = Chance.bytes("their nonce", 16)
-        val mine = Chance.with("frames") { ByteArray(16).also(Chance::fill) }
-        val key = ConnectKeys.session(ACCOUNT, nonce, mine)
+        val mine = Chance.with("frames") { ConnectKeys.newKeyPair() }
+        val key = ConnectKeys.ownSession(OWN, ConnectKeys.agreeOrFail(PEER.private, mine.public.encoded), PEER.public.encoded, mine.public.encoded)
         val greeting = if (first) ByteArray(0) else seal(key, deflate(HELLO), "c", 0)
-        val s = Script("SLC2".toByteArray() + nonce + greeting + frames(key))
-        val ch = Chance.with("frames") { ConnectChannel.open(s, ACCOUNT, isHost = true) }
+        val s = Script(OPENING + greeting + frames(key))
+        val ch = Chance.with("frames") { ConnectChannel.open(s, OWN, isHost = true) }
         check(keyOf(ch).contentEquals(key))
         if (!first) ch.receive()
         return ch to key
@@ -244,8 +275,8 @@ class ConnectRecorder : Recorder() {
         val msgs = listOf(ConnectMessage.Hello("77aa-ctrl", "Fold", PROTOCOL_VERSION), ConnectMessage.Op(1, RemoteOp.Play(true)), ConnectMessage.Op(2, RemoteOp.Add(1, listOf(song))), ConnectMessage.Ended(""))
         for (isHost in listOf(false, true)) {
             val side = if (isHost) "h" else "c"
-            val s = Script("SLC2".toByteArray() + Chance.bytes("the other's nonce", 16))
-            val ch = Chance.with("frames out $side") { ConnectChannel.open(s, ACCOUNT, isHost) }
+            val s = Script(OPENING)
+            val ch = Chance.with("frames out $side") { ConnectChannel.open(s, OWN, isHost) }
             val key = keyOf(ch)
             msgs.forEachIndexed { i, m ->
                 val from = s.heard.size()
@@ -273,7 +304,7 @@ class ConnectRecorder : Recorder() {
             val seq = if (first) 0L else 1L
             take("a good one$w", first) { seal(it, text, "c", seq) }
             take("a tag that's one bit out$w", first) { k -> seal(k, text, "c", seq).also { it[it.size - 1] = (it[it.size - 1].toInt() xor 1).toByte() } }
-            take("another key$w", first) { seal(OTHER, text, "c", seq) }
+            take("another key$w", first) { seal(SECRET, text, "c", seq) }
             take("a number too far on$w", first) { seal(it, text, "c", seq + 1) }
             take("our own side's sent back$w", first) { seal(it, text, "h", seq) }
         }
@@ -308,8 +339,8 @@ class ConnectRecorder : Recorder() {
         val state = ConnectMessage.State(ack = 0, version = 1, index = 0, positionMs = 0, playWhenReady = false, playbackState = 1, repeat = 0, shuffle = false)
         val shared = SharedState(listOf(song, bare), 1, 61_000, 1_800_000_000_000, 201_000, true, 3, 2, true, 7, 15, true)
         fun msg(name: String, m: ConnectMessage) {
-            val s = Script("SLC2".toByteArray() + ByteArray(16))
-            val ch = ConnectChannel.open(s, ACCOUNT, isHost = false)
+            val s = Script(OPENING)
+            val ch = ConnectChannel.open(s, OWN, isHost = false)
             val from = s.heard.size()
             ch.send(m)
             val f = s.heard.toByteArray().let { it.copyOfRange(from, it.size) }
@@ -317,12 +348,13 @@ class ConnectRecorder : Recorder() {
             case("name" to name, "sent" to parse(sent), "means" to full(ConnectMessage.serializer(), m))
         }
         msg("hello", ConnectMessage.Hello("77aa", "Fold", PROTOCOL_VERSION))
-        msg("hello, everything", ConnectMessage.Hello("77aa", "Fold", PROTOCOL_VERSION, verify = true, visit = true))
+        msg("hello, everything", ConnectMessage.Hello("77aa", "Fold", PROTOCOL_VERSION, verify = true, visit = true, key = "S0VZ"))
         msg("synced", ConnectMessage.Synced(mapOf("Seidr: Profile" to "{}", "Seidr: Settings" to "")))
         msg("own, holding", ConnectMessage.Own(OwnNote("77aa", "Fold", "phone", 12, Hold(1_800_000_000_000, shared, 1_800_000_200_000,
             Peer("cast1", "Kitchen speaker", listOf("192.0.2.7"), 8009, Peer.KIND_SPEAKER, cast = true), listOf(member), mapOf("v1" to 4L)))))
         msg("own, asking", ConnectMessage.Own(OwnNote("77aa", "Fold", "phone", 13, ask = OwnAsk("0b6f", "v2", listOf(NumberedOp(1, ShareOp.Play(true))), 5))))
         msg("shared, asking", ConnectMessage.Shared(ShareNote(ask = Ask("a-visit", "77aa", "robin", "0b6f"))))
+        msg("shared, asking, everything", ConnectMessage.Shared(ShareNote(ask = Ask("a-visit", "77aa", "kit", "0b6f", "robin", listOf(NumberedOp(1, ShareOp.Play(true))), 5, "S0VZ", turns = true))))
         msg("shared, a room", ConnectMessage.Shared(ShareNote(room = Room("0b6f", listOf(member), shared, 9, "S0VZ", 31, "0011223344556677", listOf(Played("s1|k1", 1, 2)), "77aa"))))
         msg("knock", ConnectMessage.Knock("kit", listOf("00112233445566aa")))
         msg("knock, wanting in", ConnectMessage.Knock("kit", listOf("00112233445566aa"), Ask("a-visit", "77aa", "robin", "0b6f", "sam", key = "S0VZ")))
@@ -334,6 +366,9 @@ class ConnectRecorder : Recorder() {
         msg("signin, the guest account", ConnectMessage.SignIn("https://music.example", "visitor", "pw", "robin", true))
         msg("signedin", ConnectMessage.SignedIn())
         msg("signedin, it didn't work", ConnectMessage.SignedIn("Wrong password"))
+        msg("vouch", ConnectMessage.Vouch("robin"))
+        msg("locked", ConnectMessage.Locked("Kit"))
+        msg("unlock", ConnectMessage.Unlock)
         msg("ended", ConnectMessage.Ended("Someone else is playing here"))
         msg("state", state)
         msg("state, everything", state.copy(ack = 9, version = 4, queue = listOf(song, bare), index = 1, positionMs = 61_000, bufferedMs = 90_000, durationMs = 201_000,
@@ -395,6 +430,104 @@ class ConnectRecorder : Recorder() {
             val r = try { obj("means" to full(ConnectMessage.serializer(), host { seal(it, deflate(text.toByteArray()), "c", 1) }.first.receive())) } catch (e: java.io.IOException) { refusal(e) }
             case("name" to name, "json" to text, "out" to r)
         }
+    }
+
+    // --- Whose a device is -----------------------------------------------------------------
+
+    @Test fun proof() = record("connect/proof", listOf("data/DeviceKeys.kt", "data/ConnectSecret.kt", "data/SyncedRules.kt", "share/ShareRules.kt", "connect/HostKeys.kt", "connect/Advert.kt"),
+        "What says whose a device is: its key's fingerprint in its people's `Seidr: Profile` lists (DeviceKeys), the secret one person's devices share in `Seidr: Settings` (ConnectSecret; what's random is only told by its size), " +
+            "one owner for each visit to a queue (`asks`), and what an advert says (Advert).") {
+        val T = 1_800_000_000_000; val day = 24 * 60 * 60_000L
+        fun set(vararg v: Pair<String, SyncedValue>) = mapOf(*v)
+        fun text(s: String?, at: Long) = SyncedValue(s?.let(::JsonPrimitive) ?: JsonNull, at)
+        fun show(m: Map<String, SyncedValue>?) = m?.let { obj(*it.map { (k, v) -> k to full(SyncedValue.serializer(), v) }.toTypedArray()) }
+        val mine = ConnectKeys.fingerprint(HOST.public.encoded); val theirs = ConnectKeys.fingerprint(GUEST.public.encoded)
+        shared("identities", obj("host" to keys(HOST), "guest" to keys(GUEST))); shared("day", day)
+
+        fun put(name: String, was: Map<String, SyncedValue>, now: Long) = call("put", name, obj("set" to show(was), "id" to "tv", "fingerprint" to mine, "now" to now), show(DeviceKeys.put(was, "tv", mine, now)))
+        put("the first time", set("theme" to text("teal", 5)), T)
+        put("there already", set("device:tv" to text(mine, T - 29 * day)), T)
+        put("due again", set("device:tv" to text(mine, T - 30 * day)), T)
+        put("another key", set("device:tv" to text(theirs, T - day)), T)
+        put("taken back before", set("device:tv" to text(null, T + 5)), T)
+        fun takeBack(name: String, was: Map<String, SyncedValue>) = call("takeBack", name, obj("set" to show(was), "id" to "tv", "now" to T), show(DeviceKeys.takeBack(was, "tv", T)))
+        takeBack("it's there", set("device:tv" to text(mine, 5), "theme" to text("teal", 5))); takeBack("it isn't", set("device:fold" to text(mine, 5))); takeBack("taken back already", set("device:tv" to text(null, 5)))
+        val some = set("device:tv" to text(mine, T - 90 * day + 1), "device:old" to text(mine, T - 90 * day), "device:gone" to text(null, T), "device:odd" to SyncedValue(JsonPrimitive(7), T), "theme" to text("teal", T))
+        call("read", "only those that still count", obj("set" to show(some), "now" to T), DeviceKeys.read(some, T))
+
+        fun pl(owner: String, name: String, set: Map<String, SyncedValue>) = Playlist("$owner-$name", name, owner = owner, comment = SyncedRules.encode(SyncedComment(SyncedDoc(set = set))), public = true)
+        val lists = listOf(pl("robin", "Seidr: Profile", set("device:tv" to text(mine, T))), pl("mallory", "Seidr: Profile", set("device:tv" to text(theirs, T), "device:x" to text(theirs, T))),
+            pl("mallory", "Seidr: Settings", set("device:tv" to text(mine, T))))
+        shared("lists", lists.map { obj("owner" to it.owner, "name" to it.name, "comment" to it.comment) })
+        for ((name, user, device, key) in listOf(listOf("robin's own", "Robin", "tv", "host"), listOf("any of robin's", "robin", null, "host"), listOf("robin's, by another id", "robin", "fold", "host"),
+            listOf("somebody else's key", "robin", "tv", "guest"), listOf("somebody else's name for it", "mallory", "tv", "host"), listOf("nobody by that name", "kit", null, "host")))
+            call("isTheirs", name, obj("lists" to "lists", "user" to user, "device" to device, "key" to key, "now" to T), DeviceKeys.isTheirs(lists, user!!, device, (if (key == "host") HOST else GUEST).public.encoded, T))
+
+        val secret = b64(SECRET)
+        for ((name, v) in listOf("one" to text(secret, 5), "31 bytes" to text(b64(SECRET.copyOf(31)), 5), "taken back" to text(null, 5), "not base64" to text("!", 5), "a number" to SyncedValue(JsonPrimitive(7), 5)))
+            call("secret", name, show(set("connect" to v)), ConnectSecret.read(set("connect" to v)))
+        call("secret", "none", obj(), ConnectSecret.read(emptyMap()))
+        for ((guest, cant) in listOf(false to false, false to true, true to false)) for (has in listOf(false, true)) {
+            val known = if (has) set("connect" to text(secret, 5)) else emptyMap()
+            call("secretOf", null, obj("guestAccount" to guest, "known" to has, "serverCant" to cant), ConnectSecret.of(guest, known, cant).javaClass.simpleName)
+        }
+        val merged = SyncedRules.merge(set("connect" to text(secret, 5)), set("connect" to text(b64(HOST.public.encoded.copyOf(32)), 6)))
+        call("merge", "two made at once: the newer is everybody's", listOf(show(set("connect" to text(secret, 5))), show(set("connect" to text(b64(HOST.public.encoded.copyOf(32)), 6)))), show(merged))
+        val was = SyncedComment(SyncedDoc(at = 1, set = set("theme" to text("teal", 1), "connect" to text(secret, 1), "device:tv" to text(mine, 1), "played" to SyncedValue(JsonObject(emptyMap()), 1))))
+        call("next", "an earlier version keeps neither the secret, nor devices, nor plays", obj("was" to SyncedRules.encode(was), "set" to show(was.now.set + ("theme" to text("red", T))), "now" to T),
+            SyncedRules.encode(SyncedRules.next(was, was.now.set + ("theme" to text("red", T)), T)))
+
+        val real = Ask("visit", "h", "robin", "car", key = "holly's"); val copy = real.copy(device = "x", key = "mallory's")
+        val posts = listOf(ShareRules.Post("1", "holly", ShareNote(ask = real)), ShareRules.Post("2", "mallory", ShareNote(ask = copy)), ShareRules.Post("3", "sam", ShareNote(ask = real.copy(session = "other", toUser = "kit"))))
+        shared("posts", posts.map { obj("owner" to it.owner, "ask" to full(Ask.serializer(), it.note.ask!!)) })
+        for ((name, owners) in listOf("nobody's in yet: two people as one visit is nobody" to emptyMap(), "it's holly's" to mapOf("visit" to "Holly"), "it's mallory's" to mapOf("visit" to "mallory"), "it's somebody else's altogether" to mapOf("visit" to "kit")))
+            call("asks", name, obj("posts" to "posts", "me" to "robin", "owners" to owners), ShareRules.asks(posts, "robin", owners).map { it.first })
+        for (a in ShareRules.KidAnswer.entries) for (turns in listOf(true, false)) call("kidRefusal", null, obj("answer" to a, "turns" to turns), ShareRules.kidRefusal(a, turns))
+
+        val lent = ConnectKeys.own(ACCOUNT, null)
+        for ((name, i) in listOf("signed in" to listOf(true, false, true, false, false), "signed in, letting anyone play" to listOf(true, false, true, true, false), "the picker's up" to listOf(true, false, true, true, true),
+            "signed out" to listOf(false, false, false, true, false), "signed in, the secret not known yet" to listOf(false, true, true, false, false), "playing for somebody else, robin put away" to listOf(false, true, false, false, false)))
+            call("advert", name, obj("own" to i[0], "lent" to i[1], "signedIn" to i[2], "open" to i[3], "welcoming" to i[4]), Advert.of(OWN.takeIf { i[0] }, lent.takeIf { i[1] }, i[2], i[3], i[4]))
+        for ((name, open) in listOf("a code's been forgotten" to true, "that's only ever said at the lock" to false))
+            call("advert", name, obj("own" to true, "lent" to false, "signedIn" to true, "open" to open, "welcoming" to open, "forgot" to true), Advert.of(OWN, null, true, open, open, forgot = true))
+        shared("ownTag", OWN.tag); shared("lentTag", lent.tag); shared("oldTag", ConnectKeys.oldTag(ACCOUNT))
+    }
+
+    // --- A forgotten code ------------------------------------------------------------
+
+    @Test fun locks() = record("connect/locks", listOf("data/LockReset.kt", "data/DeviceKeys.kt", "connect/LockCall.kt"),
+        "Taking a forgotten code's lock off from another device (LockReset). `mayOpen`: the locked device, about whoever says they're `user` and has shown `key`. `mayAllow`: whether a device may do it for whoever's using it. " +
+            "`isKnown` and `isWhere`: the other device, about the locked one's key. `who`: whose devices the locked one says can do it, `here` being everyone signed in on it.\n" +
+            "`lists` has the TV in robin's, kit's and sam's, the phone in robin's, the tablet in kit's, mallory's in mallory's own, and `lapsed` in robin's from 90 days ago. Then `calls`: whole conversations, after the handshake.") {
+        val T = 1_800_000_000_000; val day = 24 * 60 * 60_000L
+        val devices = listOf("tv", "phone", "tablet", "mallorys", "lapsed", "stranger").associateWith { Chance.with("locks/$it") { ConnectKeys.newKeyPair() }.public.encoded }
+        shared("keys", devices); shared("now", T)
+        fun pl(owner: String, vararg has: Pair<String, Long>) = Playlist("p-$owner", "Seidr: Profile", owner = owner, public = true, comment = SyncedRules.encode(SyncedComment(SyncedDoc(set =
+            has.fold(emptyMap()) { set, (d, at) -> DeviceKeys.put(set, d, ConnectKeys.fingerprint(devices.getValue(d)), at) }))))
+        val lists = listOf(pl("Robin", "tv" to T, "phone" to T - 90 * day + 1, "lapsed" to T - 90 * day), pl("kit", "tv" to T, "tablet" to T), pl("sam", "tv" to T), pl("mallory", "mallorys" to T), pl("visitor", "mallorys" to T))
+        shared("lists", lists.map { obj("owner" to it.owner, "name" to it.name, "comment" to it.comment) })
+        fun p(user: String, kidOf: String? = null, guest: Boolean = false, pool: String = "main") = eu.bradshaw.seidr.data.Profile(pool = pool, url = "https://music.example", username = user, password = "pw", kidOf = kidOf, guest = guest)
+        val robin = p("robin"); val kit = p("Kit", "robin"); val visitor = p("visitor", "robin", guest = true)
+        fun show(x: eu.bradshaw.seidr.data.Profile?) = x?.let { obj("pool" to it.pool, "username" to it.username, "kidOf" to it.kidOf, "guest" to it.guest) }
+        val L = eu.bradshaw.seidr.data.LockReset
+        for ((locked, user, key) in listOf(Triple(robin, "Robin ", "phone"), Triple(kit, "kit", "tablet"), Triple(kit, "robin", "phone"), Triple(robin, "robin", "stranger"), Triple(kit, "robin", "stranger"),
+            Triple(robin, "mallory", "mallorys"), Triple(robin, "robin", "mallorys"), Triple(robin, "kit", "tablet"), Triple(robin, "robin", "tablet"), Triple(p("sam", "robin"), "kit", "tablet"), Triple(p("sam", "robin"), "sam", "tablet"),
+            Triple(p("kit"), "robin", "phone"), Triple(p("kit", "anna"), "robin", "phone"), Triple(robin, "robin", "lapsed"), Triple(visitor, "robin", "phone"), Triple(visitor, "visitor", "mallorys"), Triple(robin, "", "phone")))
+            call("mayOpen", null, obj("locked" to show(locked), "user" to user, "key" to key), L.mayOpen(locked, user, devices.getValue(key), lists, T))
+        for (me in listOf(null, robin, visitor)) for (asking in listOf(false, true)) for (asks in listOf(false, true)) for (locked in listOf(false, true))
+            call("mayAllow", null, obj("me" to show(me), "asking" to asking, "asks" to asks, "locked" to locked), L.mayAllow(me, asking, asks, locked))
+        for (key in devices.keys) {
+            call("isKnown", null, key, L.isKnown(lists, devices.getValue(key), T))
+            for ((account, me) in listOf("kit" to "robin", "visitor" to "robin", "robin" to "robin")) call("isWhere", null, obj("account" to account, "me" to me, "key" to key), L.isWhere(lists, account, me, devices.getValue(key), T))
+        }
+        for ((name, who, here) in listOf(Triple("a grown-up", robin, listOf(robin)), Triple("a kid", kit, listOf(kit)), Triple("the guest account, its grown-up here too", visitor, listOf(visitor, robin)),
+            Triple("the guest account by itself", visitor, listOf(visitor)), Triple("its grown-up's namesake on another server", visitor, listOf(visitor, p("robin", pool = "other")))))
+            call("who", name, obj("locked" to show(who), "here" to here.map(::show)), L.who(who, here))
+        fun m(who: String, x: ConnectMessage) = obj("from" to who, "message" to full(ConnectMessage.serializer(), x))
+        shared("calls", obj(
+            "taken off" to listOf(m("other", ConnectMessage.Vouch("robin")), m("locked", ConnectMessage.Locked("Kit")), m("other", ConnectMessage.Unlock), m("locked", ConnectMessage.SignedIn())),
+            "not theirs" to listOf(m("other", ConnectMessage.Vouch("mallory")), m("locked", ConnectMessage.Ended("why, to show"))),
+            "Forgot was closed meanwhile" to listOf(m("other", ConnectMessage.Vouch("robin")), m("locked", ConnectMessage.Locked("Kit")), m("other", ConnectMessage.Unlock), m("locked", ConnectMessage.SignedIn("why, to show")))))
     }
 
     // --- Bluetooth ---------------------------------------------------------------------

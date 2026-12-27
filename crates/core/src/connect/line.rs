@@ -2,9 +2,11 @@
 //!
 //! The four handshakes (`docs/parity/areas/CON.notes.md` has the bytes):
 //!
-//! - **account** (`SLC2`): between one person's devices. Another account, or an old password, shows on the first frame, as
-//!   [`LineError::WrongAccount`].
-//! - **guest** (`SLG1`): with a device that takes anyone. Compare [`With::Guest`]'s code if its key has changed.
+//! - **account** (`SLC3`): between one person's devices, with a key each makes for the one call. Another account, or an old
+//!   password, shows on the first frame, as [`LineError::WrongAccount`]. (`SLC2`, up to protocol 6, was from the password
+//!   alone, so it's never answered.)
+//! - **guest** (`SLG1`): with a device that takes anyone. Compare [`With::Guest`]'s code if its key has changed. One that
+//!   doesn't now finishes it all the same ([`With::Refused`]), to say so where nobody else can.
 //! - **share** (`SLS1`): with someone in the same queue; each has the other's key from the server.
 //! - **meet** (`SLB1`): Bluetooth only, with someone never seen before.
 
@@ -18,10 +20,11 @@ use std::io::Write;
 use subtle::ConstantTimeEq;
 use zeroize::Zeroizing;
 
-use super::keys::{self, AccountKey, Bytes32, Identity};
+use super::keys::{self, Bytes32, Identity, OwnKeys};
 use super::message::Message;
 
-const ACCOUNT: &[u8; 4] = b"SLC2";
+const ACCOUNT: &[u8; 4] = b"SLC3";
+const OLD_ACCOUNT: &[u8; 4] = b"SLC2";
 const GUEST: &[u8; 4] = b"SLG1";
 const SHARE: &[u8; 4] = b"SLS1";
 const MEET: &[u8; 4] = b"SLB1";
@@ -89,7 +92,7 @@ pub type KeyOf = Box<dyn Fn(&str) -> Option<Vec<u8>> + Send>;
 
 /// Which handshakes a host takes.
 pub struct Takes {
-    account: Option<AccountKey>,
+    own: Option<(OwnKeys, Identity)>,
     guests: bool,
     near: bool,
     key_of: KeyOf,
@@ -97,20 +100,21 @@ pub struct Takes {
 
 impl fmt::Debug for Takes {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Takes {{ account: {}, guests: {}, near: {} }}", self.account.is_some(), self.guests, self.near)
+        write!(f, "Takes {{ own: {}, guests: {}, near: {} }}", self.own.is_some(), self.guests, self.near)
     }
 }
 
 impl Takes {
-    /// Over the network. Signed in (`account`), only the same account, and `guests` while the picker is up or anyone may
-    /// play here; signed out, only guests. Whoever's in the queue (`key_of`), always.
-    pub fn network(account: Option<AccountKey>, guests: bool, key_of: KeyOf) -> Takes {
-        Takes { guests: guests || account.is_none(), account, near: false, key_of }
+    /// Over the network. `own`: the account's keys, and one made for this one call; None while nobody's signed in, or their
+    /// keys aren't known yet. `guests`: nobody's signed in, the picker is up, or anyone may play here. Whoever's in the queue
+    /// (`key_of`), always.
+    pub fn network(own: Option<(OwnKeys, Identity)>, guests: bool, key_of: KeyOf) -> Takes {
+        Takes { own, guests, near: false, key_of }
     }
 
     /// Over Bluetooth: someone in the queue already, or someone new.
     pub fn near(key_of: KeyOf) -> Takes {
-        Takes { account: None, guests: false, near: true, key_of }
+        Takes { own: None, guests: false, near: true, key_of }
     }
 }
 
@@ -121,6 +125,8 @@ pub enum With {
     Account,
     /// `host_key`: the host's long-term key, to remember ([`keys::fingerprint`]). `code`: what both screens show.
     Guest { host_key: Vec<u8>, code: String },
+    /// Host: a guest, and there's no taking them now. Read their hello, say [`Message::Ended`], and hang up.
+    Refused,
     /// Someone in the same queue, as this session.
     Share { session: String },
     /// Someone near. `key`: their long-term key. `salt`: only these two have it (`share::places`).
@@ -133,6 +139,7 @@ impl fmt::Debug for With {
         f.write_str(match self {
             With::Account => "Account",
             With::Guest { .. } => "Guest(…)",
+            With::Refused => "Refused",
             With::Share { .. } => "Share(…)",
             With::Met { .. } => "Met(…)",
         })
@@ -148,16 +155,32 @@ pub struct Line {
 }
 
 enum Stage {
-    AccountDialled { account: AccountKey },
+    AccountDialled(OwnKeys),
     GuestDialled,
-    GuestPromised { h_key: Vec<u8>, promise: Vec<u8> },
-    ShareDialled { session: String, host_key: Vec<u8> },
+    GuestPromised {
+        h_key: Vec<u8>,
+        promise: Vec<u8>,
+    },
+    ShareDialled {
+        session: String,
+        host_key: Vec<u8>,
+    },
     Met,
     // The host's.
     Magic(Takes),
-    AccountAnswered { account: AccountKey },
-    GuestCalled,
-    GuestAnswered { c_key: Vec<u8> },
+    AccountAnswered(OwnKeys, Identity),
+    /// One of an account's that can only be told to call as a guest, once all it's sent is read: hanging up on something
+    /// unread can lose the answer.
+    Turned {
+        old: bool,
+    },
+    GuestCalled {
+        refused: bool,
+    },
+    GuestAnswered {
+        c_key: Vec<u8>,
+        refused: bool,
+    },
     ShareCalled(KeyOf),
     MetCalled,
     Over,
@@ -167,7 +190,7 @@ enum Stage {
 /// [`Line`]. Give up on one that takes too long (5 s for a host, 15 s for a sender).
 pub struct Handshake {
     stage: Stage,
-    /// The long-term key, or a guest dial's fresh one. The account's needs none.
+    /// The long-term key, or a guest's or account's dial's fresh one.
     mine: Option<Identity>,
     nonce: HandshakeNonce,
     heard: Vec<u8>,
@@ -185,11 +208,12 @@ impl Handshake {
         Handshake { stage, mine, nonce, heard: Vec::new(), out: Vec::new() }
     }
 
-    /// Calls another of this person's devices.
-    pub fn dial_account(account: &AccountKey, nonce: HandshakeNonce) -> Handshake {
-        let mut h = Handshake::new(Stage::AccountDialled { account: account.clone() }, None, nonce);
+    /// Calls another of this person's devices, with a key made for this one call.
+    pub fn dial_account(own: &OwnKeys, fresh: Identity) -> Handshake {
+        let mut h = Handshake::new(Stage::AccountDialled(own.clone()), None, [0; 16]);
         h.out.extend(ACCOUNT);
-        h.out.extend(nonce);
+        h.blob(fresh.public());
+        h.mine = Some(fresh);
         h
     }
 
@@ -252,15 +276,15 @@ impl Handshake {
         match std::mem::replace(&mut self.stage, Stage::Over) {
             Stage::Over => Err(LineError::BadHandshake),
 
-            Stage::AccountDialled { account } => {
+            Stage::AccountDialled(own) => {
                 if !self.magic(ACCOUNT)? {
-                    return Ok(self.wait(Stage::AccountDialled { account }));
+                    return Ok(self.wait(Stage::AccountDialled(own)));
                 }
-                let mine = self.nonce;
-                match self.take(4, mine.len()) {
-                    Some(theirs) => Ok(self.done(keys::session(&account, &mine, &theirs), With::Account, false, false)),
-                    None => Ok(self.wait(Stage::AccountDialled { account })),
-                }
+                let Some([h_key]) = self.blobs(4)? else { return Ok(self.wait(Stage::AccountDialled(own))) };
+                let mine = self.mine()?;
+                let shared = mine.agree(&h_key).ok_or(LineError::BadKey)?;
+                let key = keys::own_session(&own, &shared, mine.public(), &h_key);
+                Ok(self.done(key, With::Account, false, false))
             }
 
             Stage::GuestDialled => {
@@ -284,7 +308,9 @@ impl Handshake {
                 }
                 let shared = mine.agree(&h_key).ok_or(LineError::BadKey)?;
                 let nonce = self.nonce;
-                Ok(self.guest(&shared, &c_key, h_key, &nonce, &h_nonce, false))
+                let code = keys::code(&c_key, &h_key, &nonce, &h_nonce);
+                let key = keys::guest_session(&shared, &c_key, &h_key, &nonce, &h_nonce);
+                Ok(self.done(key, With::Guest { host_key: h_key, code }, false, false))
             }
 
             Stage::ShareDialled { session, host_key } => {
@@ -315,49 +341,57 @@ impl Handshake {
                 };
                 self.heard.drain(..4);
                 self.stage = match (&magic, takes) {
-                    (ACCOUNT, Takes { account: Some(account), near: false, .. }) => {
-                        // Before the other's nonce is in: it's owed one either way.
+                    (ACCOUNT, Takes { own: Some((own, fresh)), near: false, .. }) => {
+                        // Before the other's key is in: it's owed one either way.
                         self.out.extend(ACCOUNT);
-                        self.out.extend(self.nonce);
-                        Stage::AccountAnswered { account }
+                        self.blob(fresh.public());
+                        Stage::AccountAnswered(own, fresh)
                     }
-                    (GUEST, Takes { guests: true, near: false, .. }) => Stage::GuestCalled,
+                    (ACCOUNT | OLD_ACCOUNT, Takes { near: false, .. }) => Stage::Turned { old: &magic == OLD_ACCOUNT },
+                    (GUEST, Takes { guests, near: false, .. }) => Stage::GuestCalled { refused: !guests },
                     (SHARE, Takes { key_of, .. }) => Stage::ShareCalled(key_of),
                     (MEET, Takes { near: true, .. }) => Stage::MetCalled,
-                    (ACCOUNT | GUEST, Takes { near: false, .. }) => {
-                        // Told by the wrong magic, which says so to every version (Android hangs up: CON-n6).
-                        self.out.extend(if &magic == ACCOUNT { GUEST } else { ACCOUNT });
-                        return Err(LineError::SignedInOrOut);
-                    }
                     _ => return Err(LineError::NotSeidr),
                 };
                 Ok(Next::Again)
             }
-            Stage::AccountAnswered { account } => {
-                let mine = self.nonce;
-                match self.take(0, mine.len()) {
-                    Some(theirs) => Ok(self.done(keys::session(&account, &theirs, &mine), With::Account, true, false)),
-                    None => Ok(self.wait(Stage::AccountAnswered { account })),
-                }
+            Stage::AccountAnswered(own, fresh) => {
+                let Some([c_key]) = self.blobs(0)? else { return Ok(self.wait(Stage::AccountAnswered(own, fresh))) };
+                let shared = fresh.agree(&c_key).ok_or(LineError::BadKey)?;
+                let key = keys::own_session(&own, &shared, &c_key, fresh.public());
+                Ok(self.done(key, With::Account, true, false))
             }
-            Stage::GuestCalled => {
-                let Some([c_key]) = self.blobs(0)? else { return Ok(self.wait(Stage::GuestCalled)) };
+            Stage::Turned { old } => {
+                let all = if old { self.heard.len() >= self.nonce.len() } else { self.blobs::<1>(0)?.is_some() };
+                if !all {
+                    return Ok(self.wait(Stage::Turned { old }));
+                }
+                self.out.extend(GUEST);
+                Err(LineError::SignedInOrOut)
+            }
+            Stage::GuestCalled { refused } => {
+                let Some([c_key]) = self.blobs(0)? else { return Ok(self.wait(Stage::GuestCalled { refused })) };
                 let h_key = self.mine()?.public().to_vec();
                 let promise = keys::commit(&self.nonce, &c_key, &h_key);
                 self.out.extend(GUEST);
                 self.blob(&h_key);
                 self.blob(&promise[..]);
-                self.stage = Stage::GuestAnswered { c_key };
+                self.stage = Stage::GuestAnswered { c_key, refused };
                 Ok(Next::Again)
             }
-            Stage::GuestAnswered { c_key } => {
-                let Some([c_nonce]) = self.blobs(0)? else { return Ok(self.wait(Stage::GuestAnswered { c_key })) };
+            Stage::GuestAnswered { c_key, refused } => {
+                let Some([c_nonce]) = self.blobs(0)? else {
+                    return Ok(self.wait(Stage::GuestAnswered { c_key, refused }));
+                };
                 let nonce = self.nonce;
                 self.blob(&nonce);
                 let mine = self.mine()?;
                 let h_key = mine.public().to_vec();
                 let shared = mine.agree(&c_key).ok_or(LineError::BadKey)?;
-                Ok(self.guest(&shared, &c_key, h_key, &c_nonce, &nonce, true))
+                let code = keys::code(&c_key, &h_key, &c_nonce, &nonce);
+                let key = keys::guest_session(&shared, &c_key, &h_key, &c_nonce, &nonce);
+                let with = if refused { With::Refused } else { With::Guest { host_key: h_key, code } };
+                Ok(self.done(key, with, true, true))
             }
             Stage::ShareCalled(key_of) => {
                 let Some([session, c_nonce]) = self.blobs(0)? else { return Ok(self.wait(Stage::ShareCalled(key_of))) };
@@ -397,17 +431,9 @@ impl Handshake {
         match self.heard.first_chunk::<4>() {
             None => Ok(false),
             Some(m) if m == wanted => Ok(true),
-            Some(ACCOUNT | GUEST) => Err(LineError::SignedInOrOut),
+            Some(ACCOUNT | OLD_ACCOUNT | GUEST) => Err(LineError::SignedInOrOut),
             Some(_) => Err(LineError::NotSeidr),
         }
-    }
-
-    /// `n` bytes from `at`, and everything before them is done with. None: not all here yet.
-    fn take(&mut self, at: usize, n: usize) -> Option<Vec<u8>> {
-        let end = at.checked_add(n)?;
-        let taken = self.heard.get(at..end)?.to_vec();
-        self.heard.drain(..end);
-        Some(taken)
     }
 
     fn blob(&mut self, b: &[u8]) {
@@ -433,20 +459,6 @@ impl Handshake {
         }
         self.heard.drain(..at);
         Ok(Some(out))
-    }
-
-    fn guest(
-        &mut self,
-        shared: &Bytes32,
-        c_key: &[u8],
-        h_key: Vec<u8>,
-        c_nonce: &[u8],
-        h_nonce: &[u8],
-        host: bool,
-    ) -> Next {
-        let key = keys::guest_session(shared, c_key, &h_key, c_nonce, h_nonce);
-        let code = keys::code(c_key, &h_key, c_nonce, h_nonce);
-        self.done(key, With::Guest { host_key: h_key, code }, host, host)
     }
 
     fn met(&mut self, shared: &Bytes32, theirs: Vec<u8>, c_nonce: &[u8], h_nonce: &[u8], host: bool) -> Next {

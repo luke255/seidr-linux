@@ -173,6 +173,7 @@ fn peer(n: &OwnNote) -> Peer {
         guest: false,
         cast: false,
         in_use: false,
+        old: false,
     })
 }
 

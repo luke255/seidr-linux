@@ -4,7 +4,7 @@
 use std::cmp::Ordering;
 
 use super::json;
-use super::keys::{self, AccountKey, Identity};
+use super::keys::{self, AccountKey, Identity, OwnKeys};
 use super::line::{Handshake, KeyOf, Line, LineError, Takes, With};
 use super::message::*;
 use super::proof::*;
@@ -51,6 +51,14 @@ fn account(name: &str) -> AccountKey {
     AccountKey::from_bytes(&[name.as_bytes()[0]; 32]).unwrap()
 }
 
+fn own(name: &str) -> OwnKeys {
+    OwnKeys::of(&account(name), Some(&[7; 32]))
+}
+
+fn dial(name: &str) -> Handshake {
+    Handshake::dial_account(&own(name), who(12))
+}
+
 fn nobody() -> KeyOf {
     Box::new(|_| None)
 }
@@ -60,16 +68,16 @@ fn on_visit(of: &Identity) -> KeyOf {
     Box::new(move |s| (s == "visit").then(|| key.clone()))
 }
 
-fn host_of(a: Option<AccountKey>, guests: bool) -> Handshake {
-    Handshake::answer(Takes::network(a, guests, nobody()), who(1), [1; 16])
+fn host_of(name: Option<&str>, guests: bool) -> Handshake {
+    Handshake::answer(Takes::network(name.map(|n| (own(n), who(11))), guests, nobody()), who(1), [1; 16])
 }
 
 fn same_account() -> (Line, Line) {
-    joined(Handshake::dial_account(&account("luke"), [2; 16]), host_of(Some(account("luke")), false))
+    joined(dial("luke"), host_of(Some("luke"), false))
 }
 
 fn hello() -> Hello {
-    Hello { id: "fold".into(), name: "Fold".into(), version: PROTOCOL, verify: false, visit: false }
+    Hello { id: "fold".into(), name: "Fold".into(), version: PROTOCOL, verify: false, visit: false, key: None }
 }
 
 fn state() -> State {
@@ -83,14 +91,14 @@ fn same_user_same_key_whatever_the_case() {
     let a = AccountKey::derive("Luke", "pw");
     let b = AccountKey::derive(" luke", "pw");
     assert_eq!(a.as_bytes(), b.as_bytes());
-    assert_eq!(a.tag(), b.tag());
+    assert_eq!(a.old_tag(), b.old_tag());
 }
 
 #[test]
 fn other_user_or_password_differs() {
-    let tag = AccountKey::derive("luke", "pw").tag();
-    assert_ne!(tag, AccountKey::derive("jake", "pw").tag());
-    assert_ne!(tag, AccountKey::derive("luke", "pw2").tag());
+    let tag = AccountKey::derive("luke", "pw").old_tag();
+    assert_ne!(tag, AccountKey::derive("jake", "pw").old_tag());
+    assert_ne!(tag, AccountKey::derive("luke", "pw2").old_tag());
 }
 
 #[test]
@@ -139,7 +147,7 @@ fn a_stranger_cant_ask_for_much_memory() {
 fn a_guest_sends_little_until_trusted() {
     let big = Message::Synced { lists: [("a".to_string(), "x".repeat(3 * 1024 * 1024))].into() };
     for trusted in [false, true] {
-        let (mut c, mut h) = joined(Handshake::dial_guest(who(2), [2; 16]), host_of(None, false));
+        let (mut c, mut h) = joined(Handshake::dial_guest(who(2), [2; 16]), host_of(None, true));
         send(&mut c, &mut h, &Message::Hello(hello())).unwrap().unwrap();
         if trusted {
             h.receive.trust();
@@ -158,8 +166,7 @@ fn hello_states_its_version() {
 
 #[test]
 fn another_account_fails_on_the_first_frame() {
-    let (mut c, mut h) =
-        joined(Handshake::dial_account(&account("jake"), [2; 16]), host_of(Some(account("luke")), false));
+    let (mut c, mut h) = joined(dial("jake"), host_of(Some("luke"), false));
     assert_eq!(send(&mut c, &mut h, &Message::Hello(hello())), Err(LineError::WrongAccount));
 }
 
@@ -223,7 +230,7 @@ fn a_sender_that_says_little_is_understood() {
 
 #[test]
 fn guest_handshake_agrees_on_key_and_code() {
-    let (mut c, mut h) = joined(Handshake::dial_guest(who(2), [2; 16]), host_of(None, false));
+    let (mut c, mut h) = joined(Handshake::dial_guest(who(2), [2; 16]), host_of(None, true));
     let (With::Guest { host_key, code }, With::Guest { code: theirs, .. }) = (&c.with, &h.with) else { panic!() };
     assert_eq!(code, theirs);
     assert!(code.len() == 6 && code.bytes().all(|b| b.is_ascii_digit()));
@@ -240,7 +247,7 @@ fn guest_handshake_agrees_on_key_and_code() {
 #[test]
 fn each_guest_connection_has_its_own_code() {
     let codes: std::collections::HashSet<_> = (1..=3)
-        .map(|n| match joined(Handshake::dial_guest(who(n + 1), [n; 16]), host_of(None, false)).0.with {
+        .map(|n| match joined(Handshake::dial_guest(who(n + 1), [n; 16]), host_of(None, true)).0.with {
             With::Guest { code, .. } => code,
             with => panic!("{with:?}"),
         })
@@ -250,16 +257,80 @@ fn each_guest_connection_has_its_own_code() {
 
 #[test]
 fn signed_in_host_refuses_a_guest_and_signed_out_host_refuses_an_account() {
-    let [_, signed_in] = talk(Handshake::dial_guest(who(2), [2; 16]), host_of(Some(account("luke")), false), 99);
-    assert_eq!(signed_in.unwrap_err(), LineError::SignedInOrOut);
-    let [_, signed_out] = talk(Handshake::dial_account(&account("luke"), [2; 16]), host_of(None, false), 99);
-    assert_eq!(signed_out.unwrap_err(), LineError::SignedInOrOut);
+    // A guest hears why, sealed by the host's own key: nobody else can say it.
+    let (mut guest, mut host) = joined(Handshake::dial_guest(who(2), [2; 16]), host_of(Some("luke"), false));
+    assert_eq!(host.with, With::Refused);
+    assert!(matches!(&guest.with, With::Guest { host_key, .. } if host_key == who(1).public()));
+    assert_eq!(send(&mut guest, &mut host, &Message::Hello(hello())), Ok(Some(Message::Hello(hello()))));
+    let why = Message::Ended { reason: "Luke signed in".into() };
+    assert_eq!(send(&mut host, &mut guest, &why), Ok(Some(why)));
+    let signed_out = talk(dial("luke"), host_of(None, true), 99);
+    assert!(signed_out.iter().all(|e| *e.as_ref().unwrap_err() == LineError::SignedInOrOut));
+}
+
+/// One from before protocol 7, whichever of the two calls.
+#[test]
+fn an_older_version_isnt_answered_but_its_told_something_it_knows() {
+    for host in [|| host_of(Some("luke"), false), || host_of(Some("luke"), true), || host_of(None, true)] {
+        let mut host = host();
+        // All it sent is read first.
+        assert_eq!(host.feed(&[&b"SLC2"[..], &[2; 15]].concat()).unwrap().map(|_| ()), None);
+        assert_eq!(host.outgoing(), b"");
+        assert_eq!(host.feed(&[2]).unwrap_err(), LineError::SignedInOrOut);
+        assert_eq!(host.outgoing(), b"SLG1");
+    }
+    // It hangs up on a call it doesn't know; answered with its own, it's the same.
+    let mut call = dial("luke");
+    assert_eq!(call.feed(b"SLC2").unwrap_err(), LineError::SignedInOrOut);
+}
+
+/// Up to protocol 6 a guess at the password could be tried on the advert, or on anything recorded.
+#[test]
+fn nothing_seen_or_recorded_says_whether_a_guess_is_right() {
+    let key = AccountKey::derive("robin", "hunter2");
+    let hears = |line: &mut Line, frame: &[u8]| {
+        line.receive.feed(frame);
+        line.receive.next()
+    };
+    let old = |k: &AccountKey, host| Line::with_key(*keys::old_session(k, &[1; 16], &[2; 16]), host, false);
+    let frame = old(&key, false).send.seal(&Message::Hello(hello()), [3; 12]).unwrap();
+    assert!(hears(&mut old(&AccountKey::derive("robin", "hunter2"), true), &frame).is_ok());
+
+    let mine = OwnKeys::of(&key, Some(&[7; 32]));
+    let guessed = OwnKeys::of(&key, None);
+    assert!(mine.tag() != key.old_tag() && mine.tag() != guessed.tag());
+    let host = Handshake::answer(Takes::network(Some((mine.clone(), who(11))), false, nobody()), who(1), [1; 16]);
+    let (mut c, _h) = joined(Handshake::dial_account(&mine, who(12)), host);
+    let frame = c.send.seal(&Message::Hello(hello()), [3; 12]).unwrap();
+    // All that went by was the two throwaway public keys, whose secrets are gone, even to someone with the password and
+    // the server's secret.
+    let (c_key, h_key) = (who(12), who(11));
+    for k in [&mine, &guessed] {
+        let shared = who(5).agree(h_key.public()).unwrap();
+        let session = keys::own_session(k, &shared, c_key.public(), h_key.public());
+        assert_eq!(hears(&mut Line::with_key(*session, true, false), &frame), Err(LineError::WrongAccount));
+    }
+    // Nor does calling it with a guess.
+    let host = Handshake::answer(Takes::network(Some((mine, who(11))), false, nobody()), who(1), [1; 16]);
+    let (mut c, mut h) = joined(Handshake::dial_account(&guessed, who(5)), host);
+    assert_eq!(send(&mut c, &mut h, &Message::Hello(hello())), Err(LineError::WrongAccount));
+}
+
+/// RFC 5869's first example, its salt filled up with noughts as HMAC does.
+#[test]
+fn the_keys_are_made_by_hkdf() {
+    let mut salt = [0; 32];
+    salt[..13].copy_from_slice(&unhex("000102030405060708090a0b0c").unwrap());
+    let known = keys::extract(&salt, &[0x0b; 22]);
+    assert_eq!(hex(&*known), "077709362c2e32df0ddc3f0dc47bba6390b6c73bb50f9c3122ec844ad7c2b3e5");
+    let out = keys::expand(&known, &unhex("f0f1f2f3f4f5f6f7f8f9").unwrap());
+    assert_eq!(hex(&*out), "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf");
 }
 
 #[test]
 fn asking_whos_listening_takes_an_accounts_devices_and_guests() {
-    let host = || host_of(Some(account("luke")), true);
-    let (_, own) = joined(Handshake::dial_account(&account("luke"), [2; 16]), host());
+    let host = || host_of(Some("luke"), true);
+    let (_, own) = joined(dial("luke"), host());
     assert!(matches!(own.with, With::Account));
     let (theirs, guest) = joined(Handshake::dial_guest(who(2), [2; 16]), host());
     let (With::Guest { code: a, .. }, With::Guest { code: b, .. }) = (theirs.with, guest.with) else { panic!() };
@@ -277,8 +348,9 @@ fn shared() -> Message {
     Message::Shared { note: Box::new(ShareNote::ask(ask)) }
 }
 
-fn knock(session: &str, with: u8, believing: u8, account: Option<AccountKey>, near: bool) -> Result<String, LineError> {
-    let takes = if near { Takes::near(on_visit(&who(2))) } else { Takes::network(account, false, on_visit(&who(2))) };
+fn knock(session: &str, with: u8, believing: u8, name: Option<&str>, near: bool) -> Result<String, LineError> {
+    let own = name.map(|n| (own(n), who(11)));
+    let takes = if near { Takes::near(on_visit(&who(2))) } else { Takes::network(own, false, on_visit(&who(2))) };
     let dials = Handshake::dial_share(session, who(with), who(believing).public(), [2; 16]);
     let [c, h] = talk(dials, Handshake::answer(takes, who(1), [1; 16]), 5);
     let mut h = h?.unwrap();
@@ -291,7 +363,7 @@ fn knock(session: &str, with: u8, believing: u8, account: Option<AccountKey>, ne
 
 #[test]
 fn two_peoples_devices_talk_by_their_long_term_keys() {
-    assert_eq!(knock("visit", 2, 1, Some(account("luke")), false).as_deref(), Ok("visit"));
+    assert_eq!(knock("visit", 2, 1, Some("luke"), false).as_deref(), Ok("visit"));
 }
 
 #[test]
@@ -341,12 +413,17 @@ fn vectors_keys() {
         let got = match text(&c["fn"]) {
             "account" => {
                 let k = AccountKey::derive(text(&i["username"]), text(&i["password"]));
-                json!({"key": hex(k.as_bytes()), "tag": k.tag()})
+                json!({"key": hex(k.as_bytes()), "oldTag": k.old_tag()})
             }
             "loginId" => json!(hex(&*keys::login_id(text(&i["username"]), text(&i["password"])))),
-            "session" => {
-                let a = AccountKey::from_bytes(&b("account")).unwrap();
-                json!(hex(&*keys::session(&a, &b("cNonce"), &b("hNonce"))))
+            "own" => {
+                let secret = i["secret"].as_str().map(|s| unhex(s).unwrap().try_into().unwrap());
+                let own = OwnKeys::of(&AccountKey::from_bytes(&b("account")).unwrap(), secret.as_ref());
+                json!({"tag": own.tag(), "key": hex(own.key())})
+            }
+            "ownSession" => {
+                let own = recorded(&i["own"]);
+                json!(hex(&*keys::own_session(&own, &key("shared"), &b("cKey"), &b("hKey"))))
             }
             "commit" => json!(hex(&*keys::commit(&b("hNonce"), &b("cKey"), &b("hKey")))),
             "guestSession" => {
@@ -371,6 +448,10 @@ fn vectors_keys() {
     }
 }
 
+fn recorded(own: &Json) -> OwnKeys {
+    OwnKeys::recorded(text(&own["tag"]), fixed(&own["key"]))
+}
+
 fn identity(v: &Json) -> Identity {
     Identity::new(&fixed(&v["scalar"])).unwrap()
 }
@@ -388,13 +469,14 @@ fn vectors_handshakes() {
         let last = |b: &[u8]| -> [u8; 16] { *b.last_chunk().unwrap() };
         let guest_key = bytes(&ids["guest"]["public"]);
         let (dials, takes) = match name.split(',').next().unwrap() {
-            "SLC2" => {
-                let a = AccountKey::from_bytes(&bytes(&given["account"])).unwrap();
-                (Handshake::dial_account(&a, last(&says)), Takes::network(Some(a), false, nobody()))
+            "SLC3" => {
+                let own = recorded(&given["own"]);
+                let dials = Handshake::dial_account(&own, identity(&given["controllerKey"]));
+                (dials, Takes::network(Some((own, identity(&given["hostKey"]))), false, nobody()))
             }
             "SLG1" => (
                 Handshake::dial_guest(identity(&given["controllerKey"]), last(&says)),
-                Takes::network(None, false, nobody()),
+                Takes::network(None, true, nobody()),
             ),
             "SLS1" => {
                 let s = text(&given["session"]).to_owned();
@@ -456,22 +538,25 @@ fn vectors_handshake_refusals() {
     for c in v.cases() {
         let name = text(&c["name"]);
         let (hears, answers) = (bytes(&c["hears"]), bytes(&c["answers"]));
+        // A refusal in words comes after the whole handshake: magic, key, promise and nonce.
+        let (answers, said) = answers.split_at(if c["sealed"].is_object() { 149 } else { answers.len() });
         let nonce = answers.last_chunk::<16>().copied().unwrap_or([9; 16]);
         let host = text(&c["side"]) == "host";
         let mut h = if host {
             let takes = &c["takes"];
             let guest = bytes(&ids["guest"]["public"]);
             let key_of = Box::new(move |s: &str| (s == "a-visit").then(|| guest.clone()));
-            let account = takes["account"].as_str().map(|a| AccountKey::from_bytes(&unhex(a).unwrap()).unwrap());
+            // Fresh, so only the recording knew it.
+            let own = takes["own"].is_object().then(|| (recorded(&takes["own"]), who(5)));
             let takes = if yes(&takes["bluetooth"]) {
                 Takes::near(key_of)
             } else {
-                Takes::network(account, yes(&takes["guests"]), key_of)
+                Takes::network(own, yes(&takes["guests"]), key_of)
             };
             Handshake::answer(takes, identity(&ids["host"]), nonce)
         } else {
             match answers.get(..4).unwrap() {
-                b"SLC2" => Handshake::dial_account(&account("robin"), nonce),
+                b"SLC3" => dial("robin"),
                 // Its key is fresh, and only the recording knew it.
                 b"SLG1" => Handshake::dial_guest(who(5), nonce),
                 b"SLS1" => {
@@ -485,6 +570,7 @@ fn vectors_handshake_refusals() {
         let out = &c["out"];
         let right = match &got {
             Ok(None) => out["refused"] == "EOFException",
+            Ok(Some(line)) if line.with == With::Refused => out["refused"] == "SignedInOrOutException",
             Ok(Some(_)) => out["ok"] == "accepted",
             Err(LineError::SignedInOrOut) => out["refused"] == "SignedInOrOutException",
             Err(LineError::NotSeidr) => out["why"] == "Not a Seiðr device",
@@ -495,18 +581,21 @@ fn vectors_handshake_refusals() {
             Err(_) => false,
         };
         assert!(right, "{name}: {got:?}, not {out}");
+        if let (Ok(Some(mut line)), sealed @ Json::Object(_)) = (got, &c["sealed"]) {
+            assert!(matches!(line.receive.next(), Ok(Some(Message::Hello(_)))), "{name}");
+            let mut theirs = Line::with_key(fixed(&sealed["key"]), false, false);
+            let why = Message::read(text(&sealed["json"])).unwrap();
+            theirs.receive.feed(said);
+            assert_eq!(theirs.receive.next(), Ok(Some(why.clone())), "{name}");
+            theirs = Line::with_key(fixed(&sealed["key"]), false, false);
+            assert_eq!(send(&mut line, &mut theirs, &why), Ok(Some(why)), "{name}");
+        }
         // Nothing's given away that Android wouldn't have.
         let sent = h.outgoing();
-        if host && matches!(got, Err(LineError::SignedInOrOut)) {
-            // Android just hangs up, so its callers never hear why (CON-n6). This says what it does take.
-            let other = if hears.starts_with(b"SLG1") { b"SLC2" } else { b"SLG1" };
-            assert_eq!(sent, other, "{name}");
-            continue;
-        }
         assert_eq!(sent.len(), answers.len(), "{name}");
-        if answers.get(..4) != Some(b"SLG1") || host {
-            assert_eq!(hex(&sent), hex(&answers), "{name}");
-        }
+        // Not the keys made for the one call.
+        let same = if answers.starts_with(b"SLC3") || !host && answers.starts_with(b"SLG1") { 4 } else { sent.len() };
+        assert_eq!(sent.get(..same), answers.get(..same), "{name}");
     }
 }
 
@@ -608,7 +697,8 @@ fn vectors_mdns() {
     let v = Vectors::of("connect/mdns.json");
     assert_eq!(v.shared("type"), discovery::SERVICE);
     let robin = AccountKey::derive("robin", "not a real password");
-    assert_eq!(v.shared("tag"), &robin.tag());
+    assert_eq!(v.shared("oldTag"), &robin.old_tag());
+    let own = OwnKeys::recorded(text(v.shared("tag")), [0; 32]);
     for c in v.cases() {
         let (i, name) = (&c["in"], &c["name"]);
         match text(&c["fn"]) {
@@ -618,9 +708,11 @@ fn vectors_mdns() {
                     id,
                     name: text(&i["name"]),
                     kind: text(&i["kind"]),
-                    account: yes(&i["signedIn"]).then_some(&robin),
-                    picker: yes(&i["picker"]),
-                    anyone_plays: yes(&i["anyonePlays"]),
+                    own: (yes(&i["signedIn"]) && !yes(&i["waiting"])).then_some(&own),
+                    lent: yes(&i["visited"]).then_some(&own),
+                    signed_in: yes(&i["signedIn"]),
+                    open: yes(&i["anyonePlays"]) || yes(&i["picker"]) || !yes(&i["signedIn"]) && !yes(&i["visited"]),
+                    welcoming: yes(&i["picker"]),
                 });
                 let want: Vec<_> = c["out"]["txt"]
                     .as_object()
@@ -642,12 +734,11 @@ fn vectors_mdns() {
                     addresses: i["address"].as_str().into_iter().map(|a| a.parse().unwrap()).collect(),
                     port: place(&i["port"]).try_into().unwrap(),
                 };
-                let tag = robin.tag();
-                let own = OWN_ID;
-                let tag = yes(&i["signedIn"]).then_some(tag.as_str());
+                let tag = (!yes(&i["waiting"])).then_some(own.tag());
                 let peer = |v: &Json| (!v.is_null()).then(|| read::<Peer>(v));
-                assert_eq!(found.device(own, tag), peer(&c["device"]), "{name}");
-                assert_eq!(found.nearby(own), peer(&c["nearby"]), "{name}");
+                let got = found.device(OWN_ID, tag, &robin.old_tag()).filter(|_| yes(&i["signedIn"]));
+                assert_eq!(got, peer(&c["device"]), "{name}");
+                assert_eq!(found.nearby(OWN_ID), peer(&c["nearby"]), "{name}");
             }
             f => panic!("{f}?"),
         }
@@ -726,10 +817,10 @@ fn a_side_cant_be_sent_its_own_words() {
 
 #[test]
 fn whats_after_the_handshake_isnt_lost() {
-    let mut dials = Handshake::dial_account(&account("luke"), [2; 16]);
-    let mut host = host_of(Some(account("luke")), false);
+    let mut dials = dial("luke");
+    let mut host = host_of(Some("luke"), false);
     let hers = dials.outgoing();
-    let mut answer = { host_of(Some(account("luke")), false) };
+    let mut answer = { host_of(Some("luke"), false) };
     answer.feed(&hers).unwrap().unwrap();
     let mut c = dials.feed(&answer.outgoing()).unwrap().unwrap();
     let hello = Message::Hello(hello());
@@ -741,13 +832,14 @@ fn whats_after_the_handshake_isnt_lost() {
 #[test]
 fn nothing_secret_is_ever_printed() {
     let key = AccountKey::from_bytes(&[0xab; 32]).unwrap();
-    let (c, h) = joined(Handshake::dial_guest(who(2), [2; 16]), host_of(None, false));
+    let (c, h) = joined(Handshake::dial_guest(who(2), [2; 16]), host_of(None, true));
     let With::Guest { code, .. } = &c.with else { panic!() };
     let guest = Message::Guest(Box::new(Guest { password: Secret::new("hunter2"), ..Guest::default() }));
     let sign_in = Message::SignIn(SignIn { password: Secret::new("hunter2"), ..SignIn::default() });
-    let dials = Handshake::dial_account(&key, [2; 16]);
-    let takes = Takes::network(Some(key.clone()), true, nobody());
-    let all = format!("{key:?} {:?} {c:?} {h:?} {guest:?} {sign_in:?} {dials:?} {takes:?}", who(0xab));
+    let own = OwnKeys::of(&key, Some(&[0xab; 32]));
+    let dials = Handshake::dial_account(&own, who(0xab));
+    let takes = Takes::network(Some((own.clone(), who(0xab))), true, nobody());
+    let all = format!("{key:?} {own:?} {:?} {c:?} {h:?} {guest:?} {sign_in:?} {dials:?} {takes:?}", who(0xab));
     for secret in ["hunter2", "171, 171", "abab", "ABAB", code] {
         assert!(!all.contains(secret), "{secret} in {all}");
     }

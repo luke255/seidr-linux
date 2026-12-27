@@ -166,7 +166,7 @@ fn write(lists: &Lists, id: &str, owner: &str, note: &ShareNote) {
     lock(lists).insert(id.into(), list);
 }
 
-fn asking(d: &Device, session: &str, ops: Vec<seidr_core::share::NumberedOp>) -> Ask {
+pub(super) fn asking(d: &Device, session: &str, ops: Vec<seidr_core::share::NumberedOp>) -> Ask {
     Ask {
         session: session.into(),
         device: format!("device of {session}"),
@@ -587,7 +587,10 @@ async fn others_see_it_can_be_joined() {
     assert!(play(&a, "xyz"));
     let joinable = || {
         let all = lock(&lists);
-        let status = all.values().filter(|l| l.owner == "ann").find_map(|l| StatusList::from_comment(&l.comment));
+        let status = all
+            .values()
+            .filter(|l| l.owner == "ann" && l.name == NAME)
+            .find_map(|l| StatusList::from_comment(&l.comment));
         status.is_some_and(|s| s.devices.iter().any(|(_, d)| d.join == VERSION))
     };
     until("said so", joinable).await;

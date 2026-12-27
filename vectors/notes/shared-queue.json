@@ -1,14 +1,14 @@
 {
  "about": "A shared queue's notes: ShareRules.encode and decode, `seidr1:` and the Base64 of the gzip of JSON. `comment` is one Android wrote; its gzip may be packed another way, so what must agree is that it reads as `means` and holds the JSON `json`. `means` has every field written.",
  "from": ["share/ShareRules.kt"],
- "commit": "3714b632",
+ "commit": "9fbfacdf",
  "cases": [
   {
    "fn": "encode",
    "name": "an ask",
    "means": {
     "v": 1,
-    "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
     "room": null
    },
    "json": "{\"ask\":{\"session\":\"a-visit\",\"device\":\"77aa\",\"toUser\":\"robin\",\"toDevice\":\"0b6f\"}}",
@@ -56,12 +56,24 @@
       }
      ],
      "beat": 1800000000000,
-     "key": "S0VZ"
+     "key": "S0VZ",
+     "turns": false
     },
     "room": null
    },
    "json": "{\"ask\":{\"session\":\"a-visit\",\"device\":\"77aa\",\"toUser\":\"robin\",\"toDevice\":\"0b6f\",\"kidOf\":\"sam\",\"ops\":[{\"n\":1,\"o\":{\"type\":\"add\",\"after\":\"s1|k1\",\"entries\":[{\"key\":\"s2|k2\",\"songId\":\"s2\",\"title\":\"Çà et là ♪\",\"artist\":\"\",\"album\":\"\"}]}}],\"beat\":1800000000000,\"key\":\"S0VZ\"}}",
    "comment": "seidr1:H4sIAAAAAAAA/0WNMQ7CMAxFr4I8F6llANSZhYkBwQBiSImLrJQG1QYJlcycgY2Za3ATToJTQGSJ3//2/y0YdpC3wMhMvoYcTP9ETAIJWDzRFlUajYxRFr9gbJQbX1DdCZPfSloMS1Uc2VmpyGav5A8M+boFjc2UYo+cD3HdWKu+KaXL4+ziMmWspSH83Dg8R2dwcQN12Ne7qe2E2EtSxZTn9XnvofQq/V63R0xshFjUinNVHPdxDJsQNgkUaNTJxun/Jd+aebpcQQhvKJBX2A4BAAA="
+  },
+  {
+   "fn": "encode",
+   "name": "an ask that knows of turns",
+   "means": {
+    "v": 1,
+    "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": true},
+    "room": null
+   },
+   "json": "{\"ask\":{\"session\":\"a-visit\",\"device\":\"77aa\",\"toUser\":\"robin\",\"toDevice\":\"0b6f\",\"turns\":true}}",
+   "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslJK1C3LLM4sUdJRSkkty0xOBQqZmycmAvkl+aHFqUVAflF+UmYeWMAFpsQgySwNJFJalFesZFVSVJpaWwsAnDV+Pl0AAAA="
   },
   {
    "fn": "encode",
@@ -175,7 +187,8 @@
       {"n": 15, "o": {"type": "vol", "volume": 5, "step": -1}}
      ],
      "beat": 0,
-     "key": null
+     "key": null,
+     "turns": false
     },
     "room": null
    },
@@ -314,7 +327,7 @@
    "comment": "  seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAA\n",
    "out": {
     "v": 1,
-    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
     "room": null
    }
   },
@@ -358,7 +371,7 @@
    "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAA",
    "out": {
     "v": 1,
-    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
     "room": null
    }
   },
@@ -392,7 +405,7 @@
    "comment": "seidr1:H4sIAAAAAAAA/6sGADlH1RUBAAAAH4sIAAAAAAAA/1NKLM5WsqpWKk4tLs7Mz1OyUipT0lFKSS3LTE4FclKAnJL80OLUIiCnKD8pMw8s4AKTL1GqrQUAuh0grkMAAAA=",
    "out": {
     "v": 1,
-    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
     "room": null
    }
   },
@@ -402,7 +415,7 @@
    "comment": "seidr1:H4sIAAAAAAAA/6tWSizOVrKqVipOLS7OzM9TslIqU9JRSkkty0xOBXJSgJyS/NDi1CIgpyg/KTMPLOACky9Rqq0FAKdJVVtEAAAAanVuaw==",
    "out": {
     "v": 1,
-    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
     "room": null
    }
   },
@@ -412,7 +425,7 @@
    "comment": "seidr1:H4sIAAAAAAAA/6tWKlOyMtRRSizOVrKqVipOLS7OzM9TsgIK6yilpJZlJqcCOSlATkl+aHFqEZBTlJ+UmQcWcIHJlyjV1gIATAMkOkoAAAA=",
    "out": {
     "v": 1,
-    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
     "room": null
    }
   },
@@ -434,7 +447,7 @@
    "comment": "seidr1:H4sIAAAAAAAA/1WMMQ6DMBAE/7K1hUSRxnW+wAMgvoQT2Id8Fxrkv+eIREG3s7PaA6MuiAeUVFkKInYEJNr5RQ7JwWRQqg5VJi7/4nl5QwvIIsnzmwu5rSL5fLx9rPyZTRGtfilAbTQ6N0Z5E8S+e7TWfk+a72aMAAAA",
    "out": {
     "v": 1,
-    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
     "room": {
      "device": "d",
      "members": [],
@@ -487,7 +500,8 @@
      "kidOf": null,
      "ops": [{"n": 1, "o": {"type": "add", "after": null, "entries": []}}],
      "beat": 0,
-     "key": null
+     "key": null,
+     "turns": false
     },
     "room": null
    }
@@ -506,7 +520,7 @@
    "comment": "seidr1:H4sIAAAAAAAA/+3JwQmDQBRF0Vbkr63AdVqwABNnMQQc8IsbsfcMgRQROGd337sGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgr8SS75iuyJJZ2xZTnDHGWs76Kj3WHkebs+w99vas23d4/P4j7vsDCE4nU4CEHgA=",
    "out": {
     "v": 1,
-    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+    "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
     "room": null
    }
   },

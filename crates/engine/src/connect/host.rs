@@ -14,7 +14,7 @@ use seidr_core::connect::message::{
     SignIn,
 };
 use seidr_core::connect::volume::{Action, Link, Output};
-use seidr_core::connect::{Handshake, Message, QueueEntry, RemoteOp, State, Takes, VolumeRules, With};
+use seidr_core::connect::{Handshake, LineError, Message, QueueEntry, RemoteOp, State, Takes, VolumeRules, With};
 use seidr_core::queue::Entry;
 use seidr_core::server::{Login, Secret};
 use seidr_core::share::SharedState;
@@ -23,7 +23,7 @@ use tokio::net::TcpStream;
 use tokio::sync::{Notify, broadcast, mpsc, watch};
 
 use super::wire::{Ear, Mouth, Trouble, random, shake};
-use super::{Answer, CHECK, Connect, Key, Posture, Request, Say, ShownCode, Up, deadline, is_wrong};
+use super::{Answer, CHECK, Connect, Key, Posture, Request, Say, ShownCode, Up, deadline, fresh, is_wrong};
 use crate::accounts::NotIn;
 use crate::queue::{Replace, Shown};
 use crate::remote::{mode, repeat_of};
@@ -176,7 +176,8 @@ impl Connect {
             // Whoever's been let into the queue here, by the key they asked with.
             let sharing = self.sharing();
             let key_of = move |session: &str| sharing.as_ref()?.key_of(session);
-            let takes = Takes::network(posture.account().cloned(), posture.guests(), Box::new(key_of));
+            let own = posture.own().map(|own| (own.clone(), fresh()));
+            let takes = Takes::network(own, posture.guests(), Box::new(key_of));
             let handshake = Handshake::answer(takes, self.identity().await.clone(), random());
             shake(stream, handshake).await.map(|line| (line, posture))
         };
@@ -188,6 +189,11 @@ impl Connect {
         }
         let greet = async {
             let Message::Hello(hello) = ear.next().await? else { return Err(Trouble::Unexpected) };
+            if with == With::Refused {
+                let reason = self.words(&Say::SignedIn { device: self.named() });
+                mouth.say(&Message::Ended { reason }).await?;
+                return Err(LineError::SignedInOrOut.into());
+            }
             mouth.say(&Message::Hello(self.hello(false, false))).await?;
             Ok((mouth, ear, hello))
         };
@@ -195,7 +201,7 @@ impl Connect {
         let code = match with {
             With::Account => None,
             With::Guest { code, .. } => Some(code),
-            With::Share { .. } | With::Met { .. } => return Err(Trouble::Unexpected),
+            With::Refused | With::Share { .. } | With::Met { .. } => return Err(Trouble::Unexpected),
         };
         let wait = self.p.pace.of(CHECK + Duration::from_secs(10));
         if hello.visit && code.is_none() {

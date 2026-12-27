@@ -12,7 +12,7 @@ use super::json::{self, is_default};
 use crate::share::{Ask, Member, OwnNote, ShareNote};
 
 /// This version of the protocol.
-pub const PROTOCOL: i32 = 6;
+pub const PROTOCOL: i32 = 7;
 /// The first that tells this person's other devices what it plays. What plays on an older one, its sender tells them.
 pub const OWN: i32 = 6;
 /// The first whose devices run the session themselves. Nothing older can be played on.
@@ -154,6 +154,9 @@ pub struct Peer {
     /// Someone's signed in on it and using it: it can be played on if it takes guests, but not signed in.
     #[serde(default, skip_serializing_if = "is_default")]
     pub in_use: bool,
+    /// One of this person's, from before protocol 7: it has to be updated before anything can be played on it.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub old: bool,
 }
 
 fn phone() -> String {
@@ -312,6 +315,9 @@ pub struct Hello {
     /// Not here to control anything: only to say something to another of the same person's devices.
     #[serde(default, skip_serializing_if = "is_default")]
     pub visit: bool,
+    /// To another of the same person's devices only: this one's long-term public key ([`crate::share::notes::key_text`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
 }
 
 fn unstated() -> i32 {

@@ -250,6 +250,11 @@ impl Connect {
         link.dead.notify_one();
     }
 
+    #[cfg(test)]
+    pub(super) fn on_a_line(&self) -> bool {
+        self.link().is_some_and(|l| !l.is_gone())
+    }
+
     fn is_current(&self, link: &Arc<Link>) -> bool {
         self.link().is_some_and(|l| Arc::ptr_eq(&l, link))
     }

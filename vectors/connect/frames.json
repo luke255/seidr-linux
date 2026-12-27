@@ -1,87 +1,87 @@
 {
  "about": "ConnectChannel's frames: four bytes of length, a 12-byte nonce, then AES-256-GCM of the zlib stream of the JSON, with `aad`. A zlib stream may be packed another way (Rust's will be): what must agree is that `frame` opens to `json`, and that sealing `zlib` with `nonce` gives `frame`.",
  "from": ["connect/ConnectProtocol.kt"],
- "commit": "3714b632",
+ "commit": "9fbfacdf",
  "cases": [
   {
    "side": "c",
    "seq": 0,
-   "key": "f073a3011603506020bc79a7953963f1dd9e02b7263fbd8186d12689ef5ca07b",
+   "key": "42675eaffbe92b5cb2ba2f2580dbef31520bf90fda056dbe4ef7aaca13ddf2b6",
    "aad": "seidr-connect/1/c/0",
    "nonce": "efe9d9376f36f4da32d01de4",
-   "json": "{\"type\":\"hello\",\"id\":\"77aa-ctrl\",\"name\":\"Fold\",\"version\":6}",
-   "zlib": "7801ab562aa92c4855b252ca48cdc9c957d251ca4c0172cccd131375934b8a7280027989b92079b7fc9c1420af2cb5a838333f4fc9caac160023921258",
-   "frame": "00000059efe9d9376f36f4da32d01de4de8db7295a0f82eedb1d97b898375b7071d2a63d71065850593c02752f7236c3c173d011ed1a1e57ede3503ed49fe4b9424e1ae34727755642ecda3345c8826fbb33b8eadaf6e876f4f563dcb0"
+   "json": "{\"type\":\"hello\",\"id\":\"77aa-ctrl\",\"name\":\"Fold\",\"version\":7}",
+   "zlib": "7801ab562aa92c4855b252ca48cdc9c957d251ca4c0172cccd131375934b8a7280027989b92079b7fc9c1420af2cb5a838333f4fc9cabc160023941259",
+   "frame": "00000059efe9d9376f36f4da32d01de46ad9eb86b7bc16472e45ba42e87a5436f07ebcdd3f9245f712787c171f0ccdd40127a51cb20b6b018a786cba7e0bae809f17172c912b3924b46f0ce78a8801f8b63bd9d9c38d9f56fee1aac9c6"
   },
   {
    "side": "c",
    "seq": 1,
-   "key": "f073a3011603506020bc79a7953963f1dd9e02b7263fbd8186d12689ef5ca07b",
+   "key": "42675eaffbe92b5cb2ba2f2580dbef31520bf90fda056dbe4ef7aaca13ddf2b6",
    "aad": "seidr-connect/1/c/1",
    "nonce": "f19b151696c06696ec167c80",
    "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"play\",\"play\":true}}",
    "zlib": "7801ab562aa92c4855b252ca2f50d2512a4e2d54b232d40171acaa613205398995403930655552549a5a5b0b00c91a115b",
-   "frame": "0000004df19b151696c06696ec167c80923a94ffbcaa5d4704ffe2c1dc929a99a7fced654a45ba2905d70f0cfd726b9eba7118492585dd230f77e962e49f69087dddc96de36c6078efde9a61197e449c84"
+   "frame": "0000004df19b151696c06696ec167c8061660f3cd7d6d0db8e990ca81d4da87abfb037f0fdb3b6755cceb6fedf42bb6ec55b84cf40fcabcd070c9ed775742a7a6bb5652e9a050b2109e1dbb7ecc995019f"
   },
   {
    "side": "c",
    "seq": 2,
-   "key": "f073a3011603506020bc79a7953963f1dd9e02b7263fbd8186d12689ef5ca07b",
+   "key": "42675eaffbe92b5cb2ba2f2580dbef31520bf90fda056dbe4ef7aaca13ddf2b6",
    "aad": "seidr-connect/1/c/2",
    "nonce": "bdeeef2ef0658d1c4ab558cf",
    "json": "{\"type\":\"op\",\"seq\":2,\"op\":{\"type\":\"add\",\"index\":1,\"entries\":[{\"key\":\"s1|a\",\"songId\":\"s1\",\"title\":\"Ça ira ♪\",\"artist\":\"The Made-Ups\",\"album\":\"\",\"duration\":201,\"trackGain\":-7.5}]}}",
    "zlib": "7801358e410ac2400c45af3264dd8a1544980b880b77ba1217d1091a5aa7e34c0a96dab567f00a5ec39b78123382bbbcf7f94906903e105868031490e80a765664b0c33f41e73462efe806b62a80bc44a6047637404dbd765375c7dc6efd69e57eac242c4d5efc7ea0e188e6f37ca9c5289c44f5e64c668d8eca6d48d93787eea25a47d745146ebd7e32d57312f1582f9195cbc5643eeec7f10b1941391d",
-   "frame": "000000babdeeef2ef0658d1c4ab558cf3de3508f5ff14f545fd2af718e2ac35c404e2da5cd668579ec4aa5a98d9a56959e0662733d43ee3ae89e8a6149d54ae95a97aab5d0edd4277cccfa15c0b226a5600f3cfe7f77769f938c12ceab13e3be885acb965886a638a84ec4c3d6412564bf5f5511627a74f6bd47d069a34c70e3b76a2e6c0e04b1e9d2034bc81b38681d8688175988fc9a1d31837c8bff2dca8b43547b0ccebc022b8e9cb8728fdf08954a598a87d1ccf01fe907898ef8ae"
+   "frame": "000000babdeeef2ef0658d1c4ab558cfce89f774676352dbc81a0390e26849ceb49f6dbbe378ea9f96e027769b5bd1e90203347d588ce0755fcef717a6dcd6887012baa64bb747791ef620f5844fe2ff108cd864c909edfd1f412f92457905057922d78aeae651df5aeb7226d1ba9132f5d7d2120180336bd26db3f3824abd2e383ef7589fed0e53d0c4c9c7cdd878dde51241d3017f170cac2850d16d59e9e4388bc0697f1bc1fdcaf58cb2e1df270b1d22b9e24706009a627447b702fa"
   },
   {
    "side": "c",
    "seq": 3,
-   "key": "f073a3011603506020bc79a7953963f1dd9e02b7263fbd8186d12689ef5ca07b",
+   "key": "42675eaffbe92b5cb2ba2f2580dbef31520bf90fda056dbe4ef7aaca13ddf2b6",
    "aad": "seidr-connect/1/c/3",
    "nonce": "e7d684ab888841874bf16375",
    "json": "{\"type\":\"ended\",\"reason\":\"\"}",
    "zlib": "7801ab562aa92c4855b2524acd4b494d51d2512a4a4d2ccecf030a28d50200869208f3",
-   "frame": "0000003fe7d684ab888841874bf16375567d04eabe98f3cb5059da6e380e4bc6b56b5dfa0069c56d613f040c406c1a217a08165847c1c2e4ca6dd3a9ff80bab0ff5f6a"
+   "frame": "0000003fe7d684ab888841874bf1637507c70fc9c1c5682148010bcddbadba9cdfeef702cbcad7aa7e42eaf1fcb3243e762cb502fe36814e62dc7adbfe35545abd218f"
   },
   {
    "side": "h",
    "seq": 0,
-   "key": "0cbf52c9f927b0a43b9da78ebe6eb2d98d529f512695d69d76d7d1eb6ae83ed0",
+   "key": "b411c845ac4998ed286737065064051dbdb45c427097cd5c201b5163e3b31474",
    "aad": "seidr-connect/1/h/0",
    "nonce": "2abdfbbb52b92118a04dd48d",
-   "json": "{\"type\":\"hello\",\"id\":\"77aa-ctrl\",\"name\":\"Fold\",\"version\":6}",
-   "zlib": "7801ab562aa92c4855b252ca48cdc9c957d251ca4c0172cccd131375934b8a7280027989b92079b7fc9c1420af2cb5a838333f4fc9caac160023921258",
-   "frame": "000000592abdfbbb52b92118a04dd48d3f4719a4419fa19818f8b51fdb2717057721622bb1de33a9f8468cb4414a5aa5b8b05182453d3a5a4caca375dc1d209d5fa5da466dc5c1840d10ab0d12d3434a74238f822584b010c95f752b31"
+   "json": "{\"type\":\"hello\",\"id\":\"77aa-ctrl\",\"name\":\"Fold\",\"version\":7}",
+   "zlib": "7801ab562aa92c4855b252ca48cdc9c957d251ca4c0172cccd131375934b8a7280027989b92079b7fc9c1420af2cb5a838333f4fc9cabc160023941259",
+   "frame": "000000592abdfbbb52b92118a04dd48d8703dd7dc1a4ee3201ababff8fe40c5a9cd0fae37e4b7068f3fec390a7f6ddd4a341b6e12ea18827ceacafcaf4d716eb05e220f684b96fd8f95fa286d753e13fe2f62a552f7a82f512517be8e9"
   },
   {
    "side": "h",
    "seq": 1,
-   "key": "0cbf52c9f927b0a43b9da78ebe6eb2d98d529f512695d69d76d7d1eb6ae83ed0",
+   "key": "b411c845ac4998ed286737065064051dbdb45c427097cd5c201b5163e3b31474",
    "aad": "seidr-connect/1/h/1",
    "nonce": "86e73dfa06a093cb4106ed6c",
    "json": "{\"type\":\"op\",\"seq\":1,\"op\":{\"type\":\"play\",\"play\":true}}",
    "zlib": "7801ab562aa92c4855b252ca2f50d2512a4e2d54b232d40171acaa613205398995403930655552549a5a5b0b00c91a115b",
-   "frame": "0000004d86e73dfa06a093cb4106ed6c626e3f932ecd17ec2e0101241e73bd7b0448a5b3f2f05de91aa1f5ed2ccf352d427b53d3f675c29836e03120ceb5eef70914ecf00c30d7bce8c5f0a16cb9ec36a6"
+   "frame": "0000004d86e73dfa06a093cb4106ed6ce7fe1ce452538b381cdafa1c72b72e18ccc1509232b9998f8f8e355c38cf6e971c972ffebd43d9397602b9ab82830c3060ed1b92960045b6e41b368599aed8abd2"
   },
   {
    "side": "h",
    "seq": 2,
-   "key": "0cbf52c9f927b0a43b9da78ebe6eb2d98d529f512695d69d76d7d1eb6ae83ed0",
+   "key": "b411c845ac4998ed286737065064051dbdb45c427097cd5c201b5163e3b31474",
    "aad": "seidr-connect/1/h/2",
    "nonce": "4a1e89eab01d5bf229b82af9",
    "json": "{\"type\":\"op\",\"seq\":2,\"op\":{\"type\":\"add\",\"index\":1,\"entries\":[{\"key\":\"s1|a\",\"songId\":\"s1\",\"title\":\"Ça ira ♪\",\"artist\":\"The Made-Ups\",\"album\":\"\",\"duration\":201,\"trackGain\":-7.5}]}}",
    "zlib": "7801358e410ac2400c45af3264dd8a1544980b880b77ba1217d1091a5aa7e34c0a96dab567f00a5ec39b78123382bbbcf7f94906903e105868031490e80a765664b0c33f41e73462efe806b62a80bc44a6047637404dbd765375c7dc6efd69e57eac242c4d5efc7ea0e188e6f37ca9c5289c44f5e64c668d8eca6d48d93787eea25a47d745146ebd7e32d57312f1582f9195cbc5643eeec7f10b1941391d",
-   "frame": "000000ba4a1e89eab01d5bf229b82af964034c892854a05f16499349a2b8e7714d07024335a9c319cdf737f8d6cd78c2b62fa1b5445e4004dbda2e2458e93373e610179e89318e2994012b94db9411ac13138f86072da4b2e11f13d875cdb23d1c8378b2a59a32b9ddb5ccb47b21d4bd188b0c403adb27a8d55458246e43ac2fd0b89297b3d099f8d3925b5456512d1a59803315222e57f599ec8c07f9adb39ab3c9f12d7c2232845bb8cce0883d15887f5c6794fc52643ce450576cf245"
+   "frame": "000000ba4a1e89eab01d5bf229b82af97b57a26dc8cf2a0b9dd1a07866023149289ed0a4ffcb4c645587d9fbe32cba012ac371874c9a4cfb4b2fd803c56a82c321ffa9b1f05942f45dd3035876a45df508a23e3ef613eff375217bf160913ea64df2667a6085b954331cb7f1867eb3ba02f76e9fee0545f969ce9e723a62b4f755bc23c960f96a4ce1adc6c5afdf4a33de96e86996f9244bad501f41188d41fa4a9a99073d6345d920097171585cc0c993e1fb47ad4076dba2fd6cd8aed1"
   },
   {
    "side": "h",
    "seq": 3,
-   "key": "0cbf52c9f927b0a43b9da78ebe6eb2d98d529f512695d69d76d7d1eb6ae83ed0",
+   "key": "b411c845ac4998ed286737065064051dbdb45c427097cd5c201b5163e3b31474",
    "aad": "seidr-connect/1/h/3",
    "nonce": "1bec944f86686a531d388f5c",
    "json": "{\"type\":\"ended\",\"reason\":\"\"}",
    "zlib": "7801ab562aa92c4855b2524acd4b494d51d2512a4a4d2ccecf030a28d50200869208f3",
-   "frame": "0000003f1bec944f86686a531d388f5c2d7e35d789c01a6a54fbb8b4ef9c58edf035a30490964f6a1e204ddd79f8cf960c031420f88568db9641847411a2a680a956f9"
+   "frame": "0000003f1bec944f86686a531d388f5c479da108daa6a860b3fbb626dd321b139c7a1d11ff643acf17a522f33db585ca2e4c544684f3e7cfb37f4513fb9b9e5f078792"
   }
  ]
 }

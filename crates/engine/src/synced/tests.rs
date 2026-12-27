@@ -43,6 +43,10 @@ fn answer(a: &Asked, there: &Mutex<There>) -> Answer {
         "playlist" => Answer::json(r#"[{"id":"p1","name":"x","uploadedImage":""}]"#),
         "image" => Answer::json("{}"),
         "getPlaylists" => Answer::ok(&format!(r#""playlists":{{"playlist":{}}}"#, Json::from(t.lists.clone()))),
+        "getPlaylist" => match t.lists.iter().find(|l| l["id"] == *of("id")) {
+            Some(l) => Answer::ok(&format!(r#""playlist":{l}"#)),
+            None => Answer::refused(70, "Not there"),
+        },
         "createPlaylist" => {
             let id = t.put(&of("name"), "");
             Answer::ok(&format!(r#""playlist":{{"id":"{id}","name":"{}"}}"#, of("name")))
@@ -87,6 +91,13 @@ impl World {
     /// What the one list of that kind says.
     fn set(&self, list: List) -> Set {
         self.comments(list).first().and_then(|c| Comment::parse(c)).map(|c| c.now.set).unwrap_or_default()
+    }
+
+    /// Without what devices know each other by.
+    fn chosen(&self) -> Set {
+        let mut set = self.set(List::Settings);
+        set.remove(secret::NAME);
+        set
     }
 
     fn word(&self, list: List, name: &str) -> Option<String> {
@@ -163,7 +174,7 @@ const FAR: i64 = 9_000_000_000_000;
 async fn what_one_device_chooses_the_others_have() {
     let world = World::new().await;
     let (phone, desk) = (Device::new(&world).await, Device::new(&world).await);
-    assert!(lock(&world.there).lists.is_empty(), "nobody's chosen anything");
+    assert!(world.chosen().is_empty() && lock(&world.there).lists.len() == 1, "nobody's chosen anything");
 
     let title = SongOrder::new(SongSort::Title);
     phone.put("theme", "teal");
@@ -234,7 +245,7 @@ async fn one_written_over_comes_back() {
     until("sent", || world.word(List::Settings, "library_grid").is_some()).await;
     world.say(List::Settings, &comment(&[("album_sort", json!("year"), FAR)]));
     desk.hear().await;
-    until("both", || world.set(List::Settings).len() == 2).await;
+    until("both", || world.chosen().len() == 2 && world.set(List::Settings).len() == 3).await;
     assert_eq!(desk.e.choices.now().albums, AlbumSort::Year);
 }
 
@@ -340,7 +351,7 @@ async fn two_lists_are_put_together_and_a_damaged_one_mended() {
     let mine: Vec<_> =
         lock(&world.there).lists.iter().filter(|l| l["owner"] == "Ann").map(|l| l["id"].clone()).collect();
     assert_eq!(mine, ["l1", "l3", "l4"], "the oldest, and both profiles");
-    let set = world.set(List::Settings);
+    let set = world.chosen();
     assert_eq!(set.into_keys().collect::<Vec<_>>(), ["album_sort", "library_grid"]);
     assert_eq!(desk.get("theme").as_deref(), Some("sky"));
 
@@ -461,7 +472,7 @@ async fn the_guest_syncs_nothing_and_signing_out_forgets() {
     desk.e.choices.searched("abc");
     desk.e.kids.clean_on(false).await;
     desk.sync().await;
-    assert!(lock(&world.there).lists.is_empty());
+    assert!(world.chosen().is_empty());
 
     let mut login = Login::new(world.server.url(), "guest", "x");
     login.guest = true;
@@ -474,7 +485,8 @@ async fn the_guest_syncs_nothing_and_signing_out_forgets() {
     let guest = desk.e.accounts.who(&guest).expect("guest");
     desk.e.synced.sync(&guest).await;
     tokio::time::sleep(Duration::from_millis(200)).await;
-    assert!(lock(&world.there).lists.is_empty(), "{:?}", lock(&world.there).lists);
+    assert!(world.chosen().is_empty(), "{:?}", lock(&world.there).lists);
+    assert_eq!(desk.e.synced.secret(guest.id().expect("an account"), true), OwnSecret::None);
 
     desk.e.accounts.pick(desk.id());
     until("back", || desk.e.accounts.watch().borrow().in_use.as_ref() == Some(desk.id())).await;
@@ -484,8 +496,88 @@ async fn the_guest_syncs_nothing_and_signing_out_forgets() {
     desk.e.accounts.sign_out(desk.id()).await;
     desk.sync().await;
     desk.e.synced.listed(&who, &[]).await;
+    assert_eq!(desk.e.synced.secret(desk.id(), false), OwnSecret::Unknown);
     assert!(desk.get("synced_settings").is_none() && desk.get("synced_settings_sent").is_none());
     assert_eq!(world.word(List::Settings, "album_sort").as_deref(), Some("year"));
+}
+
+/// What their devices know each other by is the server's: one for all of them, and nobody goes by one it hasn't shown.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_accounts_devices_have_one_secret() {
+    let world = World::new().await;
+    let known = |d: &Device| match d.e.synced.secret(d.id(), false) {
+        OwnSecret::Kept(secret) => Some(secret),
+        _ => None,
+    };
+    let phone = Device::new(&world).await;
+    let first = known(&phone).expect("made");
+    assert_eq!(secret::read(&world.set(List::Settings)), Some(first.clone()));
+    let desk = Device::new(&world).await;
+    assert_eq!(known(&desk), Some(first.clone()));
+    // Two made at once: the newer is everybody's.
+    let newer = secret::make(&world.set(List::Settings), &[3; 32], FAR);
+    world.say(List::Settings, &written(newer));
+    let mut changes = phone.e.synced.secrets();
+    changes.mark_unchanged();
+    for d in [&phone, &desk] {
+        d.hear().await;
+        until("the newer", || known(d).is_some_and(|s| *s == [3; 32])).await;
+    }
+    assert!(changes.has_changed().expect("there"));
+    // It isn't lost with the list: whoever has it says so again.
+    lock(&world.there).lists.clear();
+    phone.sync().await;
+    assert_eq!(secret::read(&world.set(List::Settings)).map(|s| *s), Some([3; 32]));
+}
+
+/// Not known yet is never taken for none, or keeping the server away would do for a key that only needs the password.
+#[tokio::test(flavor = "multi_thread")]
+async fn only_the_servers_own_answer_says_there_is_no_secret() {
+    let world = World::new().await;
+    let there = world.there.clone();
+    let fails = |what: &'static str, how: fn() -> Answer| {
+        let there = there.clone();
+        world.server.answer(move |a| if a.what() == what { how() } else { answer(a, &there) });
+    };
+    fails("createPlaylist", || Answer::status(503));
+    let desk = Device::new(&world).await;
+    let now = || desk.e.synced.secret(desk.id(), false);
+    type Way = (&'static str, fn() -> Answer);
+    let ways: [Way; 6] = [
+        ("getPlaylists", || Answer::status(503)),
+        ("getPlaylists", || Answer::refused(50, "no")),
+        ("createPlaylist", || Answer::refused(40, "Wrong username or password")),
+        ("updatePlaylist", || Answer::status(500)),
+        // Written, but not seen there.
+        ("getPlaylist", || Answer::status(503)),
+        ("getPlaylist", || Answer::refused(70, "Not there")),
+    ];
+    for (what, how) in ways {
+        fails(what, how);
+        lock(&world.there).lists.clear();
+        desk.sync().await;
+        assert_eq!(now(), OwnSecret::Unknown, "{what}");
+    }
+    // It won't have the list: asked again each time, as it may have been full.
+    fails("createPlaylist", || Answer::refused(50, "no"));
+    lock(&world.there).lists.clear();
+    desk.sync().await;
+    assert_eq!(now(), OwnSecret::None);
+    // It has it, and loses what's in it: not made again and again.
+    let there = world.there.clone();
+    world.server.answer(move |a| answer(a, &there));
+    lock(&world.there).keeps_nothing = true;
+    desk.sync().await;
+    assert_eq!(now(), OwnSecret::None);
+    lock(&world.there).lists.clear();
+    let made = world.server.count("createPlaylist");
+    desk.sync().await;
+    assert_eq!((now(), world.server.count("createPlaylist")), (OwnSecret::None, made));
+    // Another device got one there after all.
+    lock(&world.there).keeps_nothing = false;
+    world.say(List::Settings, &written(secret::make(&Set::new(), &[3; 32], 5)));
+    desk.sync().await;
+    assert!(matches!(now(), OwnSecret::Kept(_)));
 }
 
 // SET-062, SET-071
