@@ -3320,3 +3320,16 @@ LIB-084	built	tweaks(a5)	The bar in a wide window is 92 px (was 79): 7 px clear 
 PLY-091	built	tweaks(a5)	Now Playing's row is in Android's order after our heart: devices, people, lyrics, visualiser, queue (NowPlayingScreen.kt:398-458); Tab goes the same way
 PLY-091	built	tweaks(a5)	Title and artist centred over the controls, as on Android; seen wide, narrow and 400 px short, lyrics open, long and right-to-left titles, a visit, and 200 % text wide and narrow
 LIB-084	built	tweaks(a5)	A long title or artist is cut short and the controls stay in the middle of a wide window: measured with a very long one at 1920, 1280, 1000, 850, 700 and 620 at 100 % text and 1920, 1280 and 1210 at 200 %; the seek bar keeps its 467 px down to about 840, then the sides are at their least and it shares what is left. Narrow as it was
+CON-006	built	security	To be checked by somebody else. The lent tag without u: connect/tests.rs it_stays_whose_it_was_until_they_sign_out; core discovery
+CON-021	built	security	To be checked by somebody else. SLC3: core connect/line.rs and keys.rs, vectors/connect/proof.json and lines, prove.py works them out again
+CON-026	built	security	To be checked by somebody else. Protocol 7: core message.rs; an older one says Update Seiðr on it first (an_older_version_isnt_answered)
+CON-163	built	security	To be checked by somebody else. Android now seals its refusal too: attack_tests.rs
+CON-164	built	security	To be checked by somebody else. The key's from the hello now, nothing's trusted unmet: attack_tests.rs, away_tests.rs
+CON-166	built	security	To be checked by somebody else. engine synced/tests.rs (an_accounts_devices_have_one_secret, only_the_servers_own_answer_says_there_is_no_secret), connect/tests.rs till_the_accounts_secret_is_known
+CON-167	built	security	To be checked by somebody else. attack_tests.rs, synced/tests.rs a_device_is_vouched_for_until_they_sign_out
+CON-168	built	security	To be checked by somebody else. connect/tests.rs is_new; app connect/play_on.rs; Android's text in 25 languages
+CON-169	built	security	To be checked by somebody else. attack_tests.rs, failed on the code before it
+CON-170	built	security	To be checked by somebody else. attack_tests.rs, failed on the code before it
+CON-171	built	security	To be checked by somebody else. connect/tests.rs it_stays_whose_it_was_until_they_sign_out, whoever_was_here_makes_way_and_can_take_it_back
+SHR-192	built	security	To be checked by somebody else. connect/share_tests.rs, a kid's third song and one too many
+SHR-193	built	security	To be checked by somebody else. sharing/near_tests.rs nobody_near_can_say_theyre_somebody_else, failed on the code before it
