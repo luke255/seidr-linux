@@ -87,6 +87,11 @@ pub(super) struct Deck {
     pub played: AtomicU64,
 }
 
+/// `secs` into a song, whatever another device says it is: GStreamer panics on more than it can count.
+fn time(secs: f64) -> gst::ClockTime {
+    gst::ClockTime::from_seconds_f64(secs.max(0.0).min(1e9))
+}
+
 impl Deck {
     /// Starts decoding `item` at `pos` seconds.
     pub fn open(serial: u64, item: Item, from: From, mp3: Option<Mp3>, pos: f64) -> Arc<Deck> {
@@ -177,7 +182,7 @@ impl Deck {
             }
             done = Some(wanted);
             let flags = gst::SeekFlags::FLUSH | gst::SeekFlags::ACCURATE;
-            if let Err(e) = self.pipe.seek_simple(flags, gst::ClockTime::from_seconds_f64(pos.max(0.0))) {
+            if let Err(e) = self.pipe.seek_simple(flags, time(pos)) {
                 log::warn!("can't seek: {e}");
             }
             self.settle(wanted);
@@ -409,5 +414,18 @@ fn sign_as_lame(buffer: &mut gst::Buffer) {
         && let Ok(mut map) = buffer.make_mut().map_writable()
     {
         map[at..at + 4].copy_from_slice(b"LAME");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_place_that_cant_be_is_near_enough() {
+        let billion = gst::ClockTime::from_seconds(1_000_000_000);
+        let given = [f64::NAN, -1.0, f64::NEG_INFINITY, 1.5, i64::MAX as f64 / 1000.0, f64::INFINITY].map(time);
+        let none = gst::ClockTime::ZERO;
+        assert_eq!(given, [none, none, none, gst::ClockTime::from_mseconds(1500), billion, billion]);
     }
 }
