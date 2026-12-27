@@ -1310,6 +1310,25 @@ fn nor_is_a_folders_change_here_that_the_servers_list_only_shows_a_moment_later(
     assert!(d.by_hand("playlist:p").is_empty());
 }
 
+/// What's on its way out of one source doesn't make up for another's loss: when it's gone from the first, nobody would be asked.
+#[test]
+fn a_loss_is_asked_about_though_another_list_still_has_what_was_taken_out_of_it_here() {
+    let mut d = desk("playlist:p playlist:q", |d| {
+        d.playlist("p", &many(0, 80));
+        d.playlist("q", &many(0, 80));
+    });
+    d.took_out("playlist:q", &many(0, 80));
+    d.empty("p");
+    let r = d.sync();
+    assert_eq!((r.deleted.len(), r.held), (0, 80));
+    d.server.now().edit("q", |l| l.clear());
+    let r = d.sync();
+    assert_eq!((r.deleted.len(), r.held), (0, 80));
+    // Taken out of both, there's nothing to ask.
+    d.took_out("playlist:p", &many(0, 80));
+    assert_eq!((d.sync().deleted.len(), d.held()), (80, None));
+}
+
 /// A song taken out of one of a folder's playlists may be in another of them.
 #[test]
 fn a_change_that_has_arrived_excuses_nothing_the_server_loses_later() {

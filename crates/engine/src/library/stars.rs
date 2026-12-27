@@ -264,13 +264,6 @@ impl Library {
     /// even if whoever asked stops waiting. A downloaded Loved follows.
     pub async fn set_loved(self: &Arc<Self>, song: &str, on: bool) -> Result<(), Error> {
         self.write(Thing::Song(song.to_owned()), on).await?;
-        if !on && let Some(id) = self.state().who.as_ref().and_then(Who::id) {
-            // Their own doing, so sync doesn't ask about it.
-            let account = Account::new(self.p.db.clone(), &id.id(), id.pool());
-            if let Err(e) = account.took_out(LOVED, &[song.to_owned()]) {
-                log::warn!("a song unloved here isn't noted: {e}");
-            }
-        }
         self.p.bus.sync_source(LOVED);
         Ok(())
     }
@@ -313,7 +306,9 @@ impl Library {
         let (tell, told) = oneshot::channel();
         let this = self.clone();
         let work = async move {
+            // Within its turn, so the last one to be sent is the last to say.
             let _turn = this.writing.lock().await;
+            this.moves(client.who(), &what, on, false);
             let sent = match &what {
                 Thing::Song(id) => client.strict.star(What::Id(id), on).await,
                 Thing::Star(star) => match star.on_server() {
@@ -325,9 +320,32 @@ impl Library {
                 s.hearts.done(number, sent.is_ok());
                 this.publish_hearts(s);
             });
+            this.moves(client.who(), &what, on, sent.is_ok());
             let _ = tell.send(sent);
         };
         self.p.work.spawn(work).detach();
         told.await.unwrap_or(Err(Error::NotSignedIn))
+    }
+
+    /// Before a heart or a star is sent, and after (`sent`: the server has it). A song unloved here is their own doing, so a
+    /// sync doesn't ask about it, until it's loved again.
+    fn moves(&self, who: &Who, what: &Thing, on: bool, sent: bool) {
+        let Some(id) = who.id() else { return };
+        let song = match what {
+            Thing::Song(song) => Some(std::slice::from_ref(song)),
+            // Rules can go by these too, and then it's any song of theirs.
+            Thing::Star(star) if matches!(**star, Starrable::Album(_) | Starrable::Artist(_)) => None,
+            Thing::Star(_) => return,
+        };
+        super::pictures::facts_moved(&self.p.db, &self.p.prefs, who, song);
+        let account = Account::new(self.p.db.clone(), &id.id(), id.pool());
+        let noted = match song {
+            Some(song) if on => account.put_in(Some(song), |source| source == LOVED),
+            Some(song) if sent => account.took_out(LOVED, song),
+            _ => Ok(()),
+        };
+        if let Err(e) = noted {
+            log::warn!("a heart changed here isn't noted: {e}");
+        }
     }
 }

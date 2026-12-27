@@ -5,12 +5,14 @@ use std::sync::Arc;
 
 use seidr_core::folders::{self, Listed};
 use seidr_core::server::{Error, native};
+use seidr_core::sync::SourceType;
 use tokio::sync::watch;
 
 use super::{Library, State, set};
-use crate::db::{Prefs, Store, own};
+use crate::db::{Db, Prefs, Store, own};
 use crate::server::Client;
 use crate::session::Who;
+use crate::sync_store::Account;
 
 /// Playlist ids, as last listed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -48,6 +50,13 @@ impl Pictures {
         }
     }
 
+    /// Whether something else than an edit of its own can change what's in this source: all but ordinary playlists, albums and
+    /// loved songs.
+    pub(crate) fn may_be_ruled(&self, source: &str) -> bool {
+        let playlist = source.strip_prefix(SourceType::Playlist.as_str()).and_then(|s| s.strip_prefix(':'));
+        playlist.is_some_and(|id| !self.native || self.smart.contains(id))
+    }
+
     fn keep(&self, who: &Who, prefs: &Prefs) {
         for (name, ids) in [(OWN, &self.own), (SMART, &self.smart)] {
             prefs.set(Store::Device, &own(name, who), serde_json::to_string(&**ids).ok().as_deref());
@@ -59,9 +68,24 @@ impl Pictures {
     }
 }
 
+/// A heart or a play of `who`'s made here is on its way, or there: what goes by rules may have `songs` again (None: any).
+pub(crate) fn facts_moved(db: &Db, prefs: &Prefs, who: &Who, songs: Option<&[String]>) {
+    let Some(id) = who.id() else { return };
+    let seen = Pictures::kept(Some(who), prefs);
+    let account = Account::new(db.clone(), &id.id(), id.pool());
+    if let Err(e) = account.facts_moved(songs, |source| seen.may_be_ruled(source)) {
+        log::warn!("what was taken out here may be out of date: {e}");
+    }
+}
+
 impl Library {
     pub fn pictures(&self) -> watch::Receiver<Pictures> {
         self.pictures.subscribe()
+    }
+
+    /// `who`'s, in use or not.
+    pub(crate) fn pictures_of(&self, who: &Who) -> Pictures {
+        Pictures::kept(Some(who), &self.p.prefs)
     }
 
     pub(super) fn publish_pictures(&self, s: &State) {

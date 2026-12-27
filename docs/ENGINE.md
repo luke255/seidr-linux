@@ -88,7 +88,9 @@ files are; `companions.rs` covers and lyrics beside them.
 - To send something before a pass looks at the server, or do something after one: `Hook::before_sync` and `after_sync`. They get
   the client of whoever the pass is for, who may not be in use.
 - **A pass that would delete more than half of someone's downloads (50 at least, over a day) holds them and asks** (`core::sync::ask`,
-  `downloads.answer`). Whatever's taken out of a list *here* must be said with `downloads.took_out(source, songs)`, or it's asked about too.
+  `downloads.answer`). What's taken out of a list *here* is noted
+  (`editor/taken.rs`, `library/stars.rs`), or it's asked about too. **A note names only songs that source no longer has because of that
+  edit, and whatever puts one back takes it away**; when that can't be known there's none. A new kind of write goes between `taking` and `note_taken`.
 - The music folder has a marker file with this Seiðr's own id. Without it the disk isn't there, and nothing's downloaded or believed gone.
 - `Lists` gives it the built-in playlists (`stock_source.rs`, by `core::stock`) and the kids' list, as `Fresh`. `client.native()`
   gives plain values: `Fresh::from_whole` is only for what's been checked to be all of it.

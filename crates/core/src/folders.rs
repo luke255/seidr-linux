@@ -7,6 +7,8 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+use serde_json::Value;
+
 use crate::server::model::Playlist;
 use crate::server::native;
 use crate::smart::{Criteria, Group, Node, Object, Rule};
@@ -43,6 +45,38 @@ fn named_in(rules: &Object) -> Option<Vec<String>> {
     let c = Criteria::parse(rules).filter(|c| c.root.any)?;
     let mut seen = HashSet::new();
     Some(c.root.items.iter().filter_map(id_of).filter(|id| seen.insert(*id)).map(str::to_owned).collect())
+}
+
+/// The playlists `id`'s songs come from: itself, unless its rules only name others. `rules`: everybody's that's there, none for
+/// an ordinary one. None if what's in it now doesn't say what will be: rules that go by playlists in some other way, a
+/// limit, or chance.
+pub fn made_of(rules: &HashMap<String, Option<Object>>, id: &str) -> Option<BTreeSet<String>> {
+    let (mut all, mut seen, mut next) = (BTreeSet::new(), HashSet::new(), vec![id.to_owned()]);
+    while let Some(id) = next.pop() {
+        if !seen.insert(id.clone()) {
+            continue;
+        }
+        let Some(Some(own)) = rules.get(&id) else {
+            all.insert(id);
+            continue;
+        };
+        if let Some(named) = only_names(own) {
+            next.extend(named);
+            continue;
+        }
+        let text = Value::Object(own.clone()).to_string().to_lowercase();
+        if text.contains("inplaylist") || text.contains("random") {
+            return None;
+        }
+        all.insert(id);
+    }
+    Some(all)
+}
+
+fn only_names(rules: &Object) -> Option<Vec<String>> {
+    let c = Criteria::parse(rules).filter(|c| c.root.any && c.limit.is_none())?;
+    let plain = |k: &String| ["order", "sort", "name", "comment"].contains(&k.as_str());
+    c.extra.keys().all(plain).then(|| c.root.items.iter().map(|n| id_of(n).map(str::to_owned)).collect())?
 }
 
 pub fn listed(all: &[native::Playlist]) -> Listed {
@@ -457,6 +491,31 @@ mod tests {
         let t = Tree::new(&there, &holds(&[("d", &["90", "80"]), ("90", &["alt"])]));
         assert_eq!(t.emptied("alt", Some("90"), None), ids(&["90"]));
         assert!(Tree::new(&there, &inside()).emptied("alt", Some("90"), None).is_empty());
+    }
+
+    #[test]
+    fn a_folders_songs_come_from_the_playlists_under_it() {
+        let object = |t: &str| serde_json::from_str::<Object>(t).expect("rules");
+        let mut rules: HashMap<_, _> = ["alt", "80", "gym"].map(|id| (id.to_owned(), None)).into();
+        rules.insert("d".into(), Some(rules_of(&ids(&["90", "80"]))));
+        rules.insert("90".into(), Some(rules_of(&ids(&["alt", "d", "gone"]))));
+        let of = |rules: &HashMap<_, _>, id: &str| made_of(rules, id).map(|all| all.into_iter().collect::<Vec<_>>());
+        assert_eq!(of(&rules, "gym"), Some(ids(&["gym"])));
+        assert_eq!(of(&rules, "d"), Some(ids(&["80", "alt", "gone"])));
+        // A smart one is its own.
+        rules.insert("80".into(), Some(object(r#"{"any":[{"is":{"loved":true}}],"limit":5}"#)));
+        assert_eq!(of(&rules, "d"), Some(ids(&["80", "alt", "gone"])));
+        // What these have now says nothing of later.
+        for unsure in [
+            r#"{"all":[{"notInPlaylist":{"id":"alt"}}]}"#,
+            r#"{"any":[{"inPlaylist":{"id":"alt"}},{"is":{"loved":true}}]}"#,
+            r#"{"any":[{"inPlaylist":{"id":"alt"}}],"limit":5}"#,
+            r#"{"any":[{"inPlaylist":{"id":"alt"}}],"limitPercent":5}"#,
+            r#"{"all":[{"is":{"loved":true}}],"sort":"random"}"#,
+        ] {
+            rules.insert("80".into(), Some(object(unsure)));
+            assert_eq!((of(&rules, "80"), of(&rules, "d")), (None, None), "{unsure}");
+        }
     }
 
     #[test]

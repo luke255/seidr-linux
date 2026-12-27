@@ -83,7 +83,7 @@ CREATE INDEX playlist_version_by_playlist ON playlist_version (owner, playlist_i
 ";
 
 /// `held_deletion`: what a pass wants to know before it takes most of somebody's songs. `sync_lost`: songs that went without
-/// asking. `by_hand`: songs somebody took out of a source here (an earlier version had an empty id for all of it, which means nothing now). `signed_out`: accounts whose
+/// asking. `by_hand`: songs a source lost to what somebody did here (an empty id is no song: see `FACTS`). `signed_out`: accounts whose
 /// downloads are to go, in case Seiðr's stopped before they have.
 pub(crate) const SCHEMA_2: &str = "
 CREATE TABLE held_deletion (
@@ -494,14 +494,50 @@ impl SyncStore for Account {
 }
 
 impl Account {
-    /// The person has taken `songs` out of `source` here, so a sync that lets go of them needn't ask. **Every edit made on this
-    /// computer says so**, or taking out enough of them brings up the question about a server that has lost its music.
+    /// `source` no longer has `songs`, because of what the person did here, so a sync that lets go of them needn't ask. **Never
+    /// for one it still has**: when the server loses that, nobody would be asked either.
     pub fn took_out(&self, source: &str, songs: &[String]) -> Result<(), StoreError> {
         whole(self.db(), |tx| {
             let mut s = tx.prepare_cached("INSERT OR REPLACE INTO by_hand VALUES (?, ?, ?, ?)")?;
             let now = crate::clock::now_ms();
             songs.iter().try_for_each(|t| s.execute(params![self.owner, source, t, now]).map(drop))
         })
+    }
+}
+
+/// By this source and song, when something here last changed what the server's rules go by. No source has it for an id.
+const FACTS: &str = "";
+
+impl Account {
+    /// These are put back in the sources `into` picks, or all there are may be: what goes from there now isn't the person's
+    /// doing any more.
+    pub fn put_in(&self, songs: Option<&[String]>, into: impl Fn(&str) -> bool) -> Result<(), StoreError> {
+        whole(self.db(), |tx| {
+            let sources = "SELECT DISTINCT source_id FROM by_hand WHERE owner = ? AND source_id <> ?";
+            let sources: Vec<String> = all(tx, sources, [&self.owner, FACTS], |r| r.get(0))?;
+            for source in sources.iter().filter(|s| into(s)) {
+                let Some(songs) = songs else {
+                    tx.execute("DELETE FROM by_hand WHERE owner = ? AND source_id = ?", [&self.owner, source])?;
+                    continue;
+                };
+                let sql = "DELETE FROM by_hand WHERE owner = ? AND source_id = ? AND track_id = ?";
+                let mut s = tx.prepare_cached(sql)?;
+                songs.iter().try_for_each(|t| s.execute([&self.owner, source, t]).map(drop))?;
+            }
+            Ok(())
+        })
+    }
+
+    /// A heart or a play from here can put songs (or anything) in what goes by rules: the sources `ruled` picks.
+    pub fn facts_moved(&self, songs: Option<&[String]>, ruled: impl Fn(&str) -> bool) -> Result<(), StoreError> {
+        self.put_in(songs, ruled)?;
+        self.took_out(FACTS, &[FACTS.to_owned()])
+    }
+
+    /// When that last was (epoch ms), or 0.
+    pub fn facts_moved_at(&self) -> Result<i64, StoreError> {
+        let sql = "SELECT coalesce(max(at), 0) FROM by_hand WHERE owner = ? AND source_id = ?";
+        self.db().with(|c| c.query_row(sql, [&self.owner, FACTS], |r| r.get(0))).map_err(failed)
     }
 }
 

@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex, RwLock, Weak};
 use std::time::Duration;
 
 use seidr_core::server::AccountId;
-use seidr_core::sync::{Answer, Files, Held, PoolStore, Source, SyncStore, sweep};
+use seidr_core::sync::{Answer, Files, Held, PoolStore, Source, SourceType, SyncStore, sweep};
 use tokio::sync::{Notify, watch};
 
 pub use shown::{Here, Line, Other, Shown, Stuck};
@@ -310,16 +310,12 @@ impl Downloads {
         }
     }
 
-    /// Whether `who` has it switched on, by its source id.
-    pub(crate) fn has(&self, who: &Who, source: &str) -> bool {
-        self.having(who, source).is_some()
-    }
-
-    /// `who` has taken `songs` out of a playlist here, by its source id: see [`Account::took_out`].
-    pub fn took_out(&self, who: &Who, source: &str, songs: &[String]) {
-        if let Some(Err(e)) = self.having(who, source).map(|a| a.took_out(source, songs)) {
-            log::warn!("an edit made here isn't noted: {e}");
-        }
+    /// `who`'s account and the playlists they have switched on, by the server's ids.
+    pub(crate) fn playlists_of(&self, who: &Who) -> Option<(Account, Vec<String>)> {
+        let id = who.id()?;
+        let account = Account::new(self.p.db.clone(), &id.id(), id.pool());
+        let all = account.sources().inspect_err(|e| log::warn!("what's downloaded can't be read: {e}")).ok()?;
+        Some((account, all.into_iter().filter(|s| s.kind == SourceType::Playlist).map(|s| s.server_id).collect()))
     }
 
     /// How many edits wait has changed.
@@ -409,6 +405,12 @@ impl Downloads {
             Err(e) => log::error!("nothing deleted: {e}"),
         }
         self.changed();
+    }
+
+    /// No pass takes anything, or uses up what's noted, while this is held.
+    #[cfg(test)]
+    pub(crate) async fn hold(&self) -> impl Sized {
+        self.files.lock().await
     }
 
     /// Deletes what nobody wants of `pool`'s.

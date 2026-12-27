@@ -1,7 +1,6 @@
 //! Smart playlists' rules, through Navidrome's own API. A save checks that they're still what was opened, and whatever
 //! they were goes into the history first, so an edit can always be taken back.
 
-use std::collections::HashSet;
 use std::sync::Arc;
 
 use seidr_core::server::Error;
@@ -9,7 +8,7 @@ use seidr_core::server::native::Playlist;
 use seidr_core::smart::Object;
 use serde_json::Value;
 
-use super::{Client, Deleted, Editor, Place};
+use super::{Change, Client, Deleted, Editor, Place};
 use crate::history::rules_of;
 use crate::sync_store::Version;
 
@@ -132,25 +131,15 @@ impl Editor {
         rules: Object,
         name: Option<String>,
     ) -> Result<Rules, Error> {
+        let taken = self.taking(client, playlist, Change::Rules(&rules)).await;
         let mut fields = Object::new();
         fields.insert("rules".into(), Value::Object(rules));
         if let Some(name) = name {
             let tree = self.p.library.folders().borrow().clone();
             fields.insert("name".into(), (tree.prefix_in(tree.parent(playlist)) + name.trim()).into());
         }
-        let before = self.songs_followed(client, playlist).await;
-        let sent = client.native()?.update_playlist(playlist, fields).await;
-        // Navidrome works its songs out afresh the first time it's fetched after that. What they were and what they are now is
-        // this change's doing; anything else that goes, a sync asks about.
-        if let Some(before) = before
-            && sent.as_ref().map_or_else(Error::maybe_done, |()| true)
-            && let Some(after) = self.songs_followed(client, playlist).await
-        {
-            let after: HashSet<_> = after.into_iter().collect();
-            let taken: Vec<_> = before.into_iter().filter(|s| !after.contains(s)).collect();
-            self.took_out(client, playlist, &taken);
-        }
-        sent?;
+        client.native()?.update_playlist(playlist, fields).await?;
+        self.note_taken(client, playlist, taken).await;
         match self.rules_now(client, playlist).await {
             Err(NO_RULES) => Err(Error::Incomplete("the rules didn't stick")),
             now => now,

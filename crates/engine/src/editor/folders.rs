@@ -21,7 +21,7 @@ use crate::session::Who;
 use crate::task::Task;
 
 /// Navidrome works a smart playlist's songs out again 5 s after it last did at the soonest, unless its admin changed that.
-const SETTLE: Duration = Duration::from_secs(6);
+pub(super) const SETTLE: Duration = Duration::from_secs(6);
 
 /// Where a playlist was: the folders that went along with it, innermost first, and the one that stayed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

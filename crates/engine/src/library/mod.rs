@@ -31,6 +31,7 @@ use tokio::sync::watch;
 
 pub use by_name::ToPlay;
 pub use pictures::Pictures;
+pub(crate) use pictures::facts_moved;
 pub use plays::Plays;
 pub(crate) use plays::note_play;
 pub use stars::Loved;

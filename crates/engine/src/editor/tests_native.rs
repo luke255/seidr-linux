@@ -1,6 +1,7 @@
 //! Smart playlists' rules and folders, against a Navidrome that can go away after any request.
 
 use std::collections::BTreeMap;
+use std::time::Instant;
 
 use seidr_core::folders::{MARK, PLAIN, rules_of};
 use seidr_core::names::SETTINGS;
@@ -12,6 +13,7 @@ use serde_json::json;
 
 use super::*;
 use crate::Engine;
+use crate::bus::LOVED;
 use crate::engine::{Dirs, Setup};
 use crate::server::tests::quick;
 use crate::sync_store::Account;
@@ -37,6 +39,16 @@ struct World {
     native: bool,
     /// Folders have the songs of what's in them.
     works_out: bool,
+    /// And how old that may be, unless their rules have changed since.
+    lag: Duration,
+    worked: BTreeMap<String, (Instant, Option<Object>)>,
+    /// All the music it has, and which of that's loved.
+    music: BTreeSet<char>,
+    loved: BTreeSet<char>,
+    /// After this many more it does what it's asked, and hangs up.
+    mute: Option<usize>,
+    /// By source: what requests took out of it, and none has put back.
+    took: BTreeMap<String, BTreeSet<char>>,
 }
 
 impl World {
@@ -94,6 +106,21 @@ impl World {
             return Answer::hang_up();
         }
         self.left -= 1;
+        let quiet = self.mute == Some(0);
+        self.mute = self.mute.map(|n| n.saturating_sub(1)).filter(|_| !quiet);
+        let before = self.all_now();
+        let answer = self.does(a);
+        let now = self.all_now();
+        for (source, had) in before {
+            let took = self.took.entry(source.clone()).or_default();
+            let has = now.get(&source).cloned().unwrap_or_default();
+            took.extend(had);
+            took.retain(|s| !has.contains(s));
+        }
+        if quiet { Answer::hang_up() } else { answer }
+    }
+
+    fn does(&mut self, a: &Asked) -> Answer {
         if a.path.starts_with("/auth/login") {
             return if self.native { Answer::json(r#"{"token":"t"}"#) } else { Answer::status(404) };
         }
@@ -101,13 +128,28 @@ impl World {
             return self.native(a);
         }
         let show = |id: &str, l: &List| {
-            let songs: Vec<_> = l.songs.chars().map(|s| json!({"id": s, "title": s})).collect();
+            let songs: Vec<_> = l.songs.chars().map(song).collect();
             json!({"id": id, "name": l.name, "comment": l.comment, "owner": "luke", "public": l.public,
                 "readonly": l.rules.is_some(), "songCount": songs.len(), "entry": songs,
                 "changed": seidr_core::server::md5(&format!("{l:?}"))})
         };
+        let all = |name: &str| a.form().into_iter().filter(|(n, _)| n == name).map(|(_, v)| v).collect::<Vec<_>>();
+        let there = |songs: Vec<String>| songs.iter().filter_map(|s| s.chars().next()).collect::<Vec<char>>();
         let id = a.field("playlistId").or_else(|| a.field("id")).unwrap_or_default();
         match a.what() {
+            "download" => Answer::new(200, "audio/flac", id.repeat(20)).header("etag", "\"1\""),
+            "getStarred2" => {
+                let loved: Vec<_> = self.loved.iter().map(|s| song(*s)).collect();
+                Answer::ok(&format!(r#""starred2":{}"#, json!({ "song": loved })))
+            }
+            "star" => {
+                self.loved.extend(there(all("id")).iter().filter(|s| self.music.contains(s)));
+                Answer::ok("")
+            }
+            "unstar" => {
+                there(all("id")).iter().for_each(|s| _ = self.loved.remove(s));
+                Answer::ok("")
+            }
             "getUser" => Answer::ok(r#""user":{"username":"luke"}"#),
             "getPlaylists" => {
                 let all: Vec<_> = self.lists.iter().map(|(id, l)| show(id, l)).collect();
@@ -127,7 +169,8 @@ impl World {
             "createPlaylist" => {
                 self.made += 1;
                 let id = format!("new{}", self.made);
-                let l = List { name: a.field("name").unwrap_or_default(), songs: "a".into(), ..List::default() };
+                let songs = there(all("songId")).into_iter().filter(|s| self.music.contains(s)).collect();
+                let l = List { name: a.field("name").unwrap_or_default(), songs, ..List::default() };
                 self.lists.insert(id.clone(), l);
                 Answer::ok(&format!(r#""playlist":{}"#, json!({ "id": id })))
             }
@@ -136,6 +179,10 @@ impl World {
                 l.name = a.field("name").unwrap_or_else(|| l.name.clone());
                 l.comment = a.field("comment").unwrap_or_else(|| l.comment.clone());
                 l.public = a.field("public").map_or(l.public, |p| p == "true");
+                let out = all("songIndexToRemove");
+                let kept = l.songs.chars().enumerate().filter(|(at, _)| !out.contains(&at.to_string())).map(|(_, s)| s);
+                l.songs =
+                    kept.chain(there(all("songIdToAdd")).into_iter().filter(|s| self.music.contains(s))).collect();
                 Answer::ok("")
             }
             _ => Answer::ok(""),
@@ -179,7 +226,20 @@ fn lists() -> BTreeMap<String, List> {
 
 impl Rig {
     async fn new(lists: BTreeMap<String, List>) -> Rig {
-        let world = World { lists, made: 0, left: usize::MAX, drops_rules: false, native: true, works_out: false };
+        let world = World {
+            lists,
+            made: 0,
+            left: usize::MAX,
+            drops_rules: false,
+            native: true,
+            works_out: false,
+            lag: Duration::ZERO,
+            worked: BTreeMap::new(),
+            music: ('a'..='z').collect(),
+            loved: BTreeSet::new(),
+            mute: None,
+            took: BTreeMap::new(),
+        };
         let world = Arc::new(Mutex::new(world));
         let w = world.clone();
         let server = Server::start(move |a| lock(&w).answer(a)).await;
@@ -392,15 +452,49 @@ async fn folders_are_known_offline_and_stay_when_the_server_wont_say() {
     assert!(kept.native && kept == *e.library.pictures().borrow());
 }
 
+fn song(id: char) -> serde_json::Value {
+    let size = id.len_utf8() * 20;
+    json!({"id": id, "title": id, "artist": "x", "size": size, "suffix": "flac"})
+}
+
 impl World {
-    /// Works out `id`'s songs, as Navidrome does when it's fetched first after its rules changed.
+    /// Works out `id`'s songs, as Navidrome does when it's fetched first after its rules changed, or a while after the last time.
     fn work_out(&mut self, id: &str) {
-        let Some(inside) = self.lists.get(id).and_then(|l| seidr_core::folders::children(&native(l))) else { return };
-        let songs: BTreeSet<char> =
-            inside.iter().filter_map(|i| self.lists.get(i)).flat_map(|l| l.songs.chars()).collect();
+        let Some(l) = self.lists.get(id) else { return };
+        let (rules, now) = (l.rules.clone(), Instant::now());
+        let known = self.worked.get(id).is_some_and(|(at, by)| *by == rules && now - *at < self.lag);
+        if rules.is_none() || known {
+            return;
+        }
+        let inside = seidr_core::folders::children(&native(l));
+        inside.iter().flatten().for_each(|i| self.work_out(i));
+        let songs: BTreeSet<char> = match inside {
+            Some(inside) => inside.iter().filter_map(|i| self.lists.get(i)).flat_map(|l| l.songs.chars()).collect(),
+            None => self.now_in(id),
+        };
         self.lists.get_mut(id).expect("there").songs = songs.into_iter().collect();
+        self.worked.insert(id.into(), (now, rules));
+    }
+
+    /// What's in everything, by source.
+    fn all_now(&self) -> BTreeMap<String, BTreeSet<char>> {
+        let lists = self.lists.keys().map(|id| (source(id), self.now_in(id)));
+        lists.chain([(LOVED.to_owned(), self.loved.clone())]).collect()
+    }
+
+    /// What's in it really, however late it is to say so.
+    fn now_in(&self, id: &str) -> BTreeSet<char> {
+        let Some(l) = self.lists.get(id) else { return BTreeSet::new() };
+        match (seidr_core::folders::children(&native(l)), &l.rules) {
+            (Some(inside), _) => inside.iter().flat_map(|i| self.now_in(i)).collect(),
+            (None, Some(rules)) if *rules == object(LOVED_ONES) => self.loved.clone(),
+            (None, Some(_)) => self.music.difference(&self.loved).copied().collect(),
+            (None, None) => l.songs.chars().collect(),
+        }
     }
 }
+
+const LOVED_ONES: &str = r#"{"all": [{"is": {"loved": true}}]}"#;
 
 // SYN-190
 #[tokio::test]
@@ -427,10 +521,101 @@ async fn what_a_change_here_takes_out_of_a_folder_is_noted_and_nothing_else() {
     rig.world().lists.get_mut("pop").expect("there").songs = "b".into();
     assert_eq!(e.editor.move_to(ids(&["gym"]), None).await, Outcome::Applied);
     assert_eq!(noted("d"), set("xyz"));
-    // The folder over a folder hears of it too, as it does of a playlist that's deleted.
+    // The folder over a folder hears of it too, as it does of a playlist that's deleted. It still has b, by Pop.
     e.editor.delete("alt").await.expect("deleted");
-    assert_eq!(noted("d"), set("abxyz"));
+    assert_eq!(noted("d"), set("axyz"));
 }
+
+/// What's noted of `id`, as text.
+fn noted(e: &Engine, id: &str) -> String {
+    let id = source(id);
+    let account = Account::new(e.db.clone(), &who(e).id().expect("one").id(), who(e).id().expect("one").pool());
+    account.by_hand(&id).expect("reads").into_iter().collect::<BTreeSet<_>>().into_iter().collect()
+}
+
+/// Decades and 90s downloaded, with these songs in what's under them.
+async fn followed(alt: &str, pop: &str) -> (Rig, Engine) {
+    let mut start = lists();
+    start.get_mut("alt").expect("there").songs = alt.into();
+    start.get_mut("pop").expect("there").songs = pop.into();
+    let rig = Rig::new(start).await;
+    rig.world().works_out = true;
+    let e = rig.signed_in().await;
+    until("folders", || !e.library.folders().borrow().is_empty()).await;
+    let account = Account::new(e.db.clone(), &who(&e).id().expect("one").id(), who(&e).id().expect("one").pool());
+    for id in ["d", "90", "alt"] {
+        account.switch_on(&seidr_core::sync::Source::new(SourceType::Playlist, id, id)).expect("on");
+    }
+    (rig, e)
+}
+
+// SYN-190
+#[tokio::test]
+async fn a_playlist_moved_up_in_a_downloaded_folder_takes_nothing_out_of_it() {
+    // Whether that empties the one it was in or not.
+    for others in [&["alt"][..], &["alt", "gym"]] {
+        let (rig, e) = followed("abc", "x").await;
+        let _still = e.downloads.hold().await;
+        rig.world().lists.get_mut("90").expect("there").rules = Some(rules_of(&ids(others)));
+        assert_eq!(e.editor.move_to(ids(&["alt"]), Some("d".into())).await, Outcome::Applied);
+        assert_eq!(noted(&e, "d"), "");
+    }
+}
+
+#[tokio::test]
+async fn a_song_another_playlist_in_the_folder_has_isnt_taken_out_of_it() {
+    let (_rig, e) = followed("abc", "bcx").await;
+    let _still = e.downloads.hold().await;
+    e.editor.remove("alt", "b", 1).await.1.expect("removed");
+    assert_eq!((noted(&e, "alt").as_str(), noted(&e, "90").as_str(), noted(&e, "d").as_str()), ("b", "b", ""));
+    e.editor.delete("alt").await.expect("deleted");
+    assert_eq!(noted(&e, "d"), "a");
+}
+
+#[tokio::test]
+async fn a_song_put_back_isnt_taken_out_any_more() {
+    let (_rig, e) = followed("abc", "x").await;
+    let _still = e.downloads.hold().await;
+    let gone = async |song: &str| e.editor.remove("alt", song, 0).await.1.expect("removed");
+    let all = |e: &Engine| ["alt", "90", "d"].map(|id| noted(e, id));
+    let before = gone("a").await;
+    assert_eq!(all(&e), ["a", "a", "a"]);
+    assert_eq!(e.editor.undo_remove("alt", "a".into(), before).await, Outcome::Applied);
+    assert_eq!(all(&e), ["", "", ""]);
+    gone("b").await;
+    assert_eq!(e.editor.add("alt", &ids(&["b"])).await, Outcome::Applied);
+    assert_eq!(all(&e), ["", "", ""]);
+    // By another playlist, and by one made again.
+    gone("c").await;
+    assert_eq!(e.editor.add("pop", &ids(&["c"])).await, Outcome::Applied);
+    assert_eq!(all(&e), ["c", "c", ""]);
+    let deleted = e.editor.delete("alt").await.expect("deleted").expect("was there");
+    assert_eq!(noted(&e, "d"), "ab");
+    e.editor.undelete(deleted).await.expect("made again");
+    assert_eq!(noted(&e, "d"), "");
+}
+
+#[tokio::test]
+async fn a_heart_puts_a_song_back_in_what_goes_by_hearts() {
+    let (rig, e) = followed("abc", "x").await;
+    let _still = e.downloads.hold().await;
+    let account = Account::new(e.db.clone(), &who(&e).id().expect("one").id(), who(&e).id().expect("one").pool());
+    account.took_out(LOVED, &ids(&["a", "b"])).expect("noted");
+    account.took_out(&source("d"), &ids(&["a", "b"])).expect("noted");
+    e.library.set_loved("a", true).await.expect("loved");
+    let loved = || account.by_hand(LOVED).expect("reads").into_iter().collect::<Vec<_>>();
+    assert_eq!((loved(), noted(&e, "d").as_str()), (ids(&["b"]), "b"));
+    e.library.set_loved("a", false).await.expect("unloved");
+    assert_eq!(account.by_hand(LOVED).expect("reads").len(), 2);
+    // Not if it never got there.
+    e.library.set_loved("b", true).await.expect("loved");
+    rig.world().left = 0;
+    e.library.set_loved("b", false).await.expect_err("away");
+    assert_eq!(loved(), ids(&["a"]));
+}
+
+/// Every kind of edit there is, in any order.
+mod taken;
 
 const ROCK: &str = r#"{"all": [{"is": {"genre": "Rock"}}], "sort": "+title"}"#;
 const JAZZ: &str = r#"{"all": [{"is": {"genre": "Jazz"}}]}"#;

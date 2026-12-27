@@ -17,6 +17,7 @@ use crate::accounts::{Accounts, Theirs};
 use crate::bus::Bus;
 use crate::clock::now_ms;
 use crate::db::{Db, Prefs, Store, own_by_id};
+use crate::library::facts_moved;
 use crate::queue::Queue;
 use crate::server::{Client, Clients};
 use crate::session::{Kind, Who};
@@ -211,13 +212,22 @@ impl Scrobbles {
             }
             // Their password may have changed since the queue was started.
             let client = client.who().id().and_then(|id| me.client_of(id)).unwrap_or(client);
-            match client.strict.scrobble(&song, at, true).await {
+            match me.send(&client, &song, at).await {
                 Ok(()) => row.into_iter().for_each(|row| me.cross_out(row)),
                 // Even if the server refused it: it's asked once more, at the next sync.
                 Err(e) => log::info!("a play not sent{}: {e}", if row.is_some() { ", so it waits" } else { "" }),
             }
         };
         self.work.spawn(send).detach();
+    }
+
+    /// Rules can go by plays, so what's played may be in a smart playlist again.
+    async fn send(&self, client: &Client, song: &str, at: i64) -> Result<(), Error> {
+        let moved = || facts_moved(&self.db, &self.prefs, client.who(), Some(&[song.to_owned()]));
+        moved();
+        let sent = client.strict.scrobble(song, at, true).await;
+        moved();
+        sent
     }
 
     // -- the ones that wait
@@ -267,7 +277,7 @@ impl Scrobbles {
         let Some(id) = client.who().id() else { return };
         let _one = self.sending.lock().await;
         for w in self.waiting(id) {
-            match client.strict.scrobble(&w.song, w.at, true).await {
+            match self.send(client, &w.song, w.at).await {
                 Ok(()) => self.cross_out(w.row),
                 Err(e) if e.refused_for_good() => {
                     log::warn!("the server won't have a play: {e}");

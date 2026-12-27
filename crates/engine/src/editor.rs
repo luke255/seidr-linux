@@ -11,6 +11,7 @@
 
 mod folders;
 mod smart;
+mod taken;
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex, Weak};
@@ -41,6 +42,7 @@ use crate::{Boxed, Pace, Worker, lock};
 
 pub use folders::Place;
 pub use smart::{Rules, Saved};
+use taken::Change;
 
 /// The server's asked again before an edit that waited is thrown away.
 const SURE: Duration = Duration::from_secs(1);
@@ -168,12 +170,15 @@ impl Editor {
     /// The last copy of each comes off again.
     pub async fn undo_add(self: &Arc<Self>, playlist: &str, songs: Vec<String>) -> Outcome {
         self.now(playlist, async move |me, client, id| {
-            let remove = edits::undo_add(&whole(&client, &id).await?, &songs);
+            let had = whole(&client, &id).await?;
+            let remove = edits::undo_add(&had, &songs);
             if remove.is_empty() {
                 return Ok(Outcome::Applied);
             }
-            me.took_out(&client, &id, &songs);
+            let left = without(had.songs(), &remove);
+            let taken = me.taking(&client, &id, Change::Songs { was: had.songs(), now: &left }).await;
             client.strict.update_playlist(&id, &PlaylistChange { remove, ..PlaylistChange::default() }).await?;
+            me.note_taken(&client, &id, taken).await;
             Ok(Outcome::Applied)
         })
         .await
@@ -181,8 +186,9 @@ impl Editor {
 
     /// `song` goes back, where it was if the playlist has just what it had `before`, and otherwise on the end.
     pub async fn undo_remove(self: &Arc<Self>, playlist: &str, song: String, before: Vec<String>) -> Outcome {
-        self.now(playlist, async move |_, client, id| {
+        self.now(playlist, async move |me, client, id| {
             let add = PlaylistChange { add: vec![song], ..PlaylistChange::default() };
+            me.taking(&client, &id, Change::Songs { was: &[], now: &add.add }).await;
             client.strict.update_playlist(&id, &add).await?;
             if let Some(order) = edits::undo_remove(&whole(&client, &id).await?, before) {
                 client.strict.replace_songs(&id, &order).await?;
@@ -259,7 +265,6 @@ impl Editor {
                     me.note(&client, &p, rules.as_ref());
                     let name = tree.short_of(&id, &p.name);
                     let songs: Vec<_> = p.entry.into_iter().map(|s| s.id).collect();
-                    me.took_out(&client, &id, &songs);
                     Some(Deleted { id: id.clone(), name, songs, shared: p.public, rules, place })
                 }
                 Err(e) if e.not_found() => None,
@@ -319,26 +324,6 @@ impl Editor {
 
     // -- how
 
-    /// `songs` go from the playlist by hand. So they do from the folders it's in, which the server may show only later.
-    fn took_out(&self, client: &Client, playlist: &str, songs: &[String]) {
-        self.p.downloads.took_out(client.who(), &source(playlist), songs);
-        for folder in self.p.library.folders().borrow().ancestors(playlist) {
-            self.p.downloads.took_out(client.who(), &source(&folder), songs);
-        }
-    }
-
-    /// The playlist's songs, if a sync may have to know what a change to it takes out: it's downloaded, or a folder it's in is.
-    async fn songs_followed(&self, client: &Client, playlist: &str) -> Option<Vec<String>> {
-        let folders = self.p.library.folders().borrow().ancestors(playlist);
-        let has = |id: &str| self.p.downloads.has(client.who(), &source(id));
-        if !has(playlist) && !folders.iter().any(|f| has(f)) {
-            return None;
-        }
-        let songs =
-            whole(client, playlist).await.inspect_err(|e| log::info!("a change's songs can't be compared: {e}"));
-        songs.ok().map(|w| w.songs().to_vec())
-    }
-
     /// How one of theirs is, before something's done to it.
     fn note(&self, client: &Client, p: &Playlist, rules: Option<&Map<String, Value>>) {
         if !p.owned_by(&client.who().login.username) {
@@ -351,9 +336,11 @@ impl Editor {
     }
 
     async fn off_the_server(&self, client: &Client, playlist: &str) -> Result<(), Error> {
+        let taken = self.taking(client, playlist, Change::Deleted).await;
         match client.strict.delete_playlist(playlist).await {
-            Err(e) if !e.not_found() => return Err(e),
-            _ => {}
+            Ok(()) => self.note_taken(client, playlist, taken).await,
+            Err(e) if e.not_found() => {}
+            Err(e) => return Err(e),
         }
         self.is_gone(client, playlist);
         Ok(())
@@ -511,7 +498,7 @@ impl Editor {
         let Some(edits) = self.edits(client) else { return Err(Trouble::Reading(Error::ReadOnly)) };
         let fresh = client.strict.playlist(playlist).await.map_err(Trouble::Reading)?;
         let before: Vec<String> = fresh.entry.iter().map(|s| s.id.clone()).collect();
-        let (mut songs, mut change, mut marks, mut taken) = (before.clone(), PlaylistChange::default(), vec![], vec![]);
+        let (mut songs, mut change, mut marks) = (before.clone(), PlaylistChange::default(), vec![]);
         for row in rows {
             let Some(mark) = edits::still_to_send(&row.edit, row.tried.as_deref(), &fresh.name, &songs) else {
                 continue;
@@ -527,7 +514,6 @@ impl Editor {
                     let now = now.ok_or(Trouble::Reading(Error::Incomplete("playlist cut short")))?;
                     let Some(at) = edits::remove_index(&now, song, *hint) else { continue };
                     change.remove.push(at);
-                    taken.push(song.clone());
                 }
                 Edit::Rename { name } => change.name = Some(name.clone()),
             }
@@ -540,9 +526,8 @@ impl Editor {
             log::error!("an edit can't be marked as sent, so it waits: {e}");
             return Err(Trouble::Reading(Error::OutOfReach { why: Why::Connect, sent: false }));
         }
-        if !taken.is_empty() {
-            self.took_out(client, playlist, &taken);
-        }
+        let now = [without(&before, &change.remove), change.add.clone()].concat();
+        let taken = self.taking(client, playlist, Change::Songs { was: &before, now: &now }).await;
         let sent = client.strict.update_playlist(playlist, &change).await;
         if sent.as_ref().is_err_and(|e| !e.maybe_done()) {
             // It never got there, so what others do meanwhile won't be taken for it.
@@ -550,6 +535,9 @@ impl Editor {
             if let Err(e) = edits.tried(&marks) {
                 log::warn!("an edit that wasn't sent still looks it: {e}");
             }
+        }
+        if sent.is_ok() {
+            self.note_taken(client, playlist, taken).await;
         }
         sent.map(|()| before).map_err(Trouble::Writing)
     }
@@ -668,6 +656,11 @@ impl Editor {
             client.strict.ring(&own).await;
         }
     }
+}
+
+/// `songs` but for those at these places.
+fn without(songs: &[String], places: &[usize]) -> Vec<String> {
+    songs.iter().enumerate().filter(|(at, _)| !places.contains(at)).map(|(_, s)| s.clone()).collect()
 }
 
 /// Without it, one that's cut off could be lost, or done twice.

@@ -140,7 +140,9 @@ pub(super) fn judge(wanted: Vec<Wanted>, theirs: &Theirs) -> Verdict {
             }
         }
     }
-    let still: HashSet<&String> = after.values().flatten().collect();
+    // What they took out of a source is on its way out of it, so it doesn't make up for another's loss.
+    let still = after.iter().flat_map(|(source, songs)| songs.iter().filter(|s| !by_hand(source, s)));
+    let still: HashSet<&String> = still.collect();
     let mine: HashSet<&String> = t.claims.values().flatten().filter(|s| t.here.contains(*s)).collect();
     let losing: BTreeSet<String> =
         mine.iter().filter(|s| !still.contains(**s) && taken.contains(s.as_str())).map(|s| s.to_string()).collect();
