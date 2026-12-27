@@ -5081,3 +5081,10 @@ msgstr "güvenli bir bağlantı kurulamadı"
 msgctxt "metainfo_more"
 msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
 msgstr "Müziği Seiðr çalışan başka bir cihaza ya da bir Google Cast hoparlörüne veya TV’sine taşı. Sunucundaki diğer kişilerle birlikte dinle, görselleştirici müzikle birlikte hareket etsin; her aralık ayında da Wrapped!, yani müzik yılın seni bekler."
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "Sorun bildir"

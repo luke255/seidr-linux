@@ -5110,3 +5110,10 @@ msgstr "не вдалося встановити безпечне з’єдна�
 msgctxt "metainfo_more"
 msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
 msgstr "Переносьте музику на інший пристрій із Seiðr, на колонку чи телевізор із Google Cast. Слухайте разом з іншими користувачами вашого сервера, дивіться, як візуалізація рухається під музику, а щогрудня на вас чекає Wrapped! — ваш рік у музиці."
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "Повідомити про проблему"

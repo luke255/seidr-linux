@@ -21,6 +21,24 @@
     </ul>
     <p>Seiðr is written entirely by Claude, Anthropic’s AI model, and designed, directed and tested by Luke Bradshaw.</p>
   </description>
+  <url type="homepage">@WEBSITE@</url>
+  <url type="bugtracker">@ISSUES@</url>
+  <url type="vcs-browser">@REPO@</url>
+  <!-- The first pictures of the website's clips (docs/clips in the Android repo): the stores fetch them from there. -->
+  <screenshots>
+    <screenshot type="default">
+      <image type="source" width="1280" height="760">@WEBSITE@clips/linux-home.webp</image>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1280" height="760">@WEBSITE@clips/linux-album.webp</image>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1280" height="760">@WEBSITE@clips/linux-lyrics.webp</image>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1280" height="760">@WEBSITE@clips/linux-queue.webp</image>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">@APP_ID@.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <requires>

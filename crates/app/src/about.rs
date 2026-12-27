@@ -1,3 +1,4 @@
+use seidr_core::links;
 use seidr_i18n::tr;
 
 use crate::{config, preferences::log, whats_new};
@@ -11,6 +12,8 @@ pub fn dialog() -> adw::AboutDialog {
         .developers(["Claude, Anthropic https://claude.com/claude-code", "Luke Bradshaw https://bradshaw.eu/"])
         .comments(format!("{}\n\n{}", tr!(metainfo_about), tr!(metainfo_credits)))
         .copyright("© 2026 Luke Bradshaw")
+        .website(links::WEBSITE)
+        .issue_url(links::ISSUES)
         .license_type(gtk::License::Gpl30Only)
         .release_notes(whats_new::about_markup())
         .release_notes_version(config::VERSION)

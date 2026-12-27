@@ -1,0 +1,42 @@
+name: Something's wrong
+description: A bug, a crash, or something that doesn't work the way the README says.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what you expected to happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      description: Step by step, if you know. "It happens sometimes" is fine too; say roughly how often.
+  - type: textarea
+    id: details
+    attributes:
+      label: Version and computer
+      description: In Seiðr, menu → About Seiðr → Troubleshooting → Debugging Information has it all, with a button to copy it.
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Server and its version
+      placeholder: "Navidrome 0.59.0"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        If it's about something Seiðr did: Settings → Share a log, soon after it happens. Logins, server addresses and
+        device names are taken out, but please read it through first. Attach the file by dragging it here, or paste it.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots help a lot.

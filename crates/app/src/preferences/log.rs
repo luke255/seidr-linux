@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use seidr_core::log_export::FILE_NAME;
+use seidr_core::{links, log_export::FILE_NAME};
 use seidr_engine::{background, logbook};
 use seidr_i18n::tr;
 
@@ -112,9 +112,12 @@ pub fn page(preferences: &Rc<Preferences>) -> adw::NavigationPage {
     save.add_css_class("suggested-action");
     let copy = button(tr!(log_copy), "edit-copy-symbolic");
     let buttons = adw::WrapBox::builder().child_spacing(12).line_spacing(12).build();
-    [&save, &copy].into_iter().for_each(crate::widgets::let_wrap);
+    let report = gtk::Button::with_label(tr!(log_report));
+    report.set_tooltip_text(Some(links::ISSUES));
+    [&save, &copy, &report].into_iter().for_each(crate::widgets::let_wrap);
     buttons.append(&save);
     buttons.append(&copy);
+    buttons.append(&report);
     let intro = gtk::Label::builder()
         .label(format!("{} {}", tr!(log_intro), tr!(log_names_stay)))
         .wrap(true)
@@ -149,6 +152,23 @@ pub fn page(preferences: &Rc<Preferences>) -> adw::NavigationPage {
         move |button| {
             button.clipboard().set_text(&shown(&text));
             toast(tr!(log_copied));
+        }
+    ));
+    // The log stays here: whoever reports attaches it once they've read it.
+    report.connect_clicked(glib::clone!(
+        #[strong]
+        toast,
+        move |button| {
+            let window = button.root().and_downcast::<gtk::Window>();
+            let toast = toast.clone();
+            gtk::UriLauncher::new(links::ISSUES).launch(window.as_ref(), gio::Cancellable::NONE, move |done| {
+                if let Err(e) = done
+                    && !e.matches(gtk::DialogError::Dismissed)
+                {
+                    glib::g_warning!("seidr", "the issues page can't be opened: {e}");
+                    toast(links::ISSUES);
+                }
+            });
         }
     ));
     save.connect_clicked(glib::clone!(

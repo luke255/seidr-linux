@@ -19,6 +19,7 @@ use std::{
 
 use seidr_core::{
     changelog::{self, Release},
+    links,
     version::Version,
 };
 
@@ -69,7 +70,13 @@ fn data(dir: &Path) -> Result<()> {
     let devel = env::var("SEIDR_PROFILE").as_deref() != Ok("release");
     let id = format!("{}{}", read("data/app-id")?.trim(), if devel { ".Devel" } else { "" });
     let name = if devel { "Seiðr (development)" } else { "Seiðr" };
-    let fill = |text: String| text.replace("@APP_ID@", &id).replace("@NAME@", name);
+    let fill = |text: String| {
+        text.replace("@APP_ID@", &id)
+            .replace("@NAME@", name)
+            .replace("@WEBSITE@", links::WEBSITE)
+            .replace("@REPO@", links::REPO)
+            .replace("@ISSUES@", links::ISSUES)
+    };
 
     let write = |path: String, text: String| -> Result<()> {
         let path = dir.join("share").join(path);

@@ -5053,3 +5053,10 @@ msgstr "无法建立安全连接"
 msgctxt "metainfo_more"
 msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
 msgstr "把音乐转到另一台运行 Seiðr 的设备，或 Google Cast 音箱和电视上。与服务器上的其他人一起听，让可视化效果随音乐舞动；每年十二月还有 Wrapped!，回顾你的音乐之年。"
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "报告问题"

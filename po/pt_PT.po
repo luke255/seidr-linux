@@ -5110,3 +5110,10 @@ msgstr "não foi possível estabelecer uma ligação segura"
 msgctxt "metainfo_more"
 msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
 msgstr "Passa a música para outro dispositivo com o Seiðr, ou para uma coluna ou TV com Google Cast. Ouve em conjunto com outras pessoas do teu servidor, deixa o visualizador mover-se com a música e, todos os meses de dezembro, há o Wrapped!, o teu ano em música."
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "Comunicar um problema"

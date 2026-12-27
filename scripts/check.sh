@@ -23,8 +23,7 @@ appdata() {
         rm -rf "$dir"
         SEIDR_PROFILE=$profile cargo run --quiet --locked --package xtask -- data "$dir"
         desktop-file-validate "$dir"/share/applications/*.desktop
-        # Until docs/DECISIONS.md #1 says where Seiðr for Linux lives, it has no homepage to give.
-        appstreamcli validate --no-net --override=url-homepage-missing=info "$dir"/share/metainfo/*.xml
+        appstreamcli validate --no-net "$dir"/share/metainfo/*.xml
     done
 }
 

@@ -1,0 +1,11 @@
+name: An idea
+description: Something Seiðr for Linux could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Say what it's for, not only how it might look.
+    validations:
+      required: true
