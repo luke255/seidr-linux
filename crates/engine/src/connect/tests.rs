@@ -258,7 +258,9 @@ async fn who_may_play_here() {
     until("welcoming", || b.connect.welcomes_as().borrow().as_deref() == Some("b")).await;
     a.sign_in(&server.url(), "ann").await;
     let peer = a.finds(&b).await;
-    assert!(peer.guest);
+    assert!(peer.guest && a.connect.is_new(&peer));
+    a.sees(&b).await;
+    assert!(!a.connect.is_new(&peer), "met");
     // Signed in, it's only its own account's.
     b.sign_in(&server.url(), "bob").await;
     until("not welcoming", || b.connect.welcomes_as().borrow().is_none()).await;

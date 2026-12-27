@@ -714,6 +714,11 @@ impl Connect {
         self.devices.subscribe()
     }
 
+    /// Whether it takes anyone's music, and has never been met here: it may not be what its name says.
+    pub fn is_new(&self, peer: &Peer) -> bool {
+        peer.guest && !peer.cast && !self.knows(peer)
+    }
+
     /// The ids of every Seiðr on this network, anyone's: only their queues can be joined.
     pub fn around(&self) -> watch::Receiver<BTreeSet<String>> {
         self.around.subscribe()

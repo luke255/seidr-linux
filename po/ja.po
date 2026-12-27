@@ -5052,3 +5052,9 @@ msgstr "安全な接続を確立できませんでした"
 msgctxt "metainfo_more"
 msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
 msgstr "Seiðrが動いている別のデバイスや、Google Cast対応のスピーカーやテレビに音楽を移せます。同じサーバーの人と一緒に聴いたり、音楽に合わせて動くビジュアライザーを楽しんだりできます。毎年12月には、あなたの音楽の一年をまとめたWrapped!が届きます。"
+
+#. Under a device in Play on that anyone may play on and this one has never played with
+#: linux
+msgctxt "devices_new"
+msgid "New"
+msgstr "新しいデバイス"

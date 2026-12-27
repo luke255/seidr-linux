@@ -5110,3 +5110,9 @@ msgstr "nepodařilo se navázat zabezpečené spojení"
 msgctxt "metainfo_more"
 msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
 msgstr "Přesuň hudbu na jiné zařízení se Seiðr nebo na reproduktor či televizi s Google Cast. Poslouchej společně s ostatními na svém serveru, nech vizualizaci hýbat se do hudby a každý prosinec tě čeká Wrapped!, tvůj rok v hudbě."
+
+#. Under a device in Play on that anyone may play on and this one has never played with
+#: linux
+msgctxt "devices_new"
+msgid "New"
+msgstr "Nové"

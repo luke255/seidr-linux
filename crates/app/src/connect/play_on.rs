@@ -360,6 +360,8 @@ impl PlayOn {
                 (None, _) => tr!(devices_this_device),
                 (_, Some(why)) => why,
                 _ if is_on => tr!(devices_connected),
+                // Somebody else's could have any name: one never met says so. Playing there makes it known.
+                (Some(p), _) if engine.connect.is_new(p) => tr!(devices_new),
                 // Whether anyone's signed in on it makes no difference to playing there.
                 _ => "",
             });
