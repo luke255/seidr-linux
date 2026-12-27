@@ -4,6 +4,7 @@ use seidr_core::connect::Takes;
 use seidr_core::names;
 use seidr_core::queue::Context;
 use seidr_core::share::{Ask, ShareNote};
+use seidr_core::synced::{Comment, Set, devices};
 use tokio::io::AsyncWriteExt;
 use tokio::net::{TcpListener, TcpStream};
 
@@ -122,6 +123,53 @@ async fn it_says_so_itself_when_somebodys_signed_in_there_meanwhile() {
     a.connect.come_back();
     until("it's over", || a.connect.plays_on().borrow().is_none()).await;
     assert_eq!((queued(&a), sounds(&a)), ("xyz".into(), false));
+}
+
+/// What anybody else's list says of a device is only what they wrote. Its own person's is as good as having met it.
+#[tokio::test(flavor = "multi_thread")]
+async fn only_her_own_list_says_which_devices_are_hers() {
+    let (server, lists) = server().await;
+    let (a, b, poser) = (timed("a"), timed("b"), timed("c"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = a.finds(&b).await;
+    let poser = poser.poses_as(&b).await;
+    let theirs = keys::fingerprint(poser.connect.identity().await.public());
+    let set = devices::put(&Set::new(), b.connect.id(), &theirs, clock::now_ms());
+    let comment = Comment::next(None, set, clock::now_ms()).write();
+    let list = List { name: names::PROFILE.into(), comment, owner: "mallory".into(), public: true, ..List::default() };
+    lock(&lists).insert("m1".into(), list);
+    a.listing.refresh().await.expect("a listing");
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(a.connect.known_keys(&peer), Vec::<String>::new());
+    // Signed in there, it's in hers, though this one has never called it.
+    b.sign_in(&server.url(), "ann").await;
+    let its = keys::fingerprint(b.connect.identity().await.public());
+    let hears = async || {
+        a.listing.refresh().await.expect("a listing");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        a.connect.known_keys(&peer) == [its.clone()]
+    };
+    for i in 0.. {
+        if hears().await {
+            break;
+        }
+        assert!(i < 100, "never listed");
+    }
+    // Something else that says it's that device, and takes guests, isn't sent the login.
+    let guest = a.finds(&poser).await;
+    assert!(guest.guest);
+    let e = a.connect.dial(&guest, false, None, false).await.err();
+    assert!(matches!(e, Some(Trouble::KeyUnknown)), "{e:?}");
+    // Signed out of there, it isn't hers any more.
+    let id = b.in_use().borrow().account.as_ref().and_then(|w| w.id().cloned()).expect("ann");
+    b.accounts.sign_out(&id).await;
+    for i in 0.. {
+        if !hears().await {
+            break;
+        }
+        assert!(i < 100, "still listed");
+    }
+    assert!(a.connect.known_keys(&peer).is_empty());
 }
 
 /// Anyone on the server can read what a visit's called.

@@ -21,6 +21,7 @@ use seidr_core::connect::json::Value;
 use seidr_core::faces::key as same_name;
 use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, PlaylistChange};
+use seidr_core::synced::devices;
 use seidr_core::synced::secret::{self, OwnSecret};
 use seidr_core::synced::{
     Comment, Doc, List, PICTURE, PLAYED, Set, Setting, THEME, VERSION, changes, from_newer, merge, note, plays,
@@ -108,6 +109,8 @@ pub struct Synced {
     /// For the devices nearby, and what they last heard from here or said.
     say: watch::Sender<Option<(AccountId, Said)>>,
     told: Mutex<Option<(AccountId, [Set; 2])>>,
+    /// This device, by its Connect id and its key's fingerprint, once that's known.
+    device: Mutex<Option<(String, String)>>,
     /// What [`Synced::secret`] says may have changed.
     secrets: watch::Sender<u32>,
     /// The lists written since the start. One that then has nothing to read is on a server that keeps no comments (LMS).
@@ -138,6 +141,7 @@ impl Synced {
             news: watch::Sender::default(),
             say: watch::Sender::default(),
             told: Mutex::default(),
+            device: Mutex::default(),
             secrets: watch::Sender::default(),
             wrote: Mutex::default(),
             short: Mutex::default(),
@@ -174,11 +178,44 @@ impl Synced {
         self.say.subscribe()
     }
 
+    /// What this device is known by, for everyone who's signed in on it to vouch for.
+    pub(crate) fn is_on(&self, device: &str, fingerprint: String) {
+        let now = Some((device.to_owned(), fingerprint));
+        if std::mem::replace(&mut *lock(&self.device), now.clone()) != now {
+            self.touch();
+        }
+    }
+
+    /// The key of one of an account's own devices, by its Connect id, as their list has it: only they can write there.
+    pub(crate) fn device_key(&self, id: &AccountId, device: &str) -> Option<String> {
+        devices::read(&self.known(id, List::Profile), now_ms()).remove(device)
+    }
+
+    fn known(&self, id: &AccountId, list: List) -> Set {
+        let kept = self.p.prefs.get(Store::Portable, &own_by_id(copy_name(list), id));
+        kept.as_deref().and_then(Comment::parse).map(|c| c.now.set).unwrap_or_default()
+    }
+
+    /// `who` has signed out here: this is no longer one of their devices. If the server can't be told, that lapses by itself.
+    async fn take_back(&self, who: &Who) -> Result<(), Error> {
+        let (Some(id), Some((device, _))) = (who.id(), lock(&self.device).clone()) else { return Ok(()) };
+        // Signed in again meanwhile, it's back with the next sync.
+        let _turn = self.turn_of(id).lock_owned().await;
+        let client = self.p.clients.of(who);
+        let all = client.strict.playlists().await?.into_inner();
+        for there in mine(&all, &client, List::Profile) {
+            let was = there.comment.as_deref().filter(|c| !from_newer(c)).and_then(Comment::parse);
+            let Some(was) = was else { continue };
+            if let Some(set) = devices::take_back(&was.now.set, &device, now_ms()) {
+                self.send_comment(&client, List::Profile, Some(there), Some(&was), set).await?;
+            }
+        }
+        Ok(())
+    }
+
     /// What an account's devices know each other by, over and above the password.
     pub(crate) fn secret(&self, id: &AccountId, guest: bool) -> OwnSecret {
-        let kept = self.p.prefs.get(Store::Portable, &own_by_id(copy_name(List::Settings), id));
-        let known = kept.as_deref().and_then(Comment::parse).map(|c| c.now.set).unwrap_or_default();
-        OwnSecret::of(guest, &known, self.cant_since(id) > 0)
+        OwnSecret::of(guest, &self.known(id, List::Settings), self.cant_since(id) > 0)
     }
 
     /// Changes when somebody's [`Synced::secret`] may have.
@@ -296,6 +333,7 @@ impl Synced {
     /// wins; and with `theirs`, whose newer ones are taken. Only during the account's turn.
     fn bring(&self, id: &AccountId, list: List, theirs: Option<&Set>) -> rusqlite::Result<Both> {
         let mut another = false;
+        let device = lock(&self.device).clone().filter(|_| list == List::Profile);
         let both = self.p.db.with(|c| {
             let tx = c.transaction()?;
             let kept = pref(&tx, Store::Portable, &own_by_id(copy_name(list), id))?;
@@ -305,7 +343,10 @@ impl Synced {
             let ours = |name: &str| is_ours(list, name) && !(here && name == THEME);
             let first = known.is_none();
             let secret = known.as_ref().and_then(secret::read);
-            let now = note(&known.unwrap_or_default(), &have, ours, now_ms(), first);
+            let mut now = note(&known.unwrap_or_default(), &have, ours, now_ms(), first);
+            if let Some((device, fingerprint)) = &device {
+                now = devices::put(&now, device, fingerprint, now_ms());
+            }
             let (set, took) = match theirs {
                 None => (now, false),
                 Some(theirs) => {
@@ -840,6 +881,22 @@ impl Theirs for Synced {
     fn refresh(&self, who: &Who) -> Boxed<'_, ()> {
         let who = who.clone();
         Box::pin(async move { self.sync(&who).await })
+    }
+
+    fn signed_out(&self, who: &Who) {
+        let (me, who) = (self.me.clone(), who.clone());
+        let Some(id) = who.id().cloned().filter(|_| !who.login.guest) else { return };
+        let last = async move {
+            let Some(me) = me.upgrade() else { return };
+            if let Err(e) = me.take_back(&who).await {
+                log::info!("the server can't be told that this isn't one of their devices any more: {e}");
+            }
+            // What it answered isn't kept, unless they're back.
+            if me.accounts.get().and_then(Weak::upgrade).is_some_and(|a| a.account(&id).is_none()) {
+                me.p.clients.forget(&who);
+            }
+        };
+        self.p.work.spawn(last).detach();
     }
 
     /// The server's lists stay, and their choices give way to those when they sign in again.

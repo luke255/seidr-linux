@@ -174,7 +174,7 @@ const FAR: i64 = 9_000_000_000_000;
 async fn what_one_device_chooses_the_others_have() {
     let world = World::new().await;
     let (phone, desk) = (Device::new(&world).await, Device::new(&world).await);
-    assert!(world.chosen().is_empty() && lock(&world.there).lists.len() == 1, "nobody's chosen anything");
+    assert!(world.chosen().is_empty() && !world.set(List::Profile).contains_key("theme"), "nobody's chosen anything");
 
     let title = SongOrder::new(SongSort::Title);
     phone.put("theme", "teal");
@@ -325,6 +325,7 @@ async fn what_cant_be_sent_waits_and_a_failed_read_is_never_written_over() {
     assert_eq!(world.word(List::Settings, "library_grid").as_deref(), Some("false"));
 
     // A list that was made but not written goes: an empty profile stands for a picture.
+    lock(&world.there).lists.retain(|l| l["name"] != List::Profile.title());
     lock(&world.there).refuses = 1;
     desk.put("theme", "red");
     desk.sync().await;
@@ -368,13 +369,13 @@ async fn a_server_that_keeps_no_comments_is_left_alone() {
     lock(&world.there).keeps_nothing = true;
     let desk = Device::new(&world).await;
     desk.e.choices.set_grid(true);
-    until("tried", || world.server.count("updatePlaylist") == 1).await;
+    until("tried", || world.server.count("updatePlaylist") == 2).await;
     desk.e.choices.set_albums(AlbumSort::Year);
     for _ in 0..3 {
         desk.sync().await;
         desk.hear().await;
     }
-    assert_eq!((world.server.count("updatePlaylist"), world.server.count("createPlaylist")), (1, 1));
+    assert_eq!((world.server.count("updatePlaylist"), world.server.count("createPlaylist")), (2, 2));
     assert!(desk.e.choices.now().grid && desk.e.choices.now().albums == AlbumSort::Year);
 }
 
@@ -423,7 +424,8 @@ async fn devices_nearby_hear_at_once_and_arent_told_it_back() {
     assert!(!said.has_changed().expect("there"));
     phone.put("theme", "teal");
     phone.e.choices.set_grid(true);
-    let say = said.wait_for(|s| s.as_ref().is_some_and(|(_, s)| s.len() == 2)).await.expect("said").clone();
+    let both = |s: &Said| s["Seidr: Profile"].contains("teal") && s["Seidr: Settings"].contains("library_grid");
+    let say = said.wait_for(|s| s.as_ref().is_some_and(|(_, s)| both(s))).await.expect("said").clone();
     let (id, say) = say.expect("something");
     assert_eq!(id, *phone.id());
     desk.e.synced.tell().await;
@@ -570,14 +572,47 @@ async fn only_the_servers_own_answer_says_there_is_no_secret() {
     desk.sync().await;
     assert_eq!(now(), OwnSecret::None);
     lock(&world.there).lists.clear();
-    let made = world.server.count("createPlaylist");
     desk.sync().await;
-    assert_eq!((now(), world.server.count("createPlaylist")), (OwnSecret::None, made));
+    assert_eq!((now(), world.comments(List::Settings).len()), (OwnSecret::None, 0));
     // Another device got one there after all.
     lock(&world.there).keeps_nothing = false;
     world.say(List::Settings, &written(secret::make(&Set::new(), &[3; 32], 5)));
     desk.sync().await;
     assert!(matches!(now(), OwnSecret::Kept(_)));
+}
+
+/// Each device's in the list of whoever's signed in on it, for as long as they are.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_device_is_vouched_for_until_they_sign_out() {
+    let world = World::new().await;
+    let (phone, desk) = (Device::new(&world).await, Device::new(&world).await);
+    let listed = |d: &Device| {
+        let all = devices::read(&world.set(List::Profile), now_ms());
+        all.get(d.e.connect.id()).cloned()
+    };
+    until("both", || listed(&phone).is_some() && listed(&desk).is_some()).await;
+    phone.hear().await;
+    until("heard", || phone.e.synced.device_key(phone.id(), desk.e.connect.id()) == listed(&desk)).await;
+    assert!(!has_picture(world.comments(List::Profile).first().map(String::as_str)));
+    desk.put("theme", "teal");
+    desk.sync().await;
+    desk.e.accounts.sign_out(desk.id()).await;
+    until("taken back", || listed(&desk).is_none()).await;
+    let name = format!("device:{}", desk.e.connect.id());
+    assert!(world.set(List::Profile)[&name].value.is_null(), "so the others hear of it");
+    assert_eq!(world.word(List::Profile, "theme").as_deref(), Some("teal"));
+    phone.hear().await;
+    until("heard", || phone.e.synced.device_key(phone.id(), desk.e.connect.id()).is_none()).await;
+    assert!(listed(&phone).is_some());
+    // They sign in again.
+    desk.e.accounts.sign_in(Login::new(world.server.url(), "ann", "x"), false).await.expect("in");
+    until("back", || listed(&desk).is_some()).await;
+    // A newer format isn't written over.
+    let newer = r#"{"v":2,"at":1,"set":{}}"#;
+    world.say(List::Profile, newer);
+    phone.e.accounts.sign_out(phone.id()).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(world.comments(List::Profile), [newer]);
 }
 
 // SET-062, SET-071

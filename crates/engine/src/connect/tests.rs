@@ -118,7 +118,7 @@ impl Device {
     /// `other`, as this one sees it, having had its key compared before.
     pub async fn sees(&self, other: &Device) -> Peer {
         let peer = self.finds(other).await;
-        self.connect.knows(&other.connect).await;
+        self.connect.has_met(&other.connect).await;
         peer
     }
 

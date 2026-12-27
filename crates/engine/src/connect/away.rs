@@ -466,7 +466,7 @@ impl Connect {
         let found = lock(&self.found);
         let now = found.values().find_map(|(f, s)| Some(reachable(f.nearby(&self.id).filter(|p| p.id == peer.id)?, s)));
         let now = now.unwrap_or_else(|| peer.clone());
-        Peer { guest: self.known_key(peer).is_some(), name: peer.name.clone(), ..now }
+        Peer { guest: self.knows(peer), name: peer.name.clone(), ..now }
     }
 
     /// Connects to `peer` to play there as `session`. `resume`: it's playing it already, and nothing's asked of anybody, nor

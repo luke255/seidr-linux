@@ -588,6 +588,10 @@ impl Connect {
             let Some((posture, settled)) = self.stand(&mut owner, &mut said).await else { return };
             self.posture.send_if_modified(|p| std::mem::replace(p, posture.clone()) != posture);
             self.judge();
+            if posture.is_someones() && !posture.visited {
+                // Not before the keyring's open: it's kept there.
+                self.p.synced.is_on(&self.id, keys::fingerprint(self.identity().await.public()));
+            }
             if settled {
                 self.advertise(&posture, port_now, &mut said).await;
             }
@@ -825,7 +829,7 @@ impl Connect {
 
     /// As if `other`'s code had been compared before.
     #[cfg(test)]
-    pub(crate) async fn knows(&self, other: &Connect) {
+    pub(crate) async fn has_met(&self, other: &Connect) {
         let key = keys::fingerprint(other.identity().await.public());
         self.p.prefs.set(Store::Device, &format!("connect_host:{}", other.id), Some(&key));
     }
@@ -869,10 +873,17 @@ impl Connect {
         format!("connect_host:{}", peer.id)
     }
 
-    /// The key it's known by, if it's been met: its id is in its advert, so anything near can say it's that device, to be
-    /// sent a login.
-    fn known_key(&self, peer: &Peer) -> Option<String> {
-        self.p.prefs.get(Store::Device, &Self::host_key_name(peer))
+    /// The keys it's known by: from when it was met, and what the list of whoever's in use says of their own. Its id is in
+    /// its advert, so anything near can say it's that device, to be sent a login. Never by anyone else's list: they could
+    /// write what they like.
+    fn known_keys(&self, peer: &Peer) -> Vec<String> {
+        let met = self.p.prefs.get(Store::Device, &Self::host_key_name(peer));
+        let id = self.p.in_use.borrow().account.as_ref().and_then(|w| w.id().cloned());
+        met.into_iter().chain(id.and_then(|id| self.p.synced.device_key(&id, &peer.id))).collect()
+    }
+
+    fn knows(&self, peer: &Peer) -> bool {
+        !self.known_keys(peer).is_empty()
     }
 
     /// What one that has shown it's this account's own said of itself. While it plays for this one it has to be called as a
@@ -919,7 +930,8 @@ impl Connect {
             let (mut mouth, mut ear, with) = shake(stream, handshake).await?;
             let guest = if let With::Guest { host_key, code } = with { Some((host_key, code)) } else { None };
             // Signing in always shows it: that leaves the password there for good.
-            let is_known = |key: &[u8]| self.known_key(peer).map_or(ask, |known| known == keys::fingerprint(key));
+            let known = self.known_keys(peer);
+            let is_known = |key: &[u8]| if known.is_empty() { ask } else { known.contains(&keys::fingerprint(key)) };
             let check = guest.as_ref().is_some_and(|(key, _)| signs_in.is_some() || !is_known(key));
             if check && !ask {
                 return Err(Trouble::KeyUnknown);
