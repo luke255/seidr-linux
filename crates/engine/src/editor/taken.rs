@@ -9,6 +9,8 @@
 //! from there through what was done here. Another edit meanwhile has it start again. A sync waits for it ([`Takes::settled`])
 //! before it judges; if the app closes first, there's no note.
 //!
+//! **But new rules wait, and not for long, till nothing here is asking for the playlist's songs** ([`Takes::before_rules`]).
+//!
 //! So every write that can move songs is made between [`Takes::begin`] and [`Taking::done`].
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -21,7 +23,7 @@ use seidr_core::folders::made_of;
 use seidr_core::server::AccountId;
 use seidr_core::smart::Object;
 use seidr_core::sync::SyncStore;
-use tokio::sync::{Semaphore, watch};
+use tokio::sync::{OwnedRwLockWriteGuard, RwLock, Semaphore, oneshot, watch};
 
 use super::folders::SETTLE;
 use super::{Client, Parts, source, whole};
@@ -48,8 +50,21 @@ const PATIENCE: Duration = Duration::from_secs(15);
 /// So many playlists are fetched at once.
 const AT_ONCE: usize = 8;
 
-/// A list that's on its way. None in it: it can't be known.
-pub(super) type Coming = watch::Receiver<Option<Option<Ids>>>;
+/// How long new rules wait for what the old ones make.
+const RULES_WAIT: Duration = Duration::from_secs(3);
+
+/// Held by each of our requests for a smart playlist's songs till it's answered, and by whoever writes its rules.
+pub(super) type Gate = Arc<RwLock<()>>;
+
+/// How things are when a playlist's rules are about to change ([`Takes::before_rules`]). Keep it till they have.
+#[derive(Default)]
+pub(super) struct Before {
+    /// What the old ones make, as far as that's known and matters.
+    pub had: Option<Ids>,
+    /// The server may still be working that out: see [`Editor::look_again`](super::Editor::look_again).
+    pub late: Option<Gate>,
+    _alone: Option<OwnedRwLockWriteGuard<()>>,
+}
 
 /// Something that's done to a playlist.
 pub(super) enum Change {
@@ -60,7 +75,7 @@ pub(super) enum Change {
     /// Its rules, which were these. `had`: the songs of one that isn't just playlists.
     Rules {
         was: Object,
-        had: Option<Coming>,
+        had: Option<Ids>,
     },
     /// None for what isn't known.
     Deleted {
@@ -113,6 +128,10 @@ pub(super) struct Takes {
     theirs: Mutex<HashMap<String, Theirs>>,
     /// Moves with any of them.
     moved: watch::Sender<u64>,
+    /// By owner and playlist.
+    gates: Mutex<HashMap<(String, String), Gate>>,
+    /// What the server says is in these may be what their old rules make.
+    doubtful: Mutex<HashSet<(String, String)>>,
 }
 
 fn owner(client: &Client) -> String {
@@ -145,6 +164,8 @@ impl Takes {
             pace: p.pace,
             theirs: Mutex::default(),
             moved: watch::Sender::default(),
+            gates: Mutex::default(),
+            doubtful: Mutex::default(),
         })
     }
 
@@ -166,17 +187,56 @@ impl Takes {
         lock(&self.theirs).get(&owner(client))?.rules.get(playlist).cloned()
     }
 
-    /// The songs of a smart playlist whose rules are about to change, if they matter: once they have, nobody can say. Nothing
-    /// waits for them, and it's no harm if they come late: then they're what the new rules make, and nothing's noted.
-    pub(super) fn before_rules(&self, client: &Arc<Client>, playlist: &str) -> Option<Coming> {
-        let (_, over, own) = self.over(client, playlist)?;
-        if (over.is_empty() && !own) || self.library.folders().borrow().is_folder(playlist) {
-            return None;
-        }
-        let (tell, told) = watch::channel(None);
+    fn gate(&self, client: &Client, playlist: &str) -> Gate {
+        let mut gates = lock(&self.gates);
+        gates.retain(|_, g| Arc::strong_count(g) > 1);
+        gates.entry((owner(client), playlist.to_owned())).or_default().clone()
+    }
+
+    /// A smart playlist's songs now. The server goes on working them out when nobody waits for them any more, so that's seen
+    /// through, and its gate held till then.
+    pub(super) async fn ask(&self, client: &Arc<Client>, playlist: &str) -> Option<Ids> {
+        let one = self.gate(client, playlist).read_owned().await;
+        let (tell, told) = oneshot::channel();
         let (client, playlist) = (client.clone(), playlist.to_owned());
-        self.work.spawn(async move { tell.send_replace(Some(songs_now(&client, &playlist).await)) }).detach();
-        Some(told)
+        let asking = async move {
+            let songs = songs_now(&client, &playlist).await;
+            drop(one);
+            _ = tell.send(songs);
+        };
+        self.work.spawn(asking).detach();
+        told.await.ok().flatten()
+    }
+
+    /// Before a smart playlist's rules are read and changed: its songs, if they matter, as nobody can say once they have.
+    ///
+    /// **None of our requests for them may be under way when the rules are written.** Navidrome (0.66) can then keep what the
+    /// old ones make as the new ones' songs, and says so till it looks again some seconds later.
+    pub(super) async fn before_rules(&self, client: &Arc<Client>, playlist: &str) -> Before {
+        let matter = self.over(client, playlist).is_some_and(|(_, over, own)| own || !over.is_empty());
+        let gate = self.gate(client, playlist);
+        let quiet = async {
+            let had = if matter { self.ask(client, playlist).await } else { None };
+            Before { had, late: None, _alone: Some(gate.clone().write_owned().await) }
+        };
+        match tokio::time::timeout(self.pace.of(RULES_WAIT), quiet).await {
+            Ok(before) => before,
+            Err(_) => {
+                log::info!("new rules don't wait any longer for what the old ones make");
+                Before { late: Some(gate), ..Before::default() }
+            }
+        }
+    }
+
+    /// Whether what the server says is in it may be what its old rules make.
+    pub(super) fn doubt(&self, client: &Client, playlist: &str, on: bool) {
+        let it = (owner(client), playlist.to_owned());
+        let mut all = lock(&self.doubtful);
+        if on {
+            all.insert(it)
+        } else {
+            all.remove(&it)
+        };
     }
 
     /// `change` is about to be made to `playlist`, in their turn ([`Self::busy`]): call
@@ -428,7 +488,11 @@ impl Todo {
             .map(async |p| {
                 let _one = line.acquire().await;
                 // The server may answer with what a smart one was a few seconds ago.
-                let songs = if ruled(&p) && !settled { None } else { songs_now(client, &p).await };
+                let songs = match ruled(&p) {
+                    true if !settled || lock(&takes.doubtful).contains(&(owner(client), p.clone())) => None,
+                    true => takes.ask(client, &p).await,
+                    false => songs_now(client, &p).await,
+                };
                 (p, songs)
             })
             .collect();
@@ -451,11 +515,7 @@ impl Todo {
                         now.union(gone).filter(|s| gone.contains(*s) || !came.contains(*s)).cloned().collect()
                     }),
                     Change::Deleted { songs, .. } => songs.clone(),
-                    Change::Rules { had: Some(had), .. } => match had.clone().wait_for(Option::is_some).await {
-                        Ok(had) => had.clone().flatten(),
-                        Err(_) => None,
-                    },
-                    Change::Rules { had: None, .. } => None,
+                    Change::Rules { had, .. } => had.clone(),
                 };
             songs.insert(d.playlist.clone(), list);
             for (f, had) in &mut had {

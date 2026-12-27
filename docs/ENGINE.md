@@ -92,6 +92,7 @@ files are; `companions.rs` covers and lyrics beside them.
   (`editor/taken.rs`, `library/stars.rs`), or it's asked about too. **A note names only songs that source no longer has because of that
   edit, and whatever puts one back takes it away**; when that can't be known there's none. A new kind of write goes between
   `Takes::begin` and `Taking::done`. **An edit never waits for it**: what folders lost is worked out after the write, and the pass waits (`before_judging`).
+  Only new rules wait (3 s at most) till none of our requests for that playlist's songs is under way, or Navidrome may keep the old ones' (`Takes::before_rules`).
 - The music folder has a marker file with this Seiðr's own id. Without it the disk isn't there, and nothing's downloaded or believed gone.
 - `Lists` gives it the built-in playlists (`stock_source.rs`, by `core::stock`) and the kids' list, as `Fresh`. `client.native()`
   gives plain values: `Fresh::from_whole` is only for what's been checked to be all of it.

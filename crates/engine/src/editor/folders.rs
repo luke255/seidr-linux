@@ -15,6 +15,7 @@ use seidr_core::server::{Error, PlaylistChange, native};
 use seidr_core::smart::Object;
 use seidr_core::sync::edits::Edit;
 
+use super::taken::Before;
 use super::{Change, Client, Editor, Outcome, stops_all, write_down};
 use crate::bus::{Edited, Heard};
 use crate::session::Who;
@@ -248,7 +249,7 @@ impl Editor {
         let now = self.rules_now(client, folder).await?.rules;
         let next = edit(&now);
         if next != now {
-            self.put_rules(client, folder, (now, None), next, None).await?;
+            self.put_rules(client, folder, (now, Before::default()), next, None).await?;
         }
         Ok(())
     }

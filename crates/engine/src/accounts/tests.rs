@@ -328,8 +328,14 @@ async fn a_server_is_known_by_whats_on_it() {
     assert_eq!(sign_in(&e, &other, "ann").await.pool(), "main");
     assert_eq!(e.accounts.watch().borrow().accounts.len(), 1);
     // Another server: the same id, but not the same playlist.
-    let second = server(r#"{"id":"p1","name":"Evenings","songCount":1}"#).await;
+    let theirs = r#"{"id":"p1","name":"Evenings","songCount":1,"owner":"Ann"},{"id":"p2","name":"Mix","owner":"bob","public":true}"#;
+    let second = server(theirs).await;
     assert_eq!(sign_in(&e, &second.url(), "ann").await.id(), "s2|ann");
+    // Whose a playlist is goes by the name alone, whatever the server is to us.
+    until("listed", || e.library.playlists().borrow().as_ref().is_some_and(|l| l.iter().any(|p| p.id == "p2"))).await;
+    let list = e.library.playlists().borrow().clone().expect("listed");
+    let others: Vec<_> = list.iter().filter(|p| e.library.is_others(p)).map(|p| p.id.as_str()).collect();
+    assert_eq!((list.len(), others), (2, vec!["p2"]));
     // Once there are downloads they decide, by id and size.
     *lock(&joined.songs) = vec![("1".into(), 10), ("2".into(), 20), ("3".into(), 30)];
     let third = Server::start(|a| match a.what() {

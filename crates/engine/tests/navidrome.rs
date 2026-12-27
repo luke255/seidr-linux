@@ -13,6 +13,7 @@ use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, Login, PlaylistChange, Secret, Starred};
 use seidr_core::star::Starrable;
 use seidr_core::stock::Stock;
+use seidr_core::sync::{Source, SourceType};
 use seidr_engine::accounts::{NotIn, Stage};
 use seidr_engine::bus::{Change, Edited, Hook, SyncAsk};
 use seidr_engine::editor::{Outcome, Saved};
@@ -348,6 +349,58 @@ async fn smart_rules_and_folders() {
     }
     let names: Vec<_> = c.strict.playlists().await.unwrap().iter().map(|p| p.name.clone()).collect();
     assert!(!names.iter().any(|n| n.contains("Inner") || n.contains("Yttre") || n == "Nytt"), "{names:?}");
+}
+
+/// Asked for a playlist at the moment its rules change, Navidrome may keep what the old ones make as the new ones' songs.
+// SMT-038
+#[tokio::test]
+async fn new_rules_never_show_the_old_ones_songs() {
+    let Some(s) = Server::get().await else { return };
+    let app = App::new(&s, "alice").await;
+    let (c, e) = (app.client(), &app.engine);
+    until("Navidrome", || e.library.pictures().borrow().native).await;
+    // Many songs, so the server's at it for a while.
+    let rules = |min: u32| json!({"all": [{"gt": {"duration": min}}], "sort": "title"}).as_object().unwrap().clone();
+    let (old, new) = (rules(0), rules(30));
+    let songs = async |id: &str| -> BTreeSet<String> {
+        c.strict.playlist(id).await.unwrap().entry.iter().map(|s| s.id.clone()).collect()
+    };
+    let mut made = vec![];
+    for n in 0..21 {
+        made.push(e.editor.create_smart(&format!("Test {n:02}"), old.clone()).await.unwrap());
+    }
+    let olds = songs(&made[0]).await;
+    // Something downloaded that goes by rules, so what an edit takes out matters.
+    let few = json!({"all": [{"gt": {"year": 1900}}], "limit": 1}).as_object().unwrap().clone();
+    let one = e.editor.create_smart("Test one", few).await.unwrap();
+    assert!(e.downloads.switch(&Source::new(SourceType::Playlist, &one, "Test one"), true));
+    until("it's here", || e.downloads.shown().done == 1).await;
+    let news = e.editor.create_smart("Test new", new.clone()).await.unwrap();
+    let news = songs(&news).await;
+    assert!(olds.len() > 150 && news.len() > 50 && olds.len() > news.len(), "{} {}", olds.len(), news.len());
+    let mut wrong = vec![];
+    // Edited, undone, and then the first version put back: each once the server would work them out again.
+    for (how, rules, right) in [("edited", &new, &news), ("undone", &old, &olds), ("restored", &new, &news)] {
+        tokio::time::sleep(Duration::from_millis(5500)).await;
+        for id in &made {
+            let done = if how == "restored" {
+                let all = e.history.versions(c.who(), id);
+                let v = all.iter().find(|v| v.rules.as_deref().is_some_and(|r| r.contains("30"))).unwrap();
+                e.editor.restore_rules(id, v).await
+            } else {
+                let was = if how == "edited" { &old } else { &new };
+                e.editor.save_rules(id, was.clone(), rules.clone(), None).await
+            };
+            assert!(matches!(done, Ok(Saved::Done(_))), "{done:?}");
+            if songs(id).await != *right {
+                wrong.push(how);
+            }
+        }
+    }
+    for id in made.iter().chain([&one]) {
+        e.editor.delete(id).await.unwrap();
+    }
+    assert!(wrong.is_empty(), "{} of 63: {wrong:?}", wrong.len());
 }
 
 // LIB-018 to LIB-023, SET-098

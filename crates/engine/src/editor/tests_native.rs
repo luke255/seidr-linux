@@ -50,8 +50,11 @@ struct World {
     /// Once this has been read, another device takes its first song out: before whatever's asked next, or after if that writes it.
     meanwhile: Option<String>,
     read: bool,
-    /// This playlist takes so long to come.
+    /// This playlist's songs take so long to come.
     slow: Option<(String, Duration)>,
+    /// What's being worked out for somebody who'd asked for this, till then. New rules meanwhile are given the old ones'
+    /// songs, and it's a while till it looks again: Navidrome 0.66 does that.
+    at_it: Option<(String, Instant)>,
     /// All of it takes up to so long.
     slack: u64,
     /// By source: what requests took out of it, and none has put back.
@@ -128,12 +131,18 @@ impl World {
         }
         self.read = self.meanwhile.as_ref().is_some_and(|id| is_read(a, id));
         let before = self.all_now();
+        let old = self.at_it.take_if(|(id, till)| a.method == "PUT" && is_write(a, id) && Instant::now() < *till);
         let mut answer = self.does(a);
+        if let Some((id, till)) = old {
+            let rules = self.lists[&id].rules.clone();
+            self.worked.insert(id, (till, rules));
+        }
         if late {
             theirs(self);
         }
-        if let Some((_, wait)) = self.slow.as_ref().filter(|(id, _)| is_read(a, id)) {
+        if let Some((_, wait)) = self.slow.as_ref().filter(|(id, _)| a.what() == "getPlaylist" && is_read(a, id)) {
             answer = answer.after(*wait);
+            self.at_it = a.field("id").map(|id| (id, Instant::now() + *wait));
         } else if self.slack > 0 && (a.path.starts_with("/api/") || a.what() == "getPlaylist") {
             // Some sooner than others.
             self.made += 1;
@@ -271,6 +280,7 @@ impl Rig {
             meanwhile: None,
             read: false,
             slow: None,
+            at_it: None,
             slack: 0,
             took: BTreeMap::new(),
         };
@@ -838,6 +848,99 @@ async fn an_app_that_closes_before_its_worked_out_has_noted_nothing() {
     let _busy = e.editor.takes.busy(&e.editor.client().expect("signed in"));
     e.editor.remove("alt", "b", 1).await.1.expect("removed");
     assert_eq!((noted_now(&e, "alt").as_str(), noted_now(&e, "d").as_str()), ("b", ""));
+}
+
+/// Smart, with the loved ones (xy) in it, and downloaded. The server takes so long over its songs.
+async fn loved_ones(wait: u64) -> (Rig, Engine) {
+    let mut start = lists();
+    start.insert("s".into(), List { name: "Smart".into(), rules: Some(object(LOVED_ONES)), ..List::default() });
+    let rig = Rig::new(start).await;
+    {
+        let mut w = rig.world();
+        (w.works_out, w.lag) = (true, Duration::from_millis(100));
+        (w.music, w.loved) = ("wxyz".chars().collect(), "xy".chars().collect());
+    }
+    let e = rig.signed_in().await;
+    let account = Account::new(e.db.clone(), &who(&e).id().expect("one").id(), who(&e).id().expect("one").pool());
+    account.switch_on(&seidr_core::sync::Source::new(SourceType::Playlist, "s", "s")).expect("on");
+    until("seen", || e.library.playlist_songs().borrow().contains_key("s")).await;
+    tokio::time::sleep(Duration::from_millis(250)).await;
+    rig.world().slow = Some(("s".into(), Duration::from_millis(wait)));
+    (rig, e)
+}
+
+async fn songs_of(e: &Engine, id: &str) -> String {
+    let p = e.editor.client().expect("signed in").strict.playlist(id).await.expect("there");
+    p.entry.iter().map(|s| s.id.as_str()).collect()
+}
+
+const HATED_ONES: &str = r#"{"all": [{"is": {"loved": false}}]}"#;
+
+// SMT-038 to SMT-040
+#[tokio::test]
+async fn new_rules_wait_for_whats_asked_of_the_old_ones() {
+    for how in ["edited", "undone", "restored"] {
+        let (rig, e) = loved_ones(0).await;
+        let _still = e.downloads.hold().await;
+        let (old, new) = (object(LOVED_ONES), object(HATED_ONES));
+        if how != "edited" {
+            e.editor.save_rules("s", old.clone(), new.clone(), None).await.expect("saved");
+            settled(&e).await;
+            tokio::time::sleep(Duration::from_millis(150)).await;
+        }
+        rig.world().slow = Some(("s".into(), Duration::from_millis(25)));
+        let done = match how {
+            "edited" => e.editor.save_rules("s", old, new, None).await,
+            "undone" => e.editor.save_rules("s", new, old, None).await,
+            _ => {
+                let all = e.history.versions(&who(&e), "s");
+                let first = all.iter().find(|v| crate::history::rules_of(v) == Some(object(LOVED_ONES))).expect("kept");
+                e.editor.restore_rules("s", first).await
+            }
+        };
+        assert!(matches!(done, Ok(Saved::Done(_))), "{how}: {done:?}");
+        rig.world().slow = None;
+        let (songs, gone) = if how == "edited" { ("wz", "xy") } else { ("xy", "wz") };
+        assert_eq!((songs_of(&e, "s").await.as_str(), noted(&e, "s").await.as_str()), (songs, gone), "{how}");
+    }
+}
+
+/// What's worked out after one edit is dropped for the next, but the server's still at it.
+#[tokio::test]
+async fn new_rules_wait_for_what_was_given_up_on_too() {
+    let (rig, e) = loved_ones(0).await;
+    let _still = e.downloads.hold().await;
+    let (client, takes) = (e.editor.client().expect("signed in"), e.editor.takes.clone());
+    rig.world().slow = Some(("s".into(), Duration::from_millis(40)));
+    let asked = tokio::time::timeout(Duration::from_millis(10), takes.ask(&client, "s")).await;
+    assert!(asked.is_err());
+    rig.world().slow = None;
+    e.editor.save_rules("s", object(LOVED_ONES), object(HATED_ONES), None).await.expect("saved");
+    assert_eq!(songs_of(&e, "s").await, "wz");
+}
+
+#[tokio::test]
+async fn new_rules_dont_wait_for_ever_and_then_its_looked_at_again() {
+    let (rig, e) = loved_ones(400).await;
+    let _still = e.downloads.hold().await;
+    let mut edits = e.bus.edits();
+    let began = Instant::now();
+    let saved = e.editor.save_rules("s", object(LOVED_ONES), object(HATED_ONES), None).await;
+    rig.world().slow = None;
+    assert!(matches!(saved, Ok(Saved::Done(_))), "{saved:?}");
+    assert!(began.elapsed() < Duration::from_millis(350), "{:?}", began.elapsed());
+    // The server has the old ones' for the new ones, so nothing's to be made of that.
+    assert_eq!((songs_of(&e, "s").await.as_str(), noted(&e, "s").await.as_str()), ("xy", ""));
+    // Everything here looks again once the server's through and would work them out afresh.
+    let again = async {
+        while edits.next().await.is_some() {
+            if began.elapsed() > Duration::from_millis(500) {
+                return;
+            }
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(2), again).await.expect("told");
+    assert_eq!(songs_of(&e, "s").await, "wz");
 }
 
 /// Every kind of edit there is, in any order.
