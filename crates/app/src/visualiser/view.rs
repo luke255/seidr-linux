@@ -101,8 +101,8 @@ pub struct View {
     /// luke255's logo, from now until it's closed.
     circles: Cell<bool>,
     awake: Awake,
-    /// It made the window full screen, so it unmakes it.
-    filled: Cell<bool>,
+    /// Whether the window was full screen before, and so is again after. One in place of another knows from that.
+    was_full: bool,
     size: Cell<(i32, i32)>,
     failed: Cell<bool>,
     pointer: Cell<(f64, f64)>,
@@ -203,7 +203,7 @@ impl View {
             picture: RefCell::default(),
             circles: Cell::default(),
             awake: Awake::default(),
-            filled: Cell::default(),
+            was_full: super::current().map_or_else(|| window.is_fullscreen(), |view| view.was_full),
             size: Cell::default(),
             failed: Cell::default(),
             pointer: Cell::new((-1.0, -1.0)),
@@ -558,19 +558,15 @@ impl View {
     }
 
     fn toggle_full(&self) {
-        let Some(window) = self.window.upgrade() else { return };
-        let full = window.is_fullscreen();
-        self.filled.set(!full);
-        window.set_fullscreened(!full);
+        if let Some(window) = self.window.upgrade() {
+            window.set_fullscreened(!window.is_fullscreen());
+        }
     }
 
     fn look_full(&self) {
         let full = self.window.upgrade().is_some_and(|w| w.is_fullscreen());
         self.full.set_icon_name(if full { "view-restore-symbolic" } else { "view-fullscreen-symbolic" });
         self.full.set_tooltip_text(Some(if full { tr!(vis_leave_full_screen) } else { tr!(vis_full_screen) }));
-        if !full {
-            self.filled.set(false);
-        }
     }
 
     /// In sight, the screen stays on and the music's listened to.
@@ -586,7 +582,7 @@ impl View {
             self.set_page(None);
             return true;
         }
-        if self.window.upgrade().is_some_and(|w| w.is_fullscreen()) && self.filled.get() {
+        if self.window.upgrade().is_some_and(|w| w.is_fullscreen()) && !self.was_full {
             self.toggle_full();
             return true;
         }
@@ -778,7 +774,6 @@ impl View {
             return false;
         }
         match key {
-            Key::F11 => self.toggle_full(),
             // Close and Full screen can be reached, so they show.
             Key::Tab => {
                 self.move_pointer();
@@ -853,9 +848,9 @@ impl Drop for View {
         let Some(window) = self.window.upgrade() else { return };
         self.handlers.take().into_iter().for_each(|handler| window.disconnect(handler));
         self.awake.set(&window, false);
-        // Not a window that was full screen before.
-        if self.filled.get() && window.is_fullscreen() {
-            window.unfullscreen();
+        // As it was before.
+        if window.is_fullscreen() != self.was_full {
+            window.set_fullscreened(self.was_full);
         }
     }
 }

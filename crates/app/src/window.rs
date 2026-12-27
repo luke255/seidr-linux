@@ -41,7 +41,7 @@ const TWO_PANES: f64 = 920.0;
 
 /// The `win.` actions for anybody: the picker, a lock's code and the rest of the way in have these. **Every other one is taken
 /// off the window until somebody's in**, whoever adds it and whenever: keys, menus and other programs find nothing to press.
-const FOR_ANYBODY: [&str; 4] = ["back", "shortcuts", "whats-new", "about"];
+const FOR_ANYBODY: [&str; 5] = ["back", "full-screen", "shortcuts", "whats-new", "about"];
 
 /// And these while another device plays here: its music's to be played and put in order, and nothing else is.
 const FOR_VISITORS: [&str; 7] = ["play-pause", "next", "previous", "seek", "queue", "together", "visualiser"];
@@ -320,6 +320,29 @@ impl Window {
             shell.tabs.set_visible_child_name(Tab::Home.name());
         }
         elsewhere
+    }
+
+    /// Whether it was full screen.
+    fn leave_full_screen(&self) -> bool {
+        let full = self.is_fullscreen();
+        if full {
+            self.unfullscreen();
+        }
+        full
+    }
+
+    /// The way out of full screen for whoever doesn't know the key, there only while it is. Every header bar that can be at
+    /// the window's top right corner has one.
+    pub fn restore_button(&self) -> gtk::Button {
+        let button = gtk::Button::builder()
+            .icon_name("view-restore-symbolic")
+            .tooltip_text(tr!(vis_leave_full_screen))
+            .action_name("win.full-screen")
+            .valign(gtk::Align::Center)
+            .css_classes(["flat", "circular"])
+            .build();
+        self.bind_property("fullscreened", &button, "visible").sync_create().build();
+        button
     }
 
     /// Whether a page, in any tab, has something somebody would lose, and is asking about it now. `then` runs if they'd rather
@@ -794,6 +817,19 @@ impl Window {
             simple("sign-out", accounts::ask_to_sign_out),
             simple("about", |window| about::dialog().present(Some(window))),
         ]);
+        // Ticked in the menu while it is, whoever made it so.
+        let full = gio::SimpleAction::new_stateful("full-screen", None, &self.is_fullscreen().to_variant());
+        full.connect_activate(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |_, _| window.set_fullscreened(!window.is_fullscreen())
+        ));
+        self.connect_fullscreened_notify(glib::clone!(
+            #[weak]
+            full,
+            move |window| full.set_state(&window.is_fullscreen().to_variant())
+        ));
+        self.add_action(&full);
         // Nobody, or a guest, has none to make.
         self.state().connect_account_notify(glib::clone!(
             #[weak(rename_to = window)]
@@ -863,7 +899,9 @@ impl Window {
     fn listen(&self) {
         let keys = gtk::ShortcutController::new();
         for (trigger, does) in [
-            ("Escape|<Alt>Left|Back", (|w| w.back()) as fn(&Self) -> bool),
+            // With nothing left to go back from, Escape leaves full screen.
+            ("Escape", (|w| w.back() || w.leave_full_screen()) as fn(&Self) -> bool),
+            ("<Alt>Left|Back", |w| w.back()),
             // The music may be somebody else's, behind the picker.
             ("space", |w| {
                 (w.is_open() || w.is_visited()) && WidgetExt::activate_action(w, "win.play-pause", None).is_ok()
@@ -877,6 +915,11 @@ impl Window {
             });
             keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string(trigger), Some(action)));
         }
+        // Its action's own key doesn't work in a dialog. From there it comes this far.
+        keys.add_shortcut(gtk::Shortcut::new(
+            gtk::ShortcutTrigger::parse_string("F11"),
+            Some(gtk::NamedAction::new("win.full-screen")),
+        ));
         self.add_controller(keys);
 
         // A mouse's Back button.
@@ -920,7 +963,7 @@ pub fn menu_button() -> gtk::MenuButton {
         }
         menu.append_section(None, &part);
     };
-    section(&[(tr!(common_refresh), "win.refresh")]);
+    section(&[(tr!(common_refresh), "win.refresh"), (tr!(vis_full_screen), "win.full-screen")]);
     section(&[
         (tr!(settings_title), "win.settings"),
         (tr!(shortcuts_title), "win.shortcuts"),

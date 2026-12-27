@@ -134,6 +134,8 @@ impl PlayerBar {
         let middle = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .valign(gtk::Align::Center)
+            // The seek bar's handle passes under Play without touching it.
+            .spacing(10)
             .css_classes(["middle"])
             .build();
         middle.append(&buttons);

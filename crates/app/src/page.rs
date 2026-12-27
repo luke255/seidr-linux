@@ -34,6 +34,8 @@ mod imp {
         pub beside: Cell<bool>,
         /// The main menu's place, past every page's own buttons.
         pub last: adw::Bin,
+        /// Out of full screen, past even that.
+        pub restore: adw::Bin,
         pub spinner: adw::Spinner,
         pub heading: gtk::Label,
         /// The same in the body, if it's there.
@@ -98,6 +100,8 @@ impl Page {
         imp.close.set_action_name(Some("win.back"));
         imp.close.set_visible(false);
         imp.header.pack_start(&imp.close);
+        imp.restore.set_child(Some(&window.restore_button()));
+        imp.header.pack_end(&imp.restore);
         imp.header.pack_end(&imp.last);
         imp.spinner.set_visible(false);
         imp.header.pack_end(&imp.spinner);
@@ -326,6 +330,11 @@ impl Page {
     pub(crate) fn set_beside(&self, beside: bool) {
         self.imp().beside.set(beside);
         self.imp().close.set_visible(beside && self.can_pop());
+    }
+
+    /// The left one of two, away from the window's own buttons.
+    pub(crate) fn set_left(&self, left: bool) {
+        self.imp().restore.set_visible(!left);
     }
 
     /// Which page it is; a tab's first has none.

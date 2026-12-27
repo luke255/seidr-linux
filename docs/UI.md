@@ -14,6 +14,8 @@ A new shared piece goes into `gallery.rs` in the same commit; `scripts/checks/ga
 
 - `window.rs` is the frame: tabs in a side bar, or in a bar at the bottom under 600sp (`window.narrow()`); the player bar under
   everything; `sheets.rs` over everything (Wrapped!, Now Playing, the queue, full-screen art). Hidden while the queue's empty.
+- Full screen is `win.full-screen` (F11). A header bar that can be at the window's top right corner gets `window.restore_button()`,
+  the way out for whoever doesn't know the key; a `Page` has it already.
 - `tab_pane.rs` is one tab: its first page, and pages opened from it. From 920sp the first page stays on the left. Opening from
   the left replaces what's on the right; opening from the right stacks on it. Never build your own two panes.
 - `player.rs` keeps `playing()` and the bar's actions in step with `engine.queue`. Pages start music through `browse/play.rs`.

@@ -43,7 +43,7 @@ use crate::{
     state::{self, Kind, State},
     theme::Theme,
     widgets::avatar,
-    window::{self, Window},
+    window::{Window, menu_button},
 };
 
 const THEME: &str = "theme";
@@ -164,7 +164,7 @@ impl Drawn {
             Stage::Keyring { id, shut } => {
                 let mut page = self.keyring.borrow_mut();
                 if page.as_ref().is_none_or(|p| *p.id() != id) {
-                    let made = keyring::Page::new(engine, &id, now.accounts.len() > 1);
+                    let made = keyring::Page::new(window, engine, &id, now.accounts.len() > 1);
                     window.show_start(&made.start());
                     *page = Some(made);
                 }
@@ -332,14 +332,15 @@ pub fn fill(preferences: &Rc<Preferences>, kind: Option<Kind>) {
 // -- shared by the pages
 
 /// `content` in the window by itself, scrolling if it doesn't fit, under a bar with Back where there's a way back.
-fn page(content: &impl IsA<gtk::Widget>, back: Option<&Rc<dyn Fn()>>) -> adw::ToolbarView {
+fn page(window: &Window, content: &impl IsA<gtk::Widget>, back: Option<&Rc<dyn Fn()>>) -> adw::ToolbarView {
     let header = adw::HeaderBar::builder().show_title(false).build();
     if let Some(back) = back.cloned() {
         let button = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(tr!(common_back)).build();
         button.connect_clicked(move |_| back());
         header.pack_start(&button);
     }
-    header.pack_end(&window::menu_button());
+    header.pack_end(&window.restore_button());
+    header.pack_end(&menu_button());
     let scroller = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).child(content).build();
     let view = adw::ToolbarView::builder().content(&scroller).build();
     view.add_top_bar(&header);

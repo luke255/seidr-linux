@@ -32,7 +32,7 @@ easy to change, and show him the ones he'd notice at the end of the phase. #1 is
 | 11 | "Play X" from GNOME's search, and `seidr --play` | Yes to both | PLY-088, SET-095 |
 | 12 | Love from outside the app | A heart and a shortcut in the app. No notification on every song | PLY-082 |
 | 13 | Recently played albums on Home | Leave out: Android doesn't show it either | LIB-069 |
-| 14 | Visualiser window | Fills the window; F11 for full screen | VIS-003 |
+| 14 | Visualiser window | Fills the window; F11 for full screen, as everywhere (LIB-235). Closing it gives the window back as it was | VIS-003 |
 | 15 | Double click in the visualiser | Full screen. N, or a double tap by touch, for the next preset | VIS-073 |
 | 16 | Visualiser's 30 fps fallback | Forgotten when the graphics card or driver changes | VIS-059 |
 | 17 | Smart playlist changed elsewhere while editing | Keep the draft, and offer Overwrite or Load theirs | SMT-037 |

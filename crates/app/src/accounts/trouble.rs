@@ -40,5 +40,5 @@ pub fn page(window: &Window, why: &Rc<StartError>) -> Start {
         .description(glib::markup_escape_text(&words(why)))
         .child(&again)
         .build();
-    Start { page: bare(&status, None).upcast(), focus: Some(again.upcast()), back: None }
+    Start { page: bare(window, &status, None).upcast(), focus: Some(again.upcast()), back: None }
 }

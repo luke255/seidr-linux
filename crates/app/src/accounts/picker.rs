@@ -142,7 +142,7 @@ pub fn page(window: &Window, engine: &Engine, faces: &Faces, on: Option<String>)
     all.append(&ready(&window.state()));
 
     let back = faces.can_cancel.then(|| Rc::new(press(Box::new(|a| a.cancel_asking()))) as Rc<dyn Fn()>);
-    let view = bare(&all, back.as_ref());
+    let view = bare(window, &all, back.as_ref());
     view.add_css_class("start-ground");
     // Its own, as the window's are for the app's layout.
     let bin = adw::BreakpointBin::builder().child(&view).width_request(300).height_request(200).build();

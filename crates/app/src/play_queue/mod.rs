@@ -231,6 +231,7 @@ impl Page {
         );
         let shuffle = Shuffle::new(|| edit(|q| q.set_shuffle(!q.shown().queue.shuffle)), || edit(|q| q.reshuffle()));
         let repeat = modes::repeat(|| edit(|q| q.cycle_repeat()));
+        header.pack_end(&window.restore_button());
         header.pack_end(&repeat);
         header.pack_end(&shuffle);
         header.pack_end(&clean::button(window));

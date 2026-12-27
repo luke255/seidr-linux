@@ -4965,13 +4965,13 @@ msgctxt "devices_cant_look"
 msgid "Other devices can't be found from this computer: it can't search the local network."
 msgstr "С этого компьютера нельзя найти другие устройства: он не может искать в локальной сети."
 
-#. The button over the visualiser that fills the whole screen with it, and its entry in the list of keyboard shortcuts.
+#. In the main menu, ticked while the window fills the whole screen, and in the list of keyboard shortcuts. Also the button over the visualiser that does it.
 #: linux
 msgctxt "vis_full_screen"
 msgid "Full screen"
 msgstr "Во весь экран"
 
-#. The button over the visualiser that puts it back in its window.
+#. The button that ends full screen, in the header bars and over the visualiser.
 #: linux
 msgctxt "vis_leave_full_screen"
 msgid "Leave full screen"

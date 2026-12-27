@@ -36,7 +36,7 @@ pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
     all.append(&art);
     all.append(&words);
     let clamp = adw::Clamp::builder().maximum_size(520).child(&all).build();
-    let view = bare(&clamp, None);
+    let view = bare(window, &clamp, None);
     view.add_css_class("start-ground");
     let bin = adw::BreakpointBin::builder().child(&view).width_request(300).height_request(200).build();
     if let Ok(condition) = adw::BreakpointCondition::parse("min-aspect-ratio: 5/4") {

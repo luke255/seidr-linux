@@ -86,7 +86,7 @@ button.who { padding: 5px 8px; border-radius: 9999px; font-weight: normal; }
 progressbar.thin > trough,
 progressbar.thin > trough > progress { min-height: 3px; border-radius: 0; }
 
-.player-bar { padding: 6px 12px; }
+.player-bar { padding: 9px 12px; }
 .player-bar.narrow { padding: 3px 6px; }
 .player-bar button.now-playing {
   padding: 6px;

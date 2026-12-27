@@ -32,6 +32,7 @@ const SECTIONS: &[(Msg, &[Shortcut])] = &[
             Shortcut { title: msg::playlist_rename, keys: &["F2"], does: Elsewhere },
             Shortcut { title: msg::shortcuts_item_menu, keys: &["<Shift>F10", "Menu"], does: Elsewhere },
             Shortcut { title: msg::common_main_menu, keys: &["F10"], does: Elsewhere },
+            Shortcut { title: msg::vis_full_screen, keys: &["F11"], does: Action("win.full-screen") },
             Shortcut { title: msg::settings_title, keys: &["<Control>comma"], does: Action("win.settings") },
             Shortcut { title: msg::shortcuts_title, keys: &["<Control>question"], does: Action("win.shortcuts") },
             Shortcut { title: msg::shortcuts_close_window, keys: &["<Control>w"], does: Action("window.close") },
@@ -69,7 +70,6 @@ const SECTIONS: &[(Msg, &[Shortcut])] = &[
     (
         msg::player_visualiser,
         &[
-            Shortcut { title: msg::vis_full_screen, keys: &["F11"], does: Elsewhere },
             Shortcut { title: msg::vis_next_preset, keys: &["n"], does: Elsewhere },
             Shortcut { title: msg::vis_previous_preset, keys: &["p"], does: Elsewhere },
             Shortcut { title: msg::shortcuts_vis_next_page, keys: &["Up"], does: Elsewhere },
