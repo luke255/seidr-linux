@@ -100,13 +100,10 @@ Sizes are rows to build. A job over 60 rows is split between agents, by screen o
 **Phase E: finish.** Every row checked again in the installed Flatpak; animation, keyboard, screen reader and narrow-window
 passes; a fresh comparison with whatever Android is by then; a week of real use.
 
-**Last of all, asked for by Luke on 24 and 25 December 2026:** have the Android bugs found here fixed: `docs/parity/audit/android-bugs.md`,
-"To add on Android" included. First take out any that Android has fixed since, and say which were only read and which were seen
-happening. Give it to a new agent on Luke's work subscription (`claude-work`), not to the Claude session already working on Android: his
-personal one runs out. It works on a branch in a git worktree of its own, never in `../seidr` itself, where that session may be busy, and doesn't
-push, release or merge. It confirms each bug before fixing it, the ones that lose plays, edits or downloads first.
-Also for it, asked for by Luke on 25 December 2026, and new rather than a bug: when the phone connects to Android Auto while it's in somebody
-else's shared queue, it leaves that queue, as pressing Leave does.
+**Done on 27 December 2026:** the Android bugs found here (`docs/parity/audit/android-bugs.md`) are fixed on Android's local branch
+`linux-found-bugs`, with leaving somebody else's queue on connecting to Android Auto. Next time, `scripts/android-drift.sh` shows
+them as changes: most are what's done here already. Left: what waits on publishing, a gonic, an LMS, a look in Sysprof and both
+apps installed together (the `blocked` rows), then a week of real use.
 
 ## How a job runs
 
