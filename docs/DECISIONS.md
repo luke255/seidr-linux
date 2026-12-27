@@ -3,7 +3,7 @@
 Settled (Luke, 24 December 2026):
 - Separate repo; Rust, GTK4/libadwaita, GStreamer.
 - #1: a public GitHub repo, and our own signed Flatpak repo on GitHub Pages, updated by each release. Betas are a second
-  branch with an install link of its own. No AppImage for now: we'd have to bundle GTK and GStreamer ourselves.
+  branch with an install link of its own. No AppImage, and not on Flathub (Luke, 27 December 2026).
   **Nothing is created, pushed or published until Luke says it's ready.**
 - Ask before one sync deletes more than half of someone's downloads, and at least 50 (SYN-190). Android is to have it too.
 - Don't ask "Is this a kid's login?" when an account is added. A kid is never told their password: only a grown-up signs them in, as a kid
