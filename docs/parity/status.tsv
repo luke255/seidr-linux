@@ -23,7 +23,7 @@ SET-146	built	publish	The release Flatpak from its .flatpakref and a development
 SET-150	built	F1-skeleton	f1/9-ack.png: About > Acknowledgements names Feishin and pychromecast, none of their code used; README Credits says the same
 SET-150	checked	check-F1	Installed Flatpak, About > Acknowledgements, at 360 px: Feishin by jeffvli and pychromecast by Paulus Schoutsen, under 'Learned from, with none of their code used'. README's Credits names both and says the same
 SET-151	blocked	F1-skeleton	CI has never run: the repo isn't on GitHub yet, and the first push runs it. Done: .github/workflows/check.yml, actions pinned by hash; scripts/hooks/pre-push stopped a failing test when run directly; scripts/check.sh includes tools/i18n/check.sh, not tried here with a translation missing
-SET-152	built	publish	release.sh ends by naming scripts/publish-flatpak.sh, which builds only from the tag, signs commit and summary, and keeps pushing apart, after a yes. Tried whole in a scratch copy with a throwaway key and a remote in a folder
+SET-152	built	publish	release.sh ends by naming scripts/publish-flatpak.sh, which builds only from the tag, signs commit and summary, and keeps pushing apart, after a yes. Publishing tried whole in a scratch copy with a throwaway key and a remote in a folder
 SET-145	built	D3-wrapped	two runs on fresh servers gave the same picture but for Navidrome's own mosaics; the normal build has none of it (cfg)
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
 LIB-203	built	B7-settings	All 18, per person, Red when signed out; followed another device both ways in the drive
@@ -986,7 +986,7 @@ ACC-154	built	C3-listening	driver: the switch writes share_listening to Seidr: S
 SET-056	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
 ACC-166	built	D3-wrapped	wrapped.2026 on nd.py once watched
 SET-107	built	C1-connect	decision 2: Run in background starts it at login with no window, listening; no widget. Login start not tried here
-SET-110	built	publish	A beta is a branch of its own with its own link, seidr-beta.flatpakref (scripts/publish-flatpak.sh); README says how to have one and go back. Against a web server here: stable installed from its .flatpakref, updated, and refused with somebody else's signature
+SET-110	built	publish	A beta is a branch of its own with its own link, seidr-beta.flatpakref (scripts/publish-flatpak.sh); README says how to have one and go back. Against a web server here: stable installed from its .flatpakref, updated, and refused with somebody else's signature; a beta published over it reached only those who opened its link, and make-current went back
 SET-119	built	publish	Seiðr's own row has github.com/luke255/seidr-linux beside its licence (core::links), seen in the hidden session. The rest was done and checked before
 SET-122	built	publish	About has Website and Report an Issue, from core::links; both seen in the hidden session
 SET-124	built	publish	Report an issue beside Save and Copy on the log's page, in 26 languages, opens the issues page with nothing of the log in the address; seen and pressed in the hidden session, which has no browser to show the page
