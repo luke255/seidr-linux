@@ -147,7 +147,9 @@ pub(super) fn judge(wanted: Vec<Wanted>, theirs: &Theirs) -> Verdict {
     let losing: BTreeSet<String> =
         mine.iter().filter(|s| !still.contains(**s) && taken.contains(s.as_str())).map(|s| s.to_string()).collect();
     let lately = t.lately.iter().filter(|s| !mine.contains(s)).count();
-    let going = losing.len() + lately;
+    // One list lost those, and another that they were taken out of is only now letting go of them.
+    let late = t.lately.iter().filter(|s| mine.contains(s) && !still.contains(s) && !losing.contains(*s)).count();
+    let going = losing.len() + lately + late;
     let most = going >= MANY && going * 2 > mine.len() + lately;
 
     let mut verdict = Verdict::default();

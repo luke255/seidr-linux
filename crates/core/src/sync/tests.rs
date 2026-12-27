@@ -1187,6 +1187,21 @@ fn most_of_somebodys_downloads_never_go_unasked() {
 }
 
 #[test]
+fn what_one_list_lost_counts_when_another_lets_go_of_it_later() {
+    let mut d = desk("playlist:p playlist:q", |d| {
+        d.playlist("p", &many(0, 40));
+        d.playlist("q", &format!("{} {}", many(0, 20), many(40, 60)));
+    });
+    // Taken out of q here, which hasn't heard yet.
+    d.took_out("playlist:q", &many(0, 20));
+    d.empty("p");
+    assert_eq!((d.sync().deleted.len(), d.held()), (20, None));
+    d.empty("q");
+    d.sync();
+    assert_eq!(d.held().expect("asked").songs.len(), 20);
+}
+
+#[test]
 fn delete_goes_ahead_and_keep_holds() {
     let mut d = emptied();
     d.answer(Answer::Keep);

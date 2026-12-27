@@ -298,6 +298,8 @@ impl Run {
         }
         let away = self.dice.one_in(6);
         if away {
+            // What can't be asked for isn't noted, and then it does ask.
+            settled(&self.e).await;
             self.rig.world().left = 0;
             self.e.set_network(true, false);
             until("out of reach", || !self.e.status.online()).await;
