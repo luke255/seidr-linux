@@ -233,5 +233,5 @@ pub fn page(window: &Window, engine: &Engine, who: &Account) -> Start {
         bin.add_breakpoint(wide);
     }
     code.waits();
-    Start { page: bin.upcast(), focus: Some(pad.keys.clone().upcast()), back: Some(back) }
+    Start { page: bin.upcast(), focus: Some(pad.keys.clone().upcast()), back: Some(super::always(back)) }
 }

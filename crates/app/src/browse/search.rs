@@ -120,6 +120,12 @@ pub fn search(window: &Window) -> Page {
     let entry = gtk::SearchEntry::builder().hexpand(true).placeholder_text(tr!(search_hint)).build();
     page.set_title_widget(&adw::Clamp::builder().maximum_size(600).child(&entry).build());
     page.set_main(&entry);
+    // The box keeps Escape to itself, and it's most of the page.
+    entry.connect_stop_search(glib::clone!(
+        #[weak]
+        window,
+        move |_| _ = window.escape()
+    ));
     entry.set_key_capture_widget(Some(&page));
     page.on_search(glib::clone!(
         #[weak]

@@ -49,11 +49,19 @@ use crate::{
 const THEME: &str = "theme";
 const ADVANCED: &str = "advanced_settings";
 
-/// Something on the way to the app: what's drawn, what gets the keyboard, and where Back goes.
+/// Something on the way to the app: what's drawn, what gets the keyboard, and Back, which says whether there was anywhere to go.
 pub struct Start {
     pub page: gtk::Widget,
     pub focus: Option<gtk::Widget>,
-    pub back: Option<Rc<dyn Fn()>>,
+    pub back: Option<Rc<dyn Fn() -> bool>>,
+}
+
+/// A way back there always is.
+fn always(back: Rc<dyn Fn()>) -> Rc<dyn Fn() -> bool> {
+    Rc::new(move || {
+        back();
+        true
+    })
 }
 
 /// Draws whatever stage it's at, for as long as there's this engine.
