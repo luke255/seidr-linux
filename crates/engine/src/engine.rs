@@ -315,8 +315,11 @@ impl Drop for Engine {
         self.sharing.goodbye();
         self.own.goodbye();
         self.queue.finish();
+        // Much of the engine holds on to it, so it would play on.
+        self.sound.quit();
         if let Some(r) = self.runtime.take() {
             self.listening.finish(&r);
+            self.accounts.secrets().finish(&r);
             r.shutdown_background();
         }
         self.connect.vanish();

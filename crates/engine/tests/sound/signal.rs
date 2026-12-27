@@ -67,6 +67,18 @@ fn run(c: &mut Command) {
     assert!(o.status.success(), "{:?}: {}", c, String::from_utf8_lossy(&o.stderr));
 }
 
+/// Has `make` write `file` unless it's there. It gets its name only once it's whole, as another run may be making or
+/// playing the same one, and what's there is kept for good.
+pub fn once(dir: &Path, file: &str, make: impl FnOnce(&Path)) {
+    let out = dir.join(file);
+    if !out.exists() {
+        let ours = tempfile::tempdir_in(dir).unwrap();
+        let part = ours.path().join(file);
+        make(&part);
+        std::fs::rename(part, out).unwrap();
+    }
+}
+
 /// Song lengths in frames at 48 kHz, awkward on purpose. The third is under a second.
 pub const SHORT48: [u64; 5] = [3 * 48000 + 137, 48000 + 1001, 33_613, 2 * 48000 + 55, 48000];
 
@@ -76,13 +88,11 @@ pub fn exact(dir: &Path, name: &str, rate: u32, bits: u32, cuts: &[u64]) -> Vec<
     for (i, c) in cuts.iter().enumerate() {
         let n = c * rate as u64 / 48000;
         starts.push(at);
-        let out = dir.join(format!("{name}_{i}.flac"));
-        if !out.exists() {
-            let w = dir.join(format!("{name}_{i}.{}.wav", std::process::id()));
+        once(dir, &format!("{name}_{i}.flac"), |out| {
+            let w = out.with_extension("wav");
             wav(&w, rate, 2, bits as u16, n, |k, c| frame(at + k, rate, bits)[c as usize] as f64);
-            run(Command::new("flac").args(["-s", "-f", "-5", "-o"]).arg(&out).arg(&w));
-            std::fs::remove_file(w).unwrap();
-        }
+            run(Command::new("flac").args(["-s", "-f", "-5", "-o"]).arg(out).arg(&w));
+        });
         at += n;
     }
     starts.push(at);
@@ -90,14 +100,11 @@ pub fn exact(dir: &Path, name: &str, rate: u32, bits: u32, cuts: &[u64]) -> Vec<
 }
 /// The tone from `from` seconds for `secs`, encoded by ffmpeg with `args`.
 pub fn toned(dir: &Path, file: &str, rate: u32, ch: u16, from: f64, secs: f64, args: &[&str]) {
-    let out = dir.join(file);
-    if out.exists() {
-        return;
-    }
-    let w = dir.join(format!("{file}.wav"));
-    wav(&w, rate, ch, 24, (secs * rate as f64).round() as u64, |k, c| {
-        if c < 2 { tone(from + k as f64 / rate as f64) } else { 0.0 }
+    once(dir, file, |out| {
+        let w = out.with_extension("wav");
+        wav(&w, rate, ch, 24, (secs * rate as f64).round() as u64, |k, c| {
+            if c < 2 { tone(from + k as f64 / rate as f64) } else { 0.0 }
+        });
+        run(Command::new("ffmpeg").args(["-v", "error", "-y", "-i"]).arg(&w).args(args).arg(out));
     });
-    run(Command::new("ffmpeg").args(["-v", "error", "-y", "-i"]).arg(&w).args(args).arg(&out));
-    std::fs::remove_file(w).unwrap();
 }

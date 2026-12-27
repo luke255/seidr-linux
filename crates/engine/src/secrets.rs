@@ -26,6 +26,9 @@ use crate::{Boxed, lock};
 const TRIES: u32 = 12;
 const BETWEEN: Duration = Duration::from_millis(500);
 
+/// How long quitting waits for the key.
+const QUIT: Duration = Duration::from_secs(2);
+
 const NAME: &str = "name";
 
 /// Whether a name's still somebody's.
@@ -143,11 +146,30 @@ impl Secrets {
     }
 
     /// The keyring has answered, and everything that waited for it is on disk.
-    #[cfg(test)]
     pub(crate) async fn settled(&self) -> Keyring {
         let state = self.answered().await;
         drop(self.file.lock().await);
         state
+    }
+
+    /// Seiðr's going. A password that's still to be written would be asked for again, so the keyring has a moment to open.
+    pub(crate) fn finish(&self, runtime: &tokio::runtime::Runtime) {
+        if lock(&self.waiting).is_empty() {
+            return;
+        }
+        let written = async {
+            // Only its password box may never be answered. With the key here (`open` has the file), the rest is our own work.
+            let answered = tokio::time::timeout(QUIT, self.answered()).await.is_ok();
+            let is_near = answered || self.file.try_lock().is_err();
+            if is_near {
+                self.settled().await;
+            }
+            is_near
+        };
+        // On a thread of its own, as whoever's quitting may be on a runtime's, which can't wait.
+        if !std::thread::scope(|s| s.spawn(|| runtime.block_on(written)).join()).unwrap_or_default() {
+            log::warn!("quit before the keyring opened: a login isn't saved");
+        }
     }
 
     /// None: it was never saved, or it's gone for good.

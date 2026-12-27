@@ -400,6 +400,11 @@ impl Sound {
         sound
     }
 
+    /// Silent for good, whoever still holds it.
+    pub(crate) fn quit(&self) {
+        self.order(Cmd::Quit);
+    }
+
     pub(crate) fn songs(&self) -> Arc<dyn Songs> {
         self.around.songs()
     }
@@ -449,7 +454,7 @@ impl Sound {
 
 impl Drop for Sound {
     fn drop(&mut self) {
-        self.order(Cmd::Quit);
+        self.quit();
     }
 }
 

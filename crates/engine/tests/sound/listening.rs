@@ -243,7 +243,29 @@ async fn it_stops_for_whoever_leaves_quits_or_comes_back_online() {
 // SHR-062. Going private is owed while the server can't be reached, and quitting doesn't settle it.
 #[tokio::test(flavor = "multi_thread")]
 async fn private_while_offline_and_quit_is_made_good_at_the_next_start() {
-    let (mut s, there) = world().await;
+    let (s, there) = world().await;
+    private_offline_and_quit(s, there).await;
+}
+
+/// Whatever's written to a listening list is taken in, and answered with `end`.
+fn heard_but(there: &World, end: fn() -> Answer) -> impl Fn(&Asked) -> Answer + use<> {
+    let t = there.clone();
+    move |a| {
+        let said = answer(a, &t);
+        let is_it = |l: &List| Some(&l.id) == a.field("playlistId").as_ref() && l.name == "Seidr: Listening";
+        if a.what() == "updatePlaylist" && t.lock().unwrap().lists.iter().any(is_it) { end() } else { said }
+    }
+}
+
+/// The server took what it was told, but its answer never came: it's to be taken back all the same.
+#[tokio::test(flavor = "multi_thread")]
+async fn what_the_server_may_have_heard_is_made_good_too() {
+    let (s, there) = world().await;
+    s.answer(heard_but(&there, Answer::hang_up));
+    private_offline_and_quit(s, there).await;
+}
+
+async fn private_offline_and_quit(mut s: Server, there: World) {
     let rig = Rig::new();
     let e = started(&rig);
     sign_in(&e, &s, "ann").await;
@@ -272,6 +294,24 @@ async fn private_while_offline_and_quit_is_made_good_at_the_next_start() {
     let _e = started(&rig);
     tokio::time::sleep(Duration::from_millis(500)).await;
     assert_eq!(s.count("deletePlaylist"), before);
+}
+
+/// It's still waiting for the server's answer when they go private and quit.
+#[tokio::test(flavor = "multi_thread")]
+async fn private_and_quit_while_the_server_hangs_is_made_good_at_the_next_start() {
+    let (s, there) = world().await;
+    s.answer(heard_but(&there, Answer::hang));
+    let rig = Rig::new();
+    let e = started(&rig);
+    sign_in(&e, &s, "ann").await;
+    play(&e, LONG);
+    until("heard", || state(&there, "ann") == is(PLAY, LONG)).await;
+    e.listening.set_private(true);
+    tokio::task::block_in_place(|| drop(e));
+    let t = there.clone();
+    s.answer(move |a| answer(a, &t));
+    let _e = started(&rig);
+    until("gone", || says(&there, "ann").is_none()).await;
 }
 
 // SHR-019, ACC-126.

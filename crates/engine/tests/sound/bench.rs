@@ -24,7 +24,9 @@ pub fn files() -> PathBuf {
         std::fs::create_dir_all(&dir).unwrap();
         exact(&dir, "s48", 48000, 16, &SHORT48);
         exact(&dir, "s96", 96000, 24, &SHORT48);
-        std::fs::write(dir.join("broken.flac"), "this isn't music, whatever its name says ".repeat(100)).unwrap();
+        once(&dir, "broken.flac", |out| {
+            std::fs::write(out, "this isn't music, whatever its name says ".repeat(100)).unwrap();
+        });
         let parts = [(0.0, 2.0), (2.0, 1.5), (3.5, 2.0)];
         let kinds: [(&str, &[&str], u32); 4] = [
             ("mp3", &["-b:a", "256k"], 44100),

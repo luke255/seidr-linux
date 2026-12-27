@@ -98,6 +98,10 @@ impl Paper {
     pub fn is_asleep(&self) -> bool {
         lock(&self.0.page).asleep
     }
+
+    pub fn is_closed(&self) -> bool {
+        lock(&self.0.page).closed
+    }
 }
 
 impl Output for Pen {

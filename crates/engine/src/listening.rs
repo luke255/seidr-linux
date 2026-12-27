@@ -136,6 +136,8 @@ struct Told {
     /// Their status list, once found or made.
     list: Option<String>,
     status: Option<DeviceStatus>,
+    /// Sent since, but no answer came. It may have been heard all the same.
+    unsure: Option<DeviceStatus>,
 }
 
 /// Keeps [`Listening::others`] fresh until it's dropped.
@@ -320,7 +322,7 @@ impl Listening {
         let status = self.status(who, idle);
         let told = match &mut *told {
             Some(t) if is_same(Some(t.client.who()), Some(who)) => t,
-            t => t.insert(Told { client: self.p.clients.of(who), list: None, status: None }),
+            t => t.insert(Told { client: self.p.clients.of(who), list: None, status: None, unsure: None }),
         };
         // Their password may be another by now.
         told.client = self.p.clients.of(who);
@@ -363,7 +365,7 @@ impl Listening {
     }
 
     async fn stop(&self, told: &mut Told) -> Result<(), Error> {
-        if told.status.as_ref().is_none_or(|s| s.state == STOP) {
+        if [&told.status, &told.unsure].into_iter().flatten().all(|s| s.state == STOP) {
             return Ok(());
         }
         self.say(told, Some(self.stopped(now_ms()))).await
@@ -386,6 +388,11 @@ impl Listening {
         let wait = || runtime.block_on(async { tokio::time::timeout(QUIT, bye).await });
         if !std::thread::scope(|s| s.spawn(wait).join()).is_ok_and(|r| r.is_ok()) {
             log::info!("quit before the others heard");
+            // What was being said when they went private still waits for its answer.
+            let who = self.p.in_use.borrow().now().cloned();
+            if let Some(who) = who.filter(|w| !self.p.scrobbles.shares(w) && self.owed(w).is_none()) {
+                self.owe(&who, Some(""));
+            }
         }
     }
 
@@ -402,8 +409,9 @@ impl Listening {
             log::info!("the others aren't told: {e}");
             return Err(e);
         }
-        let was = std::mem::replace(&mut told.status, status.clone());
-        if let Some(song) = status.as_ref().and_then(|s| s.song.clone()).or(was.and_then(|s| s.song)) {
+        let last = Some(told.song().to_owned()).filter(|s| !s.is_empty());
+        (told.status, told.unsure) = (status.clone(), None);
+        if let Some(song) = status.as_ref().and_then(|s| s.song.clone()).or(last) {
             self.announce(told, &song, status.as_ref()).await;
         }
         Ok(())
@@ -450,6 +458,7 @@ impl Listening {
             let comment = all.to_comment().map_err(|_| Error::Incomplete("a comment"))?;
             let public = (!list.public).then_some(true);
             let change = PlaylistChange { public, comment: Some(comment), ..PlaylistChange::default() };
+            told.unsure = Some(status.clone());
             return server.update_playlist(&id, &change).await;
         }
         Err(Error::Incomplete("no status list"))
@@ -635,11 +644,14 @@ impl Listening {
 impl Told {
     /// What they were last down for.
     fn song(&self) -> &str {
-        self.status.as_ref().and_then(|s| s.song.as_deref()).unwrap_or_default()
+        [&self.unsure, &self.status].into_iter().flatten().find_map(|s| s.song.as_deref()).unwrap_or_default()
     }
 
     /// Whether `status` says anything the server wasn't told: another song or state, or a place it wouldn't be at by now.
     fn is_news(&self, status: Option<&DeviceStatus>) -> bool {
+        if self.unsure.is_some() {
+            return true;
+        }
         let (was, is) = match (&self.status, status) {
             (None, None) => return false,
             // Nothing's been played (a queue from last time, say), which is no reason to make a list.

@@ -123,6 +123,21 @@ fn repeat_one_and_repeat_all_join_too() {
     assert_eq!((r[0].1, r[1]), (s[2], (0, s[2])), "{r:?}");
 }
 
+/// Whoever still holds its player.
+#[test]
+fn nothing_plays_on_once_the_engine_has_gone() {
+    let d = Desk::new();
+    let (paper, _sound) = (d.paper.clone(), d.sound.clone());
+    d.load(Line { repeat: Repeat::All, ..d.line(&S[..2]) }, 0, 0.0, true);
+    d.then(1.0, |_| ());
+    drop(d);
+    let t = Instant::now();
+    while !paper.is_closed() {
+        assert!(t.elapsed() < Duration::from_secs(10), "it plays on");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
 #[test]
 fn an_edit_never_touches_the_song_thats_playing() {
     let d = Desk::new();

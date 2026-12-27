@@ -134,6 +134,7 @@ async fn plays_wait_for_the_server_over_a_restart_and_another_account() {
     e.queue.start(&songs(&[(SHORT, 1)]), None, &Context::default(), None);
     let began = now_ms();
     until("written down", || unsent(&e) == 1).await;
+    let written = now_ms();
     // Older ones, noted later. Sent as they're heard or as they wait, each has its own time.
     let client = e.client().unwrap();
     e.scrobbles.log(&client, "older", 1000);
@@ -145,7 +146,8 @@ async fn plays_wait_for_the_server_over_a_restart_and_another_account() {
     let mut all = sent(&s);
     all.sort_by_key(|p| p.2);
     assert_eq!(all[..2], [("ann".into(), "older".into(), 1000), ("ann".into(), "old".into(), 2000)]);
-    assert!(all[2].0 == "ann" && all[2].1 == SHORT && (all[2].2 - began).abs() < 1000, "{all:?}");
+    // When it was heard, however long it took to open, and not when it was sent.
+    assert!(all[2].0 == "ann" && all[2].1 == SHORT && (began..=written).contains(&all[2].2), "{all:?}");
     // Quit with one waiting, and with the server still away at the next start.
     s.down().await;
     let bob = e.client().unwrap();

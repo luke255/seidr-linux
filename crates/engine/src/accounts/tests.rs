@@ -434,6 +434,24 @@ async fn a_locked_keyring_signs_nobody_out() {
     assert_eq!(e.accounts.secrets().get(&login_name(&cat)).await, Ok(None));
 }
 
+/// Signed in, and closed at once.
+#[tokio::test(flavor = "multi_thread")]
+async fn quitting_while_the_keyring_opens_loses_no_password() {
+    let (rig, s) = (Rig::new(), server(LISTS).await);
+    rig.keys.wait();
+    let e = rig.start();
+    sign_in(&e, &s.url(), "ann").await;
+    let keys = rig.keys.clone();
+    let opens = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(100));
+        keys.give(1);
+    });
+    tokio::task::block_in_place(|| drop(e));
+    opens.join().expect("opened");
+    let e = rig.start();
+    stage(&mut e.accounts.watch(), Stage::App).await;
+}
+
 // ACC-072
 #[tokio::test]
 async fn a_new_keyring_asks_for_passwords_and_loses_nothing_else() {
