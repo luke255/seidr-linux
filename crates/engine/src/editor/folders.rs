@@ -15,7 +15,7 @@ use seidr_core::server::{Error, PlaylistChange, native};
 use seidr_core::smart::Object;
 use seidr_core::sync::edits::Edit;
 
-use super::{Client, Editor, Outcome, stops_all, write_down};
+use super::{Change, Client, Editor, Outcome, stops_all, write_down};
 use crate::bus::{Edited, Heard};
 use crate::session::Who;
 use crate::task::Task;
@@ -112,7 +112,7 @@ impl Editor {
             } else if let Some(above) = above {
                 me.change(&client, above, |rules| folders::replace(rules, Some(&id), inside)).await?;
             }
-            me.off_the_server(&client, &id).await?;
+            me.folder_off_the_server(&client, &id).await?;
             let prefix = tree.prefix_in(above);
             let names = inside.iter().flat_map(|p| tree.renames(p, &(prefix.clone() + &tree.short(p)))).collect();
             me.name(&client, names).await
@@ -161,8 +161,7 @@ impl Editor {
         if place == Place::default() {
             return;
         }
-        let turn = self.turn(client);
-        let _one = turn.lock().await;
+        let _one = self.turn(client).await;
         let back = async {
             let mut last = playlist.to_owned();
             for f in place.gone {
@@ -197,8 +196,7 @@ impl Editor {
     ) -> Result<T, Error> {
         let client = self.grown_up()?;
         self.see_through(async move |me| {
-            let turn = me.turn(&client);
-            let _one = turn.lock().await;
+            let _one = me.turn(&client).await;
             // A rename still to come would undo the path in a name.
             if let Err(e) = me.send_waiting(&client, None).await
                 && stops_all(&e)
@@ -230,16 +228,27 @@ impl Editor {
     /// The folders as the server has them now.
     async fn tree(&self, client: &Client) -> Result<Tree, Error> {
         let all = self.p.library.list_natively(client).await?;
+        self.takes.listed(client, all.iter().map(|p| (p.id.clone(), p.rules.clone())).collect());
         let shown: Vec<_> = all.iter().filter(|p| !is_hidden(&p.name)).map(plain).collect();
         Ok(Tree::new(&shown, &folders::listed(&all)))
     }
 
+    async fn folder_off_the_server(&self, client: &Arc<Client>, folder: &str) -> Result<(), Error> {
+        let rules = self.takes.rules_of(client, folder);
+        self.off_the_server(client, folder, Change::Deleted { rules, songs: None }).await
+    }
+
     /// Makes one change to a folder's rules, as they are now.
-    async fn change(&self, client: &Client, folder: &str, edit: impl FnOnce(&Object) -> Object) -> Result<(), Error> {
+    async fn change(
+        &self,
+        client: &Arc<Client>,
+        folder: &str,
+        edit: impl FnOnce(&Object) -> Object,
+    ) -> Result<(), Error> {
         let now = self.rules_now(client, folder).await?.rules;
         let next = edit(&now);
         if next != now {
-            self.put_rules(client, folder, next, None).await?;
+            self.put_rules(client, folder, (now, None), next, None).await?;
         }
         Ok(())
     }
@@ -307,7 +316,7 @@ impl Editor {
             }
             // The outermost first: the server won't have one that's empty.
             for folder in gone.iter().rev() {
-                self.off_the_server(client, folder).await?;
+                self.folder_off_the_server(client, folder).await?;
             }
         }
         Ok(())

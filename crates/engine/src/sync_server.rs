@@ -30,6 +30,11 @@ impl<T> StrictReply for Fresh<T> {
 
 /// What isn't Subsonic's: the built-in playlists, and what a kid may have. Both strictly, whole or an error.
 pub trait Lists: Sync {
+    /// See [`SyncServer::before_judging`].
+    fn before_judging(&self, _client: &Arc<Client>) -> impl Future<Output = ()> + Send {
+        async {}
+    }
+
     fn stock(
         &self,
         client: &Client,
@@ -90,6 +95,12 @@ pub fn track(s: Song) -> ServerTrack {
 
 impl<W: Fn() -> Option<Who> + Sync, L: Lists> SyncServer for AccountServer<W, L> {
     type Reply<T: Send> = Fresh<T>;
+
+    async fn before_judging(&self) {
+        if let Ok(client) = self.client() {
+            self.lists.before_judging(&client).await;
+        }
+    }
 
     async fn playlist_listing(&self) -> Result<Fresh<Vec<PlaylistInfo>>, FetchError> {
         let lists = self.client()?.strict.playlists().await.map_err(failed)?;

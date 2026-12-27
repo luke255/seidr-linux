@@ -10,6 +10,7 @@ use seidr_core::stock::Stock;
 use seidr_core::sync::{Around, SyncEngine, SyncReport, SyncStore};
 
 use super::{Downloads, Syncing};
+use crate::bus::Bus;
 use crate::bus::{Heard, SyncAsk};
 use crate::clock::{self, boottime, now_ms};
 use crate::kids::Kids;
@@ -49,9 +50,15 @@ impl Around for Here {
 }
 
 /// The lists that aren't Subsonic's. **An error keeps every download as it is.**
-pub(super) struct Built(pub Arc<Kids>);
+pub(super) struct Built(pub Arc<Kids>, pub Arc<Bus>);
 
 impl Lists for Built {
+    async fn before_judging(&self, client: &Arc<Client>) {
+        for hook in self.1.hooks() {
+            hook.before_judging(client).await;
+        }
+    }
+
     async fn stock(
         &self,
         client: &Client,
@@ -286,7 +293,7 @@ impl Downloads {
     fn engine(&self, who: &Who, id: &AccountId, store: Account) -> Pass {
         let (accounts, me) = (self.p.accounts.clone(), id.clone());
         let login: Login = Box::new(move || accounts.upgrade()?.who(&me));
-        let server = AccountServer::new(self.p.clients.clone(), login, Built(self.p.kids.clone()));
+        let server = AccountServer::new(self.p.clients.clone(), login, Built(self.p.kids.clone(), self.p.bus.clone()));
         SyncEngine::new(server, store, self.around(who.login.guest))
     }
 

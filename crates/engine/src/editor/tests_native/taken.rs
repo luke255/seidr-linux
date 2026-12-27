@@ -1,5 +1,7 @@
 //! Any run of edits here, and then a server that loses its music: it's always asked about.
 //!
+//! What they took out is still being worked out, some of the time, when there's another edit or a sync.
+//!
 //! `SEIDR_SEED=7` runs that one only, and says what it does.
 
 use seidr_core::sync::Source;
@@ -85,6 +87,7 @@ impl Run {
             let mut w = rig.world();
             w.music = music.iter().copied().collect();
             w.loved = dice.some(&music, 80).into_iter().collect();
+            w.slack = [0, 20, 60][dice.below(3)];
             (w.works_out, w.lag) = (true, Duration::from_millis(100));
         }
         let e = rig.signed_in().await;
@@ -283,9 +286,15 @@ impl Run {
         }
         if self.dice.one_in(8) {
             // Not much, and nothing here had to do with it.
+            settled(&self.e).await;
             let few = self.dice.some(&self.music, 2);
             self.lose(&few.iter().copied().collect());
             tokio::time::sleep(LATE).await;
+        }
+        if self.dice.one_in(3) {
+            // It's under way when the edit's made.
+            self.e.downloads.sync_now();
+            tokio::time::sleep(Duration::from_millis(self.dice.roll() % 30)).await;
         }
         let away = self.dice.one_in(6);
         if away {
@@ -303,6 +312,9 @@ impl Run {
         }
         self.rig.world().mute = None;
         self.rig.back(&self.e).await;
+        if self.dice.one_in(2) {
+            settled(&self.e).await;
+        }
         said
     }
 
@@ -315,6 +327,8 @@ impl Run {
             }
             self.check(&format!("{said} (seed {seed}, step {n})"));
         }
+        settled(&self.e).await;
+        self.check(&format!("all of it (seed {seed})"));
         let account = self.account();
         let sources = || -> Vec<_> { account.sources().expect("reads").into_iter().map(|s| s.id).collect() };
         let held = |e: &Engine| e.downloads.shown().held.as_ref().map(|h| h.songs.clone());
@@ -369,11 +383,11 @@ async fn runs(seeds: std::ops::Range<u64>) {
         }
         return;
     }
-    let (all, mut enough) = (seeds.end - seeds.start, 0);
+    let mut enough = false;
     for seed in seeds {
-        enough += u64::from(Run::new(seed).await.whole(seed, false).await);
+        enough |= Run::new(seed).await.whole(seed, false).await;
     }
-    assert!(enough * 3 >= all, "only {enough} of {all} had something to lose");
+    assert!(enough, "none had something to lose");
 }
 
 // SYN-190

@@ -1,259 +1,497 @@
 //! What a change made here takes out of what's downloaded, noted so that a sync lets go of it without asking.
 //!
 //! **A note names only songs its source no longer has because of that change.** Worse than none is one naming a song that's
-//! still there: when the server loses it, it's deleted and nobody's asked. So for a folder it goes by the playlists the
-//! folder's made of, not by its own list, which the server works out late. What can't be known isn't noted. Every write that
-//! can move songs is made between [`Editor::taking`] and [`Editor::note_taken`].
+//! still there: when the server loses it, it's deleted and nobody's asked. What can't be known isn't noted.
+//!
+//! **An edit never waits for this, and nothing is asked between its reading a playlist and its writing it.** What it took from
+//! the playlist itself is known by then. What the folders over that have lost is worked out once it's written ([`look`]), by
+//! the playlists they're made of, not their own lists, which the server works out late: as they all are by then, and back
+//! from there through what was done here. Another edit meanwhile has it start again. A sync waits for it ([`Takes::settled`])
+//! before it judges; if the app closes first, there's no note.
+//!
+//! So every write that can move songs is made between [`Takes::begin`] and [`Taking::done`].
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
+use futures_util::StreamExt;
+use futures_util::stream::FuturesUnordered;
 use seidr_core::folders::made_of;
+use seidr_core::server::AccountId;
 use seidr_core::smart::Object;
 use seidr_core::sync::SyncStore;
-use serde_json::json;
+use tokio::sync::{Semaphore, watch};
 
 use super::folders::SETTLE;
-use super::{Client, Editor, source, whole};
+use super::{Client, Parts, source, whole};
 use crate::clock::now_ms;
+use crate::downloads::Downloads;
+use crate::library::{Library, SongIds};
+use crate::lock;
 use crate::sync_store::Account;
+use crate::{Pace, Worker};
 
 type Ids = BTreeSet<String>;
+/// Everybody's playlists; none for an ordinary one.
+type Rules = HashMap<String, Option<Object>>;
 
-/// What's about to be done to a playlist.
-pub(super) enum Change<'a> {
-    /// Its songs, before and after.
+/// What each downloaded one that goes by rules is made of. None: that doesn't say.
+type Shape = HashMap<String, Option<Ids>>;
+
+fn made_ever<'a>(shapes: &'a [Arc<Shape>], f: &str) -> impl Iterator<Item = &'a Ids> {
+    shapes.iter().filter_map(move |s| s.get(f)?.as_ref())
+}
+
+/// How long a sync waits for what's being worked out. After that it asks, if it comes to that.
+const PATIENCE: Duration = Duration::from_secs(15);
+/// So many playlists are fetched at once.
+const AT_ONCE: usize = 8;
+
+/// A list that's on its way. None in it: it can't be known.
+pub(super) type Coming = watch::Receiver<Option<Option<Ids>>>;
+
+/// Something that's done to a playlist.
+pub(super) enum Change {
     Songs {
-        was: &'a [String],
-        now: &'a [String],
+        gone: Ids,
+        came: Ids,
     },
-    Rules(&'a Object),
-    Deleted,
+    /// Its rules, which were these. `had`: the songs of one that isn't just playlists.
+    Rules {
+        was: Object,
+        had: Option<Coming>,
+    },
+    /// None for what isn't known.
+    Deleted {
+        rules: Option<Option<Object>>,
+        songs: Option<Ids>,
+    },
 }
 
-/// To be noted once it's done.
-#[derive(Default)]
-pub(super) struct Taken {
-    from: Vec<From>,
-    began: i64,
+impl Change {
+    pub(super) fn songs(was: &[String], now: &[String]) -> Change {
+        let (was, now): (Ids, Ids) = (was.iter().cloned().collect(), now.iter().cloned().collect());
+        Change::Songs { gone: was.difference(&now).cloned().collect(), came: now.difference(&was).cloned().collect() }
+    }
 }
 
-struct From {
+#[derive(Clone)]
+struct Done {
     playlist: String,
-    songs: Ids,
-    /// It has the changed playlist's songs too, and only the server can say what the new rules make those.
-    unless_there: bool,
-    /// There's a smart one in it, whose songs go by hearts and plays as well.
-    ruled: bool,
+    change: Arc<Change>,
 }
 
-/// How things are while a change is worked out.
-struct Look<'a> {
-    client: &'a Client,
-    account: &'a Account,
-    rules: HashMap<String, Option<Object>>,
-    /// Each playlist's songs, once asked for. None: they can't be known.
-    songs: HashMap<String, Option<Ids>>,
-    /// These go by rules, before the change or after it.
-    ruled: HashSet<String>,
+/// One account's.
+#[derive(Default)]
+struct Theirs {
+    /// Moves with every turn at editing that begins.
+    turn: u64,
+    /// Turns under way.
+    busy: usize,
+    /// Somebody's working it out.
+    looking: bool,
+    /// What's been done since it was last worked out, in order.
+    done: Vec<Done>,
+    /// By source: notes taken away because an edit might put the songs back. They're good still if it didn't.
+    again: HashMap<String, Ids>,
     /// Hearts and plays from before this have come through.
     since: i64,
+    /// What each playlist had as it was last seen before all that.
+    seen: Arc<SongIds>,
+    /// By playlist: what edits here took out of it, which `seen` may not know yet.
+    left: HashMap<String, Ids>,
+    /// The rules of all playlists, as an edit last saw them.
+    rules: Rules,
 }
 
-fn set(songs: &[String]) -> Ids {
-    songs.iter().cloned().collect()
+pub(super) struct Takes {
+    downloads: Arc<Downloads>,
+    library: Arc<Library>,
+    work: Worker,
+    pace: Pace,
+    theirs: Mutex<HashMap<String, Theirs>>,
+    /// Moves with any of them.
+    moved: watch::Sender<u64>,
 }
 
-impl Look<'_> {
-    async fn songs(&mut self, playlist: &str) -> Option<Ids> {
-        if let Some(known) = self.songs.get(playlist) {
-            return known.clone();
-        }
-        // The server may answer with what a smart one was a few seconds ago.
-        let stale = self.ruled.contains(playlist) && !settled(self.account, self.since);
-        let found = if stale { None } else { songs_now(self.client, playlist).await };
-        self.songs.insert(playlist.to_owned(), found.clone());
-        found
-    }
-
-    async fn all(&mut self, playlists: impl IntoIterator<Item = &String>) -> Option<Ids> {
-        let mut all = Ids::new();
-        for playlist in playlists {
-            all.extend(self.songs(playlist).await?);
-        }
-        Some(all)
-    }
+fn owner(client: &Client) -> String {
+    client.who().id().map(AccountId::id).unwrap_or_default()
 }
 
 /// No heart or play from here since then.
-fn settled(account: &Account, since: i64) -> bool {
+fn no_facts_since(account: &Account, since: i64) -> bool {
     account.facts_moved_at().is_ok_and(|at| at < since)
 }
 
 /// None if the server won't say. One that isn't there has none.
 async fn songs_now(client: &Client, playlist: &str) -> Option<Ids> {
     match whole(client, playlist).await {
-        Ok(songs) => Some(set(songs.songs())),
+        Ok(songs) => Some(songs.songs().iter().cloned().collect()),
         Err(e) if e.not_found() => Some(Ids::new()),
         Err(e) => {
-            log::info!("what a change takes out can't be known: {e}");
+            log::info!("what a change took out can't be known: {e}");
             None
         }
     }
 }
 
-impl Editor {
-    /// Before `change` is made to `playlist`, with their turn held. What it puts back somewhere isn't noted there any more from
-    /// here on: if it never arrives, a sync asks once too often, not once too few.
-    pub(super) async fn taking(&self, client: &Client, playlist: &str, change: Change<'_>) -> Taken {
-        let Some((account, followed)) = self.p.downloads.playlists_of(client.who()) else { return Taken::default() };
-        let seen = self.p.library.pictures_of(client.who());
-        let began = now_ms() - i64::try_from(self.p.pace.of(SETTLE).as_millis()).unwrap_or(i64::MAX);
-        let mut taken = Taken { from: vec![], began };
-        let over: Vec<_> = followed.iter().filter(|f| *f != playlist && seen.may_be_ruled(&source(f))).collect();
-        // What it gains, if only its songs change. None: that can't be said.
-        let mut gains = None;
-        if let Change::Songs { was, now } = change {
-            let (was, now) = (set(was), set(now));
-            let came: Vec<_> = now.difference(&was).cloned().collect();
-            let own = source(playlist);
-            forget(&account, Some(&came), |s| s == own);
-            let songs: Ids = was.difference(&now).cloned().collect();
-            let noted = |f: &&&String| account.by_hand(&source(f)).map_or(true, |n| came.iter().any(|s| n.contains(s)));
-            if songs.is_empty() && !over.iter().any(|f| noted(&f)) {
-                return taken;
-            }
-            gains = Some(came);
-            if !songs.is_empty() && followed.iter().any(|f| f == playlist) {
-                taken.from.push(From { playlist: playlist.into(), songs, unless_there: false, ruled: false });
-            }
-        }
-        let own = matches!(change, Change::Rules(_)) && followed.iter().any(|f| f == playlist);
-        if over.is_empty() && !own {
-            return taken;
-        }
-        let all = match client.native() {
-            Ok(native) => native.playlists().await.map(|all| all.list),
-            Err(e) => Err(e),
-        };
-        let rules: HashMap<_, _> = match all {
-            Ok(all) => all.into_iter().map(|p| (p.id, p.rules)).collect(),
-            Err(e) => {
-                log::info!("what a change takes out of folders can't be known: {e}");
-                forget(&account, gains.as_deref(), |s| {
-                    seen.may_be_ruled(s) || (gains.is_none() && s == source(playlist))
-                });
-                return taken;
-            }
-        };
-        let before = rules.clone();
-        let mut ruled: HashSet<_> = rules.iter().filter(|(_, r)| r.is_some()).map(|(id, _)| id.clone()).collect();
-        if matches!(change, Change::Rules(_)) {
-            ruled.insert(playlist.into());
-        }
-        let mut look = Look { client, account: &account, rules, songs: HashMap::new(), ruled, since: began };
-        let (mut goes, mut new_rules) = (None, false);
-        match change {
-            Change::Songs { was, now } => {
-                goes = Some(set(was));
-                look.songs.insert(playlist.into(), Some(set(now)));
-            }
-            Change::Rules(rules) => {
-                if matches!(before.get(playlist), Some(Some(old)) if old == rules) {
-                    return taken;
-                }
-                look.rules.insert(playlist.into(), Some(rules.clone()));
-                new_rules = true;
-            }
-            // Made of nothing.
-            Change::Deleted => {
-                look.rules.insert(playlist.into(), json!({"any": []}).as_object().cloned());
-            }
-        }
-        for one in over.into_iter().map(String::as_str).chain(own.then_some(playlist)) {
-            let (had, has) = (made_of(&before, one), made_of(&look.rules, one));
-            let Some(has) = has else {
-                forget(&account, gains.as_deref(), |s| s == source(one));
-                continue;
-            };
-            let changes = has.contains(playlist) && had.as_ref().is_some_and(|had| had.contains(playlist));
-            if had.as_ref() == Some(&has) && !changes {
-                continue;
-            }
-            if let Some(gains) = gains.as_deref().filter(|_| has.contains(playlist)) {
-                forget(&account, Some(gains), |s| s == source(one));
-            }
-            let came: Vec<_> = has.iter().filter(|p| !had.as_ref().is_some_and(|had| had.contains(*p))).collect();
-            let rest: Vec<_> = has.iter().filter(|p| !new_rules || *p != playlist).collect();
-            if new_rules && has.contains(playlist) {
-                forget(&account, None, |s| s == source(one));
-            } else if !came.is_empty() {
-                let came = look.all(came).await.map(|all| all.into_iter().collect::<Vec<_>>());
-                forget(&account, came.as_deref(), |s| s == source(one));
-            }
-            let Some(had) = had else { continue };
-            let mut songs = Ids::new();
-            if changes {
-                match (&goes, new_rules) {
-                    (Some(was), _) => songs.extend(was.iter().cloned()),
-                    (None, true) => match look.songs(playlist).await {
-                        Some(was) => songs.extend(was),
-                        None => continue,
-                    },
-                    (None, false) => {}
-                }
-            }
-            let Some(left) = look.all(had.difference(&has)).await else { continue };
-            songs.extend(left);
-            if songs.is_empty() {
-                continue;
-            }
-            let Some(still) = look.all(rest).await else { continue };
-            songs.retain(|s| !still.contains(s));
-            let ruled = has.iter().any(|p| look.ruled.contains(p));
-            taken.from.push(From {
-                playlist: one.into(),
-                songs,
-                unless_there: new_rules && has.contains(playlist),
-                ruled,
-            });
-        }
-        taken
+impl Takes {
+    pub(super) fn new(p: &Parts) -> Arc<Takes> {
+        Arc::new(Takes {
+            downloads: p.downloads.clone(),
+            library: p.library.clone(),
+            work: p.work.clone(),
+            pace: p.pace,
+            theirs: Mutex::default(),
+            moved: watch::Sender::default(),
+        })
     }
 
-    /// The server has done it. **Not for a write that may not have arrived.**
-    pub(super) async fn note_taken(&self, client: &Client, playlist: &str, taken: Taken) {
-        if taken.from.iter().all(|f| f.songs.is_empty()) {
-            return;
+    /// Their downloaded playlists that may go by rules, but for `playlist`; and whether that's downloaded itself.
+    fn over(&self, client: &Client, playlist: &str) -> Option<(Account, Vec<String>, bool)> {
+        let (account, followed) = self.downloads.playlists_of(client.who())?;
+        let seen = self.library.pictures_of(client.who());
+        let own = followed.iter().any(|f| f == playlist);
+        Some((account, followed.into_iter().filter(|f| f != playlist && seen.may_be_ruled(&source(f))).collect(), own))
+    }
+
+    /// The listing an edit goes by.
+    pub(super) fn listed(&self, client: &Client, rules: Rules) {
+        lock(&self.theirs).entry(owner(client)).or_default().rules = rules;
+    }
+
+    /// The rules of one that's in it.
+    pub(super) fn rules_of(&self, client: &Client, playlist: &str) -> Option<Option<Object>> {
+        lock(&self.theirs).get(&owner(client))?.rules.get(playlist).cloned()
+    }
+
+    /// The songs of a smart playlist whose rules are about to change, if they matter: once they have, nobody can say. Nothing
+    /// waits for them, and it's no harm if they come late: then they're what the new rules make, and nothing's noted.
+    pub(super) fn before_rules(&self, client: &Arc<Client>, playlist: &str) -> Option<Coming> {
+        let (_, over, own) = self.over(client, playlist)?;
+        if (over.is_empty() && !own) || self.library.folders().borrow().is_folder(playlist) {
+            return None;
         }
-        let Some((account, followed)) = self.p.downloads.playlists_of(client.who()) else { return };
-        // Navidrome works a smart one's songs out afresh the first time it's fetched after its rules changed.
-        let there = match taken.from.iter().any(|f| f.unless_there) {
-            true => songs_now(client, playlist).await,
-            false => None,
-        };
-        let settled = settled(&account, taken.began);
-        for from in taken.from {
-            let there = match (&there, from.unless_there) {
-                (None, true) => continue,
-                (Some(there), true) => there.clone(),
-                (_, false) => Ids::new(),
-            };
-            if (from.ruled && !settled) || !followed.contains(&from.playlist) {
-                continue;
+        let (tell, told) = watch::channel(None);
+        let (client, playlist) = (client.clone(), playlist.to_owned());
+        self.work.spawn(async move { tell.send_replace(Some(songs_now(&client, &playlist).await)) }).detach();
+        Some(told)
+    }
+
+    /// `change` is about to be made to `playlist`, in their turn ([`Self::busy`]): call
+    /// [`Taking::done`] once the server has done it. Asks nobody anything.
+    ///
+    /// What it may put back somewhere isn't noted there any more from here on: if the app closes now, a sync asks once too
+    /// often, not once too few.
+    pub(super) fn begin(self: &Arc<Self>, client: &Arc<Client>, playlist: &str, change: Change) -> Taking {
+        let mut all = lock(&self.theirs);
+        let t = all.entry(owner(client)).or_default();
+        if t.done.is_empty() && t.again.is_empty() {
+            t.since = now_ms() - i64::try_from(self.pace.of(SETTLE).as_millis()).unwrap_or(i64::MAX);
+            t.seen = self.library.playlist_songs().borrow().clone();
+            let seen = &t.seen;
+            t.left.retain(|p, left| {
+                left.retain(|s| seen.get(p).is_some_and(|had| had.contains(s)));
+                !left.is_empty()
+            });
+        }
+        let mut counts = false;
+        if let Some((account, over, own)) = self.over(client, playlist) {
+            let own = own.then(|| playlist.to_owned());
+            counts = !over.is_empty() || (own.is_some() && matches!(change, Change::Rules { .. }));
+            match &change {
+                Change::Songs { came, .. } if !came.is_empty() => {
+                    let came: Vec<_> = came.iter().cloned().collect();
+                    own.iter().for_each(|f| drop(forget(&account, f, Some(&came))));
+                    for f in over {
+                        t.keep(&f, forget(&account, &f, Some(&came)));
+                    }
+                }
+                Change::Rules { .. } => {
+                    for f in over.into_iter().chain(own) {
+                        t.keep(&f, forget(&account, &f, None));
+                    }
+                }
+                _ => {}
             }
-            let songs: Vec<_> = from.songs.difference(&there).cloned().collect();
-            if let Err(e) = account.took_out(&source(&from.playlist), &songs) {
-                log::warn!("an edit made here isn't noted: {e}");
-            }
+        }
+        let done = Done { playlist: playlist.into(), change: Arc::new(change) };
+        Taking { takes: self.clone(), client: client.clone(), done, counts }
+    }
+
+    /// Somebody has their turn at editing, till this goes. Nothing's worked out meanwhile: it'd only be done again, and an edit
+    /// has the server to itself.
+    pub(super) fn busy(self: &Arc<Self>, client: &Arc<Client>) -> Busy {
+        let mut all = lock(&self.theirs);
+        let t = all.entry(owner(client)).or_default();
+        t.turn += 1;
+        t.busy += 1;
+        drop(all);
+        self.moved.send_modify(|n| *n += 1);
+        Busy { takes: self.clone(), client: client.clone() }
+    }
+
+    fn idle(self: &Arc<Self>, client: &Arc<Client>) {
+        let mut all = lock(&self.theirs);
+        let t = all.entry(owner(client)).or_default();
+        t.busy -= 1;
+        // Songs that only came take nothing out.
+        let takes = |d: &Done| !matches!(&*d.change, Change::Songs { gone, .. } if gone.is_empty());
+        if t.again.is_empty() && !t.done.iter().any(takes) {
+            t.done.clear();
+        } else if t.busy == 0 && !t.looking {
+            t.looking = true;
+            self.work.spawn(look(self.clone(), client.clone())).detach();
+        }
+        drop(all);
+        self.moved.send_modify(|n| *n += 1);
+    }
+
+    /// Once what's been done so far is noted, or it's taken too long.
+    pub(super) async fn settled(&self, client: &Client) {
+        let (owner, mut moved) = (owner(client), self.moved.subscribe());
+        let quiet = moved.wait_for(|_| lock(&self.theirs).get(&owner).is_none_or(|t| t.busy == 0 && !t.looking));
+        if tokio::time::timeout(self.pace.of(PATIENCE), quiet).await.is_err() {
+            log::info!("a sync goes on without knowing what the last edits took out");
         }
     }
 }
 
-fn forget(account: &Account, songs: Option<&[String]>, into: impl Fn(&str) -> bool) {
-    if songs.is_some_and(<[_]>::is_empty) {
+impl Theirs {
+    fn keep(&mut self, source: &str, songs: Ids) {
+        if !songs.is_empty() {
+            self.again.entry(source.to_owned()).or_default().extend(songs);
+        }
+    }
+}
+
+pub(super) struct Busy {
+    takes: Arc<Takes>,
+    client: Arc<Client>,
+}
+
+impl Drop for Busy {
+    fn drop(&mut self) {
+        self.takes.idle(&self.client);
+    }
+}
+
+/// An edit on its way. Without [`Self::done`] it failed, or nobody knows.
+pub(super) struct Taking {
+    takes: Arc<Takes>,
+    client: Arc<Client>,
+    done: Done,
+    counts: bool,
+}
+
+impl Taking {
+    /// The server has done it. **Not for a write that may not have arrived.**
+    pub(super) fn done(self) {
+        let mut all = lock(&self.takes.theirs);
+        let t = all.entry(owner(&self.client)).or_default();
+        if let Change::Songs { gone, came } = &*self.done.change {
+            let left = t.left.entry(self.done.playlist.clone()).or_default();
+            left.extend(gone.iter().cloned());
+            left.retain(|s| !came.contains(s));
+            if !gone.is_empty()
+                && let Some((account, _, true)) = self.takes.over(&self.client, &self.done.playlist)
+            {
+                note(&account, &self.done.playlist, gone);
+            }
+        }
+        if self.counts {
+            t.done.push(self.done);
+        }
+    }
+}
+
+/// Works out what the edits so far took out of what's made of other playlists, from the lists as they are now, and notes it.
+/// Again if there's another edit meanwhile, until there isn't.
+async fn look(takes: Arc<Takes>, client: Arc<Client>) {
+    let owner = owner(&client);
+    let mut moved = takes.moved.subscribe();
+    loop {
+        let (turn, todo) = {
+            let mut all = lock(&takes.theirs);
+            let Some(t) = all.get_mut(&owner) else { return };
+            if t.busy > 0 {
+                // It starts another when it's over.
+                t.looking = false;
+                return;
+            }
+            let (done, again, seen) = (t.done.clone(), t.again.clone(), t.seen.clone());
+            (t.turn, Todo { done, again, seen, left: t.left.clone(), since: t.since })
+        };
+        let still = |all: &HashMap<String, Theirs>| all.get(&owner).is_some_and(|t| t.turn == turn);
+        let found = tokio::select! {
+            found = todo.work_out(&takes, &client) => found,
+            _ = moved.wait_for(|_| !still(&lock(&takes.theirs))) => continue,
+        };
+        // Whoever edits next has to wait for this to be written, and then takes back what isn't so any more.
+        let mut all = lock(&takes.theirs);
+        if !still(&all) {
+            continue;
+        }
+        if let Some((account, followed)) = takes.downloads.playlists_of(client.who()) {
+            let settled = no_facts_since(&account, todo.since);
+            for (f, lost) in found.iter().filter(|(f, lost)| followed.contains(f) && (settled || !lost.ruled)) {
+                note(&account, f, &lost.songs);
+            }
+        }
+        if let Some(t) = all.get_mut(&owner) {
+            (t.done, t.again, t.looking) = (vec![], HashMap::new(), false);
+        }
+        drop(all);
+        takes.moved.send_modify(|n| *n += 1);
         return;
     }
-    if let Err(e) = account.put_in(songs, into) {
+}
+
+struct Todo {
+    done: Vec<Done>,
+    again: HashMap<String, Ids>,
+    seen: Arc<SongIds>,
+    left: HashMap<String, Ids>,
+    since: i64,
+}
+
+struct Lost {
+    songs: Ids,
+    /// There's a smart one in it, whose songs go by hearts and plays as well.
+    ruled: bool,
+}
+
+impl Todo {
+    async fn work_out(&self, takes: &Takes, client: &Arc<Client>) -> BTreeMap<String, Lost> {
+        let mut found = BTreeMap::new();
+        let Some((account, followed)) = takes.downloads.playlists_of(client.who()) else { return found };
+        let all = match client.native() {
+            Ok(native) => native.playlists().await.map(|all| all.list),
+            Err(e) => Err(e),
+        };
+        let now: Rules = match all {
+            Ok(all) => all.into_iter().map(|p| (p.id, p.rules)).collect(),
+            Err(e) => {
+                log::info!("what a change took out of folders can't be known: {e}");
+                return found;
+            }
+        };
+        // What each was made of: now, and before each change, the last of them first.
+        let shape = |rules: &Rules| -> Shape {
+            followed
+                .iter()
+                .filter(|f| rules.get(*f).is_some_and(Option::is_some))
+                .map(|f| (f.clone(), made_of(rules, f)))
+                .collect()
+        };
+        let mut rules = now.clone();
+        let mut shapes = vec![Arc::new(shape(&rules))];
+        for d in self.done.iter().rev() {
+            let was = match &*d.change {
+                Change::Songs { .. } => None,
+                Change::Rules { was, .. } => Some(Some(was.clone())),
+                Change::Deleted { rules, .. } => rules.clone(),
+            };
+            shapes.push(match was {
+                Some(was) => {
+                    rules.insert(d.playlist.clone(), was);
+                    Arc::new(shape(&rules))
+                }
+                None => shapes[shapes.len() - 1].clone(),
+            });
+        }
+        let changed: HashSet<&String> = self.done.iter().map(|d| &d.playlist).collect();
+        // Those that lost nothing needn't be looked at.
+        let touched: Vec<&String> = shapes[0]
+            .iter()
+            .filter(|(f, now)| {
+                now.is_some()
+                    && (self.again.contains_key(*f)
+                        || made_ever(&shapes, f)
+                            .any(|l| Some(l) != now.as_ref() || l.iter().any(|p| changed.contains(p))))
+            })
+            .map(|(f, _)| f)
+            .collect();
+        let settled = no_facts_since(&account, self.since);
+        let ruled = |p: &String| {
+            now.get(p).is_some_and(Option::is_some)
+                || self.done.iter().any(|d| {
+                    d.playlist == *p
+                        && matches!(&*d.change, Change::Rules { .. } | Change::Deleted { rules: Some(Some(_)), .. })
+                })
+        };
+        let wanted: Ids = touched.iter().flat_map(|f| made_ever(&shapes, f)).flatten().cloned().collect();
+        let line = Semaphore::new(AT_ONCE);
+        let fetches: FuturesUnordered<_> = wanted
+            .into_iter()
+            .map(async |p| {
+                let _one = line.acquire().await;
+                // The server may answer with what a smart one was a few seconds ago.
+                let songs = if ruled(&p) && !settled { None } else { songs_now(client, &p).await };
+                (p, songs)
+            })
+            .collect();
+        let mut songs: HashMap<String, Option<Ids>> = fetches.collect().await;
+
+        let mut had: HashMap<&String, Ids> = HashMap::new();
+        for f in touched {
+            let Some(Some(made)) = shapes[0].get(f) else { continue };
+            let lists: Option<Vec<&Ids>> = made.iter().map(|p| songs.get(p)?.as_ref()).collect();
+            let Some(lists) = lists else { continue };
+            let has = lists.into_iter().flatten().cloned().collect();
+            had.insert(f, self.again.get(f).cloned().unwrap_or_default());
+            found.insert(f.clone(), Lost { songs: has, ruled: made_ever(&shapes, f).flatten().any(ruled) });
+        }
+        // Back from there, change by change.
+        for (d, shape) in self.done.iter().rev().zip(&shapes[1..]) {
+            let list =
+                match &*d.change {
+                    Change::Songs { gone, came } => songs.get(&d.playlist).cloned().flatten().map(|now| {
+                        now.union(gone).filter(|s| gone.contains(*s) || !came.contains(*s)).cloned().collect()
+                    }),
+                    Change::Deleted { songs, .. } => songs.clone(),
+                    Change::Rules { had: Some(had), .. } => match had.clone().wait_for(Option::is_some).await {
+                        Ok(had) => had.clone().flatten(),
+                        Err(_) => None,
+                    },
+                    Change::Rules { had: None, .. } => None,
+                };
+            songs.insert(d.playlist.clone(), list);
+            for (f, had) in &mut had {
+                let Some(Some(made)) = shape.get(*f) else { continue };
+                had.extend(made.iter().filter_map(|p| songs.get(p)?.as_ref()).flatten().cloned());
+            }
+        }
+        for (f, had) in had {
+            let (Some(lost), Some(Some(made))) = (found.get_mut(f), shapes[0].get(f)) else { continue };
+            // One that another in it had when it was last seen, and nobody here took out of that: the server has lost it since.
+            let elsewhere = |s: &String| {
+                made.iter().filter(|p| !ruled(p)).any(|p| {
+                    self.seen.get(p).is_some_and(|had| had.contains(s))
+                        && !self.left.get(p).is_some_and(|l| l.contains(s))
+                })
+            };
+            lost.songs = had.into_iter().filter(|s| !lost.songs.contains(s) && !elsewhere(s)).collect();
+        }
+        found
+    }
+}
+
+fn note(account: &Account, playlist: &str, songs: &Ids) {
+    let songs: Vec<_> = songs.iter().cloned().collect();
+    if let Err(e) = account.took_out(&source(playlist), &songs) {
+        log::warn!("an edit made here isn't noted: {e}");
+    }
+}
+
+/// Takes the notes on these away (None: all of them), and says which there were.
+fn forget(account: &Account, playlist: &str, songs: Option<&[String]>) -> Ids {
+    let own = source(playlist);
+    let noted = account.by_hand(&own).unwrap_or_default();
+    let noted: Ids = noted.into_iter().filter(|s| songs.is_none_or(|songs| songs.contains(s))).collect();
+    if let Err(e) = account.put_in(songs, |s| s == own) {
         log::error!("what was taken out here may be out of date: {e}");
     }
+    noted
 }

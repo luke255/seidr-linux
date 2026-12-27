@@ -8,6 +8,7 @@ use seidr_core::server::native::Playlist;
 use seidr_core::smart::Object;
 use serde_json::Value;
 
+use super::taken::Coming;
 use super::{Change, Client, Deleted, Editor, Place};
 use crate::history::rules_of;
 use crate::sync_store::Version;
@@ -64,10 +65,9 @@ impl Editor {
     ) -> Result<Saved, Error> {
         let (client, id) = (self.grown_up()?, playlist.to_owned());
         self.see_through(async move |me| {
-            let turn = me.turn(&client);
-            let _one = turn.lock().await;
+            let _one = me.turn(&client).await;
             me.send_waiting(&client, Some((&id, None))).await?;
-            let now = me.rules_now(&client, &id).await?;
+            let (now, had) = me.rules_and_songs(&client, &id).await?;
             let name = name.filter(|n| *n != now.name);
             if now.rules == rules && name.is_none() {
                 // A try before this one got there after all.
@@ -77,7 +77,7 @@ impl Editor {
                 return Ok(Saved::Conflict(now));
             }
             let renamed = name.is_some();
-            let saved = me.put_rules(&client, &id, rules, name).await;
+            let saved = me.put_rules(&client, &id, (now.rules, had), rules, name).await;
             if renamed {
                 me.ring(&client).await;
             }
@@ -123,15 +123,31 @@ impl Editor {
         }
     }
 
-    /// Writes them, and gives what the server made of that. Hold their turn.
+    /// The rules, and what they make if a sync may have to know: that's asked for at the same time, and nothing waits for it.
+    async fn rules_and_songs(&self, client: &Arc<Client>, playlist: &str) -> Result<(Rules, Option<Coming>), Error> {
+        let mut rules = std::pin::pin!(self.rules_now(client, playlist));
+        // On its way first, so it has the line that's open.
+        let ready = std::future::poll_fn(|cx| std::task::Poll::Ready(rules.as_mut().poll(cx))).await;
+        let songs = self.takes.before_rules(client, playlist);
+        let rules = match ready {
+            std::task::Poll::Ready(rules) => rules?,
+            std::task::Poll::Pending => rules.await?,
+        };
+        Ok((rules, songs))
+    }
+
+    /// Writes them, and gives what the server made of that. `was`: the ones there now, and what those make, if it's more than
+    /// playlists. Hold their turn.
     pub(super) async fn put_rules(
         &self,
-        client: &Client,
+        client: &Arc<Client>,
         playlist: &str,
+        was: (Object, Option<Coming>),
         rules: Object,
         name: Option<String>,
     ) -> Result<Rules, Error> {
-        let taken = self.taking(client, playlist, Change::Rules(&rules)).await;
+        let change = Change::Rules { was: was.0, had: was.1 };
+        let taking = self.takes.begin(client, playlist, change);
         let mut fields = Object::new();
         fields.insert("rules".into(), Value::Object(rules));
         if let Some(name) = name {
@@ -139,7 +155,7 @@ impl Editor {
             fields.insert("name".into(), (tree.prefix_in(tree.parent(playlist)) + name.trim()).into());
         }
         client.native()?.update_playlist(playlist, fields).await?;
-        self.note_taken(client, playlist, taken).await;
+        taking.done();
         match self.rules_now(client, playlist).await {
             Err(NO_RULES) => Err(Error::Incomplete("the rules didn't stick")),
             now => now,

@@ -93,6 +93,11 @@ pub trait Hook: Send + Sync {
         Box::pin(async {})
     }
 
+    /// A sync has the lists, and is about to judge what goes.
+    fn before_judging<'a>(&'a self, _client: &'a Arc<Client>) -> Boxed<'a, ()> {
+        Box::pin(async {})
+    }
+
     /// It's over, and the server could be reached. In the background: kids' own lists, problem reports, Wrapped!. `now`:
     /// they're the ones in use.
     fn after_sync<'a>(&'a self, _client: &'a Arc<Client>, _now: bool) -> Boxed<'a, ()> {

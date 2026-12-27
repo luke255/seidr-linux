@@ -42,7 +42,7 @@ use crate::{Boxed, Pace, Worker, lock};
 
 pub use folders::Place;
 pub use smart::{Rules, Saved};
-use taken::Change;
+use taken::{Busy, Change, Takes};
 
 /// The server's asked again before an edit that waited is thrown away.
 const SURE: Duration = Duration::from_secs(1);
@@ -95,6 +95,7 @@ pub struct Editor {
     /// Signed out while something of theirs may still be on its way: it isn't kept.
     gone: Mutex<HashSet<String>>,
     unsettled: Mutex<folders::Unsettled>,
+    takes: Arc<Takes>,
 }
 
 /// Why an edit didn't go through.
@@ -131,8 +132,8 @@ fn stops_all(e: &Error) -> bool {
 
 impl Editor {
     pub(crate) fn new(p: Parts) -> Arc<Editor> {
-        let editor =
-            Arc::new(Editor { p, turns: Mutex::default(), gone: Mutex::default(), unsettled: Mutex::default() });
+        let (turns, gone, takes) = (Mutex::default(), Mutex::default(), Takes::new(&p));
+        let editor = Arc::new(Editor { p, turns, gone, unsettled: Mutex::default(), takes });
         editor.p.bus.hook(Arc::new(Before(Arc::downgrade(&editor))));
         editor.p.work.spawn(folders::follow(Arc::downgrade(&editor), editor.p.bus.edits())).detach();
         editor
@@ -176,9 +177,9 @@ impl Editor {
                 return Ok(Outcome::Applied);
             }
             let left = without(had.songs(), &remove);
-            let taken = me.taking(&client, &id, Change::Songs { was: had.songs(), now: &left }).await;
+            let taking = me.takes.begin(&client, &id, Change::songs(had.songs(), &left));
             client.strict.update_playlist(&id, &PlaylistChange { remove, ..PlaylistChange::default() }).await?;
-            me.note_taken(&client, &id, taken).await;
+            taking.done();
             Ok(Outcome::Applied)
         })
         .await
@@ -188,8 +189,9 @@ impl Editor {
     pub async fn undo_remove(self: &Arc<Self>, playlist: &str, song: String, before: Vec<String>) -> Outcome {
         self.now(playlist, async move |me, client, id| {
             let add = PlaylistChange { add: vec![song], ..PlaylistChange::default() };
-            me.taking(&client, &id, Change::Songs { was: &[], now: &add.add }).await;
+            let taking = me.takes.begin(&client, &id, Change::songs(&[], &add.add));
             client.strict.update_playlist(&id, &add).await?;
+            taking.done();
             if let Some(order) = edits::undo_remove(&whole(&client, &id).await?, before) {
                 client.strict.replace_songs(&id, &order).await?;
             }
@@ -248,8 +250,7 @@ impl Editor {
     pub async fn delete(self: &Arc<Self>, playlist: &str) -> Result<Option<Deleted>, Error> {
         let (client, id) = (self.client()?, playlist.to_owned());
         self.see_through(async move |me| {
-            let turn = me.turn(&client);
-            let _one = turn.lock().await;
+            let _one = me.turn(&client).await;
             // What waits for it is part of what Undo brings back.
             if let Err(e) = me.send_waiting(&client, Some((&id, None))).await
                 && stops_all(&e)
@@ -271,7 +272,9 @@ impl Editor {
                 Err(e) => return Err(e),
             };
             if deleted.is_some() {
-                me.off_the_server(&client, &id).await?;
+                let had = deleted.as_ref().map(|d| d.songs.iter().cloned().collect());
+                let rules = deleted.as_ref().map(|d| d.rules.clone());
+                me.off_the_server(&client, &id, Change::Deleted { rules, songs: had }).await?;
             } else {
                 me.is_gone(&client, &id);
             }
@@ -335,10 +338,10 @@ impl Editor {
         }
     }
 
-    async fn off_the_server(&self, client: &Client, playlist: &str) -> Result<(), Error> {
-        let taken = self.taking(client, playlist, Change::Deleted).await;
+    async fn off_the_server(&self, client: &Arc<Client>, playlist: &str, change: Change) -> Result<(), Error> {
+        let taking = self.takes.begin(client, playlist, change);
         match client.strict.delete_playlist(playlist).await {
-            Ok(()) => self.note_taken(client, playlist, taken).await,
+            Ok(()) => taking.done(),
             Err(e) if e.not_found() => {}
             Err(e) => return Err(e),
         }
@@ -367,9 +370,12 @@ impl Editor {
         Some(Edits::new(self.p.db.clone(), &client.who().id()?.id()))
     }
 
-    fn turn(&self, client: &Client) -> Arc<tokio::sync::Mutex<()>> {
+    /// Once it's this edit's turn, and till what it gives goes.
+    async fn turn(&self, client: &Arc<Client>) -> (Busy, tokio::sync::OwnedMutexGuard<()>) {
         let owner = client.who().id().map(AccountId::id).unwrap_or_default();
-        lock(&self.turns).entry(owner).or_default().clone()
+        let turn = lock(&self.turns).entry(owner).or_default().clone();
+        let one = turn.lock_owned().await;
+        (self.takes.busy(client), one)
     }
 
     /// Does all of `work`, even if whoever asked stops waiting: a page that's closed, a sync that's cut short.
@@ -394,8 +400,7 @@ impl Editor {
             Err(e) => return Outcome::Failed(e),
         };
         let done = self.see_through(async move |me| {
-            let turn = me.turn(&client);
-            let _one = turn.lock().await;
+            let _one = me.turn(&client).await;
             me.send_waiting(&client, Some((&id, None))).await?;
             let outcome = work(me.clone(), client.clone(), id.clone()).await?;
             me.afterwards(&client, [id].into());
@@ -429,8 +434,7 @@ impl Editor {
         if !self.p.status.online() {
             return (self.waits(client), None);
         }
-        let turn = self.turn(client);
-        let _one = turn.lock().await;
+        let _one = self.turn(client).await;
         let (outcome, before) = self.send_written(client, playlist, &ids).await;
         if outcome == Outcome::Applied && before.is_some() {
             if edits.iter().any(|e| matches!(e, Edit::Rename { .. })) {
@@ -494,7 +498,7 @@ impl Editor {
     }
 
     /// Puts `rows`, all of one playlist, to it as it is now, in one call. Gives the songs from just before.
-    async fn send(&self, client: &Client, playlist: &str, rows: &[PendingEdit]) -> Result<Vec<String>, Trouble> {
+    async fn send(&self, client: &Arc<Client>, playlist: &str, rows: &[PendingEdit]) -> Result<Vec<String>, Trouble> {
         let Some(edits) = self.edits(client) else { return Err(Trouble::Reading(Error::ReadOnly)) };
         let fresh = client.strict.playlist(playlist).await.map_err(Trouble::Reading)?;
         let before: Vec<String> = fresh.entry.iter().map(|s| s.id.clone()).collect();
@@ -527,7 +531,7 @@ impl Editor {
             return Err(Trouble::Reading(Error::OutOfReach { why: Why::Connect, sent: false }));
         }
         let now = [without(&before, &change.remove), change.add.clone()].concat();
-        let taken = self.taking(client, playlist, Change::Songs { was: &before, now: &now }).await;
+        let taking = self.takes.begin(client, playlist, Change::songs(&before, &now));
         let sent = client.strict.update_playlist(playlist, &change).await;
         if sent.as_ref().is_err_and(|e| !e.maybe_done()) {
             // It never got there, so what others do meanwhile won't be taken for it.
@@ -537,7 +541,7 @@ impl Editor {
             }
         }
         if sent.is_ok() {
-            self.note_taken(client, playlist, taken).await;
+            taking.done();
         }
         sent.map(|()| before).map_err(Trouble::Writing)
     }
@@ -699,11 +703,18 @@ impl Hook for Before {
             let Some(me) = self.0.upgrade().filter(|_| client.who().id().is_some()) else { return };
             let client = client.clone();
             let sent = me.see_through(async move |me| {
-                let turn = me.turn(&client);
-                let _one = turn.lock().await;
+                let _one = me.turn(&client).await;
                 me.send_waiting(&client, None).await
             });
             _ = sent.await;
+        })
+    }
+
+    fn before_judging<'a>(&'a self, client: &'a Arc<Client>) -> Boxed<'a, ()> {
+        Box::pin(async move {
+            if let Some(me) = self.0.upgrade() {
+                me.takes.settled(client).await;
+            }
         })
     }
 }

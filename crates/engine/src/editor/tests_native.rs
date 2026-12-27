@@ -47,6 +47,13 @@ struct World {
     loved: BTreeSet<char>,
     /// After this many more it does what it's asked, and hangs up.
     mute: Option<usize>,
+    /// Once this has been read, another device takes its first song out: before whatever's asked next, or after if that writes it.
+    meanwhile: Option<String>,
+    read: bool,
+    /// This playlist takes so long to come.
+    slow: Option<(String, Duration)>,
+    /// All of it takes up to so long.
+    slack: u64,
     /// By source: what requests took out of it, and none has put back.
     took: BTreeMap<String, BTreeSet<char>>,
 }
@@ -108,8 +115,31 @@ impl World {
         self.left -= 1;
         let quiet = self.mute == Some(0);
         self.mute = self.mute.map(|n| n.saturating_sub(1)).filter(|_| !quiet);
+        let other = if self.read { self.meanwhile.take() } else { None };
+        // A write that comes straight after the read is there first.
+        let late = other.as_ref().is_some_and(|id| is_write(a, id));
+        let theirs = |w: &mut World| {
+            if let Some(l) = other.as_ref().and_then(|id| w.lists.get_mut(id)) {
+                l.songs.remove(0);
+            }
+        };
+        if !late {
+            theirs(self);
+        }
+        self.read = self.meanwhile.as_ref().is_some_and(|id| is_read(a, id));
         let before = self.all_now();
-        let answer = self.does(a);
+        let mut answer = self.does(a);
+        if late {
+            theirs(self);
+        }
+        if let Some((_, wait)) = self.slow.as_ref().filter(|(id, _)| is_read(a, id)) {
+            answer = answer.after(*wait);
+        } else if self.slack > 0 && (a.path.starts_with("/api/") || a.what() == "getPlaylist") {
+            // Some sooner than others.
+            self.made += 1;
+            let wait = u64::try_from(self.made * 7).unwrap_or_default() % self.slack;
+            answer = answer.after(Duration::from_millis(wait));
+        }
         let now = self.all_now();
         for (source, had) in before {
             let took = self.took.entry(source.clone()).or_default();
@@ -238,6 +268,10 @@ impl Rig {
             music: ('a'..='z').collect(),
             loved: BTreeSet::new(),
             mute: None,
+            meanwhile: None,
+            read: false,
+            slow: None,
+            slack: 0,
             took: BTreeMap::new(),
         };
         let world = Arc::new(Mutex::new(world));
@@ -516,18 +550,30 @@ async fn what_a_change_here_takes_out_of_a_folder_is_noted_and_nothing_else() {
 
     // Moving one in takes nothing out.
     assert_eq!(e.editor.move_to(ids(&["gym"]), Some("d".into())).await, Outcome::Applied);
+    settled(&e).await;
     assert_eq!(noted("d"), set(""));
     // Out again: only its own, not what the server loses at the same time.
     rig.world().lists.get_mut("pop").expect("there").songs = "b".into();
     assert_eq!(e.editor.move_to(ids(&["gym"]), None).await, Outcome::Applied);
+    settled(&e).await;
     assert_eq!(noted("d"), set("xyz"));
     // The folder over a folder hears of it too, as it does of a playlist that's deleted. It still has b, by Pop.
     e.editor.delete("alt").await.expect("deleted");
+    settled(&e).await;
     assert_eq!(noted("d"), set("axyz"));
 }
 
-/// What's noted of `id`, as text.
-fn noted(e: &Engine, id: &str) -> String {
+/// What's noted of `id`, as text, once it's been worked out.
+async fn noted(e: &Engine, id: &str) -> String {
+    settled(e).await;
+    noted_now(e, id)
+}
+
+async fn settled(e: &Engine) {
+    e.editor.takes.settled(&e.editor.client().expect("signed in")).await;
+}
+
+fn noted_now(e: &Engine, id: &str) -> String {
     let id = source(id);
     let account = Account::new(e.db.clone(), &who(e).id().expect("one").id(), who(e).id().expect("one").pool());
     account.by_hand(&id).expect("reads").into_iter().collect::<BTreeSet<_>>().into_iter().collect()
@@ -558,7 +604,7 @@ async fn a_playlist_moved_up_in_a_downloaded_folder_takes_nothing_out_of_it() {
         let _still = e.downloads.hold().await;
         rig.world().lists.get_mut("90").expect("there").rules = Some(rules_of(&ids(others)));
         assert_eq!(e.editor.move_to(ids(&["alt"]), Some("d".into())).await, Outcome::Applied);
-        assert_eq!(noted(&e, "d"), "");
+        assert_eq!(noted(&e, "d").await, "");
     }
 }
 
@@ -567,9 +613,12 @@ async fn a_song_another_playlist_in_the_folder_has_isnt_taken_out_of_it() {
     let (_rig, e) = followed("abc", "bcx").await;
     let _still = e.downloads.hold().await;
     e.editor.remove("alt", "b", 1).await.1.expect("removed");
-    assert_eq!((noted(&e, "alt").as_str(), noted(&e, "90").as_str(), noted(&e, "d").as_str()), ("b", "b", ""));
+    assert_eq!(
+        (noted(&e, "alt").await.as_str(), noted(&e, "90").await.as_str(), noted(&e, "d").await.as_str()),
+        ("b", "b", "")
+    );
     e.editor.delete("alt").await.expect("deleted");
-    assert_eq!(noted(&e, "d"), "a");
+    assert_eq!(noted(&e, "d").await, "a");
 }
 
 #[tokio::test]
@@ -577,22 +626,25 @@ async fn a_song_put_back_isnt_taken_out_any_more() {
     let (_rig, e) = followed("abc", "x").await;
     let _still = e.downloads.hold().await;
     let gone = async |song: &str| e.editor.remove("alt", song, 0).await.1.expect("removed");
-    let all = |e: &Engine| ["alt", "90", "d"].map(|id| noted(e, id));
+    let all = async |e: &Engine| {
+        settled(e).await;
+        ["alt", "90", "d"].map(|id| noted_now(e, id))
+    };
     let before = gone("a").await;
-    assert_eq!(all(&e), ["a", "a", "a"]);
+    assert_eq!(all(&e).await, ["a", "a", "a"]);
     assert_eq!(e.editor.undo_remove("alt", "a".into(), before).await, Outcome::Applied);
-    assert_eq!(all(&e), ["", "", ""]);
+    assert_eq!(all(&e).await, ["", "", ""]);
     gone("b").await;
     assert_eq!(e.editor.add("alt", &ids(&["b"])).await, Outcome::Applied);
-    assert_eq!(all(&e), ["", "", ""]);
+    assert_eq!(all(&e).await, ["", "", ""]);
     // By another playlist, and by one made again.
     gone("c").await;
     assert_eq!(e.editor.add("pop", &ids(&["c"])).await, Outcome::Applied);
-    assert_eq!(all(&e), ["c", "c", ""]);
+    assert_eq!(all(&e).await, ["c", "c", ""]);
     let deleted = e.editor.delete("alt").await.expect("deleted").expect("was there");
-    assert_eq!(noted(&e, "d"), "ab");
+    assert_eq!(noted(&e, "d").await, "ab");
     e.editor.undelete(deleted).await.expect("made again");
-    assert_eq!(noted(&e, "d"), "");
+    assert_eq!(noted(&e, "d").await, "");
 }
 
 #[tokio::test]
@@ -604,7 +656,7 @@ async fn a_heart_puts_a_song_back_in_what_goes_by_hearts() {
     account.took_out(&source("d"), &ids(&["a", "b"])).expect("noted");
     e.library.set_loved("a", true).await.expect("loved");
     let loved = || account.by_hand(LOVED).expect("reads").into_iter().collect::<Vec<_>>();
-    assert_eq!((loved(), noted(&e, "d").as_str()), (ids(&["b"]), "b"));
+    assert_eq!((loved(), noted(&e, "d").await.as_str()), (ids(&["b"]), "b"));
     e.library.set_loved("a", false).await.expect("unloved");
     assert_eq!(account.by_hand(LOVED).expect("reads").len(), 2);
     // Not if it never got there.
@@ -612,6 +664,180 @@ async fn a_heart_puts_a_song_back_in_what_goes_by_hearts() {
     rig.world().left = 0;
     e.library.set_loved("b", false).await.expect_err("away");
     assert_eq!(loved(), ids(&["a"]));
+}
+
+/// Everything that's been asked, till there's nothing more for a while.
+async fn quiet(rig: &Rig, e: &Engine) -> usize {
+    for _ in 0..60 {
+        settled(e).await;
+        let n = rig.server.asked().len();
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        if rig.server.asked().len() == n {
+            return n;
+        }
+    }
+    panic!("it never stops asking");
+}
+
+fn is_read(a: &Asked, id: &str) -> bool {
+    (a.what() == "getPlaylist" && a.field("id").as_deref() == Some(id))
+        || (a.method == "GET" && a.path == format!("/api/playlist/{id}"))
+}
+
+fn is_write(a: &Asked, id: &str) -> bool {
+    match a.what() {
+        "deletePlaylist" => a.field("id").as_deref() == Some(id),
+        "updatePlaylist" | "createPlaylist" => a.field("playlistId").as_deref() == Some(id),
+        _ => a.method == "PUT" && a.path == format!("/api/playlist/{id}"),
+    }
+}
+
+/// Each write of `id` since then came straight after a read of it. How many there were.
+fn straight(rig: &Rig, since: usize, id: &str) -> usize {
+    let asked = rig.server.asked().split_off(since);
+    let told = || asked.iter().map(|a| format!("{} {} {:?}", a.method, a.path, a.field("id"))).collect::<Vec<_>>();
+    let writes: Vec<usize> = (0..asked.len()).filter(|n| is_write(&asked[*n], id)).collect();
+    for w in &writes {
+        assert!(*w > 0 && is_read(&asked[w - 1], id), "{id}, at {w}: {:#?}", told());
+    }
+    writes.len()
+}
+
+/// Places in a playlist are only good till somebody else changes it.
+#[tokio::test]
+async fn nothing_is_asked_between_an_edits_reading_a_playlist_and_its_writing_it() {
+    let (rig, e) = followed("abc", "bcx").await;
+    until("one hears of all", || shown(&e).len() == 5).await;
+    let mut n = quiet(&rig, &e).await;
+    let mut next = async |id: &str, writes: usize| {
+        assert_eq!(straight(&rig, n, id), writes, "{id}");
+        n = quiet(&rig, &e).await;
+    };
+    e.editor.remove("alt", "b", 1).await.1.expect("removed");
+    next("alt", 1).await;
+    assert_eq!(e.editor.undo_add("alt", ids(&["c"])).await, Outcome::Applied);
+    next("alt", 1).await;
+    assert_eq!(e.editor.reorder("pop", ids(&["b", "c", "x"]), ids(&["x", "b", "c"])).await, Outcome::Applied);
+    next("pop", 1).await;
+    // Both the folder it goes in and the one it leaves.
+    assert_eq!(e.editor.move_to(ids(&["gym"]), Some("90".into())).await, Outcome::Applied);
+    next("90", 1).await;
+    assert_eq!(e.editor.move_to(ids(&["gym"]), Some("d".into())).await, Outcome::Applied);
+    assert_eq!(straight(&rig, 0, "d"), 1);
+    next("90", 1).await;
+    e.editor.delete("gym").await.expect("deleted");
+    next("gym", 1).await;
+    // Several made with the server away, and sent once it's back.
+    rig.world().left = 0;
+    e.set_network(true, false);
+    until("out of reach", || !e.status.online()).await;
+    for (list, song) in [("alt", "a"), ("pop", "x"), ("pop", "b")] {
+        assert_eq!(e.editor.remove(list, song, 0).await.0, Outcome::Queued);
+    }
+    rig.back(&e).await;
+    // The library asks for its own at the same time, but not for what's in playlists.
+    let asked = rig.server.asked().split_off(n);
+    let lists: Vec<_> = asked
+        .iter()
+        .filter_map(|a| {
+            ["alt", "pop", "gym", "90", "d"]
+                .into_iter()
+                .find_map(|id| if is_write(a, id) { Some((id, true)) } else { is_read(a, id).then_some((id, false)) })
+        })
+        .collect();
+    let writes: Vec<_> = (0..lists.len()).filter(|n| lists[*n].1).collect();
+    assert_eq!(writes.len(), 3, "{lists:?}");
+    assert!(writes.iter().all(|w| *w > 0 && lists[w - 1] == (lists[*w].0, false)), "{lists:?}");
+    assert_eq!((rig.list("alt").songs, rig.list("pop").songs), (String::new(), "c".into()));
+}
+
+#[tokio::test]
+async fn another_device_can_change_the_playlist_meanwhile_and_the_right_song_goes() {
+    let (rig, e) = followed("abcd", "bcx").await;
+    let since = quiet(&rig, &e).await;
+    rig.world().meanwhile = Some("alt".into());
+    e.editor.remove("alt", "c", 2).await.1.expect("removed");
+    settled(&e).await;
+    assert!(rig.server.asked()[since..].iter().any(|a| is_read(a, "alt")));
+    assert_eq!(rig.world().meanwhile, None);
+    assert_eq!(rig.list("alt").songs, "bd");
+}
+
+/// Sixty songs downloaded by way of Decades, all but one of them only in Alt.
+async fn sixty() -> (Rig, Engine) {
+    let songs: String = (0..60).filter_map(|n| char::from_u32(0x4e00 + n)).collect();
+    let mut start = lists();
+    start.get_mut("alt").expect("there").songs = songs.clone();
+    start.get_mut("pop").expect("there").songs = songs.chars().take(1).collect();
+    let rig = Rig::new(start).await;
+    {
+        let mut w = rig.world();
+        (w.works_out, w.music) = (true, songs.chars().collect());
+    }
+    let e = rig.signed_in().await;
+    until("folders", || !e.library.folders().borrow().is_empty()).await;
+    assert!(e.downloads.switch(&seidr_core::sync::Source::new(SourceType::Playlist, "d", "d"), true));
+    until("all here", || e.downloads.shown().done == 60).await;
+    quiet(&rig, &e).await;
+    (rig, e)
+}
+
+/// A whole pass, from now.
+async fn pass(e: &Engine) {
+    let mut s = e.downloads.syncing();
+    until("quiet", || !s.borrow().running).await;
+    let last = s.borrow_and_update().last;
+    e.downloads.sync_now();
+    let done = s.wait_for(|s| !s.running && s.last != last);
+    tokio::time::timeout(Duration::from_secs(10), done).await.expect("a pass").expect("going");
+}
+
+#[tokio::test]
+async fn a_sync_waits_for_whats_being_worked_out() {
+    let (rig, e) = sixty().await;
+    // What's asked for that is slow to come, and the rest isn't.
+    rig.world().slow = Some(("pop".into(), Duration::from_millis(120)));
+    e.editor.delete("alt").await.expect("deleted");
+    assert_eq!(noted_now(&e, "d"), "");
+    let mut asked = false;
+    for _ in 0..3 {
+        pass(&e).await;
+        asked |= e.downloads.shown().held.is_some();
+    }
+    assert!(!asked);
+    until("they went", || e.downloads.shown().done == 1).await;
+}
+
+#[tokio::test]
+async fn one_that_cant_wait_any_longer_asks() {
+    let (rig, e) = sixty().await;
+    rig.world().slow = Some(("pop".into(), Duration::from_secs(3)));
+    e.editor.delete("alt").await.expect("deleted");
+    pass(&e).await;
+    until("the question", || e.downloads.shown().held.is_some()).await;
+    assert_eq!(e.downloads.shown().done, 60);
+}
+
+/// What the server loses while it's being worked out isn't the edit's doing.
+#[tokio::test]
+async fn a_song_lost_elsewhere_meanwhile_isnt_noted() {
+    let (rig, e) = followed("abc", "bcx").await;
+    until("they've been seen", || e.library.playlist_songs().borrow().contains_key("pop")).await;
+    quiet(&rig, &e).await;
+    let busy = e.editor.takes.busy(&e.editor.client().expect("signed in"));
+    e.editor.delete("alt").await.expect("deleted");
+    rig.world().lists.get_mut("pop").expect("there").songs = "cx".into();
+    drop(busy);
+    assert_eq!(noted(&e, "d").await, "a");
+}
+
+#[tokio::test]
+async fn an_app_that_closes_before_its_worked_out_has_noted_nothing() {
+    let (_rig, e) = followed("abc", "x").await;
+    let _still = e.downloads.hold().await;
+    let _busy = e.editor.takes.busy(&e.editor.client().expect("signed in"));
+    e.editor.remove("alt", "b", 1).await.1.expect("removed");
+    assert_eq!((noted_now(&e, "alt").as_str(), noted_now(&e, "d").as_str()), ("b", ""));
 }
 
 /// Every kind of edit there is, in any order.

@@ -21,6 +21,12 @@ pub trait SyncServer: Sync {
     /// The strict client's own reply. It can't be a kept copy: see [`StrictReply`].
     type Reply<T: Send>: StrictReply<Of = T> + Send;
 
+    /// Once a pass has fetched the lists, before it looks at what the person took out of them themselves: that may still be
+    /// being worked out.
+    fn before_judging(&self) -> impl Future<Output = ()> + Send {
+        async {}
+    }
+
     fn playlist_listing(&self) -> impl Future<Output = Result<Self::Reply<Vec<PlaylistInfo>>, FetchError>> + Send;
     fn playlist(&self, id: &str) -> impl Future<Output = Result<Self::Reply<PlaylistFetch>, FetchError>> + Send;
     fn album(&self, id: &str) -> impl Future<Output = Result<Self::Reply<AlbumFetch>, FetchError>> + Send;
@@ -227,6 +233,9 @@ impl<V: SyncServer, S: SyncStore + Sync, A: Around> SyncEngine<V, S, A> {
             }
         }
 
+        if !heard.is_empty() {
+            server.before_judging().await;
+        }
         // Nothing's been taken away yet, and from here on nothing waits. So the lists are put to the claims only now: a
         // source switched off and on again while others were fetched has none left.
         let mut wanted = Vec::new();

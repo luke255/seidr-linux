@@ -267,7 +267,7 @@ impl Library {
     }
 
     /// Which songs each playlist has, so one whose songs are all downloaded some other way counts as downloaded.
-    /// To show, and nothing else.
+    /// To show, and to leave a song out of what an edit's said to have taken; nothing's to be deleted by it.
     pub fn playlist_songs(&self) -> watch::Receiver<Arc<SongIds>> {
         self.songs.subscribe()
     }
