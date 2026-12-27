@@ -3318,3 +3318,4 @@ SMT-038	checked	final-e3g	Installed Flatpak (ce29303), a downloaded smart playli
 LIB-235	built	tweaks(a5)	Driven: F11, Escape, the menu and the button on Home, two panes, Search, Now Playing, the queue, a story, Settings open, the picker, Log in, the PIN page, 360 wide at 100 and 200 %; the visualiser from a window and from full screen gives back what there was
 LIB-084	built	tweaks(a5)	The bar in a wide window is 92 px (was 79): 7 px clear between Play and the handle at 100 % text, 16 at 200 %, at rest, hovered, held and dragged, light and dark; the narrow bar is as it was
 PLY-091	built	tweaks(a5)	Now Playing's row is in Android's order after our heart: devices, people, lyrics, visualiser, queue (NowPlayingScreen.kt:398-458); Tab goes the same way
+PLY-091	built	tweaks(a5)	Title and artist centred over the controls, as on Android; seen wide, narrow and 400 px short, lyrics open, long and right-to-left titles, a visit, and 200 % text wide and narrow

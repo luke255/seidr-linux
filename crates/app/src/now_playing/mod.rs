@@ -264,7 +264,8 @@ impl NowPlaying {
             label.set_xalign(0.0);
             label
         };
-        let (title, artist) = (line(&["title-2"]), line(&["artist"]));
+        // Over the middle of the controls, whatever the window's shape.
+        let (title, artist) = (small(&["title-2"]), small(&["artist"]));
         let (passed, left) = (line(&["numeric", "caption"]), line(&["numeric", "caption"]));
         left.set_hexpand(true);
         left.set_xalign(1.0);
