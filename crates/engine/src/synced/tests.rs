@@ -133,8 +133,12 @@ impl Device {
         let who = e.accounts.who(&id).expect("ann");
         // Whatever arriving does is over.
         e.accounts.refresh(&who).await;
+        let device = Device { e, who, dir };
+        // Its key takes a while to work out, and then it says it's one of theirs.
+        until("listed", || device.e.synced.device_key(device.id(), device.e.connect.id()).is_some()).await;
+        device.sync().await;
         tokio::time::sleep(Duration::from_millis(300)).await;
-        Device { e, who, dir }
+        device
     }
 
     fn id(&self) -> &AccountId {
@@ -418,8 +422,9 @@ async fn a_colour_only_here() {
 async fn devices_nearby_hear_at_once_and_arent_told_it_back() {
     let world = World::new().await;
     let (phone, desk) = (Device::new(&world).await, Device::new(&world).await);
+    // That it's one of theirs, by now.
+    phone.e.synced.tell().await;
     let mut said = phone.e.synced.to_say();
-    // Its first look says nothing.
     phone.e.synced.tell().await;
     assert!(!said.has_changed().expect("there"));
     phone.put("theme", "teal");
@@ -429,10 +434,11 @@ async fn devices_nearby_hear_at_once_and_arent_told_it_back() {
     let (id, say) = say.expect("something");
     assert_eq!(id, *phone.id());
     desk.e.synced.tell().await;
+    let desks = desk.e.synced.to_say();
     desk.e.synced.heard(&say).await;
     assert!(desk.e.choices.now().grid && desk.get("theme").as_deref() == Some("teal"));
     desk.e.synced.tell().await;
-    assert!(desk.e.synced.to_say().borrow().is_none());
+    assert!(!desks.has_changed().expect("there"));
     let newer =
         [("Seidr: Settings".to_owned(), r#"{"v":3,"set":{"library_grid":{"v":false,"t":9000000000000}}}"#.to_owned())];
     desk.e.synced.heard(&newer.into()).await;
@@ -539,7 +545,16 @@ async fn only_the_servers_own_answer_says_there_is_no_secret() {
     let there = world.there.clone();
     let fails = |what: &'static str, how: fn() -> Answer| {
         let there = there.clone();
-        world.server.answer(move |a| if a.what() == what { how() } else { answer(a, &there) });
+        world.server.answer(move |a| {
+            if a.what() != what {
+                return answer(a, &there);
+            }
+            // Nor is it seen in all the lists, the next time those are asked for.
+            if what == "getPlaylist" {
+                lock(&there).lists.clear();
+            }
+            how()
+        });
     };
     fails("createPlaylist", || Answer::status(503));
     let desk = Device::new(&world).await;
@@ -560,15 +575,28 @@ async fn only_the_servers_own_answer_says_there_is_no_secret() {
         desk.sync().await;
         assert_eq!(now(), OwnSecret::Unknown, "{what}");
     }
+    // Something went wrong, which may pass; the same ten minutes later is an answer.
+    fails("createPlaylist", || Answer::refused(0, "database is locked"));
+    let vague = own_by_id(VAGUE, desk.id());
+    let again = async || {
+        lock(&world.there).lists.clear();
+        desk.sync().await;
+        now()
+    };
+    assert_eq!((again().await, again().await), (OwnSecret::Unknown, OwnSecret::Unknown));
+    let first: i64 = desk.e.prefs.get(Store::Device, &vague).and_then(|at| at.parse().ok()).expect("noted");
+    desk.e.prefs.set_quietly(Store::Device, &vague, Some(&(first - VAGUE_MS).to_string()));
+    assert_eq!(again().await, OwnSecret::None);
+    desk.e.prefs.set_quietly(Store::Device, &own_by_id(CANT, desk.id()), None);
     // It won't have the list: asked again each time, as it may have been full.
     fails("createPlaylist", || Answer::refused(50, "no"));
     lock(&world.there).lists.clear();
     desk.sync().await;
     assert_eq!(now(), OwnSecret::None);
     // It has it, and loses what's in it: not made again and again.
+    lock(&world.there).keeps_nothing = true;
     let there = world.there.clone();
     world.server.answer(move |a| answer(a, &there));
-    lock(&world.there).keeps_nothing = true;
     desk.sync().await;
     assert_eq!(now(), OwnSecret::None);
     lock(&world.there).lists.clear();

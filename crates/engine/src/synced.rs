@@ -77,6 +77,10 @@ const SOON: Duration = Duration::from_millis(300);
 const CANT: &str = "connect_cant";
 /// Then it's asked again.
 const CANT_MS: i64 = 24 * 60 * 60_000;
+/// When the server first wouldn't have it without saying why.
+const VAGUE: &str = "connect_vague";
+/// Long enough for whatever kept the server busy to be over.
+const VAGUE_MS: i64 = 10 * 60_000;
 
 const LISTS: [List; 2] = [List::Profile, List::Settings];
 
@@ -480,7 +484,7 @@ impl Synced {
         let to = match self.send_comment(client, list, there, was.as_ref(), set.clone()).await {
             Ok(to) => to,
             Err(e) => {
-                if making && refuses(&e) {
+                if making && self.refuses(id, &e, now) {
                     self.cant_keep(id, 1);
                 }
                 return Err(e);
@@ -490,6 +494,7 @@ impl Synced {
             self.sent(id, list, &set);
             return Ok(());
         }
+        self.p.prefs.set_quietly(Store::Device, &own_by_id(VAGUE, id), None);
         // Used only once it's been seen there: another device may have made one in the same moment, or the server dropped it.
         let there = client.strict.playlist(&to).await?.into_inner();
         let kept = there.comment.as_deref().filter(|c| !from_newer(c));
@@ -500,6 +505,20 @@ impl Synced {
         }
         self.sent(id, list, &both.set);
         Ok(())
+    }
+
+    /// Whether `e` is the server's own answer that it can't keep a secret. One that only says something went wrong may be a
+    /// busy moment, and counts once it's been the same for a while.
+    fn refuses(&self, id: &AccountId, e: &Error, now: i64) -> bool {
+        if !matches!(e, Error::Refused { code: 0, .. }) {
+            return refuses(e);
+        }
+        let first = own_by_id(VAGUE, id);
+        let before = self.p.prefs.get(Store::Device, &first).and_then(|at| at.parse().ok()).filter(|at| *at <= now);
+        if before.is_none() {
+            self.p.prefs.set_quietly(Store::Device, &first, Some(&now.to_string()));
+        }
+        before.is_some_and(|at: i64| now.saturating_sub(at) >= VAGUE_MS)
     }
 
     /// A server that keeps comments shows what was written; one emptied after that is written again.
@@ -909,7 +928,9 @@ impl Theirs for Synced {
                     self.p.prefs.set_quietly(Store::Portable, &own_by_id(name, &id), None);
                 }
             }
-            self.p.prefs.set_quietly(Store::Device, &own_by_id(CANT, &id), None);
+            for name in [CANT, VAGUE] {
+                self.p.prefs.set_quietly(Store::Device, &own_by_id(name, &id), None);
+            }
         })
     }
 }
