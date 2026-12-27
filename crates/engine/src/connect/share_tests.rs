@@ -423,6 +423,13 @@ async fn a_kid_may_only_add_whats_approved() {
     k.sharing.ask_for(ShareOp::Add { after: None, entries: queued_songs("z") });
     until("told why not", || said(&k) == r#"Share(NotApproved, "ann")"#).await;
     assert!(queued(&a) == "xnop" && sounds(&a));
+    // Nor does one that knows no better go over its turns, and it's told so.
+    k.sharing.ask_for(ShareOp::Add { after: None, entries: queued_songs("m") });
+    until("a third", || queued(&a).len() == 5).await;
+    k.sharing.ask_for(ShareOp::Add { after: None, entries: queued_songs("z") });
+    until("told to wait", || said(&k) == r#"Share(TooMany, "ann")"#).await;
+    k.sharing.ask_for(ShareOp::Remove { keys: vec!["m|k".into()] });
+    until("gone too", || queued(&a) == "xnop").await;
     k.sharing.leave();
     until("clean mode goes too", || !a.kids.clean().borrow().on && queued(&a) == "xyznop").await;
 }

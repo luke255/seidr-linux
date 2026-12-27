@@ -25,11 +25,13 @@ use seidr_core::connect::text::{same_user, trim, user_key};
 use seidr_core::connect::{Message, RemoteOp, State};
 use seidr_core::listening::{Listener, Output, PAUSED_MS, is_status_list, listeners};
 use seidr_core::server::model::Playlist;
-use seidr_core::share::notes::{NO_APPROVAL, NO_SIGNAL, key_bytes};
+use seidr_core::share::notes::{NO_APPROVAL, NO_SIGNAL, NO_TURNS, key_bytes};
 use seidr_core::share::rules::{
     AFTER, BEFORE, KidAnswer, MAX_SET, MEMBER_QUIET_MS, PLAYS, Post, QUIET_MS, is_share_list, owed, posts,
 };
-use seidr_core::share::{Ask, Member, NumberedOp, Played, Refusal, Room, ShareNote, ShareOp, SharedState, asks};
+use seidr_core::share::{
+    Ask, Member, NumberedOp, Played, Refusal, Room, ShareNote, ShareOp, SharedState, asks, kid_refusal,
+};
 use tokio::sync::{Notify, broadcast, mpsc, watch};
 
 use crate::accounts::{Accounts, Theirs};
@@ -921,7 +923,7 @@ impl Sharing {
         let mut i = lock(&self.inside);
         i.heard_from.insert(session.to_owned(), Instant::now());
         if let Some(ask) = note.ask {
-            self.carry_out(&mut i, session, ask.ops);
+            self.carry_out(&mut i, session, ask.ops, ask.turns);
         }
     }
 
@@ -1010,7 +1012,7 @@ impl Sharing {
                 self.is_ours(i, &m.session);
             }
             if m.ok {
-                self.carry_out(i, &m.session, a.ops.clone());
+                self.carry_out(i, &m.session, a.ops.clone(), a.turns);
             }
         }
         // Another of this person's devices may have answered already: they can all see it.
@@ -1275,14 +1277,15 @@ impl Sharing {
 
     // -- carrying out what they ask
 
-    fn carry_out(&self, i: &mut Inside, session: &str, ops: Vec<NumberedOp>) {
+    /// `turns`: their [`Ask::turns`].
+    fn carry_out(&self, i: &mut Inside, session: &str, ops: Vec<NumberedOp>, turns: bool) {
         let Some(m) = i.members.iter().find(|m| m.session == session && m.ok).cloned() else { return };
         let mut todo: Vec<NumberedOp> = ops.into_iter().filter(|o| o.n > m.ack).collect();
         todo.sort_by_key(|o| o.n);
         let Some(last) = todo.last().map(|o| o.n) else { return };
         let mut no = m.no.clone();
         for NumberedOp { n, o } in todo {
-            let why = if m.kid { self.apply_kids(i, o, &m) } else { self.apply(i, o, &m) };
+            let why = if m.kid { self.apply_kids(i, o, &m, turns) } else { self.apply(i, o, &m) };
             no = why.map(|why| Refusal { n, why: why.into() }).or(no);
         }
         for m in i.members.iter_mut().filter(|m| m.session == session) {
@@ -1345,13 +1348,16 @@ impl Sharing {
     }
 
     /// A kid may only add approved songs, a few at a time and in turns, and take back their own.
-    fn apply_kids(&self, i: &Inside, op: ShareOp, m: &Member) -> Option<&'static str> {
+    fn apply_kids(&self, i: &Inside, op: ShareOp, m: &Member, turns: bool) -> Option<&'static str> {
         let mut no = None;
         match op {
             ShareOp::Add { entries, .. } => {
                 let kids: Vec<&str> = i.members.iter().filter(|m| m.kid).map(|m| m.user.as_str()).collect();
                 for e in entries {
-                    if !self.is_approved(i, &e.song_id, m) {
+                    let may = self.p.queue.kid_may(&e, &m.user);
+                    if may != KidAnswer::Ok {
+                        no = kid_refusal(may, turns).or(no);
+                    } else if !self.is_approved(i, &e.song_id, m) {
                         no = Some(NO_APPROVAL);
                     } else if !self.plays_here(&e.song_id) {
                         no = Some(NO_SIGNAL);
@@ -1397,6 +1403,7 @@ impl Sharing {
             to_user: to.user.clone(),
             to_device: to.device_id.clone(),
             kid_of: who.login.kid_of.clone(),
+            turns: true,
             ..Ask::default()
         };
         if let Some(spot) = spot {
@@ -1560,8 +1567,13 @@ impl Sharing {
         lock(&g.asked).done(m.ack);
         if let Some(no) = m.no.filter(|no| no.n > g.told_no) {
             g.told_no = no.n;
-            let no_signal = if g.on_computer { Share::NoSignalComputer } else { Share::NoSignal };
-            self.say(if no.why == NO_APPROVAL { Share::NotApproved } else { no_signal }, &user);
+            let why = match no.why.as_str() {
+                NO_APPROVAL => Share::NotApproved,
+                NO_TURNS => Share::TooMany,
+                _ if g.on_computer => Share::NoSignalComputer,
+                _ => Share::NoSignal,
+            };
+            self.say(why, &user);
         }
         let s = &room.state;
         // Both clocks are set by the network. If they aren't, it isn't guessed at.
