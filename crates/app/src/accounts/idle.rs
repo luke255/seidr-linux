@@ -66,10 +66,6 @@ pub fn page(window: &Window, engine: &Engine, form: Form) -> Start {
         move |_| pages.push_by_tag("login")
     ));
     let back = pages.downgrade();
-    let back = Rc::new(move || {
-        if let Some(pages) = back.upgrade() {
-            pages.pop();
-        }
-    });
+    let back = Rc::new(move || back.upgrade().is_some_and(|pages| pages.pop()));
     Start { page: pages.upcast(), focus: Some(all.upcast()), back: Some(back) }
 }

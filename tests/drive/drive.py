@@ -36,7 +36,7 @@ class Drive:
     # -- starting and stopping
 
     def start(self, argv=None, app_id=None, size=(1280, 800), internet=False, animations=False, idle=7200, lang="en_GB.UTF-8",
-              env=None, share_net=None, cwd=None):
+              env=None, share_net=None, cwd=None, hz=60):
         if self.running():
             raise DriveError(f"{self.name} is already running: `drive.py {self.name} stop` first, or use a name of your own")
         self._sweep()
@@ -46,7 +46,7 @@ class Drive:
             os.makedirs(d, mode=0o700, exist_ok=True)
         if there:
             open(f"{self.kept}/logs/documents-mounted", "w").close()
-        cfg = {"name": self.name, "socket": f"{self.base}/ctl", "size": size, "internet": internet, "animations": animations,
+        cfg = {"name": self.name, "socket": f"{self.base}/ctl", "size": size, "hz": hz, "internet": internet, "animations": animations,
                "idle": idle, "lang": lang, "cwd": cwd or os.getcwd(),
                "dirs": {"base": self.base, "run": run, "sysbus": sysbus, "home": f"{self.kept}/home", "logs": f"{self.kept}/logs",
                         "realhome": os.path.expanduser("~")}}

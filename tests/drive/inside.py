@@ -194,7 +194,7 @@ class Session:
     def start_shell(self):
         w, h = self.cfg["size"]
         self.shell = self.spawn("shell", "gnome-shell", "--headless", "--no-x11", "--wayland-display", "wayland-drive",
-                                "--virtual-monitor", f"{w}x{h}")
+                                "--virtual-monitor", f"{w}x{h}@{self.cfg['hz']}")
         self.env["WAYLAND_DISPLAY"] = "wayland-drive"
         def ready():
             if self.shell.poll() is not None:

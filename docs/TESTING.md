@@ -100,6 +100,10 @@ $D end; $D run --app-id eu.bradshaw.Seidr -- target/debug/seidr
 
 **Another country's numbers and dates**, with the words still in English: `$D run --env LC_ALL=de_DE.UTF-8 --env LANGUAGE=en …`.
 
+**Films**: `$D film /full/path/x.mkv` … `$D film` records the window, pointer and all; `glide`, `press` and `flow` move as a hand would.
+`scripts/film.py` makes the README's pictures and the website's clips with them, from the Android clips' music. It refuses a clip whose end
+doesn't run into its start. What each shows: `docs/pictures.tsv`.
+
 **From Python**, for a check worth keeping: `sys.path.insert(0, "tests/drive")`, then
 
 ```python

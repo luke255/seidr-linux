@@ -157,5 +157,5 @@ pub fn page(window: &Window, engine: &Engine, faces: &Faces, on: Option<String>)
     narrow.add_setter(&row, "child-spacing", Some(&6.to_value()));
     bin.add_breakpoint(narrow);
     let focus = focus.or_else(|| Some(add.upcast()));
-    Start { page: bin.upcast(), focus, back }
+    Start { page: bin.upcast(), focus, back: back.map(super::always) }
 }

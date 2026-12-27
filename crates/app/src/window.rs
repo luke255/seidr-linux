@@ -75,7 +75,7 @@ mod imp {
         pub outer: gtk::Stack,
         pub start: adw::Bin,
         pub once_in: RefCell<Option<OnceIn>>,
-        pub start_back: RefCell<Option<Rc<dyn Fn()>>>,
+        pub start_back: RefCell<Option<Rc<dyn Fn() -> bool>>>,
         pub shell: OnceCell<Shell>,
         /// Now Playing and the queue by themselves. Made the first time, then kept.
         pub visit: OnceCell<Sheets>,
@@ -309,7 +309,7 @@ impl Window {
         }
         if !self.is_open() {
             let back = self.imp().start_back.borrow().clone();
-            return back.inspect(|back| back()).is_some();
+            return back.is_some_and(|back| back());
         }
         let Some(shell) = self.imp().shell.get() else { return false };
         if shell.sheets.close_top() || self.pane(self.tab()).is_some_and(|pane| pane.back()) {
@@ -320,6 +320,11 @@ impl Window {
             shell.tabs.set_visible_child_name(Tab::Home.name());
         }
         elsewhere
+    }
+
+    /// What Escape does where nothing nearer wants it. Whether it did anything.
+    pub fn escape(&self) -> bool {
+        self.back() || self.leave_full_screen()
     }
 
     /// Whether it was full screen.
@@ -900,7 +905,7 @@ impl Window {
         let keys = gtk::ShortcutController::new();
         for (trigger, does) in [
             // With nothing left to go back from, Escape leaves full screen.
-            ("Escape", (|w| w.back() || w.leave_full_screen()) as fn(&Self) -> bool),
+            ("Escape", Self::escape as fn(&Self) -> bool),
             ("<Alt>Left|Back", |w| w.back()),
             // The music may be somebody else's, behind the picker.
             ("space", |w| {
@@ -915,12 +920,26 @@ impl Window {
             });
             keys.add_shortcut(gtk::Shortcut::new(gtk::ShortcutTrigger::parse_string(trigger), Some(action)));
         }
-        // Its action's own key doesn't work in a dialog. From there it comes this far.
-        keys.add_shortcut(gtk::Shortcut::new(
-            gtk::ShortcutTrigger::parse_string("F11"),
-            Some(gtk::NamedAction::new("win.full-screen")),
-        ));
         self.add_controller(keys);
+
+        // Nothing pressed in a dialog gets out to the window or its actions' keys, so each has this one of its own.
+        self.connect_visible_dialog_notify(|window| {
+            const NAME: &str = "full-screen";
+            let Some(dialog) = window.visible_dialog() else { return };
+            let has =
+                |c: glib::Object| c.downcast::<gtk::EventController>().is_ok_and(|c| c.name().as_deref() == Some(NAME));
+            // One that was under another is back.
+            if dialog.observe_controllers().iter().flatten().any(has) {
+                return;
+            }
+            let keys = gtk::ShortcutController::new();
+            keys.set_name(Some(NAME));
+            keys.add_shortcut(gtk::Shortcut::new(
+                gtk::ShortcutTrigger::parse_string("F11"),
+                Some(gtk::NamedAction::new("win.full-screen")),
+            ));
+            dialog.add_controller(keys);
+        });
 
         // A mouse's Back button.
         let back = gtk::GestureClick::builder().button(8).build();

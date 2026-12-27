@@ -32,4 +32,6 @@ Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android ap
 - Releasing: `scripts/release.sh` makes the tag, `scripts/publish-flatpak.sh` the signed Flatpak repository to go on GitHub Pages
   (`gh-pages`). Its address is in `build-aux/flatpak-host`, and in the Install button on the website, which is in the Android
   repo's `docs/`. Our other addresses: `crates/core/src/links.rs`.
+- In the same commit as a change people would notice: a line in `CHANGELOG.md` (What's new), written for them; and, if
+  `docs/pictures.tsv` says a picture or clip shows it, that one retaken (`scripts/film.py NAME`), looked at, and its line corrected.
 - A feature that shows in the README has a row in `docs/showcase.tsv`.

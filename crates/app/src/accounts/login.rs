@@ -351,5 +351,5 @@ pub fn page(window: &Window, engine: &Engine, form: &Form) -> Start {
         (_, true) => name.upcast(),
         _ => password.upcast(),
     };
-    Start { page: bin.upcast(), focus: Some(first), back }
+    Start { page: bin.upcast(), focus: Some(first), back: back.map(super::always) }
 }

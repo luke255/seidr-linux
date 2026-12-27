@@ -174,6 +174,56 @@ class Verbs:
         self._move(*self._spot(target))
         time.sleep(seconds)
 
+    def glide(self, target: str, seconds: float = 0.5, held: bool = False):
+        """Takes the pointer to it as a hand would, slowing at both ends: for films. `--held` has the button down all the way."""
+        (ax, ay), (bx, by) = self.at or self._spot(target), self._spot(target)
+        if held:
+            self.s.ask("button", button=1, down=True)
+            time.sleep(0.15)
+        began = time.monotonic()
+        while (t := (time.monotonic() - began) / seconds) < 1:
+            k = t * t * t * (t * (6 * t - 15) + 10)
+            self.s.ask("motion", x=ax + (bx - ax) * k, y=ay + (by - ay) * k)
+            time.sleep(0.006)
+        self.s.ask("motion", x=bx, y=by)
+        self.at = (bx, by)
+        if held:
+            time.sleep(0.15)
+            self.s.ask("button", button=1, down=False)
+
+    def press(self):
+        """Clicks where the pointer is."""
+        self.s.ask("button", button=1, down=True)
+        time.sleep(0.07)
+        self.s.ask("button", button=1, down=False)
+
+    def flow(self, amount: float, seconds: float = 0.8):
+        """Scrolls what's under the pointer as two fingers would, slowing at both ends: for films. In pixels, up for less than 0."""
+        began, done = time.monotonic(), 0.0
+        while True:
+            t = min(1, (time.monotonic() - began) / seconds)
+            now = amount * t * t * t * (t * (6 * t - 15) + 10)
+            self.s.ask("glide", dx=0, dy=now - done, end=False)
+            done = now
+            if t == 1:
+                break
+            time.sleep(0.008)
+        # A moment's rest, or it would carry on by itself.
+        time.sleep(0.12)
+        self.s.ask("glide", dx=0, dy=0, end=True)
+
+    def film(self, path: str = ""):
+        """Films the window, pointer and all, into PATH.mkv (recorder.py says what's beside it). Without a path, stops."""
+        if path:
+            if not os.path.isabs(path):
+                raise No("give the film's whole path")
+            here = os.path.dirname(os.path.abspath(__file__))
+            frame = [str(v) for v in self._window()["frame"]]
+            self.s.run("film", ["/usr/bin/python3", f"{here}/recorder.py", *frame, path, str(self.s.cfg["hz"])], None, {}, None, None)
+            time.sleep(1.5)
+            return time.monotonic()
+        return self.s.end_app("film", signal.SIGTERM)
+
     def drag(self, target: str, to: str, seconds: float = 0.6, hold: float = 0.1):
         """Drags it onto another target with the mouse."""
         a, b = self._spot(target), self._spot(to)
