@@ -32,6 +32,8 @@ pub enum Trouble {
     SomeoneElse,
     /// It isn't known by that key, and nobody's to be asked.
     KeyUnknown,
+    /// Somebody else is on it.
+    Busy,
     /// It wants what can't be: a server's address that isn't one.
     NoSense,
 }
@@ -50,6 +52,7 @@ impl fmt::Display for Trouble {
             Trouble::TooOld => f.write_str("its Seiðr is too old"),
             Trouble::SomeoneElse => f.write_str("it isn't the device its advert said"),
             Trouble::KeyUnknown => f.write_str("it isn't known by that key"),
+            Trouble::Busy => f.write_str("somebody else is on it"),
             Trouble::NoSense => f.write_str("it asked for what can't be"),
         }
     }

@@ -1,7 +1,7 @@
 {
  "about": "ConnectChannel's four handshakes, whole: each side's bytes in the order it sent them (one entry for each flush), the key both came to, and one frame each way after it. `controllerKey` and `hostKey` are keys made for the one line, whose scalars only that side has.",
  "from": ["connect/ConnectProtocol.kt"],
- "commit": "9fbfacdf",
+ "commit": "6b5349cd",
  "identities": {
   "host": {
    "scalar": "f4ed16ffa15d59ad6c907d1a780af0405b9242795a434f8c020004847c2763e1",

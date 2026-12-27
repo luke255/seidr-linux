@@ -259,6 +259,7 @@ fn a_link_local_address_keeps_its_network() {
         cast: false,
         in_use: false,
         old: false,
+        forgot: false,
     };
     let peer = reachable(peer, &vec![(v6, 3)]);
     assert_eq!(peer.hosts, ["10.0.0.2", "fe80::1%3"]);

@@ -57,6 +57,13 @@ pub fn read(set: &Set, now: i64) -> BTreeMap<String, String> {
         .collect()
 }
 
+/// Whether `key` is any device's at all that somebody's signed in on, going by the server's `lists`.
+pub fn is_anyones(lists: &[Playlist], key: &[u8], now: i64) -> bool {
+    let fingerprint = fingerprint(key);
+    let profiles = lists.iter().filter(|l| List::of(&l.name) == Some(List::Profile) && l.owner.is_some());
+    profiles.flat_map(|l| read(&super::read(List::Profile, l.comment.as_deref()), now)).any(|(_, f)| f == fingerprint)
+}
+
 /// Whether `key` is one of `user`'s devices', going by the server's `lists`: the one called `device`, if it's said which.
 pub fn is_theirs(lists: &[Playlist], user: &str, device: Option<&str>, key: &[u8], now: i64) -> bool {
     let fingerprint = fingerprint(key);

@@ -1,7 +1,7 @@
 {
  "about": "What says whose a device is: its key's fingerprint in its people's `Seidr: Profile` lists (DeviceKeys), the secret one person's devices share in `Seidr: Settings` (ConnectSecret; what's random is only told by its size), one owner for each visit to a queue (`asks`), and what an advert says (Advert).",
  "from": ["data/DeviceKeys.kt", "data/ConnectSecret.kt", "data/SyncedRules.kt", "share/ShareRules.kt", "connect/HostKeys.kt", "connect/Advert.kt"],
- "commit": "9fbfacdf",
+ "commit": "6b5349cd",
  "identities": {
   "host": {
    "scalar": "f4ed16ffa15d59ad6c907d1a780af0405b9242795a434f8c020004847c2763e1",
@@ -238,6 +238,18 @@
    "name": "playing for somebody else, robin put away",
    "in": {"own": false, "lent": true, "signedIn": false, "open": false, "welcoming": false},
    "out": {"a": "c2931d72f649"}
+  },
+  {
+   "fn": "advert",
+   "name": "a code's been forgotten",
+   "in": {"own": true, "lent": false, "signedIn": true, "open": true, "welcoming": true, "forgot": true},
+   "out": {"a": "061356fc06c5", "g": "1", "f": "1"}
+  },
+  {
+   "fn": "advert",
+   "name": "that's only ever said at the lock",
+   "in": {"own": true, "lent": false, "signedIn": true, "open": false, "welcoming": false, "forgot": true},
+   "out": {"a": "061356fc06c5", "u": "1"}
   }
  ]
 }

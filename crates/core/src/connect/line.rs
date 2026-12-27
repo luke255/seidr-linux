@@ -8,7 +8,8 @@
 //! - **guest** (`SLG1`): with a device that takes anyone. Compare [`With::Guest`]'s code if its key has changed. One that
 //!   doesn't now finishes it all the same ([`With::Refused`]), to say so where nobody else can.
 //! - **share** (`SLS1`): with someone in the same queue; each has the other's key from the server.
-//! - **meet** (`SLB1`): Bluetooth only, with someone never seen before.
+//! - **meet** (`SLB1`): both show their long-term keys. Over Bluetooth, with someone never seen before; over the network only
+//!   while a code's been forgotten here, with whoever can take the lock off ([`crate::lock_reset`]).
 
 use std::fmt;
 
@@ -95,12 +96,20 @@ pub struct Takes {
     own: Option<(OwnKeys, Identity)>,
     guests: bool,
     near: bool,
+    meets: bool,
     key_of: KeyOf,
 }
 
 impl fmt::Debug for Takes {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Takes {{ own: {}, guests: {}, near: {} }}", self.own.is_some(), self.guests, self.near)
+        write!(
+            f,
+            "Takes {{ own: {}, guests: {}, near: {}, meets: {} }}",
+            self.own.is_some(),
+            self.guests,
+            self.near,
+            self.meets
+        )
     }
 }
 
@@ -109,12 +118,17 @@ impl Takes {
     /// keys aren't known yet. `guests`: nobody's signed in, the picker is up, or anyone may play here. Whoever's in the queue
     /// (`key_of`), always.
     pub fn network(own: Option<(OwnKeys, Identity)>, guests: bool, key_of: KeyOf) -> Takes {
-        Takes { own, guests, near: false, key_of }
+        Takes { own, guests, near: false, meets: false, key_of }
+    }
+
+    /// The same, and with `forgot`, whoever can take a forgotten code's lock off.
+    pub fn or_for_a_lock(self, forgot: bool) -> Takes {
+        Takes { meets: self.meets || forgot, ..self }
     }
 
     /// Over Bluetooth: someone in the queue already, or someone new.
     pub fn near(key_of: KeyOf) -> Takes {
-        Takes { own: None, guests: false, near: true, key_of }
+        Takes { own: None, guests: false, near: true, meets: true, key_of }
     }
 }
 
@@ -129,7 +143,7 @@ pub enum With {
     Refused,
     /// Someone in the same queue, as this session.
     Share { session: String },
-    /// Someone near. `key`: their long-term key. `salt`: only these two have it (`share::places`).
+    /// Someone near, or at a lock's other end. `key`: their long-term key. `salt`: only these two have it (`share::places`).
     Met { key: Vec<u8>, salt: Vec<u8> },
 }
 
@@ -350,7 +364,7 @@ impl Handshake {
                     (ACCOUNT | OLD_ACCOUNT, Takes { near: false, .. }) => Stage::Turned { old: &magic == OLD_ACCOUNT },
                     (GUEST, Takes { guests, near: false, .. }) => Stage::GuestCalled { refused: !guests },
                     (SHARE, Takes { key_of, .. }) => Stage::ShareCalled(key_of),
-                    (MEET, Takes { near: true, .. }) => Stage::MetCalled,
+                    (MEET, Takes { meets: true, .. }) => Stage::MetCalled,
                     _ => return Err(LineError::NotSeidr),
                 };
                 Ok(Next::Again)

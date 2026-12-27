@@ -15,6 +15,7 @@ mod away_tests;
 mod cast_tests;
 mod door;
 mod host;
+mod locks;
 mod near;
 #[cfg(test)]
 mod near_tests;
@@ -39,6 +40,7 @@ use seidr_core::connect::message::{COMPUTER, Hello, KIDS, PROTOCOL, SignIn};
 use seidr_core::connect::{
     AccountKey, Handshake, Identity, LineError, Message, OwnKeys, Peer, Secret as Password, With, keys,
 };
+use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, Login, Secret};
 use seidr_core::share::notes::key_bytes;
 use seidr_core::synced::secret::OwnSecret;
@@ -63,6 +65,8 @@ pub use away::Moved;
 pub(crate) use door::Caller;
 use door::Door;
 pub use host::Visit;
+use locks::Forgotten;
+pub use locks::{Forgot, LockAsk, LockOff};
 use near::{Heard, Near, Scopes};
 pub use wire::Trouble;
 use wire::shake;
@@ -148,6 +152,18 @@ pub enum Say {
     TakenOver {
         device: String,
         here: String,
+    },
+    /// Whose `device` is, which a forgotten code's lock is on, isn't known.
+    LockUnknown {
+        device: String,
+    },
+    /// This one: it's for somebody else to take the lock off.
+    LockNotTheirs {
+        device: String,
+    },
+    /// This one: "Forgot your code?" isn't open any more.
+    LockClosed {
+        device: String,
     },
     /// A login that was sent here won't do.
     NotIn(NotIn),
@@ -352,6 +368,8 @@ pub struct Connect {
     shown: watch::Sender<Option<ShownCode>>,
     request: watch::Sender<Option<Arc<Request>>>,
     check: watch::Sender<Option<Arc<Check>>>,
+    lock_ask: watch::Sender<Option<Arc<LockAsk>>>,
+    forgotten: Mutex<Option<Arc<Forgotten>>>,
     door: Arc<Door>,
     messages: watch::Sender<String>,
     host: host::Host,
@@ -390,6 +408,8 @@ impl Connect {
             shown: watch::Sender::default(),
             request: watch::Sender::default(),
             check: watch::Sender::default(),
+            lock_ask: watch::Sender::default(),
+            forgotten: Mutex::default(),
             door: Arc::default(),
             messages: watch::Sender::default(),
             host: host::Host::default(),
@@ -644,8 +664,8 @@ impl Connect {
         // While another device plays here it's nobody's to sign in or out of, but whoever's it was can still have it back.
         let (own, lent) = if posture.visited { (None, posture.own()) } else { (posture.own(), None) };
         let signed_in = posture.is_someones() && !posture.visited;
-        let (open, welcoming) = (posture.open, posture.picker);
-        txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, own, lent, signed_in, open, welcoming })
+        let (open, welcoming, forgot) = (posture.open, posture.picker, self.is_forgotten());
+        txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, own, lent, signed_in, open, welcoming, forgot })
     }
 
     /// The key that was worked out for this login before. It's slow on purpose, so that's done once for each.

@@ -1,7 +1,7 @@
 {
  "about": "Every message and op. `sent` is the JSON Android puts on the wire (what's at its default is left out); `means` is the same with every field written. Reading either must give the same value, and what's written for it must have everything `sent` has.",
  "from": ["connect/ConnectProtocol.kt", "share/ShareRules.kt", "share/OwnRules.kt", "playback/MediaItems.kt"],
- "commit": "9fbfacdf",
+ "commit": "6b5349cd",
  "cases": [
   {
    "name": "hello",
@@ -143,7 +143,8 @@
        "guest": false,
        "cast": true,
        "inUse": false,
-       "old": false
+       "old": false,
+       "forgot": false
       },
       "members": [
        {
@@ -488,6 +489,13 @@
    "sent": {"type": "signedin", "error": "Wrong password"},
    "means": {"type": "signedin", "error": "Wrong password"}
   },
+  {"name": "vouch", "sent": {"type": "vouch", "user": "robin"}, "means": {"type": "vouch", "user": "robin"}},
+  {
+   "name": "locked",
+   "sent": {"type": "locked", "account": "Kit", "id": "tv", "name": "Living room TV"},
+   "means": {"type": "locked", "account": "Kit", "id": "tv", "name": "Living room TV"}
+  },
+  {"name": "unlock", "sent": {"type": "unlock"}, "means": {"type": "unlock"}},
   {
    "name": "ended",
    "sent": {"type": "ended", "reason": "Someone else is playing here"},

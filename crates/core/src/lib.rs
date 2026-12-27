@@ -22,6 +22,7 @@ pub mod licences;
 pub mod listening;
 pub mod listing;
 pub mod load;
+pub mod lock_reset;
 pub mod locks;
 pub mod log_export;
 pub mod lyrics;

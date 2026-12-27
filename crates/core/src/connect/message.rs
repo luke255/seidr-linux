@@ -157,6 +157,9 @@ pub struct Peer {
     /// One of this person's, from before protocol 7: it has to be updated before anything can be played on it.
     #[serde(default, skip_serializing_if = "is_default")]
     pub old: bool,
+    /// Somebody at its lock has forgotten the code, and asks for the lock to be taken off from another device.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub forgot: bool,
 }
 
 fn phone() -> String {
@@ -283,6 +286,12 @@ pub enum Message {
         error: Option<String>,
     },
     /// This link is over and isn't worth retrying; `reason` is for the user, and blank for nothing to say.
+    #[serde(rename = "vouch")]
+    Vouch { user: String },
+    #[serde(rename = "locked")]
+    Locked { account: String, id: String, name: String },
+    #[serde(rename = "unlock")]
+    Unlock,
     #[serde(rename = "ended")]
     Ended { reason: String },
     #[serde(rename = "op")]

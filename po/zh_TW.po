@@ -5059,3 +5059,72 @@ msgstr "把音樂轉到另一台執行 Seiðr 的裝置，或 Google Cast 喇叭
 msgctxt "devices_new"
 msgid "New"
 msgstr "新裝置"
+
+#. Taking a forgotten code's lock off from another device. {device} is the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_unknown"
+msgid "Can't tell whose device {device} is. Get both online, then try again."
+msgstr "無法確認 {device} 是誰的裝置。請讓兩台裝置都連上網路，然後再試一次。"
+
+#. Said on the other device. {device} is the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_not_theirs"
+msgid "Only the person whose lock it is, or the grown-up who added them, can take it off {device}."
+msgstr "只有被鎖定帳號的本人，或新增該帳號的家長，才能取消 {device} 上的鎖定。"
+
+#. Said on the other device: Forgot your code? was closed on {device}, the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_closed"
+msgid "{device} isn't asking any more. Open “Forgot your code?” there again."
+msgstr "{device} 已不再等待。請在那台裝置上重新開啟「忘記密碼了？」。"
+
+#. In Forgot your code?, before accounts_forgot_or_password. {device} is this computer. Settings → Sign in a device is as those are called
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_device"
+msgid "On another device signed in as {user}, go to Settings → Sign in a device and pick {device}."
+msgstr "在另一台登入了 {user} 的裝置上，前往設定 → 登入其他裝置，然後選擇 {device}。"
+
+#. In Forgot your code? for a kid, before accounts_forgot_or_password: {user} or the grown-up, {other}. {device} is this computer
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_device_two"
+msgid "On another device signed in as {user} or {other}, go to Settings → Sign in a device and pick {device}."
+msgstr "在另一台登入了 {user} 或 {other} 的裝置上，前往設定 → 登入其他裝置，然後選擇 {device}。"
+
+#. In Forgot your code?, after accounts_forgot_message and the password. {device} is this computer
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_or_device"
+msgid "Or, on another device signed in as {user}, go to Settings → Sign in a device and pick {device}."
+msgstr "或者，在另一台登入了 {user} 的裝置上，前往設定 → 登入其他裝置，然後選擇 {device}。"
+
+#. After accounts_forgot_device or accounts_forgot_device_two, above the password
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_or_password"
+msgid "Or enter the server password for {user}."
+msgstr "或者輸入 {user} 的伺服器密碼。"
+
+#. Under a device's name, in place of devices_not_signed_in: somebody there has forgotten their code
+#: linux
+msgctxt "pair_forgot_code"
+msgid "Forgotten code"
+msgstr "忘記了密碼"
+
+#. Whether to take a forgotten code's lock off on another device
+#: linux
+#, python-brace-format
+msgctxt "pair_lock_ask"
+msgid "Take the lock for {user} off {device}?"
+msgstr "要取消 {user} 在 {device} 上的鎖定嗎？"
+
+#. It's done
+#: linux
+#, python-brace-format
+msgctxt "pair_lock_off"
+msgid "The lock for {user} is off on {device}."
+msgstr "已取消 {user} 在 {device} 上的鎖定。"

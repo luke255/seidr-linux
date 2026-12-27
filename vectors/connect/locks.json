@@ -1,0 +1,269 @@
+{
+ "about": "Taking a forgotten code's lock off from another device (LockReset). `mayOpen`: the locked device, about whoever says they're `user` and has shown `key`. `mayAllow`: whether a device may do it for whoever's using it, PASSWORD being once they've typed the account's, and `anyones`: whether it's a device where that's wanted (`choice`: what it's been told about asking who's listening, null for never). `isKnown` and `isWhere`: the other device, about the locked one's key, `device` being the id it says. `who`: whose devices the locked one says can do it, `here` being everyone signed in on it.\n`lists` has the TV in robin's, kit's and sam's, the phone in robin's, the tablet in kit's, mallory's in mallory's own, and `lapsed` in robin's from 90 days ago. Then `calls`: whole conversations, after the handshake.",
+ "from": ["data/LockReset.kt", "data/DeviceKeys.kt", "connect/LockCall.kt"],
+ "commit": "6b5349cd",
+ "keys": {
+  "tv": "3059301306072a8648ce3d020106082a8648ce3d030107034200046e4b51832a9ad117798988f85bedc3db51c5b91843e012b7b3be5f9c1f79f7446500b3bdde32e916e9d04e8e18d6ac4836182f5c62522a1f5882820240838b42",
+  "phone": "3059301306072a8648ce3d020106082a8648ce3d0301070342000409da9d98e0efeb7a8276e0caa28ce735f0365ac57c8dc5b675599f7988a24f57ca9d3f97d30a73fb87931bc6e2147d87241650459c99e8d65edc7dee4e34d8f1",
+  "tablet": "3059301306072a8648ce3d020106082a8648ce3d0301070342000489458611fb9ac33ac203426637df045b1c96e300a517e551c07aeda3d8ee3b9b77bed855640dd1fe697f9f82d92cf941c2b47f266b7c729037d8ff8059515fde",
+  "mallorys": "3059301306072a8648ce3d020106082a8648ce3d03010703420004c948b159c1901d94990926c2eb91b5fcdc17b7fc7d54b7123e4b3efa95d2d6adc8c26bf2c401cde451db4d7fae30079065b83786399d276cdc432a625cd39ed3",
+  "lapsed": "3059301306072a8648ce3d020106082a8648ce3d030107034200048feca4b326b8a8c9c9dec4a108c3ffaa552c6201e0914d886085b50d69d56b2f8a1cd13ce4f5e42076fdb37887146dafc96afa1a55dc83daf1b4184ba4bbf5ea",
+  "stranger": "3059301306072a8648ce3d020106082a8648ce3d030107034200041b5e69ca44d39d930b7f2f3a84435bd6d14f3acd37d2d2719cdde84af9a5d7e22d61b8dad29a948518ad59507a782ecfadd6dda6abd5c2b06bcf3a22e84fc383"
+ },
+ "now": 1800000000000,
+ "lists": [
+  {
+   "owner": "Robin",
+   "name": "Seidr: Profile",
+   "comment": "{\"v\":1,\"at\":0,\"set\":{\"device:tv\":{\"v\":\"3f226f65a9215877d9e83608c60ca4fc\",\"t\":1800000000000},\"device:phone\":{\"v\":\"33e3a1ff48aa0edab647c47d9b73f5cc\",\"t\":1792224000001},\"device:lapsed\":{\"v\":\"f76643543f0d94ca8e5a065de6505428\",\"t\":1792224000000}}}"
+  },
+  {
+   "owner": "kit",
+   "name": "Seidr: Profile",
+   "comment": "{\"v\":1,\"at\":0,\"set\":{\"device:tv\":{\"v\":\"3f226f65a9215877d9e83608c60ca4fc\",\"t\":1800000000000},\"device:tablet\":{\"v\":\"68b65330f5d7969cfcd074802a9e654a\",\"t\":1800000000000}}}"
+  },
+  {
+   "owner": "sam",
+   "name": "Seidr: Profile",
+   "comment": "{\"v\":1,\"at\":0,\"set\":{\"device:tv\":{\"v\":\"3f226f65a9215877d9e83608c60ca4fc\",\"t\":1800000000000}}}"
+  },
+  {
+   "owner": "mallory",
+   "name": "Seidr: Profile",
+   "comment": "{\"v\":1,\"at\":0,\"set\":{\"device:mallorys\":{\"v\":\"b728736dd6cc3cd7f8057a9bbd6d0f41\",\"t\":1800000000000}}}"
+  },
+  {
+   "owner": "visitor",
+   "name": "Seidr: Profile",
+   "comment": "{\"v\":1,\"at\":0,\"set\":{\"device:mallorys\":{\"v\":\"b728736dd6cc3cd7f8057a9bbd6d0f41\",\"t\":1800000000000}}}"
+  }
+ ],
+ "calls": {
+  "taken off": [
+   {"from": "other", "message": {"type": "vouch", "user": "robin"}},
+   {"from": "locked", "message": {"type": "locked", "account": "Kit", "id": "tv", "name": "Living room TV"}},
+   {"from": "other", "message": {"type": "unlock"}},
+   {"from": "locked", "message": {"type": "signedin", "error": null}}
+  ],
+  "not theirs": [{"from": "other", "message": {"type": "vouch", "user": "mallory"}}, {"from": "locked", "message": {"type": "ended", "reason": "why, to show"}}],
+  "Forgot was closed meanwhile": [
+   {"from": "other", "message": {"type": "vouch", "user": "robin"}},
+   {"from": "locked", "message": {"type": "locked", "account": "Kit", "id": "tv", "name": "Living room TV"}},
+   {"from": "other", "message": {"type": "unlock"}},
+   {"from": "locked", "message": {"type": "signedin", "error": "why, to show"}}
+  ]
+ },
+ "cases": [
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "user": "Robin ", "key": "phone"},
+   "out": true
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "Kit", "kidOf": "robin", "guest": false}, "user": "kit", "key": "tablet"},
+   "out": true
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "Kit", "kidOf": "robin", "guest": false}, "user": "robin", "key": "phone"},
+   "out": true
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "user": "robin", "key": "stranger"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "Kit", "kidOf": "robin", "guest": false}, "user": "robin", "key": "stranger"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "user": "mallory", "key": "mallorys"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "user": "robin", "key": "mallorys"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "user": "kit", "key": "tablet"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "user": "robin", "key": "tablet"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "sam", "kidOf": "robin", "guest": false}, "user": "kit", "key": "tablet"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "sam", "kidOf": "robin", "guest": false}, "user": "sam", "key": "tablet"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "kit", "kidOf": null, "guest": false}, "user": "robin", "key": "phone"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "kit", "kidOf": "anna", "guest": false}, "user": "robin", "key": "phone"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "user": "robin", "key": "lapsed"},
+   "out": false
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}, "user": "robin", "key": "phone"},
+   "out": true
+  },
+  {
+   "fn": "mayOpen",
+   "in": {"locked": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}, "user": "visitor", "key": "mallorys"},
+   "out": false
+  },
+  {"fn": "mayOpen", "in": {"locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "user": "", "key": "phone"}, "out": false},
+  {"fn": "mayAllow", "in": {"me": null, "asking": false, "anyones": false}, "out": "NO"},
+  {"fn": "mayAllow", "in": {"me": null, "asking": false, "anyones": true}, "out": "NO"},
+  {"fn": "mayAllow", "in": {"me": null, "asking": true, "anyones": false}, "out": "NO"},
+  {"fn": "mayAllow", "in": {"me": null, "asking": true, "anyones": true}, "out": "NO"},
+  {
+   "fn": "mayAllow",
+   "in": {"me": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "asking": false, "anyones": false},
+   "out": "YES"
+  },
+  {
+   "fn": "mayAllow",
+   "in": {"me": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "asking": false, "anyones": true},
+   "out": "PASSWORD"
+  },
+  {
+   "fn": "mayAllow",
+   "in": {"me": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "asking": true, "anyones": false},
+   "out": "NO"
+  },
+  {"fn": "mayAllow", "in": {"me": {"pool": "main", "username": "robin", "kidOf": null, "guest": false}, "asking": true, "anyones": true}, "out": "NO"},
+  {
+   "fn": "mayAllow",
+   "in": {"me": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}, "asking": false, "anyones": false},
+   "out": "NO"
+  },
+  {
+   "fn": "mayAllow",
+   "in": {"me": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}, "asking": false, "anyones": true},
+   "out": "NO"
+  },
+  {
+   "fn": "mayAllow",
+   "in": {"me": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}, "asking": true, "anyones": false},
+   "out": "NO"
+  },
+  {
+   "fn": "mayAllow",
+   "in": {"me": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}, "asking": true, "anyones": true},
+   "out": "NO"
+  },
+  {"fn": "anyones", "in": {"asksByItself": false, "choice": null}, "out": false},
+  {"fn": "anyones", "in": {"asksByItself": false, "choice": false}, "out": true},
+  {"fn": "anyones", "in": {"asksByItself": false, "choice": true}, "out": true},
+  {"fn": "anyones", "in": {"asksByItself": true, "choice": null}, "out": true},
+  {"fn": "anyones", "in": {"asksByItself": true, "choice": false}, "out": true},
+  {"fn": "anyones", "in": {"asksByItself": true, "choice": true}, "out": true},
+  {"fn": "isKnown", "in": "tv", "out": true},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "tv", "key": "tv"}, "out": true},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "phone", "key": "tv"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "tv", "key": "tv"}, "out": true},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "phone", "key": "tv"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "tv", "key": "tv"}, "out": true},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "phone", "key": "tv"}, "out": false},
+  {"fn": "isKnown", "in": "phone", "out": true},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "phone", "key": "phone"}, "out": true},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "phone", "key": "phone"}, "out": true},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "phone", "key": "phone"}, "out": true},
+  {"fn": "isKnown", "in": "tablet", "out": true},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "tablet", "key": "tablet"}, "out": true},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "phone", "key": "tablet"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "tablet", "key": "tablet"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "phone", "key": "tablet"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "tablet", "key": "tablet"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "phone", "key": "tablet"}, "out": false},
+  {"fn": "isKnown", "in": "mallorys", "out": true},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "mallorys", "key": "mallorys"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "phone", "key": "mallorys"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "mallorys", "key": "mallorys"}, "out": true},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "phone", "key": "mallorys"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "mallorys", "key": "mallorys"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "phone", "key": "mallorys"}, "out": false},
+  {"fn": "isKnown", "in": "lapsed", "out": false},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "lapsed", "key": "lapsed"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "phone", "key": "lapsed"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "lapsed", "key": "lapsed"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "phone", "key": "lapsed"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "lapsed", "key": "lapsed"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "phone", "key": "lapsed"}, "out": false},
+  {"fn": "isKnown", "in": "stranger", "out": false},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "stranger", "key": "stranger"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "kit", "me": "robin", "device": "phone", "key": "stranger"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "stranger", "key": "stranger"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "visitor", "me": "robin", "device": "phone", "key": "stranger"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "stranger", "key": "stranger"}, "out": false},
+  {"fn": "isWhere", "in": {"account": "robin", "me": "robin", "device": "phone", "key": "stranger"}, "out": false},
+  {
+   "fn": "who",
+   "name": "a grown-up",
+   "in": {
+    "locked": {"pool": "main", "username": "robin", "kidOf": null, "guest": false},
+    "here": [{"pool": "main", "username": "robin", "kidOf": null, "guest": false}]
+   },
+   "out": ["robin"]
+  },
+  {
+   "fn": "who",
+   "name": "a kid",
+   "in": {
+    "locked": {"pool": "main", "username": "Kit", "kidOf": "robin", "guest": false},
+    "here": [{"pool": "main", "username": "Kit", "kidOf": "robin", "guest": false}]
+   },
+   "out": ["Kit", "robin"]
+  },
+  {
+   "fn": "who",
+   "name": "the guest account, its grown-up here too",
+   "in": {
+    "locked": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true},
+    "here": [{"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}, {"pool": "main", "username": "robin", "kidOf": null, "guest": false}]
+   },
+   "out": ["robin"]
+  },
+  {
+   "fn": "who",
+   "name": "the guest account by itself",
+   "in": {
+    "locked": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true},
+    "here": [{"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}]
+   },
+   "out": []
+  },
+  {
+   "fn": "who",
+   "name": "its grown-up's namesake on another server",
+   "in": {
+    "locked": {"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true},
+    "here": [{"pool": "main", "username": "visitor", "kidOf": "robin", "guest": true}, {"pool": "other", "username": "robin", "kidOf": null, "guest": false}]
+   },
+   "out": []
+  }
+ ]
+}

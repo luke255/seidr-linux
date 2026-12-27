@@ -1,7 +1,7 @@
 {
  "about": "ConnectChannel's frames: four bytes of length, a 12-byte nonce, then AES-256-GCM of the zlib stream of the JSON, with `aad`. A zlib stream may be packed another way (Rust's will be): what must agree is that `frame` opens to `json`, and that sealing `zlib` with `nonce` gives `frame`.",
  "from": ["connect/ConnectProtocol.kt"],
- "commit": "9fbfacdf",
+ "commit": "6b5349cd",
  "cases": [
   {
    "side": "c",

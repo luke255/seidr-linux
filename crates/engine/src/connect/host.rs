@@ -190,7 +190,7 @@ impl Connect {
             let sharing = self.sharing();
             let key_of = move |session: &str| sharing.as_ref()?.key_of(session);
             let own = posture.own().map(|own| (own.clone(), fresh()));
-            let takes = Takes::network(own, posture.guests(), Box::new(key_of));
+            let takes = Takes::network(own, posture.guests(), Box::new(key_of)).or_for_a_lock(self.is_forgotten());
             let handshake = Handshake::answer(takes, self.identity().await.clone(), random());
             shake(stream, handshake).await.map(|line| (line, posture))
         };
@@ -199,6 +199,9 @@ impl Connect {
         if let With::Share { session } = with {
             let Some(sharing) = self.sharing() else { return Err(Trouble::Unexpected) };
             return sharing.serve(&session, mouth, ear, Some(caller)).await;
+        }
+        if let With::Met { key, .. } = &with {
+            return self.answer_for_a_lock(key, (mouth, ear), caller).await;
         }
         let greet = async {
             let Message::Hello(hello) = ear.next().await? else { return Err(Trouble::Unexpected) };

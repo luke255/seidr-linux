@@ -31,6 +31,8 @@ pub struct Advert<'a> {
     pub open: bool,
     /// Nobody's using it: who's listening is up.
     pub welcoming: bool,
+    /// Somebody at its lock has forgotten the code. Only said while it's open.
+    pub forgot: bool,
 }
 
 /// The TXT record, in Android's order.
@@ -44,6 +46,9 @@ pub fn txt(d: &Advert<'_>) -> Vec<(&'static str, String)> {
     }
     if d.signed_in && !d.welcoming {
         out.push(("u", "1".into()));
+    }
+    if d.forgot && d.open {
+        out.push(("f", "1".into()));
     }
     out
 }
@@ -87,6 +92,7 @@ impl Found {
             cast: false,
             in_use: false,
             old: false,
+            forgot: false,
         })
     }
 
@@ -107,6 +113,7 @@ impl Found {
         p.guest = guest;
         p.old = !mine && !guest;
         p.in_use = self.get("u") == Some("1");
+        p.forgot = self.get("f") == Some("1");
         Some(p)
     }
 
@@ -140,6 +147,7 @@ pub fn cast_peer(id: &str, name: &str, hosts: Vec<String>, port: u16, model: Opt
         cast: true,
         in_use: false,
         old: false,
+        forgot: false,
     }
 }
 

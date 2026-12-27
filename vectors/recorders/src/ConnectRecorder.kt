@@ -367,7 +367,7 @@ class ConnectRecorder : Recorder() {
         msg("signedin", ConnectMessage.SignedIn())
         msg("signedin, it didn't work", ConnectMessage.SignedIn("Wrong password"))
         msg("vouch", ConnectMessage.Vouch("robin"))
-        msg("locked", ConnectMessage.Locked("Kit"))
+        msg("locked", ConnectMessage.Locked("Kit", "tv", "Living room TV"))
         msg("unlock", ConnectMessage.Unlock)
         msg("ended", ConnectMessage.Ended("Someone else is playing here"))
         msg("state", state)
@@ -496,8 +496,8 @@ class ConnectRecorder : Recorder() {
     // --- A forgotten code ------------------------------------------------------------
 
     @Test fun locks() = record("connect/locks", listOf("data/LockReset.kt", "data/DeviceKeys.kt", "connect/LockCall.kt"),
-        "Taking a forgotten code's lock off from another device (LockReset). `mayOpen`: the locked device, about whoever says they're `user` and has shown `key`. `mayAllow`: whether a device may do it for whoever's using it. " +
-            "`isKnown` and `isWhere`: the other device, about the locked one's key. `who`: whose devices the locked one says can do it, `here` being everyone signed in on it.\n" +
+        "Taking a forgotten code's lock off from another device (LockReset). `mayOpen`: the locked device, about whoever says they're `user` and has shown `key`. `mayAllow`: whether a device may do it for whoever's using it, PASSWORD being once they've typed the account's, and `anyones`: whether it's a device where that's wanted (`choice`: what it's been told about asking who's listening, null for never). " +
+            "`isKnown` and `isWhere`: the other device, about the locked one's key, `device` being the id it says. `who`: whose devices the locked one says can do it, `here` being everyone signed in on it.\n" +
             "`lists` has the TV in robin's, kit's and sam's, the phone in robin's, the tablet in kit's, mallory's in mallory's own, and `lapsed` in robin's from 90 days ago. Then `calls`: whole conversations, after the handshake.") {
         val T = 1_800_000_000_000; val day = 24 * 60 * 60_000L
         val devices = listOf("tv", "phone", "tablet", "mallorys", "lapsed", "stranger").associateWith { Chance.with("locks/$it") { ConnectKeys.newKeyPair() }.public.encoded }
@@ -514,20 +514,23 @@ class ConnectRecorder : Recorder() {
             Triple(robin, "mallory", "mallorys"), Triple(robin, "robin", "mallorys"), Triple(robin, "kit", "tablet"), Triple(robin, "robin", "tablet"), Triple(p("sam", "robin"), "kit", "tablet"), Triple(p("sam", "robin"), "sam", "tablet"),
             Triple(p("kit"), "robin", "phone"), Triple(p("kit", "anna"), "robin", "phone"), Triple(robin, "robin", "lapsed"), Triple(visitor, "robin", "phone"), Triple(visitor, "visitor", "mallorys"), Triple(robin, "", "phone")))
             call("mayOpen", null, obj("locked" to show(locked), "user" to user, "key" to key), L.mayOpen(locked, user, devices.getValue(key), lists, T))
-        for (me in listOf(null, robin, visitor)) for (asking in listOf(false, true)) for (asks in listOf(false, true)) for (locked in listOf(false, true))
-            call("mayAllow", null, obj("me" to show(me), "asking" to asking, "asks" to asks, "locked" to locked), L.mayAllow(me, asking, asks, locked))
+        for (me in listOf(null, robin, visitor)) for (asking in listOf(false, true)) for (anyones in listOf(false, true))
+            call("mayAllow", null, obj("me" to show(me), "asking" to asking, "anyones" to anyones), L.mayAllow(me, asking, anyones))
+        for (itself in listOf(false, true)) for (choice in listOf(null, false, true))
+            call("anyones", null, obj("asksByItself" to itself, "choice" to choice), L.anyones(itself, choice))
         for (key in devices.keys) {
             call("isKnown", null, key, L.isKnown(lists, devices.getValue(key), T))
-            for ((account, me) in listOf("kit" to "robin", "visitor" to "robin", "robin" to "robin")) call("isWhere", null, obj("account" to account, "me" to me, "key" to key), L.isWhere(lists, account, me, devices.getValue(key), T))
+            for ((account, me) in listOf("kit" to "robin", "visitor" to "robin", "robin" to "robin")) for (device in listOf(key, "phone").distinct())
+                call("isWhere", null, obj("account" to account, "me" to me, "device" to device, "key" to key), L.isWhere(lists, account, me, device, devices.getValue(key), T))
         }
         for ((name, who, here) in listOf(Triple("a grown-up", robin, listOf(robin)), Triple("a kid", kit, listOf(kit)), Triple("the guest account, its grown-up here too", visitor, listOf(visitor, robin)),
             Triple("the guest account by itself", visitor, listOf(visitor)), Triple("its grown-up's namesake on another server", visitor, listOf(visitor, p("robin", pool = "other")))))
             call("who", name, obj("locked" to show(who), "here" to here.map(::show)), L.who(who, here))
         fun m(who: String, x: ConnectMessage) = obj("from" to who, "message" to full(ConnectMessage.serializer(), x))
         shared("calls", obj(
-            "taken off" to listOf(m("other", ConnectMessage.Vouch("robin")), m("locked", ConnectMessage.Locked("Kit")), m("other", ConnectMessage.Unlock), m("locked", ConnectMessage.SignedIn())),
+            "taken off" to listOf(m("other", ConnectMessage.Vouch("robin")), m("locked", ConnectMessage.Locked("Kit", "tv", "Living room TV")), m("other", ConnectMessage.Unlock), m("locked", ConnectMessage.SignedIn())),
             "not theirs" to listOf(m("other", ConnectMessage.Vouch("mallory")), m("locked", ConnectMessage.Ended("why, to show"))),
-            "Forgot was closed meanwhile" to listOf(m("other", ConnectMessage.Vouch("robin")), m("locked", ConnectMessage.Locked("Kit")), m("other", ConnectMessage.Unlock), m("locked", ConnectMessage.SignedIn("why, to show")))))
+            "Forgot was closed meanwhile" to listOf(m("other", ConnectMessage.Vouch("robin")), m("locked", ConnectMessage.Locked("Kit", "tv", "Living room TV")), m("other", ConnectMessage.Unlock), m("locked", ConnectMessage.SignedIn("why, to show")))))
     }
 
     // --- Bluetooth ---------------------------------------------------------------------

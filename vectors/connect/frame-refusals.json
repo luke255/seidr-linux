@@ -1,7 +1,7 @@
 {
  "about": "What Android's host does with a frame: the `first` on a line, or one after a good hello. EOFException: it took the length, and waits for the rest. A `length` counts the nonce, the message and the 16-byte tag. For an `unpacked` size the message is a synced one, its one list's text all x, that makes just that many bytes of JSON.",
  "from": ["connect/ConnectProtocol.kt"],
- "commit": "9fbfacdf",
+ "commit": "6b5349cd",
  "key": "be20f7f2cfc47df38d9bb2f64f0009d2cfb5d85a938fd12502577d60176e3379",
  "cases": [
   {
@@ -74,13 +74,13 @@
    "name": "not packed",
    "first": false,
    "frame": "0000003964fe22758bb8944a4fbdd38e6f3ce2f46e665d2d9eb7aa3eae79b4550daa9af80abb832ea8eeacc95d49044ad8afd76d58b59affe62de749d7",
-   "out": {"refused": "DataFormatException", "why": null}
+   "out": {"refused": "IOException", "why": "Unreadable message"}
   },
   {
    "name": "packed without zlib's header",
    "first": false,
    "frame": "0000003a64fe22758bb8944a4fbdd38ebf48bc24324b2aa5ee9809118250c7ab7ef2b5d4551a220f9898fc3e228d987e79b2b2e4c2cfc3af0123582fe0cf",
-   "out": {"refused": "DataFormatException", "why": null}
+   "out": {"refused": "IOException", "why": "Unreadable message"}
   },
   {
    "name": "cut off inside the zlib stream",

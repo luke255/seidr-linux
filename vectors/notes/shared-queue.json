@@ -1,7 +1,7 @@
 {
  "about": "A shared queue's notes: ShareRules.encode and decode, `seidr1:` and the Base64 of the gzip of JSON. `comment` is one Android wrote; its gzip may be packed another way, so what must agree is that it reads as `means` and holds the JSON `json`. `means` has every field written.",
  "from": ["share/ShareRules.kt"],
- "commit": "9fbfacdf",
+ "commit": "6b5349cd",
  "cases": [
   {
    "fn": "encode",

@@ -174,6 +174,7 @@ fn peer(n: &OwnNote) -> Peer {
         cast: false,
         in_use: false,
         old: false,
+        forgot: false,
     })
 }
 

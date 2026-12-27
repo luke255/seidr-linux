@@ -1,7 +1,7 @@
 {
  "about": "ConnectKeys: what's worked out from a login, and from two devices' keys and nonces. Bytes are hex.",
  "from": ["connect/ConnectProtocol.kt"],
- "commit": "9fbfacdf",
+ "commit": "6b5349cd",
  "versions": {"protocol": 7, "own": 6, "session": 5, "signInPrompt": 4, "kids": 3, "unstated": 2},
  "cases": [
   {

@@ -551,7 +551,7 @@ fn vectors_handshake_refusals() {
             let takes = if yes(&takes["bluetooth"]) {
                 Takes::near(key_of)
             } else {
-                Takes::network(own, yes(&takes["guests"]), key_of)
+                Takes::network(own, yes(&takes["guests"]), key_of).or_for_a_lock(yes(&takes["forgotten"]))
             };
             Handshake::answer(takes, identity(&ids["host"]), nonce)
         } else {
@@ -713,6 +713,7 @@ fn vectors_mdns() {
                     signed_in: yes(&i["signedIn"]),
                     open: yes(&i["anyonePlays"]) || yes(&i["picker"]) || !yes(&i["signedIn"]) && !yes(&i["visited"]),
                     welcoming: yes(&i["picker"]),
+                    forgot: yes(&i["forgot"]),
                 });
                 let want: Vec<_> = c["out"]["txt"]
                     .as_object()

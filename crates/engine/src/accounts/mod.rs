@@ -329,7 +329,12 @@ impl Accounts {
     // -- coming and going
 
     pub fn asks_who(&self) -> bool {
-        self.prefs.get(Store::Device, ASK_WHO).as_deref() == Some("true")
+        self.asks_choice() == Some(true)
+    }
+
+    /// The same as it was chosen here, if it ever was.
+    pub(crate) fn asks_choice(&self) -> Option<bool> {
+        self.prefs.get(Store::Device, ASK_WHO).map(|on| on == "true")
     }
 
     pub fn set_asks_who(&self, on: bool) {

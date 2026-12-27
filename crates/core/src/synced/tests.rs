@@ -361,6 +361,7 @@ fn vectors_proof() {
                     signed_in: yes(&i["signedIn"]),
                     open: yes(&i["open"]),
                     welcoming: yes(&i["welcoming"]),
+                    forgot: i["forgot"] == true,
                 });
                 json!(got[3..].iter().cloned().collect::<BTreeMap<_, _>>()) == *out
             }

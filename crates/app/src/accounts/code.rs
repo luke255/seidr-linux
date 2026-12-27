@@ -1,7 +1,7 @@
 //! Somebody's code, before their account opens.
 
 use std::{
-    cell::Cell,
+    cell::{Cell, RefCell},
     rc::Rc,
     sync::{Arc, Weak},
     time::Duration,
@@ -23,9 +23,9 @@ use super::{
     Start, avatar_of, centred, login,
     pad::Pad,
     page as bare,
-    password::{Password, Words},
+    password::{Password, Words, left},
 };
-use crate::window::Window;
+use crate::{backend, browse::go, window::Window};
 
 /// How long wrong dots stay.
 const RED: Duration = Duration::from_millis(350);
@@ -35,16 +35,11 @@ struct Code {
     accounts: Weak<Accounts>,
     id: AccountId,
     name: String,
+    kid: bool,
     pad: Rc<Pad>,
     says: gtk::Label,
-    forgot: gtk::Button,
     checking: Cell<bool>,
     ticking: Cell<bool>,
-}
-
-fn left(wait: Duration) -> String {
-    let secs = wait.as_millis().div_ceil(1000);
-    format!("{}:{:02}", secs / 60, secs % 60)
 }
 
 impl Code {
@@ -60,7 +55,6 @@ impl Code {
     fn waits(self: &Rc<Self>) -> bool {
         let wait = self.accounts.upgrade().and_then(|a| a.must_wait(&self.id));
         self.pad.set_off(self.checking.get() || wait.is_some());
-        self.forgot.set_sensitive(wait.is_none());
         let Some(wait) = wait else { return false };
         self.pad.clear();
         self.say(&tr!(accounts_wait, time = left(wait)), true);
@@ -105,12 +99,30 @@ impl Code {
         });
     }
 
-    /// The way past it: the account's own password.
+    /// The ways past it: the account's own password and, while this is open, another device of theirs or of the grown-up who
+    /// added them, wrong tries or not. A kid's password is often a made-up one nobody knows, so for them the device is first.
     fn ask_password(self: &Rc<Self>, window: &Window) {
         let me = Rc::downgrade(self);
+        let Ok(engine) = backend::engine() else { return };
+        let forgot = engine.connect.forgot(&self.id);
+        let who = if forgot.is_some() { engine.connect.who_can_help(&self.id) } else { vec![] };
+        let here = engine.connect.name().borrow().clone();
+        let password = tr!(accounts_forgot_message, user = self.name.as_str());
+        let (body, after) = match &who[..] {
+            [] => (password, None),
+            [user, more @ ..] if self.kid => {
+                let device = match more.first() {
+                    Some(other) => tr!(accounts_forgot_device_two, user = user, other = other, device = here),
+                    None => tr!(accounts_forgot_device, user = user, device = here),
+                };
+                (format!("{device}\n\n{}", tr!(accounts_forgot_or_password, user = self.name.as_str())), None)
+            }
+            [user, ..] => (password, Some(tr!(accounts_forgot_or_device, user = user, device = here))),
+        };
         let words = Words {
             title: tr!(accounts_forgot),
-            body: &tr!(accounts_forgot_message, user = self.name.as_str()),
+            body: &body,
+            after: after.as_deref(),
             label: tr!(login_password),
             go: tr!(accounts_remove_lock),
         };
@@ -126,10 +138,7 @@ impl Code {
                     Tried::In => {
                         asking.dialog.close();
                     }
-                    Tried::Wait => {
-                        me.waits();
-                        asking.dialog.close();
-                    }
+                    Tried::Wait => me.both_wait(&asking),
                     Tried::Wrong => asking.wrong(tr!(accounts_wrong_password)),
                     Tried::Shut => asking.wrong(tr!(keyring_shut)),
                     Tried::NoAnswer(e) => {
@@ -141,7 +150,27 @@ impl Code {
                 }
             });
         });
+        self.both_wait(&asking);
+        if let Some(forgot) = forgot {
+            let dialog = asking.dialog.downgrade();
+            let held = go(async move {
+                forgot.taken_off().await;
+                // Their account's opening.
+                if let Some(dialog) = dialog.upgrade() {
+                    dialog.close();
+                }
+            });
+            // Closed, nobody else can.
+            let held = RefCell::new(Some(held));
+            asking.dialog.connect_closed(move |_| drop(held.take()));
+        }
         asking.dialog.present(Some(window));
+    }
+
+    fn both_wait(self: &Rc<Self>, asking: &Rc<Password>) {
+        self.waits();
+        let (accounts, id) = (self.accounts.clone(), self.id.clone());
+        asking.waits(move || accounts.upgrade()?.must_wait(&id));
     }
 }
 
@@ -165,9 +194,9 @@ pub fn page(window: &Window, engine: &Engine, who: &Account) -> Start {
         accounts: Arc::downgrade(&engine.accounts),
         id: who.id.clone(),
         name: who.name().to_owned(),
+        kid: who.kid_of.is_some(),
         pad: pad.clone(),
         says: says.clone(),
-        forgot: forgot.clone(),
         checking: Cell::default(),
         ticking: Cell::default(),
     });

@@ -1,7 +1,7 @@
 {
  "about": "JSON a peer might send, as Android's host reads it: `means` with every field written, or `refused`, which ends the line. The oddities are kotlinx.serialization's, and every note and message goes through it.",
  "from": ["connect/ConnectProtocol.kt"],
- "commit": "9fbfacdf",
+ "commit": "6b5349cd",
  "cases": [
   {
    "name": "a hello up to 1.9.3 has no version",

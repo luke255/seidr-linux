@@ -1,6 +1,10 @@
 //! Asking for one password, and staying up while it's wrong, which an `AdwAlertDialog` can't.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    time::Duration,
+};
 
 use adw::prelude::*;
 use gtk::glib;
@@ -16,16 +20,26 @@ pub struct Password {
     go: gtk::Button,
     face: gtk::Stack,
     empty_will_do: bool,
+    /// Too many wrong ones: nothing can be typed.
+    waiting: Cell<bool>,
     on_go: Go,
     /// Under way. Closing the dialog drops it.
     trying: RefCell<Option<glib::JoinHandle<()>>>,
 }
 
 const WIDTH: i32 = 400;
+const TICK: Duration = Duration::from_millis(500);
+
+pub fn left(wait: Duration) -> String {
+    let secs = wait.as_millis().div_ceil(1000);
+    format!("{}:{:02}", secs / 60, secs % 60)
+}
 
 pub struct Words<'a> {
     pub title: &'a str,
     pub body: &'a str,
+    /// Under what's typed.
+    pub after: Option<&'a str>,
     pub label: &'a str,
     pub go: &'a str,
 }
@@ -54,6 +68,9 @@ impl Password {
         for part in [title.upcast_ref::<gtk::Widget>(), body.upcast_ref(), group.upcast_ref(), error.upcast_ref()] {
             all.append(part);
         }
+        if let Some(after) = words.after {
+            all.append(&super::centred(after, &["dimmed"]));
+        }
         all.append(&crate::widgets::two_buttons(&cancel, &go));
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -74,6 +91,7 @@ impl Password {
             go,
             face,
             empty_will_do,
+            waiting: Cell::default(),
             on_go: Box::new(on_go),
             trying: RefCell::default(),
         });
@@ -127,6 +145,46 @@ impl Password {
         self.look();
     }
 
+    /// Counts down for as long as `wait` says there's some left. There's still another way in, or it can be closed.
+    pub fn waits(self: &Rc<Self>, wait: impl Fn() -> Option<Duration> + 'static) {
+        if self.waiting.get() {
+            return;
+        }
+        let tick = move |me: &Rc<Self>| {
+            let more = wait();
+            let was = me.waiting.replace(more.is_some());
+            match more {
+                Some(wait) => {
+                    let says = tr!(accounts_wait, time = left(wait));
+                    if was {
+                        // Said once, not at every tick.
+                        me.error.set_label(&says);
+                    } else {
+                        me.entry.set_text("");
+                        me.say(&says);
+                    }
+                }
+                None if was => {
+                    me.say("");
+                    me.entry.grab_focus();
+                }
+                None => {}
+            }
+            me.look();
+            more.is_some()
+        };
+        if tick(self) {
+            let me = Rc::downgrade(self);
+            glib::timeout_add_local(TICK, move || {
+                if me.upgrade().is_some_and(|me| tick(&me)) {
+                    glib::ControlFlow::Continue
+                } else {
+                    glib::ControlFlow::Break
+                }
+            });
+        }
+    }
+
     pub fn wrong(self: &Rc<Self>, why: &str) {
         self.say(why);
         self.entry.grab_focus();
@@ -149,7 +207,8 @@ impl Password {
 
     fn look(&self) {
         let busy = self.trying.borrow().is_some();
-        self.go.set_sensitive(!busy && (self.empty_will_do || !self.entry.text().is_empty()));
+        self.entry.set_sensitive(!self.waiting.get());
+        self.go.set_sensitive(!busy && !self.waiting.get() && (self.empty_will_do || !self.entry.text().is_empty()));
         self.face.set_visible_child_name(if busy { "busy" } else { "label" });
     }
 }

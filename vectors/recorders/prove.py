@@ -103,4 +103,25 @@ for c in load("frames.json")["cases"]:
     sealed = b(c["nonce"]) + AESGCM(key).encrypt(b(c["nonce"]), plain, c["aad"].encode())
     same("sealed again", struct.pack(">I", len(sealed)) + sealed, frame)
 
+L = load("locks.json")
+DAY = 24 * 60 * 60_000
+def listed(owner, key, device=None):
+    """Whether owner's Seidr: Profile list has key's fingerprint, not yet 90 days old."""
+    f = sha(b(L["keys"][key])).hex()[:32]
+    return any(v["v"] == f and L["now"] - v["t"] < 90 * DAY for l in L["lists"] if l["owner"].lower() == owner.strip().lower()
+               for k, v in json.loads(l["comment"])["set"].items() if k.startswith("device:") and device in (None, k[7:]))
+eq = lambda x, y: x is not None and y is not None and x.strip().lower() == y.strip().lower()
+for c in L["cases"]:
+    i = c["in"]
+    if c["fn"] == "mayOpen":
+        l = i["locked"]
+        allowed = (not l["guest"] and eq(i["user"], l["username"])) or eq(i["user"], l["kidOf"])
+        same("mayOpen", allowed and listed(i["user"], i["key"]), c["out"])
+    elif c["fn"] == "mayAllow":
+        me = i["me"]
+        same("mayAllow", "NO" if me is None or me["guest"] or i["asking"] else "PASSWORD" if i["anyones"] else "YES", c["out"])
+    elif c["fn"] == "anyones": same("anyones", i["asksByItself"] or i["choice"] is not None, c["out"])
+    elif c["fn"] == "isKnown": same("isKnown", any(listed(l["owner"], i) for l in L["lists"]), c["out"])
+    elif c["fn"] == "isWhere": same("isWhere", listed(i["account"], i["key"], i["device"]) or listed(i["me"], i["key"], i["device"]), c["out"])
+
 print(f"{done} checks agree with Android")

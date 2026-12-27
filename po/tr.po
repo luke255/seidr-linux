@@ -5087,3 +5087,72 @@ msgstr "Müziği Seiðr çalışan başka bir cihaza ya da bir Google Cast hopar
 msgctxt "devices_new"
 msgid "New"
 msgstr "Yeni"
+
+#. Taking a forgotten code's lock off from another device. {device} is the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_unknown"
+msgid "Can't tell whose device {device} is. Get both online, then try again."
+msgstr "{device} cihazının kime ait olduğu anlaşılamıyor. İkisini de internete bağlayıp tekrar dene."
+
+#. Said on the other device. {device} is the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_not_theirs"
+msgid "Only the person whose lock it is, or the grown-up who added them, can take it off {device}."
+msgstr "{device} cihazındaki kilidi yalnızca kilidin sahibi veya hesabını ekleyen yetişkin kaldırabilir."
+
+#. Said on the other device: Forgot your code? was closed on {device}, the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_closed"
+msgid "{device} isn't asking any more. Open “Forgot your code?” there again."
+msgstr "{device} artık beklemiyor. Orada “Kodunu mu unuttun?” seçeneğini yeniden aç."
+
+#. In Forgot your code?, before accounts_forgot_or_password. {device} is this computer. Settings → Sign in a device is as those are called
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_device"
+msgid "On another device signed in as {user}, go to Settings → Sign in a device and pick {device}."
+msgstr "Şu hesapla oturum açılmış başka bir cihazda Ayarlar → Bir cihazda oturum aç bölümüne git: {user}. Sonra şunu seç: {device}."
+
+#. In Forgot your code? for a kid, before accounts_forgot_or_password: {user} or the grown-up, {other}. {device} is this computer
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_device_two"
+msgid "On another device signed in as {user} or {other}, go to Settings → Sign in a device and pick {device}."
+msgstr "Şu hesaplardan biriyle oturum açılmış başka bir cihazda Ayarlar → Bir cihazda oturum aç bölümüne git: {user} veya {other}. Sonra şunu seç: {device}."
+
+#. In Forgot your code?, after accounts_forgot_message and the password. {device} is this computer
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_or_device"
+msgid "Or, on another device signed in as {user}, go to Settings → Sign in a device and pick {device}."
+msgstr "Ya da şu hesapla oturum açılmış başka bir cihazda Ayarlar → Bir cihazda oturum aç bölümüne git: {user}. Sonra şunu seç: {device}."
+
+#. After accounts_forgot_device or accounts_forgot_device_two, above the password
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_or_password"
+msgid "Or enter the server password for {user}."
+msgstr "Ya da {user} hesabının sunucu parolasını gir."
+
+#. Under a device's name, in place of devices_not_signed_in: somebody there has forgotten their code
+#: linux
+msgctxt "pair_forgot_code"
+msgid "Forgotten code"
+msgstr "Unutulan kod"
+
+#. Whether to take a forgotten code's lock off on another device
+#: linux
+#, python-brace-format
+msgctxt "pair_lock_ask"
+msgid "Take the lock for {user} off {device}?"
+msgstr "{device} cihazında {user} hesabının kilidi kaldırılsın mı?"
+
+#. It's done
+#: linux
+#, python-brace-format
+msgctxt "pair_lock_off"
+msgid "The lock for {user} is off on {device}."
+msgstr "{device} cihazında {user} hesabının kilidi kaldırıldı."
