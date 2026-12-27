@@ -2,12 +2,12 @@
 
 Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android app in `../seidr` and the tvOS one in
 `../seidr-tvos`. Every planned feature is built and checked, but for the few `blocked` rows in
-`docs/parity/status.tsv`; it isn't published.
+`docs/parity/status.tsv`.
 
 - **Both sibling repos are read-only from here.** Server rules, names and protocols come from Android's `CLAUDE.md`.
 - Never drop, shrink or postpone a row yourself: mark it `blocked` in `docs/parity/status.tsv` and say why.
 - Whoever builds a row never checks it.
-- `docs/DECISIONS.md` has the choices to build. **It'll be public, but never add a remote, push or publish until Luke says so.**
+- `docs/DECISIONS.md` has the choices to build. **Never add a remote, push or publish: Luke does, or says so.**
 - Never test against the real server.
 - The design follows "classic streaming apps". Never name one, or borrow its name, logo, colours, icons or code.
 
@@ -29,4 +29,7 @@ Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android ap
 - Changed a dependency? `build-aux/cargo-sources.py`, or the offline Flatpak build fails, and `build-aux/licences.py`, for the licences page.
 - `flatpak-builder --user --install --force-clean build/devel build-aux/eu.bradshaw.Seidr.Devel.yml`. A new Flatpak
   permission goes in both manifests, with its reason.
+- Releasing: `scripts/release.sh` makes the tag, `scripts/publish-flatpak.sh` the signed Flatpak repository to go on GitHub Pages
+  (`gh-pages`). Its address is in `build-aux/flatpak-host`, and in the Install button on the website, which is in the Android
+  repo's `docs/`. Our other addresses: `crates/core/src/links.rs`.
 - A feature that shows in the README has a row in `docs/showcase.tsv`.
