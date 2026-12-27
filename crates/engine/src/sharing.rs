@@ -29,7 +29,7 @@ use seidr_core::share::notes::{NO_APPROVAL, NO_SIGNAL, key_bytes};
 use seidr_core::share::rules::{
     AFTER, BEFORE, KidAnswer, MAX_SET, MEMBER_QUIET_MS, PLAYS, Post, QUIET_MS, is_share_list, owed, posts,
 };
-use seidr_core::share::{Ask, Member, NumberedOp, Played, Refusal, Room, ShareNote, ShareOp, SharedState};
+use seidr_core::share::{Ask, Member, NumberedOp, Played, Refusal, Room, ShareNote, ShareOp, SharedState, asks};
 use tokio::sync::{Notify, broadcast, mpsc, watch};
 
 use crate::accounts::{Accounts, Theirs};
@@ -979,16 +979,16 @@ impl Sharing {
 
     fn host(&self, i: &mut Inside, who: &Who, posts: &[Post]) {
         let (me, now) = (&who.login.username, now_ms());
-        let asks: Vec<(&str, &Ask)> = posts
-            .iter()
-            .filter_map(|p| Some((p.owner.as_str(), p.note.ask.as_ref()?)))
-            .filter(|(user, a)| {
+        let waiting = self.requests.borrow().to_vec();
+        let owners =
+            waiting.iter().map(|r| (&r.session, &r.user)).chain(i.members.iter().map(|m| (&m.session, &m.user)));
+        let owners = owners.map(|(session, user)| (session.clone(), user.clone())).collect();
+        let asks: Vec<(&str, &Ask)> = asks(posts, me, &owners)
+            .into_iter()
+            .filter(|(_, a)| {
                 let is_in = i.members.iter().any(|m| m.session == a.session);
                 let quiet = if is_in { MEMBER_QUIET_MS } else { QUIET_MS };
-                !i.left.contains(&a.session)
-                    && same_user(&a.to_user, me)
-                    && !same_user(user, me)
-                    && now.saturating_sub(a.beat).saturating_abs() < quiet
+                !i.left.contains(&a.session) && now.saturating_sub(a.beat).saturating_abs() < quiet
             })
             .collect();
         for m in i.members.clone() {
@@ -1037,7 +1037,7 @@ impl Sharing {
             }
             i.listed.insert(a.session.clone());
         }
-        let mut waiting: Vec<Request> = self.requests.borrow().to_vec();
+        let mut waiting: Vec<Request> = waiting;
         waiting.retain(|r| i.askers.contains_key(&r.session) || i.near.knocks.contains_key(&r.session));
         let unasked = self.is_anyones();
         let mut straight_in = vec![];

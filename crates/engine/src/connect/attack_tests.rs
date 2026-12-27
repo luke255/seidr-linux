@@ -1,13 +1,16 @@
 //! What somebody near, or on the same server, might try with an app of their own. Each of these worked before protocol 7.
 
 use seidr_core::connect::Takes;
+use seidr_core::names;
 use seidr_core::queue::Context;
+use seidr_core::share::{Ask, ShareNote};
 use tokio::io::AsyncWriteExt;
 use tokio::net::{TcpListener, TcpStream};
 
 use super::away::Moved;
 use super::away_tests::{agree, current, from, key_of, queued, sounds, timed};
-use super::own_tests::server;
+use super::own_tests::{List, server};
+use super::share_tests::asking;
 use super::tests::Device;
 use super::*;
 use crate::testing::until;
@@ -119,4 +122,39 @@ async fn it_says_so_itself_when_somebodys_signed_in_there_meanwhile() {
     a.connect.come_back();
     until("it's over", || a.connect.plays_on().borrow().is_none()).await;
     assert_eq!((queued(&a), sounds(&a)), ("xyz".into(), false));
+}
+
+/// Anyone on the server can read what a visit's called.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_visit_that_two_people_come_as_is_nobodys() {
+    let (server, lists) = server().await;
+    let a = timed("a");
+    a.sign_in(&server.url(), "ann").await;
+    assert!(a.queue.start(&from("xyz"), Some(0), &Context::default(), Some(false)));
+    until("plays", || sounds(&a)).await;
+    let write = |id: &str, owner: &str, key: &str| {
+        let ask = Ask { key: Some(BASE64.encode(key)), ..asking(&a, "visit", vec![]) };
+        let comment = ShareNote::ask(ask).to_comment().expect("a comment");
+        let list = List { name: names::QUEUE.into(), comment, owner: owner.into(), public: true, ..List::default() };
+        lock(&lists).insert(id.into(), list);
+    };
+    let asked = || a.sharing.requests().borrow().iter().map(|r| r.user.clone()).collect::<Vec<_>>();
+    let key = || a.sharing.key_of("visit").map(|k| String::from_utf8(k).expect("text"));
+    write("q1", "bob", "bob's");
+    write("q2", "mallory", "mallory's");
+    a.listing.refresh().await.expect("a listing");
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    assert_eq!((asked(), key()), (vec![], None));
+    // The copy came later, as it would.
+    lock(&lists).remove("q2");
+    a.listing.refresh().await.expect("a listing");
+    until("bob asks", || asked() == ["bob"]).await;
+    write("q2", "mallory", "mallory's");
+    a.listing.refresh().await.expect("a listing");
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    assert_eq!((asked(), key().as_deref()), (vec!["bob".to_owned()], Some("bob's")));
+    a.sharing.answer("visit", true);
+    a.listing.refresh().await.expect("a listing");
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    assert_eq!(key().as_deref(), Some("bob's"));
 }
