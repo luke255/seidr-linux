@@ -4,6 +4,7 @@
 #
 # Tab-separated: feature, phrase that must be in README.md or "-", pictures in docs/screenshots (no extension) or "-",
 # notes or "-". Shown nowhere at all? Say why in the notes.
+# The website (docs/index.html in the Android repo) says nothing of Linux that isn't in README.md.
 # Reviewed for: none
 What's New and About	-	-	Every app has them: nothing to show off
 Privacy	The only places it talks to	-	-
@@ -34,4 +35,6 @@ Guest account	A guest account	-	-
 Wrapped!	Wrapped!, your year in music	wrapped	The test server's made-up year
 Share as picture	Share as picture	-	-
 GNOME's search	-	-	Goes in the README once it's been seen working in GNOME's own overview
-Client certificates, Report a problem	-	-	For the few who need them: Settings says enough
+Installing it	from Seiðr's own signed repository	-	-
+Client certificates	client certificate	-	-
+Report a problem	-	-	For the few who need it: Settings says enough
