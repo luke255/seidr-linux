@@ -13,7 +13,7 @@ use std::time::Duration;
 use seidr_core::connect::message::{
     Guest, OWN, Request, SEEK_NEXT, SEEK_NEXT_ITEM, SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM, SESSION,
 };
-use seidr_core::connect::{LineError, Message, Peer, RemoteOp, Secret as Password, State, json};
+use seidr_core::connect::{Message, Peer, RemoteOp, Secret as Password, State, json};
 use seidr_core::queue::remote::told_apart;
 use seidr_core::share::Member;
 use serde::{Deserialize, Serialize};
@@ -478,8 +478,9 @@ impl Connect {
         let mut line = match self.dial(peer, !resume, None, false).await {
             Ok(Some(line)) => line,
             Ok(None) => return Opened::No(None),
-            // Somebody's signed in there since, so it isn't playing this any more.
-            Err(Trouble::Line(LineError::SignedInOrOut)) if resume && peer.guest => return Opened::Over(String::new()),
+            // Somebody's signed in there since, so it isn't playing this any more. Only its own word for it will do, on a line
+            // that has shown its key: anything near could say the rest.
+            Err(Trouble::Refused) if resume => return Opened::Over(String::new()),
             Err(e) => {
                 log::info!("couldn't reach a device to play on: {e}");
                 return Opened::No(Some(self.why(peer, &e)));

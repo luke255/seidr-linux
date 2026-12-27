@@ -6,6 +6,8 @@
 //! line that's answered go by it. While it isn't known whose this computer is ([`Key::Unknown`]) nothing's advertised and
 //! callers wait: never as anybody's by mistake.
 
+#[cfg(test)]
+mod attack_tests;
 mod away;
 #[cfg(test)]
 mod away_tests;
