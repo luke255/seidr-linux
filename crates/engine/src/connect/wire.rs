@@ -28,6 +28,8 @@ pub enum Trouble {
     NotKnownYet,
     /// One of this account's, from before protocol 7.
     TooOld,
+    /// It isn't the device its advert said.
+    SomeoneElse,
     /// It isn't known by that key, and nobody's to be asked.
     KeyUnknown,
 }
@@ -44,6 +46,7 @@ impl fmt::Display for Trouble {
             Trouble::NobodyHere => f.write_str("nobody's signed in here"),
             Trouble::NotKnownYet => f.write_str("the server hasn't been asked for the account's secret yet"),
             Trouble::TooOld => f.write_str("its Seiðr is too old"),
+            Trouble::SomeoneElse => f.write_str("it isn't the device its advert said"),
             Trouble::KeyUnknown => f.write_str("it isn't known by that key"),
         }
     }

@@ -194,7 +194,7 @@ impl Connect {
                 mouth.say(&Message::Ended { reason }).await?;
                 return Err(LineError::SignedInOrOut.into());
             }
-            mouth.say(&Message::Hello(self.hello(false, false))).await?;
+            mouth.say(&Message::Hello(self.hello(false, false, with == With::Account).await)).await?;
             Ok((mouth, ear, hello))
         };
         let (mut mouth, mut ear, hello) = tokio::time::timeout(HANDSHAKE, greet).await.unwrap_or(Err(Trouble::Late))?;

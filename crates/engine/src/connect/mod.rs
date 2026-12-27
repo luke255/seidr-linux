@@ -37,6 +37,7 @@ use seidr_core::connect::{
     AccountKey, Handshake, Identity, LineError, Message, OwnKeys, Peer, Secret as Password, With, keys,
 };
 use seidr_core::server::{AccountId, Error, Login, Secret};
+use seidr_core::share::notes::key_bytes;
 use seidr_core::synced::secret::OwnSecret;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, oneshot, watch};
@@ -72,8 +73,6 @@ const PORT: &str = "connect_port";
 const DIAL: Duration = Duration::from_secs(3);
 /// Three of the other side's missed reports.
 const READ: Duration = Duration::from_secs(15);
-const LEARN_TRIES: u32 = 5;
-const LEARN_AGAIN: Duration = Duration::from_secs(2);
 /// For someone to compare a code.
 const CHECK: Duration = Duration::from_secs(120);
 /// For someone to allow a sign-in there (90 s), and their server to answer.
@@ -300,8 +299,6 @@ struct Dialled {
     mouth: Mouth,
     ear: Ear,
     hello: Hello,
-    /// Where it answered, if it's one of this account's: it has shown it knows its key.
-    own: Option<SocketAddr>,
 }
 
 pub(crate) struct Parts {
@@ -876,26 +873,17 @@ impl Connect {
         self.p.prefs.get(Store::Device, &Self::host_key_name(peer))
     }
 
-    /// Remembers the key of one of this account's own devices, which its handshake doesn't say. While it plays for this
-    /// one it has to be called as a stranger's ([`Connect::whereabouts`]), and then only its key tells it from another.
-    /// It's asked for `at` the address where it has just shown it knows the account, while `is_there`. One that's known
-    /// by another key stays so: for that, somebody compares a code.
-    async fn learn_key(&self, peer: &Peer, at: SocketAddr, is_there: impl Fn() -> bool) {
-        for _ in 0..LEARN_TRIES {
-            if self.known_key(peer).is_some() || !is_there() {
-                return;
-            }
-            let ask = async { shake(TcpStream::connect(at).await?, Handshake::dial_guest(fresh(), random())).await };
-            match tokio::time::timeout(READ, ask).await.unwrap_or(Err(Trouble::Late)) {
-                Ok((.., With::Guest { host_key, .. })) if is_there() && self.known_key(peer).is_none() => {
-                    return self.remember(peer, &host_key);
-                }
-                Ok(_) => {}
-                // It may still be putting away whoever used it.
-                Err(e) => log::info!("couldn't ask one of this person's devices for its key: {e}"),
-            }
-            tokio::time::sleep(self.p.pace.of(LEARN_AGAIN)).await;
+    /// What one that has shown it's this account's own said of itself. While it plays for this one it has to be called as a
+    /// stranger's ([`Connect::whereabouts`]), and then only its key tells it from another. It counts over a key known
+    /// before: the account vouches for it. False: it isn't `peer`, which is only what its advert said.
+    fn heard_from(&self, peer: &Peer, hello: &Hello) -> bool {
+        if hello.id != peer.id {
+            return false;
         }
+        if let Some(key) = hello.key.as_deref().and_then(key_bytes) {
+            self.remember(peer, &key);
+        }
+        true
     }
 
     fn remember(&self, peer: &Peer, host_key: &[u8]) {
@@ -920,7 +908,6 @@ impl Connect {
             return Err(Trouble::TooOld);
         }
         let stream = self.reach(peer).await?;
-        let own = if peer.guest { None } else { Some(stream.peer_addr()?) };
         let greet = async {
             let handshake = if peer.guest {
                 Handshake::dial_guest(fresh(), random())
@@ -935,13 +922,16 @@ impl Connect {
             if check && !ask {
                 return Err(Trouble::KeyUnknown);
             }
-            mouth.say(&Message::Hello(self.hello(check, visit))).await?;
+            mouth.say(&Message::Hello(self.hello(check, visit, guest.is_none()).await)).await?;
             let hello = match ear.next().await? {
                 Message::Hello(hello) => hello,
                 Message::Ended { .. } => return Err(Trouble::Refused),
                 _ => return Err(Trouble::Unexpected),
             };
-            Ok((Dialled { mouth, ear, hello, own }, guest, check))
+            if guest.is_none() && !self.heard_from(peer, &hello) {
+                return Err(Trouble::SomeoneElse);
+            }
+            Ok((Dialled { mouth, ear, hello }, guest, check))
         };
         let (mut line, guest, check) = tokio::time::timeout(READ, greet).await.unwrap_or(Err(Trouble::Late))?;
         let Some((host_key, code)) = guest else { return Ok(Some(line)) };
@@ -952,8 +942,10 @@ impl Connect {
         Ok(Some(line))
     }
 
-    fn hello(&self, verify: bool, visit: bool) -> Hello {
-        Hello { id: self.id.clone(), name: self.named(), version: PROTOCOL, verify, visit, key: None }
+    /// `own`: to one of this account's, which only they can hear.
+    async fn hello(&self, verify: bool, visit: bool, own: bool) -> Hello {
+        let key = if own { Some(self.public_key().await) } else { None };
+        Hello { id: self.id.clone(), name: self.named(), version: PROTOCOL, verify, visit, key }
     }
 
     /// Whether somebody here says the code matches.
