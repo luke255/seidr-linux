@@ -5127,3 +5127,10 @@ msgstr "{device}에서 {user}의 잠금을 해제할까요?"
 msgctxt "pair_lock_off"
 msgid "The lock for {user} is off on {device}."
 msgstr "{device}에서 {user}의 잠금을 해제했어요."
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "문제 신고"

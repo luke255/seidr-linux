@@ -5185,3 +5185,10 @@ msgstr "Зняти блокування {user} на пристрої {device}?"
 msgctxt "pair_lock_off"
 msgid "The lock for {user} is off on {device}."
 msgstr "Блокування {user} на пристрої {device} знято."
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "Повідомити про проблему"

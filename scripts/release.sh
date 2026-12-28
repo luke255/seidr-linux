@@ -6,7 +6,7 @@
 #     version is above every release so far, betas included (cargo xtask release-check);
 #   - docs/showcase.tsv has been reviewed for it;
 #   - scripts/check.sh passes, and so does a Flatpak build.
-# Then it makes the tag, here only. It never pushes or publishes: that step waits for decision #1, which says where to.
+# Then it makes the tag, here only. It never pushes or publishes: scripts/publish-flatpak.sh is next.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 die() { echo "release: $*" >&2; exit 1; }
@@ -29,4 +29,4 @@ scripts/check.sh || die "scripts/check.sh failed"
 flatpak-builder --force-clean --disable-rofiles-fuse build/release build-aux/eu.bradshaw.Seidr.yml || die "the Flatpak doesn't build"
 
 git tag --annotate "v$version" --cleanup=verbatim --message "Seiðr $version" --message "$notes"
-echo "release: v$version is tagged on this computer. Nothing was pushed or published."
+echo "release: v$version is tagged on this computer. Nothing was pushed or published. Next: scripts/publish-flatpak.sh"

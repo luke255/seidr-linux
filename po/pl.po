@@ -5185,3 +5185,10 @@ msgstr "Usunąć blokadę konta {user} na urządzeniu {device}?"
 msgctxt "pair_lock_off"
 msgid "The lock for {user} is off on {device}."
 msgstr "Blokada konta {user} na urządzeniu {device} została usunięta."
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "Zgłoś problem"

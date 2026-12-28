@@ -5185,3 +5185,10 @@ msgstr "Retirer le verrouillage de {user} sur {device} ?"
 msgctxt "pair_lock_off"
 msgid "The lock for {user} is off on {device}."
 msgstr "Le verrouillage de {user} est retiré sur {device}."
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "Signaler un problème"

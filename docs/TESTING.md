@@ -116,6 +116,23 @@ with Drive("a5-home") as d:                 # stops it at the end, whatever happ
     d.click("Play"); d.wait("Pause"); assert d.mpris()["PlaybackStatus"] == "Playing"
 ```
 
+## The Flatpak repository
+
+`scripts/publish-flatpak.sh --try URL` makes the whole thing for a web server of your own, from any commit. With a throwaway key, never the real one:
+
+```sh
+T=$(mktemp -d); mkdir -m 700 -p $T/keys/gnupg
+GNUPGHOME=$T/keys/gnupg gpg --batch --passphrase '' --quick-gen-key "Test <test@invalid>" rsa3072 sign never
+GNUPGHOME=$T/keys/gnupg gpg --list-keys --with-colons | awk -F: '/^fpr/{print $10; exit}' > $T/keys/fingerprint
+SEIDR_FLATPAK_KEYS=$T/keys SEIDR_FLATPAK_PAGES=$T/pages scripts/publish-flatpak.sh --try http://127.0.0.1:8643
+python3 -m http.server 8643 --bind 127.0.0.1 --directory $T/pages &
+flatpak install --user $T/pages/seidr.flatpakref
+$D start --app-id eu.bradshaw.Seidr -- flatpak run --no-documents-portal eu.bradshaw.Seidr      # only ever in a hidden session
+flatpak uninstall --user eu.bradshaw.Seidr; flatpak remote-delete --user seidr                  # at the end
+```
+
+Again with a higher version and the same folders publishes an update over it. If Luke has the real one installed, don't.
+
 ## The server
 
 | Who | What they're for |

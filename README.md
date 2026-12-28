@@ -8,8 +8,28 @@ sibling of [Seiðr for Android](https://github.com/luke255/seidr).
 *Seiðr* (Old Norse, a kind of sorcery) is said "SAY-ther": like "safer", with the *th* of "weather" in place of the *f*.
 ASCII spelling: Seidr.
 
-**It isn't released yet.** Everything planned for the first version is built and being tested: everything the Android app
-does that makes sense on a desktop. `docs/parity/` lists every feature and how far each has got.
+It does everything the Android app does that makes sense on a desktop. `docs/parity/` lists every feature and how far each
+has got.
+
+## Install
+
+It's a Flatpak, from Seiðr's own signed repository. Press **Install** on [seidr.bradshaw.eu](https://seidr.bradshaw.eu/) and
+open the file with your software app, or in a terminal, in the folder it's in:
+
+```sh
+flatpak install --user seidr.flatpakref
+```
+
+That adds the repository too, so updates come with your other Flatpaks', or with `flatpak update`. The GNOME parts it needs
+come from Flathub. There's no AppImage, .deb or .rpm, and it isn't on Flathub.
+
+**Requirements:** [Flatpak](https://flatpak.org/setup/), a 64-bit Intel or AMD computer (not ARM), and a Navidrome server. It's
+been tried on Bluefin (built on Fedora) with GNOME; other distributions with Flatpak should be fine, but are untested. So are
+other servers.
+
+**Betas** come before some releases. Use `seidr-beta.flatpakref` from the same address as the file above, when there is one. A
+beta installs beside the release, with the same music and settings, and only one of them opens from your apps:
+`flatpak make-current --user eu.bradshaw.Seidr beta` (or `stable`) says which.
 
 ## Features
 
@@ -18,20 +38,23 @@ The music and people in the pictures are made up.
 ### Your library
 
 - **Home, Library and Search**: your playlists, albums, artists and songs, what's new on your server, and what you play most.
-- **Edit playlists**, with or without a connection. Changes made offline are sent when you're back. Earlier versions, and
-  playlists you've deleted, are kept on your computer for 90 days.
-- **Smart playlists** fill themselves from rules you choose, and **folders** keep playlists tidy.
+- **Edit playlists**, with or without a connection. Changes made offline are sent when you're back, and changes made on
+  another device show up straight away. Earlier versions, and playlists you've deleted, are kept on your computer for 90 days.
+- **Smart playlists** fill themselves from rules you choose: groups that match all or any, with a sort and a limit. **Folders**
+  keep playlists tidy, inside other folders too, and one can combine its playlists' songs and play as one.
 - **Anthems, Hot and Rediscover**: your most played songs, the last three months' favourites, and old ones you haven't
   played for a while.
 - **Downloads** keep up with your server. Switch Download on for a playlist or album: new songs arrive, removed ones go, and
-  a dropped connection never deletes anything. They're your original files.
+  a dropped connection never deletes anything. They're your original files. On a connection that costs by the megabyte, other
+  songs can stream at a lower bitrate.
 
 <p align="center"><img src="docs/screenshots/album.webp" alt="An album page, in the colours of its cover" width="800"></p>
 
 ### Now Playing
 
 - **Colours from the cover**, so every album looks like itself.
-- **Lyrics that follow the song.** Click a line to jump to it, or nudge the timing if it's off. If your server has none, Seiðr
+- **Lyrics that follow the song**, with a countdown through instrumental breaks. Click a line to jump to it, or nudge the
+  timing if it's off, and every device remembers. If your server has none, Seiðr
   can look online, if you say so.
 - **A queue that makes sense.** Songs you add play before the rest of the album or playlist. Drag to reorder, and turn
   shuffle off to get the old order back.
@@ -50,7 +73,7 @@ The music and people in the pictures are made up.
 - **Any size of window**, from two panes side by side down to as narrow as a phone, or full screen (F11).
 - **Media keys and GNOME's media controls** work, and music can play on with the window closed.
 - **Keyboard shortcuts** for what you do most, listed under Ctrl+?.
-- **Light or dark** with your desktop, in its colour or one of 16 others, in 25 languages.
+- **Light or dark** with your desktop, in its colour or one of 16 others, in 26 languages.
 
 <p align="center"><img src="docs/screenshots/narrow.webp" alt="An album in a narrow window" width="300"></p>
 
@@ -65,7 +88,9 @@ The music and people in the pictures are made up.
 ### For the whole house
 
 - **Several accounts** on one computer, each with their own queue, downloads and settings, a picture, and a PIN if they like.
-- **Kids' accounts**: they see and play only what you've approved. **Clean mode** does the same for your own queue.
+  Accounts on the same server share downloads, so no file is kept twice.
+- **Kids' accounts**: they see and play only what you've approved. It fails safe: until a kid's device has your lists, nothing
+  plays. **Clean mode** does the same for your own queue.
 - **A guest account** for visitors, who can listen but not change anything.
 
 ### Your year, and sharing
@@ -73,6 +98,8 @@ The music and people in the pictures are made up.
 - **Wrapped!, your year in music**, every December: a story to watch, a playlist of the year's songs and a card to share. It's
   worked out from your own server's record of your plays, which Navidrome keeps from version 0.59.
 - **Share as picture**: any song, album or playlist as a picture, in its cover's colours, to copy or save.
+
+It can also show a **client certificate** to a server behind a proxy that asks for one.
 
 <p align="center"><img src="docs/screenshots/wrapped.webp" alt="A page of Wrapped!: the year's top artists" width="800"></p>
 

@@ -5128,3 +5128,10 @@ msgstr "要取消 {user} 在 {device} 上的锁定吗？"
 msgctxt "pair_lock_off"
 msgid "The lock for {user} is off on {device}."
 msgstr "已取消 {user} 在 {device} 上的锁定。"
+
+#. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
+#. Android's English: Report a problem
+#: linux
+msgctxt "log_report"
+msgid "Report an issue"
+msgstr "报告问题"

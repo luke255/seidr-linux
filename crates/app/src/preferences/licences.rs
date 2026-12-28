@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use seidr_core::licences::flowing;
+use seidr_core::{licences::flowing, links};
 use seidr_i18n::tr;
 
 use super::Preferences;
@@ -52,7 +52,8 @@ pub fn page(preferences: &Rc<Preferences>) -> adw::NavigationPage {
     };
     let own = list();
     let gpl: Rc<dyn Fn() -> String> = Rc::new(|| include_str!("../../../../LICENSE").to_owned());
-    own.append(&row("Seiðr", "GNU GPL 3.0", "Luke Bradshaw", gpl));
+    let source = links::REPO.trim_start_matches("https://");
+    own.append(&row("Seiðr", "GNU GPL 3.0", &format!("Luke Bradshaw · {source}"), gpl));
     let others = list();
     for (name, by) in RUNTIME {
         others.append(&row(name, "GNU LGPL 2.1", by, Rc::new(|| bundled(LGPL))));

@@ -3,7 +3,7 @@
 Settled (Luke, 24 December 2026):
 - Separate repo; Rust, GTK4/libadwaita, GStreamer.
 - #1: a public GitHub repo, and our own signed Flatpak repo on GitHub Pages, updated by each release. Betas are a second
-  branch with an install link of its own. No AppImage, and not on Flathub (Luke, 27 December 2026).
+  branch with an install link of its own (`scripts/publish-flatpak.sh`). No AppImage, and not on Flathub (Luke, 27 December 2026).
   **Nothing is created, pushed or published until Luke says it's ready.**
 - Connect's security changes come out in one release of all three apps, and old versions needn't work with them: no new questions for anybody.
   Somebody who's just signed in can't join over Bluetooth until both devices have been online once (Luke, 27 December 2026).

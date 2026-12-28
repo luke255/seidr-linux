@@ -19,11 +19,11 @@ SET-118	built	F1-skeleton	core changelog.rs: ChangelogTest ported; xtask writes 
 SET-118	checked	check-F1	Compared with ChangelogTest.kt. In a scratch copy, version 0.2.0 without notes: check.sh fails with "no '## 0.2.0' section"; a section without entries is refused as well. The installed Flatpak's AppStream has the changelog's text
 SET-138	built	F1-skeleton	f1/7-rtl.png and 8-rtl-whatsnew.png: header, menu, back button and bullets mirror, nothing overlaps. Forced by a throwaway patch, as no right-to-left locale is installed here
 SET-138	checked	check-F1	Unpatched layout under a real Arabic locale (compiled into a scratch folder, LOCPATH): window buttons, menu, back arrow, headings and bullets mirror, nothing overlaps, at 1000 and 360 px
-SET-146	blocked	C1-connect	The two apps still haven't been installed together. Done: own id, name, icon, devel style and data folder; its Connect id and name are its own folder's
+SET-146	built	publish	The release Flatpak from its .flatpakref and a development build open together in one hidden session: two windows, bus names, data folders and Connect ids. Both were called "laptop", so the development one now adds (development). Not Luke's installed Devel, which was in use: it was left alone
 SET-150	built	F1-skeleton	f1/9-ack.png: About > Acknowledgements names Feishin and pychromecast, none of their code used; README Credits says the same
 SET-150	checked	check-F1	Installed Flatpak, About > Acknowledgements, at 360 px: Feishin by jeffvli and pychromecast by Paulus Schoutsen, under 'Learned from, with none of their code used'. README's Credits names both and says the same
-SET-151	blocked	F1-skeleton	CI has never run: there's no remote (DECISIONS #1). Done: .github/workflows/check.yml, actions pinned by hash; scripts/hooks/pre-push stopped a failing test when run directly; scripts/check.sh includes tools/i18n/check.sh, not tried here with a translation missing
-SET-152	blocked	F1-skeleton	Publishing waits for DECISIONS #1, and scripts/release.sh refuses while it's open. Done, tried in a scratch copy: refuses a dirty tree, another branch, a version below a tagged beta, no entries, no date, list not reviewed; with all met it tags locally and never pushes
+SET-151	blocked	F1-skeleton	CI has never run: the repo isn't on GitHub yet, and the first push runs it. Done: .github/workflows/check.yml, actions pinned by hash; scripts/hooks/pre-push stopped a failing test when run directly; scripts/check.sh includes tools/i18n/check.sh, not tried here with a translation missing
+SET-152	built	publish	release.sh ends by naming scripts/publish-flatpak.sh, which builds only from the tag, signs commit and summary, and keeps pushing apart, after a yes. Publishing tried whole in a scratch copy with a throwaway key and a remote in a folder
 SET-145	built	D3-wrapped	two runs on fresh servers gave the same picture but for Navidrome's own mosaics; the normal build has none of it (cfg)
 SET-139	built	main	The Danish wording check-F1 sent back is corrected in all 7 strings; needs a fresh reader
 LIB-203	built	B7-settings	All 18, per person, Red when signed out; followed another device both ways in the drive
@@ -986,10 +986,10 @@ ACC-154	built	C3-listening	driver: the switch writes share_listening to Seidr: S
 SET-056	built	C3-listening	driver: the switch writes share_listening to Seidr: Settings; synced/tests.rs
 ACC-166	built	D3-wrapped	wrapped.2026 on nd.py once watched
 SET-107	built	C1-connect	decision 2: Run in background starts it at login with no window, listening; no widget. Login start not tried here
-SET-110	blocked	B7-settings	Waiting for our Flatpak repository to be published (DECISIONS #1)
-SET-119	blocked	B7-settings	Waiting for the public address. Done: Seiðr, GTK, libadwaita, GStreamer, projectM, presets, textures and all the crates with their own texts, made by build-aux/licences.py and checked against Cargo.lock
-SET-122	blocked	B7-settings	Waiting for the public address: website and issue link. Done: the About window, with troubleshooting details to copy
-SET-124	blocked	B7-settings	Waiting for the public address: Report an issue. Done and driven: Save wrote seidr-log.txt with the same text, cancelling nothing; Copy
+SET-110	built	publish	A beta is a branch of its own with its own link, seidr-beta.flatpakref (scripts/publish-flatpak.sh); README says how to have one and go back. Against a web server here: stable installed from its .flatpakref, updated, and refused with somebody else's signature; a beta published over it reached only those who opened its link, and make-current went back
+SET-119	built	publish	Seiðr's own row has github.com/luke255/seidr-linux beside its licence (core::links), seen in the hidden session. The rest was done and checked before
+SET-122	built	publish	About has Website and Report an Issue, from core::links; both seen in the hidden session
+SET-124	built	publish	Report an issue beside Save and Copy on the log's page, in 26 languages, opens the issues page with nothing of the log in the address; seen and pressed in the hidden session, which has no browser to show the page
 SET-126	built	C1-connect	logbook.rs: Playing for a guest too; the rest driven earlier
 SET-051	built	B5-smart	app history.rs, preferences/lists.rs; deleted here, copied back with its history: driven. Settings closes and it opens as a page
 SMT-001	built	B5-smart	library/pictures.rs Pictures.native, kept per login; tests/navidrome.rs. A server that isn't Navidrome: untried on screen

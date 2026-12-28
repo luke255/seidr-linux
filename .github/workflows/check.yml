@@ -1,5 +1,5 @@
-# scripts/check.sh (the same as the pre-push hook) and both Flatpaks, on every push. Never run yet: the repo has no
-# remote. Actions are pinned to commit SHAs, which Dependabot keeps current. Signing keys never come here.
+# scripts/check.sh (the same as the pre-push hook) and both Flatpaks, on every push. Actions are pinned to
+# commit SHAs, which Dependabot keeps current. Signing keys never come here.
 name: Check
 
 on:

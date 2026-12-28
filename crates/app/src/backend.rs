@@ -53,6 +53,11 @@ pub fn start(app: &adw::Application) {
     match &started {
         Ok(engine) => {
             watch_network(engine);
+            // Beside the real one on the same computer, or its lists would have two with one name.
+            if config::DEVEL {
+                let name = format!("{} (development)", *engine.connect.name().borrow());
+                engine.connect.set_name(&name);
+            }
             let (told, app) = (engine.told_to_stop(), app.downgrade());
             glib::spawn_future_local(async move {
                 told.await;

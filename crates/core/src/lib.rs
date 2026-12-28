@@ -19,6 +19,7 @@ pub mod format;
 pub mod history;
 pub mod kids;
 pub mod licences;
+pub mod links;
 pub mod listening;
 pub mod listing;
 pub mod load;
