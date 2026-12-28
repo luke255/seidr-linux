@@ -6,6 +6,7 @@ released.
 
 ## 0.1.2
 
+<!-- released: 2026-12-28 -->
 - Home has a Featured section at the top, for what's worth a look now. Right-click anything in it to hide it.
 - Seasonal playlists: choose Seasonal in a playlist's menu and say which days of the year it's for (25 November to
   25 December, say). It's in Featured then, every year, for everyone you share it with. Hide it and it's back next time.
@@ -14,8 +15,9 @@ released.
   and Seiðr says which day it ends.
 - Every year's Wrapped! is now in a folder called Wrapped with your other playlists, instead of a row at the bottom of Home.
   This season's is in Featured until the end of January.
-- An icon in the menu bar. Its menu has the song with its cover and how far it's got, play, skip and love. Your desktop has to support it: GNOME needs an
-  extension, such as AppIndicator. Switch it off in Settings → Playback and downloads, with Advanced settings on.
+- An icon in the menu bar. Its menu has the song with its cover and how far it's got, play, skip and love. Your desktop
+  has to support it: GNOME needs an extension, such as AppIndicator. Switch it off in Settings → Playback and downloads,
+  with Advanced settings on.
 - Add to playlist goes through your folders: press one to open it there and then. Searching still looks through them all.
 - "The" no longer counts when sorting by name, so The Beatles are under B. Your server's own list of words to ignore is
   used, which on Navidrome has "A", "Los" and "Les" in it too. Albums, artists and songs also skip any punctuation they start
