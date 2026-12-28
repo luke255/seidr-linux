@@ -13,12 +13,14 @@ has got.
 
 ## Install
 
-It's a Flatpak, from Seiðr's own signed repository. Press **Install** on [seidr.bradshaw.eu](https://seidr.bradshaw.eu/) and
-open the file with your software app, or in a terminal, in the folder it's in:
+It's a Flatpak, from Seiðr's own signed repository. In a terminal, saying yes to what it asks:
 
 ```sh
-flatpak install --user seidr.flatpakref
+flatpak install --user https://flatpak.seidr.bradshaw.eu/seidr.flatpakref
 ```
+
+Or press **Install** on [seidr.bradshaw.eu](https://seidr.bradshaw.eu/) and open the file with your software app. Bazaar says
+"Could not find app", as it only opens these files for repositories you already have: use the command there.
 
 That adds the repository too, so updates come with your other Flatpaks', or with `flatpak update`. The GNOME parts it needs
 come from Flathub. There's no AppImage, .deb or .rpm, and it isn't on Flathub.
