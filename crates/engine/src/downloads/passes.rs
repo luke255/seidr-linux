@@ -231,7 +231,11 @@ impl Downloads {
         let sources = store.sources().unwrap_or_default().iter().filter(|s| s.enabled).count();
         let mut cut = self.cut.subscribe();
         // One question, rather than a time limit for each playlist.
-        if let Err(e) = client.strict.ping().await {
+        let there = tokio::select! {
+            r = client.strict.ping() => r,
+            _ = cut.changed() => return Done::Cut,
+        };
+        if let Err(e) = there {
             log::info!("nobody to sync with: {e}");
             return Done::Unreached(sources);
         }

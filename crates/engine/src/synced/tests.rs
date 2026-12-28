@@ -545,20 +545,18 @@ async fn only_the_servers_own_answer_says_there_is_no_secret() {
     let there = world.there.clone();
     let fails = |what: &'static str, how: fn() -> Answer| {
         let there = there.clone();
-        world.server.answer(move |a| {
-            if a.what() != what {
-                return answer(a, &there);
-            }
-            // Nor is it seen in all the lists, the next time those are asked for.
-            if what == "getPlaylist" {
-                lock(&there).lists.clear();
-            }
-            how()
+        world.server.answer(move |a| match a.what() {
+            asked if asked == what => how(),
+            // Nor is it seen in all the lists, whoever asks for those.
+            "getPlaylists" if what == "getPlaylist" => Answer::ok(r#""playlists":{}"#),
+            _ => answer(a, &there),
         });
     };
     fails("createPlaylist", || Answer::status(503));
     let desk = Device::new(&world).await;
     let now = || desk.e.synced.secret(desk.id(), false);
+    // It syncs by itself as well. Half-way through, one could write the list as the server was, and read it as it is.
+    let between = async || desk.e.synced.turn(desk.id()).await.expect("still in");
     type Way = (&'static str, fn() -> Answer);
     let ways: [Way; 6] = [
         ("getPlaylists", || Answer::status(503)),
@@ -570,16 +568,20 @@ async fn only_the_servers_own_answer_says_there_is_no_secret() {
         ("getPlaylist", || Answer::refused(70, "Not there")),
     ];
     for (what, how) in ways {
+        let turn = between().await;
         fails(what, how);
         lock(&world.there).lists.clear();
+        drop(turn);
         desk.sync().await;
         assert_eq!(now(), OwnSecret::Unknown, "{what}");
     }
     // Something went wrong, which may pass; the same ten minutes later is an answer.
+    let turn = between().await;
     fails("createPlaylist", || Answer::refused(0, "database is locked"));
+    lock(&world.there).lists.clear();
+    drop(turn);
     let vague = own_by_id(VAGUE, desk.id());
     let again = async || {
-        lock(&world.there).lists.clear();
         desk.sync().await;
         now()
     };
@@ -589,8 +591,10 @@ async fn only_the_servers_own_answer_says_there_is_no_secret() {
     assert_eq!(again().await, OwnSecret::None);
     desk.e.prefs.set_quietly(Store::Device, &own_by_id(CANT, desk.id()), None);
     // It won't have the list: asked again each time, as it may have been full.
+    let turn = between().await;
     fails("createPlaylist", || Answer::refused(50, "no"));
     lock(&world.there).lists.clear();
+    drop(turn);
     desk.sync().await;
     assert_eq!(now(), OwnSecret::None);
     // It has it, and loses what's in it: not made again and again.
@@ -607,6 +611,29 @@ async fn only_the_servers_own_answer_says_there_is_no_secret() {
     world.say(List::Settings, &written(secret::make(&Set::new(), &[3; 32], 5)));
     desk.sync().await;
     assert!(matches!(now(), OwnSecret::Kept(_)));
+}
+
+/// Nor for what was being asked as them: their settings, or whether their picture's another.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_sign_out_waits_for_no_server() {
+    for what in ["settings", "picture"] {
+        let world = World::new().await;
+        let desk = Device::new(&world).await;
+        world.server.answer(|_| Answer::hang());
+        let asked = world.server.count("getPlaylists");
+        let (synced, avatars, who) = (desk.e.synced.clone(), desk.e.avatars.clone(), desk.who.clone());
+        tokio::spawn(async move {
+            match what {
+                "settings" => synced.sync(&who).await,
+                _ => avatars.refresh(&who).await,
+            }
+        });
+        until("it's waiting", || world.server.count("getPlaylists") > asked).await;
+        let out = desk.e.accounts.sign_out(desk.id());
+        // Before it gives the server up.
+        tokio::time::timeout(Duration::from_secs(6), out).await.expect(what);
+        assert!(desk.get("theme").is_none());
+    }
 }
 
 /// Each device's in the list of whoever's signed in on it, for as long as they are.

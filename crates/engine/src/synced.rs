@@ -68,6 +68,8 @@ const STAR: &str = "star.";
 /// Then a year.
 const WRAPPED: &str = "wrapped.";
 
+/// How long signing out waits for the server to have what they chose last.
+const LAST: Duration = Duration::from_secs(2);
 /// Someone trying out colours has finished.
 const SETTLE: Duration = Duration::from_millis(1500);
 /// For their devices on the same Wi-Fi.
@@ -258,6 +260,15 @@ impl Synced {
         accounts.account(id).map(|_| turn)
     }
 
+    /// Once `id` has signed out. Signing out waits for whatever has its [`Turn`], and a server that doesn't answer isn't to
+    /// keep them: what's asked as them ends then, if need be.
+    pub(crate) async fn gone(&self, id: &AccountId) {
+        let now = self.accounts.get().and_then(Weak::upgrade).map(|a| a.watch());
+        if let Some(mut now) = now {
+            _ = now.wait_for(|n| n.account(id).is_none()).await;
+        }
+    }
+
     /// Follows what's chosen here: tells the devices nearby soon, and the server once it's settled.
     async fn send(self: Arc<Self>) {
         let (mut prefs, mut plays, mut touched) =
@@ -412,8 +423,17 @@ impl Synced {
     pub async fn sync(&self, who: &Who) {
         let Some(id) = who.id().filter(|_| !who.login.guest) else { return };
         let Some(_turn) = self.turn(id).await else { return };
-        if let Err(e) = self.exchange(&self.p.clients.of(who), id).await {
-            log::info!("settings not synced: {e}");
+        let client = self.p.clients.of(who);
+        let late = async {
+            self.gone(id).await;
+            // What they chose last may be on its way.
+            tokio::time::sleep(LAST).await;
+        };
+        tokio::select! {
+            done = self.exchange(&client, id) => if let Err(e) = done {
+                log::info!("settings not synced: {e}");
+            },
+            () = late => log::info!("settings not synced: they've signed out"),
         }
     }
 
