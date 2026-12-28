@@ -6,13 +6,17 @@ use std::pin::Pin;
 
 use gtk::{gdk, glib, graphene, prelude::*, subclass::prelude::*};
 
+use seidr_core::wrapped::{FOLDER, year::NONE};
+
 use super::{paint, text::Type};
 
 const NAME: &str = "wrapped-year:";
 
-/// What stands for the server's picture of the user's own Wrapped!s, as they're drawn here. None: any other playlist.
+/// What stands for the server's picture of the user's own Wrapped!s, as they're drawn here, and of the folder they're in.
+/// None: any other playlist.
 pub fn id(playlist: &str) -> Option<String> {
-    super::year_of(playlist).map(|year| format!("{NAME}{year}"))
+    let year = if playlist == FOLDER { Some(NONE) } else { super::year_of(playlist) };
+    year.map(|year| format!("{NAME}{year}"))
 }
 
 pub fn year(id: &str) -> Option<i32> {

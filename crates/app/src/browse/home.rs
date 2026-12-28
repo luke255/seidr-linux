@@ -17,12 +17,12 @@ use seidr_core::{
     },
     sort::{ArtistSort, Listed, PlaylistSort, artist_plays},
     star::Starrable,
-    wrapped::Wrapped,
+    wrapped::{folder, last_played},
 };
 use seidr_i18n::tr;
 
 use super::{
-    Going, a_to_z, collection, follow,
+    Going, a_to_z, collection, featured, follow,
     line::{self, Line},
     pictures::Size,
 };
@@ -33,7 +33,6 @@ use crate::{
     state::Kind,
     widgets::{item::Item, offline, shelf},
     window::Window,
-    wrapped,
 };
 
 /// How many a row shows; See all has the rest.
@@ -47,14 +46,14 @@ struct Home {
     rows: Rows,
     /// Says that nothing's been approved, over whatever there is.
     nothing: gtk::Label,
-    /// To a year they haven't opened yet, and which.
-    invitation: adw::Bin,
-    invited: RefCell<Option<Wrapped>>,
+    /// Whether they look after the server, once it's said.
+    admin: Cell<bool>,
     going: Going,
     shown: RefCell<Shown>,
 }
 
 struct Rows {
+    featured: Rc<featured::Row>,
     /// Empty while nobody else is.
     listening: gtk::Box,
     playlists: gio::ListStore,
@@ -63,7 +62,6 @@ struct Rows {
     new: gio::ListStore,
     albums: gio::ListStore,
     artists: gio::ListStore,
-    years: gio::ListStore,
 }
 
 /// What came last of each: one that fails keeps it.
@@ -91,8 +89,8 @@ pub fn home(window: &Window) -> Page {
         .css_classes(["dimmed"])
         .build();
     body.append(&nothing);
-    let invitation = adw::Bin::builder().visible(false).build();
-    body.append(&invitation);
+    let featured = featured::Row::new(window);
+    body.append(&featured.widget);
     let row = |title: &str, see_all: Option<&str>| {
         let store = gio::ListStore::new::<Item>();
         body.append(&shelf::new(title, &store, see_all, None));
@@ -109,6 +107,7 @@ pub fn home(window: &Window) -> Page {
     });
     body.append(&listening);
     let rows = Rows {
+        featured,
         playlists,
         listening,
         starred: row(tr!(home_starred), None),
@@ -116,7 +115,6 @@ pub fn home(window: &Window) -> Page {
         new: row(tr!(home_new), Some("win.library::albums:added")),
         albums: row(tr!(library_tab_albums), Some("win.library::albums:plays")),
         artists: row(tr!(library_tab_artists), Some("win.library::artists:plays")),
-        years: row(tr!(wrapped_past), None),
     };
     page.set_body(&body);
 
@@ -125,8 +123,7 @@ pub fn home(window: &Window) -> Page {
         window: window.downgrade(),
         rows,
         nothing,
-        invitation,
-        invited: RefCell::default(),
+        admin: Cell::default(),
         going: Going::default(),
         shown: RefCell::default(),
     });
@@ -147,7 +144,7 @@ pub fn home(window: &Window) -> Page {
         again(Home::playlists),
         again(Home::playlists),
         again(Home::starred),
-        again(Home::years),
+        again(Home::playlists),
         again(Home::playlists),
     );
     let going = &this.going;
@@ -158,8 +155,20 @@ pub fn home(window: &Window) -> Page {
     going.keep(follow(library.stars(), move |_| e()));
     going.keep(follow(library.wrapped(), move |_| f()));
     going.keep(follow(library.folders(), move |_| g()));
-    let h = again(Home::invite);
+    let (h, i) = (again(Home::featured), again(Home::featured));
     going.keep(follow(engine.synced.news(), move |_| h()));
+    going.keep(follow(library.features(), move |_| i()));
+    if featured::asks_admin(window) {
+        let (kids, weak) = (engine.kids.clone(), Rc::downgrade(&this));
+        let asked = engine.spawn(async move { kids.is_admin().await });
+        going.keep(super::go(async move {
+            let admin = asked.await == Some(true);
+            if let Some(this) = weak.upgrade().filter(|_| admin) {
+                this.admin.set(true);
+                this.featured();
+            }
+        }));
+    }
     collection::keep_fresh(&page, &this, |this| &this.going, Which::Home, None, load);
     page
 }
@@ -257,7 +266,7 @@ impl Home {
     fn look(&self, failed: Option<&Error>) {
         let Some(page) = self.page.upgrade() else { return };
         let r = &self.rows;
-        let any = [&r.playlists, &r.starred, &r.shared, &r.new, &r.albums, &r.artists, &r.years]
+        let any = [&r.featured.store, &r.playlists, &r.starred, &r.shared, &r.new, &r.albums, &r.artists]
             .iter()
             .any(|row| row.n_items() > 0)
             || std::iter::successors(r.listening.first_child(), |row| row.next_sibling()).any(|row| row.is_visible());
@@ -304,8 +313,11 @@ impl Home {
         let (others, own): (Vec<_>, Vec<_>) = top.partition(|p| library.is_others(p));
         // The guest account has none of its own, so theirs are everybody else's.
         let guest = self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Guest);
-        let (first, second) = if guest { (others, vec![]) } else { (own, others) };
-        let (stock, played) = (line::built_in(library, guest), folders.last_played(&engine.plays.watch().borrow()));
+        let (mut first, second) = if guest { (others, vec![]) } else { (own, others) };
+        let wrapped = library.wrapped().borrow().clone();
+        first.extend(folder(&wrapped).filter(|_| !guest));
+        let played = last_played(folders.last_played(&engine.plays.watch().borrow()), &wrapped);
+        let stock = line::built_in(library, guest);
         let loved = library.loved().borrow().newest.clone();
         let built: Vec<_> = stock.keys().copied().collect();
         let lines = |playlists: &[_], built: &[_]| -> Vec<Line> {
@@ -318,6 +330,7 @@ impl Home {
         };
         line::refresh(&self.rows.playlists, &lines(&first, &built), Size::Card);
         line::refresh(&self.rows.shared, &lines(&second, &[]), Size::Card);
+        self.featured();
         self.starred();
     }
 
@@ -342,28 +355,11 @@ impl Home {
         self.look(None);
     }
 
-    /// Over the rows, until it's been opened here or on another of their devices.
-    fn invite(&self) {
-        let (Ok(engine), Some(window)) = (backend::engine(), self.window.upgrade()) else { return };
-        let all = engine.library.wrapped().borrow().clone();
-        let new = all.first().filter(|w| wrapped::is_new(&window, w)).cloned();
-        let same = |a: &Wrapped, b: &Wrapped| (a.year, &a.playlist.id) == (b.year, &b.playlist.id);
-        let before = self.invited.replace(new.clone());
-        if before.is_some() == new.is_some() && before.zip(new.clone()).is_none_or(|(a, b)| same(&a, &b)) {
-            return;
+    /// This season's Wrapped!, what's featured and what's in season.
+    fn featured(&self) {
+        if let Some(window) = self.window.upgrade() {
+            self.rows.featured.show(featured::now(&window, self.admin.get()));
         }
-        self.invitation.set_visible(new.is_some());
-        adw::prelude::BinExt::set_child(
-            &self.invitation,
-            new.map(|w| wrapped::banner::banner(w.year.into(), &w.playlist.name, &w.playlist.id)).as_ref(),
-        );
-    }
-
-    fn years(&self) {
-        self.invite();
-        let Ok(engine) = backend::engine() else { return };
-        let (years, folders) = (engine.library.past_years(), engine.library.folders().borrow().clone());
-        let lines: Vec<Line> = years.iter().map(|w| line::playlist(&w.playlist, false, &folders)).collect();
-        line::refresh(&self.rows.years, &lines, Size::Card);
+        self.look(None);
     }
 }

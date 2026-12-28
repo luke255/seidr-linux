@@ -6,7 +6,7 @@ pub mod backdrop;
 pub mod banner;
 pub mod card;
 pub mod cover;
-mod dates;
+pub mod dates;
 mod moving;
 mod pages;
 pub mod paint;
@@ -40,7 +40,7 @@ pub fn is_new(window: &Window, w: &Wrapped) -> bool {
     !guest && w.stats.finished && is_current(w.year, today) && !seen()
 }
 
-/// Asked now and then while Seiðr is open: at the turn of a month one may leave the playlists for Past years.
+/// Asked now and then while Seiðr is open: a season may begin or end, and what's featured go.
 pub fn look_at_the_date() {
     let today = std::cell::Cell::new(jiff::ZonedDateTime::now().date());
     gtk::glib::timeout_add_seconds_local(60, move || {

@@ -390,7 +390,9 @@ impl View {
 
     fn look_picture(self: &Rc<Self>) {
         let pictures = self.engine.library.pictures().borrow().clone();
-        let playlists = self.engine.library.playlists().borrow().clone().unwrap_or_default();
+        let library = &self.engine.library;
+        let mut playlists = library.playlists().borrow().as_deref().cloned().unwrap_or_default();
+        playlists.extend(library.wrapped().borrow().iter().map(|w| w.playlist.clone()));
         let (kid, shown) = (self.engine.kids.current(), self.shown.borrow().clone());
         // A guest's playlists aren't this login's, whatever they're called.
         let asks = pictures.taken && self.engine.in_use().borrow().visitor.is_none();

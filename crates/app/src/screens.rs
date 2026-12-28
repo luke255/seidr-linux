@@ -51,6 +51,7 @@ pub fn page(window: &Window, route: &Route) -> Page {
         Route::SmartRules(id) => smart::rules(window, id),
         Route::NewSmart(name) => smart::new(window, name),
         Route::PlaylistHistory(id) => history::versions(window, id),
+        Route::Wrapped => browse::wrapped_folder(window),
         Route::DeletedPlaylists => history::deleted(window),
         _ => not_built(window, ""),
     }

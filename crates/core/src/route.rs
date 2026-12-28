@@ -41,6 +41,8 @@ pub enum Route {
     NewSmart(String),
     DeletedPlaylists,
     Downloads,
+    /// The folder with every Wrapped! of theirs.
+    Wrapped,
 }
 
 impl Route {
@@ -51,6 +53,7 @@ impl Route {
         Some(match kind {
             "new-smart" => Self::NewSmart(id),
             "downloads" if id.is_empty() => Self::Downloads,
+            "wrapped" if id.is_empty() => Self::Wrapped,
             "deleted" if id.is_empty() => Self::DeletedPlaylists,
             _ if id.is_empty() => return None,
             "album" => Self::Album(id),
@@ -76,6 +79,7 @@ impl fmt::Display for Route {
             Self::NewSmart(name) => write!(f, "new-smart:{name}"),
             Self::DeletedPlaylists => f.write_str("deleted"),
             Self::Downloads => f.write_str("downloads"),
+            Self::Wrapped => f.write_str("wrapped"),
         }
     }
 }
@@ -97,6 +101,7 @@ mod tests {
             "new-smart:Rock: live",
             "deleted",
             "downloads",
+            "wrapped",
         ] {
             assert_eq!(Route::parse(text).map(|r| r.to_string()).as_deref(), Some(text));
         }

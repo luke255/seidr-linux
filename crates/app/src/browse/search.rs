@@ -419,10 +419,13 @@ impl Search {
             // Dropped with this when more is typed, so an older answer never lands.
             let asked = engine.spawn(async move { library.search(&q).await });
             let playlists = engine.library.playlists().borrow().clone().unwrap_or_default();
+            let wrapped = engine.library.wrapped().borrow().clone();
             drop(engine);
             let got = asked.await;
             if let Some(this) = weak.upgrade() {
-                let playlists = playlists.iter().filter(|p| find::matches(&p.name, &query)).cloned().collect();
+                // Every year's Wrapped! too, though they're in a folder of their own.
+                let all = playlists.iter().chain(wrapped.iter().map(|w| &w.playlist));
+                let playlists = all.filter(|p| find::matches(&p.name, &query)).cloned().collect();
                 this.got(query, playlists, got);
             }
         })));

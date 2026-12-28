@@ -929,10 +929,29 @@ msgstr ""
 #, python-brace-format
 msgctxt "pair_lock_off"
 msgid "The lock for {user} is off on {device}."
+msgstr ""
 
 #. Button beside Save and Copy on the log's page: opens the web page where problems are reported.
 #. Android's English: Report a problem
 #: linux
 msgctxt "log_report"
 msgid "Report an issue"
+msgstr ""
+
+#. The switch for Seiðr's icon in the desktop's menu bar (system tray).
+#: linux
+msgctxt "settings_tray"
+msgid "Icon in the menu bar"
+msgstr ""
+
+#. Under settings_tray.
+#: linux
+msgctxt "settings_tray_hint"
+msgid "Shows the song, with play and skip. Your desktop has to support it: GNOME needs an extension."
+msgstr ""
+
+#. In the menu of the icon in the menu bar: opens Seiðr's window.
+#: linux
+msgctxt "tray_open"
+msgid "Open Seiðr"
 msgstr ""

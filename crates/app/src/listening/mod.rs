@@ -79,9 +79,7 @@ fn line(listeners: &[Listener]) -> String {
 
 /// The playlist they're playing from, if whoever's here can see it.
 fn playlist(of: &Listener) -> Option<Playlist> {
-    let id = of.playlist_id.as_deref()?;
-    let all = backend::engine().ok()?.library.playlists().borrow().clone()?;
-    all.iter().find(|p| p.id == id).cloned()
+    backend::engine().ok()?.library.listed(of.playlist_id.as_deref()?)
 }
 
 /// What a card opens: that playlist, else the song's album. None: only the details are left.

@@ -1,10 +1,11 @@
-//! Seiðr from outside its window: the desktop's media controls (MPRIS), the search in Activities, `--play`, and
-//! carrying on with the window closed.
+//! Seiðr from outside its window: the desktop's media controls (MPRIS), the icon in the menu bar, the search in Activities,
+//! `--play`, and carrying on with the window closed.
 
 mod background;
 mod by_name;
 mod mpris;
 mod search;
+mod tray;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -24,6 +25,7 @@ pub use background::{
 };
 pub use by_name::handle as handle_options;
 pub use search::export as export_search;
+pub use tray::wanted as shows_icon;
 
 use crate::{backend, browse::songs, downloads, window::Window};
 
@@ -45,6 +47,9 @@ struct Outside {
 pub fn start(app: &adw::Application) {
     let Ok(engine) = backend::engine() else { return };
     let controls = mpris::start(app, &engine);
+    if let Some(controls) = &controls {
+        tray::start(app, &engine, controls);
+    }
     OUTSIDE.with(|o| o.controls.replace(controls));
     background::start(app, &engine);
     by_name::start(app);
@@ -78,7 +83,14 @@ pub fn start(app: &adw::Application) {
 }
 
 pub fn stop() {
+    tray::stop();
     OUTSIDE.with(|o| o.controls.take());
+}
+
+/// The icon in the menu bar, on this computer.
+pub fn show_icon(app: &adw::Application, engine: &Engine, on: bool) {
+    let controls = OUTSIDE.with(|o| o.controls.borrow().clone());
+    tray::set_wanted(app, engine, controls.as_ref(), on);
 }
 
 /// What the desktop's told may have changed.

@@ -19,6 +19,8 @@ use crate::palette::colour::{first_max, max_chroma};
 
 /// A cover is drawn on a square this big, then scaled.
 pub const SIDE: f64 = 600.0;
+/// Which year's look the folder with all of them has: one before there was any music to count, and drawn without its number.
+pub const NONE: i32 = 1895;
 /// The one colour that's the same every year, for words.
 pub const CREAM: Argb = Argb(0xFFF8_F1E1);
 

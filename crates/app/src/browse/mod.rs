@@ -4,10 +4,12 @@ pub mod a_to_z;
 mod album;
 mod artist;
 mod collection;
+pub mod featured;
 mod full_art;
 mod home;
 mod library;
 pub mod line;
+mod news;
 mod orders;
 pub mod pictures;
 pub mod play;
@@ -15,6 +17,7 @@ mod playlist;
 mod search;
 pub mod songs;
 mod star;
+mod wrapped_folder;
 
 use std::cell::RefCell;
 
@@ -28,6 +31,7 @@ pub use library::library;
 pub use orders::usual_order_row;
 pub use playlist::{playlist, stock};
 pub use search::search;
+pub use wrapped_folder::wrapped_folder;
 
 /// Something under way on this thread, for as long as it's kept.
 pub struct Held(glib::JoinHandle<()>);

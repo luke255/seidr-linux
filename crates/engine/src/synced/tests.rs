@@ -749,3 +749,58 @@ fn vectors_settings_names() {
         }
     }
 }
+
+/// Seasons, weeks and what's hidden, the same names as Android has.
+#[tokio::test(flavor = "multi_thread")]
+async fn what_is_featured_goes_to_the_other_devices() {
+    let world = World::new().await;
+    let (phone, desk) = (Device::new(&world).await, Device::new(&world).await);
+    phone.e.synced.set_season("p1", seidr_core::featured::Season::parse("11-25/12-25"));
+    phone.e.synced.feature("p1", true);
+    phone.e.synced.hide(&["news:linux".into()], true);
+    until("it's sent", || world.word(List::Settings, "hide.news:linux").as_deref() == Some("true")).await;
+    until("for all to see", || world.word(List::Profile, "season.p1").as_deref() == Some("11-25/12-25")).await;
+    let week = world.word(List::Profile, "featured.p1").and_then(|w| w.parse::<i64>().ok()).expect("a time");
+    assert!((week - now_ms() - seidr_core::featured::WEEK_MS).abs() < 60_000);
+    assert!(!world.set(List::Settings).keys().any(|n| n.starts_with("season.")), "only in the one list");
+
+    let mut p = Playlist { id: "p1".into(), owner: Some("Ann".into()), public: true, ..Playlist::default() };
+    desk.hear().await;
+    until("the desk has it", || {
+        let features = desk.e.library.features().borrow().clone();
+        features.said.until(&p, now_ms()) == Some(week) && features.hidden.contains("news:linux")
+    })
+    .await;
+
+    // Back after being deleted, and no longer hidden.
+    desk.e.synced.restored("p1", "p9");
+    desk.e.synced.hide(&["news:linux".into()], false);
+    p.id = "p9".into();
+    assert!(desk.e.library.features().borrow().said.season(&p).is_some(), "at once");
+    until("sent", || world.word(List::Profile, "season.p9").is_some()).await;
+    until("taken back", || world.set(List::Settings).get("hide.news:linux").is_some_and(|s| s.value.is_null())).await;
+    assert!(world.set(List::Profile)["season.p1"].value.is_null());
+}
+
+/// A version that didn't use them kept them all the same: they're theirs, not something taken back here.
+#[tokio::test(flavor = "multi_thread")]
+async fn what_an_older_version_kept_unused_isnt_taken_back() {
+    let world = World::new().await;
+    world.say(List::Profile, &comment(&[("season.p1", json!("11-25/12-25"), 5)]));
+    world.say(List::Settings, &comment(&[("hide.wrapped:2026", json!(true), 5)]));
+    let desk = Device::new(&world).await;
+    // As that version left it.
+    desk.e.prefs.set_quietly(Store::Portable, &desk.key(FEATURED), None);
+    desk.sync().await;
+    desk.hear().await;
+    let is_there = || {
+        world.word(List::Profile, "season.p1").is_some() && world.word(List::Settings, "hide.wrapped:2026").is_some()
+    };
+    assert!(is_there());
+    assert!(desk.e.library.features().borrow().hidden.contains("wrapped:2026"));
+    // The first thing it does is a change of its own.
+    desk.e.prefs.set_quietly(Store::Portable, &desk.key(FEATURED), None);
+    desk.e.synced.set_season("p2", seidr_core::featured::Season::parse("01-01/02-01"));
+    until("sent", || world.word(List::Profile, "season.p2").is_some()).await;
+    assert!(is_there());
+}

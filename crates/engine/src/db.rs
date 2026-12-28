@@ -126,6 +126,8 @@ pub struct Prefs {
     touched: watch::Sender<u32>,
 }
 
+const FIRST: &str = "first_version";
+
 /// The name of a setting that's `who`'s own. A visitor's and a login being tried are never anybody's here.
 pub fn own(name: &str, who: &Who) -> String {
     match who.id() {
@@ -239,6 +241,20 @@ impl Prefs {
         })
     }
 
+    /// Before anything else is kept here: the first run of `version` leaves which it was, unless there was one before that.
+    pub(crate) fn note_first_version(&self, version: &str) {
+        if self.get(Store::Device, FIRST).is_none() {
+            let any =
+                self.db.with(|c| c.query_row("SELECT EXISTS (SELECT 1 FROM pref)", [], |r| r.get(0))).unwrap_or(true);
+            self.set(Store::Device, FIRST, Some(if any { "" } else { version }));
+        }
+    }
+
+    /// The version first run on this computer; empty for one from before that was noted.
+    pub fn first_version(&self) -> String {
+        self.get(Store::Device, FIRST).unwrap_or_default()
+    }
+
     /// The salt for covers' addresses: made once, so they never change.
     pub(crate) fn cover_salt(&self) -> String {
         self.get(Store::Device, "cover_salt").filter(|s| s.len() == 12).unwrap_or_else(|| {
@@ -272,6 +288,18 @@ pub(crate) mod tests {
         assert_eq!(prefs.get(Store::Portable, "theme:luke").as_deref(), Some("red"));
         prefs.set(Store::Portable, "theme:luke", None);
         assert_eq!(prefs.get(Store::Portable, "theme:luke"), None);
+    }
+
+    #[test]
+    fn the_first_version_is_noted_once() {
+        let new = Prefs::new(Db::in_memory().expect("opens"));
+        new.note_first_version("0.2.0");
+        new.note_first_version("0.3.0");
+        assert_eq!(new.first_version(), "0.2.0");
+        let old = Prefs::new(Db::in_memory().expect("opens"));
+        old.cover_salt();
+        old.note_first_version("0.2.0");
+        assert_eq!(old.first_version(), "");
     }
 
     #[test]

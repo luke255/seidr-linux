@@ -19,6 +19,7 @@ use std::time::Duration;
 use rusqlite::{OptionalExtension, Transaction, params};
 use seidr_core::connect::json::Value;
 use seidr_core::faces::key as same_name;
+use seidr_core::featured::{self, Season};
 use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, PlaylistChange};
 use seidr_core::synced::devices;
@@ -67,6 +68,9 @@ const SORT: &str = "sort.";
 const STAR: &str = "star.";
 /// Then a year.
 const WRAPPED: &str = "wrapped.";
+/// What they say of `core::featured`'s things, by their synced names, as JSON. Not there: nothing's been kept yet, not even that there's
+/// nothing.
+pub(crate) const FEATURED: &str = "featured";
 
 /// How long signing out waits for the server to have what they chose last.
 const LAST: Duration = Duration::from_secs(2);
@@ -347,12 +351,13 @@ impl Synced {
     /// The copy of `list` with what's been chosen here since, those with their time from now, so a later one elsewhere still
     /// wins; and with `theirs`, whose newer ones are taken. Only during the account's turn.
     fn bring(&self, id: &AccountId, list: List, theirs: Option<&Set>) -> rusqlite::Result<Both> {
-        let mut another = false;
+        let (mut another, mut seeded) = (false, false);
         let device = lock(&self.device).clone().filter(|_| list == List::Profile);
         let both = self.p.db.with(|c| {
             let tx = c.transaction()?;
             let kept = pref(&tx, Store::Portable, &own_by_id(copy_name(list), id))?;
             let known = kept.as_deref().and_then(Comment::parse).map(|c| c.now.set);
+            seeded = seed(&tx, id)?;
             let have = local(&tx, id)?;
             let here = pref(&tx, Store::Device, &own_by_id(THEME_HERE, id))?.as_deref() == Some("true");
             let ours = |name: &str| is_ours(list, name) && !(here && name == THEME);
@@ -385,6 +390,7 @@ impl Synced {
         if another {
             self.secrets.send_modify(|n| *n = n.wrapping_add(1));
         }
+        self.show(seeded);
         both
     }
 
@@ -675,6 +681,66 @@ impl Synced {
         self.touch();
     }
 
+    // -- Home's Featured section
+
+    /// `changes`: None takes one back.
+    fn say_featured(&self, changes: Vec<(String, Option<Value<'static>>)>) {
+        let Some(id) = self.now().and_then(|w| w.id().cloned()) else { return };
+        // First, or what an older version kept without using would look taken back.
+        if self.p.prefs.get(Store::Portable, &own_by_id(FEATURED, &id)).is_none()
+            && let Err(e) = self.p.db.with(|c| {
+                let tx = c.transaction()?;
+                seed(&tx, &id)?;
+                tx.commit()
+            })
+        {
+            return log::warn!("what's featured can't be kept: {e}");
+        }
+        self.p.prefs.edit(Store::Portable, &own_by_id(FEATURED, &id), |now| {
+            let mut all = entries(now);
+            for (name, value) in changes {
+                match value {
+                    Some(value) => _ = all.insert(name, value),
+                    None => _ = all.remove(&name),
+                }
+            }
+            Some(as_json(all))
+        });
+        self.p.library.look_again_at_own();
+    }
+
+    /// Takes these out of Featured for whoever's in use, on every device, or puts them back.
+    pub fn hide(&self, what: &[String], on: bool) {
+        let each = |w: &String| (format!("{}{w}", featured::HIDE), on.then(|| Value::bool(true)));
+        self.say_featured(what.iter().map(each).collect());
+    }
+
+    /// The part of every year one of their playlists is for, or none.
+    pub fn set_season(&self, playlist: &str, season: Option<Season>) {
+        let name = format!("{}{playlist}", featured::SEASON);
+        self.say_featured(vec![(name, season.map(|s| Value::text(s.to_string())))]);
+    }
+
+    /// Has one of their playlists in everyone's Featured for a week from now, or no longer. It has to be shared as well.
+    pub fn feature(&self, playlist: &str, on: bool) {
+        let until = on.then(|| Value::number(now_ms().saturating_add(featured::WEEK_MS)));
+        self.say_featured(vec![(format!("{}{playlist}", featured::FEATURE), until)]);
+    }
+
+    /// The deleted playlist `old` is back as `new`.
+    pub fn restored(&self, old: &str, new: &str) {
+        let Some(id) = self.now().and_then(|w| w.id().cloned()) else { return };
+        let all = entries(self.p.prefs.get(Store::Portable, &own_by_id(FEATURED, &id)).as_deref());
+        let changes: Vec<_> = [featured::SEASON, featured::FEATURE]
+            .into_iter()
+            .filter_map(|kind| Some((kind, all.get(&format!("{kind}{old}"))?.clone())))
+            .flat_map(|(kind, was)| [(format!("{kind}{old}"), None), (format!("{kind}{new}"), Some(was))])
+            .collect();
+        if !changes.is_empty() {
+            self.say_featured(changes);
+        }
+    }
+
     // -- Wrapped!
 
     /// The years whoever's in use has watched, here or on another device.
@@ -747,8 +813,9 @@ fn is_ours(list: List, name: &str) -> bool {
         || name == PLAYED
         || name.starts_with(SORT)
         || name.starts_with(STAR)
-        || year(name).is_some();
-    known && (list == List::Profile) == (name == THEME)
+        || year(name).is_some()
+        || featured::is_one(name);
+    known && (list == List::Profile) == (name == THEME || featured::is_public(name))
 }
 
 fn year(name: &str) -> Option<i32> {
@@ -791,6 +858,36 @@ fn named(tx: &Transaction<'_>, id: &AccountId, name: &str, prefix: &str) -> rusq
     Ok(all)
 }
 
+/// [`FEATURED`], read. A value that isn't one is left out.
+pub(crate) fn entries(json: Option<&str>) -> BTreeMap<String, Value<'static>> {
+    let all = json.and_then(|j| Value::parse(j).ok());
+    let all = all.as_ref().and_then(Value::as_map).unwrap_or_default();
+    all.iter().map(|(name, value)| (name.to_string(), value.clone().into_owned())).collect()
+}
+
+fn as_json(all: BTreeMap<String, Value<'static>>) -> String {
+    Value::Map(all.into_iter().map(|(name, value)| (name.into(), value)).collect()).to_string()
+}
+
+/// The first time, or if it's damaged, [`FEATURED`] starts with what's been `known`: a version that didn't use these kept them all
+/// the same, and without them here they'd look taken back, on every device. Whether there were any.
+fn seed(tx: &Transaction<'_>, id: &AccountId) -> rusqlite::Result<bool> {
+    let key = &own_by_id(FEATURED, id);
+    if pref(tx, Store::Portable, key)?.is_some_and(|j| Value::parse(&j).is_ok_and(|v| v.as_map().is_some())) {
+        return Ok(false);
+    }
+    let mut all = BTreeMap::new();
+    for list in LISTS {
+        let copy = pref(tx, Store::Portable, &own_by_id(copy_name(list), id))?;
+        let known = copy.as_deref().and_then(Comment::parse).map(|c| c.now.set).unwrap_or_default();
+        let ours = known.into_iter().filter(|(name, s)| featured::is_one(name) && !s.value.is_null());
+        all.extend(ours.map(|(name, s)| (name, s.value)));
+    }
+    let any = !all.is_empty();
+    put(tx, Store::Portable, key, Some(&as_json(all)))?;
+    Ok(any)
+}
+
 /// What they've chosen, as it is here, by its synced name. Only choices: what's still the default isn't there.
 fn local(tx: &Transaction<'_>, id: &AccountId) -> rusqlite::Result<BTreeMap<String, Value<'static>>> {
     let mut out = BTreeMap::new();
@@ -814,6 +911,7 @@ fn local(tx: &Transaction<'_>, id: &AccountId) -> rusqlite::Result<BTreeMap<Stri
     let years = pref(tx, Store::Portable, &own_by_id(WATCHED, id))?;
     let years: BTreeSet<i32> = years.and_then(|y| serde_json::from_str(&y).ok()).unwrap_or_default();
     out.extend(years.into_iter().map(|year| (format!("{WRAPPED}{year}"), Value::bool(true))));
+    out.extend(entries(pref(tx, Store::Portable, &own_by_id(FEATURED, id))?.as_deref()));
     let mut found = tx.prepare_cached("SELECT playlist, at FROM playlist_play WHERE user = ?")?;
     let played = found.query_map([id.id()], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<BTreeMap<_, _>, _>>()?;
     if !played.is_empty() {
@@ -862,6 +960,17 @@ fn take(
         if all != before {
             put(tx, Store::Portable, &key, Some(&serde_json::to_string(&all).expect("words only")))?;
         }
+    }
+    if changes.keys().any(|name| featured::is_one(name)) {
+        let key = own_by_id(FEATURED, id);
+        let mut all = entries(pref(tx, Store::Portable, &key)?.as_deref());
+        for (name, value) in changes.iter().filter(|(name, _)| featured::is_one(name)) {
+            match value {
+                None => _ = all.remove(name),
+                Some(value) => _ = all.insert(name.clone(), value.clone()),
+            }
+        }
+        put(tx, Store::Portable, &key, Some(&as_json(all)))?;
     }
     // It only ever adds.
     let years: Vec<i32> = changes.iter().filter(|(_, v)| v.is_some()).filter_map(|(name, _)| year(name)).collect();
@@ -948,6 +1057,7 @@ impl Theirs for Synced {
                     self.p.prefs.set_quietly(Store::Portable, &own_by_id(name, &id), None);
                 }
             }
+            self.p.prefs.set_quietly(Store::Portable, &own_by_id(FEATURED, &id), None);
             for name in [CANT, VAGUE] {
                 self.p.prefs.set_quietly(Store::Device, &own_by_id(name, &id), None);
             }

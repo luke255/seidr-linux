@@ -18,6 +18,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 
+use seidr_core::connect::json::Value;
+use seidr_core::featured::{HIDE, Said, Says};
 use seidr_core::folders::Tree;
 use seidr_core::kids::KidRules;
 use seidr_core::names::is_hidden;
@@ -26,7 +28,7 @@ use seidr_core::server::{Call, Error};
 use seidr_core::shelf::{self, Show, shelve};
 use seidr_core::star::Star;
 use seidr_core::stock::Stock;
-use seidr_core::wrapped::{Wrapped, is_current};
+use seidr_core::wrapped::Wrapped;
 use tokio::sync::watch;
 
 pub use by_name::ToPlay;
@@ -48,6 +50,7 @@ use crate::listing::Listing;
 use crate::server::{Client, Clients, Seen};
 use crate::session::{InUse, Kind, Who};
 use crate::status::ServerStatus;
+use crate::synced::{FEATURED, entries};
 use crate::task::{Task, Worker};
 use crate::{Boxed, lock};
 
@@ -55,6 +58,14 @@ const WARM_EVERY: Duration = Duration::from_secs(15 * 60);
 
 /// Song ids by playlist, as last seen.
 pub type SongIds = HashMap<String, Arc<[String]>>;
+/// What Home's Featured section is worked out from.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Features {
+    pub said: Said,
+    /// What whoever's in use has taken out of it.
+    pub hidden: HashSet<String>,
+}
+
 /// The built-in playlists there's anything in.
 pub type StockLists = HashMap<Stock, Arc<Vec<Song>>>;
 
@@ -67,6 +78,7 @@ pub struct Library {
     playlists: watch::Sender<Option<Arc<Vec<Playlist>>>>,
     wrapped: watch::Sender<Arc<Vec<Wrapped>>>,
     folders: watch::Sender<Arc<Tree>>,
+    features: watch::Sender<Arc<Features>>,
     loved: watch::Sender<Loved>,
     stars: watch::Sender<Arc<Vec<Star>>>,
     can_star_playlists: watch::Sender<bool>,
@@ -143,6 +155,7 @@ impl Library {
             playlists: watch::Sender::default(),
             wrapped: watch::Sender::default(),
             folders: watch::Sender::default(),
+            features: watch::Sender::default(),
             loved: watch::Sender::default(),
             stars: watch::Sender::default(),
             can_star_playlists: watch::Sender::default(),
@@ -203,9 +216,11 @@ impl Library {
         self.publish_pictures(s);
     }
 
-    /// The date's changed: a Wrapped! may have left the playlists for Past years.
+    /// The date's changed, and next year's Wrapped! counts from New Year.
     pub fn new_day(&self) {
         self.publish_playlists(&self.state());
+        // The same, but it's by the day what shows of them.
+        self.features.send_modify(|_| {});
     }
 
     fn publish_playlists(&self, s: &State) {
@@ -215,12 +230,23 @@ impl Library {
             let listed = &s.pictures.folders;
             shelve(&l.playlists, listed, &l.who.login.username, s.show, rules_for(&l.who, s).as_deref(), today)
         });
+        let listed = self.p.listing.now().filter(|l| s.who.as_ref() == Some(&l.who));
+        let features = listed.map(|l| {
+            let mine = entries(self.p.prefs.get(Store::Portable, &own(FEATURED, &l.who)).as_deref());
+            let says = Says::of(mine.iter().map(|(name, value)| (name.as_str(), value)));
+            let hides = |(name, value): (&String, &Value<'_>)| {
+                name.strip_prefix(HIDE).filter(|_| value.as_word() == Some("true")).map(str::to_owned)
+            };
+            let said = Said::everyones(&l.playlists, &l.who.login.username, says);
+            Features { said, hidden: mine.iter().filter_map(hides).collect() }
+        });
         let (playlists, wrapped, folders) = match shelf {
             Some(shelf) => (Some(shelf.playlists), shelf.wrapped, shelf.folders),
             None => (None, vec![], Tree::default()),
         };
         // First, so whoever hears of the playlists finds the folders they're in.
         set(&self.folders, Arc::new(folders));
+        set(&self.features, Arc::new(features.unwrap_or_default()));
         set(&self.wrapped, Arc::new(wrapped));
         set(&self.playlists, playlists.map(Arc::new));
     }
@@ -238,7 +264,7 @@ impl Library {
         set(&self.songs, Arc::new(shown));
     }
 
-    /// The playlists to show, in the server's order; None until there's been a listing. Ours, unfinished Wrapped!s and
+    /// The playlists to show, in the server's order; None until there's been a listing. Ours, Wrapped!s and
     /// whatever Settings hides are left out. One in a folder is among them, by its own name.
     pub fn playlists(&self) -> watch::Receiver<Option<Arc<Vec<Playlist>>>> {
         self.playlists.subscribe()
@@ -262,10 +288,15 @@ impl Library {
         self.wrapped.subscribe()
     }
 
-    /// Those that have left the playlists for a row of their own.
-    pub fn past_years(&self) -> Vec<Wrapped> {
-        let today = jiff::ZonedDateTime::now().date();
-        self.wrapped.borrow().iter().filter(|w| !is_current(w.year, today)).cloned().collect()
+    /// What everyone says of their playlists' seasons and weeks, and what whoever's in use has hidden.
+    pub fn features(&self) -> watch::Receiver<Arc<Features>> {
+        self.features.subscribe()
+    }
+
+    /// The playlist with that id, by the name it has here: any that shows, or a Wrapped! of theirs.
+    pub fn listed(&self, id: &str) -> Option<Playlist> {
+        let one = self.playlists.borrow().as_ref().and_then(|all| all.iter().find(|p| p.id == id).cloned());
+        one.or_else(|| self.wrapped.borrow().iter().find(|w| w.playlist.id == id).map(|w| w.playlist.clone()))
     }
 
     /// Which songs each playlist has, so one whose songs are all downloaded some other way counts as downloaded.
@@ -299,7 +330,8 @@ impl Library {
         self.publish_playlists(&s);
     }
 
-    /// Settings sync has changed what's kept for whoever's in use: the switches and the built-in playlists' stars.
+    /// Settings sync has changed what's kept for whoever's in use: the switches, the built-in playlists' stars and what's
+    /// featured.
     pub(crate) fn look_again_at_own(&self) {
         let mut s = self.state();
         let State { show, hearts, .. } = State::of(s.who.as_ref(), &self.p.prefs);

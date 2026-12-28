@@ -657,6 +657,85 @@ msgctxt "accounts_other_downloads"
 msgid "Other accounts"
 msgstr "Outras contas"
 
+#. Home's first section: what's worth a look now.
+#: android/strings_featured.xml
+msgctxt "home_featured"
+msgid "Featured"
+msgstr "Destaques"
+
+#. Takes one thing out of the Featured section, for this person only.
+#: android/strings_featured.xml
+msgctxt "featured_hide"
+msgid "Hide from Featured"
+msgstr "Ocultar dos Destaques"
+
+#: android/strings_featured.xml
+msgctxt "featured_hidden"
+msgid "Hidden from Featured"
+msgstr "Oculto dos Destaques"
+
+#. A switch in a playlist's menu, for whoever runs the server: it shows in everyone's Featured section.
+#: android/strings_featured.xml
+msgctxt "featured_switch"
+msgid "Feature"
+msgstr "Destacar"
+
+#. Said once it's switched on. {day} is the last day of it, 4 January say
+#: android/strings_featured.xml
+#, python-brace-format
+msgctxt "featured_now"
+msgid "In everyone's Featured until {day}"
+msgstr "Nos Destaques de todos até {day}"
+
+#. In a playlist's menu: opens where the days of the year it's for are chosen.
+#: android/strings_featured.xml
+msgctxt "season_menu"
+msgid "Seasonal"
+msgstr "Sazonal"
+
+#: android/strings_featured.xml
+msgctxt "season_title"
+msgid "Seasonal playlist"
+msgstr "Playlist sazonal"
+
+#: android/strings_featured.xml
+msgctxt "season_about"
+msgid "Between these days, every year, it's in Featured on Home."
+msgstr "Entre estes dias, todos os anos, ela aparece nos Destaques do Início."
+
+#. Above a day of the year, 25 November say.
+#: android/strings_featured.xml
+msgctxt "season_from"
+msgid "From"
+msgstr "De"
+
+#: android/strings_featured.xml
+msgctxt "season_to"
+msgid "To"
+msgstr "Até"
+
+#: android/strings_featured.xml
+msgctxt "season_none"
+msgid "Not seasonal"
+msgstr "Não é sazonal"
+
+#. A filter, beside Downloaded and Shared: only the playlists for a part of the year.
+#: android/strings_featured.xml
+msgctxt "library_seasonal"
+msgid "Seasonal"
+msgstr "Sazonais"
+
+#. What Seiðr itself has to say.
+#: android/strings_featured.xml
+msgctxt "news_title"
+msgid "Announcements"
+msgstr "Novidades"
+
+#: android/strings_featured.xml
+msgctxt "news_open"
+msgid "Open the website"
+msgstr "Abrir o site"
+
 #. Playlist folders (FolderDialogs, the playlist page).
 #: android/strings_folders.xml
 msgctxt "folder_move"
@@ -4139,12 +4218,6 @@ msgctxt "wrapped_play_story"
 msgid "Play the story"
 msgstr "Ver a história"
 
-#. Home row of earlier years' Wrapped! playlists
-#: android/strings_wrapped.xml
-msgctxt "wrapped_past"
-msgid "Past years"
-msgstr "Anos anteriores"
-
 #. Above a huge number
 #: android/strings_wrapped.xml
 msgctxt "wrapped_minutes_of_music"
@@ -5192,3 +5265,21 @@ msgstr "O bloqueio de {user} em {device} foi removido."
 msgctxt "log_report"
 msgid "Report an issue"
 msgstr "Relatar um problema"
+
+#. The switch for Seiðr's icon in the desktop's menu bar (system tray).
+#: linux
+msgctxt "settings_tray"
+msgid "Icon in the menu bar"
+msgstr "Ícone na barra de menus"
+
+#. Under settings_tray.
+#: linux
+msgctxt "settings_tray_hint"
+msgid "Shows the song, with play and skip. Your desktop has to support it: GNOME needs an extension."
+msgstr "Mostra a música, com reproduzir e pular. Sua área de trabalho precisa oferecer suporte: o GNOME precisa de uma extensão."
+
+#. In the menu of the icon in the menu bar: opens Seiðr's window.
+#: linux
+msgctxt "tray_open"
+msgid "Open Seiðr"
+msgstr "Abrir o Seiðr"

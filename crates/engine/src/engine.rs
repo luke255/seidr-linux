@@ -363,6 +363,7 @@ impl Engine {
         }
         let db = Db::open(&dirs.data.join("seidr.db")).map_err(StartError::Db)?;
         let prefs = Prefs::new(db.clone());
+        prefs.note_first_version(agent.trim_start_matches("Seidr/"));
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .thread_name("seidr-engine")

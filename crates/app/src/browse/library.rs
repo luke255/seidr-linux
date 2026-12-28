@@ -20,6 +20,7 @@ use seidr_core::{
     sort::{AlbumSort, ArtistSort, Listed, PlaylistSort, artist_plays},
     stock::Stock,
     sync::SourceType,
+    wrapped::{FOLDER, folder, last_played},
 };
 use seidr_engine::{bus::SyncAsk, choices::Chosen};
 use seidr_i18n::tr;
@@ -109,6 +110,8 @@ struct Library {
     shelves: [Shelf; 3],
     /// Only what's downloaded, in all three.
     here: gtk::ToggleButton,
+    /// Only those for a part of the year, there while there are any.
+    seasonal: gtk::ToggleButton,
     shared: gtk::ToggleButton,
     grid: gtk::Button,
     new: gtk::Button,
@@ -164,6 +167,12 @@ pub fn library(window: &Window) -> Page {
                 .label(tr!(library_downloaded))
                 .css_classes(["filter"])
                 .valign(gtk::Align::Center)
+                .build(),
+            seasonal: gtk::ToggleButton::builder()
+                .label(tr!(library_seasonal))
+                .css_classes(["filter"])
+                .valign(gtk::Align::Center)
+                .visible(false)
                 .build(),
             shared: gtk::ToggleButton::builder()
                 .label(tr!(library_shared))
@@ -223,6 +232,9 @@ pub fn library(window: &Window) -> Page {
     this.going.keep(follow(library.playlist_songs(), move |_| e()));
     let f = again(Library::show_playlists);
     this.going.keep(follow(library.folders(), move |_| f()));
+    let (g, h) = (again(Library::show_playlists), again(Library::show_playlists));
+    this.going.keep(follow(library.features(), move |_| g()));
+    this.going.keep(follow(library.wrapped(), move |_| h()));
     collection::keep_fresh(&page, &this, |this| &this.going, Which::Other, None, load);
     page
 }
@@ -290,6 +302,7 @@ impl Library {
             });
         }
         left.append(&self.here);
+        left.append(&self.seasonal);
         left.append(&self.shared);
         let buttons = gtk::Box::builder().spacing(12).valign(gtk::Align::Start).build();
         for button in [&self.new_below, &self.grid] {
@@ -356,7 +369,9 @@ impl Library {
             this.show_all();
             this.shelves.iter().for_each(Shelf::to_top);
         });
+        let seasonal = filtered.clone();
         self.here.connect_toggled(move |_| filtered());
+        self.seasonal.connect_toggled(move |_| seasonal());
         if let Some(window) = self.window.upgrade() {
             // A folder's page goes by it as well.
             window.state().set_only_downloaded(false);
@@ -408,6 +423,7 @@ impl Library {
         self.search.set_search_mode(false);
         self.entry.set_text("");
         self.here.set_active(false);
+        self.seasonal.set_active(false);
         self.stack.set_visible_child_name(part.name());
         if !order.is_empty() {
             self.choose(part, order);
@@ -525,11 +541,23 @@ impl Library {
         backend::engine().is_ok_and(|e| playlists.ready().is_some_and(|all| all.iter().any(|p| e.library.is_others(p))))
     }
 
+    /// Whether any of those that show are for a part of the year.
+    fn has_seasonal(&self) -> bool {
+        let playlists = self.playlists.borrow();
+        let others = self.guest() || (self.chosen.borrow().shared && self.has_shared());
+        backend::engine().is_ok_and(|e| {
+            let features = e.library.features().borrow().clone();
+            let seasonal = |p: &Playlist| e.library.is_others(p) == others && features.said.season(p).is_some();
+            playlists.ready().is_some_and(|all| all.iter().any(seasonal))
+        })
+    }
+
     fn show_shared(&self) {
         self.telling.set(true);
         self.show_new();
         self.shared.set_active(self.chosen.borrow().shared);
         self.telling.set(false);
+        self.seasonal.set_visible(self.part() == Part::Playlists && self.has_seasonal());
         self.shared.set_visible(self.part() == Part::Playlists && !self.guest() && self.has_shared());
     }
 
@@ -587,15 +615,28 @@ impl Library {
             // The guest account has none of its own.
             let others = self.guest() || (self.chosen.borrow().shared && self.has_shared());
             let folders = library.folders().borrow().clone();
-            // What's in a folder is on its page, but a search finds it from here.
-            let top = |p: &Playlist| !query.trim().is_empty() || folders.parent(&p.id).is_none();
-            let wanted: Vec<Playlist> =
-                all.iter().filter(|p| library.is_others(p) == others && top(p)).cloned().collect();
+            let theirs = |p: &&Playlist| library.is_others(p) == others;
+            let features = library.features().borrow().clone();
+            let is_seasonal = |p: &Playlist| features.said.season(p).is_some();
+            let seasonal = self.has_seasonal() && self.seasonal.is_active();
+            let searching = !query.trim().is_empty();
+            // What's in a folder is on its page, but a search finds it from here, and so does Seasonal.
+            let top = |p: &Playlist| {
+                if seasonal { is_seasonal(p) } else { searching || folders.parent(&p.id).is_none() }
+            };
+            let mut wanted: Vec<Playlist> = all.iter().filter(theirs).filter(|p| top(p)).cloned().collect();
+            let wrapped = library.wrapped().borrow().clone();
+            if !others && !seasonal {
+                wanted.extend(folder(&wrapped));
+                wanted.extend(wrapped.iter().filter(|_| searching).map(|w| w.playlist.clone()));
+            }
             let stock = library.stock().borrow().clone();
             let counts = line::built_in(library, others);
-            let built: Vec<Stock> = counts.keys().copied().collect();
-            let (played, loved) =
-                (folders.last_played(&engine.plays.watch().borrow()), library.loved().borrow().newest.clone());
+            let built: Vec<Stock> = counts.keys().copied().filter(|_| !seasonal).collect();
+            let (played, loved) = (
+                last_played(folders.last_played(&engine.plays.watch().borrow()), &wrapped),
+                library.loved().borrow().newest.clone(),
+            );
             let sort = self.chosen.borrow().playlists;
             let (here, songs) = (engine.downloads.shown(), library.playlist_songs().borrow().clone());
             let line = |l: Listed| match l {
@@ -608,7 +649,7 @@ impl Library {
                     let line = line::playlist(&p, others, &folders);
                     let line = Line { subtitle: subtitle.unwrap_or(line.subtitle), here: whole, ..line };
                     // Something in a folder may be here, though not all of it.
-                    (whole || folders.is_folder(&p.id), line)
+                    (whole || folders.is_folder(&p.id) || p.id == FOLDER, line)
                 }
                 Listed::BuiltIn(s) => {
                     let loved = (s == Stock::Loved).then(|| library.loved().borrow().songs.clone());

@@ -37,6 +37,7 @@ pub fn fill(preferences: &Preferences) {
     preferences.add(Part::Playback, &save_data(&engine), Shown::Advanced);
     preferences.add(Part::Playback, &in_background(&engine), Shown::Advanced);
     preferences.add(Part::Playback, &runs(&engine), Shown::Advanced);
+    preferences.add(Part::Playback, &icon(&engine), Shown::Advanced);
     let others = switch(tr!(settings_pause_others), tr!(settings_pause_others_hint), "media-playback-pause-symbolic");
     others.set_active(engine.sound.pauses_for_others());
     let engine = Rc::downgrade(&engine);
@@ -127,6 +128,21 @@ fn save_data(engine: &Rc<Engine>) -> adw::SwitchRow {
                 return;
             }
         }
+    });
+    row
+}
+
+/// The one in the desktop's menu bar.
+fn icon(engine: &Rc<Engine>) -> adw::SwitchRow {
+    let row = switch(tr!(settings_tray), tr!(settings_tray_hint), "view-more-symbolic");
+    row.set_active(outside::shows_icon(engine));
+    let weak = Rc::downgrade(engine);
+    row.connect_active_notify(move |row| {
+        with(&weak, |e| {
+            if let Some(app) = gtk::gio::Application::default().and_downcast::<adw::Application>() {
+                outside::show_icon(&app, e, row.is_active());
+            }
+        });
     });
     row
 }

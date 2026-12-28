@@ -281,7 +281,7 @@ pub(super) fn cards(menu: Option<MenuFor>, dropped: Option<Dropped>, fixed: bool
     factory
 }
 
-pub(super) fn activate(view: &impl IsA<gtk::Widget>, item: &Item, activate: Option<&dyn Fn(&Item)>) {
+pub(crate) fn activate(view: &impl IsA<gtk::Widget>, item: &Item, activate: Option<&dyn Fn(&Item)>) {
     pressed(view, item, activate);
 }
 
@@ -337,7 +337,7 @@ pub(super) fn add_menu<W: IsA<gtk::Widget>>(
 }
 
 /// The menu wherever [`on_menu_press`] has it.
-pub(super) fn add_pointer_menu<W: IsA<gtk::Widget>>(
+pub(crate) fn add_pointer_menu<W: IsA<gtk::Widget>>(
     widget: &W,
     menu_for: MenuFor,
     item: impl Fn(&W) -> Option<Item> + 'static,

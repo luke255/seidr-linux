@@ -33,6 +33,8 @@ main_battery_text	SET-035 is 'replace'
 main_battery_title	SET-035 is 'replace'
 nav_settings_update_available	Flatpak updates the app, so there is no update dot
 nav_update_available	Flatpak updates the app, so there is no update dot
+news_linux_text	Tells Android's admins about Linux
+news_linux_title	Tells Android's admins about Linux
 pair_cancelled	never shown on Android: a cancelled code goes straight back to the list
 pair_permission_rationale	CON-037 is 'replace'
 permission_nearby_idle	CON-037 is 'replace'
@@ -62,6 +64,7 @@ settings_new_badge	SET-111 is 'replace'
 settings_on	SET-034 is 'replace'
 settings_playback	The section is always Playback and downloads (SET-024)
 settings_version_ready	SET-111 is 'replace'
+share_in_car	No car on Linux
 share_near_permission	SHR-158 is 'replace'
 update_install	SET-112 is 'replace'
 update_later	SET-112 is 'replace'
@@ -74,3 +77,4 @@ update_whats_new_title	SET-112 is 'replace'
 vis_warning_headset	VIS-013 is 'drop'
 vis_xr_failed	VIS-124 is 'drop'
 widget_description	SET-147 is 'drop'
+wrapped_past	The Wrapped folder is instead of it

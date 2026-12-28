@@ -29,6 +29,8 @@ finish-args:
   # Opening GNOME Settings: at Seiðr's own page, the only place running in the background can be allowed once refused, and
   # at Bluetooth's.
   - --talk-name=org.gnome.Settings
+  # Asking the desktop to show the icon in its menu bar, where it has somewhere for one. There's no portal for it.
+  - --talk-name=org.kde.StatusNotifierWatcher
 
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin

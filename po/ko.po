@@ -655,6 +655,85 @@ msgctxt "accounts_other_downloads"
 msgid "Other accounts"
 msgstr "다른 계정"
 
+#. Home's first section: what's worth a look now.
+#: android/strings_featured.xml
+msgctxt "home_featured"
+msgid "Featured"
+msgstr "추천"
+
+#. Takes one thing out of the Featured section, for this person only.
+#: android/strings_featured.xml
+msgctxt "featured_hide"
+msgid "Hide from Featured"
+msgstr "추천에서 숨기기"
+
+#: android/strings_featured.xml
+msgctxt "featured_hidden"
+msgid "Hidden from Featured"
+msgstr "추천에서 숨겼습니다"
+
+#. A switch in a playlist's menu, for whoever runs the server: it shows in everyone's Featured section.
+#: android/strings_featured.xml
+msgctxt "featured_switch"
+msgid "Feature"
+msgstr "추천하기"
+
+#. Said once it's switched on. {day} is the last day of it, 4 January say
+#: android/strings_featured.xml
+#, python-brace-format
+msgctxt "featured_now"
+msgid "In everyone's Featured until {day}"
+msgstr "{day}까지 모두의 추천에 표시됩니다"
+
+#. In a playlist's menu: opens where the days of the year it's for are chosen.
+#: android/strings_featured.xml
+msgctxt "season_menu"
+msgid "Seasonal"
+msgstr "시즌"
+
+#: android/strings_featured.xml
+msgctxt "season_title"
+msgid "Seasonal playlist"
+msgstr "시즌 플레이리스트"
+
+#: android/strings_featured.xml
+msgctxt "season_about"
+msgid "Between these days, every year, it's in Featured on Home."
+msgstr "매년 이 기간 동안 홈의 추천에 표시됩니다."
+
+#. Above a day of the year, 25 November say.
+#: android/strings_featured.xml
+msgctxt "season_from"
+msgid "From"
+msgstr "시작일"
+
+#: android/strings_featured.xml
+msgctxt "season_to"
+msgid "To"
+msgstr "종료일"
+
+#: android/strings_featured.xml
+msgctxt "season_none"
+msgid "Not seasonal"
+msgstr "시즌 해제"
+
+#. A filter, beside Downloaded and Shared: only the playlists for a part of the year.
+#: android/strings_featured.xml
+msgctxt "library_seasonal"
+msgid "Seasonal"
+msgstr "시즌"
+
+#. What Seiðr itself has to say.
+#: android/strings_featured.xml
+msgctxt "news_title"
+msgid "Announcements"
+msgstr "공지사항"
+
+#: android/strings_featured.xml
+msgctxt "news_open"
+msgid "Open the website"
+msgstr "웹사이트 열기"
+
 #. Playlist folders (FolderDialogs, the playlist page).
 #: android/strings_folders.xml
 msgctxt "folder_move"
@@ -4099,12 +4178,6 @@ msgctxt "wrapped_play_story"
 msgid "Play the story"
 msgstr "스토리 재생"
 
-#. Home row of earlier years' Wrapped! playlists
-#: android/strings_wrapped.xml
-msgctxt "wrapped_past"
-msgid "Past years"
-msgstr "지난 해"
-
 #. Above a huge number
 #: android/strings_wrapped.xml
 msgctxt "wrapped_minutes_of_music"
@@ -5134,3 +5207,21 @@ msgstr "{device}에서 {user}의 잠금을 해제했어요."
 msgctxt "log_report"
 msgid "Report an issue"
 msgstr "문제 신고"
+
+#. The switch for Seiðr's icon in the desktop's menu bar (system tray).
+#: linux
+msgctxt "settings_tray"
+msgid "Icon in the menu bar"
+msgstr "메뉴 막대 아이콘"
+
+#. Under settings_tray.
+#: linux
+msgctxt "settings_tray_hint"
+msgid "Shows the song, with play and skip. Your desktop has to support it: GNOME needs an extension."
+msgstr "노래와 재생, 건너뛰기를 보여줍니다. 데스크톱이 지원해야 합니다. GNOME에는 확장이 필요합니다."
+
+#. In the menu of the icon in the menu bar: opens Seiðr's window.
+#: linux
+msgctxt "tray_open"
+msgid "Open Seiðr"
+msgstr "Seiðr 열기"

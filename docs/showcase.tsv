@@ -6,6 +6,7 @@
 # notes or "-". Shown nowhere at all? Say why in the notes.
 # The website (docs/index.html in the Android repo) says nothing of Linux that isn't in README.md.
 # Reviewed for: 0.1.1
+Icon in the menu bar	icon in the menu	-	Nothing to photograph: each desktop draws the menu its own way
 What's New and About	-	-	Every app has them: nothing to show off
 Privacy	The only places it talks to	-	-
 What's kept on the server	What Seiðr keeps on your server	-	-
@@ -13,6 +14,7 @@ Home, Library and Search	Home, Library and Search	home album	-
 Playlist editing, offline too	Edit playlists	-	-
 Earlier versions of playlists	Earlier versions	-	-
 Smart playlists and folders	Smart playlists	-	-
+Featured and seasonal playlists	Seasonal playlists	home	-
 Anthems, Hot and Rediscover	Anthems, Hot and Rediscover	home	-
 Downloads	keep up with your server	-	-
 Colours from the cover	Colours from the cover	now-playing album narrow	-

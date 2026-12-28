@@ -9,7 +9,7 @@ pub mod making;
 pub mod scene;
 pub mod year;
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use jiff::civil::Date;
 use serde_json::{Map, Value};
@@ -148,9 +148,37 @@ pub fn extras(list: &[Playlist], user: &str) -> HashSet<String> {
     out
 }
 
-/// Current until the end of the January after; then it moves to Home's row of past years.
+/// Current until the end of the January after; then it's only in the folder of them all.
 pub fn is_current(year: i16, today: Date) -> bool {
     (today.year(), today.month()) <= (year + 1, 1)
+}
+
+/// The folder's id, which no playlist on the server has.
+pub const FOLDER: &str = "wrapped";
+/// Like the feature's name, not translated.
+pub const FOLDER_NAME: &str = "Wrapped";
+
+/// The folder all of them are in. Only Seiðr's: on the server a playlist in a folder is named with its path, and these are
+/// known by their names. Its `song_count` is how many are in it. `list`: the user's own; None if there are none.
+pub fn folder(list: &[Wrapped]) -> Option<Playlist> {
+    let first = list.first()?;
+    Some(Playlist {
+        id: FOLDER.into(),
+        name: FOLDER_NAME.into(),
+        owner: first.playlist.owner.clone(),
+        readonly: true,
+        song_count: u32::try_from(list.len()).unwrap_or(u32::MAX),
+        changed: list.iter().filter_map(|w| w.playlist.changed.clone()).max(),
+        ..Playlist::default()
+    })
+}
+
+/// `last` played, with the folder as recent as the latest of `list`.
+pub fn last_played(mut last: HashMap<String, i64>, list: &[Wrapped]) -> HashMap<String, i64> {
+    if let Some(at) = list.iter().filter_map(|w| last.get(&w.playlist.id).copied()).max() {
+        last.insert(FOLDER.into(), at);
+    }
+    last
 }
 
 fn parsed(comment: Option<&str>) -> Option<Map<String, Value>> {
@@ -303,4 +331,29 @@ fn date(v: Option<&Value>, year: i16) -> Option<Date> {
     let written = s.len() == 10
         && s.bytes().enumerate().all(|(n, b)| if n == 4 || n == 7 { b == b'-' } else { b.is_ascii_digit() });
     s.parse::<Date>().ok().filter(|d| written && d.year() == year)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn year(year: i16) -> Wrapped {
+        let playlist = Playlist { id: format!("w{year}"), owner: Some("alice".into()), ..Playlist::default() };
+        let stats = stats(Some(r#"{"wrapped":1,"minutes":5}"#), year).unwrap();
+        Wrapped { year, playlist, stats }
+    }
+
+    #[test]
+    fn the_folder_of_every_year() {
+        assert_eq!(folder(&[]), None);
+        let all = [year(2026), year(2025)];
+        let made = folder(&all).unwrap();
+        assert_eq!(
+            (made.id.as_str(), made.name.as_str(), made.song_count, made.readonly),
+            (FOLDER, FOLDER_NAME, 2, true)
+        );
+        let last = last_played(HashMap::from([("w2025".into(), 7), ("w2026".into(), 5), ("x".into(), 9)]), &all);
+        assert_eq!((last[FOLDER], last["x"], last.len()), (7, 9, 4));
+        assert!(last_played(HashMap::new(), &all).is_empty());
+    }
 }

@@ -14,15 +14,32 @@ use super::{
 const SHELF: f64 = 156.0;
 const LARGEST: f64 = 240.0;
 
+/// Makes `widget`, which isn't a cover, as high as one on a shelf and two of them wide.
+pub fn fit_two(widget: &impl IsA<gtk::Widget>) {
+    let size = |widget: &gtk::Widget| {
+        let side = side(&widget.settings());
+        widget.set_size_request(side * 2 + 24, side);
+    };
+    size(widget.upcast_ref());
+    widget.settings().connect_gtk_xft_dpi_notify(glib::clone!(
+        #[weak(rename_to = widget)]
+        widget.upcast_ref::<gtk::Widget>(),
+        move |_| size(&widget)
+    ));
+}
+
+fn side(settings: &gtk::Settings) -> i32 {
+    adw::LengthUnit::Sp.to_px(SHELF, Some(settings)).min(LARGEST) as i32
+}
+
 /// Makes `cover` the size of a shelf's: bigger with larger text, rather than cutting every title short.
 pub fn fit_shelf(card: &impl IsA<gtk::Widget>, cover: &Cover) {
-    let size = |settings: &gtk::Settings| adw::LengthUnit::Sp.to_px(SHELF, Some(settings)).min(LARGEST) as i32;
     let settings = card.settings();
-    cover.set_size(size(&settings));
+    cover.set_size(side(&settings));
     settings.connect_gtk_xft_dpi_notify(glib::clone!(
         #[weak]
         cover,
-        move |settings| cover.set_size(size(settings))
+        move |settings| cover.set_size(side(settings))
     ));
 }
 

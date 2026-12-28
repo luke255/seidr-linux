@@ -113,7 +113,9 @@ async fn find(engine: &Engine, words: &[String]) -> Vec<String> {
     let playlists = engine.library.playlists().borrow().clone().unwrap_or_default();
     // Choosing one plays it, which a folder that only keeps its playlists together doesn't.
     let folders = engine.library.folders().borrow().clone();
-    for p in playlists.iter().filter(|p| matches(&p.name, words) && !folders.is_plain(&p.id)).take(MOST) {
+    let wrapped = engine.library.wrapped().borrow().clone();
+    let all = playlists.iter().chain(wrapped.iter().map(|w| &w.playlist));
+    for p in all.filter(|p| matches(&p.name, words) && !folders.is_plain(&p.id)).take(MOST) {
         let about = tr!(library_playlist).to_owned();
         found.push((format!("pl:{}", p.id), Found { name: p.name.clone(), about, cover: p.cover_art.clone() }));
     }

@@ -39,7 +39,7 @@ LANGUAGES = {
 # Countries whose desktop looks for their own name and wouldn't find these (the app maps them itself: crates/i18n/src/locale.rs).
 ALSO = {"es_419": [f"es_{c}" for c in "AR BO CL CO CR CU DO EC GT HN MX NI PA PE PR PY SV US UY VE".split()],
         "zh_TW": ["zh_HK", "zh_MO"], "zh_CN": ["zh_SG"]}
-FILES = "strings strings_accounts strings_folders strings_library strings_player strings_settings strings_share strings_smart strings_wrapped".split()
+FILES = "strings strings_accounts strings_featured strings_folders strings_library strings_player strings_settings strings_share strings_smart strings_wrapped".split()
 SLOT = re.compile(r"\{([a-z_]+)\}")
 KEEP = "Keep:"               # a translator comment that starts so protects an entry from the next `android`
 WAS = "Android's English: "  # in linux.pot, what a reworded string says on Android, so a change there is noticed

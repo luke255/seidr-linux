@@ -45,6 +45,8 @@ The music and people in the pictures are made up.
   another device show up straight away. Earlier versions, and playlists you've deleted, are kept on your computer for 90 days.
 - **Smart playlists** fill themselves from rules you choose: groups that match all or any, with a sort and a limit. **Folders**
   keep playlists tidy, inside other folders too, and one can combine its playlists' songs and play as one.
+- **Seasonal playlists**: say which days of the year a playlist is for, and it's featured on Home then, every year, for
+  everyone you share it with. Whoever runs the server can feature one for a week.
 - **Anthems, Hot and Rediscover**: your most played songs, the last three months' favourites, and old ones you haven't
   played for a while.
 - **Downloads** keep up with your server. Switch Download on for a playlist or album: new songs arrive, removed ones go, and
@@ -74,7 +76,8 @@ The music and people in the pictures are made up.
 ### On your desktop
 
 - **Any size of window**, from two panes side by side down to as narrow as a phone, or full screen (F11).
-- **Media keys and GNOME's media controls** work, and music can play on with the window closed.
+- **Media keys and GNOME's media controls** work, and music can play on with the window closed. An **icon in the menu
+  bar** has the song, play, skip and love in its menu, where your desktop supports one (GNOME needs an extension, such as AppIndicator).
 - **Keyboard shortcuts** for what you do most, listed under Ctrl+?.
 - **Light or dark** with your desktop, in its colour or one of 16 others, in 26 languages.
 
@@ -137,8 +140,8 @@ you've approved, and `Seidr: Profile` your picture.
 | Playlist | What it's for | Who can see it | How to stop it |
 | --- | --- | --- | --- |
 | `Seidr: Listening` | What each of your devices is playing, for Listening now: the song, which playlist, the device's name | Public | Private listening |
-| `Seidr: Profile` | Your profile picture and colour | Public | No switch |
-| `Seidr: Settings` | Your settings, the order of your playlists and when you last played each, on all your devices | Private | No switch |
+| `Seidr: Profile` | Your profile picture and colour, and which of your playlists are seasonal or featured | Public | No switch |
+| `Seidr: Settings` | Your settings, the order of your playlists, when you last played each and what you've hidden from Featured, on all your devices | Private | No switch |
 | `Seidr: Queue` | Your queue, so your other devices can show it | Private | One queue on all your devices, in Advanced settings, on each device |
 | `Seidr: Queue` | A queue you're sharing, or have asked to join; removed afterwards | Public | Only there while you share |
 | `Seidr: Kids Approved`, `Seidr: Kids Safe Titles`, `Seidr: Kids Safe Art` | What your kids and guests may hear and see | Public | Only made when you add a kid or guest |

@@ -24,7 +24,7 @@ use seidr_i18n::tr;
 pub use picker::choose as add_to_playlist;
 pub use picture::{from_clipboard, from_file, pick, remove as remove_picture};
 
-use crate::{backend, state, toasts::Edit, window::Window};
+use crate::{backend, browse::featured, state, toasts::Edit, window::Window};
 
 /// The server's own words, if it had any.
 pub fn why(e: &Error) -> String {
@@ -199,15 +199,43 @@ pub fn rename(window: &Window, playlist: &str, name: &str) {
 }
 
 pub fn share(window: &Window, playlist: &str, on: bool) {
-    let id = playlist.to_owned();
+    let (id, unshared) = (playlist.to_owned(), playlist.to_owned());
     run(
         window,
         move |editor| async move { editor.share(&id, on).await },
         move |window, outcome| {
             let applied = if on { tr!(playlist_shared_now) } else { tr!(playlist_unshared_now) };
+            // Nobody else could open it.
+            if let (false, Outcome::Applied, Ok(engine)) = (on, &outcome, backend::engine())
+                && engine.library.listed(&unshared).is_some_and(|p| featured::in_week(&p))
+            {
+                engine.synced.feature(&unshared, false);
+            }
             window.toasts().edited(&said(outcome), applied, None);
         },
     );
+}
+
+/// Has it in everyone's Featured for a week, which needs it shared, or takes it out again.
+pub fn feature(window: &Window, p: &Playlist) {
+    let id = p.id.clone();
+    let done = move |window: &Window, outcome: Outcome| {
+        if let (Outcome::Applied, Ok(engine)) = (&outcome, backend::engine()) {
+            engine.synced.feature(&id, true);
+        }
+        window.toasts().edited(&said(outcome), &tr!(featured_now, day = featured::week_ends()), None);
+    };
+    if featured::in_week(p) {
+        // The switch says so.
+        if let Ok(engine) = backend::engine() {
+            engine.synced.feature(&p.id, false);
+        }
+    } else if p.public {
+        done(window, Outcome::Applied);
+    } else {
+        let id = p.id.clone();
+        run(window, move |editor| async move { editor.share(&id, true).await }, done);
+    }
 }
 
 /// Saves the order of a playlist that was `seen` as it was. Then `then`, with what came of it.
@@ -290,12 +318,15 @@ pub fn delete(window: &Window, playlist: &str, name: &str, gone: impl Fn() + 'st
 }
 
 fn restore(window: &Window, deleted: Deleted) {
-    let name = deleted.name.clone();
+    let (name, was) = (deleted.name.clone(), deleted.id.clone());
     run(
         window,
         move |editor| async move { editor.undelete(deleted).await },
         move |window, made| match made {
             Ok(id) => {
+                if let Ok(engine) = backend::engine() {
+                    engine.synced.restored(&was, &id);
+                }
                 window.toasts().say(&tr!(playlist_restored, playlist = name));
                 window.open(&Route::Playlist(id));
             }

@@ -22,7 +22,8 @@ pub struct Show {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Shelf {
     pub playlists: Vec<Playlist>,
-    /// The user's own, newest year first. The current one's also among the playlists, by its short name.
+    /// The user's own, newest year first. None of them is among the playlists: they're in a folder of their own
+    /// (`wrapped::folder`).
     pub wrapped: Vec<Wrapped>,
     /// Which of `playlists` are folders, and what's in them, by the names the server has. In `playlists` each goes by its
     /// own name.
@@ -59,12 +60,11 @@ pub fn shelve(all: &[Playlist], listed: &Listed, user: &str, show: Show, kid: Op
     }
     shelf.folders = Tree::new(&shown, listed);
     for p in shown {
-        let p = match wrapped::read(&p, today) {
-            None => Playlist { name: shelf.folders.short(&p.id), cover_art: shelf.folders.cover(&p.id), ..p },
-            // Someone else's is theirs to look at, whatever this login may see.
-            Some(year) if !is_others(&p, user) && wrapped::is_current(year.year, today) => year.playlist,
-            Some(_) => continue,
-        };
+        // Someone else's is theirs to look at, whatever this login may see.
+        if wrapped::read(&p, today).is_some() {
+            continue;
+        }
+        let p = Playlist { name: shelf.folders.short(&p.id), cover_art: shelf.folders.cover(&p.id), ..p };
         shelf.playlists.extend(for_kid(p));
     }
     shelf.wrapped.sort_by_key(|w| std::cmp::Reverse(w.year));
@@ -121,10 +121,9 @@ mod tests {
     }
 
     #[test]
-    fn this_years_wrapped_shows_until_february() {
+    fn every_wrapped_is_kept_from_the_playlists() {
         let all = [wrapped(2025, "robin"), wrapped(2026, "robin"), wrapped(2026, "alex")];
-        assert_eq!(names(&all, Show::default(), None, TODAY), ["Wrapped! 2026"]);
-        assert!(names(&all, Show::default(), None, date(2027, 2, 1)).is_empty());
+        assert!(names(&all, Show::default(), None, TODAY).is_empty());
         let years: Vec<_> = shelve(&all, &Listed::new(), "Robin", Show::default(), None, TODAY).wrapped;
         assert_eq!(years.iter().map(|w| w.year).collect::<Vec<_>>(), [2026, 2025]);
         assert_eq!(years[0].playlist.name, "Wrapped! 2026");
@@ -145,8 +144,8 @@ mod tests {
             None,
             TODAY,
         );
-        assert_eq!(shelf.playlists.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["a"]);
-        assert_eq!(shelf.wrapped.len(), 1);
+        assert!(shelf.playlists.is_empty());
+        assert_eq!(shelf.wrapped.iter().map(|w| w.playlist.id.as_str()).collect::<Vec<_>>(), ["a"]);
     }
 
     #[test]

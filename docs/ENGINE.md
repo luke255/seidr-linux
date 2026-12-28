@@ -180,7 +180,7 @@ Android's to the bit (`vectors/wrapped`). The covers it uploads come from `Setup
   and 15 minutes. A shared queue follows `counted()` and logs with `log(client, song, at)`. Private listening is `share_listening`.
 - `engine.sleep`: `stop_in(minutes)`, `stop_at_end_of_song()`, `cancel()`. `watch()` is None again once the last fade begins.
 - `library.by_name(words, …)` finds what "play X" means. `Engine::play` starts it, and says no while a visitor's playing.
-- The app's `outside/` has MPRIS, `--play`, the desktop's search, and staying on with the window closed. Each asks
+- The app's `outside/` has MPRIS, the icon in the menu bar (`tray.rs`), `--play`, the desktop's search, and staying on with the window closed. Each asks
   `core::outside::song` at every press, so nothing gets past a lock. Another app never gets an address on the server.
 
 ## Lyrics

@@ -510,8 +510,7 @@ fn piece_page(window: &Window, piece: &str) -> Page {
                 let cover = Cover::new(160);
                 cover.set_paintable(Some(wrapped::cover::YearCover::new(year)));
                 row.append(&cover);
-                let banner = wrapped::banner::banner(year, &format!("Wrapped! {year}"), "0");
-                banner.set_size_request(420, -1);
+                let banner = wrapped::banner::banner(year, &format!("Wrapped! {year}"));
                 row.append(&banner);
                 let card = CardView::new();
                 card.set_size_request(320, 160);

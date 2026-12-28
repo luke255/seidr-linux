@@ -1,24 +1,21 @@
-//! Home's invitation to a year they haven't opened yet. The whole card is the button.
+//! The invitation to a year they haven't opened yet, in Home's Featured section: two cards wide, and pressed like one.
 
 use adw::prelude::*;
-use seidr_core::{
-    route::Route,
-    wrapped::{
-        scene::Scene,
-        year::{CREAM, look},
-    },
+use seidr_core::wrapped::{
+    scene::Scene,
+    year::{CREAM, look},
 };
 use seidr_i18n::tr;
 
 use super::backdrop::SceneView;
-use crate::theme::Argb;
+use crate::{theme::Argb, widgets::card};
 
 fn css(c: Argb) -> String {
     let [_, r, g, b] = c.channels();
     format!("#{r:02x}{g:02x}{b:02x}")
 }
 
-pub fn banner(year: i32, title: &str, playlist: &str) -> gtk::Widget {
+pub fn banner(year: i32, title: &str) -> gtk::Widget {
     let look = look(year);
     let words = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -51,21 +48,12 @@ pub fn banner(year: i32, title: &str, playlist: &str) -> gtk::Widget {
     let over = gtk::Overlay::builder().child(&SceneView::new(Scene::Crossed, year, 12)).build();
     over.add_overlay(&words);
     over.set_measure_overlay(&words, true);
-    let button = gtk::Button::builder()
-        .child(&over)
-        .css_classes(["wrapped-banner"])
-        .overflow(gtk::Overflow::Hidden)
-        .action_name("nav.open")
-        .action_target(&Route::Playlist(playlist.to_owned()).to_string().to_variant())
-        .build();
-    button.update_property(&[gtk::accessible::Property::Label(&format!("{title}. {}", tr!(wrapped_year_in_music)))]);
-    adw::Clamp::builder()
-        .maximum_size(560)
-        .tightening_threshold(560)
-        .child(&button)
-        .css_classes(["wrapped-banner-place"])
-        .build()
-        .upcast()
+    over.set_overflow(gtk::Overflow::Hidden);
+    over.add_css_class("wrapped-banner");
+    card::fit_two(&over);
+    // The same space round it as round a card.
+    let place = adw::Bin::builder().child(&over).valign(gtk::Align::Start).css_classes(["item-card"]).build();
+    place.upcast()
 }
 
 /// A background in one of the year's colours.

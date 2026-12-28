@@ -1,6 +1,6 @@
 //! Folders: making them, moving playlists in and out, and what's in them.
 
-use std::{cell::RefCell, collections::BTreeSet, rc::Rc};
+use std::{cell::RefCell, rc::Rc};
 
 use adw::prelude::*;
 use gtk::{gio, glib, pango};
@@ -186,11 +186,8 @@ pub fn add(window: &Window, folder: &str, name: &str) {
 /// `then` gets those ticked, without what goes along with a folder that's ticked too.
 fn pick(window: &Window, folder: Option<&str>, then: impl Fn(&Window, Vec<String>) + 'static) {
     let tree = tree();
-    let wrapped: BTreeSet<String> = backend::engine()
-        .map(|e| e.library.wrapped().borrow().iter().map(|w| w.playlist.id.clone()).collect())
-        .unwrap_or_default();
     let fits = |id: &str| folder.is_none_or(|f| tree.parent(id) != Some(f) && tree.can_move(id, f));
-    let playlists = own(&tree, |p| !wrapped.contains(&p.id) && fits(&p.id));
+    let playlists = own(&tree, |p| fits(&p.id));
     let choices: Names = playlists.into_iter().map(|p| (p.id, p.name)).collect();
 
     let picked: Rc<RefCell<Vec<String>>> = Rc::default();

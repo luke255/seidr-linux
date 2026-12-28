@@ -29,7 +29,7 @@ use seidr_i18n::tr;
 use super::{
     a_to_z,
     collection::{self, Collection},
-    follow,
+    featured, follow,
     line::{self, Line},
     orders::Orders,
     pictures,
@@ -39,7 +39,7 @@ use super::{
 use crate::{
     backend, edit,
     page::Page,
-    picture_card,
+    picture_card, state,
     theme::ArtLook,
     widgets::{fit, item::Item, tiles},
     window::Window,
@@ -59,6 +59,10 @@ struct PlaylistPage {
     entries: RefCell<Vec<(&'static str, &'static str)>>,
     shared: gio::SimpleAction,
     combined: gio::SimpleAction,
+    /// It's featured for everyone.
+    week: gio::SimpleAction,
+    /// Whether they look after the server, once it's said.
+    admin: Cell<bool>,
     /// A folder's playlists.
     inside: gio::ListStore,
     /// Library's Downloaded filter, there while it's on.
@@ -102,6 +106,8 @@ pub fn playlist(window: &Window, id: &str) -> Page {
             entries: RefCell::default(),
             shared: gio::SimpleAction::new_stateful("share", None, &false.to_variant()),
             combined: gio::SimpleAction::new_stateful("combine", None, &false.to_variant()),
+            week: gio::SimpleAction::new_stateful("week", None, &false.to_variant()),
+            admin: Cell::default(),
             inside: gio::ListStore::new::<Item>(),
             only: gtk::ToggleButton::builder()
                 .label(tr!(library_downloaded))
@@ -131,7 +137,20 @@ pub fn playlist(window: &Window, id: &str) -> Page {
     };
     let (order, look) = (again(PlaylistPage::list), again(PlaylistPage::say));
     this.base.going.keep(follow(engine.choices.watch(), move |_| order()));
+    let season = look.clone();
     this.base.going.keep(follow(engine.library.pictures(), move |_| look()));
+    this.base.going.keep(follow(engine.library.features(), move |_| season()));
+    if window.state().kind() == Some(state::Kind::GrownUp) {
+        let (kids, weak) = (engine.kids.clone(), Rc::downgrade(&this));
+        let asked = engine.spawn(async move { kids.is_admin().await });
+        this.base.going.keep(super::go(async move {
+            let admin = asked.await == Some(true);
+            if let Some(this) = weak.upgrade().filter(|_| admin) {
+                this.admin.set(true);
+                this.say();
+            }
+        }));
+    }
     this.base.under.append(&this.only);
     this.base.under.append(&tiles::new(tr!(library_tab_playlists), &this.inside));
     window.state().bind_property("only-downloaded", &this.only, "active").sync_create().bidirectional().build();
@@ -262,6 +281,7 @@ impl PlaylistPage {
         let [songs, approved, length] = if plain { <[String; 3]>::default() } else { [songs, approved, length] };
         let path = folders.path(&p.id).unwrap_or_default();
         let inside = line::playlists(folders.children(&p.id).len());
+        let season = featured::season(p).map(featured::season_text).unwrap_or_default();
         let facts = [
             by.as_str(),
             &path,
@@ -273,6 +293,7 @@ impl PlaylistPage {
                 ""
             },
             if !others && p.public { tr!(playlist_shared) } else { "" },
+            &season,
             &songs,
             &approved,
             &length,
@@ -360,11 +381,16 @@ impl PlaylistPage {
         let can = edit::rights(&window, p);
         self.rights.set(can);
         self.shared.set_state(&p.public.to_variant());
+        self.week.set_state(&featured::in_week(p).to_variant());
+        let guest = window.state().kind() == Some(state::Kind::Guest);
+        let featured = !guest && featured::now(&window, self.admin.get()).iter().any(|f| f.is(&p.id));
         // Some are hidden from a kid. Without those the order would be another playlist's.
         let whole = p.entry.len() == p.song_count as usize;
         let own = pictures.own.contains(&p.id);
         let entries: Vec<_> = [
             (can.share, if folder { tr!(folder_share) } else { tr!(playlist_share) }, "share"),
+            (can.share && self.admin.get(), tr!(featured_switch), "week"),
+            (can.share, tr!(season_menu), "season"),
             (can.shelve && folder, tr!(folder_combine), "combine"),
             (can.shelve && folder, tr!(folder_add), "add"),
             (can.shelve && pictures.native, tr!(folder_move), "move"),
@@ -373,6 +399,7 @@ impl PlaylistPage {
             (can.songs && whole && p.entry.len() > 1, tr!(playlist_reorder), "reorder"),
             (can.picture && pictures.taken, tr!(playlist_picture_change), "picture"),
             (can.picture && pictures.taken && own, tr!(playlist_picture_remove), "no-picture"),
+            (featured, tr!(featured_hide), "hide"),
             (can.copy, tr!(playlist_save_copy), "copy"),
             (can.history, tr!(playlist_history), "history"),
             (can.delete, if folder { tr!(folder_delete) } else { tr!(playlist_delete) }, "delete"),
@@ -424,11 +451,21 @@ impl PlaylistPage {
         };
         let action = |name: &str, f: fn(&Rc<Self>)| does(&gio::SimpleAction::new(name, None), f);
         does(&self.shared, |this| this.with(|window, p| edit::share(window, &p.id, !p.public)));
+        does(&self.week, |this| this.with(edit::feature));
         does(&self.combined, |this| {
             let plain = this.is_plain();
             this.with(|window, p| edit::folders::combine(window, &p.id, plain));
         });
         action("story", |this| this.play_story());
+        action("season", |this| this.with(|window, p| featured::ask_season(window, &p.id)));
+        action("hide", |this| {
+            this.with(|window, p| {
+                let all = featured::now(window, this.admin.get());
+                if let Some(f) = all.iter().find(|f| f.is(&p.id)) {
+                    featured::hide(window, f.hides());
+                }
+            });
+        });
         action("add", |this| this.with(|window, p| edit::folders::add(window, &p.id, &p.name)));
         action("move", |this| this.with(|window, p| edit::folders::choose(window, &p.id)));
         action("rules", |this| this.with(|window, p| window.open(&Route::SmartRules(p.id.clone()))));

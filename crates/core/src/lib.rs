@@ -13,6 +13,7 @@ pub mod cover_id;
 pub mod downloads;
 pub mod events;
 pub mod faces;
+pub mod featured;
 pub mod find;
 pub mod folders;
 pub mod format;

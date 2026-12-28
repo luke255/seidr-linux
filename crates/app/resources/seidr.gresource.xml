@@ -19,6 +19,7 @@
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-flame-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-heart-outline-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-heart-symbolic.svg</file>
+    <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-megaphone-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-library-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-lyrics-symbolic.svg</file>
     <file preprocess="xml-stripblanks">icons/scalable/actions/seidr-playing-symbolic.svg</file>

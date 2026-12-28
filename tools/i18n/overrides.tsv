@@ -9,3 +9,37 @@ licences_okhttp	skip	Not in the Linux app (SET-119)
 licences_coil_by	skip	Not in the Linux app (SET-119)
 licences_openxr	skip	Not in the Linux app (SET-119)
 permission_together_title	use	SET-079 asks for no permission, but DECISIONS #21 asks once before advertising over Bluetooth (SHR-159)
+wrapped_past	skip	The Wrapped folder is instead of it
+home_featured	use	Featured and seasonal playlists came to both after the parity lists were made
+featured_hide	use	Featured and seasonal playlists came to both after the parity lists were made
+featured_hidden	use	Featured and seasonal playlists came to both after the parity lists were made
+featured_switch	use	Featured and seasonal playlists came to both after the parity lists were made
+featured_now	use	Featured and seasonal playlists came to both after the parity lists were made
+season_menu	use	Featured and seasonal playlists came to both after the parity lists were made
+season_title	use	Featured and seasonal playlists came to both after the parity lists were made
+season_about	use	Featured and seasonal playlists came to both after the parity lists were made
+season_from	use	Featured and seasonal playlists came to both after the parity lists were made
+season_to	use	Featured and seasonal playlists came to both after the parity lists were made
+season_none	use	Featured and seasonal playlists came to both after the parity lists were made
+library_seasonal	use	Featured and seasonal playlists came to both after the parity lists were made
+news_title	use	Featured and seasonal playlists came to both after the parity lists were made
+news_open	use	Featured and seasonal playlists came to both after the parity lists were made
+news_linux_title	skip	Tells Android's admins about Linux
+news_linux_text	skip	Tells Android's admins about Linux
+connect_lock_unknown	use	Linux had it first, in linux.pot
+connect_lock_not_theirs	use	Linux had it first, in linux.pot
+connect_lock_closed	use	Linux had it first, in linux.pot
+accounts_forgot_device	use	Linux had it first, in linux.pot
+accounts_forgot_device_two	use	Linux had it first, in linux.pot
+accounts_forgot_or_device	use	Linux had it first, in linux.pot
+accounts_forgot_or_password	use	Linux had it first, in linux.pot
+downloads_ask_title	use	Linux had it first, in linux.pot
+downloads_ask_text	use	Linux had it first, in linux.pot
+downloads_ask_from	use	Linux had it first, in linux.pot
+downloads_ask_keep	use	Linux had it first, in linux.pot
+devices_new	use	Linux had it first, in linux.pot
+pair_forgot_code	use	Linux had it first, in linux.pot
+pair_lock_ask	use	Linux had it first, in linux.pot
+pair_lock_off	use	Linux had it first, in linux.pot
+log_names_stay	use	Linux had it first, in linux.pot
+share_in_car	skip	No car on Linux

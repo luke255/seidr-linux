@@ -8,7 +8,7 @@ use seidr_core::{
     palette::Argb,
     wrapped::{
         scene::{Bit, Scene, Strip, ease_out},
-        year::{Confetti, Look, SIDE, Wave},
+        year::{Confetti, Look, NONE, SIDE, Wave},
     },
 };
 
@@ -166,7 +166,8 @@ fn wave(s: &gtk::Snapshot, look: &Look, at: &WaveAt, t: f32) {
 /// A year's cover, on a 600-unit square.
 pub struct Cover {
     look: std::sync::Arc<Look>,
-    words: [(gtk::pango::Layout, f32, f32); 2],
+    /// "Wrapped!", and the year unless it's the folder's.
+    words: Vec<(gtk::pango::Layout, f32, f32)>,
     piece: gsk::Path,
 }
 
@@ -181,7 +182,8 @@ impl Cover {
             let unit = gtk::pango::SCALE as f32;
             (layout, line.width() as f32 / unit, line.height() as f32 / unit)
         };
-        Self { words: [word("Wrapped!"), word(&year.to_string())], piece: piece(look.confetti), look }
+        let number = (year != NONE).then(|| word(&year.to_string()));
+        Self { words: std::iter::once(word("Wrapped!")).chain(number).collect(), piece: piece(look.confetti), look }
     }
 
     /// `side` across, `t` seconds in. `spill`: with no ground, and whatever would run off an edge fades away instead, up to
@@ -229,9 +231,8 @@ impl Cover {
             let flip = 0.45 + 0.55 * (t * f.spin * 1.3 + f.turn).cos().abs();
             throw(s, &self.piece, [f.x, y], f.size, f.turn + t * f.spin, flip, rgba(f.colour, alpha));
         }
-        for (i, (y, wide)) in [(120.0, 486.0), (466.0, 262.0)].into_iter().enumerate() {
+        for (i, ((layout, w, h), (y, wide))) in self.words.iter().zip([(120.0, 486.0), (466.0, 262.0)]).enumerate() {
             // That wide whatever the font.
-            let (layout, w, h) = &self.words[i];
             let scale = wide / w.max(1.0);
             s.save();
             s.translate(&point([(SQUARE - wide) / 2.0, y - h * scale / 2.0]));

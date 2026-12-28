@@ -9,6 +9,7 @@ use seidr_core::{
     route::Route,
     server::model::{Album, Artist, Playlist, Song},
     stock::Stock,
+    wrapped::FOLDER,
 };
 use seidr_engine::library::Library;
 use seidr_i18n::tr;
@@ -108,6 +109,9 @@ pub fn playlists(count: usize) -> String {
 
 /// What a playlist has in it: songs, or for a folder how many playlists, and songs too if it plays as one.
 pub fn contents(p: &Playlist, folders: &Tree) -> String {
+    if p.id == FOLDER {
+        return playlists(p.song_count as usize);
+    }
     let inside = if folders.is_folder(&p.id) { playlists(folders.children(&p.id).len()) } else { String::new() };
     let all = if folders.is_plain(&p.id) { String::new() } else { songs(p.song_count as usize) };
     dotted([inside.as_str(), &all])
@@ -119,7 +123,7 @@ pub fn playlist(p: &Playlist, others: bool, folders: &Tree) -> Line {
     Line {
         subtitle: dotted([by.as_str(), &folders.path(&p.id).unwrap_or_default(), &contents(p, folders)]),
         cover: wrapped::cover::id(&p.id).or_else(|| folders.cover(&p.id)).or_else(|| p.cover_art.clone()),
-        ..Line::opening(Route::Playlist(p.id.clone()), &p.name)
+        ..Line::opening(if p.id == FOLDER { Route::Wrapped } else { Route::Playlist(p.id.clone()) }, &p.name)
     }
 }
 

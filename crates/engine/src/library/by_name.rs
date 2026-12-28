@@ -41,7 +41,9 @@ impl Library {
         let there = tokio::time::timeout(self.p.pace.of(WAIT), all.wait_for(Option::is_some)).await;
         let playlists = there.ok().and_then(Result::ok).and_then(|p| p.clone()).unwrap_or_default();
         let folders = self.folders().borrow().clone();
-        let playlists: Vec<_> = playlists.iter().filter(|p| !folders.is_plain(&p.id)).cloned().collect();
+        let wrapped = self.wrapped().borrow().clone();
+        let all = playlists.iter().filter(|p| !folders.is_plain(&p.id)).chain(wrapped.iter().map(|w| &w.playlist));
+        let playlists: Vec<_> = all.cloned().collect();
         if let Some(it) = listed(words, &playlists, stock, played) {
             if let Some(p) = self.listed_songs(&it, stock).await {
                 return Some(p);

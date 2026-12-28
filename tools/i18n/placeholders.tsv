@@ -8,7 +8,11 @@ accounts_code_progress	entered total
 accounts_create_failed	user error
 accounts_create_message	server
 accounts_exists	user
+accounts_forgot_device	user device
+accounts_forgot_device_two	user other device
 accounts_forgot_message	user
+accounts_forgot_or_device	user device
+accounts_forgot_or_password	user
 accounts_lock_title	user
 accounts_server_guest	server
 accounts_sign_out_title	user
@@ -34,6 +38,9 @@ common_size_gb	size:.1
 common_size_kb	size:.0
 common_size_mb	size:.0
 common_songs	count
+connect_lock_closed	device
+connect_lock_not_theirs	device
+connect_lock_unknown	device
 connect_lost_connection	device
 connect_lost_why	device error
 connect_no_answer	device
@@ -48,6 +55,8 @@ connect_taken_over	device here
 connect_update_first	device
 connect_update_for_kids	device
 deleted_playlists_on	date
+downloads_ask_from	names
+downloads_ask_title	count
 downloads_edits_waiting	count
 downloads_failed	count
 downloads_free	size
@@ -55,6 +64,7 @@ downloads_last_synced	when
 downloads_progress	done count size
 downloads_unchecked	count
 downloads_waiting	count
+featured_now	day
 folder_empties	folder
 folder_moved	folder
 folder_moved_out	folder
@@ -100,6 +110,8 @@ own_ask_there	device
 own_no_answer	device
 pair_intro	user
 pair_intro_kid	user
+pair_lock_ask	user device
+pair_lock_off	user device
 pair_signed_in_as	device user
 pair_signing_in	device
 player_playing_for	user device

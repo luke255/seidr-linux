@@ -243,6 +243,7 @@ impl Controls {
             any = true;
         }
         self.told.replace(now);
+        super::tray::refresh();
         if any {
             let says = (PLAYER, changed.end(), Vec::<String>::new());
             let says = glib::Variant::tuple_from_iter([says.0.to_variant(), says.1, says.2.to_variant()]);
@@ -258,6 +259,11 @@ impl Controls {
 
     fn jumped(&self, to: f64) {
         self.emit(PLAYER, "Seeked", &(micros(to),).to_variant());
+    }
+
+    /// The address of [`Self::look_for_cover`]'s, once it's there.
+    pub(super) fn cover_file(&self) -> Option<String> {
+        self.cover.borrow().1.clone()
     }
 
     /// The song's cover as a file, said once it's whole. Never an address on the server: there's a login in those.
@@ -287,7 +293,7 @@ impl Controls {
         current(&app, &engine).and_then(|_| engine.queue.spot()).map_or(0.0, |s| s.at)
     }
 
-    fn press(&self, button: &str, args: &glib::Variant) {
+    pub(super) fn press(&self, button: &str, args: &glib::Variant) {
         let (Ok(engine), Some(app)) = (backend::engine(), self.app.upgrade()) else { return };
         match button {
             "Raise" => return app.activate_action("now-playing", None),
