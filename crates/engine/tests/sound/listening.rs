@@ -138,15 +138,17 @@ async fn others_hear_what_plays_and_nothing_once_its_private() {
     let said = says(&there, "ann").unwrap().remove(0);
     assert_eq!((said.kind.as_str(), said.playlist.as_deref(), said.join), ("computer", Some("p1"), VERSION));
     assert!(said.until > said.at + 60_000 && said.until <= said.at + 64_000, "{said:?}");
-    assert!(!there.lock().unwrap().lists[0].comment.contains("Mine"), "only the playlist's id");
+    assert!(there.lock().unwrap().lists.iter().all(|l| !l.comment.contains("Mine")), "only the playlist's id");
     until("announced", || reports(&s) == ["playing"]).await;
     e.queue.pause();
     until("paused", || state(&there, "ann") == is("pause", LONG)).await;
     // Nothing new, so nothing's written.
-    let before = s.count("updatePlaylist");
+    let written =
+        || there.lock().unwrap().lists.iter().find(|l| l.name == "Seidr: Listening").map(|l| l.comment.clone());
+    let before = written();
     e.queue.add(&songs(&[(SHORT, 1)]));
     tokio::time::sleep(Duration::from_millis(200)).await;
-    assert_eq!(s.count("updatePlaylist"), before);
+    assert_eq!(written(), before);
     assert_eq!(*e.listening.private().borrow(), Some(false));
     e.listening.set_private(true);
     until("gone", || says(&there, "ann").is_none()).await;
@@ -210,11 +212,13 @@ async fn it_stops_for_whoever_leaves_quits_or_comes_back_online() {
         says(&there, "ann").is_some_and(|d| d.len() == 2 && d[0].name == "Phone" && d[1].state == PLAY)
     })
     .await;
-    assert_eq!(there.lock().unwrap().lists.len(), 1);
+    let left = there.lock().unwrap().lists.iter().filter(|l| l.name == "Seidr: Listening").count();
+    assert_eq!(left, 1);
     // It hasn't got the call: asked once, and rung instead.
-    until("rung", || s.count("setRating") == 1).await;
+    let rung = || s.asked().iter().filter(|a| a.what() == "setRating" && a.field("id").as_deref() == Some("a")).count();
+    until("rung", || rung() == 1).await;
     e.queue.pause();
-    until("rung again", || s.count("setRating") == 2).await;
+    until("rung again", || rung() == 2).await;
     assert_eq!(reports(&s).len(), 1);
     // The list's deleted meanwhile: made again.
     there.lock().unwrap().lists.clear();

@@ -89,7 +89,7 @@ pub(super) struct Deck {
 
 /// `secs` into a song, whatever another device says it is: GStreamer panics on more than it can count.
 fn time(secs: f64) -> gst::ClockTime {
-    gst::ClockTime::from_seconds_f64(secs.max(0.0).min(1e9))
+    gst::ClockTime::from_seconds_f64(if secs.is_nan() { 0.0 } else { secs.clamp(0.0, 1e9) })
 }
 
 impl Deck {
