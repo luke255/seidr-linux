@@ -100,6 +100,39 @@ async fn what_it_plays_counts_for_everyone_once() {
     assert_eq!((counted("ann"), counted("bob")), (1, 1));
 }
 
+/// A device that music arrives at clears up after itself first, and it may have been here a moment ago.
+#[tokio::test(flavor = "multi_thread")]
+async fn where_it_went_can_be_read_though_its_back_already() {
+    let (_server, lists, a, b) = two("xyz").await;
+    let c = timed("c");
+    let to = a.sees(&c).await;
+    assert_eq!(a.connect.play_on(Some(to)).await, Moved::Done);
+    let says = || rooms(&lists).iter().any(|r| r.moved_to.as_deref() == Some(c.connect.id()));
+    until("it says where", says).await;
+    a.sharing.sweep();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(says());
+    until("at the other", || sounds(&c) && members(&c) == ["bob"]).await;
+    until("cleared up", || !says()).await;
+    assert!(b.sharing.joined().borrow().is_some());
+}
+
+/// The next device says who's in the queue before it has the songs.
+#[tokio::test(flavor = "multi_thread")]
+async fn its_never_seen_empty_on_the_way() {
+    let (_server, lists, _a, b) = two("xyz").await;
+    until("joined", || queued(&b) == "xyz" && !rooms(&lists).is_empty()).await;
+    let room = rooms(&lists).remove(0);
+    let session = room.members[0].session.clone();
+    let there = Room { device: "next".into(), rev: 1, state: Default::default(), ..room.clone() };
+    b.sharing.heard_room(&session, Some(Room { moved_to: Some("next".into()), rev: room.rev + 99, ..room.clone() }));
+    b.sharing.heard_room(&session, Some(there.clone()));
+    assert_eq!(queued(&b), "xyz");
+    b.sharing.heard_room(&session, Some(Room { rev: 2, state: room.state, ..there }));
+    b.queue.next();
+    until("skipped", || current(&b) == "y").await;
+}
+
 // CON-143, CON-127: from another Seiðr, to one, and from another of hers
 #[tokio::test(flavor = "multi_thread")]
 async fn they_come_along_to_a_speaker_and_from_one() {
@@ -128,7 +161,7 @@ async fn they_come_along_to_a_speaker_and_from_one() {
     b.queue.previous();
     until("back there", || p.songs().starts_with('y') || p.place() < 1.0).await;
     until("only there", || !sounds(&a) && !sounds(&d)).await;
-    assert!(b.sharing.joined().borrow().is_some());
+    assert!(b.sharing.joined().borrow().is_some(), "{}", said(&b));
 }
 
 // CON-143, CON-148, SHR-126..SHR-132: no more through a speaker than otherwise
