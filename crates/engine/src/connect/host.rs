@@ -173,7 +173,7 @@ impl Connect {
 
     pub(super) async fn serve(self: Arc<Self>, stream: TcpStream) {
         let from = stream.peer_addr().ok().map(|a| a.ip().to_canonical());
-        let caller = self.door.come(from, self.p.pace.of(AT_THE_DOOR));
+        let caller = self.door.come(from, self.p.pace.limit(AT_THE_DOOR));
         let over = tokio::select! {
             over = self.answer(stream, &caller) => over,
             () = caller.over() => Err(Trouble::Late),
@@ -221,7 +221,7 @@ impl Connect {
         };
         // Somebody's comparing the code. (A sender from before SESSION always has them do it, and doesn't say.)
         let compared = code.is_some() && (hello.verify || hello.version < SESSION);
-        let wait = self.p.pace.of(if compared { CHECK + Duration::from_secs(10) } else { AT_THE_DOOR });
+        let wait = self.p.pace.limit(if compared { CHECK + Duration::from_secs(10) } else { AT_THE_DOOR });
         caller.within(wait);
         if hello.visit && code.is_none() {
             let said = ear.next_within(wait).await?;

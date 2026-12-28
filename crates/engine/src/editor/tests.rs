@@ -526,6 +526,8 @@ async fn an_edit_is_whoevers_made_it_and_goes_with_them() {
 async fn whether_a_song_is_there_already() {
     let rig = Rig::new().await;
     let e = rig.signed_in().await;
+    // Every list's kept after signing in. Once the last is, nothing looks at this one again by itself.
+    until("all kept", || e.library.playlist_songs().borrow().contains_key("q")).await;
     e.library.playlist("p").await.expect("seen");
     assert!(e.editor.has("p", "a").await && !e.editor.has("p", "x").await && !e.editor.has("nowhere", "a").await);
     rig.elsewhere(|l| l.get_mut("p").expect("there").songs = songs("x"));

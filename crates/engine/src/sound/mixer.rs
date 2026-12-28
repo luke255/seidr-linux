@@ -837,7 +837,7 @@ impl Mixer {
 
     /// A song that's been out of sound this long is given up, however many bytes still trickle in.
     fn stalled(&mut self) {
-        let long = self.dry.is_some_and(|d| d.elapsed() >= self.means.pace.of(STALL));
+        let long = self.dry.is_some_and(|d| d.elapsed() >= self.means.pace.limit(STALL));
         let Some(cur) = self.cur.clone().filter(|_| long && self.playing && self.sounding && !self.gave) else {
             return;
         };

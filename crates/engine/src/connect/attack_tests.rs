@@ -214,7 +214,8 @@ async fn stranger(of: &Device, verify: bool) -> (Mouth, Ear) {
     let (mut mouth, mut ear, _) = shake(stream, Handshake::dial_guest(fresh(), random())).await.expect("taken");
     let hello = Hello { id: "x".into(), name: "x".into(), version: PROTOCOL, verify, visit: false, key: None };
     mouth.say(&Message::Hello(hello)).await.expect("said");
-    assert!(matches!(ear.next().await, Ok(Message::Hello(_))));
+    let said = ear.next().await;
+    assert!(matches!(said, Ok(Message::Hello(_))), "{said:?}");
     (mouth, ear)
 }
 
@@ -225,7 +226,8 @@ async fn an_address_that_isnt_one_is_hung_up_on() {
     let a = timed("a");
     a.sign_in(&server.url(), "ann").await;
     a.connect.let_anyone_play(true);
-    until("open", || a.connect.welcomes_as().borrow().is_some()).await;
+    // Not what it welcomed as while it was nobody's.
+    until("open", || a.connect.posture.borrow().open).await;
     for url in ["http://[", "", "http://a b/", "http://:80", "http://x:99999"] {
         for signs_in in [false, true] {
             let (mut mouth, mut ear) = stranger(&a, false).await;

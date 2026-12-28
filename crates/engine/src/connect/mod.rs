@@ -1075,7 +1075,7 @@ impl Connect {
         });
         let answer = match line.mouth.say(&sign_in).await {
             // Somebody there allows it, and it asks its server, before it answers.
-            Ok(()) => line.ear.next_within(self.p.pace.of(SIGN_IN)).await,
+            Ok(()) => line.ear.next_within(self.p.pace.limit(SIGN_IN)).await,
             Err(e) => Err(e),
         };
         match answer {

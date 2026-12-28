@@ -71,6 +71,12 @@ impl Pace {
     pub(crate) fn of(self, wait: Duration) -> Duration {
         wait / self.0.max(1)
     }
+
+    /// For how long something that has to be done may take. A test's computer isn't that much faster too, so it's never
+    /// cut to less than this.
+    pub(crate) fn limit(self, most: Duration) -> Duration {
+        self.of(most).max(most.min(Duration::from_secs(5)))
+    }
 }
 
 pub struct Setup {

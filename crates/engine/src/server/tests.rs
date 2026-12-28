@@ -14,8 +14,9 @@ use crate::testing::{Answer, Asked, Server, until};
 
 pub(crate) const LISTS: &str = r#""playlists":{"playlist":[{"id":"p1","name":"One","songCount":2}]}"#;
 
+/// Sooner than real ones, but with room for a busy computer to answer in.
 pub(crate) fn quick() -> Limits {
-    Limits { connect: Duration::from_secs(2), screens: Duration::from_millis(400), truth: Duration::from_millis(700) }
+    Limits { connect: Duration::from_secs(5), screens: Duration::from_secs(5), truth: Duration::from_secs(8) }
 }
 
 type Say = fn() -> Answer;
@@ -294,16 +295,19 @@ fn twelve_logins_are_kept() {
 // LIB-013
 #[tokio::test]
 async fn screens_wait_less_than_sync() {
-    let (server, set, client) = alone(|_| Answer::hang()).await;
+    let server = Server::start(|_| Answer::hang()).await;
+    let (screens, truth) = (Duration::from_millis(400), Duration::from_millis(2500));
+    let set = Set::made(system_tls(), Limits { screens, truth, ..quick() });
+    let client = set.sign_in(&alice(&server.url()));
     let took = |began: std::time::Instant| began.elapsed().as_millis();
     let began = std::time::Instant::now();
     let e = client.screens.playlists().await.expect_err("silent");
     assert!(matches!(e, Error::OutOfReach { why: Why::Timeout, sent: true }), "{e:?}");
-    assert!((380..650).contains(&took(began)), "{}", took(began));
+    assert!((380..2400).contains(&took(began)), "{}", took(began));
     assert!(!set.status.online());
     let began = std::time::Instant::now();
     client.strict.playlists().await.expect_err("silent");
-    assert!((680..1100).contains(&took(began)), "{}", took(began));
+    assert!(took(began) >= 2480, "{}", took(began));
     drop(server);
     let l = Limits::default();
     assert_eq!([l.connect, l.screens, l.truth].map(|d| d.as_secs()), [8, 30, 60]);

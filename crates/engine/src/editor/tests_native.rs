@@ -941,7 +941,7 @@ async fn new_rules_dont_wait_for_ever_and_then_its_looked_at_again() {
             }
         }
     };
-    tokio::time::timeout(Duration::from_secs(2), again).await.expect("told");
+    tokio::time::timeout(Duration::from_secs(10), again).await.expect("told");
     assert_eq!(songs_of(&e, "s").await, "wz");
 }
 

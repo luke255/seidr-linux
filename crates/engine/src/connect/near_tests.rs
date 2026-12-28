@@ -213,6 +213,7 @@ async fn only_somebody_else_on_the_same_server_is_told_whose_it_is() {
     until("they look", || cat.air.looks() && anns.air.looks()).await;
     tokio::time::sleep(Duration::from_millis(600)).await;
     // Bob's hers to find, and not herself.
+    until("they're found", || !found(&anns).is_empty() && !found(&b).is_empty()).await;
     assert_eq!((found(&cat), found(&anns)), (vec![], vec!["bob".to_owned()]));
     assert_eq!(found(&b), ["ann"]);
 

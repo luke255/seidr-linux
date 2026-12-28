@@ -632,7 +632,7 @@ async fn private_listening_while_it_plays_elsewhere_leaves_nothing_behind() {
         until("private there too", || b.connect.visit().borrow().as_ref().is_some_and(|v| v.private)).await;
         tokio::time::sleep(Duration::from_millis(500)).await;
         assert_eq!(shown(), Vec::<String>::new());
-        assert!(sounds(&b));
+        until("it plays on there", || sounds(&b)).await;
         a.listening.set_private(false);
     }
 }
