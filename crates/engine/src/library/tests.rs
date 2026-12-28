@@ -118,6 +118,32 @@ async fn settle(e: &Engine) {
     e.library.refresh_playlists().await.expect("listed");
 }
 
+/// An edit looks at its list again at once, and a look from before it may still be on its way.
+#[tokio::test]
+async fn an_older_answer_never_takes_a_newer_ones_place() {
+    let server = serve(World::new()).await;
+    let rig = settled(&server).await;
+    let l = &rig.engine.library;
+    server.answer(|a| match a.what() {
+        "getPlaylist" => World::new().answer(a).after(Duration::from_millis(500)),
+        _ => World::new().answer(a),
+    });
+    let before = server.count("getPlaylist");
+    let edited = async {
+        until("asked", || server.count("getPlaylist") > before).await;
+        let mut world = World::new();
+        world.lists[0] = list("One", &["ok", "x", "title"], "2");
+        server.answer(move |a| world.answer(a));
+        l.playlist("One").await.expect("the new one").entry.len()
+    };
+    let (old, new) = tokio::join!(l.playlist("One"), edited);
+    assert_eq!((old.expect("the old one").entry.len(), new), (2, 3));
+    assert_eq!(l.playlist_songs().borrow()["One"].join(" "), "ok x title");
+    server.answer(|_| Answer::hang_up());
+    let kept = l.playlist("One").await.expect("as last seen");
+    assert_eq!((kept.kept, kept.entry.len()), (true, 3));
+}
+
 fn kid_login(url: &str) -> Login {
     Login { kid_of: Some("alice".into()), ..Login::new(url, "kit", "sesame") }
 }

@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's New, and wh
 people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
 released.
 
+## 0.1.1
+
+- On a slow connection, a playlist you've just changed no longer goes back for a while to how it was before.
+
 ## 0.1.0
 
 <!-- released: 2026-12-28 -->

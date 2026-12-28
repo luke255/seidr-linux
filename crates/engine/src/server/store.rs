@@ -1,10 +1,12 @@
 //! The last reply to each kind of browsing request, so pages can show something with the server out of reach. For
 //! showing only: nothing here ever reaches sync or an edit.
 
+use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use seidr_core::server::hex;
 use sha1::{Digest, Sha1};
@@ -17,20 +19,28 @@ pub(crate) struct Store {
     temporary: bool,
     /// Held while writing, so a reply that lands as its account signs out can't bring the folder back.
     closed: Mutex<bool>,
+    asks: AtomicU64,
+    /// Which ask each key's reply was to.
+    kept: Mutex<HashMap<String, u64>>,
 }
 
 impl Store {
     pub fn new(dir: PathBuf, temporary: bool) -> Store {
-        Store { dir, temporary, closed: Mutex::new(false) }
+        Store { dir, temporary, closed: Mutex::new(false), asks: AtomicU64::new(0), kept: Mutex::default() }
     }
 
     fn file(&self, key: &str) -> PathBuf {
         self.dir.join(format!("{}.json", hex(Sha1::digest(key.as_bytes()))))
     }
 
-    pub fn put(&self, key: &str, body: &[u8]) -> io::Result<()> {
+    /// For [`Self::put`], taken before the server's asked: an older reply can arrive after a newer one.
+    pub fn ask(&self) -> u64 {
+        self.asks.fetch_add(1, Ordering::SeqCst)
+    }
+
+    pub fn put(&self, key: &str, body: &[u8], ask: u64) -> io::Result<()> {
         let closed = lock(&self.closed);
-        if *closed {
+        if *closed || lock(&self.kept).get(key).is_some_and(|newest| *newest > ask) {
             return Ok(());
         }
         private_dir(&self.dir)?;
@@ -40,7 +50,9 @@ impl Store {
         f.write_all(body)?;
         // Before the rename, or a power cut can leave an empty file in the old one's place.
         f.sync_all()?;
-        fs::rename(&beside, &file)
+        fs::rename(&beside, &file)?;
+        lock(&self.kept).insert(key.to_owned(), ask);
+        Ok(())
     }
 
     pub fn get(&self, key: &str) -> Option<Vec<u8>> {
@@ -87,8 +99,9 @@ mod tests {
         let dir = tempfile::tempdir().expect("folder");
         let s = Store::new(dir.path().join("a"), false);
         assert!(s.get("k").is_none() && !s.has("k"));
-        s.put("k", b"one").expect("kept");
-        s.put("k", b"two").expect("kept");
+        let (first, second) = (s.ask(), s.ask());
+        s.put("k", b"two", second).expect("kept");
+        s.put("k", b"one", first).expect("late");
         assert_eq!(s.get("k").as_deref(), Some(b"two".as_slice()));
         assert!(s.has("k"));
         // As a crash before the rename would leave it: never read.
@@ -105,9 +118,9 @@ mod tests {
     fn a_late_reply_cant_bring_a_closed_one_back() {
         let dir = tempfile::tempdir().expect("folder");
         let s = Store::new(dir.path().join("a"), false);
-        s.put("k", b"x").expect("kept");
+        s.put("k", b"x", 0).expect("kept");
         s.close();
-        s.put("k", b"y").expect("ignored");
+        s.put("k", b"y", 1).expect("ignored");
         assert!(!dir.path().join("a").exists());
     }
 
@@ -115,7 +128,7 @@ mod tests {
     fn a_visitors_goes_with_them() {
         let dir = tempfile::tempdir().expect("folder");
         let s = Store::new(dir.path().join("v"), true);
-        s.put("k", b"x").expect("kept");
+        s.put("k", b"x", 0).expect("kept");
         drop(s);
         assert!(!dir.path().join("v").exists());
     }
