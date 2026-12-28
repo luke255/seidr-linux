@@ -63,6 +63,7 @@ settings_latest_version	SET-111 is 'replace'
 settings_new_badge	SET-111 is 'replace'
 settings_on	SET-034 is 'replace'
 settings_playback	The section is always Playback and downloads (SET-024)
+settings_say_hello_hint	The link in About has no room for a hint
 settings_version_ready	SET-111 is 'replace'
 share_in_car	No car on Linux
 share_near_permission	SHR-158 is 'replace'

@@ -4,6 +4,11 @@ Newest first. Each version's list is what the app shows under What's New, and wh
 people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
 released.
 
+## 0.1.3
+
+- Seiðr has no analytics, so if you'd like me to know you use it, there's now a Say hello link in About Seiðr, under
+  Details. It opens a discussion on GitHub.
+
 ## 0.1.2
 
 <!-- released: 2026-12-28 -->

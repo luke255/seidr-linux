@@ -2813,6 +2813,12 @@ msgctxt "settings_licences_hint"
 msgid "Seiðr is free software (GNU GPL 3.0)"
 msgstr "O Seiðr é software livre (GNU GPL 3.0)"
 
+#. Settings → About. "Me" is Seiðr's developer; it opens a discussion on GitHub
+#: android/strings_settings.xml
+msgctxt "settings_say_hello"
+msgid "Say hello"
+msgstr "Diz olá"
+
 #. {build} is the build number
 #: android/strings_settings.xml
 #, python-brace-format

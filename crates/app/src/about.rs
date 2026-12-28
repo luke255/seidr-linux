@@ -3,7 +3,8 @@ use seidr_i18n::tr;
 
 use crate::{config, preferences::log, whats_new};
 
-pub fn dialog() -> adw::AboutDialog {
+/// `limited`: a kid's looking, or the guest, and isn't asked to say hello.
+pub fn dialog(limited: bool) -> adw::AboutDialog {
     let dialog = adw::AboutDialog::builder()
         .application_name(config::NAME)
         .application_icon(config::APP_ID)
@@ -20,6 +21,9 @@ pub fn dialog() -> adw::AboutDialog {
         .debug_info(log::heading())
         .debug_info_filename("seidr.txt")
         .build();
+    if !limited {
+        dialog.add_link(tr!(settings_say_hello), links::SAY_HELLO);
+    }
     // A name and its address, as AdwAboutDialog reads them.
     let by = |project, author, url| format!("{} {url}", tr!(about_project_by, project, author));
     let learned_from = [

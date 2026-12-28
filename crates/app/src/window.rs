@@ -820,7 +820,9 @@ impl Window {
             simple("whats-new", |window| whats_new::dialog().present(Some(window))),
             simple("who", |_| accounts::ask_who()),
             simple("sign-out", accounts::ask_to_sign_out),
-            simple("about", |window| about::dialog().present(Some(window))),
+            simple("about", |window| {
+                about::dialog(window.state().kind().is_some_and(Kind::is_limited)).present(Some(window))
+            }),
         ]);
         // Ticked in the menu while it is, whoever made it so.
         let full = gio::SimpleAction::new_stateful("full-screen", None, &self.is_fullscreen().to_variant());
