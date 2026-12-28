@@ -38,7 +38,7 @@ use seidr_engine::{
 use seidr_i18n::tr;
 
 use crate::{
-    backend,
+    backend, browse,
     preferences::{Part, Preferences, Shown, link, switch},
     state::{self, Kind, State},
     theme::Theme,
@@ -319,11 +319,17 @@ pub fn fill(preferences: &Rc<Preferences>, kind: Option<Kind>) {
         lock::fill(preferences);
     }
     let Ok(engine) = backend::engine() else { return };
-    // With one account there's nobody to choose between, and it isn't a kid's to say.
-    let several = engine.accounts.watch().borrow().accounts.len() > 1;
-    if several && kind == Some(Kind::GrownUp) {
+    if kind == Some(Kind::GrownUp) {
         let ask = switch(tr!(accounts_ask), tr!(accounts_ask_hint), "dialog-question-symbolic");
         ask.set_active(engine.accounts.asks_who());
+        // With one account there's nobody to choose between. Kids can be added and removed while this is open, but it isn't
+        // theirs to say.
+        let weak = ask.downgrade();
+        preferences.keep(browse::follow(engine.accounts.watch(), move |now| {
+            if let Some(ask) = weak.upgrade() {
+                ask.set_visible(now.accounts.len() > 1);
+            }
+        }));
         let engine = Rc::downgrade(&engine);
         ask.connect_active_notify(move |ask| {
             if let Some(engine) = engine.upgrade() {
