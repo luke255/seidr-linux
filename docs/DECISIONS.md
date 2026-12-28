@@ -7,6 +7,9 @@ Settled (Luke, 24 December 2026):
   **Nothing is created, pushed or published until Luke says it's ready.**
 - Connect's security changes come out in one release of all three apps, and old versions needn't work with them: no new questions for anybody.
   Somebody who's just signed in can't join over Bluetooth until both devices have been online once (Luke, 27 December 2026).
+- A forgotten code can be taken off from another device of that person's, or of the grown-up who added them, with one question and no six digits.
+  Where a device asks who's listening, or has been told whether to, anyone may be at it, so that question takes the password. A shared device
+  that was never told either way doesn't ask for it, as on Android, and there's no more hardening than this in this release (Luke, 27 December 2026).
 - Ask before one sync deletes more than half of someone's downloads, and at least 50 (SYN-190). Android is to have it too.
 - Don't ask "Is this a kid's login?" when an account is added. A kid is never told their password: only a grown-up signs them in, as a kid
   (Settings, Kids and guests, or over Connect), and their profile keeps the kid flag. That's all there is to it: the app remembers the

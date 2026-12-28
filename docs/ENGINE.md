@@ -29,8 +29,12 @@ before anybody else is in use, to `arrive`, and to `forget` when they sign out. 
 **Listed means signed in**: `accounts.who(id)` is None while the keyring's shut, which never means anything of theirs may go. `accounts.secrets()`
 keeps passwords, codes (`lock:<account key>`) and keys by name, in a file only the desktop's keyring can open, or with none in a private plain one.
 
-`accounts.set_lock`, `try_code` and `try_password` are the locks. `engine.avatars` keeps a copy of each account's picture, from its `Seidr: Profile`
-list, and `faces()` has everybody's; it's brought up to date by `Theirs::refresh`, along with the name and their settings.
+`accounts.set_lock`, `try_code` and `try_password` are the locks. **A forgotten code** can also come off from another device (`connect/locks.rs`,
+Android's `LockCall`; the rules are `core::lock_reset`): only while the `Forgot` from `connect.forgot(&id)` is kept, for one of that person's own
+devices or their grown-up's, as the server's lists say by its key. The question names the device as it names itself on the line, never as it's
+advertised, and where anybody can say they're somebody (`may_take_locks_off` is `Password`) it takes the password, whose wrong tries count apart
+from the lock's (`is_password`). `engine.avatars` keeps a copy of each account's picture, from its `Seidr: Profile` list, and `faces()` has
+everybody's; it's brought up to date by `Theirs::refresh`, along with the name and their settings.
 
 ## Settings that follow a person
 
@@ -192,8 +196,9 @@ the phones read: `set` sends at once, and **a sync pass calls `offsets.sync()` b
 here. Adverts, the device list and every line go by it. While it isn't known whose this computer is, nothing's advertised and callers wait.
 
 - **An own device proves the password and the account's secret** (`SLC3`, `core::connect::keys`): 32 random bytes in their private
-  `Seidr: Settings` list, so guessing the password from what's on the network can't be checked against anything. `engine.synced` makes and
-  watches it. **Not known yet is never "there's none"**: only the server's own answer says that, and until then nobody's dialled or let in as one's own.
+  `Seidr: Settings` list, so guessing the password from what's on the network can't be checked against anything. `engine.synced` makes and watches it.
+  **Not known yet is never "there's none"**: only the server's own answer says that (one that only says something went wrong, once it's been so
+  for ten minutes), and until then nobody's dialled or let in as one's own.
 - `near.rs`: mDNS with `mdns-sd`, only if `Setup::nearby` (the app). **A test never sets it**: `connect.meet(&other)` does the same by hand.
   Names go out in lower case, or `mdns-sd` doesn't answer for them (`advert`).
 - `host.rs`: playing for another device. Its login is `InUse::visitor`; whoever was here is put away (`Accounts::make_way`).
@@ -206,6 +211,9 @@ here. Adverts, the device list and every line go by it. While it isn't known who
   can write any name into theirs. `is_new` is a device open to anyone that's in neither.
 - **A session is one person's**: its id counts only with the key of the device it began with. Only that device can say it's over: a refusal
   is sealed with the host's key (`With::Refused`), and an unsealed one is a line that's down.
+- **Whoever calls waits at the door** (`door.rs`) until they're let in: 24 at once, 8 from one address, 15 seconds each, and longer only while
+  somebody compares a code or answers a question. A session has 4 lines at most. An address that isn't one (`is_address`) is hung up on before
+  anybody makes way for it, and whatever numbers or keys a device sends must do no harm (`queue/remote.rs`, `sound/deck.rs`).
 - Coming back to a session (`resume`) says which one, never the login: Android, tvOS and `host.rs` don't read it there.
 - It joins `Theirs` first, so a sender hears why before the queue's emptied. What people read comes from the app (`Setup::words`, `Say`).
 - `away.rs` is the sending side: `play_on(Some(peer))`, `play_on(None)` for here, `plays_on()` for the button and the sign. One `Link` at a
