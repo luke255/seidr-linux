@@ -2,7 +2,7 @@
 //! What Android has to say is its own (`Announcements.kt`).
 
 use adw::prelude::*;
-use seidr_core::featured::Audience;
+use seidr_core::{featured::Audience, links};
 use seidr_i18n::tr;
 
 use crate::window::Window;
@@ -17,7 +17,13 @@ pub struct Announcement {
 }
 
 /// Every one, newest first. To make one: its words (`po/README.md`), and a line here.
-pub const ALL: &[Announcement] = &[];
+pub const ALL: &[Announcement] = &[Announcement {
+    id: "hello",
+    title: || tr!(settings_say_hello),
+    text: || tr!(news_hello_text),
+    audience: Audience { admins: true, kids: false, had_before: None, until: None },
+    link: Some(links::SAY_HELLO),
+}];
 
 /// Those with these ids, as it's an older version that has more.
 pub fn of(ids: &[String]) -> Vec<&'static Announcement> {

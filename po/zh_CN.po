@@ -734,6 +734,12 @@ msgctxt "news_open"
 msgid "Open the website"
 msgstr "打开网站"
 
+#. An announcement, titled settings_say_hello, for whoever runs the server. "Me" is Seiðr's developer; its button is news_open
+#: android/strings_featured.xml
+msgctxt "news_hello_text"
+msgid "Seiðr has no analytics, so the only way I'll know you use it is if you tell me. If you feel like it, say hello on GitHub: what you play it on, and what you'd miss or change."
+msgstr "Seiðr 不收集任何使用数据，所以只有你告诉我，我才会知道你在用它。愿意的话，来 GitHub 打个招呼吧：说说你在什么设备上用它，最离不开什么，又想改变什么。"
+
 #. Playlist folders (FolderDialogs, the playlist page).
 #: android/strings_folders.xml
 msgctxt "folder_move"
