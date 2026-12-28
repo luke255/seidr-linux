@@ -65,7 +65,9 @@ impl Files {
     /// Writes all that's waiting.
     pub fn write(&self) {
         let _turn = lock(&self.turn);
-        for job in std::mem::take(&mut *lock(&self.waiting)) {
+        // On a line of its own: in the loop's, it'd stay locked till the last was written.
+        let jobs = std::mem::take(&mut *lock(&self.waiting));
+        for job in jobs {
             if let Err(e) = self.write_one(&job) {
                 log::warn!("the queue can't be kept: {e}");
             }
@@ -99,5 +101,48 @@ impl Files {
         if let Err(e) = remove(&queue).and(remove(&place)) {
             log::warn!("a queue can't be removed: {e}");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::process::Command;
+    use std::sync::{Arc, mpsc};
+    use std::time::Duration;
+
+    use super::*;
+
+    fn job() -> Job {
+        Job { key: "a".to_owned(), queue: Some(Some(Saved::default())), place: None }
+    }
+
+    /// Whoever changes the queue is the window, as often as not.
+    #[test]
+    fn a_slow_disk_keeps_nobody_waiting() {
+        let dir = tempfile::tempdir().expect("folder");
+        let files = Arc::new(Files::new(dir.path().to_owned()));
+        // Writing to it waits until somebody reads it.
+        let pipe = dir.path().join("a.new");
+        assert!(Command::new("mkfifo").arg(&pipe).status().expect("mkfifo").success());
+        files.keep(job());
+        let slow = std::thread::spawn({
+            let files = files.clone();
+            move || files.write()
+        });
+        while files.turn.try_lock().is_ok() || files.waiting.try_lock().is_ok_and(|w| !w.is_empty()) {
+            std::thread::yield_now();
+        }
+        let (tell, told) = mpsc::channel();
+        std::thread::spawn({
+            let files = files.clone();
+            move || {
+                files.keep(job());
+                _ = tell.send(());
+            }
+        });
+        let kept = told.recv_timeout(Duration::from_secs(3));
+        fs::read(&pipe).expect("read");
+        slow.join().expect("written");
+        assert!(kept.is_ok(), "it waited for the disk");
     }
 }
