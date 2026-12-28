@@ -22,6 +22,7 @@ flatpak install --user https://flatpak.seidr.bradshaw.eu/seidr.flatpakref
 ```
 
 Or press **Install** on [seidr.bradshaw.eu](https://seidr.bradshaw.eu/) and open the file with your software app.
+Bazaar, the one on Bluefin and Bazzite, can't open that file: give it [this one](https://flatpak.seidr.bradshaw.eu/seidr.flatpak) instead.
 
 That adds the repository too, so updates come with your other Flatpaks', or with `flatpak update`. The GNOME parts it needs
 come from Flathub. There's no AppImage, .deb or .rpm, and it isn't on Flathub.

@@ -129,7 +129,8 @@ IsRuntime=false
 RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
 GPGKey=$(gpg --batch --export "$key" | base64 --wrap=0)
 REF
-# The same in one file, which the website's Install button gives: Bazaar can't open a flatpakref of a repository it doesn't know.
+# The same in one file, which the website offers under its Install button (that gives the flatpakref): Bazaar can't open a flatpakref
+# of a repository it doesn't know (bazaar-org/bazaar#1251), while Linux Mint's and COSMIC's open only the flatpakref.
 # It brings the repository and its key along, so updates come as they do from the flatpakref.
 gpg --batch --export "$key" > "$pages/../key.gpg"
 flatpak build-bundle --repo-url="$url/repo/" --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
