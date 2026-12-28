@@ -1,5 +1,6 @@
 //! Listening now: what the others are told of what plays here, and what's shown of them.
 
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -158,6 +159,38 @@ async fn others_hear_what_plays_and_nothing_once_its_private() {
     assert!(says(&there, "ann").is_none() && reports(&s).len() == 3);
     e.listening.set_private(false);
     until("back", || state(&there, "ann").is_some_and(|s| s.0 == PLAY)).await;
+}
+
+/// Each device writes the whole list, so one that had read it before this one wrote takes this one off again.
+#[tokio::test(flavor = "multi_thread")]
+async fn it_says_so_again_when_another_device_wrote_over_it() {
+    let (s, there) = world().await;
+    let phone = format!(r#"{{"devices":{{"phone":{{"n":"Phone","k":"phone","u":{}}}}}}}"#, i64::MAX / 2);
+    let (t, over) = (there.clone(), std::sync::atomic::AtomicUsize::new(2));
+    s.answer(move |a| {
+        let said = answer(a, &t);
+        if let Some(l) = t.lock().unwrap().lists.iter_mut().find(|l| l.name == "Seidr: Listening")
+            && a.what() == "updatePlaylist"
+            && a.field("playlistId").as_ref() == Some(&l.id)
+            && over.try_update(SeqCst, SeqCst, |n| n.checked_sub(1)).is_ok()
+        {
+            l.comment = phone.clone();
+        }
+        said
+    });
+    let rig = Rig::new();
+    let e = started(&rig);
+    sign_in(&e, &s, "ann").await;
+    play(&e, LONG);
+    until("both", || says(&there, "ann").is_some_and(|d| d.len() == 2 && d[0].name == "Phone" && d[1].state == PLAY))
+        .await;
+    assert_eq!(reports(&s), ["playing"]);
+    // Taken down whole, they've gone private on another device: that's not to be put right.
+    e.queue.pause();
+    until("paused", || says(&there, "ann").is_some_and(|d| d.iter().any(|d| d.state == "pause"))).await;
+    there.lock().unwrap().lists.retain(|l| l.name != "Seidr: Listening");
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert_eq!(says(&there, "ann"), None);
 }
 
 // CON-140, SHR-020. The speaker can't tell anybody, so this computer does.

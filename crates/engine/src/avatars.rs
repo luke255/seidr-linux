@@ -109,7 +109,10 @@ impl Avatars {
         if gone.contains(id) || !Listing::since(now, self.known_from.load(Ordering::SeqCst)) {
             return Ok(());
         }
-        self.follow(&now.who, id, &now.playlists).await
+        tokio::select! {
+            done = self.follow(&now.who, id, &now.playlists) => done,
+            () = self.synced.gone(id) => Ok(()),
+        }
     }
 
     /// Has here what's on the server, going by `all` its playlists.
@@ -272,9 +275,14 @@ impl Theirs for Avatars {
             if gone.contains(id) {
                 return;
             }
-            let done = match self.clients.of(&who).strict.playlists().await {
-                Ok(all) => self.follow(&who, id, &all).await,
-                Err(e) => Err(e),
+            let client = self.clients.of(&who);
+            let look = async {
+                let all = client.strict.playlists().await?;
+                self.follow(&who, id, &all).await
+            };
+            let done = tokio::select! {
+                done = look => done,
+                () = self.synced.gone(id) => return,
             };
             if let Err(e) = done {
                 log::info!("a picture not checked: {e}");

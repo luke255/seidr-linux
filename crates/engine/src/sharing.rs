@@ -80,7 +80,8 @@ const ASKING: Duration = Duration::from_secs(120);
 const ACK: Duration = Duration::from_secs(15);
 /// A room that has moved says so for this long.
 const MOVED: Duration = Duration::from_secs(10);
-const MOVE_TRIES: u32 = 15;
+/// How long a guest looks for where it went.
+const MOVING: Duration = Duration::from_secs(16);
 const MOVE_EVERY: Duration = Duration::from_secs(1);
 /// Clocks that differ by more than this say nothing about a place in a song.
 const MAX_AGE_MS: i64 = 10 * 60_000;
@@ -194,6 +195,8 @@ struct Guest {
     logged: HashSet<String>,
     /// Their list wasn't there, last time.
     gone: bool,
+    /// The music's changing devices.
+    moving: bool,
     /// The last [`Refusal`] they've been told of here.
     told_no: i64,
 }
@@ -265,6 +268,8 @@ pub struct Sharing {
     /// Lists that are being swept up, and others that are being closed.
     sweeping: watch::Sender<usize>,
     closing: watch::Sender<usize>,
+    /// Lists that say where a queue went. They go once everyone's had time to read them, and not before.
+    moved: Mutex<Vec<Arc<ShareBox>>>,
     started: Instant,
 }
 
@@ -383,6 +388,7 @@ impl Sharing {
             wanted: AtomicBool::default(),
             sweeping: watch::Sender::default(),
             closing: watch::Sender::default(),
+            moved: Mutex::default(),
             started: Instant::now(),
         });
         sharing.p.connect.shares_with(&sharing);
@@ -806,7 +812,8 @@ impl Sharing {
             let device = note
                 .as_ref()
                 .and_then(|n| n.ask.as_ref().map(|a| &a.device).or_else(|| n.room.as_ref().map(|r| &r.device)));
-            if device.is_some_and(|d| d == self.p.connect.id()) {
+            let is_read = || lock(&self.moved).iter().any(|b| b.id().as_ref() == Some(&p.id));
+            if device.is_some_and(|d| d == self.p.connect.id()) && !is_read() {
                 sweep_away(client, &p.id).await;
             }
         }
@@ -1238,8 +1245,8 @@ impl Sharing {
             line.leave();
         }
         if let Some(b) = i.note_box.take() {
-            let stays = self.p.pace.of(MOVED);
-            // Until everyone's had time to read it.
+            let (stays, me) = (self.p.pace.limit(MOVED), self.me.clone());
+            lock(&self.moved).push(b.clone());
             self.closes(async move {
                 if let Some(comment) = last.to_comment().ok()
                     && let Err(e) = b.put(&comment, true).await
@@ -1248,6 +1255,9 @@ impl Sharing {
                 }
                 tokio::time::sleep(stays).await;
                 b.close().await;
+                if let Some(me) = me.upgrade() {
+                    lock(&me.moved).retain(|m| !Arc::ptr_eq(m, &b));
+                }
             });
         }
         self.stop_hosting(&mut i);
@@ -1490,6 +1500,7 @@ impl Sharing {
             heard: Instant::now(),
             logged: HashSet::new(),
             gone: false,
+            moving: false,
             told_no: 0,
         });
         self.asking.send_replace(None);
@@ -1528,7 +1539,7 @@ impl Sharing {
         self.p.work.spawn(enter).detach();
     }
 
-    fn heard_room(&self, session: &str, room: Option<Room>) {
+    pub(crate) fn heard_room(&self, session: &str, room: Option<Room>) {
         let mut i = lock(&self.inside);
         if i.guest.as_ref().is_some_and(|g| g.ask.session == session) {
             self.hear_room(&mut i, room);
@@ -1569,6 +1580,11 @@ impl Sharing {
         if g.last.as_ref() == Some(&room) {
             return;
         }
+        // The next device says who's in it before it has the songs.
+        if g.moving && room.state.entries.is_empty() {
+            return;
+        }
+        g.moving = false;
         let was = g.last.replace(room.clone());
         if was.as_ref().is_none_or(|was| was.beat != room.beat || was.state != room.state) {
             g.heard = Instant::now();
@@ -1652,10 +1668,11 @@ impl Sharing {
     /// The music's on its way to another device: there as soon as its room is.
     fn moved(&self, g: &mut Guest) {
         // The new one numbers its notes from the start.
-        (g.room, g.last, g.heard) = (None, None, Instant::now());
+        (g.room, g.last, g.moving, g.heard) = (None, None, true, Instant::now());
         let (me, session, every) = (self.me.clone(), g.ask.session.clone(), self.p.pace.of(MOVE_EVERY));
+        let until = Instant::now() + self.p.pace.limit(MOVING);
         let look = async move {
-            for _ in 0..=MOVE_TRIES {
+            while Instant::now() < until {
                 let Some(me) = me.upgrade() else { return };
                 let waits = |i: &Inside| i.guest.as_ref().is_some_and(|g| g.ask.session == session && g.last.is_none());
                 if !waits(&lock(&me.inside)) {

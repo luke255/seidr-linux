@@ -169,7 +169,7 @@ impl Client {
 
     /// Keeps something worked out here as if the server had said it, for [`Client::kept_own`]. Waits on the disk.
     pub fn keep_own(&self, name: &str, id: &str, reply: Reply) {
-        if let Err(e) = self.store.put(&kept_key(name, &[("id", id)]), &reply.write()) {
+        if let Err(e) = self.store.put(&kept_key(name, &[("id", id)]), &reply.write(), self.store.ask()) {
             log::warn!("{name} not kept: {e}");
         }
     }

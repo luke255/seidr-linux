@@ -45,6 +45,11 @@ use crate::{Task, Worker, lock};
 
 /// A skip is a burst of changes.
 const SETTLE: Duration = Duration::from_millis(700);
+/// Each device writes the whole list, so one that had read it before this one wrote puts back what was there. By now it's
+/// done that.
+const AFTER: Duration = Duration::from_secs(2);
+/// As often at most for each piece of news: a server may not keep it as it was written.
+const LOOKS: u32 = 3;
 /// In case no word comes: the server may not be Navidrome.
 const POLL: Duration = Duration::from_secs(30);
 /// Several devices' news often comes together.
@@ -138,6 +143,8 @@ struct Told {
     status: Option<DeviceStatus>,
     /// Sent since, but no answer came. It may have been heard all the same.
     unsure: Option<DeviceStatus>,
+    /// How often it's still to be looked whether the list says so.
+    looks: u32,
 }
 
 /// Keeps [`Listening::others`] fresh until it's dropped.
@@ -203,7 +210,7 @@ impl Listening {
         // Nothing of it's been heard yet, or it's come to its end: what's there isn't being listened to.
         let (mut idle, mut playing) = (true, false);
         let (mut due, mut owed, mut returns): (Option<Instant>, bool, u32) = (None, false, p.status.now().returns);
-        let mut who = None;
+        let (mut who, mut look) = (None, None::<Instant>);
         loop {
             let now = in_use.borrow_and_update().now().cloned();
             if !is_same(now.as_ref(), who.as_ref()) {
@@ -218,11 +225,9 @@ impl Listening {
             }
             who = now;
             let mut wait = SETTLE;
-            let settled = async {
-                match due {
-                    Some(at) => tokio::time::sleep_until(at).await,
-                    None => std::future::pending().await,
-                }
+            let at = async |at: Option<Instant>| match at {
+                Some(at) => tokio::time::sleep_until(at).await,
+                None => std::future::pending().await,
             };
             tokio::select! {
                 r = in_use.changed() => { if r.is_err() { return } continue }
@@ -245,10 +250,18 @@ impl Listening {
                     returns = now;
                     if was == now || !owed { continue }
                 }
-                () = settled => {
+                () = at(due) => {
                     due = None;
                     if let Some(who) = &who {
                         owed = !self.tell(who, idle).await;
+                        look = Some(Instant::now() + p.pace.of(AFTER));
+                    }
+                    continue;
+                }
+                () = at(look) => {
+                    look = None;
+                    if let Some(who) = &who && self.look_again(who).await {
+                        look = Some(Instant::now() + p.pace.of(AFTER));
                     }
                     continue;
                 }
@@ -322,7 +335,7 @@ impl Listening {
         let status = self.status(who, idle);
         let told = match &mut *told {
             Some(t) if is_same(Some(t.client.who()), Some(who)) => t,
-            t => t.insert(Told { client: self.p.clients.of(who), list: None, status: None, unsure: None }),
+            t => t.insert(Told { client: self.p.clients.of(who), list: None, status: None, unsure: None, looks: 0 }),
         };
         // Their password may be another by now.
         told.client = self.p.clients.of(who);
@@ -341,6 +354,38 @@ impl Listening {
             self.owe(who, None);
         }
         done
+    }
+
+    /// Whether the list still says what it was told, and if it doesn't, says it again. True if it's to be looked at once more.
+    async fn look_again(&self, who: &Who) -> bool {
+        let mut told = self.told.lock().await;
+        let Some(told) = told.as_mut().filter(|t| is_same(Some(t.client.who()), Some(who))) else { return false };
+        let here = !self.quitting.load(Ordering::SeqCst) && self.p.in_use.borrow().now() == Some(who);
+        // What's unsure is told again anyway.
+        if !here || told.looks == 0 || told.unsure.is_some() || !self.p.scrobbles.shares(who) {
+            return false;
+        }
+        let (Some(status), Some(id)) = (told.status.clone(), told.list.clone()) else { return false };
+        told.looks -= 1;
+        // If it's gone, they went private on another device, and it has to stay gone.
+        let Ok(list) = told.client.strict.playlist(&id).await else { return false };
+        let all = list.into_inner().comment.as_deref().and_then(StatusList::from_comment).unwrap_or_default();
+        let there = all.devices.iter().find(|(id, _)| id == self.p.connect.id()).map(|(_, s)| s);
+        let stands = match there {
+            Some(s) if status.state == STOP => s.state == STOP,
+            Some(s) => s.at == status.at,
+            None => status.state == STOP,
+        };
+        if stands {
+            return false;
+        }
+        log::info!("another device wrote over what the others were told");
+        // It may have been taken down since, and `write` would make another.
+        let done = self.put(told, &id, &status).await;
+        if done.is_ok() || done.is_err_and(|e| e.not_found()) {
+            told.unsure = None;
+        }
+        true
     }
 
     fn owed(&self, who: &Who) -> Option<String> {
@@ -410,7 +455,7 @@ impl Listening {
             return Err(e);
         }
         let last = Some(told.song().to_owned()).filter(|s| !s.is_empty());
-        (told.status, told.unsure) = (status.clone(), None);
+        (told.status, told.unsure, told.looks) = (status.clone(), None, LOOKS);
         if let Some(song) = status.as_ref().and_then(|s| s.song.clone()).or(last) {
             self.announce(told, &song, status.as_ref()).await;
         }
@@ -447,21 +492,27 @@ impl Listening {
                     None => self.find(&client, me).await?.ok_or(Error::Incomplete("no id"))?,
                 },
             };
-            let list = match server.playlist(&id).await {
-                Ok(list) => list.into_inner(),
-                Err(e) if e.not_found() => continue,
-                Err(e) => return Err(e),
-            };
-            told.list = Some(id.clone());
-            let all = list.comment.as_deref().and_then(StatusList::from_comment).unwrap_or_default();
-            let all = all.with_device(self.p.connect.id(), Some(status.clone()), now_ms());
-            let comment = all.to_comment().map_err(|_| Error::Incomplete("a comment"))?;
-            let public = (!list.public).then_some(true);
-            let change = PlaylistChange { public, comment: Some(comment), ..PlaylistChange::default() };
-            told.unsure = Some(status.clone());
-            return server.update_playlist(&id, &change).await;
+            match self.put(told, &id, status).await {
+                // Not once it's been read: what was sent then may have been heard.
+                Err(e) if e.not_found() && told.list.is_none() => {}
+                done => return done,
+            }
         }
         Err(Error::Incomplete("no status list"))
+    }
+
+    /// On the list that's there.
+    async fn put(&self, told: &mut Told, id: &str, status: &DeviceStatus) -> Result<(), Error> {
+        let server = told.client.clone();
+        let list = server.strict.playlist(id).await?.into_inner();
+        told.list = Some(id.to_owned());
+        let all = list.comment.as_deref().and_then(StatusList::from_comment).unwrap_or_default();
+        let all = all.with_device(self.p.connect.id(), Some(status.clone()), now_ms());
+        let comment = all.to_comment().map_err(|_| Error::Incomplete("a comment"))?;
+        let public = (!list.public).then_some(true);
+        let change = PlaylistChange { public, comment: Some(comment), ..PlaylistChange::default() };
+        told.unsure = Some(status.clone());
+        server.strict.update_playlist(id, &change).await
     }
 
     /// Two devices making one at once leaves two: the oldest is kept.

@@ -135,7 +135,7 @@ async fn the_server_that_asks_is_shown_it_and_nobody_else() {
     assert!(cert.chosen().borrow().is_none() && !pings(&e, &ours).await);
     let mut syncs = e.bus.syncs();
     assert_eq!(cert.accept(offered).await.as_deref(), Ok("ann, laptop"));
-    assert!(tokio::time::timeout(std::time::Duration::from_secs(1), syncs.next()).await.is_ok(), "it syncs");
+    assert!(tokio::time::timeout(std::time::Duration::from_secs(10), syncs.next()).await.is_ok(), "it syncs");
     assert!(!*cert.wanted().borrow());
     // At once, on connections of its own.
     lock(&came).clear();

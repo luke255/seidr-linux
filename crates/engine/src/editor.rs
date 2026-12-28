@@ -316,7 +316,7 @@ impl Editor {
     /// Whether `song` is in the playlist: as the server says, if it does so soon, or as last seen. False if neither knows.
     pub async fn has(&self, playlist: &str, song: &str) -> bool {
         let Ok(client) = self.client() else { return false };
-        match tokio::time::timeout(self.p.pace.of(LOOK), client.strict.playlist(playlist)).await {
+        match tokio::time::timeout(self.p.pace.limit(LOOK), client.strict.playlist(playlist)).await {
             Ok(Ok(p)) => p.entry.iter().any(|s| s.id == song),
             _ => {
                 let seen = self.p.library.playlist_songs().borrow().clone();

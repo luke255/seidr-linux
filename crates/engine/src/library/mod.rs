@@ -105,6 +105,8 @@ struct State {
     /// Each playlist's `changed` when its songs were last seen.
     seen: HashMap<String, Option<String>>,
     songs: SongIds,
+    /// Which ask each of those came of.
+    asked: HashMap<String, u64>,
     warmed: Option<Duration>,
     stock: StockLists,
     stocked: Option<Duration>,
@@ -341,9 +343,10 @@ impl Library {
     pub async fn playlist(&self, id: &str) -> Result<Seen<Playlist>, Error> {
         let client = self.client()?;
         let who = client.who();
+        let ask = self.next_ask();
         let mut p = self.p.listing.open_as(&client, id).await?;
         self.land(who, |s| {
-            s.remember(&p);
+            s.remember(&p, ask);
             self.publish_songs(s);
         });
         // A Wrapped! goes by its short name here too.
@@ -405,7 +408,7 @@ impl Library {
             let Some(p) = client.kept(&Call::playlist(&p.id)).and_then(|r| r.playlist) else { continue };
             let still = self.land(who, |s| {
                 if !s.seen.contains_key(&p.id) {
-                    s.remember(&p);
+                    s.remember(&p, 0);
                 }
             });
             if still.is_none() {
@@ -477,7 +480,12 @@ fn natively(p: &Playlist) -> impl PartialEq + use<> {
 }
 
 impl State {
-    fn remember(&mut self, p: &Playlist) {
+    /// An older reply can arrive after a newer one, which it's not to take the place of.
+    fn remember(&mut self, p: &Playlist, ask: u64) {
+        if self.asked.get(&p.id).is_some_and(|newest| *newest > ask) {
+            return;
+        }
+        self.asked.insert(p.id.clone(), ask);
         self.seen.insert(p.id.clone(), p.changed.clone());
         self.songs.insert(p.id.clone(), p.entry.iter().map(|s| s.id.clone()).collect());
     }

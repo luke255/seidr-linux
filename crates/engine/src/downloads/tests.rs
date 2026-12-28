@@ -196,7 +196,8 @@ async fn pass(e: &Engine) {
     let last = s.borrow_and_update().last;
     e.downloads.sync_now();
     let done = s.wait_for(|s| !s.running && s.last != last);
-    tokio::time::timeout(Duration::from_secs(5), done).await.expect("a pass").expect("going");
+    // Longer than it waits for a server that doesn't answer.
+    tokio::time::timeout(Duration::from_secs(20), done).await.expect("a pass").expect("going");
 }
 
 fn row(e: &Engine, id: &str) -> Option<Download> {
@@ -486,7 +487,7 @@ async fn stopped_in_the_middle_it_carries_on_next_time() {
     until("in", || e.accounts.watch().borrow().in_use.is_some()).await;
     // It asked for a pass itself.
     let synced = syncing.wait_for(|s| s.last.is_some());
-    tokio::time::timeout(Duration::from_secs(5), synced).await.expect("a pass").expect("going");
+    tokio::time::timeout(Duration::from_secs(20), synced).await.expect("a pass").expect("going");
     all_here(&e, 3).await;
     assert_eq!(r.files(), ["a.flac", "b.flac", "c.flac"]);
 }
@@ -577,17 +578,21 @@ async fn without_a_keyring_everybodys_synced_after_a_restart() {
 
 #[tokio::test]
 async fn a_sign_out_waits_for_no_server() {
-    let r = Rig::new().await;
-    let e = r.signed_in("luke").await;
-    switch(&e, "p", true);
-    all_here(&e, 3).await;
-    r.odd(|a| (a.what() == "getPlaylists").then(Answer::hang));
-    e.downloads.sync_now();
-    until("a pass is waiting", || e.downloads.syncing().borrow().running).await;
-    let out = e.accounts.sign_out(&AccountId::new("main", "luke"));
-    tokio::time::timeout(Duration::from_secs(2), out).await.expect("at once");
-    assert_eq!(r.files(), <[String; 0]>::default());
-    assert!(sync_store::owners(&e.db).expect("reads").is_empty());
+    for silent in ["getPlaylists", "ping"] {
+        let r = Rig::new().await;
+        let e = r.signed_in("luke").await;
+        switch(&e, "p", true);
+        all_here(&e, 3).await;
+        r.odd(move |a| (a.what() == silent).then(Answer::hang));
+        let asked = r.server.count(silent);
+        e.downloads.sync_now();
+        until("a pass is waiting", || r.server.count(silent) > asked).await;
+        let out = e.accounts.sign_out(&AccountId::new("main", "luke"));
+        // Before it gives the server up.
+        tokio::time::timeout(Duration::from_secs(6), out).await.expect(silent);
+        assert_eq!(r.files(), <[String; 0]>::default());
+        assert!(sync_store::owners(&e.db).expect("reads").is_empty());
+    }
 }
 
 #[tokio::test]

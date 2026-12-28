@@ -80,12 +80,13 @@ impl Screens {
         {
             return Ok(Seen { value, kept: true });
         }
+        let ask = self.store.ask();
         let asked = self.line.ask(&call, For::Screens).await;
         let asked = asked.and_then(|(reply, body)| Ok((pick(reply).ok_or(Error::Incomplete(call.endpoint))?, body)));
         let asked = match (asked, &key) {
             (Ok((value, body)), Some(key)) => {
                 let key = key.clone();
-                if let Some(Err(e)) = self.on_disk(move |s| s.put(&key, &body)).await {
+                if let Some(Err(e)) = self.on_disk(move |s| s.put(&key, &body, ask)).await {
                     log::warn!("a reply not kept: {e}");
                 }
                 Ok(value)
