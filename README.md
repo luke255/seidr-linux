@@ -110,6 +110,12 @@ It can also show a **client certificate** to a server behind a proxy that asks f
 
 <p align="center"><img src="docs/screenshots/wrapped.webp" alt="A page of Wrapped!: the year's top artists" width="800"></p>
 
+## Say hello
+
+Seiðr has no analytics, so the only way I'll know you use it is if you tell me. If you feel like it,
+[say hello](https://github.com/luke255/seidr/discussions/7), in the Android app's discussions, which are for both: what you play
+it on, and what you'd miss or change.
+
 ## Privacy
 
 Seiðr has no analytics, tracking, ads or accounts of its own, and no crash reporter. It doesn't check for updates either:
