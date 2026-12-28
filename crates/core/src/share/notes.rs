@@ -111,6 +111,9 @@ pub struct Ask {
     /// This device's long-term public key, for a direct line ([`key_text`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
+    /// This device knows [`NO_TURNS`].
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub turns: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -157,7 +160,7 @@ impl Member {
     }
 }
 
-/// Op `n` added less than was asked. `why` is [`NO_SIGNAL`] or [`NO_APPROVAL`].
+/// Op `n` added less than was asked. `why` is [`NO_SIGNAL`], [`NO_APPROVAL`] or [`NO_TURNS`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Refusal {
     pub n: i64,
@@ -168,6 +171,9 @@ pub struct Refusal {
 pub const NO_SIGNAL: &str = "signal";
 /// Not on the kids' list of whoever's queue it is.
 pub const NO_APPROVAL: &str = "approval";
+/// A kid who has as many waiting as they may. Only for a guest whose [`Ask::turns`] says it knows this one: older ones take
+/// any they don't know for [`NO_SIGNAL`].
+pub const NO_TURNS: &str = "turns";
 
 /// A song played for long enough to count, by the host's clock.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

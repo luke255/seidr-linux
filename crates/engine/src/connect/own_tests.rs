@@ -434,7 +434,7 @@ async fn started_again_its_queue_is_there_to_copy_and_theres_one_list() {
     a.queue.pause();
     until("written down", || note_of(&lists, &a).is_some_and(|n| n.hold.is_some_and(|h| !h.state.play))).await;
     // As if it had been killed twice.
-    let left = lock(&lists).values().next().cloned().expect("a list");
+    let left = lock(&lists).values().find(|l| l.name == names::QUEUE).cloned().expect("a list");
     lock(&lists).insert("p99".into(), left);
     let a = timely(a.restarts("a").await);
     let mine = || notes(&lists).iter().filter(|n| n.device == a.connect.id()).count();

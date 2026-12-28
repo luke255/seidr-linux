@@ -197,15 +197,22 @@ impl Queue {
         }
     }
 
-    /// A kid's song, where it's their turn. What it came from isn't said. Why not, if it can't be.
-    pub(crate) fn kid_adds(&self, e: QueueEntry, by: &str, kids: &[&str]) -> KidAnswer {
+    /// Whether a kid may add it now. One that's come before isn't added again.
+    pub(crate) fn kid_may(&self, e: &QueueEntry, by: &str) -> KidAnswer {
         let shown = self.shown();
         let queue: Vec<_> = shown.queue.entries().iter().map(|e| QueueEntry::clone(e)).collect();
-        let at = shown.queue.at().unwrap_or(0);
         if queue.iter().any(|q| q.key == e.key) {
             return KidAnswer::AlreadyThere;
         }
-        let answer = kid_may_add(&queue, at, by, &e.song_id);
+        kid_may_add(&queue, shown.queue.at().unwrap_or(0), by, &e.song_id)
+    }
+
+    /// A kid's song, where it's their turn. What it came from isn't said. Why not, if it can't be.
+    pub(crate) fn kid_adds(&self, e: QueueEntry, by: &str, kids: &[&str]) -> KidAnswer {
+        let answer = self.kid_may(&e, by);
+        let shown = self.shown();
+        let queue: Vec<_> = shown.queue.entries().iter().map(|e| QueueEntry::clone(e)).collect();
+        let at = shown.queue.at().unwrap_or(0);
         if answer == KidAnswer::Ok {
             let to = if queue.is_empty() { 0 } else { kid_place(&queue, at, by, kids) };
             let e = QueueEntry {

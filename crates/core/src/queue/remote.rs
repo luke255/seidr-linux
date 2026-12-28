@@ -1,6 +1,7 @@
 //! Changes that another device asks for, by place rather than by song (Connect's `RemoteOp`). A place that isn't there is
 //! ignored or brought within the queue, as Android's player does with one.
 
+use std::collections::HashSet;
 use std::sync::Arc;
 
 use super::{Entry, Hid, Queue, hidden};
@@ -72,7 +73,7 @@ impl Queue {
     /// is known by each one's `ctx_index`.
     pub fn replace(&mut self, all: Vec<QueueEntry>, at: i32) {
         self.empty();
-        self.entries = all.into_iter().map(Arc::new).collect();
+        self.entries = told_apart(all);
         self.at = place(at).unwrap_or(0).min(self.entries.len().saturating_sub(1));
     }
 
@@ -82,7 +83,8 @@ impl Queue {
         if !self.entries.is_empty() && to <= self.at {
             self.at += more.len();
         }
-        self.entries.splice(to..to, more.into_iter().map(Arc::new));
+        let more = apart(self.entries.iter().map(|e| e.key.clone()).collect(), more);
+        self.entries.splice(to..to, more);
     }
 
     /// Moves those from `from` up to but not including `to`, to `new` of what's left. False if they aren't there.
@@ -130,14 +132,21 @@ impl Queue {
 
 /// Each with a key of its own: the second of two gets its place added.
 pub fn told_apart(all: Vec<QueueEntry>) -> Vec<Entry> {
-    let mut seen = std::collections::HashSet::new();
-    let apart = |(i, mut e): (usize, QueueEntry)| {
-        if !seen.insert(e.key.clone()) {
-            e.key = format!("{}#{i}", e.key);
+    apart(HashSet::new(), all)
+}
+
+/// The same, and none as one that's `seen`.
+fn apart(mut seen: HashSet<String>, all: Vec<QueueEntry>) -> Vec<Entry> {
+    let mut one = |(i, mut e): (usize, QueueEntry)| {
+        if seen.contains(&e.key) {
+            // Something may be called that already.
+            let free = (i..).map(|n| format!("{}#{n}", e.key)).find(|key| !seen.contains(key));
+            e.key = free.unwrap_or_default();
         }
+        seen.insert(e.key.clone());
         Arc::new(e)
     };
-    all.into_iter().enumerate().map(apart).collect()
+    all.into_iter().enumerate().map(&mut one).collect()
 }
 
 #[cfg(test)]
@@ -156,6 +165,18 @@ mod tests {
 
     fn is(q: &Queue) -> (String, Option<&str>) {
         (q.entries().iter().map(|e| e.song_id.as_str()).collect(), q.current().map(|e| e.song_id.as_str()))
+    }
+
+    /// Any device that's let in can send what it likes, and a list on screen can't show one twice.
+    #[test]
+    fn songs_put_in_by_the_same_key_are_told_apart() {
+        let mut q = queue("ab", 0);
+        q.insert(1, entries("abb"));
+        q.insert(i32::MAX, entries("a"));
+        q.insert(i32::MIN, entries("b"));
+        let keys: HashSet<_> = q.entries().iter().map(|e| e.key.as_str()).collect();
+        assert_eq!((is(&q), keys.len()), (("baabbba".to_owned(), Some("a")), 7));
+        assert_eq!(q.current().map(|e| e.key.as_str()), Some("a|1"));
     }
 
     fn carried_out(old: &str, new: &str, current: &str) -> (String, usize) {

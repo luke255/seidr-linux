@@ -107,6 +107,11 @@ impl Screens {
         self.ask(Call::playlists(), |r| r.playlists.map(|p| p.playlist)).await
     }
 
+    /// As they were last seen here, with nothing asked.
+    pub async fn playlists_seen(&self) -> Option<Vec<Playlist>> {
+        Some(self.kept(&Call::playlists().key()?).await?.playlists?.playlist)
+    }
+
     pub async fn playlist(&self, id: &str) -> Result<Seen<Playlist>, Error> {
         self.ask(Call::playlist(id), |r| r.playlist).await
     }

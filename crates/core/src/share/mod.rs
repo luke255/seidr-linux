@@ -35,7 +35,9 @@ pub mod rules;
 pub use notes::{
     Ask, Hold, Member, NumberedOp, OwnAsk, OwnNote, Played, Refusal, Room, ShareNote, ShareOp, SharedState,
 };
-pub use rules::{KidAnswer, Post, by_key, kid_may_add, kid_place, owed, place_after, posts, rooms, window};
+pub use rules::{
+    KidAnswer, Post, asks, by_key, kid_may_add, kid_place, kid_refusal, owed, place_after, posts, rooms, window,
+};
 
 #[cfg(test)]
 mod tests;

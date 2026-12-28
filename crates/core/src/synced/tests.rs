@@ -1,7 +1,12 @@
 //! `SyncedRulesTest`, ported (by the same names), and `vectors/library/synced.json` and `vectors/notes/settings.json`.
 
+use super::secret::OwnSecret;
 use super::*;
-use crate::connect::proof::{Json, Vectors, has, int, json, long, text, texts, yes};
+use crate::connect::keys::fingerprint;
+use crate::connect::proof::{Json, Vectors, bytes, has, int, json, long, read as from, text, texts, yes};
+use crate::connect::{OwnKeys, discovery};
+use crate::server::model::Playlist;
+use crate::share::{Ask, KidAnswer, Post, ShareNote, asks, kid_refusal};
 
 fn s(v: &str, at: i64) -> Setting {
     Setting::new(Value::text(v), at)
@@ -277,4 +282,121 @@ fn vectors_settings_notes() {
             f => panic!("{f}?"),
         }
     }
+}
+
+/// A list's settings, as the vectors have them.
+fn given(v: &Json) -> Set {
+    Comment::parse(&json!({"set": v}).to_string()).unwrap().now.set
+}
+
+fn same(got: &Set, want: &Json) -> bool {
+    *got == given(want)
+}
+
+#[test]
+fn vectors_proof() {
+    let v = Vectors::of("connect/proof.json");
+    assert_eq!(long(v.shared("day")) * 30, devices::RENEW_MS);
+    let list = |l: &Json| Playlist {
+        name: text(&l["name"]).into(),
+        owner: Some(text(&l["owner"]).into()),
+        comment: Some(text(&l["comment"]).into()),
+        ..Playlist::default()
+    };
+    let lists: Vec<Playlist> = v.shared("lists").as_array().unwrap().iter().map(list).collect();
+    let post = |p: &Json| {
+        let ask: Ask = from(&p["ask"]);
+        Post { id: String::new(), owner: text(&p["owner"]).into(), note: ShareNote::ask(ask) }
+    };
+    let posts: Vec<Post> = v.shared("posts").as_array().unwrap().iter().map(post).collect();
+    let keys = |name: &str| OwnKeys::recorded(text(v.shared(name)), [0; 32]);
+    let (own, lent) = (keys("ownTag"), keys("lentTag"));
+    for c in v.cases() {
+        let (i, out) = (&c["in"], &c["out"]);
+        let right = match text(&c["fn"]) {
+            "put" => {
+                same(&devices::put(&given(&i["set"]), text(&i["id"]), text(&i["fingerprint"]), long(&i["now"])), out)
+            }
+            "takeBack" => match devices::take_back(&given(&i["set"]), text(&i["id"]), long(&i["now"])) {
+                Some(set) => same(&set, out),
+                None => out.is_null(),
+            },
+            "read" => json!(devices::read(&given(&i["set"]), long(&i["now"]))) == *out,
+            "isTheirs" => {
+                let key = bytes(&v.shared("identities")[text(&i["key"])]["public"]);
+                yes(out) == devices::is_theirs(&lists, text(&i["user"]), i["device"].as_str(), &key, long(&i["now"]))
+            }
+            "secret" => secret::read(&given(i)).map(|s| crate::share::notes::key_text(&*s)).as_deref() == out.as_str(),
+            "secretOf" => {
+                let kept = secret::make(&Set::new(), &[1; 32], 1);
+                let known = if yes(&i["known"]) { kept } else { Set::new() };
+                let got = OwnSecret::of(yes(&i["guestAccount"]), &known, yes(&i["serverCant"]));
+                format!("{got:?}").starts_with(text(out))
+            }
+            "merge" => same(&merge(&given(&i[0]), &given(&i[1])), out),
+            "next" => {
+                let was = Comment::parse(text(&i["was"])).unwrap();
+                Comment::parse(text(out)) == Some(Comment::next(Some(&was), given(&i["set"]), long(&i["now"])))
+            }
+            "asks" => {
+                let owners = from(&i["owners"]);
+                let got: Vec<&str> = asks(&posts, text(&i["me"]), &owners).iter().map(|(user, _)| *user).collect();
+                got == texts(out)
+            }
+            "kidRefusal" => {
+                let answer = match text(&i["answer"]) {
+                    "OK" => KidAnswer::Ok,
+                    "TOO_MANY" => KidAnswer::TooMany,
+                    _ => KidAnswer::AlreadyThere,
+                };
+                kid_refusal(answer, yes(&i["turns"])) == out.as_str()
+            }
+            "advert" => {
+                let got = discovery::txt(&discovery::Advert {
+                    id: "",
+                    name: "",
+                    kind: "",
+                    own: yes(&i["own"]).then_some(&own),
+                    lent: yes(&i["lent"]).then_some(&lent),
+                    signed_in: yes(&i["signedIn"]),
+                    open: yes(&i["open"]),
+                    welcoming: yes(&i["welcoming"]),
+                    forgot: i["forgot"] == true,
+                });
+                json!(got[3..].iter().cloned().collect::<BTreeMap<_, _>>()) == *out
+            }
+            f => panic!("{f}?"),
+        };
+        assert!(right, "{c}");
+    }
+}
+
+#[test]
+fn a_new_secret_beats_what_was_there_whatever_the_clock_says() {
+    let first = secret::make(&set([("theme", s("red", 5))]), &[1; 32], 100);
+    let second = secret::make(&first, &[2; 32], 7);
+    assert_eq!((second[secret::NAME].at, &second["theme"]), (101, &s("red", 5)));
+    assert_eq!(secret::read(&merge(&first, &second)).unwrap()[..], [2; 32]);
+    assert!(!format!("{:?}", OwnSecret::of(false, &first, false)).contains('1'));
+}
+
+/// The clocks of two people's devices differ, and a list may say anything.
+#[test]
+fn a_device_counts_for_three_months_and_no_longer() {
+    let key = [7; 91];
+    let now = 1_800_000_000_000;
+    let put = |at| devices::put(&Set::new(), "tv", &fingerprint(&key), at);
+    let is = |set: &Set| {
+        let comment = Comment::next(None, set.clone(), now).write();
+        let list = Playlist {
+            name: names::PROFILE.into(),
+            owner: Some("ann".into()),
+            comment: Some(comment),
+            ..Playlist::default()
+        };
+        devices::is_theirs(&[list], "Ann", Some("tv"), &key, now)
+    };
+    assert!(is(&put(now)) && is(&put(now + 60_000)) && is(&put(now - devices::COUNTS_MS + 1)));
+    assert!(!is(&put(now - devices::COUNTS_MS)));
+    assert!(!is(&devices::take_back(&put(now), "tv", now).unwrap()));
 }

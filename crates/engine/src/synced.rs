@@ -6,7 +6,8 @@
 //! set offline goes up later. The server's side arrives with every playlist listing.
 //!
 //! **To sync something more**, add it to [`SWITCHES`] or [`WORDS`], or to [`local`], [`take`] and [`is_ours`]. What's about this
-//! computer doesn't belong here, and nothing secret does: an admin can read everybody's playlists.
+//! computer doesn't belong here, and nothing secret does: an admin can read everybody's playlists. (What an account's
+//! devices know each other by, [`OwnSecret`], is worth nothing without the password.)
 //!
 //! **What's kept, compared and taken is one transaction** ([`Synced::bring`]). Half of it done would look like something
 //! chosen here just now, and be sent to every device.
@@ -20,6 +21,8 @@ use seidr_core::connect::json::Value;
 use seidr_core::faces::key as same_name;
 use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, PlaylistChange};
+use seidr_core::synced::devices;
+use seidr_core::synced::secret::{self, OwnSecret};
 use seidr_core::synced::{
     Comment, Doc, List, PICTURE, PLAYED, Set, Setting, THEME, VERSION, changes, from_newer, merge, note, plays,
     plays_value, read,
@@ -31,6 +34,7 @@ use crate::accounts::{Accounts, Theirs};
 use crate::bus::{Bus, Hook};
 use crate::choices::{self, Choices};
 use crate::clock::now_ms;
+use crate::connect::random;
 use crate::db::{Db, Prefs, Store, own_by_id};
 use crate::engine::Pace;
 use crate::library::{self, Library, Plays};
@@ -69,6 +73,15 @@ const SETTLE: Duration = Duration::from_millis(1500);
 /// For their devices on the same Wi-Fi.
 const SOON: Duration = Duration::from_millis(300);
 
+/// When a server that loses the lists it's given lost the one with [`OwnSecret`] in it, or 1 if it wouldn't have it.
+const CANT: &str = "connect_cant";
+/// Then it's asked again.
+const CANT_MS: i64 = 24 * 60 * 60_000;
+/// When the server first wouldn't have it without saying why.
+const VAGUE: &str = "connect_vague";
+/// Long enough for whatever kept the server busy to be over.
+const VAGUE_MS: i64 = 10 * 60_000;
+
 const LISTS: [List; 2] = [List::Profile, List::Settings];
 
 /// Each list's title, and its comment with just the current version (`connect::Message::Synced`).
@@ -100,6 +113,10 @@ pub struct Synced {
     /// For the devices nearby, and what they last heard from here or said.
     say: watch::Sender<Option<(AccountId, Said)>>,
     told: Mutex<Option<(AccountId, [Set; 2])>>,
+    /// This device, by its Connect id and its key's fingerprint, once that's known.
+    device: Mutex<Option<(String, String)>>,
+    /// What [`Synced::secret`] says may have changed.
+    secrets: watch::Sender<u32>,
     /// The lists written since the start. One that then has nothing to read is on a server that keeps no comments (LMS).
     wrote: Mutex<HashSet<String>>,
     /// What each list said when it was last found without something from here. Once for each: a server that keeps less than
@@ -128,6 +145,8 @@ impl Synced {
             news: watch::Sender::default(),
             say: watch::Sender::default(),
             told: Mutex::default(),
+            device: Mutex::default(),
+            secrets: watch::Sender::default(),
             wrote: Mutex::default(),
             short: Mutex::default(),
             me: me.clone(),
@@ -161,6 +180,62 @@ impl Synced {
     /// server's copy is for the rest, and for later.
     pub fn to_say(&self) -> watch::Receiver<Option<(AccountId, Said)>> {
         self.say.subscribe()
+    }
+
+    /// What this device is known by, for everyone who's signed in on it to vouch for.
+    pub(crate) fn is_on(&self, device: &str, fingerprint: String) {
+        let now = Some((device.to_owned(), fingerprint));
+        if std::mem::replace(&mut *lock(&self.device), now.clone()) != now {
+            self.touch();
+        }
+    }
+
+    /// The key of one of an account's own devices, by its Connect id, as their list has it: only they can write there.
+    pub(crate) fn device_key(&self, id: &AccountId, device: &str) -> Option<String> {
+        devices::read(&self.known(id, List::Profile), now_ms()).remove(device)
+    }
+
+    fn known(&self, id: &AccountId, list: List) -> Set {
+        let kept = self.p.prefs.get(Store::Portable, &own_by_id(copy_name(list), id));
+        kept.as_deref().and_then(Comment::parse).map(|c| c.now.set).unwrap_or_default()
+    }
+
+    /// `who` has signed out here: this is no longer one of their devices. If the server can't be told, that lapses by itself.
+    async fn take_back(&self, who: &Who) -> Result<(), Error> {
+        let (Some(id), Some((device, _))) = (who.id(), lock(&self.device).clone()) else { return Ok(()) };
+        // Signed in again meanwhile, it's back with the next sync.
+        let _turn = self.turn_of(id).lock_owned().await;
+        let client = self.p.clients.of(who);
+        let all = client.strict.playlists().await?.into_inner();
+        for there in mine(&all, &client, List::Profile) {
+            let was = there.comment.as_deref().filter(|c| !from_newer(c)).and_then(Comment::parse);
+            let Some(was) = was else { continue };
+            if let Some(set) = devices::take_back(&was.now.set, &device, now_ms()) {
+                self.send_comment(&client, List::Profile, Some(there), Some(&was), set).await?;
+            }
+        }
+        Ok(())
+    }
+
+    /// What an account's devices know each other by, over and above the password.
+    pub(crate) fn secret(&self, id: &AccountId, guest: bool) -> OwnSecret {
+        OwnSecret::of(guest, &self.known(id, List::Settings), self.cant_since(id) > 0)
+    }
+
+    /// Changes when somebody's [`Synced::secret`] may have.
+    pub(crate) fn secrets(&self) -> watch::Receiver<u32> {
+        self.secrets.subscribe()
+    }
+
+    fn cant_since(&self, id: &AccountId) -> i64 {
+        self.p.prefs.get(Store::Device, &own_by_id(CANT, id)).and_then(|at| at.parse().ok()).unwrap_or(0)
+    }
+
+    /// The server can't keep a secret, as it has shown (`at`) or said (1).
+    fn cant_keep(&self, id: &AccountId, at: i64) {
+        log::info!("this server can't keep what an account's devices know each other by");
+        self.p.prefs.set_quietly(Store::Device, &own_by_id(CANT, id), Some(&at.to_string()));
+        self.secrets.send_modify(|n| *n = n.wrapping_add(1));
     }
 
     fn touch(&self) {
@@ -261,7 +336,9 @@ impl Synced {
     /// The copy of `list` with what's been chosen here since, those with their time from now, so a later one elsewhere still
     /// wins; and with `theirs`, whose newer ones are taken. Only during the account's turn.
     fn bring(&self, id: &AccountId, list: List, theirs: Option<&Set>) -> rusqlite::Result<Both> {
-        self.p.db.with(|c| {
+        let mut another = false;
+        let device = lock(&self.device).clone().filter(|_| list == List::Profile);
+        let both = self.p.db.with(|c| {
             let tx = c.transaction()?;
             let kept = pref(&tx, Store::Portable, &own_by_id(copy_name(list), id))?;
             let known = kept.as_deref().and_then(Comment::parse).map(|c| c.now.set);
@@ -269,7 +346,11 @@ impl Synced {
             let here = pref(&tx, Store::Device, &own_by_id(THEME_HERE, id))?.as_deref() == Some("true");
             let ours = |name: &str| is_ours(list, name) && !(here && name == THEME);
             let first = known.is_none();
-            let now = note(&known.unwrap_or_default(), &have, ours, now_ms(), first);
+            let secret = known.as_ref().and_then(secret::read);
+            let mut now = note(&known.unwrap_or_default(), &have, ours, now_ms(), first);
+            if let Some((device, fingerprint)) = &device {
+                now = devices::put(&now, device, fingerprint, now_ms());
+            }
             let (set, took) = match theirs {
                 None => (now, false),
                 Some(theirs) => {
@@ -287,8 +368,13 @@ impl Synced {
                 put(&tx, Store::Portable, &own_by_id(copy_name(list), id), Some(&copy))?;
             }
             tx.commit()?;
+            another = list == List::Settings && secret::read(&set) != secret;
             Ok(Both { set, took })
-        })
+        });
+        if another {
+            self.secrets.send_modify(|n| *n = n.wrapping_add(1));
+        }
+        both
     }
 
     /// Whoever's in use sees what was taken.
@@ -313,6 +399,7 @@ impl Synced {
             let sent = self.p.prefs.get(Store::Portable, &own_by_id(sent_name(list), id));
             now.is_ok_and(|set| !set.is_empty() && sent != Some(written(set)))
         });
+        let unsent = unsent || self.secret(id, false) == OwnSecret::Unknown;
         drop(turn);
         if unsent {
             self.sync(who).await;
@@ -370,20 +457,68 @@ impl Synced {
         let both = self.bring(id, list, theirs.as_ref()).map_err(cant)?;
         self.show(both.took);
         let was = there.and_then(|p| p.comment.as_deref()).and_then(Comment::parse);
-        let same = was.as_ref().is_some_and(|w| w.now.set == both.set);
+        let now = now_ms();
+        // Only here, where the server has just shown there's none: made with no signal, each device would have its own.
+        // (One that loses the lists it's given isn't asked to make another every time.)
+        let making = list == List::Settings
+            && secret::read(&both.set).is_none()
+            && (there.is_some() || !(0..CANT_MS).contains(&now.saturating_sub(self.cant_since(id))));
+        let set = if making { secret::make(&both.set, &random(), now) } else { both.set.clone() };
+        let same = was.as_ref().is_some_and(|w| w.now.set == set);
         // Never chose anything: no list is made for that.
-        if both.set.is_empty() {
+        if set.is_empty() {
             return Ok(());
         }
         // A profile from before there were settings may not be public.
         let done = same && there.is_some_and(|p| p.public == list.public());
         there.into_iter().for_each(|p| self.seen(p));
         let lost = there.is_some_and(|p| lock(&self.wrote).contains(&p.id));
-        if !done && !lost {
-            self.send_comment(client, list, there, was.as_ref(), both.set.clone()).await?;
+        if done || lost {
+            // Written, and it has nothing to show for it.
+            if making {
+                self.cant_keep(id, now);
+            }
+            self.sent(id, list, &both.set);
+            return Ok(());
+        }
+        let to = match self.send_comment(client, list, there, was.as_ref(), set.clone()).await {
+            Ok(to) => to,
+            Err(e) => {
+                if making && self.refuses(id, &e, now) {
+                    self.cant_keep(id, 1);
+                }
+                return Err(e);
+            }
+        };
+        if !making {
+            self.sent(id, list, &set);
+            return Ok(());
+        }
+        self.p.prefs.set_quietly(Store::Device, &own_by_id(VAGUE, id), None);
+        // Used only once it's been seen there: another device may have made one in the same moment, or the server dropped it.
+        let there = client.strict.playlist(&to).await?.into_inner();
+        let kept = there.comment.as_deref().filter(|c| !from_newer(c));
+        let both = self.bring(id, list, Some(&read(list, kept))).map_err(cant)?;
+        self.show(both.took);
+        if secret::read(&both.set).is_none() {
+            self.cant_keep(id, now);
         }
         self.sent(id, list, &both.set);
         Ok(())
+    }
+
+    /// Whether `e` is the server's own answer that it can't keep a secret. One that only says something went wrong may be a
+    /// busy moment, and counts once it's been the same for a while.
+    fn refuses(&self, id: &AccountId, e: &Error, now: i64) -> bool {
+        if !matches!(e, Error::Refused { code: 0, .. }) {
+            return refuses(e);
+        }
+        let first = own_by_id(VAGUE, id);
+        let before = self.p.prefs.get(Store::Device, &first).and_then(|at| at.parse().ok()).filter(|at| *at <= now);
+        if before.is_none() {
+            self.p.prefs.set_quietly(Store::Device, &first, Some(&now.to_string()));
+        }
+        before.is_some_and(|at: i64| now.saturating_sub(at) >= VAGUE_MS)
     }
 
     /// A server that keeps comments shows what was written; one emptied after that is written again.
@@ -405,7 +540,7 @@ impl Synced {
         there: Option<&Playlist>,
         was: Option<&Comment>,
         set: Set,
-    ) -> Result<(), Error> {
+    ) -> Result<String, Error> {
         let to = match there {
             Some(p) => p.id.clone(),
             None => {
@@ -426,7 +561,7 @@ impl Synced {
         }
         lock(&self.wrote).insert(to.clone());
         client.strict.ring(&to).await;
-        Ok(())
+        Ok(to)
     }
 
     /// Writes in `profile`, the list of whoever `client` is, whether it has a picture, leaving the rest as it is. During
@@ -567,6 +702,15 @@ fn sent_name(list: List) -> &'static str {
 /// Just this version, as its comment would be.
 fn written(set: Set) -> String {
     Comment { now: Doc { v: VERSION, at: 0, set }, before: vec![] }.write()
+}
+
+/// The server's own answer that it won't have a list, not a line that failed or a login it won't have.
+fn refuses(e: &Error) -> bool {
+    match e {
+        Error::Refused { code, .. } => !(40..=44).contains(code),
+        Error::Http(code) => matches!(code, 404 | 405 | 410 | 501),
+        _ => false,
+    }
 }
 
 fn cant(e: rusqlite::Error) -> Error {
@@ -758,6 +902,22 @@ impl Theirs for Synced {
         Box::pin(async move { self.sync(&who).await })
     }
 
+    fn signed_out(&self, who: &Who) {
+        let (me, who) = (self.me.clone(), who.clone());
+        let Some(id) = who.id().cloned().filter(|_| !who.login.guest) else { return };
+        let last = async move {
+            let Some(me) = me.upgrade() else { return };
+            if let Err(e) = me.take_back(&who).await {
+                log::info!("the server can't be told that this isn't one of their devices any more: {e}");
+            }
+            // What it answered isn't kept, unless they're back.
+            if me.accounts.get().and_then(Weak::upgrade).is_some_and(|a| a.account(&id).is_none()) {
+                me.p.clients.forget(&who);
+            }
+        };
+        self.p.work.spawn(last).detach();
+    }
+
     /// The server's lists stay, and their choices give way to those when they sign in again.
     fn forget(&self, id: &AccountId) -> Boxed<'_, ()> {
         let id = id.clone();
@@ -767,6 +927,9 @@ impl Theirs for Synced {
                 for name in [copy_name(list), sent_name(list)] {
                     self.p.prefs.set_quietly(Store::Portable, &own_by_id(name, &id), None);
                 }
+            }
+            for name in [CANT, VAGUE] {
+                self.p.prefs.set_quietly(Store::Device, &own_by_id(name, &id), None);
             }
         })
     }

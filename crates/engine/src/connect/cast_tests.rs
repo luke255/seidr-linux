@@ -27,7 +27,7 @@ fn sees(e: &Engine, p: &Pretend, name: &str) -> Peer {
 }
 
 async fn casts(e: &Engine, p: &Pretend) -> Peer {
-    until("known whose it is", || e.connect.posture.borrow().account().is_some()).await;
+    until("known whose it is", || e.connect.posture.borrow().is_someones()).await;
     let peer = sees(e, p, "Kitchen");
     assert_eq!(e.connect.play_on(Some(peer.clone())).await, Moved::Done);
     peer
@@ -35,7 +35,7 @@ async fn casts(e: &Engine, p: &Pretend) -> Peer {
 
 /// The same just after somebody's come in: until the lists they go by have been read there's nothing to send.
 async fn casts_soon(e: &Engine, p: &Pretend) {
-    until("known whose it is", || e.connect.posture.borrow().account().is_some()).await;
+    until("known whose it is", || e.connect.posture.borrow().is_someones()).await;
     let peer = sees(e, p, "Kitchen");
     let sent = async { while e.connect.play_on(Some(peer.clone())).await != Moved::Done {} };
     tokio::time::timeout(Duration::from_secs(30), sent).await.expect("sent");
@@ -133,7 +133,7 @@ async fn it_plays_there_from_where_it_was_and_comes_back() {
 async fn one_that_cant_be_reached_changes_nothing() {
     let (_server, a, p) = speaker("xyz", 1.0).await;
     p.refuses(true);
-    until("known whose it is", || a.connect.posture.borrow().account().is_some()).await;
+    until("known whose it is", || a.connect.posture.borrow().is_someones()).await;
     let peer = sees(&a, &p, "Kitchen");
     let said = a.connect.play_on(Some(peer)).await;
     assert_eq!(said, Moved::Not(Some("CantCast { device: \"Kitchen\" }".into())));

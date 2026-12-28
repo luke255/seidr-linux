@@ -1,17 +1,17 @@
 {
  "about": "Every message and op. `sent` is the JSON Android puts on the wire (what's at its default is left out); `means` is the same with every field written. Reading either must give the same value, and what's written for it must have everything `sent` has.",
  "from": ["connect/ConnectProtocol.kt", "share/ShareRules.kt", "share/OwnRules.kt", "playback/MediaItems.kt"],
- "commit": "3714b632",
+ "commit": "6b5349cd",
  "cases": [
   {
    "name": "hello",
-   "sent": {"type": "hello", "id": "77aa", "name": "Fold", "version": 6},
-   "means": {"type": "hello", "id": "77aa", "name": "Fold", "version": 6, "verify": false, "visit": false}
+   "sent": {"type": "hello", "id": "77aa", "name": "Fold", "version": 7},
+   "means": {"type": "hello", "id": "77aa", "name": "Fold", "version": 7, "verify": false, "visit": false, "key": null}
   },
   {
    "name": "hello, everything",
-   "sent": {"type": "hello", "id": "77aa", "name": "Fold", "version": 6, "verify": true, "visit": true},
-   "means": {"type": "hello", "id": "77aa", "name": "Fold", "version": 6, "verify": true, "visit": true}
+   "sent": {"type": "hello", "id": "77aa", "name": "Fold", "version": 7, "verify": true, "visit": true, "key": "S0VZ"},
+   "means": {"type": "hello", "id": "77aa", "name": "Fold", "version": 7, "verify": true, "visit": true, "key": "S0VZ"}
   },
   {
    "name": "synced",
@@ -142,7 +142,9 @@
        "kind": "speaker",
        "guest": false,
        "cast": true,
-       "inUse": false
+       "inUse": false,
+       "old": false,
+       "forgot": false
       },
       "members": [
        {
@@ -195,7 +197,44 @@
     "type": "shared",
     "note": {
      "v": 1,
-     "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": null, "ops": [], "beat": 0, "key": null},
+     "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
+     "room": null
+    }
+   }
+  },
+  {
+   "name": "shared, asking, everything",
+   "sent": {
+    "type": "shared",
+    "note": {
+     "ask": {
+      "session": "a-visit",
+      "device": "77aa",
+      "toUser": "kit",
+      "toDevice": "0b6f",
+      "kidOf": "robin",
+      "ops": [{"n": 1, "o": {"type": "play", "play": true}}],
+      "beat": 5,
+      "key": "S0VZ",
+      "turns": true
+     }
+    }
+   },
+   "means": {
+    "type": "shared",
+    "note": {
+     "v": 1,
+     "ask": {
+      "session": "a-visit",
+      "device": "77aa",
+      "toUser": "kit",
+      "toDevice": "0b6f",
+      "kidOf": "robin",
+      "ops": [{"n": 1, "o": {"type": "play", "play": true}}],
+      "beat": 5,
+      "key": "S0VZ",
+      "turns": true
+     },
      "room": null
     }
    }
@@ -351,7 +390,17 @@
     "type": "knock",
     "user": "kit",
     "places": ["00112233445566aa"],
-    "ask": {"session": "a-visit", "device": "77aa", "toUser": "robin", "toDevice": "0b6f", "kidOf": "sam", "ops": [], "beat": 0, "key": "S0VZ"}
+    "ask": {
+     "session": "a-visit",
+     "device": "77aa",
+     "toUser": "robin",
+     "toDevice": "0b6f",
+     "kidOf": "sam",
+     "ops": [],
+     "beat": 0,
+     "key": "S0VZ",
+     "turns": false
+    }
    }
   },
   {
@@ -440,6 +489,13 @@
    "sent": {"type": "signedin", "error": "Wrong password"},
    "means": {"type": "signedin", "error": "Wrong password"}
   },
+  {"name": "vouch", "sent": {"type": "vouch", "user": "robin"}, "means": {"type": "vouch", "user": "robin"}},
+  {
+   "name": "locked",
+   "sent": {"type": "locked", "account": "Kit", "id": "tv", "name": "Living room TV"},
+   "means": {"type": "locked", "account": "Kit", "id": "tv", "name": "Living room TV"}
+  },
+  {"name": "unlock", "sent": {"type": "unlock"}, "means": {"type": "unlock"}},
   {
    "name": "ended",
    "sent": {"type": "ended", "reason": "Someone else is playing here"},

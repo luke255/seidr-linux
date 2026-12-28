@@ -2,7 +2,7 @@
 
 use std::net::IpAddr;
 
-use super::keys::AccountKey;
+use super::keys::OwnKeys;
 use super::message::{PHONE, Peer, SPEAKER, SPEAKER_GROUP, TV};
 use super::text::{cut, is_blank, trim};
 
@@ -22,24 +22,33 @@ pub struct Advert<'a> {
     pub id: &'a str,
     pub name: &'a str,
     pub kind: &'a str,
-    /// The key of the account last in use. While one's being worked out advertise nothing: never as a guest by mistake.
-    pub account: Option<&'a AccountKey>,
-    /// Who's listening is up.
-    pub picker: bool,
-    pub anyone_plays: bool,
+    /// The account's in use, once they're known.
+    pub own: Option<&'a OwnKeys>,
+    /// The account's that was in use, while this plays for somebody else: whoever it belongs to still finds it.
+    pub lent: Option<&'a OwnKeys>,
+    pub signed_in: bool,
+    /// Anyone may play here.
+    pub open: bool,
+    /// Nobody's using it: who's listening is up.
+    pub welcoming: bool,
+    /// Somebody at its lock has forgotten the code. Only said while it's open.
+    pub forgot: bool,
 }
 
 /// The TXT record, in Android's order.
 pub fn txt(d: &Advert<'_>) -> Vec<(&'static str, String)> {
     let mut out = vec![("id", d.id.into()), ("n", cut(trim(d.name), 60)), ("k", d.kind.into())];
-    if let Some(key) = d.account {
-        out.push(("a", key.tag()));
+    if let Some(own) = d.own.or(d.lent.filter(|_| !d.signed_in)) {
+        out.push(("a", own.tag().into()));
     }
-    if d.picker || d.anyone_plays || d.account.is_none() {
+    if d.open {
         out.push(("g", "1".into()));
     }
-    if d.account.is_some() && !d.picker {
+    if d.signed_in && !d.welcoming {
         out.push(("u", "1".into()));
+    }
+    if d.forgot && d.open {
+        out.push(("f", "1".into()));
     }
     out
 }
@@ -82,24 +91,29 @@ impl Found {
             guest: false,
             cast: false,
             in_use: false,
+            old: false,
+            forgot: false,
         })
     }
 
-    /// One to play on: mine by its tag (call it with the account's handshake, even if it takes guests too), or one that
-    /// takes guests. `tag`: this account's, None while signed out. Judge every one again when the account changes. A name
-    /// that's blank comes back empty: show "Seiðr device".
-    pub fn device(&self, own_id: &str, tag: Option<&str>) -> Option<Peer> {
-        let tag = tag?;
-        let mine = self.get("a") == Some(tag);
-        if !mine && self.get("g") != Some("1") {
+    /// One to play on: mine by its tag (call it with the account's handshake, even if it takes guests too), one that takes
+    /// guests, or one of mine that's too old to call. `own`: this account's tag, None while it isn't known. Judge every one
+    /// again when the account changes. A name that's blank comes back empty: show "Seiðr device".
+    pub fn device(&self, own_id: &str, own: Option<&str>, old: &str) -> Option<Peer> {
+        let a = self.get("a");
+        let mine = a.is_some() && a == own;
+        let guest = !mine && self.get("g") == Some("1");
+        if !mine && !guest && a != Some(old) {
             return None;
         }
         let mut p = self.nearby(own_id)?;
         if is_blank(&p.name) {
             p.name.clear();
         }
-        p.guest = !mine;
+        p.guest = guest;
+        p.old = !mine && !guest;
         p.in_use = self.get("u") == Some("1");
+        p.forgot = self.get("f") == Some("1");
         Some(p)
     }
 
@@ -132,6 +146,8 @@ pub fn cast_peer(id: &str, name: &str, hosts: Vec<String>, port: u16, model: Opt
         guest: false,
         cast: true,
         in_use: false,
+        old: false,
+        forgot: false,
     }
 }
 

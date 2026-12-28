@@ -48,7 +48,7 @@ values, then `cases`. A case has what goes in and `out`; most have `fn` (Android
 
     vectors/recorders/record.sh ANDROID_SOURCE        # needs the androidbuild distrobox; about two minutes
     git diff vectors                                  # what Android now does differently
-    vectors/recorders/prove.py                        # Connect, worked out afresh in Python
+    vectors/recorders/prove.py                        # Connect, its secret, proofs and locks, worked out afresh in Python
     node vectors/recorders/icu.mjs                    # names sort as ICU has them
 
 The source is only read: the script builds a temporary copy without Android's own tests (some edit a real server), in

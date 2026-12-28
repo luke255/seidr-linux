@@ -6,12 +6,16 @@
 //! line that's answered go by it. While it isn't known whose this computer is ([`Key::Unknown`]) nothing's advertised and
 //! callers wait: never as anybody's by mistake.
 
+#[cfg(test)]
+mod attack_tests;
 mod away;
 #[cfg(test)]
 mod away_tests;
 #[cfg(test)]
 mod cast_tests;
+mod door;
 mod host;
+mod locks;
 mod near;
 #[cfg(test)]
 mod near_tests;
@@ -33,8 +37,13 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use seidr_core::connect::discovery::{Advert, Found, listed, txt};
 use seidr_core::connect::message::{COMPUTER, Hello, KIDS, PROTOCOL, SignIn};
-use seidr_core::connect::{AccountKey, Handshake, Identity, LineError, Message, Peer, Secret as Password, With, keys};
+use seidr_core::connect::{
+    AccountKey, Handshake, Identity, LineError, Message, OwnKeys, Peer, Secret as Password, With, keys,
+};
+use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, Login, Secret};
+use seidr_core::share::notes::key_bytes;
+use seidr_core::synced::secret::OwnSecret;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, oneshot, watch};
 
@@ -53,7 +62,11 @@ use crate::synced::Synced;
 use crate::{Boxed, Pace, Task, Worker, clock, lock};
 
 pub use away::Moved;
+pub(crate) use door::Caller;
+use door::Door;
 pub use host::Visit;
+use locks::Forgotten;
+pub use locks::{Forgot, LockAsk, LockOff};
 use near::{Heard, Near, Scopes};
 pub use wire::Trouble;
 use wire::shake;
@@ -69,8 +82,6 @@ const PORT: &str = "connect_port";
 const DIAL: Duration = Duration::from_secs(3);
 /// Three of the other side's missed reports.
 const READ: Duration = Duration::from_secs(15);
-const LEARN_TRIES: u32 = 5;
-const LEARN_AGAIN: Duration = Duration::from_secs(2);
 /// For someone to compare a code.
 const CHECK: Duration = Duration::from_secs(120);
 /// For someone to allow a sign-in there (90 s), and their server to answer.
@@ -142,6 +153,18 @@ pub enum Say {
         device: String,
         here: String,
     },
+    /// Whose `device` is, which a forgotten code's lock is on, isn't known.
+    LockUnknown {
+        device: String,
+    },
+    /// This one: it's for somebody else to take the lock off.
+    LockNotTheirs {
+        device: String,
+    },
+    /// This one: "Forgot your code?" isn't open any more.
+    LockClosed {
+        device: String,
+    },
     /// A login that was sent here won't do.
     NotIn(NotIn),
     /// About a queue that's shared, with whoever it's about.
@@ -189,7 +212,20 @@ pub type Words = Arc<dyn Fn(&Say) -> String + Send + Sync>;
 enum Key {
     Unknown,
     Nobodys,
-    Is(AccountKey),
+    Is {
+        /// None until the server's been asked for the account's secret: never the keys without one instead, which would only
+        /// need the password to be guessed.
+        own: Option<OwnKeys>,
+        /// What its devices from before protocol 7 say.
+        old_tag: String,
+    },
+}
+
+/// Whose this computer is, or was before another device played here.
+struct Owner {
+    who: Option<AccountId>,
+    guest: bool,
+    key: AccountKey,
 }
 
 #[derive(Clone, PartialEq)]
@@ -210,8 +246,12 @@ impl Posture {
         self.open || self.visited || self.key == Key::Nobodys
     }
 
-    fn account(&self) -> Option<&AccountKey> {
-        if let Key::Is(key) = &self.key { Some(key) } else { None }
+    fn is_someones(&self) -> bool {
+        matches!(self.key, Key::Is { .. })
+    }
+
+    fn own(&self) -> Option<&OwnKeys> {
+        if let Key::Is { own, .. } = &self.key { own.as_ref() } else { None }
     }
 }
 
@@ -280,8 +320,6 @@ struct Dialled {
     mouth: Mouth,
     ear: Ear,
     hello: Hello,
-    /// Where it answered, if it's one of this account's: it has shown it knows its key.
-    own: Option<SocketAddr>,
 }
 
 pub(crate) struct Parts {
@@ -330,6 +368,9 @@ pub struct Connect {
     shown: watch::Sender<Option<ShownCode>>,
     request: watch::Sender<Option<Arc<Request>>>,
     check: watch::Sender<Option<Arc<Check>>>,
+    lock_ask: watch::Sender<Option<Arc<LockAsk>>>,
+    forgotten: Mutex<Option<Arc<Forgotten>>>,
+    door: Arc<Door>,
     messages: watch::Sender<String>,
     host: host::Host,
     away: away::Away,
@@ -367,6 +408,9 @@ impl Connect {
             shown: watch::Sender::default(),
             request: watch::Sender::default(),
             check: watch::Sender::default(),
+            lock_ask: watch::Sender::default(),
+            forgotten: Mutex::default(),
+            door: Arc::default(),
             messages: watch::Sender::default(),
             host: host::Host::default(),
             away: away::Away::default(),
@@ -502,7 +546,7 @@ impl Connect {
 
     /// Who may play here as things are, and whether that's worth telling the network: not half-way from one person to the
     /// next. `owner` is kept while another device plays here, so theirs can still take it back.
-    async fn stand(&self, owner: &mut Option<AccountKey>, said: &mut Option<Advertised>) -> Option<(Posture, bool)> {
+    async fn stand(&self, owner: &mut Option<Owner>, said: &mut Option<Advertised>) -> Option<(Posture, bool)> {
         let accounts = self.p.accounts.upgrade()?.watch().borrow().clone();
         let in_use = self.p.in_use.borrow().clone();
         // The log-in page too, with others signed in: this computer's nobody's while it's up, and another device may sign it in.
@@ -523,13 +567,17 @@ impl Connect {
                 };
                 // Somebody else may be in by now, and this is run again then.
                 if self.p.in_use.borrow().account.as_ref() == Some(who) && lock(&self.leaving).is_none() {
-                    *owner = Some(key.clone());
-                    posture.key = Key::Is(key);
+                    let is = Owner { who: who.id().cloned(), guest: who.login.guest, key };
+                    posture.key = self.key_of(&is);
+                    *owner = Some(is);
                 }
             }
             None if in_use.visitor.is_some() => {
+                // They may have signed out meanwhile.
+                let is_here = |o: &Owner| accounts.accounts.iter().any(|a| Some(&a.id) == o.who.as_ref());
+                owner.take_if(|o| !is_here(o));
                 posture.visited = true;
-                posture.key = owner.clone().map_or(Key::Nobodys, Key::Is);
+                posture.key = owner.as_ref().map_or(Key::Nobodys, |o| self.key_of(o));
             }
             // Someone's signed in, but not who can't be told until the keyring opens.
             None if matches!(accounts.stage, Stage::Keyring { .. }) => {}
@@ -542,10 +590,20 @@ impl Connect {
         Some((posture, true))
     }
 
+    fn key_of(&self, owner: &Owner) -> Key {
+        let secret = owner.who.as_ref().map_or(OwnSecret::Unknown, |id| self.p.synced.secret(id, owner.guest));
+        let own = match &secret {
+            OwnSecret::Unknown => None,
+            OwnSecret::None => Some(OwnKeys::of(&owner.key, None)),
+            OwnSecret::Kept(secret) => Some(OwnKeys::of(&owner.key, Some(secret))),
+        };
+        Key::Is { own, old_tag: owner.key.old_tag() }
+    }
+
     /// Keeps the posture, the advert and the list in step with who's in use.
     async fn follow(self: Arc<Self>) {
         let Some(mut accounts) = self.p.accounts.upgrade().map(|a| a.watch()) else { return };
-        let mut in_use = self.p.in_use.clone();
+        let (mut in_use, mut secrets) = (self.p.in_use.clone(), self.p.synced.secrets());
         let (mut networks, mut wakes) = (self.p.networks.clone(), self.p.wakes.clone());
         let mut port = self.port.subscribe();
         let mut owner = None;
@@ -553,10 +611,15 @@ impl Connect {
         loop {
             accounts.borrow_and_update();
             in_use.borrow_and_update();
+            secrets.borrow_and_update();
             let port_now = *port.borrow_and_update();
             let Some((posture, settled)) = self.stand(&mut owner, &mut said).await else { return };
             self.posture.send_if_modified(|p| std::mem::replace(p, posture.clone()) != posture);
             self.judge();
+            if posture.is_someones() && !posture.visited {
+                // Not before the keyring's open: it's kept there.
+                self.p.synced.is_on(&self.id, keys::fingerprint(self.identity().await.public()));
+            }
             if settled {
                 self.advertise(&posture, port_now, &mut said).await;
             }
@@ -566,6 +629,7 @@ impl Connect {
             tokio::select! {
                 r = accounts.changed() => if r.is_err() { return },
                 r = in_use.changed() => if r.is_err() { return },
+                r = secrets.changed() => if r.is_err() { return },
                 r = port.changed() => if r.is_err() { return },
                 // It may be another network, whose devices haven't heard it.
                 r = networks.changed() => if r.is_err() { return } else { said = None },
@@ -597,12 +661,11 @@ impl Connect {
 
     fn txt(&self, posture: &Posture) -> Vec<(&'static str, String)> {
         let name = self.named();
-        let account = posture.account();
-        let (picker, anyone_plays) = (posture.picker, posture.open);
-        let mut all = txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, account, picker, anyone_plays });
-        // With nobody in use and accounts here it's still not anyone's: only who plays here may come back.
-        all.retain(|(k, _)| *k != "g" || posture.open);
-        all
+        // While another device plays here it's nobody's to sign in or out of, but whoever's it was can still have it back.
+        let (own, lent) = if posture.visited { (None, posture.own()) } else { (posture.own(), None) };
+        let signed_in = posture.is_someones() && !posture.visited;
+        let (open, welcoming, forgot) = (posture.open, posture.picker, self.is_forgotten());
+        txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, own, lent, signed_in, open, welcoming, forgot })
     }
 
     /// The key that was worked out for this login before. It's slow on purpose, so that's done once for each.
@@ -676,6 +739,11 @@ impl Connect {
         self.devices.subscribe()
     }
 
+    /// Whether it takes anyone's music, and has never been met here: it may not be what its name says.
+    pub fn is_new(&self, peer: &Peer) -> bool {
+        peer.guest && !peer.cast && !self.knows(peer)
+    }
+
     /// The ids of every Seiðr on this network, anyone's: only their queues can be joined.
     pub fn around(&self) -> watch::Receiver<BTreeSet<String>> {
         self.around.subscribe()
@@ -697,7 +765,7 @@ impl Connect {
         let (mut networks, mut wakes) = (self.p.networks.clone(), self.p.wakes.clone());
         loop {
             // A visitor's here to play, not to look round.
-            let wanted = |p: &Posture| p.account().is_some() && !p.visited;
+            let wanted = |p: &Posture| p.is_someones() && !p.visited;
             let on = *looking.borrow_and_update() && wanted(&posture.borrow_and_update());
             let browsing = if on && self.p.nearby { self.near.browse() } else { None };
             self.deaf.send_replace(on && self.p.nearby && browsing.is_none());
@@ -750,12 +818,17 @@ impl Connect {
 
     /// Goes over everything that's been heard: whose each device is depends on who's asking.
     fn judge(&self) {
-        let tag = self.posture.borrow().account().map(AccountKey::tag);
+        let key = self.posture.borrow().key.clone();
         let found = lock(&self.found);
         let around = found.values().filter_map(|(f, _)| Some(f.nearby(&self.id)?.id)).collect();
-        let devices = found.values().filter_map(|(f, _)| f.device(&self.id, tag.as_deref())).collect();
+        let device = |f: &Found| match &key {
+            Key::Is { own, old_tag } => f.device(&self.id, own.as_ref().map(OwnKeys::tag), old_tag),
+            Key::Unknown | Key::Nobodys => None,
+        };
+        let devices = found.values().filter_map(|(f, _)| device(f)).collect();
         let speakers = lock(&self.speakers);
-        let cast: Vec<_> = speakers.values().filter_map(|(f, _)| f.cast()).filter(|_| tag.is_some()).collect();
+        let cast: Vec<_> =
+            speakers.values().filter_map(|(f, _)| f.cast()).filter(|_| matches!(key, Key::Is { .. })).collect();
         let here = if cast.is_empty() { vec![] } else { own_addresses() };
         let (mut devices, cast) = listed(devices, cast, &here, |a, b| a.cmp(b));
         devices.extend(cast);
@@ -776,6 +849,13 @@ impl Connect {
         self.hear(&self.found, Heard::Is(other.id.clone(), found, vec![]));
     }
 
+    /// It, as an own device is called, whatever it advertises.
+    #[cfg(test)]
+    fn found_as(&self, other: &Connect) -> Peer {
+        let is_it = |(f, _): &(Found, Scopes)| f.nearby(&self.id).filter(|p| p.id == other.id);
+        lock(&self.found).values().find_map(is_it).expect("met")
+    }
+
     /// The same for a Cast device, or a pretend one.
     #[cfg(any(test, feature = "testing"))]
     pub fn meet_speaker(&self, found: Found) {
@@ -784,7 +864,7 @@ impl Connect {
 
     /// As if `other`'s code had been compared before.
     #[cfg(test)]
-    pub(crate) async fn knows(&self, other: &Connect) {
+    pub(crate) async fn has_met(&self, other: &Connect) {
         let key = keys::fingerprint(other.identity().await.public());
         self.p.prefs.set(Store::Device, &format!("connect_host:{}", other.id), Some(&key));
     }
@@ -828,32 +908,30 @@ impl Connect {
         format!("connect_host:{}", peer.id)
     }
 
-    /// The key it's known by, if it's been met: its id is in its advert, so anything near can say it's that device, to be
-    /// sent a login.
-    fn known_key(&self, peer: &Peer) -> Option<String> {
-        self.p.prefs.get(Store::Device, &Self::host_key_name(peer))
+    /// The keys it's known by: from when it was met, and what the list of whoever's in use says of their own. Its id is in
+    /// its advert, so anything near can say it's that device, to be sent a login. Never by anyone else's list: they could
+    /// write what they like.
+    fn known_keys(&self, peer: &Peer) -> Vec<String> {
+        let met = self.p.prefs.get(Store::Device, &Self::host_key_name(peer));
+        let id = self.p.in_use.borrow().account.as_ref().and_then(|w| w.id().cloned());
+        met.into_iter().chain(id.and_then(|id| self.p.synced.device_key(&id, &peer.id))).collect()
     }
 
-    /// Remembers the key of one of this account's own devices, which its handshake doesn't say. While it plays for this
-    /// one it has to be called as a stranger's ([`Connect::whereabouts`]), and then only its key tells it from another.
-    /// It's asked for `at` the address where it has just shown it knows the account, while `is_there`. One that's known
-    /// by another key stays so: for that, somebody compares a code.
-    async fn learn_key(&self, peer: &Peer, at: SocketAddr, is_there: impl Fn() -> bool) {
-        for _ in 0..LEARN_TRIES {
-            if self.known_key(peer).is_some() || !is_there() {
-                return;
-            }
-            let ask = async { shake(TcpStream::connect(at).await?, Handshake::dial_guest(fresh(), random())).await };
-            match tokio::time::timeout(READ, ask).await.unwrap_or(Err(Trouble::Late)) {
-                Ok((.., With::Guest { host_key, .. })) if is_there() && self.known_key(peer).is_none() => {
-                    return self.remember(peer, &host_key);
-                }
-                Ok(_) => {}
-                // It may still be putting away whoever used it.
-                Err(e) => log::info!("couldn't ask one of this person's devices for its key: {e}"),
-            }
-            tokio::time::sleep(self.p.pace.of(LEARN_AGAIN)).await;
+    fn knows(&self, peer: &Peer) -> bool {
+        !self.known_keys(peer).is_empty()
+    }
+
+    /// What one that has shown it's this account's own said of itself. While it plays for this one it has to be called as a
+    /// stranger's ([`Connect::whereabouts`]), and then only its key tells it from another. It counts over a key known
+    /// before: the account vouches for it. False: it isn't `peer`, which is only what its advert said.
+    fn heard_from(&self, peer: &Peer, hello: &Hello) -> bool {
+        if hello.id != peer.id {
+            return false;
         }
+        if let Some(key) = hello.key.as_deref().and_then(key_bytes) {
+            self.remember(peer, &key);
+        }
+        true
     }
 
     fn remember(&self, peer: &Peer, host_key: &[u8]) {
@@ -871,26 +949,38 @@ impl Connect {
         visit: bool,
     ) -> Result<Option<Dialled>, Trouble> {
         let posture = self.settled().await;
-        let account = posture.account().ok_or(Trouble::NobodyHere)?;
+        if !posture.is_someones() {
+            return Err(Trouble::NobodyHere);
+        }
+        if peer.old {
+            return Err(Trouble::TooOld);
+        }
         let stream = self.reach(peer).await?;
-        let own = if peer.guest { None } else { Some(stream.peer_addr()?) };
         let greet = async {
             let handshake = if peer.guest {
                 Handshake::dial_guest(fresh(), random())
             } else {
-                Handshake::dial_account(account, random())
+                Handshake::dial_account(posture.own().ok_or(Trouble::NotKnownYet)?, fresh())
             };
             let (mut mouth, mut ear, with) = shake(stream, handshake).await?;
             let guest = if let With::Guest { host_key, code } = with { Some((host_key, code)) } else { None };
             // Signing in always shows it: that leaves the password there for good.
-            let is_known = |key: &[u8]| self.known_key(peer).map_or(ask, |known| known == keys::fingerprint(key));
+            let known = self.known_keys(peer);
+            let is_known = |key: &[u8]| if known.is_empty() { ask } else { known.contains(&keys::fingerprint(key)) };
             let check = guest.as_ref().is_some_and(|(key, _)| signs_in.is_some() || !is_known(key));
             if check && !ask {
                 return Err(Trouble::KeyUnknown);
             }
-            mouth.say(&Message::Hello(self.hello(check, visit))).await?;
-            let Message::Hello(hello) = ear.next().await? else { return Err(Trouble::Unexpected) };
-            Ok((Dialled { mouth, ear, hello, own }, guest, check))
+            mouth.say(&Message::Hello(self.hello(check, visit, guest.is_none()).await)).await?;
+            let hello = match ear.next().await? {
+                Message::Hello(hello) => hello,
+                Message::Ended { .. } => return Err(Trouble::Refused),
+                _ => return Err(Trouble::Unexpected),
+            };
+            if guest.is_none() && !self.heard_from(peer, &hello) {
+                return Err(Trouble::SomeoneElse);
+            }
+            Ok((Dialled { mouth, ear, hello }, guest, check))
         };
         let (mut line, guest, check) = tokio::time::timeout(READ, greet).await.unwrap_or(Err(Trouble::Late))?;
         let Some((host_key, code)) = guest else { return Ok(Some(line)) };
@@ -901,8 +991,10 @@ impl Connect {
         Ok(Some(line))
     }
 
-    fn hello(&self, verify: bool, visit: bool) -> Hello {
-        Hello { id: self.id.clone(), name: self.named(), version: PROTOCOL, verify, visit }
+    /// `own`: to one of this account's, which only they can hear.
+    async fn hello(&self, verify: bool, visit: bool, own: bool) -> Hello {
+        let key = if own { Some(self.public_key().await) } else { None };
+        Hello { id: self.id.clone(), name: self.named(), version: PROTOCOL, verify, visit, key }
     }
 
     /// Whether somebody here says the code matches.
@@ -940,7 +1032,8 @@ impl Connect {
         let device = peer.name.clone();
         self.words(&match trouble {
             Trouble::Line(LineError::WrongAccount) => Say::OtherAccount { device },
-            Trouble::Line(LineError::SignedInOrOut) => Say::HasChanged { device },
+            Trouble::Refused | Trouble::Line(LineError::SignedInOrOut) => Say::HasChanged { device },
+            Trouble::TooOld => Say::UpdateFirst { device },
             _ => Say::Unreachable { device },
         })
     }
@@ -997,7 +1090,7 @@ impl Connect {
     /// Whatever it's about has another way to get there.
     pub fn tell_mine(&self, message: &Message, only: Option<&str>) {
         let devices = self.devices.borrow().clone();
-        for peer in devices.iter().filter(|p| !p.guest && !p.cast && only.is_none_or(|id| p.id == id)) {
+        for peer in devices.iter().filter(|p| !p.guest && !p.cast && !p.old && only.is_none_or(|id| p.id == id)) {
             let (Some(me), peer, message) = (self.me.upgrade(), peer.clone(), message.clone()) else { return };
             let tell = async move {
                 let told = match me.dial(&peer, false, None, true).await {

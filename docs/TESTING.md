@@ -67,6 +67,9 @@ tests/drive/drive.py c1-a start --app-id eu.bradshaw.Seidr -- target/debug/seidr
 tests/drive/drive.py c1-b start --share-net c1-a --app-id eu.bradshaw.Seidr -- target/debug/seidr
 ```
 
+**An old version against this one:** the same, with another build's `target/debug/seidr` in one of them (its own devices say "Update Seiðr on it first").
+What an attacker can send is in `connect/attack_tests.rs`: each was seen to work on the code before it.
+
 **Near by Bluetooth, and by nothing else:** two sessions without `--share-net`, a build with `--features pretend-bluetooth`, and in each, before the
 app, a pretend BlueZ. Those with the same folder are near each other; `touch FOLDER/AA0000000001.off` turns one off, `.on` on (remove the other file first).
 Never on the real system bus: Luke's Bluetooth is in use.

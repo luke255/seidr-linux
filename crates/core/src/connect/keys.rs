@@ -55,9 +55,56 @@ impl AccountKey {
         &self.0
     }
 
-    /// What the advert carries, so other accounts' devices can be skipped. Anyone near sees it.
-    pub fn tag(&self) -> String {
+    /// What the advert carried up to protocol 6, only to know such a device by. Anyone near could guess at the password
+    /// with it, so it's never said.
+    pub fn old_tag(&self) -> String {
         hex(mac(&self.0, &[b"tag"]).get(..6).unwrap_or_default())
+    }
+}
+
+/// What this person's devices know each other by on the network: from the account's key and the secret their list on the
+/// server keeps ([`crate::synced::secret`]), so that nothing seen or recorded there is any use for guessing the password.
+#[derive(Clone, Zeroize, ZeroizeOnDrop)]
+pub struct OwnKeys {
+    tag: String,
+    key: [u8; 32],
+}
+
+impl fmt::Debug for OwnKeys {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("OwnKeys(…)")
+    }
+}
+
+impl PartialEq for OwnKeys {
+    fn eq(&self, other: &OwnKeys) -> bool {
+        self.key.ct_eq(&other.key).into()
+    }
+}
+
+impl Eq for OwnKeys {}
+
+impl OwnKeys {
+    /// `secret`: None only if there's none to be had. While it isn't known yet there are no keys.
+    pub fn of(account: &AccountKey, secret: Option<&[u8; 32]>) -> OwnKeys {
+        let known = extract(secret.unwrap_or(&[0; 32]), &account.0);
+        let tag = expand(&known, b"seidr-connect/3 tag");
+        OwnKeys { tag: hex(tag.get(..6).unwrap_or_default()), key: *expand(&known, b"seidr-connect/3 key") }
+    }
+
+    /// What the advert carries, so other accounts' devices can be skipped. Anyone near sees it.
+    pub fn tag(&self) -> &str {
+        &self.tag
+    }
+
+    #[cfg(test)]
+    pub(crate) fn recorded(tag: &str, key: [u8; 32]) -> OwnKeys {
+        OwnKeys { tag: tag.into(), key }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn key(&self) -> &[u8; 32] {
+        &self.key
     }
 }
 
@@ -132,7 +179,14 @@ pub(crate) fn commit(h_nonce: &[u8], c_key: &[u8], h_key: &[u8]) -> Bytes32 {
     sha256(&[&join(&[b"seidr-guest/commit", h_nonce, c_key, h_key])])
 }
 
-pub(crate) fn session(account: &AccountKey, c_nonce: &[u8], h_nonce: &[u8]) -> Bytes32 {
+/// `shared`: from a key each side made for this one call.
+pub(crate) fn own_session(own: &OwnKeys, shared: &Bytes32, c_key: &[u8], h_key: &[u8]) -> Bytes32 {
+    expand(&extract(&own.key, &shared[..]), &join(&[b"seidr-connect/3 session", c_key, h_key]))
+}
+
+/// Up to protocol 6.
+#[cfg(test)]
+pub(crate) fn old_session(account: &AccountKey, c_nonce: &[u8], h_nonce: &[u8]) -> Bytes32 {
     mac(&account.0, &[b"session", c_nonce, h_nonce])
 }
 
@@ -161,6 +215,16 @@ pub(crate) fn sha256(parts: &[&[u8]]) -> Bytes32 {
         h.update(p);
     }
     Zeroizing::new(h.finalize().into())
+}
+
+/// HKDF (RFC 5869), with SHA-256.
+pub(super) fn extract(salt: &[u8; 32], from: &[u8]) -> Bytes32 {
+    mac(salt, &[from])
+}
+
+/// Its first 32 bytes, which are all that's ever wanted.
+pub(super) fn expand(known: &Bytes32, info: &[u8]) -> Bytes32 {
+    mac(known, &[info, &[1]])
 }
 
 fn mac(key: &[u8; 32], parts: &[&[u8]]) -> Bytes32 {

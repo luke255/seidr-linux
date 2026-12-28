@@ -1,22 +1,22 @@
 {
  "about": "JSON a peer might send, as Android's host reads it: `means` with every field written, or `refused`, which ends the line. The oddities are kotlinx.serialization's, and every note and message goes through it.",
  "from": ["connect/ConnectProtocol.kt"],
- "commit": "3714b632",
+ "commit": "6b5349cd",
  "cases": [
   {
    "name": "a hello up to 1.9.3 has no version",
    "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\"}",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false, "key": null}}
   },
   {
    "name": "unknown fields",
    "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":9,\"new\":{\"a\":[1,2]}}",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 9, "verify": false, "visit": false}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 9, "verify": false, "visit": false, "key": null}}
   },
   {
    "name": "type needn't come first",
    "json": "{\"id\":\"tv\",\"type\":\"hello\",\"name\":\"TV\"}",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false, "key": null}}
   },
   {"name": "an unknown message", "json": "{\"type\":\"dance\",\"id\":\"tv\"}", "out": {"refused": "IOException", "why": "Unreadable message"}},
   {"name": "no type", "json": "{\"id\":\"tv\",\"name\":\"TV\"}", "out": {"refused": "IOException", "why": "Unreadable message"}},
@@ -44,12 +44,12 @@
   {
    "name": "a number in quotes",
    "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":\"6\"}",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 6, "verify": false, "visit": false}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 6, "verify": false, "visit": false, "key": null}}
   },
   {
    "name": "true in quotes",
    "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"visit\":\"true\"}",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": true}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": true, "key": null}}
   },
   {
    "name": "a number for text",
@@ -69,7 +69,7 @@
   {
    "name": "a whole number with an exponent",
    "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"version\":6e0}",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 6, "verify": false, "visit": false}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 6, "verify": false, "visit": false, "key": null}}
   },
   {
    "name": "a number too big",
@@ -79,7 +79,7 @@
   {
    "name": "the same key twice",
    "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\",\"name\":\"Telly\"}",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "Telly", "version": 2, "verify": false, "visit": false}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "Telly", "version": 2, "verify": false, "visit": false, "key": null}}
   },
   {
    "name": "a comma too many",
@@ -99,7 +99,7 @@
   {
    "name": "spaces round it",
    "json": " \n{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"TV\"}\n",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "TV", "version": 2, "verify": false, "visit": false, "key": null}}
   },
   {"name": "a list", "json": "[]", "out": {"refused": "IOException", "why": "Unreadable message"}},
   {"name": "nothing", "json": "", "out": {"refused": "IOException", "why": "Truncated message"}},
@@ -107,7 +107,7 @@
   {
    "name": "a raw line break in text",
    "json": "{\"type\":\"hello\",\"id\":\"tv\",\"name\":\"T\nV\"}",
-   "out": {"means": {"type": "hello", "id": "tv", "name": "T\nV", "version": 2, "verify": false, "visit": false}}
+   "out": {"means": {"type": "hello", "id": "tv", "name": "T\nV", "version": 2, "verify": false, "visit": false, "key": null}}
   },
   {
    "name": "a sender that says no more than it needs",
@@ -310,7 +310,7 @@
      "type": "shared",
      "note": {
       "v": 2,
-      "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null},
+      "ask": {"session": "v", "device": "d", "toUser": "robin", "toDevice": "t", "kidOf": null, "ops": [], "beat": 0, "key": null, "turns": false},
       "room": null
      }
     }

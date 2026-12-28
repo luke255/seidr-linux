@@ -14,7 +14,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::time::{Duration, Instant};
 
 use super::json::{self, Value};
-use super::keys::{AccountKey, Identity};
+use super::keys::{Identity, OwnKeys};
 use super::line::{Handshake, Line, Opener, Takes};
 use super::message::{Message, QueueEntry};
 use super::proof::*;
@@ -367,20 +367,22 @@ fn fuzz_handshakes() {
         v.cases().iter().map(sent).collect()
     };
     let (dialled, answered) = (all("controllerSends"), all("hostSends"));
-    let account = AccountKey::from_bytes(&bytes(&v.cases()[0]["given"]["account"])).unwrap();
+    let given = &v.cases()[0]["given"];
+    let own = OwnKeys::recorded(text(&given["own"]["tag"]), fixed(&given["own"]["key"]));
+    let fresh = |side: &str| Identity::new(&fixed(&given[side]["scalar"])).unwrap();
     fuzz("handshakes", 400, |r| {
         let (mine, key) = (r.bytes(), guest.public().to_vec());
         let key_of = Box::new(move |s: &str| (s == "a-visit").then(|| key.clone()));
         let (mut h, bytes) = if r.below(2) == 0 {
             let takes = match r.below(4) {
                 0 => Takes::near(key_of),
-                1 => Takes::network(None, false, key_of),
-                n => Takes::network(Some(account.clone()), n == 2, key_of),
+                1 => Takes::network(None, true, key_of),
+                n => Takes::network(Some((own.clone(), fresh("hostKey"))), n == 2, key_of),
             };
             (Handshake::answer(takes, host.clone(), mine), mutate(r, &dialled))
         } else {
             let h = match r.below(4) {
-                0 => Handshake::dial_account(&account, mine),
+                0 => Handshake::dial_account(&own, fresh("controllerKey")),
                 1 => Handshake::dial_guest(guest.clone(), mine),
                 2 => Handshake::dial_share("a-visit", guest.clone(), host.public(), mine),
                 _ => Handshake::meet(guest.clone(), mine),
@@ -488,8 +490,10 @@ fn fuzz_around() {
         let addresses = (0..r.below(3)).map(|_| std::net::IpAddr::from(r.bytes::<16>())).collect();
         let found = discovery::Found { txt, addresses, port: r.next() as u16 };
         let own = word(r);
-        let peers: Vec<message::Peer> =
-            [found.nearby(&own), found.device(&own, Some("c8414fcd8b41"))].into_iter().flatten().collect();
+        let peers: Vec<message::Peer> = [found.nearby(&own), found.device(&own, Some("061356fc06c5"), "c8414fcd8b41")]
+            .into_iter()
+            .flatten()
+            .collect();
         let cast = found.cast().into_iter().collect();
         let read = !peers.is_empty();
         discovery::listed(peers, cast, &[own], |a, b| a.cmp(b));

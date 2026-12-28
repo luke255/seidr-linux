@@ -25,6 +25,9 @@
     )
 )]
 
+pub mod devices;
+pub mod secret;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::connect::json::{self, Value};
@@ -164,9 +167,8 @@ impl Comment {
         let mut before = was.map(|w| w.before.clone()).unwrap_or_default();
         if let Some(was) = was {
             let recent = before.first().is_some_and(|b| (0..APART_MS).contains(&now.saturating_sub(b.at)));
-            // What's been played isn't a choice anyone would want back.
-            let chosen = without_plays(&was.now.set);
-            if !recent && !chosen.is_empty() && chosen != without_plays(&set) {
+            let chosen = chosen(&was.now.set);
+            if !recent && !chosen.is_empty() && chosen != self::chosen(&set) {
                 // The time a kept version carries is when it was put aside.
                 before.insert(0, Doc { v: was.now.v, at: now, set: chosen });
             }
@@ -176,10 +178,10 @@ impl Comment {
     }
 }
 
-fn without_plays(set: &Set) -> Set {
-    let mut set = set.clone();
-    set.remove(PLAYED);
-    set
+/// Without what isn't a choice anyone would want back: what's been played, and what their devices know each other by.
+fn chosen(set: &Set) -> Set {
+    let is_choice = |name: &str| name != PLAYED && name != secret::NAME && !devices::is_one(name);
+    set.iter().filter(|(name, _)| is_choice(name)).map(|(name, s)| (name.clone(), s.clone())).collect()
 }
 
 /// Whether any version in `comment` is from a newer Seiðr, even one whose settings this one can't read: then it's not to be

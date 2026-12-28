@@ -1,9 +1,9 @@
 //! A shared queue's rules. Queues here are `[QueueEntry]` with the index playing; any index from another device may be
 //! nonsense, and none of these minds.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
-use super::notes::{Member, Played, Room, ShareNote, ShareOp};
+use super::notes::{Ask, Member, NO_TURNS, Played, Room, ShareNote, ShareOp};
 use crate::connect::message::{QueueEntry, RemoteOp, SEEK_NEXT, SEEK_NEXT_ITEM, SEEK_PREVIOUS, SEEK_PREVIOUS_ITEM};
 use crate::connect::text::{same_user, trim, user_key};
 pub use crate::names::QUEUE as NAME;
@@ -53,6 +53,19 @@ pub fn rooms(posts: Vec<Post>, now: i64) -> Vec<(String, Room)> {
         .filter_map(|p| Some((p.owner, p.note.room?)))
         .filter(|(_, r)| r.moved_to.is_none() && now.saturating_sub(r.beat) < QUIET_MS)
         .collect()
+}
+
+/// Everyone on the server asking to be in `me`'s queue, or in it: who, and what they say. `owners`: whose each session here
+/// is already. Anyone on the server can read an [`Ask`] and put a copy of it in a list of their own, so a session is only
+/// ever one person's; one that two people come as before anybody's in is nobody's.
+pub fn asks<'p>(posts: &'p [Post], me: &str, owners: &BTreeMap<String, String>) -> Vec<(&'p str, &'p Ask)> {
+    let all: Vec<(&str, &Ask)> = posts.iter().filter_map(|p| Some((p.owner.as_str(), p.note.ask.as_ref()?))).collect();
+    let is_theirs = |user: &str, session: &str| match owners.get(session) {
+        Some(owner) => same_user(owner, user),
+        None => !all.iter().any(|(other, a)| a.session == session && !same_user(other, user)),
+    };
+    let to_me = |(user, a): &&(&str, &Ask)| same_user(&a.to_user, me) && !same_user(user, me);
+    all.iter().filter(to_me).filter(|(user, a)| is_theirs(user, &a.session)).copied().collect()
 }
 
 /// The plays in `room` that are for `session` to log, and not `logged` yet ([`Played::id`]). Once a person: their first
@@ -146,6 +159,12 @@ pub enum KidAnswer {
     Ok,
     TooMany,
     AlreadyThere,
+}
+
+/// What to tell a kid's device whose song was left out for `answer`, if anything: one that's there already isn't missed.
+/// `turns`: their [`Ask::turns`].
+pub fn kid_refusal(answer: KidAnswer, turns: bool) -> Option<&'static str> {
+    (answer == KidAnswer::TooMany && turns).then_some(NO_TURNS)
 }
 
 /// The songs queued by hand, after the current one ("Next in queue").

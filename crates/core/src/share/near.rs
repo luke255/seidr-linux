@@ -5,6 +5,7 @@ use super::rules::is_share_list;
 use crate::connect::keys::sha256;
 use crate::connect::text::{hex, trim, unhex};
 use crate::server::model::Playlist;
+use crate::synced::devices::is_theirs;
 
 /// What a host's advert has its bytes under.
 pub const SERVICE: &str = "7d1f6a52-3c0e-4b7b-9a53-5e1dd75e1d72";
@@ -63,6 +64,21 @@ pub fn places(lists: &[Playlist], salt: &[u8]) -> Vec<String> {
         .chain(pick(others))
         .map(|(_, id)| hex(sha256(&[salt, id.as_bytes()]).get(..8).unwrap_or_default()))
         .collect()
+}
+
+/// Whether someone who's shown they hold `key` is who they say they are, `user` (with the device `device`, if they've said):
+/// on this server by the places they `say`, and vouched for by their own list there. One that's only just signed in isn't,
+/// until both have been online since.
+pub fn is_who(
+    lists: &[Playlist],
+    user: &str,
+    device: Option<&str>,
+    met: (&[u8], &[u8]),
+    say: &[String],
+    now: i64,
+) -> bool {
+    let (key, salt) = met;
+    same_server(&places(lists, salt), say) && is_theirs(lists, user, device, key, now)
 }
 
 /// Whether two devices have a place in common. A host that hasn't one with whoever's knocking hangs up without a word.

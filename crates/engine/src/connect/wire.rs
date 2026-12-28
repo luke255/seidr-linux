@@ -20,10 +20,22 @@ pub enum Trouble {
     Line(LineError),
     /// Something other than what comes next.
     Unexpected,
+    /// It answered as itself, and takes nobody now.
+    Refused,
     /// Nobody's signed in here.
     NobodyHere,
+    /// The server hasn't been asked yet for what this account's devices know each other by.
+    NotKnownYet,
+    /// One of this account's, from before protocol 7.
+    TooOld,
+    /// It isn't the device its advert said.
+    SomeoneElse,
     /// It isn't known by that key, and nobody's to be asked.
     KeyUnknown,
+    /// Somebody else is on it.
+    Busy,
+    /// It wants what can't be: a server's address that isn't one.
+    NoSense,
 }
 
 impl fmt::Display for Trouble {
@@ -34,8 +46,14 @@ impl fmt::Display for Trouble {
             Trouble::Late => f.write_str("it took too long"),
             Trouble::Line(e) => e.fmt(f),
             Trouble::Unexpected => f.write_str("it said something else than what comes next"),
+            Trouble::Refused => f.write_str("it takes nobody now"),
             Trouble::NobodyHere => f.write_str("nobody's signed in here"),
+            Trouble::NotKnownYet => f.write_str("the server hasn't been asked for the account's secret yet"),
+            Trouble::TooOld => f.write_str("its Seiðr is too old"),
+            Trouble::SomeoneElse => f.write_str("it isn't the device its advert said"),
             Trouble::KeyUnknown => f.write_str("it isn't known by that key"),
+            Trouble::Busy => f.write_str("somebody else is on it"),
+            Trouble::NoSense => f.write_str("it asked for what can't be"),
         }
     }
 }

@@ -5110,3 +5110,78 @@ msgstr "nepodařilo se navázat zabezpečené spojení"
 msgctxt "metainfo_more"
 msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
 msgstr "Přesuň hudbu na jiné zařízení se Seiðr nebo na reproduktor či televizi s Google Cast. Poslouchej společně s ostatními na svém serveru, nech vizualizaci hýbat se do hudby a každý prosinec tě čeká Wrapped!, tvůj rok v hudbě."
+
+#. Under a device in Play on that anyone may play on and this one has never played with
+#: linux
+msgctxt "devices_new"
+msgid "New"
+msgstr "Nové"
+
+#. Taking a forgotten code's lock off from another device. {device} is the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_unknown"
+msgid "Can't tell whose device {device} is. Get both online, then try again."
+msgstr "Nejde zjistit, čí je zařízení {device}. Připoj obě k internetu a zkus to znovu."
+
+#. Said on the other device. {device} is the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_not_theirs"
+msgid "Only the person whose lock it is, or the grown-up who added them, can take it off {device}."
+msgstr "Zámek na zařízení {device} může odebrat jen ten, komu patří, nebo dospělý, který jeho účet přidal."
+
+#. Said on the other device: Forgot your code? was closed on {device}, the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_closed"
+msgid "{device} isn't asking any more. Open “Forgot your code?” there again."
+msgstr "Zařízení {device} už nečeká. Otevři na něm znovu „Nepamatuješ si kód?“."
+
+#. In Forgot your code?, before accounts_forgot_or_password. {device} is this computer. Settings → Sign in a device is as those are called
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_device"
+msgid "On another device signed in as {user}, go to Settings → Sign in a device and pick {device}."
+msgstr "Na jiném zařízení, kde je přihlášený účet {user}, jdi do Nastavení → Přihlásit zařízení a vyber {device}."
+
+#. In Forgot your code? for a kid, before accounts_forgot_or_password: {user} or the grown-up, {other}. {device} is this computer
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_device_two"
+msgid "On another device signed in as {user} or {other}, go to Settings → Sign in a device and pick {device}."
+msgstr "Na jiném zařízení, kde je přihlášený účet {user} nebo {other}, jdi do Nastavení → Přihlásit zařízení a vyber {device}."
+
+#. In Forgot your code?, after accounts_forgot_message and the password. {device} is this computer
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_or_device"
+msgid "Or, on another device signed in as {user}, go to Settings → Sign in a device and pick {device}."
+msgstr "Nebo na jiném zařízení, kde je přihlášený účet {user}, jdi do Nastavení → Přihlásit zařízení a vyber {device}."
+
+#. After accounts_forgot_device or accounts_forgot_device_two, above the password
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_or_password"
+msgid "Or enter the server password for {user}."
+msgstr "Nebo zadej heslo k serveru pro účet {user}."
+
+#. Under a device's name, in place of devices_not_signed_in: somebody there has forgotten their code
+#: linux
+msgctxt "pair_forgot_code"
+msgid "Forgotten code"
+msgstr "Zapomenutý kód"
+
+#. Whether to take a forgotten code's lock off on another device
+#: linux
+#, python-brace-format
+msgctxt "pair_lock_ask"
+msgid "Take the lock for {user} off {device}?"
+msgstr "Odebrat zámek účtu {user} na zařízení {device}?"
+
+#. It's done
+#: linux
+#, python-brace-format
+msgctxt "pair_lock_off"
+msgid "The lock for {user} is off on {device}."
+msgstr "Zámek účtu {user} na zařízení {device} je odebraný."

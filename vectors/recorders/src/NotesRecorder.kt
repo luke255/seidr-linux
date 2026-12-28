@@ -27,6 +27,7 @@ class NotesRecorder : Recorder() {
         }
         note("an ask", ShareNote(ask = Ask("a-visit", "77aa", "robin", "0b6f")))
         note("a kid's ask, everything", ShareNote(ask = Ask("a-visit", "77aa", "robin", "0b6f", "sam", listOf(NumberedOp(1, ShareOp.Add("s1|k1", listOf(bare)))), T, "S0VZ")))
+        note("an ask that knows of turns", ShareNote(ask = Ask("a-visit", "77aa", "robin", "0b6f", turns = true)))
         note("every op", ShareNote(ask = Ask("a-visit", "77aa", "robin", "0b6f", ops = listOf(
             ShareOp.Set(listOf(bare)), ShareOp.Set(listOf(bare), 5_000, false), ShareOp.Add(null, listOf(bare)), ShareOp.Move(listOf("s1|k1", "s2|k2"), null), ShareOp.Move(listOf("s1|k1"), "s2|k2"),
             ShareOp.Remove(listOf("s1|k1")), ShareOp.Go(null, 9_000), ShareOp.Go("s1|k1", 0), ShareOp.Skip(true, "s1|k1"), ShareOp.Skip(false, null), ShareOp.Play(false),

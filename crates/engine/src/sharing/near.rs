@@ -3,7 +3,8 @@
 //! then does the host say who it is, and nothing to anyone else. A call to ask stays open, and is their direct line once
 //! they're in.
 //!
-//! Names are taken on trust here, on purpose: the server that could vouch for them may be out of reach.
+//! A name counts only with a key that's in that person's own list on the server (`seidr_core::synced::devices`), as the
+//! last listing has it. So nobody who's only just signed in can join, or be joined, before both have been online since.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -14,7 +15,7 @@ use base64::prelude::BASE64_STANDARD as BASE64;
 use seidr_core::connect::message::{COMPUTER, Request};
 use seidr_core::connect::text::same_user;
 use seidr_core::connect::{Handshake, Message, Takes, With};
-use seidr_core::share::near::{places, same_server, tag};
+use seidr_core::share::near::{is_who, places, tag};
 use seidr_core::share::notes::key_bytes;
 use seidr_core::share::{Ask, Member};
 use tokio::sync::{broadcast, mpsc, watch};
@@ -182,7 +183,7 @@ impl Sharing {
         };
         let (mut mouth, mut ear, with) = within(shake).await?;
         let (key, salt) = match with {
-            With::Share { session } => return self.serve(&session, mouth, ear).await,
+            With::Share { session } => return self.serve(&session, mouth, ear, None).await,
             With::Met { key, salt } => (key, salt),
             _ => return Err(Trouble::Unexpected),
         };
@@ -190,18 +191,20 @@ impl Sharing {
             return Err(Trouble::Unexpected);
         };
         let who = self.who().filter(|_| !self.is_private()).ok_or(Trouble::NobodyHere)?;
-        let mine = self.places(&who, &salt);
-        // Somebody else's server, or another of this person's own devices: they're told nothing.
-        if !same_server(&mine, &theirs) || same_user(&user, &who.login.username) {
-            log::info!("someone near isn't on this server");
+        let device = ask.as_ref().map(|a| a.device.as_str());
+        // Somebody else's server, somebody who isn't who they say, or another of this person's own devices: they're told
+        // nothing.
+        if !self.is_who(&who, &user, device, (&key, &salt), &theirs) || same_user(&user, &who.login.username) {
+            log::info!("someone near isn't on this server, or not known there yet");
             return Ok(());
         }
+        let places = self.places(&who, &salt);
         let here = Message::Here {
             user: who.login.username,
             id: self.p.connect.id().to_owned(),
             name: self.p.connect.name().borrow().clone(),
             kind: COMPUTER.into(),
-            places: mine,
+            places,
         };
         within(mouth.say(&here)).await?;
         let Some(ask) = ask else {
@@ -213,7 +216,7 @@ impl Sharing {
         if !self.knocked(&user, *ask, &key) {
             return Ok(());
         }
-        let over = self.serve(&session, mouth, ear).await;
+        let over = self.serve(&session, mouth, ear, None).await;
         let mut i = lock(&self.inside);
         // They gave up before anyone answered, unless the server's asking too.
         if i.near.knocks.remove(&session).is_some() && !i.askers.contains_key(&session) {
@@ -279,6 +282,12 @@ impl Sharing {
     fn places(&self, who: &Who, salt: &[u8]) -> Vec<String> {
         let listed = self.p.listing.now().filter(|l| l.who == *who);
         listed.map(|l| places(&l.playlists, salt)).unwrap_or_default()
+    }
+
+    /// Whether whoever's met is `user`, on the same server as `who`.
+    fn is_who(&self, who: &Who, user: &str, device: Option<&str>, met: (&[u8], &[u8]), say: &[String]) -> bool {
+        let listed = self.p.listing.now().filter(|l| l.who == *who);
+        listed.is_some_and(|l| is_who(&l.playlists, user, device, met, say, crate::clock::now_ms()))
     }
 
     /// Whoever's here, if they may look for people.
@@ -419,16 +428,18 @@ impl Sharing {
         with: &With,
         ask: Option<Ask>,
     ) -> Option<Someone> {
-        let With::Met { salt, .. } = with else { return None };
+        let With::Met { key, salt } = with else { return None };
         // It may have been turned off while the line was being made.
         if !self.may_be_near() {
             return None;
         }
         let mine = self.places(who, salt);
-        let knock = Message::Knock { user: who.login.username.clone(), places: mine.clone(), ask: ask.map(Box::new) };
+        let knock = Message::Knock { user: who.login.username.clone(), places: mine, ask: ask.map(Box::new) };
         within(mouth.say(&knock)).await.ok()?;
         match ear.next_within(SLOW).await.ok()? {
-            Message::Here { user, id, name, kind, places } if same_server(&mine, &places) => {
+            Message::Here { user, id, name, kind, places }
+                if self.is_who(who, &user, Some(&id), (key, salt), &places) =>
+            {
                 Some(Someone { user, device_id: id, device: name, kind, output: None, song_id: String::new() })
             }
             _ => None,
@@ -449,7 +460,7 @@ impl Sharing {
                     let theirs = me.knock(&who, &mut mouth, &mut ear, &with, Some(ask)).await;
                     if theirs.is_some_and(|s| s.device_id == to)
                         && asked(&lock(&me.inside)).is_some()
-                        && let Err(e) = me.carry(&session, mouth, ear, false).await
+                        && let Err(e) = me.carry(&session, mouth, ear, false, None).await
                     {
                         log::info!("the line to somebody near went: {e}");
                     }
@@ -483,6 +494,17 @@ impl Sharing {
         assert!(self.knock(&who, &mut mouth, &mut ear, &with, Some(ask.clone())).await.is_some());
         let note = Box::new(seidr_core::share::ShareNote::ask(ask));
         _ = mouth.say(&Message::Shared { note }).await;
+        ear.next_within(Duration::from_secs(5)).await
+    }
+
+    /// Says it's `user`, on this server as it is, and what comes back.
+    pub(crate) async fn knocks_as(&self, user: &str, device: &str, ask: Ask) -> Result<Message, Trouble> {
+        let spot = lock(&self.inside).near.spot_of(device).expect("near");
+        let who = self.looker().expect("someone");
+        let (mut mouth, mut ear, with) = self.call(&spot, None).await?;
+        let With::Met { salt, .. } = with else { panic!("{with:?}") };
+        let knock = Message::Knock { user: user.into(), places: self.places(&who, &salt), ask: Some(Box::new(ask)) };
+        mouth.say(&knock).await?;
         ear.next_within(Duration::from_secs(5)).await
     }
 }

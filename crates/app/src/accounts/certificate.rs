@@ -113,7 +113,13 @@ async fn read(file: &gio::File) -> Option<Vec<u8>> {
 
 fn ask_password(over: &gtk::Widget, bytes: Vec<u8>, file: Option<String>, say: impl Fn(&str) + 'static) {
     let body = tr!(cert_password_message, file = file.as_deref().unwrap_or(".p12"));
-    let words = Words { title: tr!(cert_password_title), body: &body, label: tr!(cert_password), go: tr!(cert_import) };
+    let words = Words {
+        title: tr!(cert_password_title),
+        body: &body,
+        after: None,
+        label: tr!(cert_password),
+        go: tr!(cert_import),
+    };
     let say = Rc::new(say);
     let asking = Password::new(&words, true, move |asking, password| {
         let Ok(engine) = backend::engine() else { return };

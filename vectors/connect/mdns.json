@@ -1,14 +1,25 @@
 {
- "about": "Connect over mDNS: the service and TXT record a device advertises (`advertise`), and what one that's found counts as (`resolved`): a device to play on (`device`), and one that's simply near (`nearby`). Recorded with stand-ins for Android's NsdServiceInfo and NsdManager, so how the record is laid out in the packet isn't here. The account is robin's, `tag`.",
+ "about": "Connect over mDNS: the service and TXT record a device advertises (`advertise`), and what one that's found counts as (`resolved`): a device to play on (`device`), and one that's simply near (`nearby`). Recorded with stand-ins for Android's NsdServiceInfo and NsdManager, so how the record is laid out in the packet isn't here. The account is robin's, `tag`; `oldTag` is what versions before SLC3 say for it. `waiting`: signed in, but the server hasn't been asked for the secret yet. `visited`: playing for somebody else, robin put away.",
  "from": ["connect/Connect.kt"],
- "commit": "3714b632",
+ "commit": "6b5349cd",
  "type": "_seidr._tcp",
- "tag": "c8414fcd8b41",
+ "tag": "061356fc06c5",
+ "oldTag": "c8414fcd8b41",
  "cases": [
   {
    "fn": "advertise",
    "name": "signed out",
-   "in": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "name": "Kitchen", "kind": "tv", "signedIn": false, "picker": false, "anyonePlays": false},
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Kitchen",
+    "kind": "tv",
+    "signedIn": false,
+    "waiting": false,
+    "visited": false,
+    "picker": false,
+    "anyonePlays": false,
+    "forgot": false
+   },
    "out": {
     "service": "Seiðr 1b9d6bcd",
     "type": "_seidr._tcp",
@@ -19,56 +30,190 @@
   {
    "fn": "advertise",
    "name": "signed in",
-   "in": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "name": "Fold", "kind": "phone", "signedIn": true, "picker": false, "anyonePlays": false},
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Fold",
+    "kind": "phone",
+    "signedIn": true,
+    "waiting": false,
+    "visited": false,
+    "picker": false,
+    "anyonePlays": false,
+    "forgot": false
+   },
    "out": {
     "service": "Seiðr 1b9d6bcd",
     "type": "_seidr._tcp",
     "port": 47317,
-    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "u": "1"}
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Fold", "k": "phone", "a": "061356fc06c5", "u": "1"}
    }
   },
   {
    "fn": "advertise",
    "name": "signed in, letting anyone play",
-   "in": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "name": "Kitchen", "kind": "tv", "signedIn": true, "picker": false, "anyonePlays": true},
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Kitchen",
+    "kind": "tv",
+    "signedIn": true,
+    "waiting": false,
+    "visited": false,
+    "picker": false,
+    "anyonePlays": true,
+    "forgot": false
+   },
    "out": {
     "service": "Seiðr 1b9d6bcd",
     "type": "_seidr._tcp",
     "port": 47317,
-    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "c8414fcd8b41", "g": "1", "u": "1"}
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "061356fc06c5", "g": "1", "u": "1"}
    }
   },
   {
    "fn": "advertise",
    "name": "signed in, the picker up",
-   "in": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "name": "Kitchen", "kind": "tv", "signedIn": true, "picker": true, "anyonePlays": false},
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Kitchen",
+    "kind": "tv",
+    "signedIn": true,
+    "waiting": false,
+    "visited": false,
+    "picker": true,
+    "anyonePlays": false,
+    "forgot": false
+   },
    "out": {
     "service": "Seiðr 1b9d6bcd",
     "type": "_seidr._tcp",
     "port": 47317,
-    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "c8414fcd8b41", "g": "1"}
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "061356fc06c5", "g": "1"}
    }
   },
   {
    "fn": "advertise",
    "name": "both",
-   "in": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "name": "Kitchen", "kind": "tv", "signedIn": true, "picker": true, "anyonePlays": true},
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Kitchen",
+    "kind": "tv",
+    "signedIn": true,
+    "waiting": false,
+    "visited": false,
+    "picker": true,
+    "anyonePlays": true,
+    "forgot": false
+   },
    "out": {
     "service": "Seiðr 1b9d6bcd",
     "type": "_seidr._tcp",
     "port": 47317,
-    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "c8414fcd8b41", "g": "1"}
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "061356fc06c5", "g": "1"}
+   }
+  },
+  {
+   "fn": "advertise",
+   "name": "somebody at the lock has forgotten the code",
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Kitchen",
+    "kind": "tv",
+    "signedIn": true,
+    "waiting": false,
+    "visited": false,
+    "picker": true,
+    "anyonePlays": false,
+    "forgot": true
+   },
+   "out": {
+    "service": "Seiðr 1b9d6bcd",
+    "type": "_seidr._tcp",
+    "port": 47317,
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "061356fc06c5", "g": "1", "f": "1"}
    }
   },
   {
    "fn": "advertise",
    "name": "the picker up, nobody picked yet",
-   "in": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "name": "Kitchen", "kind": "tv", "signedIn": false, "picker": true, "anyonePlays": false},
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Kitchen",
+    "kind": "tv",
+    "signedIn": false,
+    "waiting": false,
+    "visited": false,
+    "picker": true,
+    "anyonePlays": false,
+    "forgot": false
+   },
    "out": {
     "service": "Seiðr 1b9d6bcd",
     "type": "_seidr._tcp",
     "port": 47317,
     "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "g": "1"}
+   }
+  },
+  {
+   "fn": "advertise",
+   "name": "signed in, the secret not known yet",
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Fold",
+    "kind": "phone",
+    "signedIn": true,
+    "waiting": true,
+    "visited": false,
+    "picker": false,
+    "anyonePlays": false,
+    "forgot": false
+   },
+   "out": {
+    "service": "Seiðr 1b9d6bcd",
+    "type": "_seidr._tcp",
+    "port": 47317,
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Fold", "k": "phone", "u": "1"}
+   }
+  },
+  {
+   "fn": "advertise",
+   "name": "playing for somebody else",
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Kitchen",
+    "kind": "tv",
+    "signedIn": false,
+    "waiting": false,
+    "visited": true,
+    "picker": false,
+    "anyonePlays": false,
+    "forgot": false
+   },
+   "out": {
+    "service": "Seiðr 1b9d6bcd",
+    "type": "_seidr._tcp",
+    "port": 47317,
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "061356fc06c5"}
+   }
+  },
+  {
+   "fn": "advertise",
+   "name": "playing for somebody else, letting anyone play",
+   "in": {
+    "id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+    "name": "Kitchen",
+    "kind": "tv",
+    "signedIn": false,
+    "waiting": false,
+    "visited": true,
+    "picker": false,
+    "anyonePlays": true,
+    "forgot": false
+   },
+   "out": {
+    "service": "Seiðr 1b9d6bcd",
+    "type": "_seidr._tcp",
+    "port": 47317,
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Kitchen", "k": "tv", "a": "061356fc06c5", "g": "1"}
    }
   },
   {
@@ -79,8 +224,11 @@
     "name": "  The Quite Unreasonably Long Name Of The Telly In The Front Room Upstairs",
     "kind": "tv",
     "signedIn": false,
+    "waiting": false,
+    "visited": false,
     "picker": false,
-    "anyonePlays": false
+    "anyonePlays": false,
+    "forgot": false
    },
    "out": {
     "service": "Seiðr 1b9d6bcd",
@@ -97,8 +245,11 @@
     "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx🎵",
     "kind": "tv",
     "signedIn": false,
+    "waiting": false,
+    "visited": false,
     "picker": false,
-    "anyonePlays": false
+    "anyonePlays": false,
+    "forgot": false
    },
    "out": {
     "service": "Seiðr 1b9d6bcd",
@@ -110,23 +261,219 @@
   {
    "fn": "resolved",
    "name": "one of ours",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "u": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": true},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "u": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": true,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "ours, and open to anyone: it's still ours",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "g": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "g": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
+  },
+  {
+   "fn": "resolved",
+   "name": "ours, from before SLC3",
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "u": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": true,
+    "old": true,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
+  },
+  {
+   "fn": "resolved",
+   "name": "ours, from before SLC3, open to anyone",
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "g": "1", "u": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": true,
+    "cast": false,
+    "inUse": true,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
+  },
+  {
+   "fn": "resolved",
+   "name": "ours, the secret not known here yet",
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "u": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": true
+   },
+   "device": null,
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
+  },
+  {
+   "fn": "resolved",
+   "name": "signed out, the secret not known here yet",
+   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "g": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": true, "waiting": true},
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": true,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "someone else's",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "001122334455", "u": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "001122334455", "u": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
    "device": null,
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
@@ -135,40 +482,178 @@
     "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "001122334455", "g": "1", "u": "1"},
     "address": "192.0.2.7",
     "port": 47317,
-    "signedIn": true
+    "signedIn": true,
+    "waiting": false
    },
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": true, "cast": false, "inUse": true},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": true,
+    "cast": false,
+    "inUse": true,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
+  },
+  {
+   "fn": "resolved",
+   "name": "ours, where a code's been forgotten",
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "g": "1", "f": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": true
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
+  },
+  {
+   "fn": "resolved",
+   "name": "a kid's, where a code's been forgotten",
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "001122334455", "g": "1", "f": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": true,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": true
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "signed out",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "g": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": true, "cast": false, "inUse": false},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "g": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": true, "waiting": false},
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": true,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "signed out, by another number than 1",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "g": "true"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
+   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "g": "true"}, "address": "192.0.2.7", "port": 47317, "signedIn": true, "waiting": false},
    "device": null,
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "nobody signed in here",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "g": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": false},
+   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "g": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": false, "waiting": false},
    "device": null,
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "this very device",
    "in": {
-    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Fold", "k": "phone", "a": "c8414fcd8b41"},
+    "txt": {"id": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", "n": "Fold", "k": "phone", "a": "061356fc06c5"},
     "address": "192.0.2.7",
     "port": 47317,
-    "signedIn": true
+    "signedIn": true,
+    "waiting": false
    },
    "device": null,
    "nearby": null
@@ -176,53 +661,182 @@
   {
    "fn": "resolved",
    "name": "no id",
-   "in": {"txt": {"n": "Fold", "k": "phone", "a": "c8414fcd8b41"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
+   "in": {"txt": {"n": "Fold", "k": "phone", "a": "061356fc06c5"}, "address": "192.0.2.7", "port": 47317, "signedIn": true, "waiting": false},
    "device": null,
    "nearby": null
   },
   {
    "fn": "resolved",
    "name": "no kind",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "a": "c8414fcd8b41"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "in": {"txt": {"id": "77aa", "n": "Fold", "a": "061356fc06c5"}, "address": "192.0.2.7", "port": 47317, "signedIn": true, "waiting": false},
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "a kind we don't know",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "fridge", "a": "c8414fcd8b41"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "fridge", "guest": false, "cast": false, "inUse": false},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "fridge", "guest": false, "cast": false, "inUse": false}
+   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "fridge", "a": "061356fc06c5"}, "address": "192.0.2.7", "port": 47317, "signedIn": true, "waiting": false},
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "fridge",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "fridge",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "an address it gives comes first",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "h": "192.0.2.99"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.99", "192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.99", "192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "h": "192.0.2.99"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.99", "192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.99", "192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "the same address twice",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "h": "192.0.2.7"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "h": "192.0.2.7"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "a name for an address isn't looked up",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "h": "tv.example"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "h": "tv.example"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   },
   {
    "fn": "resolved",
    "name": "IPv6 given",
    "in": {
-    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "h": "2001:db8::7"},
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "h": "2001:db8::7"},
     "address": "192.0.2.7",
     "port": 47317,
-    "signedIn": true
+    "signedIn": true,
+    "waiting": false
    },
    "device": {
     "id": "77aa",
@@ -232,7 +846,9 @@
     "kind": "phone",
     "guest": false,
     "cast": false,
-    "inUse": false
+    "inUse": false,
+    "old": false,
+    "forgot": false
    },
    "nearby": {
     "id": "77aa",
@@ -242,29 +858,59 @@
     "kind": "phone",
     "guest": false,
     "cast": false,
-    "inUse": false
+    "inUse": false,
+    "old": false,
+    "forgot": false
    }
   },
   {
    "fn": "resolved",
    "name": "no address",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41"}, "address": null, "port": 47317, "signedIn": true},
+   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5"}, "address": null, "port": 47317, "signedIn": true, "waiting": false},
    "device": null,
    "nearby": null
   },
   {
    "fn": "resolved",
    "name": "no port",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41"}, "address": "192.0.2.7", "port": 0, "signedIn": true},
+   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5"}, "address": "192.0.2.7", "port": 0, "signedIn": true, "waiting": false},
    "device": null,
    "nearby": null
   },
   {
    "fn": "resolved",
    "name": "fields we don't know",
-   "in": {"txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "c8414fcd8b41", "zz": "1"}, "address": "192.0.2.7", "port": 47317, "signedIn": true},
-   "device": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false},
-   "nearby": {"id": "77aa", "name": "Fold", "hosts": ["192.0.2.7"], "port": 47317, "kind": "phone", "guest": false, "cast": false, "inUse": false}
+   "in": {
+    "txt": {"id": "77aa", "n": "Fold", "k": "phone", "a": "061356fc06c5", "zz": "1"},
+    "address": "192.0.2.7",
+    "port": 47317,
+    "signedIn": true,
+    "waiting": false
+   },
+   "device": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   },
+   "nearby": {
+    "id": "77aa",
+    "name": "Fold",
+    "hosts": ["192.0.2.7"],
+    "port": 47317,
+    "kind": "phone",
+    "guest": false,
+    "cast": false,
+    "inUse": false,
+    "old": false,
+    "forgot": false
+   }
   }
  ]
 }

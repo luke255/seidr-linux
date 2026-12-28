@@ -1,18 +1,24 @@
-//! Signs another device in from here, as this person or one of their kids: `win.sign-in-device`.
+//! Signs another device in from here, as this person or one of their kids: `win.sign-in-device`. One where somebody has
+//! forgotten their code is in the list too, to have the lock taken off.
 
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
+    sync::Arc,
 };
 
 use adw::prelude::*;
 use gtk::glib;
-use seidr_core::{accounts::Account, connect::Peer};
-use seidr_engine::connect::SignedIn;
+use seidr_core::{accounts::Account, connect::Peer, server::Secret};
+use seidr_engine::{
+    accounts::Tried,
+    connect::{LockAsk, LockOff, SignedIn},
+};
 use seidr_i18n::tr;
 
-use super::named;
+use super::{named, question};
 use crate::{
+    accounts::password::{Password, Words},
     backend,
     browse::{Held, follow, go},
     preferences,
@@ -149,7 +155,9 @@ fn page(dialog: &adw::PreferencesDialog) -> Option<adw::NavigationPage> {
     let held = follow(engine.connect.devices(), move |devices| {
         let Some(page) = weak.upgrade() else { return };
         // A speaker has nobody to sign in, and one that's in use is somebody's.
-        let can: Vec<&Peer> = devices.iter().filter(|p| p.guest && !p.in_use && !p.cast).collect();
+        let forgot = devices.iter().filter(|p| p.forgot && !p.old);
+        let signed_out = devices.iter().filter(|p| p.guest && !p.in_use && !p.cast && !p.forgot);
+        let can: Vec<&Peer> = forgot.chain(signed_out).collect();
         looking.set_visible(can.is_empty());
         let mut rows = rows.borrow_mut();
         if rows.iter().map(|(p, _)| p).eq(can.iter().copied()) {
@@ -158,7 +166,7 @@ fn page(dialog: &adw::PreferencesDialog) -> Option<adw::NavigationPage> {
         rows.drain(..).for_each(|(_, row)| group.remove(&row));
         for peer in can {
             let row = adw::ActionRow::builder().use_markup(false).title(named(&peer.name)).activatable(true).build();
-            row.set_subtitle(tr!(devices_not_signed_in));
+            row.set_subtitle(if peer.forgot { tr!(pair_forgot_code) } else { tr!(devices_not_signed_in) });
             row.add_prefix(&gtk::Image::from_icon_name(icon(&peer.kind)));
             let (weak, chosen) = (Rc::downgrade(&page), peer.clone());
             row.connect_activated(move |_| {
@@ -168,6 +176,19 @@ fn page(dialog: &adw::PreferencesDialog) -> Option<adw::NavigationPage> {
             });
             group.add(&row);
             rows.push((peer.clone(), row));
+        }
+    });
+
+    let up = RefCell::new(None::<adw::Dialog>);
+    let over = page.stack.downgrade();
+    let asks = follow(engine.connect.lock_ask(), move |ask| {
+        if let Some(up) = up.take() {
+            up.force_close();
+        }
+        if let (Some(ask), Some(over)) = (ask, over.upgrade()) {
+            let dialog = lock_dialog(&ask);
+            dialog.present(Some(&over));
+            up.replace(Some(dialog));
         }
     });
 
@@ -192,13 +213,36 @@ fn page(dialog: &adw::PreferencesDialog) -> Option<adw::NavigationPage> {
     page.came.connect_title_notify(move |came| {
         close.set_label(if came.widget_name() == "done" { tr!(common_done) } else { tr!(common_close) });
     });
-    let kept = RefCell::new(Some((page, held, deaf)));
+    let kept = RefCell::new(Some((page, held, deaf, asks)));
     shown.connect_hidden(move |_| drop(kept.take()));
     Some(shown)
 }
 
 impl Page {
+    fn take_lock_off(self: &Rc<Self>, peer: Peer) {
+        let Ok(engine) = backend::engine() else { return };
+        self.last.replace(Some(peer.clone()));
+        self.waits.set_label(&tr!(share_asking, user = named(&peer.name)));
+        self.stack.set_visible_child_name("waiting");
+        let (connect, weak) = (engine.connect.clone(), Rc::downgrade(self));
+        self.trying.replace(Some(go(async move {
+            let done = connect.take_lock_off(peer).await;
+            let Some(page) = weak.upgrade() else { return };
+            match done {
+                LockOff::Cancelled => page.stack.set_visible_child_name("list"),
+                LockOff::Off { account, device } => {
+                    let words = tr!(pair_lock_off, user = account, device = named(&device));
+                    page.say(true, "object-select-symbolic", &words);
+                }
+                LockOff::Failed(why) => page.say(false, "dialog-warning-symbolic", &why),
+            }
+        })));
+    }
+
     fn go(self: &Rc<Self>, peer: Peer) {
+        if peer.forgot {
+            return self.take_lock_off(peer);
+        }
         let Ok(engine) = backend::engine() else { return };
         let who = self.who[self.chosen.get()].clone();
         let device = named(&peer.name).to_owned();
@@ -233,4 +277,48 @@ impl Page {
         self.stack.set_visible_child_name("came");
         self.came.child_focus(gtk::DirectionType::TabForward);
     }
+}
+
+/// Asks whoever's here, and for the password of whoever's in use if it may be anyone.
+fn lock_dialog(ask: &Arc<LockAsk>) -> adw::Dialog {
+    let title = tr!(pair_lock_ask, user = ask.account.as_str(), device = named(&ask.device));
+    let Some(id) = ask.password.clone() else {
+        let dialog = question(&title, "", tr!(common_cancel), tr!(accounts_remove_lock));
+        let ask = ask.clone();
+        dialog.connect_response(None, move |_, said| ask.answer.give(said == "yes"));
+        return dialog.upcast();
+    };
+    let accounts = backend::engine().map(|e| Arc::downgrade(&e.accounts)).unwrap_or_default();
+    let me = accounts.upgrade().and_then(|a| a.watch().borrow().account(&id).map(|a| a.name().to_owned()));
+    let words = Words {
+        title: &title,
+        body: &tr!(accounts_forgot_message, user = me.unwrap_or_default()),
+        after: None,
+        label: tr!(login_password),
+        go: tr!(accounts_remove_lock),
+    };
+    let left = {
+        let (accounts, id) = (accounts.clone(), id.clone());
+        move || accounts.upgrade()?.must_wait_with_password(&id)
+    };
+    let (answered, waits) = (ask.clone(), left.clone());
+    let asking = Password::new(&words, false, move |asking, typed| {
+        let Some(accounts) = accounts.upgrade() else { return };
+        let (weak, id, ask, waits) = (Rc::downgrade(asking), id.clone(), answered.clone(), waits.clone());
+        asking.busy(async move {
+            let tried = accounts.is_password(&id, Secret::new(typed)).await;
+            let Some(asking) = weak.upgrade() else { return };
+            match tried {
+                Tried::In => ask.answer.give(true),
+                Tried::Wait => asking.waits(waits),
+                Tried::Wrong => asking.wrong(tr!(accounts_wrong_password)),
+                Tried::Shut => asking.wrong(tr!(keyring_shut)),
+                Tried::NoAnswer(_) => asking.wrong(tr!(sync_cant_reach)),
+            }
+        });
+    });
+    asking.waits(left);
+    let ask = ask.clone();
+    asking.dialog.connect_closed(move |_| ask.answer.give(false));
+    asking.dialog.clone()
 }

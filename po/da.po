@@ -5081,3 +5081,78 @@ msgstr "der kunne ikke oprettes en sikker forbindelse"
 msgctxt "metainfo_more"
 msgid "Move the music to another device running Seiðr, or to a Google Cast speaker or TV. Listen together with others on your server, let the visualiser move with the music, and every December there’s Wrapped!, your year in music."
 msgstr "Flyt musikken til en anden enhed med Seiðr eller til en Google Cast-højttaler eller et tv. Lyt sammen med andre på din server, lad visualiseringen bevæge sig til musikken, og hver december er der Wrapped!, dit år i musik."
+
+#. Under a device in Play on that anyone may play on and this one has never played with
+#: linux
+msgctxt "devices_new"
+msgid "New"
+msgstr "Ny"
+
+#. Taking a forgotten code's lock off from another device. {device} is the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_unknown"
+msgid "Can't tell whose device {device} is. Get both online, then try again."
+msgstr "Det kan ikke ses, hvis enhed {device} er. Få begge online, og prøv igen."
+
+#. Said on the other device. {device} is the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_not_theirs"
+msgid "Only the person whose lock it is, or the grown-up who added them, can take it off {device}."
+msgstr "Kun den, låsen tilhører, eller den voksne, der tilføjede kontoen, kan fjerne den på {device}."
+
+#. Said on the other device: Forgot your code? was closed on {device}, the locked one
+#: linux
+#, python-brace-format
+msgctxt "connect_lock_closed"
+msgid "{device} isn't asking any more. Open “Forgot your code?” there again."
+msgstr "{device} venter ikke længere. Åbn “Har du glemt koden?” der igen."
+
+#. In Forgot your code?, before accounts_forgot_or_password. {device} is this computer. Settings → Sign in a device is as those are called
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_device"
+msgid "On another device signed in as {user}, go to Settings → Sign in a device and pick {device}."
+msgstr "På en anden enhed, hvor {user} er logget ind, skal du gå til Indstillinger → Log en enhed ind og vælge {device}."
+
+#. In Forgot your code? for a kid, before accounts_forgot_or_password: {user} or the grown-up, {other}. {device} is this computer
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_device_two"
+msgid "On another device signed in as {user} or {other}, go to Settings → Sign in a device and pick {device}."
+msgstr "På en anden enhed, hvor {user} eller {other} er logget ind, skal du gå til Indstillinger → Log en enhed ind og vælge {device}."
+
+#. In Forgot your code?, after accounts_forgot_message and the password. {device} is this computer
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_or_device"
+msgid "Or, on another device signed in as {user}, go to Settings → Sign in a device and pick {device}."
+msgstr "Eller på en anden enhed, hvor {user} er logget ind: Gå til Indstillinger → Log en enhed ind, og vælg {device}."
+
+#. After accounts_forgot_device or accounts_forgot_device_two, above the password
+#: linux
+#, python-brace-format
+msgctxt "accounts_forgot_or_password"
+msgid "Or enter the server password for {user}."
+msgstr "Eller indtast serveradgangskoden til {user}."
+
+#. Under a device's name, in place of devices_not_signed_in: somebody there has forgotten their code
+#: linux
+msgctxt "pair_forgot_code"
+msgid "Forgotten code"
+msgstr "Glemt kode"
+
+#. Whether to take a forgotten code's lock off on another device
+#: linux
+#, python-brace-format
+msgctxt "pair_lock_ask"
+msgid "Take the lock for {user} off {device}?"
+msgstr "Vil du fjerne låsen for {user} på {device}?"
+
+#. It's done
+#: linux
+#, python-brace-format
+msgctxt "pair_lock_off"
+msgid "The lock for {user} is off on {device}."
+msgstr "Låsen for {user} er fjernet på {device}."

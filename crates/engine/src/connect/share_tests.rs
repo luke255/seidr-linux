@@ -166,7 +166,7 @@ fn write(lists: &Lists, id: &str, owner: &str, note: &ShareNote) {
     lock(lists).insert(id.into(), list);
 }
 
-fn asking(d: &Device, session: &str, ops: Vec<seidr_core::share::NumberedOp>) -> Ask {
+pub(super) fn asking(d: &Device, session: &str, ops: Vec<seidr_core::share::NumberedOp>) -> Ask {
     Ask {
         session: session.into(),
         device: format!("device of {session}"),
@@ -423,6 +423,13 @@ async fn a_kid_may_only_add_whats_approved() {
     k.sharing.ask_for(ShareOp::Add { after: None, entries: queued_songs("z") });
     until("told why not", || said(&k) == r#"Share(NotApproved, "ann")"#).await;
     assert!(queued(&a) == "xnop" && sounds(&a));
+    // Nor does one that knows no better go over its turns, and it's told so.
+    k.sharing.ask_for(ShareOp::Add { after: None, entries: queued_songs("m") });
+    until("a third", || queued(&a).len() == 5).await;
+    k.sharing.ask_for(ShareOp::Add { after: None, entries: queued_songs("z") });
+    until("told to wait", || said(&k) == r#"Share(TooMany, "ann")"#).await;
+    k.sharing.ask_for(ShareOp::Remove { keys: vec!["m|k".into()] });
+    until("gone too", || queued(&a) == "xnop").await;
     k.sharing.leave();
     until("clean mode goes too", || !a.kids.clean().borrow().on && queued(&a) == "xyznop").await;
 }
@@ -587,7 +594,10 @@ async fn others_see_it_can_be_joined() {
     assert!(play(&a, "xyz"));
     let joinable = || {
         let all = lock(&lists);
-        let status = all.values().filter(|l| l.owner == "ann").find_map(|l| StatusList::from_comment(&l.comment));
+        let status = all
+            .values()
+            .filter(|l| l.owner == "ann" && l.name == NAME)
+            .find_map(|l| StatusList::from_comment(&l.comment));
         status.is_some_and(|s| s.devices.iter().any(|(_, d)| d.join == VERSION))
     };
     until("said so", joinable).await;

@@ -13,7 +13,9 @@ released.
 - Downloads: switch Download on for a playlist or album, and it plays with no connection and keeps itself up to date.
 - Lyrics that follow the song, on Now Playing.
 - Accounts for the kids and for guests: the kids' only play what you've approved.
-- One queue on all your devices: carry on where you left off, or play on another device running Seiðr.
+- Forgotten a code? Take the lock off from another device you're signed in on, for yourself or for your kids.
+- One queue on all your devices: carry on where you left off, or play on another device running Seiðr. Your devices recognise
+  each other, so there's no code to compare, and nobody else on your network can pass for one. Update Seiðr on all of them.
 - Listen together: ask to join what somebody else on your server is playing, or let them join you. Everyone can play,
   skip and add songs, and it sounds on one device.
 - Wrapped!: your year in music, every December. A story to watch, a playlist of the year's songs, and a card to share.

@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use seidr_core::names;
 use seidr_core::share::Ask;
 use tempfile::TempDir;
 
@@ -35,6 +36,20 @@ async fn near(dir: &Path, n: u8, name: &str, url: &str, user: &str) -> Near {
     Near { d, air }
 }
 
+/// They've all been online since the last of them signed in, so each knows the others' devices.
+async fn known(lists: &Lists, all: &[&Near]) {
+    let is_listed = |d: &Near| {
+        let entry = format!("\"device:{}\"", d.connect.id());
+        lock(lists).values().any(|l| l.name == names::PROFILE && l.comment.contains(&entry))
+    };
+    for d in all {
+        until("listed", || is_listed(d)).await;
+    }
+    for d in all {
+        d.listing.refresh().await.expect("a listing");
+    }
+}
+
 /// With a playlist everyone there can see, which is what shows two devices are on one server.
 async fn with_a_mix(id: &str) -> (Server, Lists) {
     let (server, lists) = server().await;
@@ -62,6 +77,7 @@ async fn two() -> (TempDir, Server, Lists, Near, Near, crate::sharing::Looks) {
     let (server, lists) = with_a_mix("m1").await;
     let (a, b) =
         (near(dir.path(), 1, "a", &server.url(), "ann").await, near(dir.path(), 2, "b", &server.url(), "bob").await);
+    known(&lists, &[&a, &b]).await;
     assert!(play(&b, "uvw"));
     assert!(play(&a, "xyz"));
     until("plays", || sounds(&a) && sounds(&b)).await;
@@ -190,6 +206,7 @@ async fn only_somebody_else_on_the_same_server_is_told_whose_it_is() {
     let (elsewhere, _) = with_a_mix("other").await;
     let cat = near(dir.path(), 3, "c", &elsewhere.url(), "cat").await;
     let anns = near(dir.path(), 4, "d", &server.url(), "ann").await;
+    known(&lists, &[&a, &b, &anns]).await;
     cat.sharing.let_near(true);
     anns.sharing.let_near(true);
     let _looks = (cat.sharing.look_near(true), anns.sharing.look_near(true));
@@ -204,13 +221,27 @@ async fn only_somebody_else_on_the_same_server_is_told_whose_it_is() {
     until("a line", || a.sharing.lines() == 1 && b.sharing.lines() == 1).await;
     let session = rooms(&lists)[0].members[0].session.clone();
     let dan = near(dir.path(), 5, "e", &server.url(), "dan").await;
+    known(&lists, &[&a, &dan]).await;
     dan.sharing.let_near(true);
     let _looks2 = dan.sharing.look_near(true);
     until("found", || found(&dan) == ["ann"]).await;
-    let ask = Ask { session, to_device: a.connect.id().into(), ..Ask::default() };
+    let (device, to_device) = (dan.connect.id().into(), a.connect.id().into());
+    let ask = Ask { session, device, to_device, ..Ask::default() };
     let hears = dan.sharing.poses(a.connect.id(), ask).await;
     assert!(hears.is_err(), "{hears:?}");
     assert!(a.sharing.lines() == 1 && b.sharing.lines() == 1 && members(&a) == ["bob"]);
+}
+
+/// In the car nobody would have been asked.
+#[tokio::test(flavor = "multi_thread")]
+async fn nobody_near_can_say_theyre_somebody_else() {
+    let (_dir, _server, _lists, a, b, _looks) = two().await;
+    let (device, to_device) = (b.connect.id(), a.connect.id());
+    let ask = || Ask { session: "s".into(), device: device.into(), to_device: to_device.into(), ..Ask::default() };
+    for who in ["cat", "nobody there"] {
+        let hears = b.sharing.knocks_as(who, a.connect.id(), ask()).await;
+        assert!(hears.is_err() && a.sharing.requests().borrow().is_empty(), "{who}: {hears:?}");
+    }
 }
 
 // SHR-159, SHR-143, SHR-142

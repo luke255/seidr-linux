@@ -12,7 +12,7 @@ mod kids;
 mod lock;
 mod login;
 mod pad;
-mod password;
+pub mod password;
 mod picker;
 pub mod picture;
 mod sign_out;

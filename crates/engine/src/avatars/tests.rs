@@ -36,6 +36,8 @@ fn answer(a: &Asked, there: &Mutex<There>) -> Answer {
             let lists: Vec<_> = t.lists.iter().map(list).collect();
             Answer::ok(&format!(r#""playlists":{{"playlist":[{}]}}"#, lists.join(",")))
         }
+        // Settings sync's own, which has tests of its own.
+        "createPlaylist" if of("name") != "Seidr: Profile" => Answer::refused(0, "No"),
         "createPlaylist" => {
             t.lists.push(("new".into(), String::new(), "pl-new".into()));
             Answer::ok(r#""playlist":{"id":"new","name":"Seidr: Profile"}"#)
@@ -92,7 +94,7 @@ async fn a_picture_is_that_of_the_profile_and_kept_here() {
     // One that won't go up leaves nothing behind.
     lock(&there).refuses = true;
     assert!(e.avatars.set(b"jpeg".to_vec()).await.is_err());
-    assert!(lock(&there).lists.is_empty() && here().is_none());
+    assert!(lock(&there).lists.iter().all(|l| !has(&l.1)) && here().is_none());
     lock(&there).refuses = false;
     e.avatars.set(b"jpeg".to_vec()).await.expect("goes up");
     assert_eq!(here().as_deref(), Some("jpeg"));

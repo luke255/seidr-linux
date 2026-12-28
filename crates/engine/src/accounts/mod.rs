@@ -70,6 +70,9 @@ pub trait Theirs: Send + Sync {
         Box::pin(async {})
     }
 
+    /// After [`Theirs::forget`], with the login it was, for a last word to their server. Nothing waits for it.
+    fn signed_out(&self, _who: &Who) {}
+
     /// Changes the server hasn't had yet, which go with them (docs/DECISIONS.md #20).
     fn unsent(&self, _id: &AccountId) -> usize {
         0
@@ -326,7 +329,12 @@ impl Accounts {
     // -- coming and going
 
     pub fn asks_who(&self) -> bool {
-        self.prefs.get(Store::Device, ASK_WHO).as_deref() == Some("true")
+        self.asks_choice() == Some(true)
+    }
+
+    /// The same as it was chosen here, if it ever was.
+    pub(crate) fn asks_choice(&self) -> Option<bool> {
+        self.prefs.get(Store::Device, ASK_WHO).map(|on| on == "true")
     }
 
     pub fn set_asks_who(&self, on: bool) {
@@ -818,6 +826,10 @@ impl Accounts {
         if in_use.as_ref().is_some_and(is_going) {
             self.move_to(None).await;
         }
+        let mut logins = vec![];
+        for a in &going {
+            logins.extend(self.who_quietly(&a.id).await);
+        }
         saved(self.list.remove(&going));
         let left = self.edit(|all| {
             all.retain(|a| !is_going(&a.id));
@@ -841,6 +853,9 @@ impl Accounts {
                 t.forget(&a.id).await;
             }
             self.seat.clients.forget(&Who::account(a.id.clone(), a.login(Secret::new(""))));
+        }
+        for who in &logins {
+            self.theirs().iter().for_each(|t| t.signed_out(who));
         }
     }
 

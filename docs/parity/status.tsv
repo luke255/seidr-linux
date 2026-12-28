@@ -3326,3 +3326,23 @@ PLY-091	checked	final-e3h	Now Playing's row is heart, devices, people, lyrics, v
 LIB-235	checked	final-e3i	The three gaps are closed (6de2817). F11 goes in and out with Settings, Keyboard shortcuts, About, What's new, Sign out over Settings, Rename, Share as picture, Delete playlist, Move to folder, Add to playlist, Play on, Listen together and Flashing lights open, Settings, shortcuts and the alert at 360 wide too; the dialog stays, Escape closes only it, and the window keeps full screen (but Add to playlist's Escape: LIB-192, older than this). Nobody signed in: Escape leaves full screen from the first page, and from Log in after going back. Search with the box focused, empty or not: Home, then out; with a playlist open beside it, that closes first, one step each. Typing in Search as before. The visualiser's F11 in and out, its Escape order, shortcuts over it. Queue: menu, queue, Now Playing, page, Home, out
 LIB-192	built	coordinator	Escape in the search box closes Add to playlist (edit/picker.rs, connect_stop_search), to be checked again
 LIB-192	checked	final-e3j	b16bb59, a debug build driven: from a song's menu, Escape at once closes Add to playlist, and so it does after typing; in full screen it closes only that, the page and full screen stay. Choosing a playlist found by typing adds the song (10 to 11), New playlist by mouse and by keys asks for a name, and makes it with the song in it
+CON-006	built	security	To be checked by somebody else. The lent tag without u: connect/tests.rs it_stays_whose_it_was_until_they_sign_out; core discovery
+CON-021	built	security	To be checked by somebody else. SLC3: core connect/line.rs and keys.rs, vectors/connect/proof.json and lines, prove.py works them out again
+CON-026	built	security	To be checked by somebody else. Protocol 7: core message.rs; an older one says Update Seiðr on it first (an_older_version_isnt_answered)
+CON-163	built	security	To be checked by somebody else. Android now seals its refusal too: attack_tests.rs
+CON-164	built	security	To be checked by somebody else. The key's from the hello now, nothing's trusted unmet: attack_tests.rs, away_tests.rs
+CON-166	built	security	To be checked by somebody else. engine synced/tests.rs (an_accounts_devices_have_one_secret, only_the_servers_own_answer_says_there_is_no_secret), connect/tests.rs till_the_accounts_secret_is_known
+CON-167	built	security	To be checked by somebody else. attack_tests.rs, synced/tests.rs a_device_is_vouched_for_until_they_sign_out
+CON-168	built	security	To be checked by somebody else. connect/tests.rs is_new; app connect/play_on.rs; Android's text in 25 languages
+CON-169	built	security	To be checked by somebody else. attack_tests.rs, failed on the code before it
+CON-170	built	security	To be checked by somebody else. attack_tests.rs, failed on the code before it
+CON-171	built	security	To be checked by somebody else. connect/tests.rs it_stays_whose_it_was_until_they_sign_out, whoever_was_here_makes_way_and_can_take_it_back
+SHR-192	built	security	To be checked by somebody else. connect/share_tests.rs, a kid's third song and one too many
+SHR-193	built	security	To be checked by somebody else. sharing/near_tests.rs nobody_near_can_say_theyre_somebody_else, failed on the code before it
+ACC-056	built	security	To be checked by somebody else. Forgot opens during a wait, its password field off; connect/locks/tests.rs the_grown_ups_phone_takes_it_off
+ACC-172	built	security	To be checked by somebody else. connect/locks/tests.rs and core lock_reset with Android's locks.json; two sessions: alice's own code, and kid's lock taken off by alice
+ACC-173	built	security	To be checked by somebody else. where_anyone_can_say_theyre_ann_it_takes_anns_password; two sessions: a wrong password, then the right one
+ACC-174	built	security	To be checked by somebody else. passed_on_to_another_device_it_says_which_that_is
+CON-172	built	security	To be checked by somebody else. connect/door.rs, attack_tests.rs callers_who_say_nothing_dont_keep_anybody_out; 60 idle calls to a session that was playing for another
+CON-173	built	security	To be checked by somebody else. attack_tests.rs an_address_that_isnt_one_is_hung_up_on, numbers_and_keys_that_cant_be_do_no_harm
+CON-174	built	security	To be checked by somebody else. synced/tests.rs only_the_servers_own_answer_says_there_is_no_secret

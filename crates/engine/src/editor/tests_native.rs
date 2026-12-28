@@ -315,7 +315,9 @@ impl Rig {
     /// Every name, sorted by id.
     fn names(&self) -> String {
         let all = self.world();
-        all.lists.iter().map(|(id, l)| format!("{id}={}", l.name)).collect::<Vec<_>>().join(", ")
+        // This device may have written its own by now.
+        let hers = all.lists.iter().filter(|(_, l)| !l.name.starts_with("Seidr: "));
+        hers.map(|(id, l)| format!("{id}={}", l.name)).collect::<Vec<_>>().join(", ")
     }
 
     async fn back(&self, e: &Engine) {

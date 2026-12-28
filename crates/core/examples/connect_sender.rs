@@ -8,7 +8,7 @@ use std::net::TcpStream;
 use std::sync::mpsc;
 use std::time::Duration;
 
-use seidr_core::connect::message::Hello;
+use seidr_core::connect::message::{Hello, PROTOCOL};
 use seidr_core::connect::{Handshake, Identity, Message, RemoteOp, json};
 
 fn random<const N: usize>() -> [u8; N] {
@@ -47,8 +47,8 @@ fn main() {
         }
     });
     let mut say = |message: &Message| stream.write_all(&line.send.seal(message, random()).expect("sealed"));
-    let hello =
-        Hello { id: "a-test-sender".into(), name: "Test phone".into(), version: 6, verify: false, visit: false };
+    let (id, name) = ("a-test-sender".into(), "Test phone".into());
+    let hello = Hello { id, name, version: PROTOCOL, verify: false, visit: false, key: None };
     say(&Message::Hello(hello)).expect("sent");
     for (seq, text) in (0..).zip(std::io::stdin().lock().lines().map_while(Result::ok)) {
         if let Some(wait) = text.strip_prefix("wait ") {

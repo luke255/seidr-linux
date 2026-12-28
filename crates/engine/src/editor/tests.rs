@@ -59,8 +59,15 @@ impl World {
     fn answer(&mut self, a: &Asked) -> Answer {
         let user = a.field("u").unwrap_or_default();
         let writes = ["updatePlaylist", "createPlaylist", "deletePlaylist"].contains(&a.what());
-        // Settings sync's own (what's been played), which has tests of its own.
-        if matches!(self.mood, Mood::Well | Mood::Short) && a.field("name").as_deref() == Some(SETTINGS) {
+        // Settings sync's own, which has tests of its own.
+        let to = a.field("playlistId").and_then(|id| self.lists.get(&id)).map(|l| l.name.clone());
+        let hidden = a.field("name").or(to).is_some_and(|n| [SETTINGS, PROFILE].contains(&n.as_str()));
+        let there = match self.mood {
+            Mood::Down | Mood::DownAfter(0) | Mood::WrongPassword => false,
+            Mood::OnlyFor(who) => user == who,
+            _ => true,
+        };
+        if writes && hidden && there {
             return Answer::refused(0, "No");
         }
         match self.mood {

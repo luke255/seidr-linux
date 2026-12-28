@@ -21,7 +21,8 @@ async fn sends(d: &Device, p: &Pretend) {
 /// What `owner`'s devices say they play, in Listening now: the state, what it's through and whether it can be joined.
 fn listening(lists: &Lists, owner: &str) -> Vec<(String, Option<String>, bool)> {
     let all = lock(lists);
-    let status = all.values().filter(|l| l.owner == owner).find_map(|l| StatusList::from_comment(&l.comment));
+    let status =
+        all.values().filter(|l| l.owner == owner && l.name == NAME).find_map(|l| StatusList::from_comment(&l.comment));
     let devices = status.map(|s| s.devices).unwrap_or_default();
     devices.into_iter().map(|(_, d)| (d.state, d.output.and_then(|o| o.name), d.join == VERSION)).collect()
 }

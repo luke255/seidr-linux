@@ -6,8 +6,10 @@ import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import eu.bradshaw.seidr.connect.Connect
 import eu.bradshaw.seidr.connect.ConnectKeys
+import eu.bradshaw.seidr.connect.OwnKeys
 import eu.bradshaw.seidr.connect.Peer
 import eu.bradshaw.seidr.data.Profile
+import eu.bradshaw.seidr.data.ServerConfig
 import eu.bradshaw.seidr.data.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.json.JsonNull
@@ -51,16 +53,19 @@ private class Prefs(val map: MutableMap<String, Any?> = linkedMapOf()) : SharedP
 
 /** What's only reachable through Android's own classes, with stand-ins for the few it touches. */
 class AndroidRecorder : Recorder() {
-    private val key = ConnectKeys.account("robin", "not a real password")
+    private val account = ConnectKeys.account("robin", "not a real password")
+    private val key = ConnectKeys.own(account, Chance.bytes("the account's secret", 32))
 
-    private fun connect(id: String, kind: String, key: ByteArray?, picker: Boolean, anyone: Boolean, signedIn: Boolean): Connect {
+    /** [waiting]: signed in, but the secret isn't known yet. */
+    private fun connect(id: String, kind: String, key: OwnKeys?, picker: Boolean, anyone: Boolean, signedIn: Boolean, waiting: Boolean = false, lent: OwnKeys? = null): Connect {
         val settings = bare(Settings::class.java)
         set(settings, "anyonePlays", MutableStateFlow(anyone))
         set(settings, "profiles", MutableStateFlow(if (signedIn) listOf(bare(Profile::class.java)) else emptyList()))
         val c = bare(Connect::class.java)
         val state = "eu.bradshaw.seidr.connect.Connect\$AccountKey"
-        val k = if (key == null) Class.forName("$state\$SignedOut").getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null)
-            else Class.forName("$state\$Ready").getDeclaredConstructor(ByteArray::class.java).apply { isAccessible = true }.newInstance(key)
+        val k = if (key == null && !waiting) Class.forName("$state\$SignedOut").getDeclaredField("INSTANCE").apply { isAccessible = true }.get(null)
+            else Class.forName("$state\$Ready").getDeclaredConstructor(OwnKeys::class.java, String::class.java).apply { isAccessible = true }.newInstance(key, ConnectKeys.oldTag(account))
+        if (lent != null) set(c, "lent", ServerConfig("https://music.example", "robin", "x") to lent)
         set(c, "app", Application()); set(c, "settings", settings); set(c, "deviceId", id); set(c, "kind", kind)
         set(c, "keyState", MutableStateFlow(k)); set(c, "welcoming", picker); set(c, "advertiser", NsdManager())
         set(c, "castFound", emptyList<Peer>()); set(c, "found", mutableMapOf<String, Peer>()); set(c, "infos", mutableMapOf<String, NsdServiceInfo>())
@@ -71,15 +76,16 @@ class AndroidRecorder : Recorder() {
 
     @Test fun mdns() = record("connect/mdns", listOf("connect/Connect.kt"),
         "Connect over mDNS: the service and TXT record a device advertises (`advertise`), and what one that's found counts as (`resolved`): a device to play on (`device`), and one that's simply near (`nearby`). " +
-            "Recorded with stand-ins for Android's NsdServiceInfo and NsdManager, so how the record is laid out in the packet isn't here. The account is robin's, `tag`.") {
-        shared("type", Connect.SERVICE_TYPE); shared("tag", ConnectKeys.tag(key))
+            "Recorded with stand-ins for Android's NsdServiceInfo and NsdManager, so how the record is laid out in the packet isn't here. The account is robin's, `tag`; `oldTag` is what versions before SLC3 say for it. `waiting`: signed in, but the server hasn't been asked for the secret yet. `visited`: playing for somebody else, robin put away.") {
+        shared("type", Connect.SERVICE_TYPE); shared("tag", key.tag); shared("oldTag", ConnectKeys.oldTag(account))
         val id = "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
-        fun advert(name: String, device: String, kind: String, key: ByteArray?, picker: Boolean = false, anyone: Boolean = false) {
+        fun advert(name: String, device: String, kind: String, key: OwnKeys?, picker: Boolean = false, anyone: Boolean = false, waiting: Boolean = false, visited: Boolean = false, forgot: Boolean = false) {
             android.provider.Settings.Global.name = device
-            val c = connect(id, kind, key, picker, anyone, signedIn = key != null || picker)
+            val c = connect(id, kind, key, picker, anyone, signedIn = key != null || picker || waiting || visited, waiting, this@AndroidRecorder.key.takeIf { visited })
+            if (forgot) set(c, "forgotten", bare(Class.forName("eu.bradshaw.seidr.connect.Forgotten")))
             c.advertise(47_317)
             val i = (field(Connect::class.java, "advertiser", c) as NsdManager).given!!
-            case("fn" to "advertise", "name" to name, "in" to obj("id" to id, "name" to device, "kind" to kind, "signedIn" to (key != null), "picker" to picker, "anyonePlays" to anyone),
+            case("fn" to "advertise", "name" to name, "in" to obj("id" to id, "name" to device, "kind" to kind, "signedIn" to (key != null || waiting), "waiting" to waiting, "visited" to visited, "picker" to picker, "anyonePlays" to anyone, "forgot" to forgot),
                 "out" to obj("service" to i.serviceName, "type" to i.serviceType, "port" to i.port, "txt" to i.attributes.mapValues { it.value!!.decodeToString() }))
         }
         advert("signed out", "Kitchen", "tv", null)
@@ -87,24 +93,34 @@ class AndroidRecorder : Recorder() {
         advert("signed in, letting anyone play", "Kitchen", "tv", key, anyone = true)
         advert("signed in, the picker up", "Kitchen", "tv", key, picker = true)
         advert("both", "Kitchen", "tv", key, picker = true, anyone = true)
+        advert("somebody at the lock has forgotten the code", "Kitchen", "tv", key, picker = true, forgot = true)
         advert("the picker up, nobody picked yet", "Kitchen", "tv", null, picker = true)
+        advert("signed in, the secret not known yet", "Fold", "phone", null, waiting = true)
+        advert("playing for somebody else", "Kitchen", "tv", null, visited = true)
+        advert("playing for somebody else, letting anyone play", "Kitchen", "tv", null, anyone = true, visited = true)
         advert("a long name is cut at 60", "  " + "The Quite Unreasonably Long Name Of The Telly In The Front Room Upstairs", "tv", null)
         advert("60 is in UTF-16, and half a pair becomes ?", "x".repeat(59) + "🎵", "tv", null)
 
-        val mine = ConnectKeys.tag(key)
-        fun found(name: String, txt: Map<String, String>, key: ByteArray? = this@AndroidRecorder.key, host: String? = "192.0.2.7", port: Int = 47_317) {
-            val c = connect(id, "phone", key, picker = false, anyone = false, signedIn = true)
+        val mine = key.tag; val old = ConnectKeys.oldTag(account)
+        fun found(name: String, txt: Map<String, String>, key: OwnKeys? = this@AndroidRecorder.key, waiting: Boolean = false, host: String? = "192.0.2.7", port: Int = 47_317) {
+            val c = connect(id, "phone", key, picker = false, anyone = false, signedIn = true, waiting = waiting)
             val info = NsdServiceInfo().also { i -> i.serviceName = "it"; i.port = port; i.host = host?.let { InetAddress.getByAddress(it.split('.').map { n -> n.toInt().toByte() }.toByteArray()) }; txt.forEach { (k, v) -> i.setAttribute(k, v) } }
             Connect::class.java.getDeclaredMethod("resolved", String::class.java, NsdServiceInfo::class.java).apply { isAccessible = true }.invoke(c, "it", info)
             @Suppress("UNCHECKED_CAST") val near = field(Connect::class.java, "nearby", c) as Map<String, Peer>
             fun peer(p: Peer?) = p?.let { full(Peer.serializer(), it) }
-            case("fn" to "resolved", "name" to name, "in" to obj("txt" to txt, "address" to host, "port" to port, "signedIn" to (key != null)), "device" to peer(c.devices.value.singleOrNull()), "nearby" to peer(near.values.singleOrNull()))
+            case("fn" to "resolved", "name" to name, "in" to obj("txt" to txt, "address" to host, "port" to port, "signedIn" to (key != null || waiting), "waiting" to waiting), "device" to peer(c.devices.value.singleOrNull()), "nearby" to peer(near.values.singleOrNull()))
         }
         val base = mapOf("id" to "77aa", "n" to "Fold", "k" to "phone")
         found("one of ours", base + ("a" to mine) + ("u" to "1"))
         found("ours, and open to anyone: it's still ours", base + ("a" to mine) + ("g" to "1"))
+        found("ours, from before SLC3", base + ("a" to old) + ("u" to "1"))
+        found("ours, from before SLC3, open to anyone", base + ("a" to old) + ("g" to "1") + ("u" to "1"))
+        found("ours, the secret not known here yet", base + ("a" to mine) + ("u" to "1"), key = null, waiting = true)
+        found("signed out, the secret not known here yet", base + ("g" to "1"), key = null, waiting = true)
         found("someone else's", base + ("a" to "0011223344556677".take(12)) + ("u" to "1"))
         found("someone else's that takes anyone", base + ("a" to "001122334455") + ("g" to "1") + ("u" to "1"))
+        found("ours, where a code's been forgotten", base + ("a" to mine) + ("g" to "1") + ("f" to "1"))
+        found("a kid's, where a code's been forgotten", base + ("a" to "001122334455") + ("g" to "1") + ("f" to "1"))
         found("signed out", base + ("g" to "1"))
         found("signed out, by another number than 1", base + ("g" to "true"))
         found("nobody signed in here", base + ("g" to "1"), key = null)

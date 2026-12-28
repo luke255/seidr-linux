@@ -35,6 +35,8 @@ pub(super) fn answer(a: &Asked) -> Answer {
         }
         "stream" | "download" => Answer::new(200, "audio/wav", silence(3)),
         "getPlaylists" => Answer::ok(r#""playlists":{}"#),
+        // So the password's all their devices have to know each other by.
+        "createPlaylist" => Answer::refused(50, "Not here"),
         _ => Answer::ok(""),
     }
 }
@@ -62,13 +64,27 @@ pub(super) fn device_near(name: &str, bluetooth: Ways) -> Device {
     started(name, Arc::new(tempfile::tempdir().expect("folder")), FakeKeys::open(), Some(bluetooth))
 }
 
+/// One that waits as long as a real one.
+pub(super) fn patient(name: &str) -> Device {
+    at_pace(name, Arc::new(tempfile::tempdir().expect("folder")), FakeKeys::open(), None, Pace(1))
+}
+
 fn started(name: &str, dir: Arc<tempfile::TempDir>, keys: Arc<FakeKeys>, bluetooth: Option<Ways>) -> Device {
+    at_pace(name, dir, keys, bluetooth, Pace(50))
+}
+
+fn at_pace(
+    name: &str,
+    dir: Arc<tempfile::TempDir>,
+    keys: Arc<FakeKeys>,
+    bluetooth: Option<Ways>,
+    pace: Pace,
+) -> Device {
     let dirs = Dirs { data: dir.path().join("data"), cache: dir.path().join("cache") };
     let paper = Paper::default();
     let output = Some(paper.pen());
     let machine = Some(name.to_owned());
-    let setup =
-        Setup { limits: quick(), pace: Pace(50), machine, output, bluetooth, ..Setup::new(dirs, "test", keys.clone()) };
+    let setup = Setup { limits: quick(), pace, machine, output, bluetooth, ..Setup::new(dirs, "test", keys.clone()) };
     let e = Engine::start(setup).expect("starts");
     e.connect.set_name(name);
     Device { e, paper, dir, keys }
@@ -97,14 +113,13 @@ impl Device {
         self.accounts.sign_in(login, false).await.expect("signs in");
         let who = self.in_use().borrow().account.clone().expect("in use");
         for i in 0.. {
-            assert!(
-                i < 1500,
-                "{:?}",
-                (self.connect.kept_key(&who).await.is_some(), self.connect.posture.borrow().account().is_some())
-            );
-            if self.connect.kept_key(&who).await.is_some_and(|k| self.connect.posture.borrow().account() == Some(&k)) {
+            let kept = self.connect.kept_key(&who).await.map(|k| k.old_tag());
+            let is =
+                |p: &Posture| matches!(&p.key, Key::Is { own: Some(_), old_tag } if Some(old_tag) == kept.as_ref());
+            if is(&self.connect.posture.borrow()) {
                 break;
             }
+            assert!(i < 1500, "{:?}", (kept, self.connect.posture.borrow().own()));
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
     }
@@ -117,7 +132,7 @@ impl Device {
     /// `other`, as this one sees it, having had its key compared before.
     pub async fn sees(&self, other: &Device) -> Peer {
         let peer = self.finds(other).await;
-        self.connect.knows(&other.connect).await;
+        self.connect.has_met(&other.connect).await;
         peer
     }
 
@@ -196,6 +211,11 @@ impl Sender {
         }
     }
 
+    /// Hung up on, without a word.
+    pub async fn is_cut_off(&mut self) {
+        while self.line.ear.next_within(Duration::from_secs(8)).await.is_ok() {}
+    }
+
     async fn ended(&mut self) -> String {
         loop {
             if let Some(why) = self.hear().await {
@@ -238,6 +258,8 @@ fn a_link_local_address_keeps_its_network() {
         guest: false,
         cast: false,
         in_use: false,
+        old: false,
+        forgot: false,
     };
     let peer = reachable(peer, &vec![(v6, 3)]);
     assert_eq!(peer.hosts, ["10.0.0.2", "fe80::1%3"]);
@@ -255,8 +277,10 @@ async fn who_may_play_here() {
     b.ready().await;
     until("welcoming", || b.connect.welcomes_as().borrow().as_deref() == Some("b")).await;
     a.sign_in(&server.url(), "ann").await;
-    let peer = a.sees(&b).await;
-    assert!(peer.guest);
+    let peer = a.finds(&b).await;
+    assert!(peer.guest && a.connect.is_new(&peer));
+    a.sees(&b).await;
+    assert!(!a.connect.is_new(&peer), "met");
     // Signed in, it's only its own account's.
     b.sign_in(&server.url(), "bob").await;
     until("not welcoming", || b.connect.welcomes_as().borrow().is_none()).await;
@@ -268,7 +292,7 @@ async fn who_may_play_here() {
     assert!(b.connect.kept_key(&who).await.is_some());
     // By the old advert, a stranger's told it has changed.
     let e = a.connect.dial(&peer, false, None, false).await.err().expect("refused");
-    assert!(matches!(e, Trouble::Line(LineError::SignedInOrOut)), "{e:?}");
+    assert!(matches!(e, Trouble::Refused), "{e:?}");
     // Unless anyone may.
     b.connect.let_anyone_play(true);
     until("welcoming again", || b.connect.welcomes_as().borrow().is_some()).await;
@@ -284,6 +308,39 @@ async fn who_may_play_here() {
     let peer = a.sees(&b).await;
     assert!(!peer.guest);
     assert!(a.connect.dial(&peer, false, None, false).await.expect("reached").is_some());
+}
+
+/// Else keeping the server away would do to have it say a tag the password can be guessed from.
+#[tokio::test(flavor = "multi_thread")]
+async fn till_the_accounts_secret_is_known_it_says_no_tag_and_has_no_devices_of_its_own() {
+    let (server, _lists) = own_tests::server().await;
+    let (a, b) = (device("a"), device("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let away = Server::start(|a| if a.what() == "createPlaylist" { Answer::status(503) } else { answer(a) }).await;
+    b.accounts.sign_in(Login::new(away.url(), "ann", "right"), false).await.expect("signs in");
+    until("in", || b.connect.posture.borrow().is_someones()).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    let said = || b.connect.txt(&b.connect.posture.borrow());
+    assert!(said().iter().all(|(k, _)| *k != "a" && *k != "g") && said().contains(&("u", "1".into())), "{:?}", said());
+    a.connect.meet(&b.connect);
+    b.connect.meet(&a.connect);
+    assert!(a.connect.devices().borrow().is_empty() && b.connect.devices().borrow().is_empty());
+    // Called all the same, it's told nothing but that.
+    let mut peer = a.connect.found_as(&b.connect);
+    let e = a.connect.dial(&peer, false, None, false).await.err().expect("refused");
+    assert!(matches!(e, Trouble::Line(LineError::SignedInOrOut)), "{e:?}");
+    // It can still play on one that's anybody's, and ask to be let in a queue.
+    let c = device("c");
+    assert!(b.sees(&c).await.guest);
+    // One of theirs from before protocol 7 is there, to be updated.
+    peer.old = true;
+    assert!(matches!(a.connect.dial(&peer, true, None, false).await, Err(Trouble::TooOld)));
+    // The server's back.
+    until("asked", || away.count("createPlaylist") > 0).await;
+    away.answer(answer);
+    b.synced.sync(&b.in_use().borrow().account.clone().expect("ann")).await;
+    until("known", || b.connect.posture.borrow().own().is_some()).await;
+    assert!(said().iter().any(|(k, _)| *k == "a"));
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -358,6 +415,28 @@ async fn it_plays_for_another_device() {
     assert!(!b.connect.names().iter().any(|(n, _)| n == "ann"));
 }
 
+/// Signed out there while somebody else plays on it, it isn't theirs to have back.
+#[tokio::test(flavor = "multi_thread")]
+async fn it_stays_whose_it_was_until_they_sign_out() {
+    let server = Server::start(answer).await;
+    let (a, b, c) = (device("a"), device("b"), device("c"));
+    a.sign_in(&server.url(), "ann").await;
+    b.sign_in(&server.url(), "ann").await;
+    c.sign_in(&server.url(), "bob").await;
+    b.connect.let_anyone_play(true);
+    until("open", || b.connect.welcomes_as().borrow().is_some()).await;
+    let id = b.in_use().borrow().account.as_ref().and_then(|w| w.id().cloned()).expect("ann");
+    let peer = c.sees(&b).await;
+    let mut s = Sender::call(&c, &peer, guest(&server.url(), "bob", "one")).await;
+    s.hear().await;
+    b.visits().await;
+    until("still ann's", || b.connect.posture.borrow().visited && b.connect.posture.borrow().own().is_some()).await;
+    assert!(!a.finds(&b).await.guest);
+    b.accounts.sign_out(&id).await;
+    until("nobody's", || !b.connect.posture.borrow().is_someones()).await;
+    assert!(b.connect.visit().borrow().is_some() && a.finds(&b).await.guest);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn its_queue_ends_and_then_so_does_it() {
     let server = Server::start(answer).await;
@@ -397,9 +476,16 @@ async fn whoever_was_here_makes_way_and_can_take_it_back() {
     b.visits().await;
     assert!(b.in_use().borrow().account.is_none());
     // Its owner's devices still see it as theirs.
-    until("still ann's", || b.connect.posture.borrow().visited && b.connect.posture.borrow().account().is_some()).await;
+    until("still ann's", || b.connect.posture.borrow().visited && b.connect.posture.borrow().is_someones()).await;
     let peer = a.sees(&b).await;
-    assert!(!peer.guest);
+    assert!(!peer.guest && !peer.in_use);
+    // What they tell each other isn't for whoever plays there.
+    let lists =
+        [("Seidr: Settings".to_owned(), r#"{"v":1,"set":{"library_grid":{"v":true,"t":5}}}"#.to_owned())].into();
+    let mut line = a.connect.dial(&peer, false, None, true).await.expect("reached").expect("not asked");
+    line.mouth.say(&Message::Synced { lists }).await.expect("said");
+    assert!(matches!(line.ear.next().await, Err(Trouble::Gone | Trouble::Io(_))));
+    assert!(b.connect.visit().borrow().is_some());
     let mut t = Sender::call(&a, &peer, guest(&server.url(), "ann", "two")).await;
     assert!(s.ended().await.starts_with("TakenOver"));
     t.hear().await;
