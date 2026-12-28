@@ -5,7 +5,7 @@
 # Tab-separated: feature, phrase that must be in README.md or "-", pictures in docs/screenshots (no extension) or "-",
 # notes or "-". Shown nowhere at all? Say why in the notes.
 # The website (docs/index.html in the Android repo) says nothing of Linux that isn't in README.md.
-# Reviewed for: 0.1.0
+# Reviewed for: 0.1.1
 What's New and About	-	-	Every app has them: nothing to show off
 Privacy	The only places it talks to	-	-
 What's kept on the server	What Seiðr keeps on your server	-	-

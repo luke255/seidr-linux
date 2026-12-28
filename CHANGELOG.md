@@ -6,6 +6,7 @@ released.
 
 ## 0.1.1
 
+<!-- released: 2026-12-28 -->
 - What you're playing no longer goes missing for the others when two of your devices change at the same moment.
 - Listening together: nobody drops out when the music goes to another of your devices and straight back.
 - On a slow connection, a playlist you've just changed no longer goes back for a while to how it was before.
