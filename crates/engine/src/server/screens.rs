@@ -127,7 +127,12 @@ impl Screens {
 
     /// Every artist, whatever letter they're under.
     pub async fn artists(&self) -> Result<Seen<Vec<Artist>>, Error> {
-        self.ask(Call::artists(), |r| r.artists.map(|a| a.index.into_iter().flat_map(|i| i.artist).collect())).await
+        self.ask(Call::artists(), |r| {
+            let all = r.artists?;
+            seidr_core::sort_name::listen(all.ignored_articles.as_deref());
+            Some(all.index.into_iter().flat_map(|i| i.artist).collect())
+        })
+        .await
     }
 
     /// `order` is Subsonic's: `newest`, `frequent`, `alphabeticalByName`…

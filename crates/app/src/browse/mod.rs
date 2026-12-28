@@ -1,5 +1,6 @@
 //! The pages of what's on the server: Home, Library, Search, and an album's, artist's and playlist's.
 
+pub mod a_to_z;
 mod album;
 mod artist;
 mod collection;

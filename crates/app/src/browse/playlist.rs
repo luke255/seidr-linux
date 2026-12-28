@@ -24,9 +24,10 @@ use seidr_core::{
     sync::{Source, SourceType},
 };
 use seidr_engine::{editor::Outcome, library::Pictures};
-use seidr_i18n::{compare_names, tr};
+use seidr_i18n::tr;
 
 use super::{
+    a_to_z,
     collection::{self, Collection},
     follow,
     line::{self, Line},
@@ -229,7 +230,7 @@ impl PlaylistPage {
         let (here, songs) = (engine.downloads.shown(), library.playlist_songs().borrow().clone());
         let only = self.only.is_active();
         let played = folders.last_played(&engine.plays.watch().borrow());
-        let sorted = engine.choices.now().playlists.sort(&inside, &played, &[], None, compare_names);
+        let sorted = engine.choices.now().playlists.sort(&inside, &played, &[], None, a_to_z::playlists);
         let lines: Vec<Line> = sorted
             .into_iter()
             .filter_map(|l| match l {
@@ -628,7 +629,7 @@ impl PlaylistPage {
         let another = self.ordered.replace(Some(order)).is_some_and(|before| before != order);
         self.orders.button.set_visible(p.entry.len() > 1);
         let keys = songs::keys(&p.entry);
-        let places = order.sort(&p.entry, compare_names);
+        let places = order.sort(&p.entry, a_to_z::titles);
         let lines: Vec<Line> = places.iter().map(|&i| line::song(keys[i].clone(), &p.entry[i], true)).collect();
         let songs: Vec<Song> = places.iter().map(|&i| p.entry[i].clone()).collect();
         let own = backend::engine().is_ok_and(|e| e.library.pictures().borrow().own.contains(&p.id));

@@ -419,11 +419,20 @@ wrappers! {
     Songs { song: Song }
     Playlists { playlist: Playlist }
     Albums { album: Album }
-    Artists { index: ArtistIndex }
     ArtistIndex { artist: Artist }
     LyricsList { structured_lyrics: StructuredLyrics }
     Bookmarks { bookmark: Bookmark }
     NowPlayingList { entry: NowPlaying }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Artists {
+    #[serde(default, deserialize_with = "de::list")]
+    pub index: Vec<ArtistIndex>,
+    /// Words not to sort by, with spaces between.
+    #[serde(default, deserialize_with = "de::text")]
+    pub ignored_articles: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

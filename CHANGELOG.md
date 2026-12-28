@@ -4,6 +4,13 @@ Newest first. Each version's list is what the app shows under What's New, and wh
 people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
 released.
 
+## 0.1.2
+
+- Add to playlist goes through your folders: press one to open it there and then. Searching still looks through them all.
+- "The" no longer counts when sorting by name, so The Beatles are under B. Your server's own list of words to ignore is
+  used, which on Navidrome has "A", "Los" and "Les" in it too. Albums, artists and songs also skip any punctuation they start
+  with.
+
 ## 0.1.1
 
 <!-- released: 2026-12-28 -->

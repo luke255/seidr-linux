@@ -47,6 +47,7 @@ pub mod shelf;
 pub mod smart;
 pub mod song_clock;
 pub mod sort;
+pub mod sort_name;
 pub mod sound;
 pub mod star;
 pub mod status;

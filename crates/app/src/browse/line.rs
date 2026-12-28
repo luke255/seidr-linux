@@ -31,6 +31,10 @@ pub struct Line {
     /// The icon's a built-in playlist's sign.
     pub sign: bool,
     pub locked: bool,
+    /// How many folders it's in, in a list that opens them in place.
+    pub depth: u32,
+    /// A folder in such a list, and whether it's open.
+    pub unfolded: Option<bool>,
     pub opens: String,
     /// No menu, in a list where others have one.
     pub menuless: bool,
@@ -191,6 +195,10 @@ impl Item {
         put(&self.round(), &line.round, || self.set_round(line.round));
         put(&self.sign(), &line.sign, || self.set_sign(line.sign));
         put(&self.locked(), &line.locked, || self.set_locked(line.locked));
+        put(&self.depth(), &line.depth, || self.set_depth(line.depth));
+        put(&self.unfolds(), &line.unfolded.is_some(), || self.set_unfolds(line.unfolded.is_some()));
+        let unfolded = line.unfolded == Some(true);
+        put(&self.unfolded(), &unfolded, || self.set_unfolded(unfolded));
         put(&self.opens(), &line.opens, || self.set_opens(line.opens.as_str()));
         put(&self.menuless(), &line.menuless, || self.set_menuless(line.menuless));
         if line.here != self.is_badged() {

@@ -1,10 +1,15 @@
-//! Choosing which playlist a song goes in.
+//! Choosing which playlist a song goes in: through the folders, or among them all once something's typed.
 
-use std::rc::Rc;
+use std::{cell::RefCell, collections::HashSet, rc::Rc};
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use seidr_core::{find, route::Route, server::model::Song};
+use seidr_core::{
+    find,
+    folders::Branch,
+    route::Route,
+    server::model::{Playlist, Song},
+};
 use seidr_i18n::tr;
 
 use super::{add, new_with, own_playlists};
@@ -35,10 +40,21 @@ pub fn choose(window: &Window, song: &Song) {
         .focus_widget(&entry)
         .build();
     let (weak, song) = (window.downgrade(), song.id.clone());
+    let open: Rc<RefCell<HashSet<String>>> = Rc::default();
+    let unfold = gio::SimpleAction::new("unfold", None);
+    let (opened, unfolding) = (open.clone(), unfold.clone());
     let chosen = glib::clone!(
         #[weak]
         dialog,
         move |item: &Item| {
+            if let Some(Route::Playlist(id)) = Route::parse(&item.key()).filter(|_| item.unfolds()) {
+                let was = opened.borrow_mut().remove(&id);
+                if !was {
+                    opened.borrow_mut().insert(id);
+                }
+                unfolding.activate(None);
+                return;
+            }
             dialog.close();
             let Some(window) = weak.upgrade() else { return };
             match Route::parse(&item.key()) {
@@ -68,14 +84,31 @@ pub fn choose(window: &Window, song: &Song) {
             };
             let folders = backend::engine().map(|e| e.library.folders().borrow().clone()).unwrap_or_default();
             let own = own_playlists(&window);
-            let own = own.iter().filter(|p| find::matches(&p.name, &query));
             // What's typed is for the names: New playlist stays, for when there's no such one.
-            let lines: Vec<Line> = std::iter::once(new)
-                .chain(own.map(|p| Line { opens: String::new(), ..line::playlist(p, false, &folders) }))
-                .collect();
+            let row = |p: &Playlist| Line { opens: String::new(), ..line::playlist(p, false, &folders) };
+            let found: Vec<Line> = if query.trim().is_empty() {
+                let all =
+                    backend::engine().ok().and_then(|e| e.library.playlists().borrow().clone()).unwrap_or_default();
+                let listed: Vec<String> = all.iter().map(|p| p.id.clone()).collect();
+                let choices = own.iter().map(|p| p.id.clone()).collect();
+                let open = open.borrow();
+                let rows = folders.rows(&listed, &choices, &open);
+                let line = |b: &Branch| {
+                    let p = all.iter().find(|p| p.id == b.id)?;
+                    let unfolded = b.folder.then(|| open.contains(&b.id));
+                    // Where it is can be seen.
+                    Some(Line { subtitle: line::contents(p, &folders), depth: b.depth, unfolded, ..row(p) })
+                };
+                rows.iter().filter_map(line).collect()
+            } else {
+                own.iter().filter(|p| find::matches(&p.name, &query)).map(row).collect()
+            };
+            let lines: Vec<Line> = std::iter::once(new).chain(found).collect();
             line::refresh(&store, &lines, Size::Row);
         }
     ));
+    let again = show.clone();
+    unfold.connect_activate(move |_, _| again());
     let typed = show.clone();
     entry.connect_search_changed(move |_| typed());
     // Enter takes the first that matches.

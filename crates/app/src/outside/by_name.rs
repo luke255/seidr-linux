@@ -12,9 +12,15 @@ use seidr_core::stock::Stock;
 use seidr_engine::accounts::Stage;
 use seidr_engine::library::ToPlay;
 use seidr_engine::{Engine, clock::boottime};
-use seidr_i18n::{compare_names, tr};
+use seidr_i18n::tr;
 
-use crate::{accounts::certificate, backend, browse::line::stock_title, connect::where_to, window::Window};
+use crate::{
+    accounts::certificate,
+    backend,
+    browse::{a_to_z, line::stock_title},
+    connect::where_to,
+    window::Window,
+};
 
 /// How long the lock gets to notice the window's back.
 const SEEN: Duration = Duration::from_secs(3);
@@ -124,7 +130,7 @@ pub fn begin(engine: &Engine, mut it: ToPlay) -> bool {
         let chosen = engine.choices.now();
         let wrapped = engine.library.wrapped().borrow().iter().any(|w| w.playlist.id == *id);
         let order = chosen.of(id).unwrap_or(if wrapped { SongOrder::CUSTOM } else { chosen.songs });
-        let places = order.sort(&it.songs, compare_names);
+        let places = order.sort(&it.songs, a_to_z::titles);
         it.songs = places.into_iter().map(|i| it.songs[i].clone()).collect::<Vec<Song>>();
     }
     // Asked about, it's as good as begun: what they answer is up to them.

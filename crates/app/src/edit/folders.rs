@@ -6,12 +6,13 @@ use adw::prelude::*;
 use gtk::{gio, glib, pango};
 use seidr_core::{folders::Tree, route::Route, server::model::Playlist};
 use seidr_engine::editor::Outcome;
-use seidr_i18n::{compare_names, tr};
+use seidr_i18n::tr;
 
 use super::{names, run, why, why_rules};
 use crate::{
     backend,
     browse::{
+        a_to_z,
         line::{self, Line},
         pictures::Size,
     },
@@ -49,7 +50,7 @@ fn own(tree: &Tree, wanted: impl Fn(&Playlist) -> bool) -> Vec<Playlist> {
     let all = engine.library.playlists().borrow().clone().unwrap_or_default();
     let mut own: Vec<_> = all.iter().filter(|p| !engine.library.is_others(p) && wanted(p)).cloned().collect();
     let name = |p: &Playlist| tree.get(&p.id).map_or_else(|| p.name.clone(), |p| p.name.clone());
-    own.sort_by(|a, b| compare_names(&name(a), &name(b)));
+    own.sort_by(|a, b| a_to_z::playlists(&name(a), &name(b)));
     own
 }
 

@@ -67,6 +67,14 @@ mod imp {
         pub movable: Cell<bool>,
         #[property(get, set)]
         pub lifted: Cell<bool>,
+        /// How many folders it's in, in a list that opens them in place.
+        #[property(get, set)]
+        pub depth: Cell<u32>,
+        /// It opens in place, and whether it has.
+        #[property(get, set)]
+        pub unfolds: Cell<bool>,
+        #[property(get, set)]
+        pub unfolded: Cell<bool>,
         /// It has no menu, in a list where others do.
         #[property(get, set)]
         pub menuless: Cell<bool>,

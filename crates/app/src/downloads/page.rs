@@ -17,12 +17,12 @@ use seidr_core::{
     wrapped,
 };
 use seidr_engine::downloads::{Shown, Stuck, Syncing};
-use seidr_i18n::{compare_names, tr};
+use seidr_i18n::tr;
 
 use super::size;
 use crate::{
     backend,
-    browse::{Going, Held, follow, go, line, pictures},
+    browse::{Going, Held, a_to_z, follow, go, line, pictures},
     page::Page,
     preferences,
     state::Kind,
@@ -342,7 +342,7 @@ impl Downloads {
             built.map_or_else(|| wrapped::display_name(&s.name), |b| line::stock_title(b).to_owned())
         };
         let mut lines: Vec<_> = now.sources.iter().map(|l| (title(&l.source), l)).collect();
-        lines.sort_by(|a, b| compare_names(&a.0, &b.0));
+        lines.sort_by(|a, b| a_to_z::playlists(&a.0, &b.0));
         self.nothing.set_visible(lines.is_empty());
         let same = {
             let rows = self.sources.borrow();

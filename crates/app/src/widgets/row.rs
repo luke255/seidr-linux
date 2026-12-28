@@ -17,6 +17,8 @@ use crate::listening::{self, People};
 const COVER: i32 = 48;
 /// A track's number, or the bars in its place while it plays: as wide as each other, so titles line up.
 const NUMBER: i32 = 36;
+/// How far in each folder puts what's in it.
+const INDENT: i32 = 24;
 
 mod imp {
     use super::*;
@@ -40,6 +42,8 @@ mod imp {
         pub trailing: gtk::Label,
         /// Made for the first row that has somebody.
         pub people: OnceCell<People>,
+        /// Which way a folder opens, made for the first row that is one.
+        pub fold: OnceCell<gtk::Image>,
         pub menu: gtk::MenuButton,
         pub locked: gtk::Image,
         pub handle: gtk::Image,
@@ -147,6 +151,7 @@ impl Row {
             badge,
             trailing,
             people: OnceCell::new(),
+            fold: OnceCell::new(),
             menu,
             locked,
             handle,
@@ -218,6 +223,11 @@ impl Row {
             item.connect_available_notify(update.clone()),
             item.connect_locked_notify(update.clone()),
             item.connect_lifted_notify(update),
+            item.connect_unfolded_notify(glib::clone!(
+                #[weak(rename_to = row)]
+                self,
+                move |item| row.fold(item)
+            )),
             item.connect_listeners_notify(glib::clone!(
                 #[weak(rename_to = row)]
                 self,
@@ -225,6 +235,28 @@ impl Row {
             )),
         ]);
         self.show_listeners(item);
+        self.fold(item);
+    }
+
+    /// Set in by the folders it's in, and with an arrow if it's one that opens in place.
+    fn fold(&self, item: &Item) {
+        let Some(parts) = self.imp().parts.get() else { return };
+        parts.cover.set_margin_start(INDENT * item.depth().min(4) as i32);
+        if !item.unfolds() {
+            if let Some(arrow) = parts.fold.get() {
+                arrow.set_visible(false);
+                self.reset_state(gtk::AccessibleState::Expanded);
+            }
+            return;
+        }
+        let arrow = parts.fold.get_or_init(|| {
+            let arrow = gtk::Image::builder().css_classes(["dimmed"]).build();
+            self.insert_child_after(&arrow, Some(&parts.trailing));
+            arrow
+        });
+        arrow.set_visible(true);
+        arrow.set_icon_name(Some(if item.unfolded() { "pan-up-symbolic" } else { "pan-down-symbolic" }));
+        self.update_state(&[gtk::accessible::State::Expanded(Some(item.unfolded()))]);
     }
 
     /// Its name to a screen reader, for as long as it shows this item.

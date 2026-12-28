@@ -19,10 +19,10 @@ use seidr_core::{
     star::Starrable,
     wrapped::Wrapped,
 };
-use seidr_i18n::{compare_names, tr};
+use seidr_i18n::tr;
 
 use super::{
-    Going, collection, follow,
+    Going, a_to_z, collection, follow,
     line::{self, Line},
     pictures::Size,
 };
@@ -288,7 +288,7 @@ impl Home {
         let plays = artist_plays(&shown.played);
         let mut played: Vec<Artist> =
             shown.artists.iter().filter(|a| plays.get(&a.id).is_some_and(|n| *n > 0)).cloned().collect();
-        ArtistSort::Plays.sort(&mut played, &plays, compare_names);
+        ArtistSort::Plays.sort(&mut played, &plays, a_to_z::titles);
         let lines: Vec<Line> = played.iter().take(MANY).map(|a| line::artist(a, line::albums(a))).collect();
         line::refresh(&self.rows.artists, &lines, Size::Card);
     }
@@ -309,7 +309,7 @@ impl Home {
         let loved = library.loved().borrow().newest.clone();
         let built: Vec<_> = stock.keys().copied().collect();
         let lines = |playlists: &[_], built: &[_]| -> Vec<Line> {
-            let sorted = PlaylistSort::Recent.sort(playlists, &played, built, loved.as_deref(), compare_names);
+            let sorted = PlaylistSort::Recent.sort(playlists, &played, built, loved.as_deref(), a_to_z::playlists);
             let line = |l: &Listed| match l {
                 Listed::Server(p) => line::playlist(p, library.is_others(p), &folders),
                 Listed::BuiltIn(s) => line::stock(*s, stock[s]),

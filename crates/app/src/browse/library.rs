@@ -22,10 +22,10 @@ use seidr_core::{
     sync::SourceType,
 };
 use seidr_engine::{bus::SyncAsk, choices::Chosen};
-use seidr_i18n::{compare_names, tr};
+use seidr_i18n::tr;
 
 use super::{
-    Going, collection, follow,
+    Going, a_to_z, collection, follow,
     line::{self, Line},
     orders::Orders,
     pictures::Size,
@@ -552,13 +552,13 @@ impl Library {
     fn sort_artists(&self) {
         let mut artists = self.artists.borrow().ready().map(|all| all.to_vec()).unwrap_or_default();
         let plays = self.albums.borrow().ready().map(|all| artist_plays(all)).unwrap_or_default();
-        self.chosen.borrow().artists.sort(&mut artists, &plays, compare_names);
+        self.chosen.borrow().artists.sort(&mut artists, &plays, a_to_z::titles);
         self.sorted_artists.replace(artists);
     }
 
     fn sort_albums(&self) {
         let mut albums = self.albums.borrow().ready().map(|all| all.to_vec()).unwrap_or_default();
-        self.chosen.borrow().albums.sort(&mut albums, compare_names);
+        self.chosen.borrow().albums.sort(&mut albums, a_to_z::titles);
         self.sorted_albums.replace(albums);
     }
 
@@ -622,7 +622,7 @@ impl Library {
                     (whole, Line { here: whole, subtitle, ..line })
                 }
             };
-            let sorted = sort.sort(&wanted, &played, &built, loved.as_deref(), compare_names);
+            let sorted = sort.sort(&wanted, &played, &built, loved.as_deref(), a_to_z::playlists);
             sorted
                 .into_iter()
                 .map(line)

@@ -1,5 +1,7 @@
 <p align="center"><img src="crates/app/resources/banner.svg" alt="Seiðr" width="576"></p>
 
+<p align="center"><a href="https://github.com/luke255/seidr-linux/actions/workflows/check.yml"><img src="https://github.com/luke255/seidr-linux/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a></p>
+
 A music player for your own [Navidrome](https://www.navidrome.org/) server, for the GNOME desktop. It's the Linux
 sibling of [Seiðr for Android](https://github.com/luke255/seidr).
 

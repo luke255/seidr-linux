@@ -114,6 +114,14 @@ pub fn remove(rules: &Object, id: &str) -> Object {
     replace(rules, Some(id), &[])
 }
 
+/// One of [`Tree::rows`]: how many folders deep it is, and whether it's one itself.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Branch {
+    pub id: String,
+    pub depth: u32,
+    pub folder: bool,
+}
+
 /// Which playlist is in which folder. Each has one folder at most and there are no loops, whatever the rules say: other
 /// apps can write those too. It has the names the server has.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -198,6 +206,37 @@ impl Tree {
 
     fn chain<'a>(&'a self, id: &'a str) -> Vec<&'a str> {
         std::iter::successors(Some(id), |id| self.parent(id)).collect()
+    }
+
+    /// Rows for picking from `choices`: what's `listed` at the top, in that order, and under each folder in `open` what's in
+    /// it. A folder with none of them in it isn't there.
+    pub fn rows(&self, listed: &[String], choices: &HashSet<String>, open: &HashSet<String>) -> Vec<Branch> {
+        let top: Vec<String> = listed.iter().filter(|id| self.parent(id).is_none()).cloned().collect();
+        let mut rows = vec![];
+        self.branch(&top, 0, choices, open, &mut rows);
+        rows
+    }
+
+    fn branch(
+        &self,
+        ids: &[String],
+        depth: u32,
+        choices: &HashSet<String>,
+        open: &HashSet<String>,
+        rows: &mut Vec<Branch>,
+    ) {
+        for id in ids {
+            let folder = self.is_folder(id);
+            let there =
+                if folder { self.descendants(id).iter().any(|d| choices.contains(d)) } else { choices.contains(id) };
+            if !there {
+                continue;
+            }
+            rows.push(Branch { id: id.clone(), depth, folder });
+            if folder && open.contains(id) {
+                self.branch(self.children(id), depth + 1, choices, open, rows);
+            }
+        }
     }
 
     /// The folders it's in, innermost first.
@@ -516,6 +555,34 @@ mod tests {
             rules.insert("80".into(), Some(object(unsure)));
             assert_eq!((of(&rules, "80"), of(&rules, "d")), (None, None), "{unsure}");
         }
+    }
+
+    /// Android's FolderRulesTest has the same case.
+    #[test]
+    fn picking_a_playlist_goes_through_the_folders() {
+        let list = |id: &str, name: &str| Playlist { id: id.into(), name: name.into(), ..Playlist::default() };
+        let lists = [
+            ("f", "Rock"),
+            ("a", "Rock - Live"),
+            ("g", "Rock - Old"),
+            ("b", "Rock - Old - 70s"),
+            ("e", "Smart"),
+            ("s", "Smart - One"),
+            ("z", "Gym"),
+        ]
+        .map(|(id, name)| list(id, name));
+        let t = Tree::new(&lists, &holds(&[("f", &["a", "g"]), ("g", &["b"]), ("e", &["s"])]));
+        let set = |of: &[&str]| of.iter().map(|id| (*id).to_owned()).collect::<HashSet<_>>();
+        let rows = |open: &[&str]| {
+            let rows = t.rows(&ids(&["f", "a", "g", "b", "e", "s", "z"]), &set(&["a", "b", "z"]), &set(open));
+            let said = rows.iter().map(|r| format!("{}{}{}", r.id, r.depth, if r.folder { "+" } else { "" }));
+            said.collect::<Vec<_>>().join(" ")
+        };
+        // Nothing in Smart can be picked, so it isn't there.
+        assert_eq!(rows(&[]), "f0+ z0");
+        assert_eq!(rows(&["f"]), "f0+ a1 g1+ z0");
+        assert_eq!(rows(&["f", "g"]), "f0+ a1 g1+ b2 z0");
+        assert_eq!(rows(&["g"]), "f0+ z0");
     }
 
     #[test]
