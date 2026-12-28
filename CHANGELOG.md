@@ -6,6 +6,7 @@ released.
 
 ## 0.1.1
 
+- What you're playing no longer goes missing for the others when two of your devices change at the same moment.
 - On a slow connection, a playlist you've just changed no longer goes back for a while to how it was before.
 
 ## 0.1.0
