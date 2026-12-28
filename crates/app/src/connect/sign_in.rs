@@ -273,7 +273,7 @@ impl Page {
         self.again.set_visible(!done);
         self.came.set_icon_name(Some(icon));
         self.came.set_title("");
-        self.came.set_title(&glib::markup_escape_text(words));
+        self.came.set_title(words);
         self.stack.set_visible_child_name("came");
         self.came.child_focus(gtk::DirectionType::TabForward);
     }
