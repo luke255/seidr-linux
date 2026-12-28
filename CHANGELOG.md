@@ -6,6 +6,7 @@ released.
 
 ## 0.1.0
 
+<!-- released: 2026-12-28 -->
 - The first Seiðr for Linux. Log in to your Navidrome server and play your music, in a window of any size, with your media
   keys, and with the window closed if you like.
 - Home, Library and Search: your playlists, albums, artists and songs, what's new on your server, and what you play most.
@@ -15,7 +16,8 @@ released.
 - Accounts for the kids and for guests: the kids' only play what you've approved.
 - Forgotten a code? Take the lock off from another device you're signed in on, for yourself or for your kids.
 - One queue on all your devices: carry on where you left off, or play on another device running Seiðr. Your devices recognise
-  each other, so there's no code to compare, and nobody else on your network can pass for one. Update Seiðr on all of them.
+  each other, so there's no code to compare, and nobody else on your network can pass for one. Android devices need
+  Seiðr 1.22 or later for it, which is a beta for now.
 - Listen together: ask to join what somebody else on your server is playing, or let them join you. Everyone can play,
   skip and add songs, and it sounds on one device.
 - Wrapped!: your year in music, every December. A story to watch, a playlist of the year's songs, and a card to share.

@@ -85,6 +85,9 @@ The music and people in the pictures are made up.
 - **Listening now** shows what others on your server have on. Private listening keeps yours to yourself.
 - **Sign in from another device**, by checking a code on both screens.
 
+Android devices need Seiðr 1.22 or later to work with this one. Until that's out, it's a beta: turn on Beta versions in the
+Android app's Advanced settings.
+
 ### For the whole house
 
 - **Several accounts** on one computer, each with their own queue, downloads and settings, a picture, and a PIN if they like.
