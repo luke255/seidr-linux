@@ -19,12 +19,11 @@ use seidr_engine::bluetooth::Radio;
 use seidr_i18n::tr;
 
 use crate::{
-    accounts, backend,
+    about, accounts, backend,
     browse::{self, Held},
     config,
     state::{Kind, State},
     theme::ColourPicker,
-    whats_new,
     window::Window,
 };
 
@@ -198,13 +197,14 @@ fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
     playback::fill(preferences);
     visualiser::fill(preferences, window);
     accounts::certificate::fill(preferences);
-    let news = link(tr!(settings_whats_new), tr!(settings_whats_new_hint), "starred-symbolic");
-    news.connect_activated(glib::clone!(
+    // What's new, the version and Say hello are in there. The rest of this part isn't.
+    let about = link(&tr!(about_app, app = "Seiðr"), config::VERSION, "help-about-symbolic");
+    about.connect_activated(glib::clone!(
         #[weak]
-        preferences,
-        move |_| preferences.open(&whats_new::page())
+        window,
+        move |_| about::present(&window)
     ));
-    preferences.add(Part::About, &news, Shown::Always);
+    preferences.add(Part::About, &about, Shown::Always);
     let licences = link(tr!(settings_licences), tr!(settings_licences_hint), "x-office-document-symbolic");
     licences.connect_activated(glib::clone!(
         #[weak]
@@ -219,12 +219,6 @@ fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
         move |_| preferences.open(&log::page(&preferences))
     ));
     preferences.add(Part::About, &share, Shown::Advanced);
-    let version = adw::ActionRow::builder().title(format!("{} {}", config::NAME, config::VERSION)).build();
-    if let Some(build) = config::build() {
-        version.set_subtitle(&tr!(settings_build, build = build));
-    }
-    version.add_prefix(&gtk::Image::from_icon_name("help-about-symbolic"));
-    preferences.add(Part::About, &version, Shown::Advanced);
 }
 
 /// Whether people near are looked for, and can find this computer, over Bluetooth. Only on a computer that has it, and not for

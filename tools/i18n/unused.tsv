@@ -54,6 +54,7 @@ settings_battery_tap	SET-034 is 'replace'
 settings_betas	SET-110 is 'ask'
 settings_betas_hint	SET-110 is 'ask'
 settings_betas_staying	SET-110 is 'ask'
+settings_build	Settings → About opens the About window, which has it
 settings_check_updates	SET-111 is 'replace'
 settings_checking	SET-111 is 'replace'
 settings_client_cert_hint_restricted	For phones that can't install certificates. Linux only imports files (SET-039), so there is one hint
@@ -65,6 +66,8 @@ settings_on	SET-034 is 'replace'
 settings_playback	The section is always Playback and downloads (SET-024)
 settings_say_hello_hint	The link in About has no room for a hint
 settings_version_ready	SET-111 is 'replace'
+settings_whats_new	Settings → About opens the About window, which has it
+settings_whats_new_hint	Settings → About opens the About window, which has it
 share_in_car	No car on Linux
 share_near_permission	SHR-158 is 'replace'
 update_install	SET-112 is 'replace'

@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's New, and wh
 people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
 released.
 
+## 0.1.4
+
+- Settings → About now opens the About window, with what's new, the version and Say hello, instead of repeating some of it.
+
 ## 0.1.3
 
 <!-- released: 2026-12-28 -->

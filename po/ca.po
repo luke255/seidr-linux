@@ -2800,16 +2800,6 @@ msgid "About"
 msgstr "Quant a"
 
 #: android/strings_settings.xml
-msgctxt "settings_whats_new"
-msgid "What's new"
-msgstr "Novetats"
-
-#: android/strings_settings.xml
-msgctxt "settings_whats_new_hint"
-msgid "Changes in each version"
-msgstr "Canvis de cada versió"
-
-#: android/strings_settings.xml
 msgctxt "settings_licences"
 msgid "Open-source licences"
 msgstr "Llicències de codi obert"
@@ -2824,13 +2814,6 @@ msgstr "Seiðr és programari lliure (GNU GPL 3.0)"
 msgctxt "settings_say_hello"
 msgid "Say hello"
 msgstr "Digues hola"
-
-#. {build} is the build number
-#: android/strings_settings.xml
-#, python-brace-format
-msgctxt "settings_build"
-msgid "Build {build}"
-msgstr "Compilació {build}"
 
 #. Settings: sign out dialog
 #: android/strings_settings.xml

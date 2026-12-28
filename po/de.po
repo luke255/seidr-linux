@@ -2783,16 +2783,6 @@ msgid "About"
 msgstr "Über"
 
 #: android/strings_settings.xml
-msgctxt "settings_whats_new"
-msgid "What's new"
-msgstr "Was ist neu"
-
-#: android/strings_settings.xml
-msgctxt "settings_whats_new_hint"
-msgid "Changes in each version"
-msgstr "Änderungen in jeder Version"
-
-#: android/strings_settings.xml
 msgctxt "settings_licences"
 msgid "Open-source licences"
 msgstr "Open-Source-Lizenzen"
@@ -2807,13 +2797,6 @@ msgstr "Seiðr ist freie Software (GNU GPL 3.0)"
 msgctxt "settings_say_hello"
 msgid "Say hello"
 msgstr "Sag Hallo"
-
-#. {build} is the build number
-#: android/strings_settings.xml
-#, python-brace-format
-msgctxt "settings_build"
-msgid "Build {build}"
-msgstr "Build {build}"
 
 #. Settings: sign out dialog
 #: android/strings_settings.xml

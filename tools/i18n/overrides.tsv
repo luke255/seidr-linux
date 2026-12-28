@@ -48,3 +48,6 @@ settings_say_hello	use	Came to both after the parity lists were made
 settings_say_hello_hint	skip	The link in About has no room for a hint
 login_lists_title	use	Came to both after the parity lists were made
 login_lists_message	use	Came to both after the parity lists were made
+settings_whats_new	skip	Settings → About opens the About window, which has it
+settings_whats_new_hint	skip	Settings → About opens the About window, which has it
+settings_build	skip	Settings → About opens the About window, which has it

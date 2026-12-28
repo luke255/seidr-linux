@@ -1,10 +1,16 @@
+use adw::prelude::*;
 use seidr_core::links;
 use seidr_i18n::tr;
 
-use crate::{config, preferences::log, whats_new};
+use crate::{config, preferences::log, state::Kind, whats_new, window::Window};
+
+/// Over whatever's open: Settings, say.
+pub fn present(window: &Window) {
+    dialog(window.state().kind().is_some_and(Kind::is_limited)).present(Some(window));
+}
 
 /// `limited`: a kid's looking, or the guest, and isn't asked to say hello.
-pub fn dialog(limited: bool) -> adw::AboutDialog {
+fn dialog(limited: bool) -> adw::AboutDialog {
     let dialog = adw::AboutDialog::builder()
         .application_name(config::NAME)
         .application_icon(config::APP_ID)
