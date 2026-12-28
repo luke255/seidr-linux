@@ -18,6 +18,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use seidr_core::accounts::{self, Account, Coming, Opens, SAMPLE, opens};
+use seidr_core::names;
 use seidr_core::server::{AccountId, Call, Error, Login, Secret, same_user};
 use tokio::sync::watch;
 
@@ -155,8 +156,20 @@ pub enum NotIn {
         /// The server takes API keys, so perhaps not this password.
         api_key: bool,
     },
+    /// Seiðr would put its first playlists on the server for them, which every other app shows. Nothing's been kept: say so,
+    /// then try again with [`Told::lists`].
+    Lists,
     /// The form has been left since.
     Left,
+}
+
+/// What whoever's logging in has been told, and went on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Told {
+    /// [`NotIn::Exposed`].
+    pub exposed: bool,
+    /// [`NotIn::Lists`].
+    pub lists: bool,
 }
 
 pub struct Accounts {
@@ -631,20 +644,28 @@ impl Accounts {
     /// Tries the login, and if the server takes it keeps it and switches to it. `anyway`: [`NotIn::Exposed`] has been
     /// asked about. Dropping this stops it, until it has begun to change things.
     pub async fn sign_in(self: &Arc<Self>, login: Login, anyway: bool) -> Result<(), NotIn> {
+        self.sign_in_told(login, Told { exposed: anyway, lists: true }).await
+    }
+
+    /// The login form's [`sign_in`](Self::sign_in), which also says when it'd put playlists on the server.
+    pub async fn sign_in_told(self: &Arc<Self>, login: Login, told: Told) -> Result<(), NotIn> {
         let turn = self.turn();
         let url = accounts::normalise_url(&login.url);
         let mut login = Login { url: url.clone(), username: login.username.trim().to_owned(), ..login };
         let me = self.clone();
         let tried = self.work.spawn(async move {
             // Before anything that carries the login.
-            if !anyway && http::exposed(&login.url).await {
+            if !told.exposed && http::exposed(&login.url).await {
                 return Err(NotIn::Exposed);
             }
             let trying = Who::trying(login.clone());
             let client = me.seat.clients.of(&trying);
             let found = me.try_out(&client, &mut login).await;
+            let news = !told.lists && found.as_ref().is_ok_and(|pool| !me.is_limited_here(pool, &login));
+            let news = news && has_no_lists(&client, &login.username).await;
             me.seat.clients.forget(&trying);
-            Ok((login, found?))
+            let pool = found?;
+            if news { Err(NotIn::Lists) } else { Ok((login, pool)) }
         });
         let (login, pool) = tried.await?;
         let me = self.clone();
@@ -669,6 +690,11 @@ impl Accounts {
             }
             Err(e) => Err(failed(e, false)),
         }
+    }
+
+    /// A kid's or the guest's: whoever added them was told.
+    fn is_limited_here(&self, pool: &str, login: &Login) -> bool {
+        login.is_limited() || self.account(&AccountId::new(pool, &login.username)).is_some_and(|a| a.is_limited())
     }
 
     /// The pool of the server `client` talks to. The same one by another address has to be told, or its files would be
@@ -904,6 +930,14 @@ impl Kept {
             Kept::Left => NotIn::Left,
             Kept::Not(error) => NotIn::Failed { url, error, api_key: false },
         }
+    }
+}
+
+/// None of Seiðr's own playlists are `user`'s yet. Also if the server can't say.
+async fn has_no_lists(client: &Client, user: &str) -> bool {
+    match client.strict.playlists().await {
+        Ok(all) => !all.into_inner().iter().any(|p| names::is_hidden(&p.name) && p.owned_by(user)),
+        Err(_) => true,
     }
 }
 

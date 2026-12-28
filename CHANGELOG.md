@@ -6,6 +6,8 @@ released.
 
 ## 0.1.3
 
+- Logging in for the first time tells you about the few playlists Seiðr keeps on your server, before it makes any. Other
+  apps show them.
 - Seiðr has no analytics, so if you'd like me to know you use it, there's now a Say hello link in About Seiðr, under
   Details. It opens a discussion on GitHub.
 

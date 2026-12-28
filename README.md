@@ -138,7 +138,7 @@ device you only play on keeps it in memory, until you disconnect.
 
 Subsonic servers have nowhere for an app to keep things, so Seiðr uses playlists: mostly empty ones, with a short note in
 the description. The Android and Linux apps share them. Seiðr hides them, but **other apps
-and Navidrome's own web player show them**. A public one can be read by everyone on your server, and an admin can read
+and Navidrome's own web player show them**, so it tells you before the first login on an account makes any. A public one can be read by everyone on your server, and an admin can read
 private ones too.
 
 Deleting one is safe: Seiðr makes it again when it next needs it. Some things go with it, though. The kids' lists hold what

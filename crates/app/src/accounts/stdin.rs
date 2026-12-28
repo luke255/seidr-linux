@@ -53,6 +53,7 @@ async fn go(asked: Asked) -> Result<(), String> {
     engine.accounts.sign_in(login, false).await.map_err(|e| match e {
         NotIn::Failed { error, .. } => error.to_string(),
         NotIn::Exposed => "plain http over the internet".into(),
+        NotIn::Lists => "not told of the playlists".into(),
         NotIn::Left => "something else was chosen".into(),
     })
 }

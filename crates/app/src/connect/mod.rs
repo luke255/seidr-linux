@@ -63,7 +63,7 @@ pub fn words(say: &Say) -> String {
         Say::OwnNoAnswer { device } => tr!(own_no_answer, device = named(device)),
         Say::Share(what, user) => together::words(what, user),
         // It goes on without asking, and what was chosen here instead is said as that.
-        Say::NotIn(NotIn::Exposed | NotIn::Left) => String::new(),
+        Say::NotIn(NotIn::Exposed | NotIn::Lists | NotIn::Left) => String::new(),
     }
 }
 

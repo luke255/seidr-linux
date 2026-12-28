@@ -3018,6 +3018,17 @@ msgctxt "login_go_back"
 msgid "Go back"
 msgstr "Volver"
 
+#. Before the first login of an account that hasn't used Seiðr. “Seidr:” is how the playlists' names begin: never translate or respell it
+#: android/strings_settings.xml
+msgctxt "login_lists_title"
+msgid "Playlists on your server"
+msgstr "Playlists en tu servidor"
+
+#: android/strings_settings.xml
+msgctxt "login_lists_message"
+msgid "Seiðr keeps a few playlists on your server, with names starting “Seidr:”, so your devices can share your settings, your queue and what you're playing. Seiðr hides them, but other apps will show them. Other people on your server can see some of them, such as what you're playing."
+msgstr "Seiðr guarda algunas playlists en tu servidor, con nombres que empiezan por «Seidr:», para que tus dispositivos compartan tus ajustes, tu cola y lo que estás escuchando. Seiðr las oculta, pero otras aplicaciones las mostrarán. Otras personas de tu servidor pueden ver algunas, como la de lo que estás escuchando."
+
 #: android/strings_settings.xml
 msgctxt "login_heading"
 msgid "Connect to your Navidrome server"

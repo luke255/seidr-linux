@@ -382,6 +382,31 @@ async fn a_login_thats_no_good_changes_nothing() {
     assert_eq!((names(&e.accounts.watch()), e.client().err()), (vec![], Some(Error::NotSignedIn)));
 }
 
+/// Android's `HiddenListsTest`, and that nothing's kept until they go on.
+#[tokio::test]
+async fn somebody_new_is_told_of_the_playlists_first() {
+    let others = r#"{"id":"1","name":"Mornings","owner":"ann"},{"id":"2","name":"Seidr: Listening","owner":"bob"}"#;
+    let (rig, s) = (Rig::new(), server(others).await);
+    let e = rig.start();
+    let login = |name: &str| Login::new(s.url(), name, "right");
+    let told = Told { lists: true, ..Told::default() };
+    assert_eq!(e.accounts.sign_in_told(login("ann"), Told::default()).await, Err(NotIn::Lists));
+    assert!(names(&e.accounts.watch()).is_empty() && !rig.has("ann"));
+    assert_eq!(s.count("createPlaylist"), 0);
+    // Not somebody with one of their own there, however it's typed.
+    assert_eq!(e.accounts.sign_in_told(login("Bob"), Told::default()).await, Ok(()));
+    assert_eq!(e.accounts.sign_in_told(login("ann"), told).await, Ok(()));
+    // Nor a kid here: whoever added them was told.
+    add_limited(&e, &s.url(), "kit", false);
+    assert_eq!(e.accounts.sign_in_told(login("kit"), Told::default()).await, Ok(()));
+    // The server can't say.
+    s.answer(|a| if a.what() == "getPlaylists" { Answer::status(500) } else { answer(a, "") });
+    assert_eq!(e.accounts.sign_in_told(login("cat"), Told::default()).await, Err(NotIn::Lists));
+    // A wrong password is only that.
+    let wrong = e.accounts.sign_in_told(Login::new(s.url(), "dan", "wrong"), Told::default()).await;
+    assert!(matches!(wrong, Err(NotIn::Failed { .. })), "{wrong:?}");
+}
+
 // ACC-070 to ACC-074, SET-072
 #[tokio::test]
 async fn a_locked_keyring_signs_nobody_out() {

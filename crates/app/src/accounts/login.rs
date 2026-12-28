@@ -12,7 +12,7 @@ use gtk::glib;
 use seidr_core::server::{Error, Login, Tls, Why};
 use seidr_engine::{
     Engine,
-    accounts::{Accounts, Form, NotIn},
+    accounts::{Accounts, Form, NotIn, Told},
 };
 use seidr_i18n::tr;
 
@@ -86,20 +86,20 @@ impl LogIn {
         }
     }
 
-    /// `anyway`: they've been told that anybody could read it.
-    fn go(self: &Rc<Self>, anyway: bool) {
+    fn go(self: &Rc<Self>, told: Told) {
         let Some(accounts) = self.accounts.upgrade().filter(|_| self.is_ready()) else { return };
         self.say("");
         let login = Login::new(self.url.text(), self.name.text(), self.password.text());
         let me = Rc::downgrade(self);
         let trying = glib::spawn_future_local(async move {
-            let done = accounts.sign_in(login, anyway).await;
+            let done = accounts.sign_in_told(login, told).await;
             let Some(me) = me.upgrade() else { return };
             me.trying.take();
             me.look();
             match done {
                 Ok(()) | Err(NotIn::Left) => {}
-                Err(NotIn::Exposed) => me.ask_anyway(),
+                Err(NotIn::Exposed) => me.ask_anyway(told),
+                Err(NotIn::Lists) => me.tell_of_lists(told),
                 Err(NotIn::Failed { url, error, api_key }) => {
                     me.say(&why_not(&url, &error, api_key));
                     if error.login_refused() {
@@ -112,7 +112,7 @@ impl LogIn {
         self.look();
     }
 
-    fn ask_anyway(self: &Rc<Self>) {
+    fn ask_anyway(self: &Rc<Self>, told: Told) {
         let dialog = adw::AlertDialog::builder()
             .heading(tr!(login_unencrypted_title))
             .body(tr!(login_unencrypted_message))
@@ -124,7 +124,26 @@ impl LogIn {
         let me = Rc::downgrade(self);
         dialog.connect_response(Some("anyway"), move |_, _| {
             if let Some(me) = me.upgrade() {
-                me.go(true);
+                me.go(Told { exposed: true, ..told });
+            }
+        });
+        dialog.present(self.window.upgrade().as_ref());
+    }
+
+    /// Nobody on this account has used Seiðr yet: what it keeps on the server, before it does.
+    fn tell_of_lists(self: &Rc<Self>, told: Told) {
+        let dialog = adw::AlertDialog::builder()
+            .heading(tr!(login_lists_title))
+            .body(tr!(login_lists_message))
+            .default_response("go")
+            .close_response("cancel")
+            .build();
+        dialog.add_responses(&[("cancel", tr!(login_cancel)), ("go", tr!(vis_continue))]);
+        dialog.set_response_appearance("go", adw::ResponseAppearance::Suggested);
+        let me = Rc::downgrade(self);
+        dialog.connect_response(Some("go"), move |_, _| {
+            if let Some(me) = me.upgrade() {
+                me.go(Told { lists: true, ..told });
             }
         });
         dialog.present(self.window.upgrade().as_ref());
@@ -294,12 +313,12 @@ pub fn page(window: &Window, engine: &Engine, form: &Form) -> Start {
     button.connect_clicked(glib::clone!(
         #[strong]
         log_in,
-        move |_| log_in.go(false)
+        move |_| log_in.go(Told::default())
     ));
     let me = Rc::downgrade(&log_in);
     password.connect_entry_activated(move |_| {
         if let Some(me) = me.upgrade() {
-            me.go(false);
+            me.go(Told::default());
         }
     });
 

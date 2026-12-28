@@ -45,3 +45,5 @@ log_names_stay	use	Linux had it first, in linux.pot
 share_in_car	skip	No car on Linux
 settings_say_hello	use	Came to both after the parity lists were made
 settings_say_hello_hint	skip	The link in About has no room for a hint
+login_lists_title	use	Came to both after the parity lists were made
+login_lists_message	use	Came to both after the parity lists were made
