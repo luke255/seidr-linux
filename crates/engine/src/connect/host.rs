@@ -246,7 +246,7 @@ impl Connect {
                 if !is_address(&normalise_url(&login.url)) {
                     return Err(Trouble::NoSense);
                 }
-                caller.within(self.p.pace.of(ASK + SIGN_IN_CHECK));
+                caller.within(self.p.pace.limit(ASK + SIGN_IN_CHECK));
                 let error = self.be_signed_in(&hello.name, hello.version, login).await;
                 mouth.say(&Message::SignedIn { error }).await
             }
@@ -307,7 +307,7 @@ impl Connect {
         let wait = if version >= SIGN_IN_PROMPT { ASK } else { OLD_ASK };
         let allowed = {
             let _up = Up::new(&self.request, request);
-            tokio::time::timeout(self.p.pace.of(wait), answered).await
+            tokio::time::timeout(self.p.pace.limit(wait), answered).await
         };
         match allowed {
             Err(_) => return Some(self.words(&Say::NobodyAnswered { device })),

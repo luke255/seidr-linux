@@ -146,9 +146,10 @@ async fn a_line_that_went_is_found_again_and_a_goodbye_gets_there() {
     // Not while in a queue.
     until("no more looking", || !b.air.looks()).await;
     drop(looks);
-    let tag = rooms(&lists).first().and_then(|r| r.tag.clone());
-    let advert = a.air.adverts().first().map(|ad| ad.data[2..].iter().map(|b| format!("{b:02x}")).collect());
-    assert!(tag.is_some() && tag == advert, "{tag:?} {advert:?}");
+    let tagged = || rooms(&lists).first().and_then(|r| r.tag.clone());
+    until("written down", || tagged().is_some()).await;
+    let advert = || a.air.adverts().first().map(|ad| ad.data[2..].iter().map(|b| format!("{b:02x}")).collect());
+    until("found by that", || advert().is_some_and(|told: String| tagged() == Some(told))).await;
     a.sharing.cut();
     b.sharing.cut();
     until("another", || a.sharing.lines() == 1 && b.sharing.lines() == 1).await;
@@ -180,7 +181,7 @@ async fn turned_away_given_up_or_hung_up_on() {
     a.sharing.answer(&session, false);
     // It still says so from before, so this is the one that shows.
     until("told no", || b.sharing.asking().borrow().is_none()).await;
-    assert_eq!(said(&b), r#"Share(Declined, "ann")"#);
+    until("told", || said(&b) == r#"Share(Declined, "ann")"#).await;
     until("forgotten", || a.sharing.lines() == 0 && a.sharing.members().borrow().is_empty()).await;
 
     asks(&b);
@@ -196,7 +197,7 @@ async fn turned_away_given_up_or_hung_up_on() {
     until("not to be found", || a.air.adverts().is_empty()).await;
     until("gone", || found(&b).is_empty()).await;
     b.sharing.ask(whose(&a, "ann"));
-    assert_eq!(said(&b), r#"Share(CantReach, "ann")"#);
+    until("told", || said(&b) == r#"Share(CantReach, "ann")"#).await;
 }
 
 // SHR-147, SHR-149, SHR-151
@@ -220,7 +221,10 @@ async fn only_somebody_else_on_the_same_server_is_told_whose_it_is() {
     // The name of a visit can be read on the server. It's no way in without its key.
     let_in(&a, &b).await;
     until("a line", || a.sharing.lines() == 1 && b.sharing.lines() == 1).await;
-    let session = rooms(&lists)[0].members[0].session.clone();
+    let visit = || rooms(&lists).first().and_then(|r| r.members.first().map(|m| m.session.clone()));
+    // The line's there before the server hears of him.
+    until("written down", || visit().is_some()).await;
+    let session = visit().expect("one");
     let dan = near(dir.path(), 5, "e", &server.url(), "dan").await;
     known(&lists, &[&a, &dan]).await;
     dan.sharing.let_near(true);
@@ -269,6 +273,18 @@ async fn nothings_advertised_before_somebody_says_so() {
     until("hers has gone", || a.air.adverts().is_empty()).await;
 }
 
+/// Once it's stopped for good, how often it had been asked: it also stops for a moment each time it starts afresh.
+async fn stops_looking(d: &Near) -> usize {
+    loop {
+        until("no more looking", || !d.air.looks()).await;
+        let asked = d.air.asked();
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        if asked == d.air.asked() && !d.air.looks() {
+            return asked;
+        }
+    }
+}
+
 // SHR-159, SHR-146, SHR-147
 #[tokio::test(flavor = "multi_thread")]
 async fn nobodys_looked_for_or_called_before_somebody_says_so() {
@@ -292,8 +308,7 @@ async fn nobodys_looked_for_or_called_before_somebody_says_so() {
     until("found", || found(&b) == ["ann"]).await;
     b.sharing.let_near(false);
     assert!(found(&b).is_empty());
-    until("no more looking", || !b.air.looks()).await;
-    let before = b.air.asked();
+    let before = stops_looking(&b).await;
     quiet().await;
     assert_eq!((b.air.asked(), found(&b)), (before, vec![]));
 
@@ -303,8 +318,7 @@ async fn nobodys_looked_for_or_called_before_somebody_says_so() {
     let_in(&a, &b).await;
     until("a line", || a.sharing.lines() == 1 && b.sharing.lines() == 1).await;
     b.sharing.let_near(false);
-    until("no more looking", || !b.air.looks()).await;
-    let before = b.air.asked();
+    let before = stops_looking(&b).await;
     a.sharing.cut();
     b.sharing.cut();
     tokio::time::sleep(Duration::from_millis(1500)).await;

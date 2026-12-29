@@ -99,6 +99,15 @@ async fn one_that_refuses_is_asked_less_and_less() {
             tokio::time::sleep(Duration::from_millis(20)).await;
         }
     };
+    let comes_to = async |what: &str, is: &dyn Fn() -> bool| {
+        for _ in 0..500 {
+            if is() {
+                return;
+            }
+            wants(20).await;
+        }
+        panic!("never happened: {what}");
+    };
     a.refuse(true);
     let looking = it.look(true);
     // Every 150 ms would be 13 times each, and doubling is 4.
@@ -118,14 +127,12 @@ async fn one_that_refuses_is_asked_less_and_less() {
     until("off", || !it.is_on()).await;
     a.turn(true).await;
     until("on", || it.is_on()).await;
-    wants(100).await;
-    assert!(a.looks() && !a.adverts().is_empty());
+    comes_to("both again", &|| a.looks() && !a.adverts().is_empty()).await;
     a.refuse(true);
     until("won't look again", || !a.looks()).await;
     wants(1500).await;
     a.restarts().await;
-    wants(300).await;
-    assert!(a.looks() && !a.adverts().is_empty());
+    comes_to("both, started again", &|| a.looks() && !a.adverts().is_empty()).await;
 }
 
 /// It's logged once, however often it's refused.

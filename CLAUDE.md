@@ -27,6 +27,8 @@ Seiðr for Linux: a native GNOME player for Navidrome, sibling of the Android ap
 ## Commands
 
 - `tools/sdk.sh cargo …` for anything in the SDK. `scripts/check.sh` before every commit.
+- `scripts/squeeze.sh [ROUNDS] [FILTER…]` runs the engine's tests as a slow computer would (about a minute a round), and before every push
+  with `git config core.hooksPath scripts/hooks`. **A test that fails now and then is a fault to find, never one to run again**: `docs/TESTING.md`.
 - Changed a dependency? `build-aux/cargo-sources.py`, or the offline Flatpak build fails, and `build-aux/licences.py`, for the licences page.
 - `flatpak-builder --user --install --force-clean build/devel build-aux/eu.bradshaw.Seidr.Devel.yml`. A new Flatpak
   permission goes in both manifests, with its reason.

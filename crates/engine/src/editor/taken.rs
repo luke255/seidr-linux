@@ -219,7 +219,7 @@ impl Takes {
             let had = if matter { self.ask(client, playlist).await } else { None };
             Before { had, late: None, _alone: Some(gate.clone().write_owned().await) }
         };
-        match tokio::time::timeout(self.pace.of(RULES_WAIT), quiet).await {
+        match tokio::time::timeout(self.pace.limit(RULES_WAIT), quiet).await {
             Ok(before) => before,
             Err(_) => {
                 log::info!("new rules don't wait any longer for what the old ones make");
@@ -312,7 +312,7 @@ impl Takes {
     pub(super) async fn settled(&self, client: &Client) {
         let (owner, mut moved) = (owner(client), self.moved.subscribe());
         let quiet = moved.wait_for(|_| lock(&self.theirs).get(&owner).is_none_or(|t| t.busy == 0 && !t.looking));
-        if tokio::time::timeout(self.pace.of(PATIENCE), quiet).await.is_err() {
+        if tokio::time::timeout(self.pace.limit(PATIENCE), quiet).await.is_err() {
             log::info!("a sync goes on without knowing what the last edits took out");
         }
     }

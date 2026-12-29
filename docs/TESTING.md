@@ -183,3 +183,18 @@ being offline usually need both.
 - `tests/drive/sample/prove.py` checks the tools themselves (about half a minute). Run it if something here seems wrong.
 - `drive.py list` and `nd.py list` should show nothing of yours when you finish. A session nobody's used for 2 hours ends by
   itself; a server doesn't.
+
+## Tests that pass on any computer
+
+The engine's tests use real timers and sockets. GitHub's computers are several times slower than a laptop, so a test that counts on
+being quick passes here and fails there, now and then. `scripts/squeeze.sh` finds those: `scripts/squeeze.sh 5 near_tests` runs some
+of them five times over. After changing a wait, or a test that has one, do that.
+
+- **Wait for the thing itself**, with `until("what", || …)`, and never for a time and then look. Something having happened doesn't
+  mean the next thing has: the line's up before the server has heard, and the queue's back before the message shows. Wait for each.
+- A sleep is only for seeing that something does *not* happen.
+- **`Pace::limit` or `Pace::of`?** Tests run the engine's waits 50 times as fast. How long until it looks again, or gathers what
+  comes together, is `of`. How long before it gives up on somebody, or on work, is `limit`, which leaves at least 5 s: with `of`, a
+  slow computer gives up on what was on its way. A test of giving up makes the other side slower than that.
+- No limit on how long something took unless that's what it's about, and then the quickest of a few.
+- Never have a failure tried again until it passes. It may be the app that's wrong.

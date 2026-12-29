@@ -785,7 +785,7 @@ impl Sharing {
                     return;
                 }
             };
-            let wait = me.p.pace.of(JUST_MADE);
+            let wait = me.p.pace.limit(JUST_MADE);
             let me = Arc::downgrade(&me);
             tokio::time::sleep(wait).await;
             if me.upgrade().is_none_or(|me| me.who().as_ref() != Some(client.who())) {
@@ -1484,7 +1484,7 @@ impl Sharing {
             sharing.upgrade()?.changed();
             n
         };
-        let remote = Arc::new(Remote::new(Box::new(ask), self.p.pace.of(ACK), true));
+        let remote = Arc::new(Remote::new(Box::new(ask), self.p.pace.limit(ACK), true));
         let session = a.ask.session.clone();
         // From here on this device's own queue isn't what the others are told of.
         self.in_anothers.store(true, Ordering::SeqCst);
@@ -1890,7 +1890,7 @@ impl Sharing {
         if busy && self.is_beat_due(i) {
             self.changed();
         }
-        let missing = |at: &Instant| at.elapsed() > self.p.pace.of(GONE);
+        let missing = |at: &Instant| at.elapsed() > self.p.pace.limit(GONE);
         let gone: Vec<String> = i.missing.iter().filter(|(_, at)| missing(at)).map(|(s, _)| s.clone()).collect();
         let quiet = self.gone_quiet(i, self.p.pace.of(Duration::from_millis(MEMBER_QUIET_MS.unsigned_abs())));
         for session in gone.into_iter().chain(quiet) {
@@ -1901,12 +1901,12 @@ impl Sharing {
         {
             self.changed();
         }
-        if i.asking.as_ref().is_some_and(|a| a.since.elapsed() > self.p.pace.of(ASKING))
+        if i.asking.as_ref().is_some_and(|a| a.since.elapsed() > self.p.pace.limit(ASKING))
             && let Some(someone) = self.stop(i)
         {
             self.was_refused(&someone, Share::NoAnswer);
         }
-        if i.guest.as_ref().is_some_and(|g| g.heard.elapsed() > self.p.pace.of(QUIET)) {
+        if i.guest.as_ref().is_some_and(|g| g.heard.elapsed() > self.p.pace.limit(QUIET)) {
             let user = i.guest.as_ref().map(|g| g.user.clone()).unwrap_or_default();
             self.leave_now(i);
             self.say(Share::Lost, &user);

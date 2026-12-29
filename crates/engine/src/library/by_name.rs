@@ -38,7 +38,7 @@ impl Library {
     pub async fn by_name(&self, words: &str, stock: &[(Stock, &str)], played: &LastPlayed) -> Option<ToPlay> {
         // Just started, the last-seen ones take a moment.
         let mut all = self.playlists();
-        let there = tokio::time::timeout(self.p.pace.of(WAIT), all.wait_for(Option::is_some)).await;
+        let there = tokio::time::timeout(self.p.pace.limit(WAIT), all.wait_for(Option::is_some)).await;
         let playlists = there.ok().and_then(Result::ok).and_then(|p| p.clone()).unwrap_or_default();
         let folders = self.folders().borrow().clone();
         let wrapped = self.wrapped().borrow().clone();
@@ -57,7 +57,7 @@ impl Library {
             Found::Album(id) => self.album_songs(&id).await,
             Found::Songs(songs) => Some(ToPlay::in_order(songs, words.trim().to_owned())),
             Found::Artist(name) => {
-                let songs = tokio::time::timeout(self.p.pace.of(WAIT), self.top_songs(&name)).await.ok()?;
+                let songs = tokio::time::timeout(self.p.pace.limit(WAIT), self.top_songs(&name)).await.ok()?;
                 Some(ToPlay::in_order(songs, name)).filter(|p| !p.songs.is_empty())
             }
         }
@@ -125,7 +125,7 @@ impl Library {
 
     /// What the server says, if it's quick about it.
     async fn soon<T>(&self, ask: impl Future<Output = Result<T, Error>>) -> Option<T> {
-        tokio::time::timeout(self.p.pace.of(WAIT), ask).await.ok()?.ok()
+        tokio::time::timeout(self.p.pace.limit(WAIT), ask).await.ok()?.ok()
     }
 
     fn last_seen<T>(&self, call: Call, pick: fn(Reply) -> Option<T>) -> Option<T> {

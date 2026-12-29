@@ -53,6 +53,14 @@ impl Rig {
     fn has(&self, s: &str) -> bool {
         self.everything().windows(s.len()).any(|w| w == s.as_bytes())
     }
+
+    /// The same for one that stands by itself: four digits are sure to be in a time or a key somewhere, now and then.
+    fn has_alone(&self, s: &str) -> bool {
+        let all = self.everything();
+        let ends = |b: Option<&u8>| b.is_none_or(|b| !b.is_ascii_alphanumeric());
+        let alone = |at: usize| ends(at.checked_sub(1).and_then(|b| all.get(b))) && ends(all.get(at + s.len()));
+        all.windows(s.len()).enumerate().any(|(at, w)| w == s.as_bytes() && alone(at))
+    }
 }
 
 /// Spells names with a capital. `lists` is its listing.
@@ -720,7 +728,7 @@ async fn a_code_opens_its_account_and_wrong_ones_earn_a_wait() {
     assert_eq!(e.accounts.try_code(&ann, "2580".into()).await, Tried::Wait, "even the right one");
     assert_eq!(e.accounts.try_password(&ann, Secret::new("right")).await, Tried::Wait);
     quit(e).await;
-    assert!(!rig.has("2580") && !rig.has("lock:"), "nothing of the code in the clear");
+    assert!(!rig.has_alone("2580") && !rig.has("lock:"), "nothing of the code in the clear");
 
     // It outlasts a restart, and goes on from there.
     let e = rig.start();

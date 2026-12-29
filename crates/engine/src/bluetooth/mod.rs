@@ -433,7 +433,7 @@ impl Bluetooth {
                 }
             }
         };
-        tokio::time::timeout(self.pace.of(FIND), find).await.ok()?
+        tokio::time::timeout(self.pace.limit(FIND), find).await.ok()?
     }
 
     pub async fn dial(&self, spot: &Spot) -> io::Result<Line> {

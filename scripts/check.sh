@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Everything quick that must pass before a push; scripts/hooks/pre-push and CI both run it.
+# Everything quick that must pass before a push; scripts/hooks/pre-push and CI both run it. The hook runs scripts/squeeze.sh too.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # In the GNOME SDK, so a laptop and CI use the same compiler and validators.
@@ -31,7 +31,7 @@ step "formatting" cargo fmt --all --check
 step "lints" cargo clippy --quiet --locked --workspace --all-targets -- -D warnings
 # The engine's tests wait for real timers and sockets: one for each core, and a few are late every time.
 export RUST_TEST_THREADS=${RUST_TEST_THREADS:-6}
-step "tests" cargo test --quiet --locked --workspace
+step "tests" cargo test --quiet --locked --workspace --no-fail-fast
 step "core and engine without GTK" scripts/check-deps.sh
 step "Flatpak sources match Cargo.lock" build-aux/cargo-sources.py --check
 step "Flatpak manifests match" manifests

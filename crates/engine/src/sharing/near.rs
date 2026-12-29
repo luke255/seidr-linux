@@ -336,7 +336,7 @@ impl Sharing {
 
     fn show_near(&self) {
         let mut i = lock(&self.inside);
-        let lost = self.p.pace.of(LOST);
+        let lost = self.p.pace.limit(LOST);
         // Nobody's heard while somebody's being connected to.
         if i.near.dials == 0 {
             i.near.spots.retain(|_, f| f.at.elapsed() <= lost);

@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::cast::pretend::{Pretend, get};
+use seidr_core::share::notes::OwnNote;
 
 /// `d`'s music on a speaker, whose songs go by `speed` times as fast.
 async fn casts(d: &Device, speed: f64) -> Pretend {
@@ -32,7 +33,17 @@ fn tells_nothing(lists: &Lists, p: &Pretend) {
     let link = p.held()[0].url().to_owned();
     let token = link.split('/').nth(3).expect("a link").to_owned();
     assert_eq!(token.len(), 32);
-    assert!(lock(lists).values().all(|l| !l.comment.contains(&token) && !l.comment.contains("http")));
+    let mut queues = 0;
+    for l in lock(lists).values() {
+        // A queue's is packed, so it's what comes out of it that's looked at.
+        let shared = ShareNote::from_comment(&l.comment).map(|n| format!("{n:?}"));
+        let packed = shared.or_else(|| OwnNote::from_comment(&l.comment).map(|n| format!("{n:?}")));
+        queues += usize::from(packed.is_some());
+        assert!(packed.is_some() || l.name != names::QUEUE || l.comment.is_empty(), "can't be read: {}", l.comment);
+        let says = packed.unwrap_or_else(|| l.comment.clone());
+        assert!(!says.contains(&token) && !says.contains("http"), "{} of {}: {says}", l.name, l.owner);
+    }
+    assert!(queues > 0);
 }
 
 // CON-143, SHR-020

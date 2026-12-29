@@ -469,8 +469,10 @@ async fn nobody_goes_by_another_ones_rules() {
     lock(&r.world).broken = vec![];
     e.kids.refresh().await.expect("fetched");
     assert_eq!(plays(&e), "xyz");
+    // As last seen, with nobody to ask. Till that's read, nothing plays.
+    lock(&r.world).broken = vec!["getPlaylists"];
     choose(&e, "kit").await;
-    assert_eq!(plays(&e), "abc", "as last seen, at once");
+    until("kit's", || plays(&e) == "abc").await;
 }
 
 // WRP-012, WRP-106, WRP-108, VIS-085: a story, a card and the visualiser name what these rules let them.

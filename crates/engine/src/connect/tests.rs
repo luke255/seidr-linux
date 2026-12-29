@@ -552,7 +552,7 @@ async fn signing_a_device_in() {
     let (done, (), ()) = tokio::join!(a.connect.sign_in(peer.clone(), None), checked(true), asked(Some(false)));
     assert_eq!(done, SignedIn::Failed(r#"NotAllowed { device: "b" }"#.into()));
     assert!(b.accounts.watch().borrow().accounts.is_empty());
-    // Nobody's there: 90 s, here 1.8.
+    // Nobody's there: 90 s, here under 7.
     let (done, (), ()) = tokio::join!(a.connect.sign_in(peer.clone(), None), checked(true), asked(None));
     assert_eq!(done, SignedIn::Failed(r#"NobodyAnswered { device: "b" }"#.into()));
     let (done, (), ()) = tokio::join!(a.connect.sign_in(peer.clone(), None), checked(true), asked(Some(true)));

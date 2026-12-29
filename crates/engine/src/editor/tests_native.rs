@@ -15,6 +15,7 @@ use super::*;
 use crate::Engine;
 use crate::bus::LOVED;
 use crate::engine::{Dirs, Setup};
+use crate::http::Limits;
 use crate::server::tests::quick;
 use crate::sync_store::Account;
 use crate::testing::{Answer, Asked, FakeKeys, Server, until};
@@ -292,7 +293,11 @@ impl Rig {
 
     async fn signed_in(&self) -> Engine {
         let dirs = Dirs { data: self.dir.path().join("data"), cache: self.dir.path().join("cache") };
-        let setup = Setup { limits: quick(), pace: Pace(50), ..Setup::new(dirs, "test", FakeKeys::open()) };
+        let setup = Setup {
+            limits: Limits { truth: Duration::from_secs(20), ..quick() },
+            pace: Pace(50),
+            ..Setup::new(dirs, "test", FakeKeys::open())
+        };
         let e = Engine::start(setup).expect("starts");
         e.accounts.sign_in(Login::new(self.server.url(), "luke", "right"), false).await.expect("in");
         until("listed", || e.library.playlists().borrow().is_some() && e.library.pictures().borrow().native).await;
@@ -553,6 +558,7 @@ async fn what_a_change_here_takes_out_of_a_folder_is_noted_and_nothing_else() {
     rig.world().works_out = true;
     let e = rig.signed_in().await;
     until("folders", || !e.library.folders().borrow().is_empty()).await;
+    let _still = e.downloads.hold().await;
     let account = Account::new(e.db.clone(), &who(&e).id().expect("one").id(), who(&e).id().expect("one").pool());
     for id in ["d", "90"] {
         account.switch_on(&seidr_core::sync::Source::new(SourceType::Playlist, id, id)).expect("on");
@@ -706,7 +712,14 @@ fn is_write(a: &Asked, id: &str) -> bool {
 
 /// Each write of `id` since then came straight after a read of it. How many there were.
 fn straight(rig: &Rig, since: usize, id: &str) -> usize {
-    let asked = rig.server.asked().split_off(since);
+    let mut asked = rig.server.asked().split_off(since);
+    // Settings sync has lists of its own, and its own time for them. Whoever wants the listing isn't asking for songs.
+    let own: Vec<String> =
+        rig.world().lists.iter().filter(|(_, l)| l.name.starts_with("Seidr: ")).map(|(id, _)| id.clone()).collect();
+    asked.retain(|a| {
+        let makes = a.what() == "createPlaylist" && a.field("name").is_some_and(|n| n.starts_with("Seidr: "));
+        !makes && a.what() != "getPlaylists" && !own.iter().any(|id| is_read(a, id) || is_write(a, id))
+    });
     let told = || asked.iter().map(|a| format!("{} {} {:?}", a.method, a.path, a.field("id"))).collect::<Vec<_>>();
     let writes: Vec<usize> = (0..asked.len()).filter(|n| is_write(&asked[*n], id)).collect();
     for w in &writes {
@@ -801,14 +814,14 @@ async fn pass(e: &Engine) {
     let last = s.borrow_and_update().last;
     e.downloads.sync_now();
     let done = s.wait_for(|s| !s.running && s.last != last);
-    tokio::time::timeout(Duration::from_secs(10), done).await.expect("a pass").expect("going");
+    tokio::time::timeout(Duration::from_secs(30), done).await.expect("a pass").expect("going");
 }
 
 #[tokio::test]
 async fn a_sync_waits_for_whats_being_worked_out() {
     let (rig, e) = sixty().await;
     // What's asked for that is slow to come, and the rest isn't.
-    rig.world().slow = Some(("pop".into(), Duration::from_millis(120)));
+    rig.world().slow = Some(("pop".into(), Duration::from_secs(2)));
     e.editor.delete("alt").await.expect("deleted");
     assert_eq!(noted_now(&e, "d"), "");
     let mut asked = false;
@@ -823,7 +836,8 @@ async fn a_sync_waits_for_whats_being_worked_out() {
 #[tokio::test]
 async fn one_that_cant_wait_any_longer_asks() {
     let (rig, e) = sixty().await;
-    rig.world().slow = Some(("pop".into(), Duration::from_secs(3)));
+    // Longer than a pass waits for it.
+    rig.world().slow = Some(("pop".into(), Duration::from_secs(7)));
     e.editor.delete("alt").await.expect("deleted");
     pass(&e).await;
     until("the question", || e.downloads.shown().held.is_some()).await;
@@ -836,6 +850,7 @@ async fn a_song_lost_elsewhere_meanwhile_isnt_noted() {
     let (rig, e) = followed("abc", "bcx").await;
     until("they've been seen", || e.library.playlist_songs().borrow().contains_key("pop")).await;
     quiet(&rig, &e).await;
+    let _still = e.downloads.hold().await;
     let busy = e.editor.takes.busy(&e.editor.client().expect("signed in"));
     e.editor.delete("alt").await.expect("deleted");
     rig.world().lists.get_mut("pop").expect("there").songs = "cx".into();
@@ -923,26 +938,25 @@ async fn new_rules_wait_for_what_was_given_up_on_too() {
 
 #[tokio::test]
 async fn new_rules_dont_wait_for_ever_and_then_its_looked_at_again() {
-    let (rig, e) = loved_ones(400).await;
+    let (rig, e) = loved_ones(7000).await;
     let _still = e.downloads.hold().await;
     let mut edits = e.bus.edits();
     let began = Instant::now();
     let saved = e.editor.save_rules("s", object(LOVED_ONES), object(HATED_ONES), None).await;
     rig.world().slow = None;
     assert!(matches!(saved, Ok(Saved::Done(_))), "{saved:?}");
-    assert!(began.elapsed() < Duration::from_millis(350), "{:?}", began.elapsed());
+    assert!(began.elapsed() < Duration::from_millis(6500), "{:?}", began.elapsed());
     // The server has the old ones' for the new ones, so nothing's to be made of that.
     assert_eq!((songs_of(&e, "s").await.as_str(), noted(&e, "s").await.as_str()), ("xy", ""));
     // Everything here looks again once the server's through and would work them out afresh.
     let again = async {
         while edits.next().await.is_some() {
-            if began.elapsed() > Duration::from_millis(500) {
+            if began.elapsed() > Duration::from_secs(7) && songs_of(&e, "s").await == "wz" {
                 return;
             }
         }
     };
-    tokio::time::timeout(Duration::from_secs(10), again).await.expect("told");
-    assert_eq!(songs_of(&e, "s").await, "wz");
+    tokio::time::timeout(Duration::from_secs(30), again).await.expect("told");
 }
 
 /// Every kind of edit there is, in any order.

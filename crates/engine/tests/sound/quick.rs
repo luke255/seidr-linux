@@ -95,7 +95,11 @@ fn songs_of_every_kind_join_without_a_gap() {
         {
             let frame = (at * f64::from(rate)).round() as usize;
             let (off, left) = analyse::shift(&t.data, rate, frame, 2000, frame as f64 / f64::from(rate), 1500);
-            assert!(off == 0 && left < 0.05, "{kind}, {near} a join: {off} frames out, {left:.4} left over ({first})");
+            assert!(
+                off == 0 && left < 0.05,
+                "{kind}, {near} a join: {off} frames out, {left:.4} left over ({first}) {:?}",
+                d.told()
+            );
         }
         let whole = (5.5 * f64::from(rate)) as i64;
         let heard = t.data.iter().rposition(|v| v.abs() > 1e-4).expect("sound") as i64 / 2;
@@ -274,6 +278,7 @@ fn next_while_paused_plays_and_previous_stays_paused() {
     // At the end, nothing to go to.
     d.sound.next();
     d.sound.pause(FADE);
+    d.until("paused", || !d.sound.now().borrow().playing);
     std::thread::sleep(Duration::from_millis(50));
     assert_eq!((d.spot().key.as_str(), d.spot().at, d.sound.now().borrow().playing), ("5", 0.0, false));
     d.sound.play(FADE);
@@ -402,7 +407,10 @@ fn with_nothing_in_reach_it_stops_at_the_start_of_the_song_that_wont_play() {
         std::thread::sleep(Duration::from_millis(100));
         d.engine.status.online()
     });
+    // No further than a moment of it, or it's long past that by the time it's looked at.
+    d.paper.hold();
     d.sound.play(FADE);
+    d.paper.go_on(0.5);
     d.until("started", || d.started().contains(&"2".to_owned()));
     assert!(d.spot().at < 1.0, "{:?}", d.spot());
 }

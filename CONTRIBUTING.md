@@ -31,7 +31,8 @@ scripts/check.sh
 ```
 
 It has to pass, and so does CI, which also builds both Flatpaks. `git config core.hooksPath scripts/hooks` runs it before
-every push. The tests don't need a server.
+every push, and `scripts/squeeze.sh` with it: the engine's tests as a slow computer would run them, about a minute a time. The
+tests don't need a server.
 
 - Rules that can be tested without a window go in `crates/core`, with unit tests. `core` and `engine` never depend on GTK.
 - **The apps talk to each other.** A change to a message, or to a note kept on the server, has to be made in the Android app

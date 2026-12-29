@@ -134,7 +134,7 @@ impl Connect {
         let Ok(_line) = which.line.try_lock() else { return Err(Trouble::Busy) };
         let account = which.account.name().to_owned();
         mouth.say(&Message::Locked { account, id: self.id.clone(), name: device.clone() }).await?;
-        let wait = self.p.pace.of(ASK + Duration::from_secs(10));
+        let wait = self.p.pace.limit(ASK + Duration::from_secs(10));
         caller.within(wait);
         let Message::Unlock = ear.next_within(wait).await? else { return Err(Trouble::Unexpected) };
         let (me, its) = (self.clone(), which.clone());
@@ -245,7 +245,7 @@ impl Connect {
                 yes = answered => if !yes.unwrap_or(false) { return Ok(Asked::Cancelled) },
                 // Nothing's due from them, so they've hung up.
                 said = ear.next() => return Err(said.err().unwrap_or(Trouble::Unexpected)),
-                () = tokio::time::sleep(self.p.pace.of(ASK)) => return Ok(Asked::Cancelled),
+                () = tokio::time::sleep(self.p.pace.limit(ASK)) => return Ok(Asked::Cancelled),
             }
         }
         mouth.say(&Message::Unlock).await?;

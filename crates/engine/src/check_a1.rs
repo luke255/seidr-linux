@@ -453,8 +453,10 @@ async fn nobody_sees_or_does_anothers() {
     let app = app();
     let people = [who(&front.url, "alice"), who(&front.url, "bo")];
     let wrong = Arc::new(Mutex::new(vec![]));
+    let (turn, checked) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
     for n in 0..60 {
         let me = &people[n % 2];
+        turn.store(n, Ordering::SeqCst);
         app.engine.sign_in_as(Some(me.clone())).unwrap();
         // From when that returns until the next one, nothing of the other's shows.
         for _ in 0..3 {
@@ -467,29 +469,34 @@ async fn nobody_sees_or_does_anothers() {
             a_while([1, 15, 27, 7][n % 4]).await;
         }
         let (library, name) = (app.engine.library.clone(), me.login.username.clone());
-        let (bad, in_use) = (wrong.clone(), app.engine.in_use());
+        let (bad, in_use, turn) = (wrong.clone(), app.engine.in_use(), turn.clone());
+        let checked = checked.clone();
         app.engine
             .spawn(async move {
-                // Whoever was in use both before and after a call was asked is who it's for.
-                let me = || in_use.borrow().now().map(|w| w.login.username.clone());
-                let before = me();
-                let (album, after_album) = (library.album("a").await, me());
-                let album = album.map(|a| a.name.clone());
-                let (artists, after_artists) = (library.artists(true).await, me());
-                let artists = artists.map(|a| a[0].name.clone());
-                if before.as_ref() == Some(&name) {
-                    for (what, got, after) in [("album", album, after_album), ("artists", artists, after_artists)] {
-                        if after.as_ref() == Some(&name) && got.as_ref().is_ok_and(|g| *g != name) {
-                            bad.lock().unwrap().push(format!("{name} asked for {what} and got {got:?}"));
-                        }
+                // Who's in use, and since which turn. The same before a call and after it: that's who it's for. By the name alone
+                // it could have been the other's turn in between, and then theirs is the right answer.
+                let now = || (turn.load(Ordering::SeqCst), in_use.borrow().now().map(|w| w.login.username.clone()));
+                let mine = (n, Some(name.clone()));
+                let check = |what: &str, before: bool, got: Result<String, Error>| {
+                    if !before || now() != mine {
+                        return;
                     }
-                }
+                    checked.fetch_add(1, Ordering::SeqCst);
+                    if got.as_ref().is_ok_and(|g| *g != name) {
+                        bad.lock().unwrap().push(format!("{name} asked for {what} and got {got:?}"));
+                    }
+                };
+                let before = now() == mine;
+                check("album", before, library.album("a").await.map(|a| a.name.clone()));
+                let before = now() == mine;
+                check("artists", before, library.artists(true).await.map(|a| a[0].name.clone()));
             })
             .detach();
         a_while([2, 45, 80, 20][n % 4]).await;
     }
     a_while(500).await;
     assert_eq!(*wrong.lock().unwrap(), Vec::<String>::new());
+    assert!(checked.load(Ordering::SeqCst) > 0, "it's always been the other's turn by then");
 
     // A native request as each, with whoever's in use changing half-way: always one's own token.
     let alice = app.engine.client_of(&people[0]).unwrap();
@@ -548,14 +555,19 @@ async fn flicking_between_albums_never_flashes_offline() {
     app.engine.sign_in_as(Some(who(&front.url, "alice"))).unwrap();
     until("a ping", || front.count("ping") > 0).await;
     let off = flickers(&app.engine);
-    for n in 0..60 {
+    let since = Instant::now();
+    // One that's closed at once may not have asked yet, so it's however many it takes.
+    for n in 0.. {
+        if n >= 60 && front.count("getAlbum") > 20 {
+            break;
+        }
+        assert!(since.elapsed() < Duration::from_secs(60), "only {} asked", front.count("getAlbum"));
         let library = app.engine.library.clone();
         let page = app.engine.spawn(async move { library.album("a").await });
         a_while(n % 12).await;
         drop(page);
     }
     a_while(300).await;
-    assert!(front.count("getAlbum") > 20);
     assert_eq!(off.load(Ordering::SeqCst), 0);
 }
 

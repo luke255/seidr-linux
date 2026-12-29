@@ -264,17 +264,17 @@ async fn let_go_by_whoevers_queue_it_is() {
     let (_server, lists, a, b) = two("xyz").await;
     a.sharing.remove(&rooms_session(&a));
     until("back", || is_back(&b)).await;
-    assert_eq!(said(&b), r#"Share(Removed, "ann")"#);
+    until("told", || said(&b) == r#"Share(Removed, "ann")"#).await;
     until("no lists", || notes(&lists) == 0).await;
     joins(&b, &a, "ann").await;
     a.sharing.leave();
     until("back", || is_back(&b)).await;
-    assert_eq!(said(&b), r#"Share(Ended, "ann")"#);
+    until("told", || said(&b) == r#"Share(Ended, "ann")"#).await;
     until("no lists", || notes(&lists) == 0).await;
     joins(&b, &a, "ann").await;
     a.listening.set_private(true);
     until("back", || is_back(&b)).await;
-    assert_eq!(said(&b), r#"Share(Removed, "ann")"#);
+    until("told", || said(&b) == r#"Share(Removed, "ann")"#).await;
     // Nobody's asked about, and he hears nothing.
     b.sharing.ask(whose(&a, "ann"));
     tokio::time::sleep(Duration::from_millis(600)).await;
@@ -287,7 +287,7 @@ async fn let_go_by_whoevers_queue_it_is() {
     drop(a);
     assert_eq!(notes(&lists), 1, "his own");
     until("back", || is_back(&b)).await;
-    assert_eq!(said(&b), r#"Share(Ended, "ann")"#);
+    until("told", || said(&b) == r#"Share(Ended, "ann")"#).await;
 }
 
 // SHR-087, SHR-109
@@ -389,7 +389,7 @@ async fn a_kid_may_only_add_whats_approved() {
     until("in", || k.sharing.joined().borrow().as_ref().is_some_and(|j| j.limited)).await;
     // Clean mode, with what isn't approved gone from it.
     until("clean", || a.kids.clean().borrow().on && queued(&a) == "x").await;
-    assert_eq!(said(&a), r#"Share(CleanModeOn, "")"#);
+    until("told", || said(&a) == r#"Share(CleanModeOn, "")"#).await;
     until("rules", || k.kids.may_play("m")).await;
     // Nothing but adding: one song, from a list.
     until("shown", || queued(&k) == "x").await;
@@ -402,15 +402,15 @@ async fn a_kid_may_only_add_whats_approved() {
     ] {
         k.connect.say(&Say::NotSignedIn);
         press(&k);
-        assert_eq!(said(&k), r#"Share(OnlyAdd, "")"#);
+        until("told", || said(&k) == r#"Share(OnlyAdd, "")"#).await;
     }
     assert!(k.queue.start(&from("mn"), Some(1), &Context::default(), None));
     until("one's added", || queued(&a) == "xn").await;
     assert!(sounds(&a) && !a.queue.shown().queue.shuffle);
     assert_eq!(k.queue.add(&from("n")), 0);
-    assert_eq!(said(&k), r#"Share(AlreadyThere, "")"#);
+    until("told", || said(&k) == r#"Share(AlreadyThere, "")"#).await;
     assert_eq!((k.queue.add(&from("m")), k.queue.add(&from("o")), k.queue.add(&from("p"))), (1, 1, 0));
-    assert_eq!(said(&k), r#"Share(TooMany, "")"#);
+    until("told", || said(&k) == r#"Share(TooMany, "")"#).await;
     until("three", || queued(&a) == "xnmo").await;
     // Their own can go, and nobody else's.
     a.queue.add(&from("p"));

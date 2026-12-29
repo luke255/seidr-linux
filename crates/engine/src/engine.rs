@@ -72,10 +72,12 @@ impl Pace {
         wait / self.0.max(1)
     }
 
-    /// For how long something that has to be done may take. A test's computer isn't that much faster too, so it's never
-    /// cut to less than this.
+    /// For how long something that has to be done may take, or somebody else may say nothing before they're given up on: any
+    /// wait that, once it's over, changes what happens. A test's computer isn't that much faster too, so it's never cut to
+    /// less than 5 s, and the longer of two is still the longer. [`Pace::of`] is for the rest: how long until it looks
+    /// again, or gathers what comes together.
     pub(crate) fn limit(self, most: Duration) -> Duration {
-        self.of(most).max(most.min(Duration::from_secs(5)))
+        most.min(Duration::from_secs(5) + self.of(most))
     }
 }
 
@@ -442,7 +444,7 @@ impl Engine {
             evenly.start(&work, &bus, pace),
             work.spawn(reach.run()),
             work.spawn(crate::clock::watch_wakes(wakes.clone(), http.clone())),
-            work.spawn(sync_edits(bus.clone(), pace)),
+            work.spawn(sync_edits(bus.edits(), bus.clone(), pace)),
             work.spawn(library.clone().run()),
         ];
         going.extend(live.start(&in_use.subscribe(), &wakes.subscribe()));
@@ -871,8 +873,7 @@ fn unlimited(client: Arc<Client>) -> Result<Arc<Client>, Error> {
 }
 
 /// Whatever changed a playlist, one that's downloaded follows.
-async fn sync_edits(bus: Arc<Bus>, pace: Pace) {
-    let mut edits = bus.edits();
+async fn sync_edits(mut edits: crate::bus::Heard<Edited>, bus: Arc<Bus>, pace: Pace) {
     while let Some(first) = edits.next().await {
         let until = Instant::now() + pace.of(EDITS);
         let mut next = Some(first);

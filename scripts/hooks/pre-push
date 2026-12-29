@@ -1,5 +1,26 @@
 #!/usr/bin/env bash
-# Runs what CI runs before anything is pushed. Enable once per clone: git config core.hooksPath scripts/hooks
+# Runs what CI runs before anything is pushed, and the engine's tests as a slow computer would (scripts/squeeze.sh), so what
+# would fail there fails here. Enable once per clone: git config core.hooksPath scripts/hooks
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-exec scripts/check.sh
+
+wanted=()
+while read -r _ commit to _; do
+    # Nothing to check in what's deleted, or in the Flatpak repository.
+    [[ $commit =~ ^0+$ || $to == refs/heads/gh-pages ]] || wanted+=("$(git rev-parse "$commit^{tree}")")
+done
+((${#wanted[@]})) || exit 0
+
+here=$(git rev-parse 'HEAD^{tree}')
+for tree in "${wanted[@]}"; do
+    [[ $tree == "$here" ]] || { echo "pre-push: that isn't what's checked out, so it can't be checked: switch to it first" >&2; exit 1; }
+done
+[[ -z $(git status --porcelain) ]] \
+    || { echo "pre-push: there are changes that aren't committed, so it isn't what's pushed that would be checked" >&2; exit 1; }
+
+# A tag comes right after its commit.
+passed=$(git rev-parse --git-path seidr-checked)
+[[ -e $passed && $(<"$passed") == "$here" ]] && { echo "pre-push: checked already" >&2; exit 0; }
+scripts/check.sh
+scripts/squeeze.sh 2
+echo "$here" > "$passed"
