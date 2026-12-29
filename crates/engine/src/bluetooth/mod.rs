@@ -181,6 +181,8 @@ type Interfaces = HashMap<String, Properties>;
 struct Known {
     /// The one that's running, by its own name on the bus.
     bluez: Option<String>,
+    /// How often that's changed: it can go and come back before [`Bluetooth::keep`] looks.
+    changes: u64,
     adapters: BTreeMap<String, Adapter>,
     devices: HashMap<String, Address>,
 }
@@ -508,8 +510,7 @@ impl Bluetooth {
                 m = named.next() => {
                     let Some(Ok(m)) = m else { return };
                     let Ok((_, _, new)) = m.body().deserialize::<(String, String, String)>() else { continue };
-                    *lock(&self.known) = Known { bluez: Some(new).filter(|n| !n.is_empty()), ..Known::default() };
-                    self.nudge.notify_one();
+                    self.renamed(new);
                 }
                 m = objects.next() => {
                     let Some(Ok(m)) = m else { return };
@@ -521,6 +522,15 @@ impl Bluetooth {
                 }
             }
         }
+    }
+
+    /// BlueZ has gone, or another's there: nothing's known of what it has.
+    fn renamed(&self, new: String) {
+        let mut known = lock(&self.known);
+        let changes = known.changes + 1;
+        *known = Known { bluez: Some(new).filter(|n| !n.is_empty()), changes, ..Known::default() };
+        drop(known);
+        self.nudge.notify_one();
     }
 
     fn object(&self, m: &zbus::Message) {
@@ -579,19 +589,22 @@ impl Bluetooth {
 
     /// Has BlueZ do what's wanted.
     async fn keep(self: &Arc<Self>, bus: &Connection) {
-        let mut bluez = None;
+        let mut bluez = (None, 0);
         let mut allowed = None;
         let (mut door, mut shown): (Option<Door>, Option<Advertised>) = (None, None);
         let (mut unshown, mut unlooked) = (Refusals::default(), Refusals::default());
         let mut was_on = None;
         let mut scan = Scan::Off;
         loop {
-            let now_running = lock(&self.known).bluez.clone();
+            let now_running = {
+                let known = lock(&self.known);
+                (known.bluez.clone(), known.changes)
+            };
             if now_running != bluez {
                 // A new one knows nothing of what the last was asked.
                 (shown, scan, bluez) = (None, Scan::Off, now_running);
                 was_on = None;
-                if bluez.is_some()
+                if bluez.0.is_some()
                     && let Err(e) = self.fetch(bus).await
                 {
                     log::info!("BlueZ doesn't say what there is: {e}");

@@ -83,6 +83,11 @@ async fn its_off_or_restarted_and_comes_back_by_itself() {
     until("both again", || !a.adverts().is_empty() && a.looks()).await;
     a.restarts().await;
     until("and again", || !a.adverts().is_empty() && a.looks()).await;
+    // Gone and back before anybody's looked, by the same name.
+    let name = lock(&it.known).bluez.clone().expect("there");
+    it.renamed(String::new());
+    it.renamed(name);
+    until("asked what it has", || !lock(&it.known).adapters.is_empty()).await;
 }
 
 // SHR-142, SHR-146
