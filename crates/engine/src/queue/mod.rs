@@ -172,6 +172,10 @@ impl Queue {
                         new = players.changed() => if new.is_err() { return } else { break },
                         is = now.changed() => if is.is_err() { break },
                         n = news.recv() => match n.inspect(|n| {
+                            if matches!(n, News::Ended | News::PausedAtEnd) {
+                                // It's shown as stopped before anybody hears that it has.
+                                me.upgrade().inspect(|m| m.look());
+                            }
                             me.upgrade().inspect(|m| drop(m.news.send(n.clone())));
                         }) {
                             Err(broadcast::error::RecvError::Closed) => break,

@@ -220,6 +220,8 @@ pub(super) struct Mixer {
     pub around: Arc<Surroundings>,
     pub shared: Arc<Shared>,
     pub out: Box<dyn Output>,
+    /// News that it's stopped, for once `Shared::now` says so too: whoever hears it looks there.
+    stopped: Option<News>,
     line: Line,
     /// Which of the line it's at, or would be if `gone`.
     at: usize,
@@ -314,6 +316,7 @@ impl Mixer {
             reopen: None,
             reopens: 0,
             shown: 0,
+            stopped: None,
             length: (0, None, None),
             drained: None,
         }
@@ -735,7 +738,8 @@ impl Mixer {
             self.leaving = false;
             self.fade.silence();
             self.arrive();
-            return self.shared.say(News::PausedAtEnd);
+            self.stopped = Some(News::PausedAtEnd);
+            return;
         }
         match next {
             Some(at) => {
@@ -752,7 +756,7 @@ impl Mixer {
                 self.rest_at_the_end();
                 self.fade.silence();
                 self.arrive();
-                self.shared.say(News::Ended);
+                self.stopped = Some(News::Ended);
             }
         }
     }
@@ -1182,6 +1186,9 @@ impl Mixer {
         if let Some(((serial, spot), song)) = news {
             self.shown = serial;
             self.shared.say(News::Started { key: spot.key, song });
+        }
+        if let Some(news) = self.stopped.take() {
+            self.shared.say(news);
         }
     }
 }

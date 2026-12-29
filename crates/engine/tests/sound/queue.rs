@@ -69,6 +69,28 @@ fn plays_from_a_song_with_whats_added_next() {
     assert_eq!(heard(&d)[6..], [S[2], S[3], S[4]]);
 }
 
+// Connect, shared queues and one queue on all devices each look at whether it's playing when they hear it's over.
+#[test]
+fn whoever_hears_its_over_sees_that_its_stopped() {
+    let d = Desk::new();
+    let q = d.engine.queue.clone();
+    let (mut told, listens) = (q.news(), q.clone());
+    let (tell, ends) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        while let Ok(n) = told.blocking_recv() {
+            if n == News::Ended && tell.send(listens.shown().playing).is_err() {
+                return;
+            }
+        }
+    });
+    d.paper.run();
+    assert!(q.start(&songs(&S[1..2]), Some(0), &album(), None));
+    for n in 0..30 {
+        assert_eq!(ends.recv_timeout(Duration::from_secs(20)), Ok(false), "time {n}");
+        q.play_pause();
+    }
+}
+
 #[test]
 fn added_to_nothing_its_shown_paused() {
     let d = Desk::new();
@@ -197,12 +219,18 @@ fn five_thousand_songs_are_hidden_in_a_moment() {
     many[2000] = song(S[0]);
     q.start(&many, Some(2000), &album(), None);
     let whole = says(&q.shown());
-    let t = Instant::now();
-    q.set_blocked(Some(Arc::new(|s| s.ends_with('7'))));
-    let n = q.shown().queue.entries().len();
-    q.set_blocked(None);
-    assert!(t.elapsed() < Duration::from_millis(1000) && n == 4500, "{:?}, {n}", t.elapsed());
-    assert_eq!(says(&q.shown()), whole);
+    // The quickest of a few: a computer that's busy with something else says nothing about this.
+    let took = (0..5).map(|_| {
+        let t = Instant::now();
+        q.set_blocked(Some(Arc::new(|s| s.ends_with('7'))));
+        let n = q.shown().queue.entries().len();
+        q.set_blocked(None);
+        let took = t.elapsed();
+        assert_eq!((n, says(&q.shown()) == whole), (4500, true));
+        took
+    });
+    let quickest = took.min().expect("some");
+    assert!(quickest < Duration::from_millis(1000), "{quickest:?}");
 }
 
 // PLY-057 to 060, 052.

@@ -21,6 +21,12 @@ const AHEAD: u64 = 10;
 /// Frames of nothing in front of an MP3 made by ffmpeg.
 const LEAD_IN: i64 = 1105;
 
+/// How often a song without a sound yet is looked at, how many times in a row it's held up before it's started again, and how
+/// often that's done.
+const LOOK: gst::ClockTime = gst::ClockTime::from_mseconds(500);
+const HELD: u32 = 3;
+const AGAIN: u32 = 4;
+
 /// Decoded sound, stereo.
 pub(super) struct Piece {
     pub data: Vec<f32>,
@@ -147,34 +153,33 @@ impl Deck {
     /// Builds it, starts it, and sees to it until it's closed. Anything that may wait on the network is done here and
     /// never on the mixer's thread.
     fn run(&self) {
-        if let Err(e) = self.build() {
-            // Closed while it waited for the server isn't a failure.
-            let why = self.stream.as_ref().and_then(|s| s.stream.trouble()).map_or(Why::Broken(e), Why::from);
-            self.fail(why);
-        }
         let Some(bus) = self.pipe.bus() else { return };
-        let (first, _) = *lock(&self.goal);
-        // Starting further in takes a seek, which works only once it's found out what the song is.
-        let further = !self.converted() && first > 0.0;
-        // The request that's been carried out.
-        let mut done = (!further).then_some(0);
-        let mut found = false;
-        if lock(&self.dead).is_none() {
-            if !further {
-                self.settle(0);
-            }
-            let _ = self.pipe.set_state(if further { gst::State::Paused } else { gst::State::Playing });
-        }
+        // The request that's been carried out, and whether it's known what the song is.
+        let (mut done, mut found) = (self.begin(), false);
+        let (mut going, mut held, mut again) = (false, 0, 0);
         while !self.closed.load(SeqCst) {
-            let Some(m) = bus.timed_pop(gst::ClockTime::NONE) else { continue };
-            match m.view() {
-                gst::MessageView::AsyncDone(_) => found = true,
-                gst::MessageView::Error(e) => {
+            // Until there's sound, it's looked at now and then: see `is_held`.
+            going = going
+                || self.sink.static_pad("sink").is_none_or(|p| p.has_current_caps())
+                || again == AGAIN
+                || lock(&self.dead).is_some();
+            let m = bus.timed_pop(if going { gst::ClockTime::NONE } else { Some(LOOK) });
+            match m.as_ref().map(|m| m.view()) {
+                Some(gst::MessageView::AsyncDone(_)) => found = true,
+                Some(gst::MessageView::Error(e)) => {
                     let trouble = self.stream.as_ref().and_then(|s| s.stream.trouble());
                     // Never the debug text: it can hold an address.
                     self.fail(trouble.map_or_else(|| Why::Broken(e.error().to_string()), Why::from));
                 }
-                _ => {}
+                Some(_) => {}
+                None => {
+                    held = if self.is_held() { held + 1 } else { 0 };
+                    if held == HELD && lock(&self.dead).is_none() {
+                        log::info!("a song that never got going is started again");
+                        let _ = self.pipe.set_state(gst::State::Null);
+                        (done, found, held, again) = (self.begin(), false, 0, again + 1);
+                    }
+                }
             }
             let (pos, wanted) = *lock(&self.goal);
             if !found || done == Some(wanted) || self.converted() {
@@ -189,6 +194,31 @@ impl Deck {
             let _ = self.pipe.set_state(gst::State::Playing);
         }
         let _ = self.pipe.set_state(gst::State::Null);
+    }
+
+    /// Builds it and starts it. The request that carries out: none yet if it's to start further in, which takes a seek, and
+    /// that works only once it's found out what the song is.
+    fn begin(&self) -> Option<u64> {
+        if let Err(e) = self.build() {
+            // Closed while it waited for the server isn't a failure.
+            let why = self.stream.as_ref().and_then(|s| s.stream.trouble()).map_or(Why::Broken(e), Why::from);
+            self.fail(why);
+        }
+        let (first, wanted) = *lock(&self.goal);
+        let further = !self.converted() && first > 0.0;
+        if lock(&self.dead).is_none() {
+            if !further {
+                self.settle(wanted);
+            }
+            let _ = self.pipe.set_state(if further { gst::State::Paused } else { gst::State::Playing });
+        }
+        (!further).then_some(wanted)
+    }
+
+    /// Something in it waits to be let through. While it works out what a song is that's so for a moment, but now and then
+    /// GStreamer (1.28) forgets whoever's waiting, an MP3's parser as far as was seen, and there'd never be a sound.
+    fn is_held(&self) -> bool {
+        self.pipe.iterate_recurse().into_iter().flatten().any(|e| e.pads().iter().any(|p| p.is_blocking()))
     }
 
     /// What was asked for by request `wanted` is what comes next, unless it's been asked again since.
@@ -217,7 +247,16 @@ impl Deck {
         let (decode, convert) = (make("decodebin3")?, make("audioconvert")?);
         decode.set_property("caps", gst::Caps::new_empty_simple("audio/x-raw"));
         let went = |e: gst::glib::BoolError| e.to_string();
-        self.pipe.add_many([&src, &decode, &convert, self.sink.upcast_ref()]).map_err(went)?;
+        let sink: &gst::Element = self.sink.upcast_ref();
+        // Whatever there was before it had to start again.
+        let first = self.pipe.children().is_empty();
+        for old in self.pipe.children().iter().filter(|e| *e != sink) {
+            self.pipe.remove(old).map_err(went)?;
+        }
+        if first {
+            self.pipe.add(sink).map_err(went)?;
+        }
+        self.pipe.add_many([&src, &decode, &convert]).map_err(went)?;
         src.link(&decode).map_err(went)?;
         convert.link(&self.sink).map_err(went)?;
         let to = convert.static_pad("sink").ok_or("no pad")?;
@@ -228,6 +267,11 @@ impl Deck {
                 log::warn!("can't play what was decoded: {e}");
             }
         });
+        #[cfg(test)]
+        tests::hold(&self.item.song, &convert);
+        if !first {
+            return Ok(());
+        }
         let whole = self.whole.clone();
         let kinds = gst::PadProbeType::EVENT_DOWNSTREAM | gst::PadProbeType::EVENT_FLUSH;
         self.sink.static_pad("sink").ok_or("no pad")?.add_probe(kinds, move |_, info| {
@@ -419,7 +463,67 @@ fn sign_as_lame(buffer: &mut gst::Buffer) {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::AtomicU32;
+    use std::time::{Duration, Instant};
+
     use super::*;
+
+    /// How many more times a song called that is held up as it starts, as GStreamer does to one now and then.
+    static HOLDS: AtomicU32 = AtomicU32::new(0);
+
+    pub(super) fn hold(song: &str, convert: &gst::Element) {
+        let held = || HOLDS.try_update(SeqCst, SeqCst, |n| n.checked_sub(1)).is_ok();
+        if song == "held" && held() {
+            let pad = convert.static_pad("src").expect("a pad");
+            pad.add_probe(gst::PadProbeType::BLOCK_DOWNSTREAM, |_, _| gst::PadProbeReturn::Ok);
+        }
+    }
+
+    /// A second of 16-bit mono at 8 kHz, each sample its own number.
+    fn wav(dir: &std::path::Path) -> PathBuf {
+        let data: Vec<u8> = (0..8000i16).flat_map(i16::to_le_bytes).collect();
+        let mut all = b"RIFF".to_vec();
+        all.extend((36 + data.len() as u32).to_le_bytes());
+        all.extend(b"WAVEfmt \x10\0\0\0\x01\0\x01\0");
+        all.extend([8000u32, 16000].iter().flat_map(|n| n.to_le_bytes()));
+        all.extend(b"\x02\0\x10\0data");
+        all.extend((data.len() as u32).to_le_bytes());
+        all.extend(data);
+        let file = dir.join("a.wav");
+        std::fs::write(&file, all).expect("written");
+        file
+    }
+
+    #[test]
+    fn one_thats_held_up_as_it_starts_is_started_again() {
+        gst::init().expect("GStreamer");
+        let dir = tempfile::tempdir().expect("folder");
+        let file = wav(dir.path());
+        for (pos, holds, moved) in [(0.0, 2, None), (0.5, 1, None), (0.0, 1, Some(0.25))] {
+            HOLDS.store(holds, SeqCst);
+            let item = Item { key: "1".into(), song: "held".into(), ..Item::default() };
+            let deck = Deck::open(1, item, From::File(file.clone()), None, pos);
+            // Somewhere else is asked for while nothing comes of the first.
+            if let Some(to) = moved {
+                deck.seek(to);
+            }
+            let (since, mut all) = (Instant::now(), vec![]);
+            while !deck.ended() {
+                assert!(since.elapsed() < Duration::from_secs(30) && deck.dead().is_none(), "{:?}", deck.dead());
+                match deck.take() {
+                    Some(p) => all.extend(p.data),
+                    None => std::thread::sleep(Duration::from_millis(5)),
+                }
+            }
+            deck.close();
+            assert_eq!(HOLDS.load(SeqCst), 0);
+            let from = moved.unwrap_or(pos);
+            let first = (from * 8000.0) as usize;
+            assert_eq!(all.len(), (8000 - first) * 2, "all of it from there, once");
+            let near = (all[0] * 32768.0 - first as f32).abs();
+            assert!(near < 1.0, "{from}: starts with {}", all[0] * 32768.0);
+        }
+    }
 
     #[test]
     fn a_place_that_cant_be_is_near_enough() {

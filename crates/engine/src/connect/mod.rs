@@ -363,6 +363,8 @@ pub struct Connect {
     /// The same of Cast devices.
     speakers: Mutex<BTreeMap<String, (Found, Scopes)>>,
     devices: watch::Sender<Arc<[Peer]>>,
+    /// Held from what's been heard till it's in `devices`, or an older answer could come after a newer one, and stay.
+    judging: Mutex<()>,
     around: watch::Sender<BTreeSet<String>>,
     welcomes: watch::Sender<Option<String>>,
     shown: watch::Sender<Option<ShownCode>>,
@@ -403,6 +405,7 @@ impl Connect {
             found: Mutex::default(),
             speakers: Mutex::default(),
             devices: watch::Sender::new([].into()),
+            judging: Mutex::default(),
             around: watch::Sender::default(),
             welcomes: watch::Sender::default(),
             shown: watch::Sender::default(),
@@ -818,6 +821,7 @@ impl Connect {
 
     /// Goes over everything that's been heard: whose each device is depends on who's asking.
     fn judge(&self) {
+        let _one = lock(&self.judging);
         let key = self.posture.borrow().key.clone();
         let found = lock(&self.found);
         let around = found.values().filter_map(|(f, _)| Some(f.nearby(&self.id)?.id)).collect();
@@ -1018,7 +1022,7 @@ impl Connect {
             yes = answered => Ok(yes.unwrap_or(false)),
             // Nothing's due from them, so they've hung up.
             said = line.next() => Err(said.err().unwrap_or(Trouble::Unexpected)),
-            () = tokio::time::sleep(self.p.pace.of(CHECK)) => Ok(false),
+            () = tokio::time::sleep(self.p.pace.limit(CHECK)) => Ok(false),
         }
     }
 

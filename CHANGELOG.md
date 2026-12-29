@@ -7,6 +7,9 @@ released.
 ## 0.1.4
 
 - Settings → About now opens the About window, with what's new, the version and Say hello, instead of repeating some of it.
+- Now and then a song, most often an MP3, stayed silent for ten seconds and was then skipped. It starts now.
+- A device could go missing from Play on if it was found just as you signed in.
+- Music sent here from another device sometimes didn't notice that its queue had ended, and so never let go.
 
 ## 0.1.3
 

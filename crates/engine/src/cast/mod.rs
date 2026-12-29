@@ -117,6 +117,8 @@ struct Inside {
     heard: f64,
     heard_till: Instant,
     pause_next: bool,
+    /// News that it's stopped, for once `now` says so too: whoever hears it looks there.
+    stopped: Option<News>,
     errors: u32,
     told: bool,
     level: f64,
@@ -266,6 +268,7 @@ impl Cast {
             heard: 0.0,
             heard_till: Instant::now(),
             pause_next: false,
+            stopped: None,
             errors: 0,
             told: false,
             level: 0.0,
@@ -358,6 +361,9 @@ impl Cast {
             steps: Some(i.steps()),
         };
         self.now.send_if_modified(|was| std::mem::replace(was, now.clone()) != now);
+        if let Some(news) = i.stopped.take() {
+            self.says(news);
+        }
     }
 
     fn says(&self, news: News) {
@@ -439,7 +445,7 @@ impl Cast {
         i.asked.push(i.turn);
         let (turn, one) = (i.turn, i.line.repeat == Repeat::One);
         // Answered once it plays, which can take a while.
-        let wait = self.around.pace.of(LOAD);
+        let wait = self.around.pace.limit(LOAD);
         let answer = self.link.media_within(wait, |n| protocol::queue_load(n, &window, i.want, i.start, one));
         self.after(answer, move |me, said| {
             me.with(|me, i| {
@@ -637,7 +643,7 @@ impl Cast {
             // It can't stop at the very end there.
             i.wants(false);
             self.tell_media(i, "PAUSE");
-            self.says(News::PausedAtEnd);
+            i.stopped = Some(News::PausedAtEnd);
         }
     }
 
@@ -648,13 +654,13 @@ impl Cast {
                 (i.index, i.start, i.again, i.by_itself) = (next, 0.0, true, false);
                 if std::mem::take(&mut i.pause_next) {
                     i.wants(false);
-                    self.says(News::PausedAtEnd);
+                    i.stopped = Some(News::PausedAtEnd);
                 }
                 self.load_window(i);
             }
             None => {
                 (i.ended, i.pause_next) = (true, false);
-                self.says(News::Ended);
+                i.stopped = Some(News::Ended);
             }
         }
     }
