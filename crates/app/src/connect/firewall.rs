@@ -61,6 +61,8 @@ struct Guide {
     /// What came of it, or what it'll ask for.
     said: gtk::Label,
     done: gtk::Box,
+    /// It has the close button.
+    bar: adw::HeaderBar,
     by_hand: adw::PreferencesGroup,
     which: adw::ComboRow,
     steps: Command,
@@ -200,6 +202,7 @@ pub fn open(parent: &impl IsA<gtk::Widget>, why: Why) {
         allow: allow.clone(),
         said,
         done: done.clone(),
+        bar,
         by_hand,
         which: which.clone(),
         steps,
@@ -305,13 +308,17 @@ impl Guide {
             let done = engine.connect.let_in(found).await;
             let Some(guide) = weak.upgrade() else { return };
             guide.allow.set_sensitive(true);
+            guide.allow.grab_focus();
             match done {
                 Ok(()) => {
                     guide.head.set_visible(false);
                     guide.rest.set_visible(false);
                     guide.done.set_visible(true);
                     guide.done.announce(tr!(firewall_done), gtk::AccessibleAnnouncementPriority::Medium);
-                    guide.done.child_focus(gtk::DirectionType::TabForward);
+                    // What had the focus is gone, and with nothing in its place Esc wouldn't close this.
+                    if !guide.done.child_focus(gtk::DirectionType::TabForward) {
+                        guide.bar.child_focus(gtk::DirectionType::TabForward);
+                    }
                 }
                 Err(No::Refused) => guide.said.set_label(tr!(firewall_refused)),
                 Err(No::Partly) => guide.said.set_label(tr!(firewall_partly)),
