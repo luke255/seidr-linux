@@ -6,6 +6,7 @@ released.
 
 ## 0.1.5
 
+<!-- released: 2026-12-30 -->
 - If a speaker or TV can't get its music because of this computer's firewall, Seiðr now says so and shows what to do, for your
   kind of firewall. Where it's firewalld, as on Fedora and openSUSE, there's a button that does it. It's also in Settings →
   Connection → Firewall.

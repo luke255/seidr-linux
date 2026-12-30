@@ -86,7 +86,8 @@ The music and people in the pictures are made up.
 
 ### With other devices and people
 
-- **Play on another device** running Seiðr on your network, or on a **Google Cast** speaker or TV.
+- **Play on another device** running Seiðr on your network, or on a **Google Cast** speaker or TV. If this
+  computer's firewall keeps them out, Seiðr shows you what to open.
 - **One queue on all your devices**: carry on where you left off.
 - **Listen together**: ask to join what somebody on your server is playing, and choose the songs between you.
 - **Listening now** shows what others on your server have on. Private listening keeps yours to yourself.
