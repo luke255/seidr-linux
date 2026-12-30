@@ -389,3 +389,14 @@ async fn what_it_has_gone_on_to_is_shown_whoever_sees_it_first() {
         until("shown", || current(&a) == id.to_string()).await;
     }
 }
+
+/// Its advert may be a while coming, and it's gone back to before that.
+#[tokio::test(flavor = "multi_thread")]
+async fn whether_it_calls_back_is_known_after_a_restart() {
+    let (_server, a, b, peer) = two("xyz").await;
+    assert_eq!(a.connect.play_on(Some(peer.clone())).await, Moved::Done);
+    agree("there", &a, &b).await;
+    drop(b);
+    let a = a.restarts("a").await;
+    until("known", || a.connect.calls_back(&peer.id)).await;
+}

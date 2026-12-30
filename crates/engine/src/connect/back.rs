@@ -29,6 +29,8 @@ const PREFACE: Duration = Duration::from_millis(500);
 /// Anyone near can ask, so there's a limit: this many in `EVERY`.
 const MOST: usize = 30;
 const EVERY: Duration = Duration::from_secs(60);
+/// How long an advert is kept by whoever heard it, if its sender goes without a word. It can be heard afresh until then.
+const KEPT: Duration = Duration::from_secs(75 * 60);
 
 /// A socket at `port` of this computer, which others of ours may be at too. 0: any that's free.
 pub(super) fn socket(to_v4: bool, port: u16) -> io::Result<TcpSocket> {
@@ -57,10 +59,11 @@ pub(super) struct Answered(VecDeque<(String, Instant)>);
 impl Answered {
     /// Whether `request` is to be answered: it's new, and there haven't been too many. An advert is heard several times.
     fn takes(&mut self, request: &str, now: Instant) -> bool {
-        while self.0.front().is_some_and(|(_, at)| now.duration_since(*at) >= EVERY) {
+        while self.0.front().is_some_and(|(_, at)| now.duration_since(*at) > KEPT) {
             self.0.pop_front();
         }
-        let new = self.0.len() < MOST && !self.0.iter().any(|(r, _)| r == request);
+        let lately = self.0.iter().rev().take_while(|(_, at)| now.duration_since(*at) < EVERY).count();
+        let new = lately < MOST && !self.0.iter().any(|(r, _)| r == request);
         if new {
             self.0.push_back((request.to_owned(), now));
         }
@@ -72,13 +75,17 @@ impl Connect {
     /// A line to `peer`: by the first of its addresses that answers, or by a call back from it.
     pub(super) async fn reach(&self, peer: &Peer) -> Result<TcpStream, Trouble> {
         let calls_back = self.calls_back(&peer.id);
-        let (mut last, mut from) = (Trouble::Late, 0);
+        // `closed`: turned away by the computer itself, at any of them, so Seiðr isn't open there.
+        let (mut last, mut from, mut closed) = (Trouble::Late, 0, false);
         for host in &peer.hosts {
             let Some(address) = address(host, peer.port) else { continue };
             // Given up on, its socket's closed: the call back couldn't come to its port otherwise.
             match timeout(if calls_back { FIRST } else { DIAL }, call(&mut from, address)).await {
                 Ok(Ok(stream)) => return Ok(stream),
-                Ok(Err(e)) => last = e.into(),
+                Ok(Err(e)) => {
+                    closed |= e.kind() == io::ErrorKind::ConnectionRefused;
+                    last = e.into();
+                }
                 Err(_) => last = Trouble::Late,
             }
         }
@@ -89,15 +96,13 @@ impl Connect {
                 Ok(Err(e)) => log::info!("can't be called back: {e}"),
                 Err(_) => log::info!("it hasn't called back"),
             }
-            // Turned away by the computer itself: Seiðr isn't open there.
-            let closed = matches!(&last, Trouble::Io(e) if e.kind() == io::ErrorKind::ConnectionRefused);
-            return Err(if closed { last } else { Trouble::KeptOut });
+            return Err(if closed { Trouble::Io(io::ErrorKind::ConnectionRefused.into()) } else { Trouble::KeptOut });
         }
         Err(last)
     }
 
-    fn calls_back(&self, id: &str) -> bool {
-        lock(&self.found).values().any(|(f, _)| f.calls_back() && f.nearby(&self.id).is_some_and(|p| p.id == id))
+    pub(super) fn calls_back(&self, id: &str) -> bool {
+        lock(&self.call_back).contains(id)
     }
 
     async fn asks_back(&self, id: &str, port: u16) -> io::Result<TcpStream> {
@@ -187,6 +192,8 @@ mod tests {
         }
         assert!(!answered.takes("one more", now));
         assert!(answered.takes("one more", now + EVERY));
+        assert!(!answered.takes("a", now + EVERY), "it was only kept somewhere");
+        assert!(answered.takes("a", now + KEPT * 2));
     }
 
     /// Two at one port: it's what a call back needs, from where this computer listens.

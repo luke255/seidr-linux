@@ -371,6 +371,8 @@ pub struct Connect {
     identity: tokio::sync::OnceCell<Identity>,
     near: Near,
     answered: Mutex<back::Answered>,
+    /// Those that call back when they're asked, kept while nobody's looking around: the music may be on one.
+    call_back: Mutex<BTreeSet<String>>,
     blocked: watch::Sender<Option<Blocked>>,
     port: watch::Sender<u16>,
     looking: watch::Sender<bool>,
@@ -418,6 +420,7 @@ impl Connect {
             identity: tokio::sync::OnceCell::new(),
             near: Near::default(),
             answered: Mutex::default(),
+            call_back: Mutex::default(),
             blocked: watch::Sender::default(),
             port: watch::Sender::new(0),
             looking: watch::Sender::new(false),
@@ -858,7 +861,17 @@ impl Connect {
 
     fn hear(&self, among: &Mutex<BTreeMap<String, (Found, Scopes)>>, heard: Heard) {
         match heard {
-            Heard::Is(name, found, scopes) => drop(lock(among).insert(name, (found, scopes))),
+            Heard::Is(name, found, scopes) => {
+                if let Some(peer) = found.nearby(&self.id) {
+                    let mut all = lock(&self.call_back);
+                    if found.calls_back() {
+                        all.insert(peer.id)
+                    } else {
+                        all.remove(&peer.id)
+                    };
+                }
+                lock(among).insert(name, (found, scopes));
+            }
             Heard::Gone(name) => drop(lock(among).remove(&name)),
         }
         self.judge();

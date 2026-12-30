@@ -41,10 +41,15 @@ pub fn guess(os_release: &str) -> Kind {
 #[expect(clippy::single_range_in_vec_init, reason = "it's ranges that are listed")]
 pub fn ports(connect: Option<u16>) -> Vec<RangeInclusive<u16>> {
     match connect {
-        None | Some(CONNECT_PORT) => vec![CONNECT_PORT..=*CAST_PORTS.end()],
-        Some(port) if CAST_PORTS.contains(&port) => vec![CAST_PORTS],
-        Some(port) => vec![port..=port, CAST_PORTS],
+        Some(port) if port != CONNECT_PORT && !CAST_PORTS.contains(&port) => vec![port..=port, CAST_PORTS],
+        _ => vec![CONNECT_PORT..=*CAST_PORTS.end()],
     }
+}
+
+/// Where to listen for Cast devices. If somebody chose one of [`CAST_PORTS`] for other devices, theirs is used in its place.
+pub fn cast_ports(connect: Option<u16>) -> impl Iterator<Item = u16> {
+    let swapped = connect.filter(|p| CAST_PORTS.contains(p));
+    CAST_PORTS.filter(move |p| Some(*p) != swapped).chain(swapped.map(|_| CONNECT_PORT))
 }
 
 /// `17317-17319`, or one by itself.
@@ -152,8 +157,15 @@ mod tests {
     }
 
     #[test]
-    fn one_chosen_among_the_casting_ports_isnt_said_twice() {
-        assert_eq!(ports(Some(17318)), [CAST_PORTS]);
-        assert_eq!(ports(Some(CONNECT_PORT)), ports(None));
+    fn casting_always_has_two_and_theyre_among_those_opened() {
+        let cast = |connect| cast_ports(connect).collect::<Vec<_>>();
+        assert_eq!(
+            (cast(None), cast(Some(4000)), cast(Some(CONNECT_PORT))),
+            (vec![17318, 17319], vec![17318, 17319], vec![17318, 17319])
+        );
+        assert_eq!((cast(Some(17318)), cast(Some(17319))), (vec![17319, 17317], vec![17318, 17317]));
+        for connect in [CONNECT_PORT, 17318, 17319] {
+            assert_eq!(ports(Some(connect)), ports(None));
+        }
     }
 }

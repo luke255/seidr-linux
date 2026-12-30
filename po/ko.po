@@ -5233,12 +5233,13 @@ msgctxt "tray_open"
 msgid "Open Seiðr"
 msgstr "Seiðr 열기"
 
-#. Another computer was found but couldn't be reached, and it couldn't call back either. {device} is its name.
+#. A computer that can't be called and didn't call back: off, asleep, or behind a firewall.
+#. Android's English: Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do.
 #: linux
 #, python-brace-format
 msgctxt "connect_firewalled"
-msgid "Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do."
-msgstr "{device}에 연결할 수 없어요. 그 기기의 방화벽이 막고 있을 수 있어요. 그 기기의 Seiðr에서 해결 방법을 볼 수 있어요."
+msgid "Couldn't reach {device}. Is Seiðr open there? If it is, a firewall may be in the way: Seiðr there can show you what to do."
+msgstr "{device}에 연결할 수 없어요. 그 기기에서 Seiðr가 열려 있나요? 열려 있다면 방화벽이 막고 있을 수 있어요. 그 기기의 Seiðr에서 해결 방법을 볼 수 있어요."
 
 #. A row in Settings, and the name of the window it opens: about the computer's firewall.
 #: linux
@@ -5404,3 +5405,9 @@ msgstr "복사됨"
 msgctxt "firewall_nothing_found"
 msgid "Nothing found? A firewall may be in the way"
 msgstr "찾은 기기가 없나요? 방화벽이 막고 있을 수 있어요"
+
+#. In the firewall guide, after its button: they closed the second password box.
+#: linux
+msgctxt "firewall_partly"
+msgid "Only some of it was changed: the system didn't allow the rest. You can try again."
+msgstr "일부만 변경되었어요. 나머지는 시스템에서 허용하지 않았어요. 다시 시도할 수 있어요."

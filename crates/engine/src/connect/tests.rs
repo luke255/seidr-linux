@@ -715,6 +715,17 @@ async fn a_firewall_is_named_and_its_computer_told() {
     until("told", || *b.connect.blocked().borrow() == Some(Blocked::Caller)).await;
 }
 
+/// The music may be there, with nobody looking around.
+#[tokio::test(flavor = "multi_thread")]
+async fn it_still_asks_with_nobody_found() {
+    let server = Server::start(answer).await;
+    let (a, b) = (device("a"), device("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = walled(&a, &b, true).await;
+    lock(&a.connect.found).clear();
+    a.connect.reach(&peer).await.expect("called back");
+}
+
 /// Anybody near can call the port that was asked for, too.
 #[tokio::test(flavor = "multi_thread")]
 async fn nobody_elses_call_is_taken_for_it() {

@@ -65,6 +65,8 @@ pub(crate) struct Around {
     pub pace: Pace,
     /// False: only this computer can reach the relay.
     pub nearby: bool,
+    /// The one somebody chose for other devices, which the relay can't have.
+    pub connect_port: Option<u16>,
 }
 
 /// What there is to tell people.
@@ -494,19 +496,30 @@ impl Cast {
     fn gives_up_in(&self, wait: Duration) -> Task<()> {
         let me = self.me.clone();
         self.around.work.spawn(async move {
-            tokio::time::sleep(wait).await;
-            let Some(me) = me.upgrade() else { return };
-            if me.was_asked() {
-                return me.with(|me, i| {
-                    if std::mem::take(&mut i.unheard) {
-                        me.failed(i);
+            let me = loop {
+                tokio::time::sleep(wait).await;
+                let Some(me) = me.upgrade() else { return };
+                // A line that's gone is no firewall's doing. Once that's noticed, `lost` ends this.
+                let there = me.was_asked() || me.link.answers().await;
+                if me.was_asked() {
+                    return me.with(|me, i| {
+                        if std::mem::take(&mut i.unheard) {
+                            me.failed(i);
+                        }
+                    });
+                }
+                {
+                    let i = lock(&me.inside);
+                    if i.current().is_none() {
+                        // Nothing's left to come for. The next song is waited for afresh.
+                        lock(&me.fetch).take();
+                        return;
                     }
-                });
-            }
-            // Nothing's left to come for.
-            if lock(&me.inside).current().is_none() {
-                return;
-            }
+                }
+                if there {
+                    break me;
+                }
+            };
             log::info!("a Cast device never came for its song: is there a firewall?");
             if me.is_over() {
                 return;
@@ -845,6 +858,8 @@ impl Hears for Cast {
             if i.loading.take().is_some() {
                 i.owed = true;
             }
+            // It can't come for anything meanwhile.
+            lock(&self.fetch).take();
         }
         let (me, work) = (self.clone(), self.around.work.clone());
         let back = async move {
@@ -860,6 +875,8 @@ impl Hears for Cast {
                     i.returning = false;
                     if std::mem::take(&mut i.owed) {
                         me.load_window(i);
+                    } else if i.current().is_some() {
+                        me.expect_a_fetch();
                     }
                 });
                 me.top_up_soon();

@@ -596,3 +596,33 @@ async fn one_thats_turned_away_isnt_taken_for_songs_it_cant_play() {
     assert_eq!((queued(&a).as_str(), current(&a).as_str()), ("vwxyz", "v"), "nothing was passed over");
     assert_eq!(*a.connect.messages().borrow(), "", "nor said of a song");
 }
+
+/// Nothing came because there was nothing to come for.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_firewall_is_blamed_only_with_a_song_to_fetch() {
+    let (_server, a, p) = speaker("xyz", 1.0).await;
+    let blocked = a.connect.blocked();
+    p.is_kept_out(true);
+    let peer = casts(&a, &p).await;
+    a.queue.set_blocked(Some(Arc::new(|s: &str| "xyz".contains(s))));
+    assert_eq!(queued(&a), "");
+    tokio::time::sleep(Duration::from_secs(7)).await;
+    assert_eq!((a.connect.plays_on().borrow().as_ref(), blocked.borrow().as_ref()), (Some(&peer), None));
+    // The next song is waited for as the first was.
+    assert!(a.queue.start(&from("vw"), Some(0), &Context::default(), Some(false)));
+    until("given up on", || *blocked.borrow() == Some(Blocked::Speaker(peer.clone()))).await;
+}
+
+/// It couldn't come while the line was gone, so it has all of the time again.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_lost_line_isnt_a_firewall() {
+    let (_server, a, p) = speaker("xyz", 1.0).await;
+    let blocked = a.connect.blocked();
+    p.is_kept_out(true);
+    let peer = casts(&a, &p).await;
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    p.cut();
+    let cut = std::time::Instant::now();
+    until("given up on", || *blocked.borrow() == Some(Blocked::Speaker(peer.clone()))).await;
+    assert!(cut.elapsed() >= Duration::from_secs(5), "{:?}", cut.elapsed());
+}

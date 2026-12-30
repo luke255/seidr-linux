@@ -314,6 +314,7 @@ impl Guide {
                     guide.done.child_focus(gtk::DirectionType::TabForward);
                 }
                 Err(No::Refused) => guide.said.set_label(tr!(firewall_refused)),
+                Err(No::Partly) => guide.said.set_label(tr!(firewall_partly)),
                 Err(No::Failed(why)) => guide.said.set_label(&tr!(firewall_failed, error = why)),
             }
             (guide.fits)();

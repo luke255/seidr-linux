@@ -15,7 +15,7 @@ use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use seidr_core::cast::relay::{self, Head, Request, Target, audio_type, parse_range};
-use seidr_core::firewall::CAST_PORTS;
+use seidr_core::firewall::cast_ports;
 use seidr_core::queue::Entry;
 use seidr_core::server::Error;
 use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
@@ -55,7 +55,7 @@ pub(super) struct Relay {
 
 impl Relay {
     pub async fn start(around: &Arc<Around>, work: &Worker) -> io::Result<Relay> {
-        let listener = bind(around.nearby, CAST_PORTS.filter(|_| around.nearby))
+        let listener = bind(around.nearby, cast_ports(around.connect_port).filter(|_| around.nearby))
             .await
             .ok_or_else(|| io::Error::other("no port"))?;
         let port = listener.local_addr()?.port();

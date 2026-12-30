@@ -5262,12 +5262,13 @@ msgctxt "tray_open"
 msgid "Open Seiðr"
 msgstr "Åpne Seiðr"
 
-#. Another computer was found but couldn't be reached, and it couldn't call back either. {device} is its name.
+#. A computer that can't be called and didn't call back: off, asleep, or behind a firewall.
+#. Android's English: Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do.
 #: linux
 #, python-brace-format
 msgctxt "connect_firewalled"
-msgid "Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do."
-msgstr "Fikk ikke kontakt med {device}. En brannmur på den er kanskje i veien: Seiðr der kan vise deg hva du skal gjøre."
+msgid "Couldn't reach {device}. Is Seiðr open there? If it is, a firewall may be in the way: Seiðr there can show you what to do."
+msgstr "Fikk ikke kontakt med {device}. Er Seiðr åpen der? I så fall er kanskje en brannmur i veien: Seiðr der kan vise deg hva du skal gjøre."
 
 #. A row in Settings, and the name of the window it opens: about the computer's firewall.
 #: linux
@@ -5433,3 +5434,9 @@ msgstr "Kopiert"
 msgctxt "firewall_nothing_found"
 msgid "Nothing found? A firewall may be in the way"
 msgstr "Ingenting funnet? Kanskje en brannmur er i veien"
+
+#. In the firewall guide, after its button: they closed the second password box.
+#: linux
+msgctxt "firewall_partly"
+msgid "Only some of it was changed: the system didn't allow the rest. You can try again."
+msgstr "Bare noe av det ble endret: systemet tillot ikke resten. Du kan prøve igjen."

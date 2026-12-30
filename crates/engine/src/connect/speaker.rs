@@ -40,6 +40,7 @@ impl Connect {
             work: p.work.clone(),
             pace: p.pace,
             nearby: p.nearby,
+            connect_port: self.fixed_port(),
         })
     }
 

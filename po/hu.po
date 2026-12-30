@@ -5262,12 +5262,13 @@ msgctxt "tray_open"
 msgid "Open Seiðr"
 msgstr "A Seiðr megnyitása"
 
-#. Another computer was found but couldn't be reached, and it couldn't call back either. {device} is its name.
+#. A computer that can't be called and didn't call back: off, asleep, or behind a firewall.
+#. Android's English: Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do.
 #: linux
 #, python-brace-format
 msgctxt "connect_firewalled"
-msgid "Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do."
-msgstr "Nem érhető el: {device}. Talán egy tűzfal van az útban rajta: az ottani Seiðr megmutatja, mit tegyél."
+msgid "Couldn't reach {device}. Is Seiðr open there? If it is, a firewall may be in the way: Seiðr there can show you what to do."
+msgstr "Nem érhető el: {device}. Meg van nyitva rajta a Seiðr? Ha igen, talán egy tűzfal van az útban: az ottani Seiðr megmutatja, mit tegyél."
 
 #. A row in Settings, and the name of the window it opens: about the computer's firewall.
 #: linux
@@ -5433,3 +5434,9 @@ msgstr "Másolva"
 msgctxt "firewall_nothing_found"
 msgid "Nothing found? A firewall may be in the way"
 msgstr "Nincs találat? Lehet, hogy egy tűzfal van az útban"
+
+#. In the firewall guide, after its button: they closed the second password box.
+#: linux
+msgctxt "firewall_partly"
+msgid "Only some of it was changed: the system didn't allow the rest. You can try again."
+msgstr "Csak egy része változott meg: a többit a rendszer nem engedélyezte. Megpróbálhatod újra."

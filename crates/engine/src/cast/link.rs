@@ -317,6 +317,11 @@ impl<H: Hears + 'static> Link<H> {
         lock(&self.state).line.as_ref().map(|l| l.here)
     }
 
+    /// Whether the line really works: one that has gone can look open for a while.
+    pub async fn answers(&self) -> bool {
+        self.request(RECEIVER, PLATFORM, ANSWER, protocol::get_status).get().await.is_some()
+    }
+
     /// Stops the receiver, so it goes quiet, and hangs up.
     pub async fn stop(&self) {
         let app = lock(&self.state).app.clone();

@@ -61,6 +61,9 @@ struct Casting {
     session: String,
     /// The account's key.
     account: String,
+    /// It calls back when it can't be called.
+    #[serde(default)]
+    calls_back: bool,
 }
 
 #[derive(Default)]
@@ -414,7 +417,12 @@ impl Connect {
         self.p.queue.go_away(next.remote.clone(), next.remote.as_said(), Whose::Sent);
         self.away.active.send_replace(Some(next.peer.clone()));
         if let Some(account) = self.p.in_use.borrow().account.as_ref().and_then(|w| w.id()) {
-            let casting = Casting { peer: next.peer.clone(), session: next.session.clone(), account: account.key() };
+            let casting = Casting {
+                peer: next.peer.clone(),
+                session: next.session.clone(),
+                account: account.key(),
+                calls_back: self.calls_back(&next.peer.id),
+            };
             self.p.prefs.set(Store::Device, CASTING, json::to_string(&casting).ok().as_deref());
         }
         let (members, requests) = next.company();
@@ -830,6 +838,9 @@ impl Connect {
         let Some(casting) = kept() else { return };
         if who.id().map(|id| id.key()).as_ref() != Some(&casting.account) {
             return self.p.prefs.set(Store::Device, CASTING, None);
+        }
+        if casting.calls_back {
+            lock(&self.call_back).insert(casting.peer.id.clone());
         }
         let me = self.clone();
         let back = async move {
