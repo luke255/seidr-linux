@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use mdns_sd::{IfKind, IfPredicate, Receiver, ScopedIp, ServiceDaemon, ServiceEvent, ServiceInfo};
-use seidr_core::connect::discovery::{CAST_SERVICE, Found, SERVICE, instance};
+use seidr_core::connect::discovery::{CALL_BACK_SERVICE, CAST_SERVICE, Found, SERVICE, call_back_txt, instance};
 use tokio::time::Instant;
 
 use crate::lock;
@@ -24,6 +24,10 @@ fn cast() -> String {
     format!("{CAST_SERVICE}.local.")
 }
 
+fn requests() -> String {
+    format!("{CALL_BACK_SERVICE}.local.")
+}
+
 #[derive(Default)]
 pub(super) struct State {
     daemon: Option<ServiceDaemon>,
@@ -32,10 +36,24 @@ pub(super) struct State {
     down: Option<Instant>,
     /// Seiðr's closing: nothing's said or heard any more.
     pub(super) over: bool,
+    /// Hears its requests, in place of the network.
+    #[cfg(test)]
+    pub(super) hears: Option<Box<dyn Fn(Found) + Send>>,
 }
 
 #[derive(Default)]
 pub(super) struct Near(pub(super) Mutex<State>);
+
+/// A request for a call back that's up. Dropped, it's taken down.
+pub(super) struct Asks(Option<(ServiceDaemon, String)>);
+
+impl Drop for Asks {
+    fn drop(&mut self) {
+        if let Some((daemon, name)) = &self.0 {
+            _ = daemon.unregister(name);
+        }
+    }
+}
 
 /// Which network each address that only works on one is on.
 pub(super) type Scopes = Vec<(IpAddr, u32)>;
@@ -88,6 +106,42 @@ impl Near {
         match up {
             Ok(name) => lock(&self.0).up = Some(name),
             Err(e) => log::warn!("can't be found nearby: {e}"),
+        }
+    }
+
+    /// Asks the device `to` to call `port` here.
+    pub fn ask(&self, to: &str, request: &str, port: u16) -> std::io::Result<Asks> {
+        #[cfg(test)]
+        if let Some(hears) = &lock(&self.0).hears {
+            let txt = call_back_txt(to, request).into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
+            hears(Found { txt, addresses: vec![std::net::Ipv4Addr::LOCALHOST.into()], port });
+            return Ok(Asks(None));
+        }
+        let daemon = self.running().ok_or_else(|| std::io::Error::other("nothing can be said on the network"))?;
+        let host = format!("seidr-call-{request}.local.");
+        let up = ServiceInfo::new(&requests(), request, &host, "", port, &call_back_txt(to, request)[..])
+            .map(ServiceInfo::enable_addr_auto)
+            .and_then(|info| {
+                let name = info.get_fullname().to_owned();
+                daemon.register(info).map(|()| name)
+            });
+        up.map(|name| Asks(Some((daemon, name)))).map_err(std::io::Error::other)
+    }
+
+    /// If it's been started: it never is where only this computer's to hear of it.
+    fn running(&self) -> Option<ServiceDaemon> {
+        lock(&self.0).daemon.clone()
+    }
+
+    /// Everybody's requests for a call back.
+    pub fn requests(&self) -> Option<Receiver<ServiceEvent>> {
+        let heard = self.daemon()?.browse(&requests());
+        heard.inspect_err(|e| log::warn!("can't hear who can't call: {e}")).ok()
+    }
+
+    pub fn no_more_requests(&self) {
+        if let Some(daemon) = self.running() {
+            _ = daemon.stop_browse(&requests());
         }
     }
 
@@ -155,6 +209,11 @@ pub(super) fn read(event: ServiceEvent) -> Option<Heard> {
         ServiceEvent::ServiceRemoved(_, name) => Some(Heard::Gone(name)),
         _ => None,
     }
+}
+
+/// Only what it says, where it's been found.
+pub(super) fn found(event: &ServiceEvent) -> Option<Found> {
+    if let Some(Heard::Is(_, found, _)) = read(event.clone()) { Some(found) } else { None }
 }
 
 #[cfg(test)]

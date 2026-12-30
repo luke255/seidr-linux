@@ -1164,7 +1164,7 @@ CON-001	built	C1-connect	engine connect/tests.rs: a v4 uuid in Device prefs, nev
 CON-002	built	C1-connect	the host name (no hostname1 permission); cut to 60 for the advert, whole in Hello; core tests, driver
 CON-003	built	C1-connect	advertises computer; sign_in::icon, unknown is a phone; core vectors
 CON-004	built	C1-connect	driver: ss shows one dual-stack listener on a free port, and two lines at once in engine connect/tests.rs
-CON-005	built	C1-connect	Settings, Playback (advanced): Port for other devices, 0 is any; a taken one falls back. Not tried behind a firewall
+CON-005	built	C1-connect	Settings, Playback (advanced): Port for other devices, 0 is any; a taken one falls back. Behind a firewall (NixOS's) no port's needed: a phone signed it in, played on it and paused it by a call back (connect/back.rs)
 CON-006	built	C1-connect	driver, two sessions on nd.py: found by its advert; TXT is core discovery::txt with g only while open. Not seen from a phone
 CON-008	built	C1-connect	mdns-sd has no limit and no daemon to restart; put up again after a network change or waking (read, not seen)
 CON-009	built	C1-connect	driver, two sessions on nd.py: listed within seconds; only while the window is looked at and somebody is in

@@ -4,6 +4,11 @@ Newest first. Each version's list is what the app shows under What's New, and wh
 people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
 released.
 
+## 0.1.5
+
+- Your phone can sign this computer in and play on it even if a firewall is in the way, with nothing to set up. The
+  phone needs the newest Seiðr too.
+
 ## 0.1.4
 
 <!-- released: 2026-12-29 -->

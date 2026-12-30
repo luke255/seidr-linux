@@ -747,6 +747,25 @@ fn vectors_mdns() {
 }
 
 #[test]
+fn only_a_device_nearby_is_called_back() {
+    let request = "0123456789abcdef0123456789abcdef";
+    let asks = |to: &str, c: &str, ip: &str, port: u16| {
+        let txt = discovery::call_back_txt(to, c).into_iter().map(|(k, v)| (k.to_owned(), v)).collect();
+        discovery::Found { txt, addresses: vec![ip.parse().unwrap()], port }.call_back("me", false)
+    };
+    for ip in ["10.0.0.219", "192.168.1.2", "172.16.0.9", "169.254.3.4", "100.64.0.1", "fd00::1"] {
+        assert_eq!(asks("me", request, ip, 40000).map(|c| c.request), Some(request.into()), "{ip}");
+    }
+    for ip in ["1.1.1.1", "127.0.0.1", "0.0.0.0", "224.0.0.251", "100.128.0.1", "::1", "2606:4700::1111"] {
+        assert_eq!(asks("me", request, ip, 40000), None, "{ip}");
+    }
+    assert_eq!(asks("somebody", request, "10.0.0.2", 40000), None);
+    assert_eq!(asks("me", "short", "10.0.0.2", 40000), None);
+    assert_eq!(asks("me", &request.replace('0', "\n"), "10.0.0.2", 40000), None);
+    assert_eq!(asks("me", request, "10.0.0.2", 22), None, "a service of the whole computer's");
+}
+
+#[test]
 fn devices_and_speakers_are_listed_once_and_in_order() {
     let peer = |id: &str, name: &str, host: &str, port| {
         let found = discovery::Found {

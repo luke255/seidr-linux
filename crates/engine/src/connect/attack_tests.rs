@@ -99,7 +99,8 @@ async fn only_the_device_itself_can_say_its_done_playing_for_someone() {
         a.queue.next();
         agree("driven again", &a, &b).await;
     }
-    assert!(sounds(&b) && !sounds(&a));
+    // The next song takes a moment to start.
+    until("it plays there, and only there", || sounds(&b) && !sounds(&a)).await;
     assert_eq!((queued(&a), current(&a)), (queued(&b), current(&b)));
 }
 

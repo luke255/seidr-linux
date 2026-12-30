@@ -11,6 +11,39 @@ pub const CAST_SERVICE: &str = "_googlecast._tcp";
 /// A Cast device's own port; a speaker group has another.
 pub const CAST_PORT: u16 = 8009;
 
+/// A device that couldn't call another asks it to call back, by advertising this for a moment. It's a service of its own,
+/// so that those from before it list nobody twice.
+pub const CALL_BACK_SERVICE: &str = "_seidr-call._tcp";
+/// How long the name of a request is: 16 bytes, in hexadecimal.
+const NAMED: usize = 32;
+
+/// What a request for a call back says: whom it's for, and its own name. The port to call is its service's.
+pub fn call_back_txt(to: &str, request: &str) -> Vec<(&'static str, String)> {
+    vec![("to", to.into()), ("c", request.into())]
+}
+
+/// What a call back starts with, before the handshake, so nobody else's call is taken for it. It's no secret: who's there
+/// is for the handshake to show.
+pub fn call_back_preface(request: &str) -> Vec<u8> {
+    format!("SLCB{request}").into_bytes()
+}
+
+/// A request for a call back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallBack {
+    pub request: String,
+    pub addresses: Vec<IpAddr>,
+    pub port: u16,
+}
+
+/// Whether it's an address on a network of one's own. An advert may say anything, and mustn't send a call out into the world.
+fn is_near(ip: &IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(ip) => ip.is_private() || ip.is_link_local() || matches!(ip.octets(), [100, 64..=127, ..]),
+        IpAddr::V6(ip) => ip.is_unique_local(),
+    }
+}
+
 /// The instance name: `Seiðr ` and the start of the device's id.
 pub fn instance(device_id: &str) -> String {
     format!("Seiðr {}", cut(device_id, 8))
@@ -115,6 +148,25 @@ impl Found {
         p.in_use = self.get("u") == Some("1");
         p.forgot = self.get("f") == Some("1");
         Some(p)
+    }
+
+    /// Whether it calls back when it's asked to, by [`CALL_BACK_SERVICE`].
+    pub fn calls_back(&self) -> bool {
+        self.get("b") == Some("1")
+    }
+
+    /// What it asks of the device `own_id`, if it's a request for a call back. None without an address too: that may come
+    /// a moment after the rest. `alone`: only this computer's own addresses count, rather than those near it.
+    pub fn call_back(&self, own_id: &str, alone: bool) -> Option<CallBack> {
+        let request = self.get("c").filter(|c| c.len() == NAMED && c.bytes().all(|b| b.is_ascii_hexdigit()))?;
+        let near = |ip: &&IpAddr| if alone { ip.is_loopback() } else { is_near(ip) };
+        let addresses: Vec<IpAddr> = self.addresses.iter().filter(near).take(4).copied().collect();
+        // Below are the services of a whole computer, which no request comes from.
+        (self.get("to") == Some(own_id) && !addresses.is_empty() && self.port >= 1024).then(|| CallBack {
+            request: request.into(),
+            addresses,
+            port: self.port,
+        })
     }
 
     /// A Cast device.

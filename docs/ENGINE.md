@@ -201,6 +201,11 @@ here. Adverts, the device list and every line go by it. While it isn't known who
   for ten minutes), and until then nobody's dialled or let in as one's own.
 - `near.rs`: mDNS with `mdns-sd`, only if `Setup::nearby` (the app). **A test never sets it**: `connect.meet(&other)` does the same by hand.
   Names go out in lower case, or `mdns-sd` doesn't answer for them (`advert`).
+- `back.rs`: **past a firewall.** One that's found and can't be called is asked to call back, by a second mDNS service that's up for a moment
+  (`CALL_BACK_SERVICE`). Every call out goes through `reach`, which does that; who's calling and who answers stay the same. Both ends use the ports of
+  the call that failed, so a firewall at either takes the call back for an answer, which is why the listener's port is shared (`listen_at`).
+  Android's `CallBack.kt` asks too, and only this app answers (`b=1` in its advert). A firewall that stops mDNS as well, or both ends refusing with a
+  reset, still can't be passed. Nor can it help a Cast device, which chooses the port it calls from.
 - `host.rs`: playing for another device. Its login is `InUse::visitor`; whoever was here is put away (`Accounts::make_way`).
   Ops are carried out on `engine.queue` (`queue/remote.rs`) in order, under one lock, and always acknowledged. No kids' or Bad: rules: the sender has asked.
 - `dial` greets a device and has somebody compare a code where that's due; `sign_in` and `tell_mine` are made of it.

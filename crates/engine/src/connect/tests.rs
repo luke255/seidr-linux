@@ -644,3 +644,75 @@ async fn quitting_says_goodbye() {
     drop(a);
     assert!(lock(&connect.near.0).over && !connect.near.works());
 }
+
+/// `b` as `a` sees it, behind a firewall: nobody's calls reach it. It hears requests only if `hears`.
+async fn walled(a: &Device, b: &Device, hears: bool) -> Peer {
+    let mut peer = a.sees(b).await;
+    // Bound and not listening, so whoever calls is refused.
+    let wall = back::socket(true, 0).expect("a port");
+    peer.port = wall.local_addr().expect("one").port().into();
+    std::mem::forget(wall);
+    let other = b.connect.clone();
+    let tells = move |asks: Found| {
+        if hears {
+            // It's heard more than once.
+            other.asked(&asks);
+            other.asked(&asks);
+        }
+    };
+    lock(&a.connect.near.0).hears = Some(Box::new(tells));
+    peer
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn one_that_cant_be_called_calls_back() {
+    let server = Server::start(answer).await;
+    let (a, b) = (device("a"), device("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = walled(&a, &b, true).await;
+    let (mut check, mut shown, mut request) = (a.connect.check(), b.connect.shown_code(), b.connect.request());
+    let allowed = async {
+        let check = check.wait_for(Option::is_some).await.expect("asked").clone().expect("asked");
+        let shown = shown.wait_for(Option::is_some).await.expect("shown").clone().expect("shown");
+        // Who called whom is as it would have been.
+        assert_eq!((check.code.as_str(), shown.from.as_str()), (shown.code.as_str(), "a"));
+        check.answer.give(true);
+        let asked = request.wait_for(Option::is_some).await.expect("asked").clone().expect("asked");
+        asked.answer.give(true);
+    };
+    let (done, ()) = tokio::join!(a.connect.sign_in(peer, None), allowed);
+    assert_eq!(done, SignedIn::Done);
+    assert_eq!(b.accounts.watch().borrow().accounts[0].username, "ann");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn one_that_doesnt_call_back_cant_be_reached() {
+    let server = Server::start(answer).await;
+    let (a, b) = (device("a"), device("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = walled(&a, &b, false).await;
+    let done = a.connect.sign_in(peer, None).await;
+    assert_eq!(done, SignedIn::Failed(r#"Unreachable { device: "b" }"#.into()));
+}
+
+/// Anybody near can call the port that was asked for, too.
+#[tokio::test(flavor = "multi_thread")]
+async fn nobody_elses_call_is_taken_for_it() {
+    use tokio::io::AsyncWriteExt;
+    use tokio::net::TcpStream;
+    let server = Server::start(answer).await;
+    let (a, b) = (device("a"), device("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let peer = walled(&a, &b, false).await;
+    let other = b.connect.clone();
+    let tells = move |asks: Found| {
+        let other = other.clone();
+        tokio::spawn(async move {
+            let mut stranger = TcpStream::connect(("127.0.0.1", asks.port)).await.expect("a line");
+            stranger.write_all(&[b'x'; 64]).await.expect("said");
+            other.asked(&asks);
+        });
+    };
+    lock(&a.connect.near.0).hears = Some(Box::new(tells));
+    a.connect.reach(&peer).await.expect("the one that was asked");
+}

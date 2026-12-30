@@ -11,6 +11,7 @@ mod attack_tests;
 mod away;
 #[cfg(test)]
 mod away_tests;
+mod back;
 #[cfg(test)]
 mod cast_tests;
 mod door;
@@ -44,7 +45,7 @@ use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, Login, Secret};
 use seidr_core::share::notes::key_bytes;
 use seidr_core::synced::secret::OwnSecret;
-use tokio::net::{TcpListener, TcpStream};
+use tokio::net::{TcpListener, TcpSocket};
 use tokio::sync::{Notify, oneshot, watch};
 
 use crate::accounts::{Accounts, NotIn, Stage, Theirs};
@@ -354,6 +355,7 @@ pub struct Connect {
     again: Notify,
     identity: tokio::sync::OnceCell<Identity>,
     near: Near,
+    answered: Mutex<back::Answered>,
     port: watch::Sender<u16>,
     looking: watch::Sender<bool>,
     /// Looking, and the network can't be asked.
@@ -399,6 +401,7 @@ impl Connect {
             again: Notify::new(),
             identity: tokio::sync::OnceCell::new(),
             near: Near::default(),
+            answered: Mutex::default(),
             port: watch::Sender::new(0),
             looking: watch::Sender::new(false),
             deaf: watch::Sender::new(false),
@@ -422,11 +425,12 @@ impl Connect {
         })
     }
 
-    pub(crate) fn start(self: &Arc<Self>) -> [Task<()>; 5] {
+    pub(crate) fn start(self: &Arc<Self>) -> [Task<()>; 6] {
         let work = &self.p.work;
         [
             work.spawn(self.clone().follow()),
             work.spawn(self.clone().listen()),
+            work.spawn(self.clone().call_back()),
             work.spawn(self.clone().look_around()),
             work.spawn(self.clone().report()),
             work.spawn(self.clone().mind_the_line()),
@@ -668,7 +672,11 @@ impl Connect {
         let (own, lent) = if posture.visited { (None, posture.own()) } else { (posture.own(), None) };
         let signed_in = posture.is_someones() && !posture.visited;
         let (open, welcoming, forgot) = (posture.open, posture.picker, self.is_forgotten());
-        txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, own, lent, signed_in, open, welcoming, forgot })
+        let mut txt =
+            txt(&Advert { id: &self.id, name: &name, kind: COMPUTER, own, lent, signed_in, open, welcoming, forgot });
+        // It calls back when it's asked to.
+        txt.push(("b", "1".into()));
+        txt
     }
 
     /// The key that was worked out for this login before. It's slow on purpose, so that's done once for each.
@@ -892,20 +900,6 @@ impl Connect {
                 None
             }
         }
-    }
-
-    /// The first of its addresses that answers.
-    async fn reach(&self, peer: &Peer) -> Result<TcpStream, Trouble> {
-        let mut last = Trouble::Late;
-        for host in &peer.hosts {
-            let Some(address) = address(host, peer.port) else { continue };
-            match tokio::time::timeout(DIAL, TcpStream::connect(address)).await {
-                Ok(Ok(stream)) => return Ok(stream),
-                Ok(Err(e)) => last = e.into(),
-                Err(_) => last = Trouble::Late,
-            }
-        }
-        Err(last)
     }
 
     fn host_key_name(peer: &Peer) -> String {
@@ -1304,18 +1298,32 @@ pub(crate) fn address(host: &str, port: i32) -> Option<SocketAddr> {
     }
 }
 
-/// On every address, or only this computer's own. If the port that was chosen is taken, any that's free: better than none.
+/// On every address, or only this computer's own; calls back go from there too ([`back`]). If the port that was chosen is taken, any that's free: better than none.
 pub(crate) async fn bind(nearby: bool, fixed: Option<u16>) -> Option<TcpListener> {
     let hosts: &[&str] = if nearby { &["[::]", "0.0.0.0"] } else { &["127.0.0.1"] };
     for port in fixed.into_iter().chain([0]) {
         for host in hosts {
-            match TcpListener::bind(format!("{host}:{port}")).await {
+            match listen_at(host, port).await {
                 Ok(listener) => return Some(listener),
                 Err(e) => log::warn!("can't listen on {host}:{port}: {e}"),
             }
         }
     }
     None
+}
+
+/// A port that others of ours can call from. One that's chosen has to be free first: two Seiðrs that both had it would each
+/// get some of the other's calls.
+async fn listen_at(host: &str, port: u16) -> std::io::Result<TcpListener> {
+    if port != 0 {
+        drop(TcpListener::bind(format!("{host}:{port}")).await?);
+    }
+    let at: SocketAddr = format!("{host}:{port}").parse().map_err(std::io::Error::other)?;
+    let socket = if at.is_ipv4() { TcpSocket::new_v4()? } else { TcpSocket::new_v6()? };
+    socket.set_reuseaddr(true)?;
+    socket.set_reuseport(true)?;
+    socket.bind(at)?;
+    socket.listen(1024)
 }
 
 /// The server turned that login down, rather than something being in the way (40 to 44).
