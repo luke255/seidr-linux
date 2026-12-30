@@ -67,6 +67,7 @@ struct Guide {
     which: adw::ComboRow,
     steps: Command,
     opens: adw::ActionRow,
+    mdns: adw::ActionRow,
     undo: adw::ExpanderRow,
     /// The same where it's nothing to type.
     undo_words: adw::ActionRow,
@@ -207,6 +208,7 @@ pub fn open(parent: &impl IsA<gtk::Widget>, why: Why) {
         which: which.clone(),
         steps,
         opens,
+        mdns,
         undo: undo.clone(),
         undo_words,
         undo_steps,
@@ -290,6 +292,8 @@ impl Guide {
             Kind::Other => tr!(firewall_other),
         }));
         self.steps.row.set_visible(steps.is_some());
+        // ufw lets that in by itself, and nothing here changes it.
+        self.mdns.set_visible(kind != Kind::Ufw);
         let undo = steps.as_ref().and_then(|s| s.undo.as_deref());
         self.undo.set_visible(undo.is_some());
         self.undo_words.set_visible(steps.is_some() && undo.is_none());
