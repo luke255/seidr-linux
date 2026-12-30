@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Builds the probe into a real Flatpak and installs it for this user. Usage: flatpak.sh [finish-args...]
 # Undo: flatpak uninstall --user --delete-data eu.bradshaw.SeidrProbe
 set -euo pipefail

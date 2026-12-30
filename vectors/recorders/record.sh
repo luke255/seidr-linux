@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Records vectors/ again from a copy of Android's source, and shows what's different.
 #   vectors/recorders/record.sh ANDROID_SOURCE [OUT]
 # ANDROID_SOURCE (a checkout or a frozen copy) is only read. OUT is where the files go: vectors/ itself unless said.

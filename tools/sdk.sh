@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Run a command inside the GNOME 51 SDK with Rust; nothing is installed on the host.
 #   tools/sdk.sh cargo test        (runs in the folder you call it from, which must be inside the repo)
 # Extra `flatpak run` options go in SDK_ARGS. The cargo cache, and the visualiser's projectM (tools/projectm.sh), are shared

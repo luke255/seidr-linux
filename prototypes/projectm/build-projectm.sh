@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Run inside tools/sdk.sh. Builds vendored libprojectM (copied, unmodified, to build/src) twice: desktop GL and GLES.
 set -e
 cd "$(dirname "$0")"

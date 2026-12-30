@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # win.sh MODE SCRIPT [refresh] [size] [capture-dir]: the window in its own compositor, bus and runtime folder. EXTRA: flatpak options, PMLIB: gl|gles
 S=/tmp/claude-1000/s/468696002863/scratchpad/pmwork; P=$(cd "$(dirname "$0")" && pwd)
 export XDG_RUNTIME_DIR=$(mktemp -d $S/rt.XXXX) GSETTINGS_BACKEND=memory; unset WAYLAND_DISPLAY DISPLAY DBUS_SESSION_BUS_ADDRESS

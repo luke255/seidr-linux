@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # A PipeWire of our own with no hardware in it, so nothing here can reach the real speakers or settings.
 #   private-pipewire.sh        runs in the foreground until killed (only by the pid it prints)
 # Its folder is never deleted here. Nothing can be started over its D-Bus (no servicedir), and no flatpak runs in it.
