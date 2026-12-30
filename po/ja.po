@@ -4963,10 +4963,11 @@ msgid "Port for other devices"
 msgstr "ほかのデバイス用のポート"
 
 #. Under it.
+#. Android's English: Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in.
 #: linux
 msgctxt "settings_connect_port_hint"
-msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
-msgstr "ほかのデバイスの Seiðr はここからこのデバイスに接続します。0 は空いている任意のポートです。ファイアウォールで許可する必要がある場合は番号を選んでください。"
+msgid "Seiðr on other devices reaches this one here. 0 is the usual one, 17317, or any that's free if that one's taken."
+msgstr "ほかのデバイスの Seiðr はここからこのデバイスに接続します。0 は通常のポート 17317 で、使用中の場合は空いている任意のポートになります。"
 
 #. Tooltip on the slider for the volume of the other device the music is playing on.
 #: linux
@@ -5231,3 +5232,175 @@ msgstr "曲名と、再生やスキップのボタンを表示します。デス
 msgctxt "tray_open"
 msgid "Open Seiðr"
 msgstr "Seiðrを開く"
+
+#. Another computer was found but couldn't be reached, and it couldn't call back either. {device} is its name.
+#: linux
+#, python-brace-format
+msgctxt "connect_firewalled"
+msgid "Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do."
+msgstr "{device}に接続できませんでした。そちらのファイアウォールが原因かもしれません。対処方法はそのデバイスのSeiðrで確認できます。"
+
+#. A row in Settings, and the name of the window it opens: about the computer's firewall.
+#: linux
+msgctxt "firewall_title"
+msgid "Firewall"
+msgstr "ファイアウォール"
+
+#. Under the Firewall row in Settings.
+#: linux
+msgctxt "firewall_title_hint"
+msgid "What to do if other devices can't find or reach this one"
+msgstr "ほかのデバイスがこのデバイスを見つけられない、または接続できないときの対処方法"
+
+#. A window's heading. A speaker or TV was told to play and never fetched the song. {device} is its name.
+#: linux
+#, python-brace-format
+msgctxt "firewall_speaker"
+msgid "{device} couldn't get its music"
+msgstr "{device}が音楽を取得できませんでした"
+
+#. Under that heading. {device} is the speaker or TV.
+#: linux
+#, python-brace-format
+msgctxt "firewall_speaker_why"
+msgid "Speakers and TVs fetch their music from this computer, and {device} never came for it. Most likely this computer's firewall is keeping it out. Letting other devices in also helps when you play here from your phone."
+msgstr "スピーカーとテレビはこのコンピューターから音楽を取得しますが、{device}からの接続がありませんでした。このコンピューターのファイアウォールがブロックしている可能性が高いです。ほかのデバイスを許可すると、スマートフォンからここで再生するときにも役立ちます。"
+
+#. A message, and a window's heading. Another device tried to connect to this computer.
+#: linux
+msgctxt "firewall_caller"
+msgid "Another device couldn't reach this computer"
+msgstr "ほかのデバイスがこのコンピューターに接続できませんでした"
+
+#. Button on that message. It opens the window that explains it. Short.
+#: linux
+msgctxt "firewall_how"
+msgid "What to do"
+msgstr "対処方法"
+
+#. The same window's heading, opened from Settings.
+#: linux
+msgctxt "firewall_asked"
+msgid "Let other devices in"
+msgstr "ほかのデバイスを許可"
+
+#. Under those two headings.
+#: linux
+msgctxt "firewall_why"
+msgid "This computer's firewall may be keeping other devices out. This lets in everything Seiðr needs at once: speakers and TVs that play from here, and phones that play here."
+msgstr "このコンピューターのファイアウォールが、ほかのデバイスをブロックしている可能性があります。ここから再生するスピーカーやテレビ、ここで再生するスマートフォンなど、Seiðrに必要なものをまとめて許可します。"
+
+#. Button. It changes the computer's firewall so other devices get in.
+#: linux
+msgctxt "firewall_allow"
+msgid "Let them in"
+msgstr "許可する"
+
+#. Under that button. The system shows a box of its own for the password.
+#: linux
+msgctxt "firewall_allow_hint"
+msgid "Your system may ask for your password first."
+msgstr "先にシステムからパスワードを求められることがあります。"
+
+#. In place of that hint, once the password box was closed.
+#: linux
+msgctxt "firewall_refused"
+msgid "Nothing was changed: the system didn't allow it."
+msgstr "変更されていません。システムで許可されませんでした。"
+
+#. In place of that hint. {error} is the system's own words, in English.
+#: linux
+#, python-brace-format
+msgctxt "firewall_failed"
+msgid "Couldn't change the firewall: {error}"
+msgstr "ファイアウォールを変更できませんでした: {error}"
+
+#. In place of all of it, once the button worked.
+#: linux
+msgctxt "firewall_done"
+msgid "Other devices can get in now"
+msgstr "ほかのデバイスが接続できるようになりました"
+
+#. A list to choose from: the program that is this computer's firewall.
+#: linux
+msgctxt "firewall_which"
+msgid "Your firewall"
+msgstr "使用中のファイアウォール"
+
+#. Under it.
+#: linux
+msgctxt "firewall_guess"
+msgid "A guess from your system. Choose another if it's wrong."
+msgstr "システムからの推測です。違う場合はほかのものを選んでください。"
+
+#. The last in that list, after the names of three.
+#: linux
+msgctxt "firewall_another"
+msgid "Another one"
+msgstr "その他"
+
+#. Heading over what to type or change.
+#: linux
+msgctxt "firewall_by_hand"
+msgid "Do it yourself"
+msgstr "自分で設定する"
+
+#. Under it, over a command with a Copy button.
+#: linux
+msgctxt "firewall_terminal"
+msgid "Paste this into a terminal. It asks for your password."
+msgstr "これを端末に貼り付けてください。パスワードを求められます。"
+
+#. The same for NixOS, over two lines of its configuration.
+#: linux
+msgctxt "firewall_nixos"
+msgid "Add this to your NixOS configuration, then rebuild."
+msgstr "これをNixOSの設定に追加して、再構築してください。"
+
+#. The same for a firewall that isn't in the list. What to let in is listed below it.
+#: linux
+msgctxt "firewall_other"
+msgid "In your firewall's settings, let in what's listed below, from your own network only if it can do that."
+msgstr "ファイアウォールの設定で、下に示すものを許可してください。可能であれば自分のネットワークからのみにしてください。"
+
+#. Heading over a list of ports.
+#: linux
+msgctxt "firewall_opens"
+msgid "What this opens"
+msgstr "開放されるもの"
+
+#. Under Seiðr's own ports, as in "TCP 17317-17319".
+#: linux
+msgctxt "firewall_opens_ours"
+msgid "Seiðr uses these, and only while it's running"
+msgstr "Seiðrが起動中にのみ使用します"
+
+#. Under "UDP 5353", which is mDNS.
+#: linux
+msgctxt "firewall_opens_mdns"
+msgid "How devices on the same network find each other"
+msgstr "同じネットワークのデバイスがお互いを見つけるためのものです"
+
+#. A row that opens to show how to close the ports again.
+#: linux
+msgctxt "firewall_undo"
+msgid "How to undo it"
+msgstr "元に戻す方法"
+
+#. Under it, for NixOS.
+#: linux
+msgctxt "firewall_undo_nixos"
+msgid "Take those lines out again, then rebuild."
+msgstr "追加した行を削除して、再構築してください。"
+
+#. Tooltip on Copy beside a command, and what a screen reader says, once it's been pressed.
+#: linux
+msgctxt "firewall_copied"
+msgid "Copied"
+msgstr "コピーしました"
+
+#. Button where other devices are looked for, once none has been found for ten seconds. It opens the window about the firewall.
+#: linux
+msgctxt "firewall_nothing_found"
+msgid "Nothing found? A firewall may be in the way"
+msgstr "見つかりませんか？ファイアウォールが原因かもしれません"

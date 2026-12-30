@@ -5015,10 +5015,11 @@ msgid "Port for other devices"
 msgstr "Порт для других устройств"
 
 #. Under it.
+#. Android's English: Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in.
 #: linux
 msgctxt "settings_connect_port_hint"
-msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
-msgstr "Через него Seiðr на других устройствах подключается к этому. 0 — любой свободный порт. Выберите определённый, если его должен пропускать брандмауэр."
+msgid "Seiðr on other devices reaches this one here. 0 is the usual one, 17317, or any that's free if that one's taken."
+msgstr "Через него Seiðr на других устройствах подключается к этому. 0 — обычный порт 17317 или любой свободный, если он занят."
 
 #. Tooltip on the slider for the volume of the other device the music is playing on.
 #: linux
@@ -5289,3 +5290,175 @@ msgstr "Показывает песню и кнопки воспроизведе
 msgctxt "tray_open"
 msgid "Open Seiðr"
 msgstr "Открыть Seiðr"
+
+#. Another computer was found but couldn't be reached, and it couldn't call back either. {device} is its name.
+#: linux
+#, python-brace-format
+msgctxt "connect_firewalled"
+msgid "Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do."
+msgstr "Не удалось связаться с устройством {device}. Возможно, мешает брандмауэр на нём: Seiðr там подскажет, что делать."
+
+#. A row in Settings, and the name of the window it opens: about the computer's firewall.
+#: linux
+msgctxt "firewall_title"
+msgid "Firewall"
+msgstr "Брандмауэр"
+
+#. Under the Firewall row in Settings.
+#: linux
+msgctxt "firewall_title_hint"
+msgid "What to do if other devices can't find or reach this one"
+msgstr "Что делать, если другие устройства не находят это или не могут к нему подключиться"
+
+#. A window's heading. A speaker or TV was told to play and never fetched the song. {device} is its name.
+#: linux
+#, python-brace-format
+msgctxt "firewall_speaker"
+msgid "{device} couldn't get its music"
+msgstr "{device}: не удалось получить музыку"
+
+#. Under that heading. {device} is the speaker or TV.
+#: linux
+#, python-brace-format
+msgctxt "firewall_speaker_why"
+msgid "Speakers and TVs fetch their music from this computer, and {device} never came for it. Most likely this computer's firewall is keeping it out. Letting other devices in also helps when you play here from your phone."
+msgstr "Колонки и телевизоры забирают музыку с этого компьютера, но {device} за ней так и не обращается. Скорее всего, мешает брандмауэр этого компьютера. Если впустить другие устройства, это поможет и при воспроизведении здесь с телефона."
+
+#. A message, and a window's heading. Another device tried to connect to this computer.
+#: linux
+msgctxt "firewall_caller"
+msgid "Another device couldn't reach this computer"
+msgstr "Другое устройство не смогло подключиться к этому компьютеру"
+
+#. Button on that message. It opens the window that explains it. Short.
+#: linux
+msgctxt "firewall_how"
+msgid "What to do"
+msgstr "Что делать"
+
+#. The same window's heading, opened from Settings.
+#: linux
+msgctxt "firewall_asked"
+msgid "Let other devices in"
+msgstr "Впустить другие устройства"
+
+#. Under those two headings.
+#: linux
+msgctxt "firewall_why"
+msgid "This computer's firewall may be keeping other devices out. This lets in everything Seiðr needs at once: speakers and TVs that play from here, and phones that play here."
+msgstr "Возможно, брандмауэр этого компьютера не впускает другие устройства. Так разрешается сразу всё, что нужно Seiðr: колонки и телевизоры, играющие отсюда, и телефоны, играющие здесь."
+
+#. Button. It changes the computer's firewall so other devices get in.
+#: linux
+msgctxt "firewall_allow"
+msgid "Let them in"
+msgstr "Впустить"
+
+#. Under that button. The system shows a box of its own for the password.
+#: linux
+msgctxt "firewall_allow_hint"
+msgid "Your system may ask for your password first."
+msgstr "Система может сначала запросить пароль."
+
+#. In place of that hint, once the password box was closed.
+#: linux
+msgctxt "firewall_refused"
+msgid "Nothing was changed: the system didn't allow it."
+msgstr "Ничего не изменено: система этого не разрешила."
+
+#. In place of that hint. {error} is the system's own words, in English.
+#: linux
+#, python-brace-format
+msgctxt "firewall_failed"
+msgid "Couldn't change the firewall: {error}"
+msgstr "Не удалось изменить брандмауэр: {error}"
+
+#. In place of all of it, once the button worked.
+#: linux
+msgctxt "firewall_done"
+msgid "Other devices can get in now"
+msgstr "Теперь другие устройства могут подключаться"
+
+#. A list to choose from: the program that is this computer's firewall.
+#: linux
+msgctxt "firewall_which"
+msgid "Your firewall"
+msgstr "Ваш брандмауэр"
+
+#. Under it.
+#: linux
+msgctxt "firewall_guess"
+msgid "A guess from your system. Choose another if it's wrong."
+msgstr "Предположение по вашей системе. Выберите другой, если это не он."
+
+#. The last in that list, after the names of three.
+#: linux
+msgctxt "firewall_another"
+msgid "Another one"
+msgstr "Другой"
+
+#. Heading over what to type or change.
+#: linux
+msgctxt "firewall_by_hand"
+msgid "Do it yourself"
+msgstr "Сделать вручную"
+
+#. Under it, over a command with a Copy button.
+#: linux
+msgctxt "firewall_terminal"
+msgid "Paste this into a terminal. It asks for your password."
+msgstr "Вставьте это в терминал. Он запросит пароль."
+
+#. The same for NixOS, over two lines of its configuration.
+#: linux
+msgctxt "firewall_nixos"
+msgid "Add this to your NixOS configuration, then rebuild."
+msgstr "Добавьте это в конфигурацию NixOS и пересоберите её."
+
+#. The same for a firewall that isn't in the list. What to let in is listed below it.
+#: linux
+msgctxt "firewall_other"
+msgid "In your firewall's settings, let in what's listed below, from your own network only if it can do that."
+msgstr "В настройках брандмауэра разрешите то, что указано ниже, по возможности только из своей сети."
+
+#. Heading over a list of ports.
+#: linux
+msgctxt "firewall_opens"
+msgid "What this opens"
+msgstr "Что это открывает"
+
+#. Under Seiðr's own ports, as in "TCP 17317-17319".
+#: linux
+msgctxt "firewall_opens_ours"
+msgid "Seiðr uses these, and only while it's running"
+msgstr "Их использует Seiðr, и только пока он запущен"
+
+#. Under "UDP 5353", which is mDNS.
+#: linux
+msgctxt "firewall_opens_mdns"
+msgid "How devices on the same network find each other"
+msgstr "Так устройства в одной сети находят друг друга"
+
+#. A row that opens to show how to close the ports again.
+#: linux
+msgctxt "firewall_undo"
+msgid "How to undo it"
+msgstr "Как это отменить"
+
+#. Under it, for NixOS.
+#: linux
+msgctxt "firewall_undo_nixos"
+msgid "Take those lines out again, then rebuild."
+msgstr "Уберите эти строки и пересоберите конфигурацию."
+
+#. Tooltip on Copy beside a command, and what a screen reader says, once it's been pressed.
+#: linux
+msgctxt "firewall_copied"
+msgid "Copied"
+msgstr "Скопировано"
+
+#. Button where other devices are looked for, once none has been found for ten seconds. It opens the window about the firewall.
+#: linux
+msgctxt "firewall_nothing_found"
+msgid "Nothing found? A firewall may be in the way"
+msgstr "Ничего не найдено? Возможно, мешает брандмауэр"

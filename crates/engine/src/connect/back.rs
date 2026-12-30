@@ -18,7 +18,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpSocket, TcpStream};
 use tokio::time::{Instant, timeout};
 
-use super::{Connect, DIAL, Trouble, address, random};
+use super::{Blocked, Connect, DIAL, Trouble, address, random};
 use crate::lock;
 
 /// For the first call, where a call back can be asked for: long enough for it to be tried twice.
@@ -89,6 +89,9 @@ impl Connect {
                 Ok(Err(e)) => log::info!("can't be called back: {e}"),
                 Err(_) => log::info!("it hasn't called back"),
             }
+            // Turned away by the computer itself: Seiðr isn't open there.
+            let closed = matches!(&last, Trouble::Io(e) if e.kind() == io::ErrorKind::ConnectionRefused);
+            return Err(if closed { last } else { Trouble::KeptOut });
         }
         Err(last)
     }
@@ -165,6 +168,8 @@ impl Connect {
                 Err(_) => log::info!("couldn't call a device back: no answer"),
             }
         }
+        // Anyone near can bring this about, so it's for the app to say it quietly, and once.
+        self.blocked.send_if_modified(|b| b.is_none() && b.replace(Blocked::Caller).is_none());
     }
 }
 

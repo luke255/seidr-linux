@@ -4963,10 +4963,11 @@ msgid "Port for other devices"
 msgstr "다른 기기용 포트"
 
 #. Under it.
+#. Android's English: Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in.
 #: linux
 msgctxt "settings_connect_port_hint"
-msgid "Seiðr on other devices reaches this one here. 0 is any free port. Choose one if a firewall needs to let it in."
-msgstr "다른 기기의 Seiðr가 이 포트로 이 기기에 연결합니다. 0은 비어 있는 아무 포트를 뜻합니다. 방화벽에서 허용해야 한다면 번호를 정하세요."
+msgid "Seiðr on other devices reaches this one here. 0 is the usual one, 17317, or any that's free if that one's taken."
+msgstr "다른 기기의 Seiðr가 이 포트로 이 기기에 연결합니다. 0은 기본 포트인 17317이며, 사용 중이면 비어 있는 아무 포트를 씁니다."
 
 #. Tooltip on the slider for the volume of the other device the music is playing on.
 #: linux
@@ -5231,3 +5232,175 @@ msgstr "노래와 재생, 건너뛰기를 보여줍니다. 데스크톱이 지�
 msgctxt "tray_open"
 msgid "Open Seiðr"
 msgstr "Seiðr 열기"
+
+#. Another computer was found but couldn't be reached, and it couldn't call back either. {device} is its name.
+#: linux
+#, python-brace-format
+msgctxt "connect_firewalled"
+msgid "Couldn't reach {device}. A firewall on it may be in the way: Seiðr there can show you what to do."
+msgstr "{device}에 연결할 수 없어요. 그 기기의 방화벽이 막고 있을 수 있어요. 그 기기의 Seiðr에서 해결 방법을 볼 수 있어요."
+
+#. A row in Settings, and the name of the window it opens: about the computer's firewall.
+#: linux
+msgctxt "firewall_title"
+msgid "Firewall"
+msgstr "방화벽"
+
+#. Under the Firewall row in Settings.
+#: linux
+msgctxt "firewall_title_hint"
+msgid "What to do if other devices can't find or reach this one"
+msgstr "다른 기기가 이 기기를 찾거나 연결하지 못할 때 해결 방법"
+
+#. A window's heading. A speaker or TV was told to play and never fetched the song. {device} is its name.
+#: linux
+#, python-brace-format
+msgctxt "firewall_speaker"
+msgid "{device} couldn't get its music"
+msgstr "{device}에서 음악을 받지 못했어요"
+
+#. Under that heading. {device} is the speaker or TV.
+#: linux
+#, python-brace-format
+msgctxt "firewall_speaker_why"
+msgid "Speakers and TVs fetch their music from this computer, and {device} never came for it. Most likely this computer's firewall is keeping it out. Letting other devices in also helps when you play here from your phone."
+msgstr "스피커와 TV는 이 컴퓨터에서 음악을 가져가는데, {device}에서 연결이 오지 않았어요. 이 컴퓨터의 방화벽이 막고 있을 가능성이 커요. 다른 기기를 허용하면 휴대폰에서 이 컴퓨터로 재생할 때도 도움이 돼요."
+
+#. A message, and a window's heading. Another device tried to connect to this computer.
+#: linux
+msgctxt "firewall_caller"
+msgid "Another device couldn't reach this computer"
+msgstr "다른 기기가 이 컴퓨터에 연결하지 못했어요"
+
+#. Button on that message. It opens the window that explains it. Short.
+#: linux
+msgctxt "firewall_how"
+msgid "What to do"
+msgstr "해결 방법"
+
+#. The same window's heading, opened from Settings.
+#: linux
+msgctxt "firewall_asked"
+msgid "Let other devices in"
+msgstr "다른 기기 허용"
+
+#. Under those two headings.
+#: linux
+msgctxt "firewall_why"
+msgid "This computer's firewall may be keeping other devices out. This lets in everything Seiðr needs at once: speakers and TVs that play from here, and phones that play here."
+msgstr "이 컴퓨터의 방화벽이 다른 기기를 막고 있을 수 있어요. 여기서 음악을 받아 재생하는 스피커와 TV, 여기서 재생하는 휴대폰 등 Seiðr에 필요한 것을 한 번에 허용합니다."
+
+#. Button. It changes the computer's firewall so other devices get in.
+#: linux
+msgctxt "firewall_allow"
+msgid "Let them in"
+msgstr "허용하기"
+
+#. Under that button. The system shows a box of its own for the password.
+#: linux
+msgctxt "firewall_allow_hint"
+msgid "Your system may ask for your password first."
+msgstr "시스템에서 먼저 비밀번호를 물을 수 있어요."
+
+#. In place of that hint, once the password box was closed.
+#: linux
+msgctxt "firewall_refused"
+msgid "Nothing was changed: the system didn't allow it."
+msgstr "변경된 것이 없어요. 시스템에서 허용하지 않았어요."
+
+#. In place of that hint. {error} is the system's own words, in English.
+#: linux
+#, python-brace-format
+msgctxt "firewall_failed"
+msgid "Couldn't change the firewall: {error}"
+msgstr "방화벽을 변경할 수 없어요: {error}"
+
+#. In place of all of it, once the button worked.
+#: linux
+msgctxt "firewall_done"
+msgid "Other devices can get in now"
+msgstr "이제 다른 기기가 연결할 수 있어요"
+
+#. A list to choose from: the program that is this computer's firewall.
+#: linux
+msgctxt "firewall_which"
+msgid "Your firewall"
+msgstr "사용 중인 방화벽"
+
+#. Under it.
+#: linux
+msgctxt "firewall_guess"
+msgid "A guess from your system. Choose another if it's wrong."
+msgstr "시스템을 보고 추측한 것입니다. 틀리면 다른 것을 선택하세요."
+
+#. The last in that list, after the names of three.
+#: linux
+msgctxt "firewall_another"
+msgid "Another one"
+msgstr "기타"
+
+#. Heading over what to type or change.
+#: linux
+msgctxt "firewall_by_hand"
+msgid "Do it yourself"
+msgstr "직접 하기"
+
+#. Under it, over a command with a Copy button.
+#: linux
+msgctxt "firewall_terminal"
+msgid "Paste this into a terminal. It asks for your password."
+msgstr "터미널에 붙여 넣으세요. 비밀번호를 묻습니다."
+
+#. The same for NixOS, over two lines of its configuration.
+#: linux
+msgctxt "firewall_nixos"
+msgid "Add this to your NixOS configuration, then rebuild."
+msgstr "NixOS 설정에 추가한 다음 다시 빌드하세요."
+
+#. The same for a firewall that isn't in the list. What to let in is listed below it.
+#: linux
+msgctxt "firewall_other"
+msgid "In your firewall's settings, let in what's listed below, from your own network only if it can do that."
+msgstr "방화벽 설정에서 아래 항목을 허용하세요. 가능하면 내 네트워크에서만 허용하세요."
+
+#. Heading over a list of ports.
+#: linux
+msgctxt "firewall_opens"
+msgid "What this opens"
+msgstr "열리는 항목"
+
+#. Under Seiðr's own ports, as in "TCP 17317-17319".
+#: linux
+msgctxt "firewall_opens_ours"
+msgid "Seiðr uses these, and only while it's running"
+msgstr "Seiðr가 실행 중일 때만 사용합니다"
+
+#. Under "UDP 5353", which is mDNS.
+#: linux
+msgctxt "firewall_opens_mdns"
+msgid "How devices on the same network find each other"
+msgstr "같은 네트워크의 기기가 서로를 찾는 데 쓰입니다"
+
+#. A row that opens to show how to close the ports again.
+#: linux
+msgctxt "firewall_undo"
+msgid "How to undo it"
+msgstr "되돌리는 방법"
+
+#. Under it, for NixOS.
+#: linux
+msgctxt "firewall_undo_nixos"
+msgid "Take those lines out again, then rebuild."
+msgstr "추가한 줄을 지운 다음 다시 빌드하세요."
+
+#. Tooltip on Copy beside a command, and what a screen reader says, once it's been pressed.
+#: linux
+msgctxt "firewall_copied"
+msgid "Copied"
+msgstr "복사됨"
+
+#. Button where other devices are looked for, once none has been found for ten seconds. It opens the window about the firewall.
+#: linux
+msgctxt "firewall_nothing_found"
+msgid "Nothing found? A firewall may be in the way"
+msgstr "찾은 기기가 없나요? 방화벽이 막고 있을 수 있어요"

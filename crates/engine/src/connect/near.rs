@@ -16,6 +16,11 @@ const GOODBYE: Duration = Duration::from_millis(300);
 /// Networks only this computer is on: containers' and virtual machines'.
 const INSIDE: [&str; 5] = ["veth", "br-", "docker", "podman", "virbr"];
 
+/// Whether that's all the interface `name` leads to.
+pub(crate) fn is_inside(name: &str) -> bool {
+    INSIDE.iter().any(|start| name.starts_with(start))
+}
+
 fn kind() -> String {
     format!("{SERVICE}.local.")
 }
@@ -82,7 +87,7 @@ impl Near {
         }
         if state.daemon.is_none() {
             let started = ServiceDaemon::new().and_then(|d| {
-                let inside = IfPredicate::new(|i| INSIDE.iter().any(|name| i.name.starts_with(name)));
+                let inside = IfPredicate::new(|i| is_inside(&i.name));
                 d.disable_interface(IfKind::Predicate(inside))?;
                 d.disable_interface(vec![IfKind::LoopbackV4, IfKind::LoopbackV6])?;
                 Ok(d)

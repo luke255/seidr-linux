@@ -370,7 +370,7 @@ PHONE = re.compile(r"\bandroid|phone\b|\btap\b|\btaps\b|wi-?fi|wlan|mobile data|
                    r"|(?<!hoved)(?<!hode)tel[eèé]fon(?!i[ck])|telem[oó]ve|\bcelular|\bhandy|puhelim|puhelin|телефон|τηλέφων|手机|手機|スマートフォン|휴대전화"
                    r"|\b(luego|després|depois) toca\b|\btoca'?n? (uno|un|num)\b|\btoque em\b|\btippe\b|koppint|klepn|napaut|dotknij|торкн|dokun(un)?\b|\btik op\b|点按|輕觸|タップ|탭하"
                    r"|mobil(e )?dat|dat[oi]s? m[oòóv]|mobiele data|dados móveis|dane komórk|移动数据|行動數據|モバイルデータ|모바일 데이터|δεδομένα κινητ", re.I)
-SAYS_SO = {"share_no_signal", "downloads_wifi_only_hint"}
+SAYS_SO = {"share_no_signal", "downloads_wifi_only_hint", "firewall_why", "firewall_speaker_why"}
 
 
 DESKTOP_TEXT = re.compile(r"(GenericName|Comment|Keywords|Name)=(?!Seiðr$|@NAME@$)(.*)")

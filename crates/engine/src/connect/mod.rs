@@ -17,7 +17,7 @@ mod cast_tests;
 mod door;
 mod host;
 mod locks;
-mod near;
+pub(crate) mod near;
 #[cfg(test)]
 mod near_tests;
 #[cfg(test)]
@@ -41,6 +41,7 @@ use seidr_core::connect::message::{COMPUTER, Hello, KIDS, PROTOCOL, SignIn};
 use seidr_core::connect::{
     AccountKey, Handshake, Identity, LineError, Message, OwnKeys, Peer, Secret as Password, With, keys,
 };
+use seidr_core::firewall::CONNECT_PORT;
 use seidr_core::server::model::Playlist;
 use seidr_core::server::{AccountId, Error, Login, Secret};
 use seidr_core::share::notes::key_bytes;
@@ -50,6 +51,7 @@ use tokio::sync::{Notify, oneshot, watch};
 
 use crate::accounts::{Accounts, NotIn, Stage, Theirs};
 use crate::db::{Prefs, Store};
+use crate::firewall::{self, Firewall};
 use crate::kids::Kids;
 use crate::library::Library;
 use crate::own::Own;
@@ -123,6 +125,10 @@ pub enum Say {
     CantCast {
         device: String,
     },
+    /// It's a computer that was asked to call back as well, so something keeps both from getting through.
+    Firewalled {
+        device: String,
+    },
     /// Someone else plays there now.
     CastTaken {
         device: String,
@@ -170,6 +176,15 @@ pub enum Say {
     NotIn(NotIn),
     /// About a queue that's shared, with whoever it's about.
     Share(Share, String),
+}
+
+/// Something that needs a way in through this computer's firewall, and has none.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Blocked {
+    /// A Cast device never came for its song. The music's here again, paused.
+    Speaker(Peer),
+    /// Another device couldn't call this computer, nor be called back.
+    Caller,
 }
 
 /// What's said about a queue that's shared.
@@ -356,6 +371,7 @@ pub struct Connect {
     identity: tokio::sync::OnceCell<Identity>,
     near: Near,
     answered: Mutex<back::Answered>,
+    blocked: watch::Sender<Option<Blocked>>,
     port: watch::Sender<u16>,
     looking: watch::Sender<bool>,
     /// Looking, and the network can't be asked.
@@ -402,6 +418,7 @@ impl Connect {
             identity: tokio::sync::OnceCell::new(),
             near: Near::default(),
             answered: Mutex::default(),
+            blocked: watch::Sender::default(),
             port: watch::Sender::new(0),
             looking: watch::Sender::new(false),
             deaf: watch::Sender::new(false),
@@ -498,6 +515,15 @@ impl Connect {
         (self.p.words)(say)
     }
 
+    /// The last thing that couldn't get in, until it's been shown.
+    pub fn blocked(&self) -> watch::Receiver<Option<Blocked>> {
+        self.blocked.subscribe()
+    }
+
+    pub fn blocked_shown(&self) {
+        self.blocked.send_replace(None);
+    }
+
     /// Something to tell whoever's here, each time it's sent.
     pub fn messages(&self) -> watch::Receiver<String> {
         self.messages.subscribe()
@@ -537,6 +563,17 @@ impl Connect {
         self.p.prefs.set(Store::Device, PORT, port.map(|p| p.to_string()).as_deref());
         // Heard by `listen`, which binds again.
         self.port.send_modify(|_| {});
+    }
+
+    /// Looks at what this computer's firewall is.
+    pub async fn firewall(&self) -> Firewall {
+        let chosen = self.fixed_port();
+        self.p.work.spawn(async move { Firewall::look(chosen).await }).await
+    }
+
+    /// Lets other devices in through `it`. The system may ask for a password first.
+    pub async fn let_in(&self, it: Firewall) -> Result<(), firewall::No> {
+        self.p.work.spawn(async move { it.allow().await }).await
     }
 
     /// The port it listens on now; 0 before it does.
@@ -1032,6 +1069,7 @@ impl Connect {
             Trouble::Line(LineError::WrongAccount) => Say::OtherAccount { device },
             Trouble::Refused | Trouble::Line(LineError::SignedInOrOut) => Say::HasChanged { device },
             Trouble::TooOld => Say::UpdateFirst { device },
+            Trouble::KeptOut => Say::Firewalled { device },
             _ => Say::Unreachable { device },
         })
     }
@@ -1112,7 +1150,9 @@ impl Connect {
         let mut port = self.port.subscribe();
         loop {
             let fixed = self.fixed_port();
-            let Some(listener) = bind(self.p.nearby, fixed).await else {
+            // The usual one is only for where there are others to call it.
+            let usual = self.p.nearby.then_some(CONNECT_PORT);
+            let Some(listener) = bind(self.p.nearby, fixed.or(usual)).await else {
                 self.port.send_if_modified(|p| std::mem::take(p) != 0);
                 tokio::time::sleep(self.p.pace.of(Duration::from_secs(30))).await;
                 continue;
@@ -1298,10 +1338,11 @@ pub(crate) fn address(host: &str, port: i32) -> Option<SocketAddr> {
     }
 }
 
-/// On every address, or only this computer's own; calls back go from there too ([`back`]). If the port that was chosen is taken, any that's free: better than none.
-pub(crate) async fn bind(nearby: bool, fixed: Option<u16>) -> Option<TcpListener> {
+/// On every address, or only this computer's own; calls back go from there too ([`back`]). At the first of `ports` that's
+/// free, or else any that is: better than none.
+pub(crate) async fn bind(nearby: bool, ports: impl IntoIterator<Item = u16>) -> Option<TcpListener> {
     let hosts: &[&str] = if nearby { &["[::]", "0.0.0.0"] } else { &["127.0.0.1"] };
-    for port in fixed.into_iter().chain([0]) {
+    for port in ports.into_iter().chain([0]) {
         for host in hosts {
             match listen_at(host, port).await {
                 Ok(listener) => return Some(listener),

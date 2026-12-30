@@ -17,6 +17,8 @@ pub enum Trouble {
     /// They hung up.
     Gone,
     Late,
+    /// It can't be called, and couldn't call back.
+    KeptOut,
     Line(LineError),
     /// Something other than what comes next.
     Unexpected,
@@ -44,6 +46,7 @@ impl fmt::Display for Trouble {
             Trouble::Io(e) => e.fmt(f),
             Trouble::Gone => f.write_str("it hung up"),
             Trouble::Late => f.write_str("it took too long"),
+            Trouble::KeptOut => f.write_str("something keeps calls from it, and to it"),
             Trouble::Line(e) => e.fmt(f),
             Trouble::Unexpected => f.write_str("it said something else than what comes next"),
             Trouble::Refused => f.write_str("it takes nobody now"),

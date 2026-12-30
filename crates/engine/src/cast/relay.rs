@@ -10,10 +10,12 @@ use std::collections::HashSet;
 use std::io::{self, SeekFrom};
 use std::net::IpAddr;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use seidr_core::cast::relay::{self, Head, Request, Target, audio_type, parse_range};
+use seidr_core::firewall::CAST_PORTS;
 use seidr_core::queue::Entry;
 use seidr_core::server::Error;
 use tokio::io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt};
@@ -39,6 +41,8 @@ struct Open {
 struct Serves {
     token: String,
     open: RwLock<Open>,
+    /// Something on its path has been asked for.
+    asked: AtomicBool,
     around: Arc<Around>,
 }
 
@@ -51,10 +55,13 @@ pub(super) struct Relay {
 
 impl Relay {
     pub async fn start(around: &Arc<Around>, work: &Worker) -> io::Result<Relay> {
-        let listener = bind(around.nearby, None).await.ok_or_else(|| io::Error::other("no port"))?;
+        let listener = bind(around.nearby, CAST_PORTS.filter(|_| around.nearby))
+            .await
+            .ok_or_else(|| io::Error::other("no port"))?;
         let port = listener.local_addr()?.port();
         let token = relay::token(random());
-        let serves = Arc::new(Serves { token, open: RwLock::default(), around: around.clone() });
+        let serves =
+            Arc::new(Serves { token, open: RwLock::default(), asked: AtomicBool::new(false), around: around.clone() });
         let me = serves.clone();
         let listens = work.spawn(async move {
             // They end with this.
@@ -70,6 +77,11 @@ impl Relay {
             }
         });
         Ok(Relay { port, serves, _listens: listens })
+    }
+
+    /// The device has got through to here.
+    pub fn was_asked(&self) -> bool {
+        self.serves.asked.load(Ordering::Relaxed)
     }
 
     /// Nothing but these from now on.
@@ -114,7 +126,11 @@ impl Serves {
         if head.method != "GET" && !only_head {
             return status(to, 405, "Method Not Allowed").await;
         }
-        match relay::route(&head.path, &self.token) {
+        let target = relay::route(&head.path, &self.token);
+        if target.is_some() {
+            self.asked.store(true, Ordering::Relaxed);
+        }
+        match target {
             Some(Target::Song(id)) if self.may_have(&id) => self.song(to, &id, head.range.as_deref(), only_head).await,
             Some(Target::Art(id)) if self.shows(&id) => self.art(to, &id, only_head).await,
             _ => status(to, 404, "Not Found").await,

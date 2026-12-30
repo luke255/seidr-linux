@@ -6,6 +6,9 @@ released.
 
 ## 0.1.5
 
+- If a speaker or TV can't get its music because of this computer's firewall, Seiðr now says so and shows what to do, for your
+  kind of firewall. Where it's firewalld, as on Fedora and openSUSE, there's a button that does it. It's also in Settings →
+  Connection → Firewall.
 - Your phone can sign this computer in and play on it even if a firewall is in the way, with nothing to set up. The
   phone needs the newest Seiðr too.
 

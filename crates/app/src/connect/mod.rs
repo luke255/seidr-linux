@@ -1,6 +1,7 @@
 //! What other devices bring to the screen here: a code to compare, somebody wanting to sign this one in, and music. The
 //! engine's `connect` does the work. All of these can come over anything, and with the window closed.
 
+pub mod firewall;
 pub mod play_on;
 pub mod sign_in;
 pub mod where_to;
@@ -48,6 +49,7 @@ pub fn words(say: &Say) -> String {
         Say::UpdateFirst { device } => tr!(connect_update_first, device = named(device)),
         Say::LostConnection { device } => tr!(connect_lost_connection, device = named(device)),
         Say::Unreachable { device } => tr!(connect_peer_unreachable, device = named(device)),
+        Say::Firewalled { device } => tr!(connect_firewalled, device = named(device)),
         Say::CantCast { device } => tr!(cast_unreachable, device = named(device)),
         Say::CastTaken { device } => tr!(cast_taken, device = named(device)),
         Say::CantPlay { device, song } => tr!(cast_load_failed, device = named(device), song = song),
@@ -99,6 +101,7 @@ pub fn attend(window: &Window) {
     let sign_in = |window: &Window, _: &gio::SimpleAction, _: Option<&glib::Variant>| sign_in::open(window);
     window.add_action_entries([gio::ActionEntry::builder("sign-in-device").activate(sign_in).build()]);
     play_on::add(window);
+    firewall::attend(window);
     let state = window.state().downgrade();
     follow(engine.connect.welcomes_as(), move |name| {
         if let Some(state) = state.upgrade() {
@@ -337,4 +340,6 @@ pub fn fill(preferences: &Preferences) {
         }
     });
     preferences.add(Part::Playback, &port, Shown::Advanced);
+    // Always there: another device's message may send them to it.
+    preferences.add(Part::Connection, &firewall::row(), Shown::Always);
 }

@@ -26,6 +26,9 @@ finish-args:
   - --system-talk-name=org.bluez
   # The line to them, once found: without it no program in here can open a Bluetooth socket.
   - --allow=bluetooth
+  # Asking the firewall whether it's firewalld, and to let speakers, TVs and phones in when somebody presses the button for it.
+  # The system asks for their password first. There's no portal for firewalls.
+  - --system-talk-name=org.fedoraproject.FirewallD1
   # Opening GNOME Settings: at Seiðr's own page, the only place running in the background can be allowed once refused, and
   # at Bluetooth's.
   - --talk-name=org.gnome.Settings

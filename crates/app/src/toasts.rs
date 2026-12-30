@@ -47,6 +47,13 @@ impl Toasts {
         self.show(adw::Toast::builder().title(message).use_markup(false).build());
     }
 
+    /// With a button that says what to do. It stays until it's closed, or another comes.
+    pub fn say_with(&self, message: &str, button: &str, press: impl Fn() + 'static) {
+        let toast = adw::Toast::builder().title(message).use_markup(false).button_label(button).timeout(0).build();
+        toast.connect_button_clicked(move |_| press());
+        self.show(toast);
+    }
+
     /// With Undo, for 5 seconds.
     pub fn say_with_undo(&self, message: &str, undo: impl Fn() + 'static) {
         let toast = adw::Toast::builder()

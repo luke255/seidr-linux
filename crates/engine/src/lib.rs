@@ -23,6 +23,7 @@ pub mod db;
 pub mod downloads;
 pub mod editor;
 mod engine;
+pub mod firewall;
 pub mod history;
 pub mod http;
 pub mod kids;

@@ -150,6 +150,9 @@ fn page(dialog: &adw::PreferencesDialog) -> Option<adw::NavigationPage> {
         }
     });
     list.add(&group);
+    let lost = adw::PreferencesGroup::new();
+    lost.add(&super::firewall::nobody_found(&looking));
+    list.add(&lost);
     let rows = RefCell::new(Vec::<(Peer, adw::ActionRow)>::new());
     let weak = Rc::downgrade(&page);
     let held = follow(engine.connect.devices(), move |devices| {

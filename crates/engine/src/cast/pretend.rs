@@ -70,6 +70,10 @@ struct State {
     broken: Vec<String>,
     /// It loads nothing, and says nothing of it.
     mute: bool,
+    /// It can't get through to this computer: it loads nothing, and says nothing of it.
+    kept_out: bool,
+    /// The same, but turned away: it says at once that it can't play.
+    turned_away: bool,
     /// Whether it says so when a song it repeats begins again.
     tells_repeats: bool,
     refuses: bool,
@@ -119,7 +123,7 @@ impl State {
     fn begin(&mut self, place: f64, play: bool) {
         self.set(if play { "PLAYING" } else { "PAUSED" }, place);
         let key = self.held.get(self.at).map(|h| h.key().to_owned()).unwrap_or_default();
-        if self.broken.iter().any(|b| key.contains(b)) {
+        if self.turned_away || self.broken.iter().any(|b| key.contains(b)) {
             (self.state, self.why) = ("IDLE", Some("ERROR"));
         }
     }
@@ -175,6 +179,8 @@ impl Pretend {
             one: false,
             broken: vec![],
             mute: false,
+            kept_out: false,
+            turned_away: false,
             tells_repeats: true,
             refuses: false,
             asked: vec![],
@@ -259,6 +265,14 @@ impl Pretend {
 
     pub fn is_mute(&self, on: bool) {
         self.with(|s| s.mute = on);
+    }
+
+    pub fn is_kept_out(&self, on: bool) {
+        self.with(|s| s.kept_out = on);
+    }
+
+    pub fn is_turned_away(&self, on: bool) {
+        self.with(|s| s.turned_away = on);
     }
 
     pub fn keeps_repeats_quiet(&self) {
@@ -351,7 +365,7 @@ impl Inner {
             return (back(RECEIVER, PLATFORM, s.receiver()), kind != "GET_STATUS");
         }
         if kind == "QUEUE_LOAD" {
-            if s.mute {
+            if s.mute || s.kept_out {
                 return (None, false);
             }
             s.media += 1;
@@ -447,6 +461,9 @@ impl Inner {
 
     /// The start of each song and its cover.
     async fn fetch(self: Arc<Self>, items: Vec<Value>) {
+        if matches!(&*lock(&self.state), s if s.kept_out || s.turned_away) {
+            return;
+        }
         let held = items.into_iter().map(|item| Held { id: 0, item });
         let links: Vec<_> =
             held.flat_map(|h| [Some(h.url().to_owned()), h.art().map(str::to_owned)]).flatten().collect();

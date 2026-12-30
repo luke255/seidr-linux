@@ -558,3 +558,41 @@ async fn each_device_is_listed_once() {
     a.accounts.sign_out(&crate::kids::tests::id("ann")).await;
     until("nobody's now", || ids(&a).is_empty()).await;
 }
+
+// Behind a firewall: it takes the load, and that's the last that's heard.
+#[tokio::test(flavor = "multi_thread")]
+async fn one_that_cant_get_in_is_given_up_on() {
+    let (_server, a, p) = speaker("vwxyz", 1.0).await;
+    let mut blocked = a.connect.blocked();
+    p.is_kept_out(true);
+    let peer = casts(&a, &p).await;
+    until("given up on", || a.connect.plays_on().borrow().is_none()).await;
+    until("said why", || *blocked.borrow_and_update() == Some(Blocked::Speaker(peer.clone()))).await;
+    assert_eq!((queued(&a).as_str(), a.queue.shown().playing), ("vwxyz", false), "it's all here, paused");
+    a.connect.blocked_shown();
+    assert_eq!(*a.connect.blocked().borrow(), None);
+    // Let in, it goes on as any other.
+    p.is_kept_out(false);
+    casts(&a, &p).await;
+    a.queue.play();
+    until("there", || p.state() == "PLAYING").await;
+    // Once it's come, a song that's long on its way isn't a firewall's doing.
+    until("fetched", || !p.fetched().is_empty()).await;
+    p.is_mute(true);
+    a.queue.play_at(&a.queue.shown().queue.entries()[4].key);
+    tokio::time::sleep(Duration::from_secs(7)).await;
+    assert_eq!(a.connect.plays_on().borrow().as_ref(), Some(&peer));
+    assert_eq!(*a.connect.blocked().borrow(), None);
+}
+
+// Fedora's firewall says no rather than nothing, and a real one said at once that it couldn't play.
+#[tokio::test(flavor = "multi_thread")]
+async fn one_thats_turned_away_isnt_taken_for_songs_it_cant_play() {
+    let (_server, a, p) = speaker("vwxyz", 1.0).await;
+    let blocked = a.connect.blocked();
+    p.is_turned_away(true);
+    let peer = casts(&a, &p).await;
+    until("given up on", || *blocked.borrow() == Some(Blocked::Speaker(peer.clone()))).await;
+    assert_eq!((queued(&a).as_str(), current(&a).as_str()), ("vwxyz", "v"), "nothing was passed over");
+    assert_eq!(*a.connect.messages().borrow(), "", "nor said of a song");
+}

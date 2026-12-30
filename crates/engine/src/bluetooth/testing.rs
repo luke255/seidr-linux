@@ -132,6 +132,36 @@ fn daemon(dir: &Path) -> (Child, String) {
     (child, address.trim().to_owned())
 }
 
+/// One for a test, until it's dropped.
+#[cfg(test)]
+pub(crate) struct Bus {
+    address: String,
+    daemon: Child,
+    _dir: tempfile::TempDir,
+}
+
+#[cfg(test)]
+pub(crate) fn a_bus() -> Bus {
+    let dir = tempfile::tempdir().expect("a folder");
+    let (daemon, address) = daemon(dir.path());
+    Bus { address, daemon, _dir: dir }
+}
+
+#[cfg(test)]
+impl Bus {
+    pub(crate) async fn connect(&self) -> Connection {
+        zbus::connection::Builder::address(self.address.as_str()).build().await.expect("a line to the bus")
+    }
+}
+
+#[cfg(test)]
+impl Drop for Bus {
+    fn drop(&mut self) {
+        _ = self.daemon.kill();
+        _ = self.daemon.wait();
+    }
+}
+
 /// What the app's to use, near whatever else has `dir`. It's told by the app's own system bus, so never outside a session
 /// that has one of its own.
 pub fn ways(dir: &Path, address: &str) -> Ways {

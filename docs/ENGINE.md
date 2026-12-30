@@ -237,6 +237,11 @@ is false and `casts_to()` has it. **This computer still answers for the queue, c
   two are there, by queue key. What it reports within 2.5 s of a command, or while a seek is unanswered, doesn't undo it.
   Nor does what it still says of a load that another has overtaken (`asked`, `replaces`). It moves at once and the queue hears a moment
   later, so take the queue from it with `handed_now`.
+- **A Cast device that can't get in says nothing, ever** (seen on a real one): one that hasn't come for its first song in 8 s is given up on
+  (`Said::Blocked`), and its receiver stopped, or it wouldn't come the next time either. `connect.blocked()` has the app show its guide.
+- `firewall.rs`: the ports are always the same (`core::firewall`: 17317 for devices, 17318 and 17319 for casting), so one set of steps opens
+  everything. firewalld is asked on D-Bus and can be changed there; any other is a guess from `os-release`, and people do it themselves.
+  `examples/firewall.rs` tries it on a real firewalld in a container (with `allow`, it changes it).
 - `cast/relay.rs` gives it songs and covers, over plain HTTP on the address it was reached from. A new secret path for each session, only
   what's in the queue, and `queue.keeps_out` asked at every request. The server's address and the login never leave.
 - `cast/pretend.rs` is a receiver for tests (`connect.meet_speaker`); `examples/cast_receiver.rs` is the same for a driver's session, and

@@ -187,7 +187,7 @@ impl Connect {
             Ok(stream) => stream,
             Err(e) => {
                 log::info!("couldn't reach a device whose code's forgotten: {e}");
-                return failed(Say::Unreachable { device: device() });
+                return LockOff::Failed(self.why(peer, &e));
             }
         };
         let password = (may == May::Password).then(|| id.clone());

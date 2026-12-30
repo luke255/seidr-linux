@@ -695,6 +695,26 @@ async fn one_that_doesnt_call_back_cant_be_reached() {
     assert_eq!(done, SignedIn::Failed(r#"Unreachable { device: "b" }"#.into()));
 }
 
+/// Nothing gets there at all, as with a firewall that says nothing, rather than nobody being home.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_firewall_is_named_and_its_computer_told() {
+    let server = Server::start(answer).await;
+    let (a, b) = (device("a"), device("b"));
+    a.sign_in(&server.url(), "ann").await;
+    let mut peer = walled(&a, &b, false).await;
+    peer.hosts = vec!["255.255.255.255".into()];
+    assert_eq!(a.connect.sign_in(peer.clone(), None).await, SignedIn::Failed(r#"Firewalled { device: "b" }"#.into()));
+
+    // It hears the request, and its own call goes nowhere either.
+    let other = b.connect.clone();
+    let wall = back::socket(true, 0).expect("a port");
+    let port = wall.local_addr().expect("one").port();
+    let tells = move |asks: Found| other.asked(&Found { port, ..asks });
+    lock(&a.connect.near.0).hears = Some(Box::new(tells));
+    assert!(a.connect.reach(&peer).await.is_err());
+    until("told", || *b.connect.blocked().borrow() == Some(Blocked::Caller)).await;
+}
+
 /// Anybody near can call the port that was asked for, too.
 #[tokio::test(flavor = "multi_thread")]
 async fn nobody_elses_call_is_taken_for_it() {

@@ -10,7 +10,7 @@ use std::time::Duration;
 use seidr_core::connect::Peer;
 
 use super::away::Moved;
-use super::{Connect, Say};
+use super::{Blocked, Connect, Say};
 use crate::cast::{Around, Cast, Said};
 use crate::lock;
 use crate::queue::Handed;
@@ -135,10 +135,12 @@ impl Connect {
 
     fn heard_of(&self, cast: &Arc<Cast>, said: Said) {
         let device = cast.peer().name.clone();
-        let say = match said {
+        let say = match said.clone() {
             Said::CantPlay { song } => return self.say(&Say::CantPlay { device, song }),
             Said::Taken => Say::CastTaken { device },
             Said::Lost => Say::LostConnection { device },
+            // The app has more to say of it than a message.
+            Said::Blocked => Say::CantCast { device },
         };
         let was = {
             let mut now = lock(&self.away.cast);
@@ -146,7 +148,11 @@ impl Connect {
         };
         if was.is_some() {
             self.is_here_again(self.p.queue.handed_now(), false);
-            self.say(&say);
+            if said == Said::Blocked {
+                self.blocked.send_replace(Some(Blocked::Speaker(cast.peer().clone())));
+            } else {
+                self.say(&say);
+            }
         }
     }
 

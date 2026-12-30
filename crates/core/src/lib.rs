@@ -15,6 +15,7 @@ pub mod events;
 pub mod faces;
 pub mod featured;
 pub mod find;
+pub mod firewall;
 pub mod folders;
 pub mod format;
 pub mod history;

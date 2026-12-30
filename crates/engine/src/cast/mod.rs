@@ -41,6 +41,11 @@ const STEP: f64 = 0.05;
 const SETTLE: Duration = Duration::from_millis(2500);
 const TOP_UP: Duration = Duration::from_millis(300);
 const LOAD: Duration = Duration::from_secs(30);
+/// For it to come for its first song. One that's let in took 3 s at most; one that isn't says nothing of it, ever.
+const FETCH: Duration = Duration::from_secs(8);
+/// The same once it's said that a song won't play: turned away by a firewall it says so at once, and what it fetched, however
+/// little, is known by then.
+const FETCHED: Duration = Duration::from_secs(2);
 const RETRY: Duration = Duration::from_millis(1500);
 const TRIES: u32 = 2;
 const MOST_ERRORS: u32 = 5;
@@ -72,6 +77,8 @@ pub(crate) enum Said {
     Taken,
     /// It's over: it can't be reached any more.
     Lost,
+    /// It's over: it never came for its song, so it can't reach this computer.
+    Blocked,
 }
 
 type Tell = Box<dyn Fn(&Arc<Cast>, Said) + Send + Sync>;
@@ -120,6 +127,8 @@ struct Inside {
     /// News that it's stopped, for once `now` says so too: whoever hears it looks there.
     stopped: Option<News>,
     errors: u32,
+    /// This one wouldn't play, and nothing's ever been fetched: which of the two it is isn't known yet.
+    unheard: bool,
     told: bool,
     level: f64,
     step: f64,
@@ -142,6 +151,8 @@ pub(crate) struct Cast {
     now: watch::Sender<Now>,
     news: broadcast::Sender<News>,
     topping: Mutex<Option<Task<()>>>,
+    /// Waits for it to come for its first song.
+    fetch: Mutex<Option<Task<()>>>,
     going: Mutex<Vec<Task<()>>>,
 }
 
@@ -270,6 +281,7 @@ impl Cast {
             pause_next: false,
             stopped: None,
             errors: 0,
+            unheard: false,
             told: false,
             level: 0.0,
             step: STEP,
@@ -289,6 +301,7 @@ impl Cast {
             now: watch::Sender::default(),
             news: broadcast::Sender::new(64),
             topping: Mutex::default(),
+            fetch: Mutex::default(),
             going: Mutex::default(),
         });
         // Its line's closed if this isn't waited for to the end.
@@ -333,6 +346,7 @@ impl Cast {
     fn is_over(&self) -> bool {
         let was = std::mem::replace(&mut lock(&self.inside).left, true);
         lock(&self.topping).take();
+        lock(&self.fetch).take();
         lock(&self.going).clear();
         lock(&self.relay).take();
         was
@@ -443,7 +457,9 @@ impl Cast {
         i.items.clear();
         (i.loading, i.replaces) = (Some(current.key.clone()), self.link.session());
         i.asked.push(i.turn);
+        i.unheard = false;
         let (turn, one) = (i.turn, i.line.repeat == Repeat::One);
+        self.expect_a_fetch();
         // Answered once it plays, which can take a while.
         let wait = self.around.pace.limit(LOAD);
         let answer = self.link.media_within(wait, |n| protocol::queue_load(n, &window, i.want, i.start, one));
@@ -463,6 +479,48 @@ impl Cast {
                 }
             });
         });
+    }
+
+    /// It's given up on if nothing's ever asked for. Once it's come, it can.
+    fn expect_a_fetch(&self) {
+        let mut fetch = lock(&self.fetch);
+        // Counted from the first, however often they skip meanwhile.
+        if fetch.is_none() && !self.was_asked() {
+            *fetch = Some(self.gives_up_in(self.around.pace.limit(FETCH)));
+        }
+    }
+
+    /// Then, if it still hasn't come. If it has, and a song failed meanwhile, that's the song's doing after all.
+    fn gives_up_in(&self, wait: Duration) -> Task<()> {
+        let me = self.me.clone();
+        self.around.work.spawn(async move {
+            tokio::time::sleep(wait).await;
+            let Some(me) = me.upgrade() else { return };
+            if me.was_asked() {
+                return me.with(|me, i| {
+                    if std::mem::take(&mut i.unheard) {
+                        me.failed(i);
+                    }
+                });
+            }
+            // Nothing's left to come for.
+            if lock(&me.inside).current().is_none() {
+                return;
+            }
+            log::info!("a Cast device never came for its song: is there a firewall?");
+            if me.is_over() {
+                return;
+            }
+            (me.tell)(&me, Said::Blocked);
+            // Its receiver goes on waiting for the song, and wouldn't come for the next one either, however open it is by
+            // then. By another task: this one ended with the rest.
+            let work = me.around.work.clone();
+            work.spawn(async move { me.link.stop().await }).detach();
+        })
+    }
+
+    fn was_asked(&self) -> bool {
+        lock(&self.relay).as_ref().is_some_and(Relay::was_asked)
     }
 
     fn tell_media(&self, i: &Inside, command: &'static str) {
@@ -668,6 +726,13 @@ impl Cast {
     /// The current song wouldn't play there: on to the next, but not for ever.
     fn failed(&self, i: &mut Inside) {
         let Some(e) = i.current().cloned() else { return };
+        if !self.was_asked() {
+            // Before it's ever come for one, that's most likely why.
+            if !std::mem::replace(&mut i.unheard, true) {
+                *lock(&self.fetch) = Some(self.gives_up_in(FETCHED));
+            }
+            return;
+        }
         log::info!("a Cast device couldn't play {}", e.song_id);
         if !std::mem::replace(&mut i.told, true)
             && let Some(me) = self.me.upgrade()

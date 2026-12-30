@@ -233,6 +233,7 @@ pub fn open(window: &Window) {
     let looking = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).build();
     looking.append(&bar);
     looking.append(&hint);
+    looking.append(&super::firewall::nobody_found(&bar));
     let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).build();
     all.set_margin_top(6);
     all.set_margin_bottom(18);
