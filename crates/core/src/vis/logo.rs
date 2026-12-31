@@ -1,7 +1,8 @@
 //! How the logos move with the music. [`Beat`] is the bass Seiðr's own swells on. [`LogoMotion`] is luke255's: its red, green
 //! and blue circles are the bass, mids and treble, lowest to highest in light as in sound. Each swells and brightens by how
 //! loud its band is, on a scale that's the same for every song, and stays where it is. When a quiet passage breaks into a
-//! loud one the three fly apart, go once round each other and slam back together.
+//! loud one the three fly apart, go once round each other and slam back together, each now with the band of the one before
+//! it, clockwise.
 
 use std::f32::consts::PI;
 
@@ -109,11 +110,6 @@ impl Band {
         let now = up * up.sqrt();
         self.swell = ease(self.swell, now, dt, if now > self.swell { 0.05 } else { 0.22 });
     }
-
-    /// Eased as its size is: it swells rather than flashes, which hurts some people.
-    fn light(&self) -> f32 {
-        REST + (1.0 - REST) * self.swell
-    }
 }
 
 #[derive(Debug)]
@@ -138,6 +134,8 @@ pub struct LogoMotion {
     rested: f32,
     /// Seconds into one.
     drop: Option<f32>,
+    /// How many there have been, of three: circle `i` has band `i` less this.
+    turns: usize,
     /// The white it lands in, fading.
     landing: f32,
 }
@@ -162,6 +160,7 @@ impl Default for LogoMotion {
             silent: 0.0,
             rested: REST_S,
             drop: None,
+            turns: 0,
             landing: 0.0,
         };
         motion.place();
@@ -186,6 +185,7 @@ impl LogoMotion {
             if *at >= DROP_S {
                 self.drop = None;
                 self.landing = 1.0;
+                self.turns = (self.turns + 1) % 3;
             }
         }
         self.place();
@@ -247,24 +247,29 @@ impl LogoMotion {
     }
 
     fn place(&mut self) {
-        let (mut apart, mut turn) = (0.0, 0.0f32);
+        // `over`: how far each circle has gone over to its next band.
+        let (mut apart, mut turn, mut over) = (0.0, 0.0f32, 0.0);
         if let Some(at) = self.drop {
             let u = (at / DROP_S).clamp(0.0, 1.0);
             // Out in a burst, round, and back faster and faster.
             let back = ((u - 0.6) / 0.4).clamp(0.0, 1.0);
             apart = smooth(u / 0.3) * (1.0 - back * back * back);
             turn = 2.0 * PI * smooth(u);
+            over = smooth(u);
         }
         self.shade = 1.0 - apart;
         let (sin, cos) = turn.sin_cos();
         let reach = 1.0 + APART * apart / CENTRE;
-        for ((circle, band), home) in self.circles.iter_mut().zip(&self.bands).zip(HOME) {
+        for (i, (circle, home)) in self.circles.iter_mut().zip(HOME).enumerate() {
+            let [now, next] = [3, 2].map(|on| self.bands[(i + on - self.turns) % 3].swell);
+            let swell = now + (next - now) * over;
             let [x, y] = home.map(|v| v * reach);
             *circle = Circle {
                 x: x * cos - y * sin,
                 y: x * sin + y * cos,
-                radius: RADIUS * (1.0 + SWELL * band.swell),
-                light: band.light().max(0.85 * apart).max(self.landing).clamp(0.0, 1.0),
+                radius: RADIUS * (1.0 + SWELL * swell),
+                // Eased as its size is: it swells rather than flashes, which hurts some people.
+                light: (REST + (1.0 - REST) * swell).max(0.85 * apart).max(self.landing).clamp(0.0, 1.0),
             };
         }
     }
@@ -337,7 +342,9 @@ mod tests {
         assert!(loud.motion.circles[0].light > quiet.motion.circles[0].light + 0.2);
         loud.play(3.0, |t| 0.15 * tone(55.0, t));
         quiet.play(3.0, |t| 0.15 * tone(55.0, t));
-        assert!((loud.motion.circles[0].light - quiet.motion.circles[0].light).abs() < 0.02);
+        // Louder than it had been was a drop, so the bass may be another circle's by now.
+        let [loud, quiet] = [loud, quiet].map(|d| d.motion.circles.iter().fold(0.0f32, |most, c| most.max(c.light)));
+        assert!((loud - quiet).abs() < 0.02);
     }
 
     #[test]
@@ -405,6 +412,29 @@ mod tests {
         assert!(furthest > 500.0 && furthest + 5.0 < REACH, "{furthest}");
         let red = desk.motion.circles[0];
         assert!((red.x + 150.3).abs() < 1.0 && (red.y + 86.8).abs() < 1.0);
+    }
+
+    #[test]
+    fn each_drop_hands_every_circles_band_on_clockwise() {
+        let mut desk = Desk::default();
+        // Red, green, blue is clockwise: the bass goes from one to the next, and then round again.
+        for bass in [0, 1, 2, 0] {
+            desk.play(8.0, |t| 0.04 * tone(55.0, t));
+            assert!(!desk.motion.is_dropping());
+            let mut was = desk.motion.circles;
+            desk.play_at(
+                12.0,
+                (48_000, 60),
+                |t| 0.5 * tone(55.0, t),
+                |m| {
+                    // It goes over smoothly, with no jump in size.
+                    assert!(m.circles.iter().zip(was).all(|(c, w)| (c.radius - w.radius).abs() < 12.0));
+                    was = m.circles;
+                },
+            );
+            let light = desk.motion.circles.map(|c| c.light);
+            assert!((0..3).all(|i| (light[i] > 0.9) == (i == (bass + 1) % 3)), "{bass}: {light:?}");
+        }
     }
 
     #[test]
