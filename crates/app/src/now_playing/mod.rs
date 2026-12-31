@@ -63,6 +63,7 @@ struct NowPlaying {
     scrubber: Scrubber,
     play: gtk::Button,
     next: gtk::Button,
+    transport: gtk::Box,
     lyrics: gtk::ToggleButton,
     place: Rc<Place>,
     clock: RefCell<SongClock>,
@@ -377,6 +378,7 @@ impl NowPlaying {
             scrubber,
             play,
             next,
+            transport,
             lyrics,
             place,
             clock: RefCell::default(),
@@ -572,12 +574,17 @@ impl NowPlaying {
         self.look_around();
     }
 
-    /// It keeps its room when there's nothing next, so nothing shifts.
+    /// It keeps its room when there's nothing next, so nothing shifts, and its half of what's behind them goes too.
     fn show_next(&self, there: bool) {
         if !there && self.next.has_focus() {
             self.play.grab_focus();
         }
         self.next.set_opacity(if there { 1.0 } else { 0.0 });
+        if there {
+            self.transport.remove_css_class("last");
+        } else {
+            self.transport.add_css_class("last");
+        }
         self.next.set_can_target(there);
         self.next.set_focusable(there);
         self.next.update_state(&[gtk::accessible::State::Hidden(!there)]);

@@ -32,6 +32,8 @@ cover.sign {
   padding: 8px;
   min-height: 48px;
 }
+.item-row.in-folder { min-height: 60px; }
+.item-row.in-folder .title { font-size: 1.25em; }
 .item-row .handle { padding: 12px; }
 .item-row.lifted { border-radius: 12px; background-color: color-mix(in srgb, currentColor 14%, transparent); }
 /* A song dragged over a playlist it can go in. */
@@ -220,6 +222,8 @@ stage .buttons button { min-width: 44px; min-height: 44px; -gtk-icon-size: 20px;
 stage .buttons button:checked { background: none; }
 button.on, stage .buttons button:checked { color: var(--accent-color); }
 .transport { border-radius: 9999px; margin: 8px 0; background-color: color-mix(in srgb, currentColor 10%, transparent); }
+/* Nothing's next. The middle is behind the play button. */
+.transport.last { background-color: transparent; background-image: linear-gradient(to right, color-mix(in srgb, currentColor 10%, transparent) 50%, transparent 50%); }
 .transport button { min-width: 84px; min-height: 56px; border-radius: 9999px; -gtk-icon-size: 22px; }
 .transport button.play { min-width: 72px; min-height: 72px; margin: -8px 0; -gtk-icon-size: 28px; }
 stage.short .song { padding-top: 0; }
@@ -287,7 +291,7 @@ box.timing { padding: 9px 12px; border-radius: 12px; }
 .note { padding: 6px 18px; }
 
 /* A folder's playlists. */
-.tiles { padding: 6px 0 12px; }
+.tiles, list.in-folder { padding: 6px 0 12px; }
 .tiles > flowboxchild { border-radius: 12px; padding: 0; }
 row.chosen .title { font-weight: bold; }
 row.chosen { color: var(--accent-color); }

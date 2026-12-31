@@ -152,7 +152,7 @@ pub fn playlist(window: &Window, id: &str) -> Page {
         }));
     }
     this.base.under.append(&this.only);
-    this.base.under.append(&tiles::new(tr!(library_tab_playlists), &this.inside));
+    this.base.under.append(&tiles::rows(tr!(library_tab_playlists), &this.inside));
     window.state().bind_property("only-downloaded", &this.only, "active").sync_create().bidirectional().build();
     window.state().bind_property("only-downloaded", &this.only, "visible").sync_create().build();
     let (inside, whole) = (again(PlaylistPage::show_inside), again(PlaylistPage::all));
@@ -247,6 +247,7 @@ impl PlaylistPage {
         let inside: Vec<Playlist> =
             all.iter().filter(|p| folders.parent(&p.id) == Some(self.id.as_str())).cloned().collect();
         let (here, songs) = (engine.downloads.shown(), library.playlist_songs().borrow().clone());
+        let pictures = library.pictures().borrow().clone();
         let only = self.only.is_active();
         let played = folders.last_played(&engine.plays.watch().borrow());
         let sorted = engine.choices.now().playlists.sort(&inside, &played, &[], None, a_to_z::playlists);
@@ -260,7 +261,11 @@ impl PlaylistPage {
                 let on = here.source(&SourceType::Playlist.source_id(&p.id)).is_some();
                 let whole = on || songs.get(&p.id).is_some_and(|ids| here.has_all(ids.iter()));
                 let subtitle = line::contents(&p, &folders);
-                Line { subtitle, here: whole, ..line::playlist(&p, false, &folders) }
+                let line = line::playlist(&p, false, &folders);
+                // Only its own: the folder's is at the top already, and would be on every row.
+                let own = pictures.own.contains(&p.id);
+                let (cover, icon) = if own { (line.cover.clone(), line.icon) } else { (None, "") };
+                Line { subtitle, here: whole, cover, icon, ..line }
             })
             .filter(|line| !only || line.here || folders.is_folder(line.opens.trim_start_matches("playlist:")))
             .collect();

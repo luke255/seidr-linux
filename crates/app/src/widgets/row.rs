@@ -17,6 +17,8 @@ use crate::listening::{self, People};
 const COVER: i32 = 48;
 /// A track's number, or the bars in its place while it plays: as wide as each other, so titles line up.
 const NUMBER: i32 = 36;
+/// The same for a playlist in a folder, whose row is bigger.
+const BIG_COVER: i32 = 60;
 /// How far in each folder puts what's in it.
 const INDENT: i32 = 24;
 
@@ -48,6 +50,8 @@ mod imp {
         pub locked: gtk::Image,
         pub handle: gtk::Image,
         pub has_menu: bool,
+        /// The cover's at the end, and only there if it has one.
+        pub in_folder: bool,
     }
 
     #[glib::object_subclass]
@@ -70,10 +74,19 @@ glib::wrapper! {
 
 impl Row {
     pub fn new(menu_for: Option<MenuFor>, swiped: Option<Swiped>, dragged: Option<Dragged>) -> Self {
+        Self::make(menu_for, swiped, dragged, false)
+    }
+
+    /// For a playlist on its folder's page: bigger, with its picture at the end. One with no icon has none.
+    pub fn in_folder() -> Self {
+        Self::make(None, None, None, true)
+    }
+
+    fn make(menu_for: Option<MenuFor>, swiped: Option<Swiped>, dragged: Option<Dragged>, in_folder: bool) -> Self {
         let row: Self = glib::Object::builder().property("spacing", 12).build();
         row.add_css_class("item-row");
 
-        let cover = Cover::new(COVER);
+        let cover = Cover::new(if in_folder { BIG_COVER } else { COVER });
         let number =
             gtk::Label::builder().width_chars(3).width_request(NUMBER).css_classes(["numeric", "dimmed"]).build();
         let playing = gtk::Image::builder()
@@ -138,6 +151,11 @@ impl Row {
         row.append(&menu);
         row.append(&locked);
         row.append(&handle);
+        if in_folder {
+            row.add_css_class("in-folder");
+            title.add_css_class("title");
+            row.reorder_child_after(&cover, Some(&trailing));
+        }
         if let Some(menu_for) = menu_for {
             super::list::add_menu(&row, &menu, menu_for, |row| row.item());
         }
@@ -156,6 +174,7 @@ impl Row {
             locked,
             handle,
             has_menu,
+            in_folder,
         };
         row.imp().parts.set(parts).ok();
         super::list::mark_opened(&row, Self::item);
@@ -222,6 +241,7 @@ impl Row {
             item.connect_number_notify(update.clone()),
             item.connect_available_notify(update.clone()),
             item.connect_locked_notify(update.clone()),
+            item.connect_icon_notify(update.clone()),
             item.connect_lifted_notify(update),
             item.connect_unfolded_notify(glib::clone!(
                 #[weak(rename_to = row)]
@@ -294,7 +314,7 @@ impl Row {
         let (number, playing) = (item.number(), item.playing());
         parts.number.set_label(&number.to_string());
         // A numbered one has a picture only if it says what stands in for one.
-        parts.cover.set_visible(number == 0 || !item.icon().is_empty());
+        parts.cover.set_visible((number == 0 && !parts.in_folder) || !item.icon().is_empty());
         parts.number.set_visible(number != 0 && !playing);
         parts.playing.set_visible(number != 0 && playing);
         parts.locked.set_visible(item.locked());

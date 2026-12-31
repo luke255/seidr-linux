@@ -354,7 +354,7 @@ fn collection(window: &Window, title: &str, about: &str, art: usize, items: gio:
     (0..5).for_each(|i| inside.append(&song(i)));
     let top = gtk::Box::new(gtk::Orientation::Vertical, 0);
     top.append(&hero.widget);
-    top.append(&tiles::new(title, &inside));
+    top.append(&tiles::rows(title, &inside));
     let items = list::rows(
         &items,
         ListOptions {

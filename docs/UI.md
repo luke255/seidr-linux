@@ -77,6 +77,7 @@ something that outlives it) has to hold it weakly.
 | Anything whose length the server decides | `list::rows` or `list::grid` of `Item`s. Never a `ListBox` or a loop |
 | The top of an album, playlist or artist | `Hero`, as the list's `header` |
 | A few dozen cards under a hero, in the same list | `tiles::new` in `Collection::under` |
+| The same as rows: a folder's playlists | `tiles::rows` |
 | Cancel and Done in a header bar | `fit::button`: an icon where the words don't fit |
 | A row of cards that slides sideways | `shelf::new`; it goes away while it's empty |
 | Playlists / Artists / Albums over a page | `switcher::new` |

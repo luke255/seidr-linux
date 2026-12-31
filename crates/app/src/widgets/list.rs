@@ -222,7 +222,8 @@ fn show_all_of(header: &gtk::Widget, view: &gtk::ListView) {
         move |_| {
             // `tiles` shows its own.
             let focus = view.root().and_then(|root| root.focus());
-            if focus.is_none_or(|focus| focus.ancestor(gtk::FlowBox::static_type()).is_none()) {
+            let own = [gtk::FlowBox::static_type(), gtk::ListBox::static_type()];
+            if focus.is_none_or(|focus| own.iter().all(|kind| focus.ancestor(*kind).is_none())) {
                 view.scroll_to(0, gtk::ListScrollFlags::NONE, None);
             }
         }

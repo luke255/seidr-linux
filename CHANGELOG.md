@@ -13,6 +13,9 @@ released.
 - Quit is in the main menu. Closing the window leaves the music playing; this stops it.
 - Home's Playlists row shows the playlist you played, not the folder it's in.
 - A playlist in a folder shows the folder's picture until you give it one of its own.
+- A folder's page lists its playlists in rows, with a picture only for the ones that have their own.
+- In a folder, the arrow keys go on from its playlists to its songs, and Enter opens a playlist.
+- On the queue's last song, Now Playing no longer leaves an empty space where Next was.
 - Back up settings and Restore settings, in Settings → About with Advanced settings on, save your settings and this computer's to a file and put them back. Seiðr for Android can read it too. There are no passwords or PINs in it.
 
 ## 0.1.5
