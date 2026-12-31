@@ -187,11 +187,12 @@ impl Queue {
         at + 1..at + 1 + n
     }
 
-    /// An entry of the album or playlist that's playing, or that goes on after what was added.
+    /// An entry of the album or playlist that's playing, or that goes on after what was added. What comes next says, as
+    /// the current one may be from what was playing before ([`Queue::carry_on`]).
     pub fn context(&self) -> Option<&Entry> {
         let at = self.at()?;
-        let current = Some(&self.entries[at]).filter(|e| e.ctx_name.is_some());
-        current.or_else(|| self.entries[at + 1..].iter().find(|e| !e.user))
+        let next = self.entries[at + 1..].iter().find(|e| !e.user);
+        next.or_else(|| Some(&self.entries[at]).filter(|e| e.ctx_name.is_some()))
     }
 
     /// The player's moved to `key`. False if it isn't here.
@@ -220,6 +221,22 @@ impl Queue {
         };
         all.splice(self.at + 1..self.at + 1, kept);
         self.entries = all;
+        true
+    }
+
+    /// [`Queue::start`] with `all` in order from the first of them, which is the current song already: that plays on, and
+    /// the rest come after it. False, and nothing's changed, if it isn't.
+    pub fn carry_on(&mut self, all: &[QueueEntry]) -> bool {
+        let Some(current) = self.current().filter(|c| all.first().is_some_and(|f| f.song_id == c.song_id)).cloned()
+        else {
+            return false;
+        };
+        let added = self.entries[self.added()].to_vec();
+        // It keeps the place it had in what it's from, so they're numbered on from that, for undoing a shuffle.
+        let from = current.ctx_index.max(0);
+        let rest = all.iter().zip(from..).skip(1).map(|(e, i)| Arc::new(QueueEntry { ctx_index: i, ..e.clone() }));
+        self.entries = [current].into_iter().chain(added).chain(rest).collect();
+        (self.at, self.shuffle, self.dealt) = (0, false, None);
         true
     }
 

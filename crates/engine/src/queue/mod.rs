@@ -337,6 +337,26 @@ impl Queue {
     /// leaves it as it was, as clicking a song does. What's been added by hand stays next. Songs that can't play here
     /// now are left out. False if that's all of them. For a kid in somebody else's queue it adds the one that was chosen.
     pub fn start(&self, songs: &[Song], first: Option<usize>, from: &Context, shuffle: Option<bool>) -> bool {
+        self.begin(songs, first, from, shuffle, false)
+    }
+
+    /// `songs` in order, with shuffle off. If the first of them is the current song, it plays on from where it is.
+    pub fn carry_on(&self, songs: &[Song], from: &Context) -> bool {
+        let done = self.begin(songs, Some(0), from, Some(false), true);
+        if done && !self.shown().playing {
+            self.play();
+        }
+        done
+    }
+
+    fn begin(
+        &self,
+        songs: &[Song],
+        first: Option<usize>,
+        from: &Context,
+        shuffle: Option<bool>,
+        carries_on: bool,
+    ) -> bool {
         let guest = self.guest();
         if let Some(guest) = guest.as_ref().filter(|g| g.limited) {
             let Some(song) = first.and_then(|f| songs.get(f)) else {
@@ -351,19 +371,26 @@ impl Queue {
         let fits = |s: &Song| !s.locked && known.may_have(&s.id) && (online || known.file(&s.id).is_some());
         let client = self.clients.now().ok();
         let owner = self.owner();
-        let started = self.change(|i, _| {
+        let started = self.change(|i, player| {
             let all = i.keys.context(songs, from);
             let key = first.and_then(|f| all.get(f)).map(|e| e.key.clone());
             let all: Vec<_> = all.into_iter().zip(songs).filter(|(_, s)| fits(s)).map(|(e, _)| e).collect();
             let first = key.and_then(|k| all.iter().position(|e| e.key == k));
-            if !i.queue.start(all, first, shuffle, &mut below) {
+            let stays = carries_on && i.queue.carry_on(&all);
+            if !stays && !i.queue.start(all, first, shuffle, &mut below) {
                 return (false, Tell::Nothing);
             }
             if guest.is_none() {
                 (i.client, i.owner) = (client, owner);
                 i.queue.hide(|s| self.keeps_out(s));
             }
-            (true, Tell::Load { from: 0.0, play: !i.queue.is_empty() })
+            let tell = match player.spot().map_or(0.0, |s| s.at) {
+                // There may be more to it than is known here, so all of it's replaced. The other device lets the song be.
+                at if stays && player.sees_part() => Tell::Load { from: at, play: true },
+                _ if stays => Tell::Line,
+                _ => Tell::Load { from: 0.0, play: !i.queue.is_empty() },
+            };
+            (true, tell)
         });
         if started && shuffle.is_some() {
             self.keep_shuffle();

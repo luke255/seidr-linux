@@ -437,6 +437,10 @@ impl Player for Remote {
         None
     }
 
+    fn sees_part(&self) -> bool {
+        self.shuffles
+    }
+
     fn shuffles(&self, on: bool) -> bool {
         if self.shuffles {
             self.with(|i| _ = self.ask(i, RemoteOp::Shuffle { on }, |i| i.list.shuffle = on));

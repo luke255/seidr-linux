@@ -39,9 +39,15 @@ pub fn all(window: &Window, songs: &[Song], shuffle: bool, from: From) {
     });
 }
 
-/// From the first of them, in the order given.
+/// From the first of them, in the order given. If that's what's playing, it plays on.
 pub fn in_order(songs: &[Song], from: From) {
-    start(songs, Some(0), Some(false), from, || {});
+    let Ok(engine) = backend::engine() else { return };
+    let songs = songs.to_vec();
+    where_to::settle(&engine, move || {
+        if let Ok(engine) = backend::engine() {
+            engine.queue.carry_on(&songs, &Context { name: from.name, playlist: from.playlist, art: from.picture });
+        }
+    });
 }
 
 /// In place of what's playing, here or where they say. What's in Next in queue stays.

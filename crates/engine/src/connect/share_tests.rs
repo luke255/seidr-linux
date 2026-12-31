@@ -130,6 +130,21 @@ async fn someone_let_in_drives_it_and_their_own_waits() {
     assert!(sounds(&a) && !sounds(&b));
 }
 
+/// Asked for from another device, which may not see all of the queue.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_radio_from_the_song_thats_on_leaves_it_playing_there() {
+    let (_server, _lists, a, b) = two("xyz").await;
+    let key = |d: &Device| d.queue.shown().queue.current().map(|e| e.key.clone());
+    until("shown", || current(&b) == "x" && key(&a) == key(&b)).await;
+    let (before, mut news) = (key(&a), a.queue.news());
+    assert!(b.queue.carry_on(&from("xuvw"), &Context { name: "Radio".into(), ..Context::default() }));
+    until("there", || queued(&a) == "xuvw" && queued(&b) == "xuvw").await;
+    assert!(key(&a) == before && sounds(&a) && !a.queue.shown().queue.shuffle);
+    while let Ok(n) = news.try_recv() {
+        assert!(!matches!(n, crate::sound::News::Started { .. } | crate::sound::News::Seeked { .. }), "{n:?}");
+    }
+}
+
 // SHR-072, SHR-073, SHR-080
 #[tokio::test(flavor = "multi_thread")]
 async fn turned_away_or_never_answered() {

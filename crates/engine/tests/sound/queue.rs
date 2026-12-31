@@ -104,6 +104,25 @@ fn added_to_nothing_its_shown_paused() {
     assert_eq!(heard(&d), ["ok/s48_1.flac", S[2]]);
 }
 
+// Song radio from the song that's on.
+#[test]
+fn what_begins_with_the_song_thats_playing_isnt_heard_to_start() {
+    let d = Desk::new();
+    let q = d.engine.queue.clone();
+    q.start(&songs(&S), Some(0), &album(), Some(true));
+    d.paper.run_to(0.5);
+    let radio = Context { name: "Radio".into(), ..Context::default() };
+    assert!(q.carry_on(&songs(&[S[0], S[3], S[1]]), &radio));
+    assert_eq!((says(&q.shown()).as_str(), q.shown().queue.shuffle), ("[0]31", false));
+    let t = d.end();
+    assert_eq!(heard(&d), [S[0], S[3], S[1]], "each started once");
+    let runs = crate::analyse::runs(&t.data[..3 * 48000 * 2], 48000, 16, &[1.0]);
+    assert_eq!(runs.iter().filter(|r| r.len > 200).count(), 2, "{}", crate::analyse::text(&runs));
+    // Another song's: that starts.
+    assert!(q.carry_on(&songs(&[S[4], S[2]]), &radio));
+    assert_eq!(says(&q.shown()), "[4]2");
+}
+
 // PLY-044 to 046, 048 to 051, 054, 055.
 #[test]
 fn every_edit_leaves_the_song_that_plays() {

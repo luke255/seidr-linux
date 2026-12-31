@@ -97,6 +97,38 @@ fn new_music_keeps_whats_been_added() {
 }
 
 #[test]
+fn whats_playing_plays_on_into_what_begins_with_it() {
+    let radio = |r: &mut Rig| {
+        let from = Context { name: "Radio".into(), ..Context::default() };
+        let mut like = songs(9).split_off(3);
+        like.swap(0, 2);
+        r.keys.context(&like, &from)
+    };
+    let mut r = Rig::new();
+    r.play(9, Some(5), Some(true)).add("ab");
+    let (key, all) = (r.key("s5"), radio(&mut r));
+    assert!(r.q.carry_on(&all) && !r.q.shuffle);
+    assert_eq!((r.says(), r.key("s5")), ("[5] a b 4 3 6 7 8".into(), key));
+    assert_eq!(r.q.context().and_then(|e| e.ctx_name.as_deref()), Some("Radio"));
+    // Shuffled and back, it's in the server's order again.
+    r.shuffle(true, false).shuffle(false, false);
+    assert_eq!(r.says(), "[5] a b 4 3 6 7 8");
+    // One that was added by hand can begin it too.
+    let mut r = Rig::new();
+    r.play(4, Some(1), None).add("a").add("b").go("a");
+    let mut all = radio(&mut r);
+    all[0].song_id = "a".into();
+    assert!(r.q.carry_on(&all));
+    assert_eq!(r.says(), "[a] b 4 3 6 7 8");
+    r.shuffle(true, false).shuffle(false, false);
+    assert_eq!(r.says(), "[a] b 4 3 6 7 8");
+    // Another song's playing.
+    let all = radio(&mut r);
+    assert!(!r.q.carry_on(&all));
+    assert_eq!(r.says(), "[a] b 4 3 6 7 8");
+}
+
+#[test]
 fn added_to_an_empty_queue_they_are_the_queue() {
     let mut r = Rig::new();
     r.add("ab");

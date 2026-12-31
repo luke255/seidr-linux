@@ -230,6 +230,10 @@ pub trait Player: Send + Sync {
     fn previous(&self) -> bool {
         false
     }
+    /// The queue as it's known here is only the part around the current song.
+    fn sees_part(&self) -> bool {
+        false
+    }
     /// Shuffles, or undoes it. False: the queue's to be given to it in its new order.
     fn shuffles(&self, _on: bool) -> bool {
         false

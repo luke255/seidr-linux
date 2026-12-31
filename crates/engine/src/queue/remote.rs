@@ -139,7 +139,15 @@ impl Queue {
                         None => mark(e),
                     }
                 }
-                if !entries.is_empty() {
+                let current = queue.current().map(|e| e.key.as_str());
+                if current.is_some() && entries.first().map(|e| e.key.as_str()) == current {
+                    // It's another queue around the same song, which plays on.
+                    self.change(|i, _| {
+                        i.queue.replace(entries, 0);
+                        i.queue.shuffle = shuffle.unwrap_or(i.queue.shuffle);
+                        ((), Tell::Line)
+                    });
+                } else if !entries.is_empty() {
                     let from = position_ms.max(0) as f64 / 1000.0;
                     self.replace(Replace { entries, at: 0, from, play: None, shuffle, repeat: None });
                 }
