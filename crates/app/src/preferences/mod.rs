@@ -5,6 +5,7 @@
 
 mod account_card;
 pub mod allowed;
+mod backup;
 mod licences;
 mod lists;
 pub mod log;
@@ -212,6 +213,9 @@ fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
         move |_| preferences.open(&licences::page(&preferences))
     ));
     preferences.add(Part::About, &licences, Shown::Always);
+    if preferences.state.kind() == Some(Kind::GrownUp) {
+        backup::fill(preferences, window);
+    }
     let share = link(tr!(settings_share_log), tr!(settings_share_log_hint), "text-x-generic-symbolic");
     share.connect_activated(glib::clone!(
         #[weak]

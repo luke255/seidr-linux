@@ -3568,6 +3568,57 @@ msgctxt "settings_advanced_hint"
 msgid "Shows more to change, such as playback, the visualiser, your library and account locks."
 msgstr "Показывает больше параметров: воспроизведение, визуализация, медиатека, блокировка аккаунтов и другие."
 
+#: android/strings_settings.xml
+msgctxt "backup_save"
+msgid "Back up settings"
+msgstr "Сохранить копию настроек"
+
+#: android/strings_settings.xml
+msgctxt "backup_save_hint"
+msgid "Saves yours and this device's to a file. No passwords, PINs or music."
+msgstr "Сохраняет в файл ваши настройки и настройки этого устройства. Без паролей, PIN-кодов и музыки."
+
+#: android/strings_settings.xml
+msgctxt "backup_restore"
+msgid "Restore settings"
+msgstr "Восстановить настройки"
+
+#: android/strings_settings.xml
+msgctxt "backup_restore_hint"
+msgid "From a file you saved, on this device or another"
+msgstr "Из файла, сохранённого на этом или другом устройстве"
+
+#: android/strings_settings.xml
+msgctxt "backup_saved"
+msgid "Settings saved"
+msgstr "Настройки сохранены"
+
+#: android/strings_settings.xml
+msgctxt "backup_failed"
+msgid "Couldn't save the file"
+msgstr "Не удалось сохранить файл"
+
+#: android/strings_settings.xml
+msgctxt "backup_ask"
+msgid "Restore your settings?"
+msgstr "Восстановить ваши настройки?"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "backup_ask_text"
+msgid "They go back to how they were on {date}, on your other devices too."
+msgstr "Они станут такими, какими были на дату {date}, в том числе на других ваших устройствах."
+
+#: android/strings_settings.xml
+msgctxt "backup_restored"
+msgid "Settings restored"
+msgstr "Настройки восстановлены"
+
+#: android/strings_settings.xml
+msgctxt "backup_unreadable"
+msgid "That isn't a Seiðr settings file, or it's from a newer version."
+msgstr "Это не файл настроек Seiðr, или он из более новой версии."
+
 #: android/strings_share.xml
 msgctxt "share_channel"
 msgid "Requests to join your queue"

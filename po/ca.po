@@ -3568,6 +3568,57 @@ msgctxt "settings_advanced_hint"
 msgid "Shows more to change, such as playback, the visualiser, your library and account locks."
 msgstr "Mostra més opcions, com ara la reproducció, el visualitzador, la biblioteca i el bloqueig de comptes."
 
+#: android/strings_settings.xml
+msgctxt "backup_save"
+msgid "Back up settings"
+msgstr "Fes una còpia de la configuració"
+
+#: android/strings_settings.xml
+msgctxt "backup_save_hint"
+msgid "Saves yours and this device's to a file. No passwords, PINs or music."
+msgstr "Desa la teva i la d'aquest dispositiu en un fitxer. Sense contrasenyes, PIN ni música."
+
+#: android/strings_settings.xml
+msgctxt "backup_restore"
+msgid "Restore settings"
+msgstr "Restaura la configuració"
+
+#: android/strings_settings.xml
+msgctxt "backup_restore_hint"
+msgid "From a file you saved, on this device or another"
+msgstr "D'un fitxer que vas desar, en aquest dispositiu o en un altre"
+
+#: android/strings_settings.xml
+msgctxt "backup_saved"
+msgid "Settings saved"
+msgstr "S'ha desat la configuració"
+
+#: android/strings_settings.xml
+msgctxt "backup_failed"
+msgid "Couldn't save the file"
+msgstr "No s'ha pogut desar el fitxer"
+
+#: android/strings_settings.xml
+msgctxt "backup_ask"
+msgid "Restore your settings?"
+msgstr "Vols restaurar la teva configuració?"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "backup_ask_text"
+msgid "They go back to how they were on {date}, on your other devices too."
+msgstr "Tornarà a ser com era el {date}, també als teus altres dispositius."
+
+#: android/strings_settings.xml
+msgctxt "backup_restored"
+msgid "Settings restored"
+msgstr "S'ha restaurat la configuració"
+
+#: android/strings_settings.xml
+msgctxt "backup_unreadable"
+msgid "That isn't a Seiðr settings file, or it's from a newer version."
+msgstr "Això no és un fitxer de configuració de Seiðr, o és d'una versió més nova."
+
 #: android/strings_share.xml
 msgctxt "share_channel"
 msgid "Requests to join your queue"

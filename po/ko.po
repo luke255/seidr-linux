@@ -3534,6 +3534,57 @@ msgctxt "settings_advanced_hint"
 msgid "Shows more to change, such as playback, the visualiser, your library and account locks."
 msgstr "재생, 비주얼라이저, 보관함, 계정 잠금 등 더 많은 설정을 표시합니다."
 
+#: android/strings_settings.xml
+msgctxt "backup_save"
+msgid "Back up settings"
+msgstr "설정 백업"
+
+#: android/strings_settings.xml
+msgctxt "backup_save_hint"
+msgid "Saves yours and this device's to a file. No passwords, PINs or music."
+msgstr "내 설정과 이 기기의 설정을 파일로 저장합니다. 비밀번호, PIN, 음악은 포함되지 않습니다."
+
+#: android/strings_settings.xml
+msgctxt "backup_restore"
+msgid "Restore settings"
+msgstr "설정 복원"
+
+#: android/strings_settings.xml
+msgctxt "backup_restore_hint"
+msgid "From a file you saved, on this device or another"
+msgstr "이 기기나 다른 기기에서 저장한 파일에서"
+
+#: android/strings_settings.xml
+msgctxt "backup_saved"
+msgid "Settings saved"
+msgstr "설정을 저장했습니다"
+
+#: android/strings_settings.xml
+msgctxt "backup_failed"
+msgid "Couldn't save the file"
+msgstr "파일을 저장할 수 없습니다"
+
+#: android/strings_settings.xml
+msgctxt "backup_ask"
+msgid "Restore your settings?"
+msgstr "설정을 복원할까요?"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "backup_ask_text"
+msgid "They go back to how they were on {date}, on your other devices too."
+msgstr "다른 기기에서도 {date} 당시의 설정으로 돌아갑니다."
+
+#: android/strings_settings.xml
+msgctxt "backup_restored"
+msgid "Settings restored"
+msgstr "설정을 복원했습니다"
+
+#: android/strings_settings.xml
+msgctxt "backup_unreadable"
+msgid "That isn't a Seiðr settings file, or it's from a newer version."
+msgstr "Seiðr 설정 파일이 아니거나 더 새로운 버전에서 만든 파일입니다."
+
 #: android/strings_share.xml
 msgctxt "share_channel"
 msgid "Requests to join your queue"

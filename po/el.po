@@ -3551,6 +3551,57 @@ msgctxt "settings_advanced_hint"
 msgid "Shows more to change, such as playback, the visualiser, your library and account locks."
 msgstr "Εμφανίζει περισσότερες επιλογές, όπως αναπαραγωγή, οπτικοποίηση, βιβλιοθήκη και κλείδωμα λογαριασμών."
 
+#: android/strings_settings.xml
+msgctxt "backup_save"
+msgid "Back up settings"
+msgstr "Αντίγραφο ασφαλείας ρυθμίσεων"
+
+#: android/strings_settings.xml
+msgctxt "backup_save_hint"
+msgid "Saves yours and this device's to a file. No passwords, PINs or music."
+msgstr "Αποθηκεύει τις δικές σου και αυτής της συσκευής σε ένα αρχείο. Χωρίς κωδικούς, PIN ή μουσική."
+
+#: android/strings_settings.xml
+msgctxt "backup_restore"
+msgid "Restore settings"
+msgstr "Επαναφορά ρυθμίσεων"
+
+#: android/strings_settings.xml
+msgctxt "backup_restore_hint"
+msgid "From a file you saved, on this device or another"
+msgstr "Από ένα αρχείο που αποθήκευσες, σε αυτή ή σε άλλη συσκευή"
+
+#: android/strings_settings.xml
+msgctxt "backup_saved"
+msgid "Settings saved"
+msgstr "Οι ρυθμίσεις αποθηκεύτηκαν"
+
+#: android/strings_settings.xml
+msgctxt "backup_failed"
+msgid "Couldn't save the file"
+msgstr "Δεν ήταν δυνατή η αποθήκευση του αρχείου"
+
+#: android/strings_settings.xml
+msgctxt "backup_ask"
+msgid "Restore your settings?"
+msgstr "Επαναφορά των ρυθμίσεών σου;"
+
+#: android/strings_settings.xml
+#, python-brace-format
+msgctxt "backup_ask_text"
+msgid "They go back to how they were on {date}, on your other devices too."
+msgstr "Θα γίνουν όπως ήταν στις {date}, και στις άλλες συσκευές σου."
+
+#: android/strings_settings.xml
+msgctxt "backup_restored"
+msgid "Settings restored"
+msgstr "Οι ρυθμίσεις επαναφέρθηκαν"
+
+#: android/strings_settings.xml
+msgctxt "backup_unreadable"
+msgid "That isn't a Seiðr settings file, or it's from a newer version."
+msgstr "Αυτό δεν είναι αρχείο ρυθμίσεων του Seiðr ή προέρχεται από νεότερη έκδοση."
+
 #: android/strings_share.xml
 msgctxt "share_channel"
 msgid "Requests to join your queue"

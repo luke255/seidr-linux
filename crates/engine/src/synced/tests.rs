@@ -240,6 +240,58 @@ async fn what_one_device_chooses_the_others_have() {
     assert_eq!(world.server.count("updatePlaylist"), writes);
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn a_file_of_settings_puts_them_back_everywhere() {
+    use seidr_core::synced::backup::{Backup, Here};
+    let world = World::new().await;
+    let (phone, desk) = (Device::new(&world).await, Device::new(&world).await);
+    desk.put("theme", "teal");
+    desk.e.choices.set_albums(AlbumSort::Year);
+    desk.e.downloads.set_only_unmetered(false);
+    desk.e.vis.love("a/b.milk", true);
+    until("it's sent", || world.word(List::Settings, "album_sort").is_some()).await;
+    let more = Here::from([("keep_awake".to_owned(), Value::bool(true))]);
+    let text = desk.e.back_up(more).await.expect("theirs");
+    let hers = [desk.e.connect.id().to_owned(), world.word(List::Settings, secret::NAME).expect("a secret")];
+    assert!(hers.iter().all(|s| !text.contains(s.as_str())) && !text.contains("ann"), "{text}");
+    let file = Backup::read(&text).expect("one");
+    assert_eq!(file.on("keep_awake"), Some(true));
+
+    // A colour, an order and a grid later. The grid was still the default.
+    desk.put("theme", "pink");
+    desk.e.choices.set_albums(AlbumSort::Name);
+    desk.e.choices.set_grid(true);
+    desk.e.downloads.set_only_unmetered(true);
+    desk.e.vis.hide("a/b.milk");
+    until("that's sent", || world.word(List::Settings, "library_grid").is_some()).await;
+    phone.hear().await;
+    until("the phone has it", || phone.e.choices.now().grid).await;
+
+    assert!(desk.e.restore(&file).await);
+    let now = desk.e.choices.now();
+    assert_eq!((now.albums, now.grid, desk.get("theme").as_deref()), (AlbumSort::Year, false, Some("teal")));
+    assert!(!desk.e.downloads.only_unmetered());
+    assert!(desk.e.vis.now().loved.contains("a/b.milk") && desk.e.vis.now().hidden.is_empty());
+    until("it's sent again", || world.word(List::Profile, "theme").as_deref() == Some("teal")).await;
+    until("all of it", || world.set(List::Settings)["library_grid"].value.is_null()).await;
+    phone.hear().await;
+    until("the phone's go back too", || phone.get("theme").as_deref() == Some("teal")).await;
+    assert_eq!((phone.e.choices.now().albums, phone.e.choices.now().grid), (AlbumSort::Year, false));
+
+    // One for this computer only stays here, and the one for everywhere stays there.
+    desk.e.synced.set_theme_here(desk.id(), true).await;
+    desk.put("theme", "red");
+    let file = Backup::read(&desk.e.back_up(Here::new()).await.expect("theirs")).expect("one");
+    desk.e.synced.set_theme_here(desk.id(), false).await;
+    assert_eq!(desk.get("theme").as_deref(), Some("teal"));
+    assert!(desk.e.restore(&file).await && desk.e.synced.theme_here(desk.id()));
+    desk.sync().await;
+    assert_eq!(
+        (desk.get("theme").as_deref(), world.word(List::Profile, "theme").as_deref()),
+        (Some("red"), Some("teal"))
+    );
+}
+
 // ACC-139: two at the same moment, and the second writes over the first.
 #[tokio::test(flavor = "multi_thread")]
 async fn one_written_over_comes_back() {

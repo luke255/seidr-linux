@@ -61,3 +61,13 @@ menu_journey_hint	use	Song radio, journeys and similar artists, added to both ap
 menu_journey_none	use	Song radio, journeys and similar artists, added to both apps after the list was made
 artist_similar	use	Song radio, journeys and similar artists, added to both apps after the list was made
 connect_firewalled	use	Linux had it first, in linux.pot; Android took it from there
+backup_save	use	Settings in a file, added to both apps after the list was made
+backup_save_hint	use	Settings in a file, added to both apps after the list was made
+backup_restore	use	Settings in a file, added to both apps after the list was made
+backup_restore_hint	use	Settings in a file, added to both apps after the list was made
+backup_saved	use	Settings in a file, added to both apps after the list was made
+backup_failed	use	Settings in a file, added to both apps after the list was made
+backup_ask	use	Settings in a file, added to both apps after the list was made
+backup_ask_text	use	Settings in a file, added to both apps after the list was made
+backup_restored	use	Settings in a file, added to both apps after the list was made
+backup_unreadable	use	Settings in a file, added to both apps after the list was made

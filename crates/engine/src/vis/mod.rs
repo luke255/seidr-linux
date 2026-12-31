@@ -227,6 +227,16 @@ impl Visualiser {
         self.keep(self.own(LOVED), &now.loved);
     }
 
+    /// All of theirs at once, from a file of settings. None leaves them as they are.
+    pub fn choose(&self, loved: Option<BTreeSet<String>>, hidden: Option<BTreeSet<String>>) {
+        let now = self.change(|now| {
+            now.loved = loved.unwrap_or_else(|| std::mem::take(&mut now.loved));
+            now.hidden = hidden.unwrap_or_else(|| std::mem::take(&mut now.hidden));
+        });
+        self.keep(self.own(HIDDEN), &now.hidden);
+        self.keep(self.own(LOVED), &now.loved);
+    }
+
     /// Whoever hid it. It's judged afresh.
     pub fn unhide(&self, preset: &str) {
         let now = self.change(|now| {

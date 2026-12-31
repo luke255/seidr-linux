@@ -1,7 +1,7 @@
 //! Seiðr from outside its window: the desktop's media controls (MPRIS), the icon in the menu bar, the search in Activities,
 //! `--play`, and carrying on with the window closed.
 
-mod background;
+pub mod background;
 mod by_name;
 mod mpris;
 mod search;

@@ -25,6 +25,7 @@
     )
 )]
 
+pub mod backup;
 pub mod devices;
 pub mod secret;
 

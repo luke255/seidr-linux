@@ -681,6 +681,63 @@ impl Synced {
         self.touch();
     }
 
+    /// It, if they have one.
+    pub(crate) fn colour_here(&self, id: &AccountId) -> Option<String> {
+        let theme = self.p.prefs.get(Store::Portable, &own_by_id(THEME, id));
+        self.theme_here(id).then(|| theme.unwrap_or_else(|| "system".into()))
+    }
+
+    // -- in a file
+
+    /// Theirs. What's still the default is in it too, so that restoring goes back to that.
+    pub(crate) async fn to_keep(&self, id: &AccountId) -> Option<Set> {
+        let _turn = self.turn(id).await?;
+        let names = SWITCHES.iter().map(|(name, ..)| *name).chain(WORDS);
+        let mut all: Set = names.map(|name| (name.to_owned(), Setting::new(Value::NULL, 0))).collect();
+        for list in LISTS {
+            all.extend(self.bring(id, list, None).inspect_err(|e| log::warn!("can't be kept: {e}")).ok()?.set);
+        }
+        Some(all)
+    }
+
+    /// `changes`, from a file, are their choices now: they go to their other devices as any would. `colour` is one only for this
+    /// computer; null: it had none of its own. None: that isn't said.
+    pub(crate) async fn restore(
+        &self,
+        id: &AccountId,
+        mut changes: BTreeMap<String, Option<Value<'static>>>,
+        colour: Option<&Value<'static>>,
+    ) -> bool {
+        let Some(_turn) = self.turn(id).await else { return false };
+        // So what an older version kept isn't written over.
+        let mut done = self.bring(id, List::Profile, None).map(|_| ());
+        if colour.is_some_and(Value::is_null) {
+            self.p.prefs.set_quietly(Store::Device, &own_by_id(THEME_HERE, id), None);
+        } else if self.theme_here(id) {
+            changes.remove(THEME);
+        }
+        done = done.and_then(|()| {
+            self.p.db.with(|c| {
+                let tx = c.transaction()?;
+                take(&tx, id, &changes)?;
+                tx.commit()
+            })
+        });
+        // The one for everywhere counts first.
+        done = done.and_then(|()| self.bring(id, List::Profile, None).map(|_| ()));
+        if let Err(e) = done {
+            log::warn!("the settings can't be restored: {e}");
+            return false;
+        }
+        if let Some(colour) = colour.and_then(Value::as_text) {
+            self.p.prefs.set_quietly(Store::Device, &own_by_id(THEME_HERE, id), Some("true"));
+            self.p.prefs.set_quietly(Store::Portable, &own_by_id(THEME, id), Some(colour));
+        }
+        self.show(true);
+        self.touch();
+        true
+    }
+
     // -- Home's Featured section
 
     /// `changes`: None takes one back.
