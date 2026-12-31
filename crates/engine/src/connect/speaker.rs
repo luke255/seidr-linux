@@ -91,6 +91,9 @@ impl Connect {
         if let Some(own) = own {
             own.chose();
         }
+        if self.is_own() {
+            self.end(None).await;
+        }
         Moved::Done
     }
 

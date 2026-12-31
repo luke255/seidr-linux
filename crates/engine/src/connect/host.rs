@@ -4,7 +4,11 @@
 //! Its login is held in memory only, as the visitor in [`InUse`](crate::session::InUse), and whoever was using this
 //! computer is put away meanwhile. What it asks is done in order under [`Host::now`]'s lock, so nothing from a session
 //! that's over can touch the next one's queue.
+//!
+//! Music from another of the account's own devices, while that account's in use here, puts nobody away: there's no visitor,
+//! it's the account's queue like any other, and the session ([`Host::own`]) is only who controls it.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -25,7 +29,7 @@ use tokio::sync::{Notify, broadcast, mpsc, watch};
 
 use super::wire::{Ear, Mouth, Trouble, random, shake};
 use super::{Answer, CHECK, Caller, Connect, Key, Posture, Request, Say, ShownCode, Up, deadline, fresh, is_wrong};
-use crate::accounts::NotIn;
+use crate::accounts::{NotIn, Stage};
 use crate::queue::{Replace, Shown};
 use crate::remote::{mode, repeat_of};
 use crate::session::Who;
@@ -48,6 +52,8 @@ const OLD_ASK: Duration = Duration::from_secs(20);
 const IDLE_END: Duration = Duration::from_secs(5 * 60);
 /// The same for one that's only here for its queue.
 const ONCE_END: Duration = Duration::from_millis(1500);
+/// For the queue to follow the session it's for, when it's the account's own.
+const EXPECTED: Duration = Duration::from_secs(10);
 /// For the last report to get out.
 const RELEASED: Duration = Duration::from_secs(2);
 /// Controllers work out the place by themselves; this keeps them right.
@@ -76,6 +82,8 @@ pub struct Visit {
 struct Session {
     id: String,
     once: bool,
+    /// The device it came from.
+    from: String,
 }
 
 /// A device controlling this one. One session can have several: a new line beside one that's dying.
@@ -112,6 +120,11 @@ pub(super) struct Host {
     visit: watch::Sender<Option<Visit>>,
     /// The visitor's login, for keeping out of a shared log.
     login: Mutex<Option<Login>>,
+    /// The session is of the account in use, whose own device sent the music. Apart from `now`, which is held while its
+    /// queue is seen to.
+    own: AtomicBool,
+    /// That one's queue is on its way, so the one here isn't to win, or be shown, meanwhile.
+    expects: AtomicBool,
     /// One session begins or ends at a time.
     turn: tokio::sync::Mutex<()>,
     /// There's something to report.
@@ -160,6 +173,20 @@ impl Connect {
     /// Another device is playing here, and hasn't sent its queue yet.
     pub(crate) fn awaits_queue(&self) -> bool {
         self.host.visit.borrow().as_ref().is_some_and(|v| v.queues == 0)
+    }
+
+    /// The queue here came from another device: somebody else's, or the account's own, which still controls it.
+    pub(crate) fn was_sent(&self) -> bool {
+        self.is_own() || self.p.in_use.borrow().account.is_none()
+    }
+
+    /// It's the account's own, from another of its devices.
+    pub(super) fn is_own(&self) -> bool {
+        self.host.own.load(Ordering::SeqCst)
+    }
+
+    pub(crate) fn expects_queue(&self) -> bool {
+        self.host.expects.load(Ordering::SeqCst)
     }
 
     /// Someone here has had enough of it.
@@ -258,8 +285,8 @@ impl Connect {
                 let session = guest.session.clone();
                 let own = code.is_none().then_some(posture);
                 // To the end, whatever becomes of the line: half-way, whoever was here is put away for nobody.
-                let (me, from) = (self.clone(), hello.name);
-                let receive = async move { me.receive(&from, *guest, own.as_ref()).await };
+                let (me, from) = (self.clone(), (hello.id, hello.name));
+                let receive = async move { me.receive(from, *guest, own.as_ref()).await };
                 match self.p.work.to_the_end(receive).await {
                     Some(Ok(())) => {}
                     Some(Err(reason)) => return mouth.say(&Message::Ended { reason }).await,
@@ -332,13 +359,18 @@ impl Connect {
     // -- a session
 
     /// Lets it play here, or says why not. `own`: it's one of this account's, by the key that was so then.
-    async fn receive(self: &Arc<Self>, from: &str, guest: Guest, own: Option<&Posture>) -> Result<(), String> {
+    async fn receive(
+        self: &Arc<Self>,
+        (id, from): (String, String),
+        guest: Guest,
+        own: Option<&Posture>,
+    ) -> Result<(), String> {
         let here = self.named();
         let signed_in = || self.words(&Say::SignedIn { device: here.clone() });
         let is_on = || lock(&self.host.now).is_on(&guest.session);
         let may_start = || own.map_or_else(|| self.posture.borrow().open, |then| self.is_still(then));
         let login = Login {
-            kid_of: kid_of(guest.kid_of),
+            kid_of: kid_of(guest.kid_of.clone()),
             ..Login::new(normalise_url(&guest.url), guest.username.trim(), guest.password.reveal())
         };
         // Before anyone's music stops for it.
@@ -350,17 +382,23 @@ impl Connect {
             self.be_private(guest.private);
             return Ok(());
         }
-        let now = self.host.visit.borrow().clone();
         if guest.resume {
             // It's over, or someone else's: theirs to carry on with.
-            let taken = now.map(|v| self.words(&Say::TakenOver { device: v.from, here: here.clone() }));
+            let now = lock(&self.host.now).session.as_ref().map(|s| s.from.clone());
+            let taken = now.map(|device| self.words(&Say::TakenOver { device, here: here.clone() }));
             return Err(taken.unwrap_or_default());
         }
         if !may_start() {
             return Err(signed_in());
         }
         let Some(accounts) = self.p.accounts.upgrade() else { return Err(String::new()) };
-        lock(&self.host.now).why = Some(self.words(&Say::TakenOver { device: from.into(), here }));
+        lock(&self.host.now).why = Some(self.words(&Say::TakenOver { device: from.clone(), here }));
+        if own.is_some() && self.stays_in_use(&accounts, &login, &guest) {
+            self.let_go();
+            lock(&self.host.now).why = None;
+            self.begin_own(&id, from, guest);
+            return Ok(());
+        }
         accounts.make_way(login.clone()).await;
         lock(&self.host.now).why = None;
         let client = self.p.clients.of(&Who::visitor(login.clone()));
@@ -368,7 +406,7 @@ impl Connect {
         self.p.scrobbles.let_visitor_share(!guest.private);
         *lock(&self.host.login) = Some(login.clone());
         self.host.visit.send_replace(Some(Visit {
-            from: from.into(),
+            from: from.clone(),
             user: login.username.clone(),
             theme: guest.theme,
             private: guest.private,
@@ -377,7 +415,7 @@ impl Connect {
         }));
         {
             let mut now = lock(&self.host.now);
-            now.session = Some(Session { id: guest.session, once: guest.once });
+            now.session = Some(Session { id: guest.session, once: guest.once, from });
             (now.ended, now.idle, now.ending) = (false, false, None);
             self.keep_up(&mut now);
         }
@@ -402,6 +440,51 @@ impl Connect {
         Ok(())
     }
 
+    /// Whether whoever's using this computer is who `login`'s music is for, on a line under the account's own key, and has the
+    /// app in front of them. Not while it asks who's there, or for a code: then it plays without anyone's library behind it.
+    /// Nor for a sender that isn't a person with a device (Home Assistant's).
+    fn stays_in_use(&self, accounts: &crate::accounts::Accounts, login: &Login, guest: &Guest) -> bool {
+        let Some(me) = self.p.in_use.borrow().account.as_ref().map(|w| w.login.clone()) else { return false };
+        let same =
+            me.username.trim().to_lowercase() == login.username.trim().to_lowercase() && me.kid_of == login.kid_of;
+        same && !me.guest && !guest.open && !guest.once && accounts.watch().borrow().stage == Stage::App
+    }
+
+    /// The account's own music, sent by its device `id`, plays here from now on.
+    fn begin_own(self: &Arc<Self>, id: &str, from: String, guest: Guest) {
+        self.host.expects.store(true, Ordering::SeqCst);
+        self.host.own.store(true, Ordering::SeqCst);
+        if let Some(own) = self.own() {
+            own.step_away();
+        }
+        let sharing = self.sharing();
+        if let Some(sharing) = &sharing {
+            sharing.leave();
+        }
+        self.come_home(id);
+        self.p.queue.pause();
+        let session = guest.session.clone();
+        {
+            let mut now = lock(&self.host.now);
+            now.session = Some(Session { id: guest.session, once: false, from });
+            (now.ended, now.idle, now.ending) = (false, false, None);
+            self.keep_up(&mut now);
+        }
+        if let Some(sharing) = sharing {
+            sharing.sweep();
+            sharing.adopt(guest.members);
+        }
+        let me = self.clone();
+        let late = async move {
+            tokio::time::sleep(me.p.pace.limit(EXPECTED)).await;
+            if lock(&me.host.now).is_on(&session) {
+                me.host.expects.store(false, Ordering::SeqCst);
+            }
+        };
+        self.p.work.spawn(late).detach();
+        log::info!("playing this account's own from another device");
+    }
+
     /// Why `login`'s server won't have it. One that can't be reached, or is slow to say, gets the benefit of the doubt.
     async fn turned_down(&self, login: &Login) -> Option<String> {
         let trying = Who::trying(login.clone());
@@ -419,6 +502,13 @@ impl Connect {
     /// Ends whatever session there is. `why` goes to its sender.
     pub(super) async fn end(&self, why: Option<String>) {
         let _turn = self.host.turn.lock().await;
+        if self.is_own() {
+            // But for its queue, which is the account's and stays.
+            lock(&self.host.now).why = Some(why.unwrap_or_default());
+            self.let_go();
+            lock(&self.host.now).why = None;
+            return;
+        }
         if self.host.visit.borrow().is_none() {
             return;
         }
@@ -439,6 +529,8 @@ impl Connect {
         }
         (now.session, now.ending, now.ended, now.idle) = (None, None, false, false);
         drop(now);
+        self.host.expects.store(false, Ordering::SeqCst);
+        self.host.own.store(false, Ordering::SeqCst);
         lock(&self.host.login).take();
         self.host.visit.send_if_modified(|v| v.take().is_some());
     }
@@ -513,6 +605,13 @@ impl Connect {
         match op {
             RemoteOp::SetQueue { entries, index, position_ms, play, shuffle, repeat } => {
                 let any = !entries.is_empty();
+                if any && self.is_own() {
+                    // What this account had here before is kept, as when a queue's copied from another device.
+                    if let Some(own) = self.own() {
+                        own.replacing(&entries);
+                    }
+                    self.host.expects.store(false, Ordering::SeqCst);
+                }
                 queue.replace(Replace {
                     entries,
                     at: index,

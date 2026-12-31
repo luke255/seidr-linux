@@ -365,6 +365,65 @@ async fn a_pause_is_only_a_pause_where_the_music_was_sent() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn their_own_music_sent_to_a_device_in_use_puts_nobody_away() {
+    let (server, lists, a, b) = two("xyz").await;
+    let in_use = |d: &Device| d.accounts.watch().borrow().stage == crate::accounts::Stage::App;
+    // What was here before is there to go back to.
+    b.own.step_away();
+    b.connect.look(false);
+    play(&b, "w");
+    until("the first gives way", || !sounds(&a) && sounds(&b)).await;
+    play(&a, "xyz");
+    until("and the other", || sounds(&a) && !sounds(&b)).await;
+
+    let to = a.sees(&b).await;
+    assert_eq!(a.connect.play_on(Some(to)).await, Moved::Done);
+    until("plays there", || sounds(&b) && !sounds(&a)).await;
+    assert!(in_use(&b) && b.in_use().borrow().account.is_some() && b.connect.visit().borrow().is_none());
+    assert_eq!((queued(&b).as_str(), *b.own.has_earlier().borrow()), ("xyz", true));
+    until("it's that one's to answer for", || note_of(&lists, &b).is_some_and(|n| n.hold.is_some())).await;
+    until("and not this one's", || note_of(&lists, &a).is_none_or(|n| n.hold.is_none())).await;
+
+    // Still driven from where it was sent, and from here, with nothing asked.
+    a.queue.next();
+    until("skipped there", || current(&b) == "y" && current(&a) == "y").await;
+    a.queue.pause();
+    until("paused there", || !sounds(&b)).await;
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(a.connect.plays_on().borrow().is_some(), "and that's all");
+    assert_eq!(b.own.asks_about(), None);
+    play(&b, "vw");
+    until("something else, played there", || sounds(&b) && queued(&a) == "vw").await;
+    assert!(!sounds(&a));
+
+    // It comes back, and leaves the device as it was: theirs, with their queue.
+    assert_eq!(a.connect.play_on(None).await, Moved::Done);
+    until("plays here again", || sounds(&a) && !sounds(&b)).await;
+    until("over there", || !b.connect.was_sent()).await;
+    assert!(in_use(&b) && queued(&b) == "vw" && queued(&a) == "vw");
+    drop(server);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sent_back_and_forth_it_plays_in_one_place() {
+    let (_server, _lists, a, b) = two("xyz").await;
+    for _ in 0..3 {
+        let to = a.sees(&b).await;
+        assert_eq!(a.connect.play_on(Some(to)).await, Moved::Done);
+        until("plays on b", || sounds(&b) && !sounds(&a) && b.connect.was_sent()).await;
+        // Whoever has it sends it to the one that controls it.
+        let to = b.sees(&a).await;
+        assert_eq!(b.connect.play_on(Some(to)).await, Moved::Done);
+        until("plays on a", || sounds(&a) && !sounds(&b) && a.connect.was_sent()).await;
+        until("a's lets go of b's", || a.connect.plays_on().borrow().is_none() && !b.connect.was_sent()).await;
+        assert_eq!((queued(&a).as_str(), queued(&b).as_str()), ("xyz", "xyz"));
+        // From a's own, so it's a's to send.
+        a.connect.end_visit().await;
+        until("b hears", || b.connect.plays_on().borrow().as_ref().is_none_or(|p| p.id == a.connect.id())).await;
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_guests_music_that_anyone_may_join_is_nobodys_queue() {
     let (server, lists) = server().await;
     let (a, b) = (timed("a"), timed("b"));

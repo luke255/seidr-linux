@@ -471,7 +471,9 @@ async fn whoever_was_here_makes_way_and_can_take_it_back() {
     a.sign_in(&server.url(), "ann").await;
     b.sign_in(&server.url(), "ann").await;
     let peer = a.sees(&b).await;
-    let mut s = Sender::call(&a, &peer, guest(&server.url(), "ann", "one")).await;
+    // Home Assistant's, say: for her, but not from a device of hers.
+    let open = |session| Guest { open: true, ..guest(&server.url(), "ann", session) };
+    let mut s = Sender::call(&a, &peer, open("one")).await;
     s.hear().await;
     b.visits().await;
     assert!(b.in_use().borrow().account.is_none());
@@ -486,7 +488,7 @@ async fn whoever_was_here_makes_way_and_can_take_it_back() {
     line.mouth.say(&Message::Synced { lists }).await.expect("said");
     assert!(matches!(line.ear.next().await, Err(Trouble::Gone | Trouble::Io(_))));
     assert!(b.connect.visit().borrow().is_some());
-    let mut t = Sender::call(&a, &peer, guest(&server.url(), "ann", "two")).await;
+    let mut t = Sender::call(&a, &peer, open("two")).await;
     assert!(s.ended().await.starts_with("TakenOver"));
     t.hear().await;
     // Somebody signs in here.

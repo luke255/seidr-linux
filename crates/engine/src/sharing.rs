@@ -1146,7 +1146,7 @@ impl Sharing {
             let kids = &me.p.kids;
             // Whoever sent the music keeps it clean, from their own device.
             let grown_up = me.p.in_use.borrow().account.as_ref().is_some_and(|w| !w.login.is_limited());
-            if !grown_up || kids.clean().borrow().on {
+            if !grown_up || me.p.connect.was_sent() || kids.clean().borrow().on {
                 return;
             }
             if kids.for_their_kids().is_none() {
@@ -1920,6 +1920,7 @@ impl Sharing {
         // The kids have gone.
         let kids = &self.p.kids;
         if kids.is_clean_for_kids()
+            && !self.p.connect.was_sent()
             && !self.members.borrow().iter().any(|m| m.kid)
             && (i.cleaned || self.started.elapsed() > self.p.pace.of(SETTLE))
         {

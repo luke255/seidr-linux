@@ -227,7 +227,7 @@ impl Connect {
     }
 
     pub(crate) fn is_moving(&self) -> bool {
-        self.away.moving.load(Ordering::SeqCst)
+        self.away.moving.load(Ordering::SeqCst) || self.expects_queue()
     }
 
     /// Another of this person's devices has the queue, and it's shown here (`own`), or not any more.
@@ -344,7 +344,21 @@ impl Connect {
             return Moved::Not(None);
         }
         self.drive(next);
+        if self.is_own() {
+            self.end(None).await;
+        }
         Moved::Done
+    }
+
+    /// Whatever this device has playing elsewhere stops there, unless that's `by`, which is taking it back.
+    pub(super) fn come_home(self: &Arc<Self>, by: &str) {
+        if let Some(link) = self.link() {
+            if link.peer.id != by {
+                link.say(RemoteOp::Release { to: None });
+            }
+            self.drop_link(&link, None);
+        }
+        self.end_cast(false);
     }
 
     /// Ends the session `link` is for, which carries on at the device `to`: how it's to carry on there. With the line

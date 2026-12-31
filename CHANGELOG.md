@@ -17,6 +17,7 @@ released.
 - In a folder, the arrow keys go on from its playlists to its songs, and Enter opens a playlist.
 - On the queue's last song, Now Playing no longer leaves an empty space where Next was.
 - Back up settings and Restore settings, in Settings → About with Advanced settings on, save your settings and this computer's to a file and put them back. Seiðr for Android can read it too. There are no passwords or PINs in it.
+- Music you send to this computer from another of your devices no longer takes over the whole window: your library's still there, and it stays signed in afterwards.
 
 ## 0.1.5
 

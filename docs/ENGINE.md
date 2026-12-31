@@ -206,7 +206,9 @@ here. Adverts, the device list and every line go by it. While it isn't known who
   the call that failed, so a firewall at either takes the call back for an answer, which is why the listener's port is shared (`listen_at`).
   Android's `CallBack.kt` asks too, and only this app answers (`b=1` in its advert). A firewall that stops mDNS as well, or both ends refusing with a
   reset, still can't be passed. Nor can it help a Cast device, which chooses the port it calls from.
-- `host.rs`: playing for another device. Its login is `InUse::visitor`; whoever was here is put away (`Accounts::make_way`).
+- `host.rs`: playing for another device. Its login is `InUse::visitor`; whoever was here is put away (`Accounts::make_way`). Not when it's
+  from another device of the account in use: then there's no visitor, it's the account's own queue, and the session is only who controls it
+  (`begin_own`, `Connect::was_sent`).
   Ops are carried out on `engine.queue` (`queue/remote.rs`) in order, under one lock, and always acknowledged. No kids' or Bad: rules: the sender has asked.
 - `dial` greets a device and has somebody compare a code where that's due; `sign_in` and `tell_mine` are made of it.
 - **A device is known by its key** (`known_key`), as its id is in its advert for anyone to copy. One never met is trusted when somebody

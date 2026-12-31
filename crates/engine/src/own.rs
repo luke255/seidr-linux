@@ -13,6 +13,7 @@
 //! held while something's waited for.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::ops::Deref;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::Duration;
@@ -419,7 +420,7 @@ impl Own {
     /// and those may not have been heard to let go: only one chosen since is another. Without this a pause, which leaves
     /// this device with less to say than one that says it's playing, would send the music away.
     fn rivals<'i>(&self, i: &'i Inside) -> impl Iterator<Item = &'i OwnNote> + use<'i> {
-        let was_sent = self.p.in_use.borrow().account.is_none();
+        let was_sent = self.p.connect.was_sent();
         let since = if was_sent { i.chosen } else { 0 };
         i.notes.values().filter(move |n| n.hold.as_ref().is_none_or(|h| since == 0 || h.chosen > since))
     }
@@ -490,7 +491,7 @@ impl Own {
             self.remember(i);
         }
         // A paused queue here needn't go anywhere, unless it's at another device, or is the music someone sent.
-        let elsewhere = self.p.connect.has_link() || self.p.in_use.borrow().account.is_none();
+        let elsewhere = self.p.connect.has_link() || self.p.connect.was_sent();
         if i.following.is_none() && (self.is_playing(i) || elsewhere) {
             if let Some(winner) = winner {
                 self.give_way(i, &winner);
@@ -518,9 +519,11 @@ impl Own {
         }
         let Some(me) = self.me.upgrade() else { return };
         let gives = async move {
-            if me.p.in_use.borrow().account.is_none() {
+            let visited = me.p.in_use.borrow().account.is_none();
+            if me.p.connect.was_sent() {
                 me.p.connect.end_visit().await;
-            } else {
+            }
+            if !visited {
                 me.p.connect.put_away().await;
             }
             // The player takes a moment to say so, and it'd be given way to again.
@@ -709,7 +712,7 @@ impl Own {
         }
         i.about = Some(boottime());
         let with = self.members_of(&i);
-        self.keep_earlier(&i, &[]);
+        self.keep_earlier(&i, &[] as &[Entry]);
         self.step_aside(&mut i);
         self.choose(&mut i);
         self.adopt(with);
@@ -745,8 +748,13 @@ impl Own {
         }
     }
 
+    /// `entries` are about to be this device's queue: the account's own, sent here.
+    pub(crate) fn replacing(&self, entries: &[QueueEntry]) {
+        self.keep_earlier(&lock(&self.inside), &entries.iter().collect::<Vec<_>>());
+    }
+
     /// This device's queue is about to be replaced by `new`, from another: it's kept, if it's another queue altogether.
-    fn keep_earlier(&self, i: &Inside, new: &[Entry]) {
+    fn keep_earlier(&self, i: &Inside, new: &[impl Deref<Target = QueueEntry>]) {
         let (Some(id), Some(now)) = (self.id(), self.p.queue.at_home()) else { return };
         if i.copied || now.key().is_some_and(|key| new.iter().any(|e| e.key == key)) {
             return;
