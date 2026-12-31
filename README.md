@@ -48,6 +48,8 @@ The music and people in the pictures are made up.
   keep playlists tidy, inside other folders too, and one can combine its playlists' songs and play as one.
 - **Seasonal playlists**: say which days of the year a playlist is for, and it's featured on Home then, every year, for
   everyone you share it with. Whoever runs the server can feature one for a week.
+- **Song radio**, on Navidrome with an audio similarity plugin such as AudioMuse-AI's: a song and others that sound like it, or a
+  journey of songs that lead from one to another.
 - **Anthems, Hot and Rediscover**: your most played songs, the last three months' favourites, and old ones you haven't
   played for a while.
 - **Downloads** keep up with your server. Switch Download on for a playlist or album: new songs arrive, removed ones go, and

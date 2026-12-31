@@ -39,6 +39,11 @@ pub fn all(window: &Window, songs: &[Song], shuffle: bool, from: From) {
     });
 }
 
+/// From the first of them, in the order given.
+pub fn in_order(songs: &[Song], from: From) {
+    start(songs, Some(0), Some(false), from, || {});
+}
+
 /// In place of what's playing, here or where they say. What's in Next in queue stays.
 fn start(songs: &[Song], at: Option<usize>, shuffle: Option<bool>, from: From, started: impl FnOnce() + 'static) {
     let Ok(engine) = backend::engine() else { return };

@@ -1536,6 +1536,11 @@ msgctxt "artist_appears_on"
 msgid "Appears on"
 msgstr "Участь в інших релізах"
 
+#: android/strings_library.xml
+msgctxt "artist_similar"
+msgid "Similar artists"
+msgstr "Схожі виконавці"
+
 #. Album
 #. Disc heading in a multi-disc album. {number} is the disc number.
 #: android/strings_library.xml
@@ -2267,6 +2272,48 @@ msgstr "Додати до плейлиста"
 msgctxt "menu_add_to_queue"
 msgid "Add to queue"
 msgstr "Додати до черги"
+
+#: android/strings_player.xml
+msgctxt "menu_song_radio"
+msgid "Start song radio"
+msgstr "Увімкнути радіо за піснею"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_radio_of"
+msgid "Song radio: {title}"
+msgstr "Радіо за піснею: {title}"
+
+#: android/strings_player.xml
+msgctxt "menu_radio_none"
+msgid "The server doesn't know what sounds like this song. If it's new, it may not have been analysed yet."
+msgstr "Сервер не знає, що схоже на цю пісню. Якщо вона нова, можливо, її ще не проаналізували."
+
+#: android/strings_player.xml
+msgctxt "menu_journey"
+msgid "Journey to another song…"
+msgstr "Подорож до іншої пісні…"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_title"
+msgid "Where should it end?"
+msgstr "Де вона має закінчитися?"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_journey_about"
+msgid "Plays songs that lead little by little from “{title}” to the one you choose."
+msgstr "Грає пісні, які крок за кроком ведуть від «{title}» до вибраної вами."
+
+#: android/strings_player.xml
+msgctxt "menu_journey_hint"
+msgid "Find a song"
+msgstr "Знайти пісню"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_none"
+msgid "The server found no way between those songs. If one of them is new, it may not have been analysed yet."
+msgstr "Сервер не знайшов шляху між цими піснями. Якщо одна з них нова, можливо, її ще не проаналізували."
 
 #: android/strings_player.xml
 msgctxt "menu_go_to_album"

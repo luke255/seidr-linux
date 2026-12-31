@@ -49,6 +49,10 @@ pub struct Screens {
     store: Arc<Store>,
 }
 
+fn sonic(r: Reply) -> Option<Vec<Song>> {
+    Some(r.sonic_match.into_iter().filter_map(|m| m.entry).collect())
+}
+
 impl Screens {
     pub(super) fn new(line: Arc<Line>, store: Arc<Store>) -> Screens {
         Screens { line, store }
@@ -147,6 +151,19 @@ impl Screens {
     /// By name, not id. The server needs its Last.fm agent for this.
     pub async fn top_songs(&self, artist: &str, count: u32) -> Result<Seen<Vec<Song>>, Error> {
         self.ask(Call::top_songs(artist, count), |r| Some(r.top_songs.map(|s| s.song).unwrap_or_default())).await
+    }
+
+    /// Never from a copy, as are the next two.
+    pub async fn similar_artists(&self, id: &str, count: u32) -> Result<Seen<Vec<Artist>>, Error> {
+        self.ask(Call::artist_info(id, count), |r| Some(r.artist_info2.unwrap_or_default().similar_artist)).await
+    }
+
+    pub async fn sonic_similar(&self, id: &str, count: usize) -> Result<Seen<Vec<Song>>, Error> {
+        self.ask(Call::sonic_similar(id, count), sonic).await
+    }
+
+    pub async fn sonic_path(&self, from: &str, to: &str, count: usize) -> Result<Seen<Vec<Song>>, Error> {
+        self.ask(Call::sonic_path(from, to, count), sonic).await
     }
 
     /// Never from a copy.

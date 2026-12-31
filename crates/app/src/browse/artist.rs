@@ -61,6 +61,8 @@ struct ArtistPage {
     menu: gtk::MenuButton,
     around: gtk::Box,
     albums: [gio::ListStore; 3],
+    similar: gio::ListStore,
+    looking: RefCell<Option<Held>>,
     going: Going,
     shown: RefCell<Load<Shown>>,
     picture: RefCell<Option<(String, Held)>>,
@@ -107,6 +109,8 @@ pub fn artist(window: &Window, id: &str) -> Page {
         body.append(&shelf::new(title, &store, None, None));
         store
     });
+    let similar = gio::ListStore::new::<Item>();
+    body.append(&shelf::new(tr!(artist_similar), &similar, None, None));
     let menu = gtk::MenuButton::builder()
         .icon_name("view-more-symbolic")
         .tooltip_text(tr!(common_more))
@@ -127,6 +131,8 @@ pub fn artist(window: &Window, id: &str) -> Page {
         menu,
         around,
         albums,
+        similar,
+        looking: RefCell::default(),
         going: Going::default(),
         shown: RefCell::new(Load::Loading),
         picture: RefCell::default(),
@@ -158,6 +164,7 @@ pub fn artist(window: &Window, id: &str) -> Page {
             }
         }));
     }
+    this.look_for_similar();
     collection::keep_fresh(&page, &this, |this| &this.going, Which::Other, None, load);
     page
 }
@@ -200,6 +207,21 @@ fn parts(albums: &[Album]) -> [Vec<Album>; 3] {
 }
 
 impl ArtistPage {
+    /// They come after the page, as the server may have to ask elsewhere.
+    fn look_for_similar(self: &Rc<Self>) {
+        let Ok(engine) = backend::engine() else { return };
+        let (library, id) = (engine.library.clone(), self.id.clone());
+        let asked = engine.spawn(async move { library.similar_artists(&id).await });
+        let weak = Rc::downgrade(self);
+        self.looking.replace(Some(go(async move {
+            let found = asked.await;
+            if let Some(this) = weak.upgrade() {
+                let lines: Vec<Line> = found.iter().map(|a| line::artist(a, String::new())).collect();
+                line::refresh(&this.similar, &lines, Size::Card);
+            }
+        })));
+    }
+
     fn show(&self, got: Result<Shown, Error>, quiet: bool) {
         let Some(page) = self.page.upgrade() else { return };
         page.set_refreshing(false);

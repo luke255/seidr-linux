@@ -54,6 +54,8 @@ use crate::synced::{FEATURED, entries};
 use crate::task::{Task, Worker};
 use crate::{Boxed, lock};
 
+/// A plugin that can say which songs sound alike may be put in or taken out at any time.
+const SOUNDS_EVERY: Duration = Duration::from_secs(10 * 60);
 const WARM_EVERY: Duration = Duration::from_secs(15 * 60);
 
 /// Song ids by playlist, as last seen.
@@ -123,6 +125,10 @@ struct State {
     stock: StockLists,
     stocked: Option<Duration>,
     pictures: Pictures,
+    /// The server can say which songs sound alike.
+    sounds: bool,
+    /// When that was last asked.
+    sounded: Option<Duration>,
 }
 
 impl State {
@@ -501,7 +507,7 @@ impl Library {
     }
 
     async fn catch_up(self: Arc<Self>) {
-        self.refresh_stars().await;
+        tokio::join!(self.refresh_stars(), self.refresh_sounds());
         self.clone().look_at_pictures().await;
         self.refresh_stock().await;
     }
@@ -560,6 +566,7 @@ impl Hook for Follow {
         Box::pin(async {
             if let Some(l) = self.0.upgrade() {
                 l.refresh_stock().await;
+                l.look_for_sounds().await;
             }
         })
     }

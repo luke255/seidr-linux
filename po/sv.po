@@ -1525,6 +1525,11 @@ msgctxt "artist_appears_on"
 msgid "Appears on"
 msgstr "Medverkar på"
 
+#: android/strings_library.xml
+msgctxt "artist_similar"
+msgid "Similar artists"
+msgstr "Liknande artister"
+
 #. Album
 #. Disc heading in a multi-disc album. {number} is the disc number.
 #: android/strings_library.xml
@@ -2251,6 +2256,48 @@ msgstr "Lägg till i spellista"
 msgctxt "menu_add_to_queue"
 msgid "Add to queue"
 msgstr "Lägg till i kön"
+
+#: android/strings_player.xml
+msgctxt "menu_song_radio"
+msgid "Start song radio"
+msgstr "Starta låtradio"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_radio_of"
+msgid "Song radio: {title}"
+msgstr "Låtradio: {title}"
+
+#: android/strings_player.xml
+msgctxt "menu_radio_none"
+msgid "The server doesn't know what sounds like this song. If it's new, it may not have been analysed yet."
+msgstr "Servern vet inte vad som låter som den här låten. Om den är ny kanske den inte har analyserats än."
+
+#: android/strings_player.xml
+msgctxt "menu_journey"
+msgid "Journey to another song…"
+msgstr "Resa till en annan låt…"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_title"
+msgid "Where should it end?"
+msgstr "Var ska den sluta?"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_journey_about"
+msgid "Plays songs that lead little by little from “{title}” to the one you choose."
+msgstr "Spelar låtar som steg för steg leder från ”{title}” till den du väljer."
+
+#: android/strings_player.xml
+msgctxt "menu_journey_hint"
+msgid "Find a song"
+msgstr "Sök efter en låt"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_none"
+msgid "The server found no way between those songs. If one of them is new, it may not have been analysed yet."
+msgstr "Servern hittade ingen väg mellan låtarna. Om någon av dem är ny kanske den inte har analyserats än."
 
 #: android/strings_player.xml
 msgctxt "menu_go_to_album"

@@ -1525,6 +1525,11 @@ msgctxt "artist_appears_on"
 msgid "Appears on"
 msgstr "Komt voor op"
 
+#: android/strings_library.xml
+msgctxt "artist_similar"
+msgid "Similar artists"
+msgstr "Vergelijkbare artiesten"
+
 #. Album
 #. Disc heading in a multi-disc album. {number} is the disc number.
 #: android/strings_library.xml
@@ -2251,6 +2256,48 @@ msgstr "Toevoegen aan playlist"
 msgctxt "menu_add_to_queue"
 msgid "Add to queue"
 msgstr "Toevoegen aan wachtrij"
+
+#: android/strings_player.xml
+msgctxt "menu_song_radio"
+msgid "Start song radio"
+msgstr "Nummerradio starten"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_radio_of"
+msgid "Song radio: {title}"
+msgstr "Nummerradio: {title}"
+
+#: android/strings_player.xml
+msgctxt "menu_radio_none"
+msgid "The server doesn't know what sounds like this song. If it's new, it may not have been analysed yet."
+msgstr "De server weet niet wat op dit nummer lijkt. Als het nieuw is, is het misschien nog niet geanalyseerd."
+
+#: android/strings_player.xml
+msgctxt "menu_journey"
+msgid "Journey to another song…"
+msgstr "Reis naar een ander nummer…"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_title"
+msgid "Where should it end?"
+msgstr "Waar moet de reis eindigen?"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_journey_about"
+msgid "Plays songs that lead little by little from “{title}” to the one you choose."
+msgstr "Speelt nummers die stap voor stap van ‘{title}’ naar het nummer van je keuze leiden."
+
+#: android/strings_player.xml
+msgctxt "menu_journey_hint"
+msgid "Find a song"
+msgstr "Nummer zoeken"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_none"
+msgid "The server found no way between those songs. If one of them is new, it may not have been analysed yet."
+msgstr "De server heeft geen weg tussen deze nummers gevonden. Als een ervan nieuw is, is het misschien nog niet geanalyseerd."
 
 #: android/strings_player.xml
 msgctxt "menu_go_to_album"

@@ -4,6 +4,12 @@ Newest first. Each version's list is what the app shows under What's New, and wh
 people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
 released.
 
+## 0.2.0
+
+- Song radio plays a song and then others that sound like it: choose Start song radio in a song's menu. Your server needs Navidrome's AudioMuse-AI plugin, or another like it. Without one, it isn't in the menu.
+- Journey to another song, in the same menu, plays songs that lead little by little from one to the other. It needs the plugin too.
+- Artists have a Similar artists row, if your server knows any.
+
 ## 0.1.5
 
 <!-- released: 2026-12-30 -->

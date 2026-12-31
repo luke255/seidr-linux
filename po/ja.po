@@ -1514,6 +1514,11 @@ msgctxt "artist_appears_on"
 msgid "Appears on"
 msgstr "参加作品"
 
+#: android/strings_library.xml
+msgctxt "artist_similar"
+msgid "Similar artists"
+msgstr "似ているアーティスト"
+
 #. Album
 #. Disc heading in a multi-disc album. {number} is the disc number.
 #: android/strings_library.xml
@@ -2235,6 +2240,48 @@ msgstr "プレイリストに追加"
 msgctxt "menu_add_to_queue"
 msgid "Add to queue"
 msgstr "キューに追加"
+
+#: android/strings_player.xml
+msgctxt "menu_song_radio"
+msgid "Start song radio"
+msgstr "曲ラジオを開始"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_radio_of"
+msgid "Song radio: {title}"
+msgstr "曲ラジオ: {title}"
+
+#: android/strings_player.xml
+msgctxt "menu_radio_none"
+msgid "The server doesn't know what sounds like this song. If it's new, it may not have been analysed yet."
+msgstr "この曲に似た曲がサーバーにはわかりません。新しい曲の場合は、まだ分析されていない可能性があります。"
+
+#: android/strings_player.xml
+msgctxt "menu_journey"
+msgid "Journey to another song…"
+msgstr "別の曲への旅…"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_title"
+msgid "Where should it end?"
+msgstr "どの曲で終わりますか?"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_journey_about"
+msgid "Plays songs that lead little by little from “{title}” to the one you choose."
+msgstr "「{title}」から選んだ曲まで、少しずつつながっていく曲を再生します。"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_hint"
+msgid "Find a song"
+msgstr "曲を探す"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_none"
+msgid "The server found no way between those songs. If one of them is new, it may not have been analysed yet."
+msgstr "サーバーはこれらの曲をつなぐ道を見つけられませんでした。新しい曲がある場合は、まだ分析されていない可能性があります。"
 
 #: android/strings_player.xml
 msgctxt "menu_go_to_album"

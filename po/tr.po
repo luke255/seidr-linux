@@ -1525,6 +1525,11 @@ msgctxt "artist_appears_on"
 msgid "Appears on"
 msgstr "Yer aldığı albümler"
 
+#: android/strings_library.xml
+msgctxt "artist_similar"
+msgid "Similar artists"
+msgstr "Benzer sanatçılar"
+
 #. Album
 #. Disc heading in a multi-disc album. {number} is the disc number.
 #: android/strings_library.xml
@@ -2251,6 +2256,48 @@ msgstr "Çalma listesine ekle"
 msgctxt "menu_add_to_queue"
 msgid "Add to queue"
 msgstr "Sıraya ekle"
+
+#: android/strings_player.xml
+msgctxt "menu_song_radio"
+msgid "Start song radio"
+msgstr "Şarkı radyosunu başlat"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_radio_of"
+msgid "Song radio: {title}"
+msgstr "Şarkı radyosu: {title}"
+
+#: android/strings_player.xml
+msgctxt "menu_radio_none"
+msgid "The server doesn't know what sounds like this song. If it's new, it may not have been analysed yet."
+msgstr "Sunucu bu şarkıya neyin benzediğini bilmiyor. Şarkı yeniyse henüz analiz edilmemiş olabilir."
+
+#: android/strings_player.xml
+msgctxt "menu_journey"
+msgid "Journey to another song…"
+msgstr "Başka bir şarkıya yolculuk…"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_title"
+msgid "Where should it end?"
+msgstr "Nerede bitsin?"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_journey_about"
+msgid "Plays songs that lead little by little from “{title}” to the one you choose."
+msgstr "“{title}” şarkısından seçtiğiniz şarkıya adım adım götüren şarkılar çalar."
+
+#: android/strings_player.xml
+msgctxt "menu_journey_hint"
+msgid "Find a song"
+msgstr "Şarkı bul"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_none"
+msgid "The server found no way between those songs. If one of them is new, it may not have been analysed yet."
+msgstr "Sunucu bu şarkılar arasında bir yol bulamadı. Biri yeniyse henüz analiz edilmemiş olabilir."
 
 #: android/strings_player.xml
 msgctxt "menu_go_to_album"

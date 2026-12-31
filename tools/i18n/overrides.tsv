@@ -51,3 +51,13 @@ login_lists_message	use	Came to both after the parity lists were made
 settings_whats_new	skip	Settings → About opens the About window, which has it
 settings_whats_new_hint	skip	Settings → About opens the About window, which has it
 settings_build	skip	Settings → About opens the About window, which has it
+menu_song_radio	use	Song radio, journeys and similar artists, added to both apps after the list was made
+menu_radio_of	use	Song radio, journeys and similar artists, added to both apps after the list was made
+menu_radio_none	use	Song radio, journeys and similar artists, added to both apps after the list was made
+menu_journey	use	Song radio, journeys and similar artists, added to both apps after the list was made
+menu_journey_title	use	Song radio, journeys and similar artists, added to both apps after the list was made
+menu_journey_about	use	Song radio, journeys and similar artists, added to both apps after the list was made
+menu_journey_hint	use	Song radio, journeys and similar artists, added to both apps after the list was made
+menu_journey_none	use	Song radio, journeys and similar artists, added to both apps after the list was made
+artist_similar	use	Song radio, journeys and similar artists, added to both apps after the list was made
+connect_firewalled	use	Linux had it first, in linux.pot; Android took it from there

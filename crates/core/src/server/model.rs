@@ -236,6 +236,20 @@ pub struct PlainLyrics {
     pub value: Option<String>,
 }
 
+/// One of the songs that sound like another, or on the way between two (OpenSubsonic's `sonicSimilarity`).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SonicMatch {
+    #[serde(default, deserialize_with = "de::object")]
+    pub entry: Option<Song>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ArtistInfo {
+    #[serde(default, deserialize_with = "de::list")]
+    pub similar_artist: Vec<Artist>,
+}
+
 /// Navidrome's addresses here are public, signed links to that one album's cover.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -402,6 +416,10 @@ pub struct Reply {
     pub scan_status: Option<ScanStatus>,
     #[serde(default, deserialize_with = "de::object", skip_serializing_if = "Option::is_none")]
     pub now_playing: Option<NowPlayingList>,
+    #[serde(default, deserialize_with = "de::list", skip_serializing_if = "Vec::is_empty")]
+    pub sonic_match: Vec<SonicMatch>,
+    #[serde(default, deserialize_with = "de::object", skip_serializing_if = "Option::is_none")]
+    pub artist_info2: Option<ArtistInfo>,
 }
 
 macro_rules! wrappers {

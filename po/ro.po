@@ -1536,6 +1536,11 @@ msgctxt "artist_appears_on"
 msgid "Appears on"
 msgstr "Apare pe"
 
+#: android/strings_library.xml
+msgctxt "artist_similar"
+msgid "Similar artists"
+msgstr "Artiști similari"
+
 #. Album
 #. Disc heading in a multi-disc album. {number} is the disc number.
 #: android/strings_library.xml
@@ -2267,6 +2272,48 @@ msgstr "Adaugă la un playlist"
 msgctxt "menu_add_to_queue"
 msgid "Add to queue"
 msgstr "Adaugă în coadă"
+
+#: android/strings_player.xml
+msgctxt "menu_song_radio"
+msgid "Start song radio"
+msgstr "Pornește radioul piesei"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_radio_of"
+msgid "Song radio: {title}"
+msgstr "Radioul piesei: {title}"
+
+#: android/strings_player.xml
+msgctxt "menu_radio_none"
+msgid "The server doesn't know what sounds like this song. If it's new, it may not have been analysed yet."
+msgstr "Serverul nu știe ce seamănă cu această piesă. Dacă e nouă, poate că nu a fost încă analizată."
+
+#: android/strings_player.xml
+msgctxt "menu_journey"
+msgid "Journey to another song…"
+msgstr "Călătorie spre altă piesă…"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_title"
+msgid "Where should it end?"
+msgstr "Unde să se termine?"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_journey_about"
+msgid "Plays songs that lead little by little from “{title}” to the one you choose."
+msgstr "Redă piese care duc treptat de la „{title}” la cea pe care o alegi."
+
+#: android/strings_player.xml
+msgctxt "menu_journey_hint"
+msgid "Find a song"
+msgstr "Caută o piesă"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_none"
+msgid "The server found no way between those songs. If one of them is new, it may not have been analysed yet."
+msgstr "Serverul nu a găsit un drum între aceste piese. Dacă una e nouă, poate că nu a fost încă analizată."
 
 #: android/strings_player.xml
 msgctxt "menu_go_to_album"

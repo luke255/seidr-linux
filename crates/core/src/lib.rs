@@ -48,6 +48,7 @@ pub mod share;
 pub mod shelf;
 pub mod smart;
 pub mod song_clock;
+pub mod sonic;
 pub mod sort;
 pub mod sort_name;
 pub mod sound;

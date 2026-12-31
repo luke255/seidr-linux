@@ -6,9 +6,11 @@ use bytes::Bytes;
 use seidr_core::kids::KidRules;
 use seidr_core::server::Error;
 use seidr_core::server::model::{Album, Artist, SearchResult, Song};
+use seidr_core::sonic;
 
-use super::{Library, ids};
-use crate::server::{FoundLyrics, Seen};
+use super::{Library, SOUNDS_EVERY, ids};
+use crate::clock::boottime;
+use crate::server::{Client, FoundLyrics, Seen};
 use crate::session::Who;
 
 /// The most `getAlbumList2` gives.
@@ -160,6 +162,67 @@ impl Library {
         }
         top.truncate(TOP_SONGS as usize);
         top
+    }
+
+    /// Song radio: the song, then what the server says sounds like it. Empty if it can't say, as for one that hasn't been
+    /// analysed yet, which Navidrome answers with an error of its own.
+    pub async fn song_radio(&self, from: &Song) -> Result<Vec<Song>, Error> {
+        let client = self.client()?;
+        let ask = if client.who().login.is_limited() { sonic::RADIO_KID } else { sonic::RADIO };
+        let found = self.sounding(&client, client.screens.sonic_similar(&from.id, ask).await)?;
+        Ok(sonic::radio(from, found))
+    }
+
+    /// The songs that lead from one to another. Empty if there's no way.
+    pub async fn journey(&self, from: &str, to: &str) -> Result<Vec<Song>, Error> {
+        let client = self.client()?;
+        let found = self.sounding(&client, client.screens.sonic_path(from, to, sonic::JOURNEY).await)?;
+        Ok(sonic::journey(found))
+    }
+
+    fn sounding(&self, client: &Client, found: Result<Seen<Vec<Song>>, Error>) -> Result<Vec<Song>, Error> {
+        let found = match found {
+            Err(Error::Refused { .. }) => vec![],
+            found => found?.into_inner(),
+        };
+        Ok(match self.rules(client.who()) {
+            None => found,
+            Some(rules) => rules.songs(found),
+        })
+    }
+
+    /// Those on the server that are like this one. None is all a failure means.
+    pub async fn similar_artists(&self, id: &str) -> Vec<Artist> {
+        let Ok(client) = self.client() else { return vec![] };
+        let found = client.screens.similar_artists(id, 20).await.map(Seen::into_inner).unwrap_or_default();
+        let found = sonic::artists(id, found);
+        match self.rules(client.who()) {
+            None => found,
+            Some(rules) => rules.artists(found),
+        }
+    }
+
+    /// Whether the server can say which songs sound alike. Radio and journeys are only offered then.
+    pub fn can_sound(&self) -> bool {
+        self.state().sounds
+    }
+
+    /// Every minute, for when it's been a while.
+    pub(super) async fn look_for_sounds(&self) {
+        let asked = self.state().sounded;
+        if asked.is_none_or(|at| boottime().saturating_sub(at) >= SOUNDS_EVERY) {
+            self.refresh_sounds().await;
+        }
+    }
+
+    /// No answer leaves it as it was.
+    pub(super) async fn refresh_sounds(&self) {
+        let Ok(client) = self.client() else { return };
+        self.land(client.who(), |s| s.sounded = Some(boottime()));
+        if let Ok(all) = client.strict.extensions().await {
+            let sounds = all.iter().any(|e| e.name == sonic::EXTENSION);
+            self.land(client.who(), |s| s.sounds = sounds);
+        }
     }
 
     /// None if there are none, or it's a kid's login and the song isn't approved.

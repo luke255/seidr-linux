@@ -782,3 +782,69 @@ async fn from_outside_the_window_a_kids_rules_count_too() {
     let one = seidr_core::by_name::Listed::Playlist("One".into());
     assert_eq!(ids(&e.library.listed_songs(&one, &[]).await.expect("found")), ["ok"]);
 }
+
+fn sounds(world: &World, a: &Asked) -> Answer {
+    let matches =
+        |ids: &[&str]| json!(ids.iter().map(|id| json!({"entry": song(id), "similarity": 0.9})).collect::<Vec<_>>());
+    let reply = match a.what() {
+        "getOpenSubsonicExtensions" => {
+            json!({"openSubsonicExtensions": [{"name": "sonicSimilarity", "versions": [1]}]})
+        }
+        // As Navidrome answers for one that hasn't been analysed.
+        "getSonicSimilarTracks" if a.field("id").as_deref() == Some("new") => {
+            return Answer::refused(0, "Internal Server Error");
+        }
+        "getSonicSimilarTracks" => json!({"sonicMatch": matches(&["x", "title", "ok", "x"])}),
+        "findSonicPath" => json!({"sonicMatch": matches(&["ok", "x", "title"])}),
+        "getArtistInfo2" => json!({"artistInfo2": {"similarArtist": [
+            {"id": "ar-x", "name": "X"}, {"id": "ar-ok", "name": "B"}, {"id": "ar-x", "name": "X"}]}}),
+        _ => return world.clone().answer(a),
+    };
+    let reply = reply.to_string();
+    Answer::ok(&reply[1..reply.len() - 1])
+}
+
+fn a_song(id: &str) -> Song {
+    Song { id: id.into(), ..Song::default() }
+}
+
+#[tokio::test]
+async fn songs_that_sound_alike_come_in_the_servers_order() {
+    let ids = |songs: Vec<Song>| songs.into_iter().map(|s| s.id).collect::<Vec<_>>();
+    let world = World::new();
+    let server = Server::start(move |a| sounds(&world, a)).await;
+    let rig = settled(&server).await;
+    let l = &rig.engine.library;
+    until("it can say", || l.can_sound()).await;
+    assert_eq!(ids(l.song_radio(&a_song("ok")).await.expect("some")), ["ok", "x", "title"]);
+    assert_eq!(server.last("getSonicSimilarTracks").field("count").as_deref(), Some("50"));
+    assert_eq!(ids(l.song_radio(&a_song("new")).await.expect("it answered")), Vec::<String>::new());
+    assert_eq!(ids(l.journey("ok", "title").await.expect("a way")), ["ok", "x", "title"]);
+    let like: Vec<_> = l.similar_artists("ar-1").await.into_iter().map(|a| a.id).collect();
+    assert_eq!(like, ["ar-x", "ar-ok"]);
+}
+
+#[tokio::test]
+async fn a_server_that_cant_say_what_sounds_alike_isnt_asked_to() {
+    let server = serve(World::new()).await;
+    let rig = settled(&server).await;
+    until("asked", || server.count("getOpenSubsonicExtensions") > 0).await;
+    a_moment().await;
+    assert!(!rig.engine.library.can_sound());
+}
+
+#[tokio::test]
+async fn a_kids_radio_has_only_what_they_may_play() {
+    let world = World::new();
+    let (rig, server) = (rig(), Server::start(move |a| sounds(&world, a)).await);
+    let (e, l) = (&rig.engine, rig.engine.library.clone());
+    let who = kid(&server.url());
+    e.sign_in_a_kid(who.clone());
+    settle(e).await;
+    l.set_kid_rules(&who, rules());
+    // "title" shows to them, but doesn't play; "x" doesn't show at all.
+    assert!(l.song_radio(&a_song("ok")).await.expect("asked").is_empty());
+    assert_eq!(server.last("getSonicSimilarTracks").field("count").as_deref(), Some("200"));
+    assert!(l.journey("ok", "title").await.expect("asked").is_empty());
+    assert_eq!(l.similar_artists("ar-1").await.len(), 1);
+}

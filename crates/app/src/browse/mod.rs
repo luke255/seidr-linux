@@ -16,6 +16,7 @@ pub mod play;
 mod playlist;
 mod search;
 pub mod songs;
+mod sonic;
 mod star;
 mod wrapped_folder;
 

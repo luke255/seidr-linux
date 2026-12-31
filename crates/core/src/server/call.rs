@@ -155,6 +155,19 @@ impl Call {
         get("getTopSongs").with("artist", artist).with("count", count)
     }
 
+    pub fn artist_info(id: &str, count: u32) -> Call {
+        get("getArtistInfo2").with("id", id).with("count", count)
+    }
+
+    /// OpenSubsonic's `sonicSimilarity`, as is the next: only where the server lists it.
+    pub fn sonic_similar(id: &str, count: usize) -> Call {
+        get("getSonicSimilarTracks").with("id", id).with("count", count)
+    }
+
+    pub fn sonic_path(from: &str, to: &str, count: usize) -> Call {
+        get("findSonicPath").with("startSongId", from).with("endSongId", to).with("count", count)
+    }
+
     pub fn lyrics_by_song(id: &str) -> Call {
         get("getLyricsBySongId").with("id", id)
     }
@@ -432,6 +445,9 @@ mod tests {
             (Call::now_playing(), "GET getNowPlaying"),
             (Call::search("q", 5, 10, 20), "GET search3 query=q&artistCount=5&albumCount=10&songCount=20"),
             (Call::top_songs("A", 10), "GET getTopSongs artist=A&count=10"),
+            (Call::artist_info("a", 20), "GET getArtistInfo2 id=a&count=20"),
+            (Call::sonic_similar("s", 50), "GET getSonicSimilarTracks id=s&count=50"),
+            (Call::sonic_path("s", "t", 25), "GET findSonicPath startSongId=s&endSongId=t&count=25"),
             (Call::lyrics_by_song("s"), "GET getLyricsBySongId id=s"),
             (Call::lyrics("A", "T"), "GET getLyrics artist=A&title=T"),
             (Call::bookmarks(), "GET getBookmarks"),

@@ -15,12 +15,13 @@ use super::{
     Held, follow,
     line::{self, Line},
     pictures::Size,
-    play,
+    play, sonic,
 };
 use crate::{
     accounts::picture,
     backend, downloads, edit, listening, picture_card, reports,
     state::Kind,
+    together,
     widgets::{
         item::Item,
         list::{Activate, MenuFor},
@@ -312,6 +313,8 @@ pub fn answer_menu(within: &impl IsA<gtk::Widget>, window: &Window, find: impl F
     on("love", Box::new(love));
     on("add", Box::new(edit::add_to_playlist));
     on("queue", Box::new(play::queue));
+    on("radio", Box::new(sonic::radio));
+    on("journey", Box::new(sonic::choose));
     on("picture", Box::new(|window, song| picture_card::share(window, Card::song(song))));
     for (name, kind) in reports::actions() {
         on(&name, Box::new(move |window, song| reports::toggle(window, kind, &song.id)));
@@ -332,6 +335,11 @@ pub fn entries(window: &Window, song: &Song, key: &str) -> gio::Menu {
         add(tr!(menu_add_to_playlist), "song.add", key);
     }
     add(tr!(menu_add_to_queue), "song.queue", key);
+    // A kid in somebody's queue can only add songs to it.
+    if window.state().online() && !together::only_adds() && backend::engine().is_ok_and(|e| e.library.can_sound()) {
+        add(tr!(menu_song_radio), "song.radio", key);
+        add(tr!(menu_journey), "song.journey", key);
+    }
     if let Some(id) = &song.album_id {
         add(tr!(menu_go_to_album), "nav.open", &Route::Album(id.clone()).to_string());
     }

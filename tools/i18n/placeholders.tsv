@@ -169,3 +169,6 @@ wrapped_genres	count:,
 wrapped_hours	count:,
 wrapped_minutes	count:,
 wrapped_plays	count:,
+menu_radio_of	title
+menu_journey_about	title
+connect_firewalled	device

@@ -1536,6 +1536,11 @@ msgctxt "artist_appears_on"
 msgid "Appears on"
 msgstr "Występuje w"
 
+#: android/strings_library.xml
+msgctxt "artist_similar"
+msgid "Similar artists"
+msgstr "Podobni wykonawcy"
+
 #. Album
 #. Disc heading in a multi-disc album. {number} is the disc number.
 #: android/strings_library.xml
@@ -2267,6 +2272,48 @@ msgstr "Dodaj do playlisty"
 msgctxt "menu_add_to_queue"
 msgid "Add to queue"
 msgstr "Dodaj do kolejki"
+
+#: android/strings_player.xml
+msgctxt "menu_song_radio"
+msgid "Start song radio"
+msgstr "Włącz radio utworu"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_radio_of"
+msgid "Song radio: {title}"
+msgstr "Radio utworu: {title}"
+
+#: android/strings_player.xml
+msgctxt "menu_radio_none"
+msgid "The server doesn't know what sounds like this song. If it's new, it may not have been analysed yet."
+msgstr "Serwer nie wie, co brzmi podobnie do tego utworu. Jeśli jest nowy, być może nie został jeszcze przeanalizowany."
+
+#: android/strings_player.xml
+msgctxt "menu_journey"
+msgid "Journey to another song…"
+msgstr "Podróż do innego utworu…"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_title"
+msgid "Where should it end?"
+msgstr "Gdzie ma się skończyć?"
+
+#: android/strings_player.xml
+#, python-brace-format
+msgctxt "menu_journey_about"
+msgid "Plays songs that lead little by little from “{title}” to the one you choose."
+msgstr "Odtwarza utwory, które krok po kroku prowadzą od „{title}” do wybranego przez ciebie."
+
+#: android/strings_player.xml
+msgctxt "menu_journey_hint"
+msgid "Find a song"
+msgstr "Znajdź utwór"
+
+#: android/strings_player.xml
+msgctxt "menu_journey_none"
+msgid "The server found no way between those songs. If one of them is new, it may not have been analysed yet."
+msgstr "Serwer nie znalazł drogi między tymi utworami. Jeśli któryś jest nowy, być może nie został jeszcze przeanalizowany."
 
 #: android/strings_player.xml
 msgctxt "menu_go_to_album"
