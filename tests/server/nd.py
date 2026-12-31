@@ -14,6 +14,7 @@ nd.py NAME fault stall 200000       a stream stops after so many bytes, still co
 nd.py NAME fault cut 200000         the connection breaks after so many bytes
 nd.py NAME fault truncate 0.5       half a reply that claims to be all of it
 nd.py NAME fault slow 64            64 kbit/s
+nd.py NAME fault sounds             not a fault: it can say which songs sound alike, for song radio and journeys
       --match REGEX                 only requests whose path or fields fit, such as getPlaylist or 'stream.*id=abc'
       --times N                     only the next N of them
       --also                        as well as what's wrong already
@@ -77,7 +78,7 @@ class Server:
                    "-p", f"127.0.0.1:{behind}:4533", "-v", f"{self.box}:/data", "-v", f"{self.dir}/music:/music:ro",
                    "-e", "ND_ENABLEINSIGHTSCOLLECTOR=false", "-e", "ND_ENABLEEXTERNALSERVICES=false", "-e", "ND_LOGLEVEL=info",
                    "-e", "ND_RECENTLYADDEDBYMODTIME=true", "-e", "ND_AUTHREQUESTLIMIT=200", "-e", "ND_SCANNER_SCHEDULE=0", "-e", "ND_SCANNER_WATCHERWAIT=0", IMAGE)
-            subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={self.unit}", "/usr/bin/python3", f"{HERE}/proxy.py",
+            subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={self.unit}", sys.executable, f"{HERE}/proxy.py",
                             self.dir, str(port), str(behind)], check=True)
             base = f"http://127.0.0.1:{behind}"
             for _ in range(200):
@@ -120,7 +121,7 @@ class Server:
         if not what:
             return now
         field = {"delay": ("ms", int), "status": ("code", int), "stall": ("after", int), "cut": ("after", int), "truncate": ("part", float),
-                 "slow": ("kbps", float), "refuse": None, "hang": None}
+                 "slow": ("kbps", float), "refuse": None, "hang": None, "sounds": None}
         if what != "ok":
             if what not in field:
                 raise SystemExit(f"it can't {what}. It can: {', '.join(field)}, ok")

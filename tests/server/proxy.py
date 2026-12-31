@@ -94,6 +94,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.wfile.write(page)
                 sent = len(page)
                 return
+            if "sounds" in by and (reply := self.sounds()):
+                status, sent = 200, len(reply)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(sent))
+                self.end_headers()
+                self.wfile.write(reply)
+                return
             status, sent = self.pass_on(body, by)
         except (OSError, http.client.HTTPException):
             self.close_connection = True
@@ -101,6 +109,29 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.note(status, sent, began, body, wrong)
 
     do_GET = do_POST = do_PUT = do_DELETE = do_HEAD = do_PATCH = do_OPTIONS = handle_any
+
+    def sounds(self):
+        """As with AudioMuse's plugin: it lists `sonicSimilarity`, and any song sounds like whichever the server gives first."""
+        at, _, q = self.path.partition("?")
+        call, ask = at.rsplit("/", 1)[-1].removesuffix(".view"), dict(urllib.parse.parse_qsl(q))
+        def get(what, **more):
+            keep = {k: v for k, v in ask.items() if k in ("u", "p", "t", "s", "v", "c", "f")} | more
+            c = http.client.HTTPConnection("127.0.0.1", BEHIND, timeout=20)
+            c.request("GET", f"/rest/{what}?" + urllib.parse.urlencode(keep))
+            return json.load(c.getresponse())
+        if call == "getOpenSubsonicExtensions":
+            all = get(call)
+            all["subsonic-response"]["openSubsonicExtensions"].append({"name": "sonicSimilarity", "versions": [1]})
+        elif call in ("getSonicSimilarTracks", "findSonicPath"):
+            all = get("search3", query="", songCount="30", albumCount="0", artistCount="0")
+            songs = all["subsonic-response"].pop("searchResult3", {}).get("song", [])
+            if call == "findSonicPath":
+                ends = [get("getSong", id=ask[k])["subsonic-response"]["song"] for k in ("startSongId", "endSongId")]
+                songs = ends[:1] + [s for s in songs if s["id"] not in (ends[0]["id"], ends[1]["id"])][:8] + ends[1:]
+            all["subsonic-response"]["sonicMatch"] = [{"entry": s, "similarity": 0.9} for s in songs if s["id"] != ask.get("id")]
+        else:
+            return None
+        return json.dumps(all).encode()
 
     def hold(self, fault):
         """Says nothing until the fault's taken away, or they give up."""
