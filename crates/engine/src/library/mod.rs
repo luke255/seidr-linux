@@ -234,7 +234,15 @@ impl Library {
         let shelf = listed.map(|l| {
             let today = jiff::ZonedDateTime::now().date();
             let listed = &s.pictures.folders;
-            shelve(&l.playlists, listed, &l.who.login.username, s.show, rules_for(&l.who, s).as_deref(), today)
+            shelve(
+                &l.playlists,
+                listed,
+                &s.pictures.own,
+                &l.who.login.username,
+                s.show,
+                rules_for(&l.who, s).as_deref(),
+                today,
+            )
         });
         let listed = self.p.listing.now().filter(|l| s.who.as_ref() == Some(&l.who));
         let features = listed.map(|l| {

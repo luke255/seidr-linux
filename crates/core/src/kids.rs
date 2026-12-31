@@ -248,7 +248,8 @@ impl KidRules {
         if is_kids_list(&p.name) {
             return None;
         }
-        p.cover_art.take_if(|_| !self.pictures.contains(&p.id));
+        // Its folder's, if that has one, is as good.
+        p.cover_art = p.cover_art.filter(|c| self.pictures.contains(&p.id) || self.cover_allowed(c));
         p.entry = self.songs(p.entry);
         Some(p)
     }

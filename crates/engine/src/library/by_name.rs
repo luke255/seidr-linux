@@ -84,7 +84,8 @@ impl Library {
                         })?
                     }
                 };
-                art = p.cover_art.filter(|_| self.pictures().borrow().own.contains(&p.id));
+                let own = p.cover_art.filter(|_| self.pictures().borrow().own.contains(&p.id));
+                art = own.or_else(|| self.folders().borrow().picture(&p.id));
                 (p.entry, p.name, Some(p.id))
             }
             Listed::Stock(which) => {

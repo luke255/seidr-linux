@@ -396,7 +396,13 @@ impl View {
         let (kid, shown) = (self.engine.kids.current(), self.shown.borrow().clone());
         // A guest's playlists aren't this login's, whatever they're called.
         let asks = pictures.taken && self.engine.in_use().borrow().visitor.is_none();
-        let picture = vis::playlist_picture(&shown.queue, &pictures.own, asks, &playlists, kid.as_deref());
+        let picture = vis::playlist_picture(
+            &shown.queue,
+            &library.folders().borrow().pictured(),
+            asks,
+            &playlists,
+            kid.as_deref(),
+        );
         self.pages.set_picture(picture.as_deref());
         let gone = picture.is_none();
         self.picture.replace(picture);

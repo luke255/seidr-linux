@@ -131,7 +131,7 @@ impl Library {
                 return;
             }
             new.keep(who, &self.p.prefs);
-            let moved = s.pictures.folders != new.folders;
+            let moved = s.pictures.folders != new.folders || s.pictures.own != new.own;
             s.pictures = new;
             self.publish_pictures(s);
             if moved {
@@ -159,6 +159,7 @@ impl Library {
             };
             s.pictures.keep(client.who(), &self.p.prefs);
             self.publish_pictures(s);
+            self.publish_playlists(s);
         });
         // Its cover id moves with it: every screen and download follows from that.
         self.p.bus.edited(playlist);

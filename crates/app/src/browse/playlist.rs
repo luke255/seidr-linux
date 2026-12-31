@@ -299,7 +299,9 @@ impl PlaylistPage {
             &length,
         ];
         base.say(&p.name, &line::dotted(facts));
-        let own = p.cover_art.as_deref().filter(|_| pictures.own.contains(&p.id));
+        // Its own picture, or its folder's.
+        let own = p.cover_art.clone().filter(|_| pictures.own.contains(&p.id)).or_else(|| folders.picture(&p.id));
+        let own = own.as_deref();
         let covers = match own {
             Some(own) => vec![own.to_owned()],
             None => cover_id::mosaic(&p.entry, folders.cover(&p.id).or_else(|| p.cover_art.clone()).as_deref()),
@@ -669,13 +671,11 @@ impl PlaylistPage {
         let places = order.sort(&p.entry, a_to_z::titles);
         let lines: Vec<Line> = places.iter().map(|&i| line::song(keys[i].clone(), &p.entry[i], true)).collect();
         let songs: Vec<Song> = places.iter().map(|&i| p.entry[i].clone()).collect();
-        let own = backend::engine().is_ok_and(|e| e.library.pictures().borrow().own.contains(&p.id));
-        let from = From {
-            name: p.name.clone(),
-            playlist: Some(p.id.clone()),
-            picture: p.cover_art.clone().filter(|_| own),
-            counts: Some(p.id.clone()),
-        };
+        let picture = backend::engine().ok().and_then(|e| {
+            let own = p.cover_art.clone().filter(|_| e.library.pictures().borrow().own.contains(&p.id));
+            own.or_else(|| e.library.folders().borrow().picture(&p.id))
+        });
+        let from = From { name: p.name.clone(), playlist: Some(p.id.clone()), picture, counts: Some(p.id.clone()) };
         self.base.songs.show(songs, &lines, &[], from);
         self.base.can_play(&p.entry);
         self.base.songs.on_remove(self.rights.get().songs.then(|| self.removes(p)));

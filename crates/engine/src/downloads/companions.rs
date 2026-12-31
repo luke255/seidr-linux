@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use seidr_core::cover_id::album_of;
+use seidr_core::folders::Tree;
 use seidr_core::server::{Call, Error};
 use seidr_core::sync::{Download, DownloadState, PoolStore, Source, SyncStore};
 
@@ -30,11 +31,13 @@ pub(super) struct Asked {
     no_cover: Mutex<HashSet<(String, String)>>,
 }
 
-fn covers<'a>(rows: impl IntoIterator<Item = &'a Download>, sources: &[Source]) -> BTreeSet<String> {
+/// A playlist in one of `folders` may show the folder's.
+fn covers<'a>(rows: impl IntoIterator<Item = &'a Download>, sources: &[Source], folders: &Tree) -> BTreeSet<String> {
     let of_song =
         |d: &Download| [d.track.cover_art.clone(), album_of(d.track.cover_art.as_deref(), d.track.album_id.as_deref())];
     let songs = rows.into_iter().flat_map(of_song).flatten();
-    songs.chain(sources.iter().filter(|s| s.enabled).filter_map(|s| s.cover_art.clone())).collect()
+    let lists = sources.iter().filter(|s| s.enabled).flat_map(|s| [s.cover_art.clone(), folders.picture(&s.server_id)]);
+    songs.chain(lists.flatten()).collect()
 }
 
 fn lyrics_missing(client: &Client, d: &Download) -> bool {
@@ -46,7 +49,7 @@ impl Downloads {
     /// For one that has just landed.
     pub(super) async fn fill_for(&self, client: &Arc<Client>, row: &Download) {
         let filled = async {
-            for id in covers([row], &[]) {
+            for id in covers([row], &[], &Tree::default()) {
                 self.fill_cover(client, &id).await?;
             }
             self.fill_lyrics(client, row).await.map(drop)
@@ -70,8 +73,9 @@ impl Downloads {
         let done = |d: &&Download| d.state == DownloadState::Done && mine.contains(&d.track.id);
         let rows: Vec<&Download> = rows.iter().filter(done).collect();
         let still = || self.p.in_use.borrow().account.as_ref() == Some(&who) && self.may();
+        let folders = self.p.library.folders().borrow().clone();
         let all = async {
-            for cover in covers(rows.iter().copied(), &sources) {
+            for cover in covers(rows.iter().copied(), &sources, &folders) {
                 if !still() {
                     return Ok(());
                 }
@@ -98,7 +102,7 @@ impl Downloads {
         let sources = sync_store::sources_of(&self.p.db, pool);
         // If it can't be told what's wanted, all of it is.
         if let (Ok(rows), Ok(sources)) = (rows, sources) {
-            let keep: Vec<_> = covers(&rows, &sources).into_iter().collect();
+            let keep: Vec<_> = covers(&rows, &sources, &self.p.library.folders().borrow()).into_iter().collect();
             self.folders.prune_covers(pool, &keep);
         }
     }

@@ -17,7 +17,7 @@ use seidr_core::{
     },
     sort::{ArtistSort, Listed, PlaylistSort, artist_plays},
     star::Starrable,
-    wrapped::{folder, last_played},
+    wrapped::folder,
 };
 use seidr_i18n::tr;
 
@@ -308,15 +308,17 @@ impl Home {
         let library = &engine.library;
         let Some(all) = library.playlists().borrow().clone() else { return };
         let folders = library.folders().borrow().clone();
-        // What's in a folder is on its page.
-        let top = all.iter().filter(|p| folders.parent(&p.id).is_none()).cloned();
+        let played = engine.plays.watch().borrow().clone();
+        // What was played, not the folder it's in. What's in one and hasn't been is on the folder's page.
+        let top = all.iter().filter(|p| folders.on_shelf(&p.id, &played)).cloned();
         let (others, own): (Vec<_>, Vec<_>) = top.partition(|p| library.is_others(p));
         // The guest account has none of its own, so theirs are everybody else's.
         let guest = self.window.upgrade().and_then(|w| w.state().kind()) == Some(Kind::Guest);
         let (mut first, second) = if guest { (others, vec![]) } else { (own, others) };
         let wrapped = library.wrapped().borrow().clone();
+        let years = wrapped.iter().filter(|w| played.contains_key(&w.playlist.id));
+        first.extend(years.map(|w| w.playlist.clone()));
         first.extend(folder(&wrapped).filter(|_| !guest));
-        let played = last_played(folders.last_played(&engine.plays.watch().borrow()), &wrapped);
         let stock = line::built_in(library, guest);
         let loved = library.loved().borrow().newest.clone();
         let built: Vec<_> = stock.keys().copied().collect();

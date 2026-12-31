@@ -1,5 +1,7 @@
 //! Which of the server's playlists show. Every list, search and picker starts from this.
 
+use std::collections::BTreeSet;
+
 use jiff::civil::Date;
 
 use crate::folders::{Listed, Tree};
@@ -35,8 +37,17 @@ pub fn is_others(p: &Playlist, user: &str) -> bool {
     !p.owned_by(user)
 }
 
-/// `listed`: what's in each folder.
-pub fn shelve(all: &[Playlist], listed: &Listed, user: &str, show: Show, kid: Option<&KidRules>, today: Date) -> Shelf {
+/// `listed`: what's in each folder. `chosen`: which have a picture of their own.
+#[allow(clippy::too_many_arguments)]
+pub fn shelve(
+    all: &[Playlist],
+    listed: &Listed,
+    chosen: &BTreeSet<String>,
+    user: &str,
+    show: Show,
+    kid: Option<&KidRules>,
+    today: Date,
+) -> Shelf {
     let extra = wrapped::extras(all, user);
     let for_kid = |p: Playlist| match kid {
         Some(rules) => rules.playlist(p),
@@ -58,7 +69,7 @@ pub fn shelve(all: &[Playlist], listed: &Listed, user: &str, show: Show, kid: Op
             shown.push(p.clone());
         }
     }
-    shelf.folders = Tree::new(&shown, listed);
+    shelf.folders = Tree::new(&shown, listed).with_pictures(chosen);
     for p in shown {
         // Someone else's is theirs to look at, whatever this login may see.
         if wrapped::read(&p, today).is_some() {
@@ -92,7 +103,11 @@ mod tests {
     }
 
     fn names(all: &[Playlist], show: Show, kid: Option<&KidRules>, today: Date) -> Vec<String> {
-        shelve(all, &Listed::new(), "robin", show, kid, today).playlists.into_iter().map(|p| p.name).collect()
+        shelve(all, &Listed::new(), &BTreeSet::new(), "robin", show, kid, today)
+            .playlists
+            .into_iter()
+            .map(|p| p.name)
+            .collect()
     }
 
     const TODAY: Date = date(2027, 1, 31);
@@ -124,7 +139,8 @@ mod tests {
     fn every_wrapped_is_kept_from_the_playlists() {
         let all = [wrapped(2025, "robin"), wrapped(2026, "robin"), wrapped(2026, "alex")];
         assert!(names(&all, Show::default(), None, TODAY).is_empty());
-        let years: Vec<_> = shelve(&all, &Listed::new(), "Robin", Show::default(), None, TODAY).wrapped;
+        let years: Vec<_> =
+            shelve(&all, &Listed::new(), &BTreeSet::new(), "Robin", Show::default(), None, TODAY).wrapped;
         assert_eq!(years.iter().map(|w| w.year).collect::<Vec<_>>(), [2026, 2025]);
         assert_eq!(years[0].playlist.name, "Wrapped! 2026");
     }
@@ -139,6 +155,7 @@ mod tests {
         let shelf = shelve(
             &[ours("c", ""), ours("b", done), ours("a", done)],
             &Listed::new(),
+            &BTreeSet::new(),
             "robin",
             Show::default(),
             None,

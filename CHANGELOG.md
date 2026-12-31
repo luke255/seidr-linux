@@ -11,6 +11,8 @@ released.
 - Artists have a Similar artists row, if your server knows any.
 - If the song is already playing when you start its radio, or a journey from it, it plays on and only what comes after it changes.
 - Quit is in the main menu. Closing the window leaves the music playing; this stops it.
+- Home's Playlists row shows the playlist you played, not the folder it's in.
+- A playlist in a folder shows the folder's picture until you give it one of its own.
 
 ## 0.1.5
 

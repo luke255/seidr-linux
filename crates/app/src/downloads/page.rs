@@ -381,8 +381,10 @@ impl Downloads {
         let built = Stock::ALL.into_iter().find(|b| b.source_id() == source.id);
         cover.set_icon(built.map_or("audio-x-generic-symbolic", line::stock_icon));
         let drawn = crate::wrapped::cover::id(&source.server_id);
-        let picture =
-            drawn.or_else(|| source.cover_art.clone()).map(|id| pictures::fill(&cover, &[id], pictures::Size::Row));
+        // One in a folder may show the folder's.
+        let folders = backend::engine().ok().and_then(|e| e.library.folders().borrow().picture(&source.server_id));
+        let picture = (drawn.or(folders).or_else(|| source.cover_art.clone()))
+            .map(|id| pictures::fill(&cover, &[id], pictures::Size::Row));
         row.add_prefix(&cover);
         let on =
             gtk::Switch::builder().active(true).valign(gtk::Align::Center).tooltip_text(tr!(common_download)).build();

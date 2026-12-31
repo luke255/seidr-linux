@@ -133,6 +133,8 @@ pub struct Tree {
     order: Vec<String>,
     parents: HashMap<String, String>,
     inside: HashMap<String, Vec<String>>,
+    /// Those with a picture somebody gave them, rather than the server's mosaic.
+    chosen: BTreeSet<String>,
 }
 
 impl Tree {
@@ -162,6 +164,10 @@ impl Tree {
         tree
     }
 
+    pub fn with_pictures(self, chosen: &BTreeSet<String>) -> Tree {
+        Tree { chosen: chosen.clone(), ..self }
+    }
+
     pub fn is_empty(&self) -> bool {
         self.named.is_empty()
     }
@@ -183,11 +189,22 @@ impl Tree {
         self.is_folder(id) && self.get(id).and_then(|p| p.comment.as_deref()).is_some_and(|c| c.trim() == PLAIN)
     }
 
-    /// Its own, or a folder's that has none, that of the first thing in it with one: Navidrome 0.66 can look for a new
+    /// The picture chosen for it, or for the nearest folder it's in that has one. None: its mosaic will do.
+    pub fn picture(&self, id: &str) -> Option<String> {
+        let one = self.chain(id).into_iter().find(|id| self.chosen.contains(*id))?;
+        self.get(one)?.cover_art.clone()
+    }
+
+    /// Every playlist with a [`Tree::picture`].
+    pub fn pictured(&self) -> BTreeSet<String> {
+        self.by_id.keys().filter(|id| self.picture(id).is_some()).cloned().collect()
+    }
+
+    /// Its picture or cover, or a folder's that has neither, that of the first thing in it with one: Navidrome 0.66 can look for a new
     /// folder's before it has worked out its songs, and then says for good that there's none.
     pub fn cover(&self, id: &str) -> Option<String> {
         let own = |id: &str| self.get(id).and_then(|p| p.cover_art.clone());
-        own(id).or_else(|| self.descendants(id).iter().find_map(|id| own(id)))
+        self.picture(id).or_else(|| own(id)).or_else(|| self.descendants(id).iter().find_map(|id| own(id)))
     }
 
     /// The folder it's in.
@@ -316,6 +333,11 @@ impl Tree {
         ids.iter().filter(|id| !self.ancestors(id).iter().any(|f| all.contains(f))).cloned().collect()
     }
 
+    /// Whether it's for a row of what was `last` played: what's in a folder is once it's been played itself.
+    pub fn on_shelf(&self, id: &str, last: &HashMap<String, i64>) -> bool {
+        self.parent(id).is_none() || last.contains_key(id)
+    }
+
     /// When each was last played, a folder as lately as anything in it.
     pub fn last_played(&self, last: &HashMap<String, i64>) -> HashMap<String, i64> {
         let mut out = last.clone();
@@ -418,6 +440,29 @@ mod tests {
         assert_eq!((t.cover("90").as_deref(), t.cover("d").as_deref()), (Some("pl-alt"), Some("pl-alt")));
         lists[0].cover_art = Some("pl-d".into());
         assert_eq!(Tree::new(&lists, &inside()).cover("d").as_deref(), Some("pl-d"));
+    }
+
+    #[test]
+    fn one_with_no_picture_chosen_for_it_has_its_nearest_folders() {
+        let mut lists = lists();
+        lists.iter_mut().for_each(|p| p.cover_art = Some(format!("pl-{}", p.id)));
+        let with = |chosen: &[&str]| {
+            Tree::new(&lists, &inside()).with_pictures(&chosen.iter().map(|id| (*id).to_owned()).collect())
+        };
+        let covers = |t: &Tree, of: &[&str]| of.iter().filter_map(|id| t.cover(id)).collect::<Vec<_>>().join(" ");
+        let top = with(&["d"]);
+        assert_eq!(covers(&top, &["d", "90", "alt", "gym"]), "pl-d pl-d pl-d pl-gym");
+        assert_eq!((top.picture("gym"), top.pictured().len()), (None, 5));
+        assert_eq!(covers(&with(&["d", "90", "80"]), &["alt", "80"]), "pl-90 pl-80");
+        assert_eq!(covers(&with(&["d", "alt"]), &["alt"]), "pl-alt");
+        assert_eq!(covers(&with(&[]), &["alt"]), "pl-alt");
+    }
+
+    #[test]
+    fn a_row_of_what_was_played_has_that_not_its_folder() {
+        let (t, last) = (tree(), HashMap::from([("alt".to_owned(), 5)]));
+        let on: Vec<_> = lists().into_iter().map(|p| p.id).filter(|id| t.on_shelf(id, &last)).collect();
+        assert_eq!(on, ["d", "alt", "gym"]);
     }
 
     #[test]
