@@ -569,11 +569,6 @@ msgstr "La lecture s'arrête et les téléchargements qu'aucun autre compte n'ut
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "Enfants et invités"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "Invité"
@@ -2769,14 +2764,19 @@ msgid "Track info and presets"
 msgstr "Infos du titre et préréglages"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "Ce qui s'affiche par-dessus ; préréglages favoris et masqués"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "Téléchargements et données"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "Lecture et téléchargements"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "Vos appareils"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "Sauvegarde et connexion"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2799,11 +2799,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "En tant qu'admin, le serveur vous montre celles de tout le monde. Désactivé, elles restent hors de votre bibliothèque."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "Signalements"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3356,6 +3351,11 @@ msgstr "Journal Seiðr"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "Votre serveur ne peut pas convertir la musique pour le streaming (Navidrome a besoin de ffmpeg pour cela), donc Seiðr lit les fichiers d'origine."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "Lecture"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

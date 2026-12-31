@@ -569,11 +569,6 @@ msgstr "La riproduzione si ferma e i download che nessun altro account usa qui v
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "Bambini e ospiti"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "Ospite"
@@ -2769,14 +2764,19 @@ msgid "Track info and presets"
 msgstr "Info sul brano e preset"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "Cosa appare sopra; preset preferiti e nascosti"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "Download e dati"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "Riproduzione e download"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "I tuoi dispositivi"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "Backup e connessione"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2799,11 +2799,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "Dato che sei admin, il server ti mostra quelle di tutti. Se disattivi, restano fuori dalla tua libreria."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "Segnalazioni"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3356,6 +3351,11 @@ msgstr "Registro di Seiðr"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "Il tuo server non può convertire la musica per lo streaming (Navidrome ha bisogno di ffmpeg per farlo), quindi Seiðr riproduce i file originali."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "Riproduzione"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

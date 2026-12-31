@@ -2,7 +2,10 @@
 accounts_code_progress	use	In no strings.tsv. What screen readers hear as a PIN goes in (CodePad.kt), so ACC-053 needs it
 nav_now_playing	use	LIB-084 was a question; the pick is a player bar that opens Now Playing (DECISIONS #4)
 settings_client_cert_hint_restricted	skip	For phones that can't install certificates. Linux only imports files (SET-039), so there is one hint
-settings_playback	skip	The section is always Playback and downloads (SET-024)
+settings_playback	use	The sections were rearranged in both apps after the parity lists were made
+settings_downloads_data	use	The sections were rearranged in both apps after the parity lists were made
+settings_your_devices	use	The sections were rearranged in both apps after the parity lists were made
+settings_backup_connection	use	The sections were rearranged in both apps after the parity lists were made
 log_no_app	skip	About Android's share sheet; Linux saves and copies (SET-124)
 licences_material_icons	skip	Only if the Material icons are ever shipped (SET-119)
 licences_okhttp	skip	Not in the Linux app (SET-119)
@@ -71,3 +74,7 @@ backup_ask	use	Settings in a file, added to both apps after the list was made
 backup_ask_text	use	Settings in a file, added to both apps after the list was made
 backup_restored	use	Settings in a file, added to both apps after the list was made
 backup_unreadable	use	Settings in a file, added to both apps after the list was made
+accounts_kids_and_guests	skip	Gone from Android when the sections were rearranged in both apps
+settings_playback_downloads	skip	Gone from Android when the sections were rearranged in both apps
+settings_reporting	skip	Gone from Android when the sections were rearranged in both apps
+settings_vis_item_hint	skip	Gone from Android when the sections were rearranged in both apps

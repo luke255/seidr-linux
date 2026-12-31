@@ -300,7 +300,7 @@ pub fn question(heading: &str, body: &str, no: &str, yes: &str) -> adw::AlertDia
     dialog
 }
 
-// -- Settings, Playback
+// -- Settings, Your devices
 
 pub fn fill(preferences: &Preferences) {
     let Ok(engine) = backend::engine() else { return };
@@ -313,8 +313,9 @@ pub fn fill(preferences: &Preferences) {
                 engine.own.set_on(row.is_active());
             }
         });
-        preferences.add(Part::Playback, &one, Shown::Advanced);
+        preferences.add(Part::Devices, &one, Shown::Advanced);
     }
+    crate::preferences::near_row(preferences);
     // Whose device it is isn't a kid's to say, nor a visitor's.
     if preferences.kind() != Some(Kind::GrownUp) {
         return;
@@ -326,7 +327,7 @@ pub fn fill(preferences: &Preferences) {
             engine.connect.let_anyone_play(row.is_active());
         }
     });
-    preferences.add(Part::Playback, &anyone, Shown::Advanced);
+    preferences.add(Part::Devices, &anyone, Shown::Advanced);
 
     let port = widgets::number_row(f64::from(u16::MAX));
     port.set_title(tr!(settings_connect_port));
@@ -339,7 +340,7 @@ pub fn fill(preferences: &Preferences) {
             engine.connect.fix_port((port > 0).then_some(port));
         }
     });
-    preferences.add(Part::Playback, &port, Shown::Advanced);
+    preferences.add(Part::Devices, &port, Shown::Advanced);
     // Always there: another device's message may send them to it.
-    preferences.add(Part::Connection, &firewall::row(), Shown::Always);
+    preferences.add(Part::Devices, &firewall::row(), Shown::Always);
 }

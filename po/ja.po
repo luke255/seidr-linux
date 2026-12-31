@@ -567,11 +567,6 @@ msgstr "再生が止まり、ここでほかのアカウントが使っていな
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "子どもとゲスト"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "ゲスト"
@@ -2735,14 +2730,19 @@ msgid "Track info and presets"
 msgstr "曲情報とプリセット"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "重ねて表示する情報、お気に入りと非表示のプリセット"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "ダウンロードとデータ通信"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "再生とダウンロード"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "自分のデバイス"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "バックアップと接続"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2765,11 +2765,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "あなたは管理者なので、サーバーから全員のプレイリストが届きます。オフにするとライブラリに表示されません。"
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "報告"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3322,6 +3317,11 @@ msgstr "Seiðr のログ"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "お使いのサーバーはストリーミング用に音楽を変換できません（Navidrome には ffmpeg が必要です）。そのため Seiðr は元のファイルをストリーミングします。"
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "再生"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

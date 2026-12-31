@@ -568,11 +568,6 @@ msgstr "Η αναπαραγωγή σταματά και οι λήψεις που
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "Παιδιά και επισκέπτες"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "Επισκέπτης"
@@ -2752,14 +2747,19 @@ msgid "Track info and presets"
 msgstr "Πληροφορίες κομματιού και preset"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "Τι εμφανίζεται από πάνω· αγαπημένα και κρυμμένα preset"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "Λήψεις και δεδομένα"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "Αναπαραγωγή και λήψεις"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "Οι συσκευές σου"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "Αντίγραφο ασφαλείας και σύνδεση"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2782,11 +2782,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "Είσαι διαχειριστής, οπότε ο διακομιστής σού δείχνει τις playlist όλων. Όταν είναι ανενεργό, μένουν εκτός της βιβλιοθήκης σου."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "Αναφορές"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3339,6 +3334,11 @@ msgstr "Αρχείο καταγραφής Seiðr"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "Ο διακομιστής σου δεν μπορεί να μετατρέψει μουσική για ροή (το Navidrome χρειάζεται το ffmpeg γι' αυτό), οπότε το Seiðr παίζει τα αρχικά αρχεία."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "Αναπαραγωγή"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

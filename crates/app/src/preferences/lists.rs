@@ -121,26 +121,27 @@ pub fn fill(preferences: &Rc<Preferences>) {
             engine.reports.set_on(row.is_active());
         }
     });
-    preferences.add(Part::Reporting, &row, Shown::Advanced);
+    preferences.add(Part::Library, &row, Shown::Advanced);
     let [songs, art, lyrics] = Report::ALL.map(Report::list);
-    let (weak, row) = (Rc::downgrade(preferences), row.downgrade());
+    let row = row.downgrade();
     preferences.keep(follow(engine.reports.watch(), move |now| {
-        let (Some(preferences), Some(row)) = (weak.upgrade(), row.upgrade()) else { return };
+        let Some(row) = row.upgrade() else { return };
         // Signing in may have switched it on a moment ago.
         if row.is_active() != now.on {
             row.set_active(now.on);
         }
-        let mut said = tr!(settings_report_info, songs = songs, art = art, lyrics = lyrics);
+        let info = tr!(settings_report_info, songs = songs, art = art, lyrics = lyrics);
         let missing: Vec<_> = Report::ALL.into_iter().filter(|k| !now.can(*k)).map(Report::list).collect();
+        let mut said = format!("{}\n{info}", tr!(settings_report_problems_hint));
         if now.on && now.listed && !missing.is_empty() {
             said = format!("{said} {}", tr!(settings_report_missing, playlists = missing.join(", ")));
         }
-        preferences.groups[Part::Reporting as usize].set_description(Some(&glib::markup_escape_text(&said)));
+        row.set_subtitle(&glib::markup_escape_text(&said));
     }));
     add(
         preferences,
         Which {
-            part: Part::Reporting,
+            part: Part::Library,
             title: tr!(settings_hide_bad),
             hint: tr!(settings_hide_lists_hint, first = songs, second = art, third = lyrics),
             icon: "view-conceal-symbolic",

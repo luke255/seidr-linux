@@ -569,11 +569,6 @@ msgstr "Odtwarzanie się zatrzyma, a pobrane utwory, których nie używa tu żad
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "Dzieci i goście"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "Gość"
@@ -2769,14 +2764,19 @@ msgid "Track info and presets"
 msgstr "Informacje o utworze i presety"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "Co widać na wizualizacji; ulubione i ukryte presety"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "Pobieranie i dane"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "Odtwarzanie i pobieranie"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "Twoje urządzenia"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "Kopia zapasowa i połączenie"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2799,11 +2799,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "Jesteś administratorem, więc serwer pokazuje Ci playlisty wszystkich. Wyłącz, aby nie trafiały do Twojej biblioteki."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "Zgłaszanie"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3356,6 +3351,11 @@ msgstr "Dziennik Seiðr"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "Twój serwer nie potrafi konwertować muzyki do strumieniowania (Navidrome potrzebuje do tego ffmpeg), więc Seiðr odtwarza oryginalne pliki."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "Odtwarzanie"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

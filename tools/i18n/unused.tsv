@@ -6,6 +6,7 @@ accounts_arrow_left	ACC-050 is 'drop'
 accounts_arrow_right	ACC-050 is 'drop'
 accounts_arrow_up	ACC-050 is 'drop'
 accounts_enter_arrows	ACC-050 is 'drop'
+accounts_kids_and_guests	Gone from Android when the sections were rearranged in both apps
 accounts_lock_choose_arrows	ACC-050 is 'drop'
 accounts_lock_choose_buttons	ACC-050 is 'drop'
 accounts_lock_on_arrows	ACC-050 is 'drop'
@@ -63,9 +64,11 @@ settings_installs_straight_away	SET-111 is 'replace'
 settings_latest_version	SET-111 is 'replace'
 settings_new_badge	SET-111 is 'replace'
 settings_on	SET-034 is 'replace'
-settings_playback	The section is always Playback and downloads (SET-024)
+settings_playback_downloads	Gone from Android when the sections were rearranged in both apps
+settings_reporting	Gone from Android when the sections were rearranged in both apps
 settings_say_hello_hint	The link in About has no room for a hint
 settings_version_ready	SET-111 is 'replace'
+settings_vis_item_hint	Gone from Android when the sections were rearranged in both apps
 settings_whats_new	Settings → About opens the About window, which has it
 settings_whats_new_hint	Settings → About opens the About window, which has it
 share_in_car	No car on Linux

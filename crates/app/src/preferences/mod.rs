@@ -32,47 +32,52 @@ use crate::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Part {
     Accounts,
-    /// The colour picker, then "Only on this device" (advanced).
-    Appearance,
-    Visualiser,
-    Playback,
-    Connection,
+    /// Under Accounts, with no heading of its own.
     KidsAndGuests,
+    /// The colour picker, "Only on this device", how playlists are ordered and the visualiser.
+    Appearance,
+    Playback,
+    Downloads,
+    /// One queue on them all, and who and what may reach this one.
+    Devices,
     Library,
-    Reporting,
+    /// A file of settings, and the client certificate.
+    Backup,
     About,
 }
 
 impl Part {
     const ALL: [Self; 9] = [
         Self::Accounts,
-        Self::Appearance,
-        Self::Visualiser,
-        Self::Playback,
-        Self::Connection,
         Self::KidsAndGuests,
+        Self::Appearance,
+        Self::Playback,
+        Self::Downloads,
+        Self::Devices,
         Self::Library,
-        Self::Reporting,
+        Self::Backup,
         Self::About,
     ];
 
-    fn title(self) -> &'static str {
+    fn title(self, kind: Option<Kind>) -> &'static str {
         match self {
             Self::Accounts => tr!(accounts_title),
+            Self::KidsAndGuests => "",
             Self::Appearance => tr!(settings_appearance),
-            Self::Visualiser => tr!(settings_visualiser),
-            Self::Playback => tr!(settings_playback_downloads),
-            Self::Connection => tr!(settings_connection),
-            Self::KidsAndGuests => tr!(accounts_kids_and_guests),
+            Self::Playback => tr!(settings_playback),
+            Self::Downloads => tr!(settings_downloads_data),
+            Self::Devices => tr!(settings_your_devices),
             Self::Library => tr!(settings_library),
-            Self::Reporting => tr!(settings_reporting),
+            // Only a grown-up's are backed up.
+            Self::Backup if kind == Some(Kind::GrownUp) => tr!(settings_backup_connection),
+            Self::Backup => tr!(settings_connection),
             Self::About => tr!(settings_about),
         }
     }
 
-    /// Kids and the guest don't keep others' logins, or report problems.
+    /// Kids and the guest don't keep others' logins.
     fn is_for(self, kind: Option<Kind>) -> bool {
-        !kind.is_some_and(Kind::is_limited) || !matches!(self, Self::KidsAndGuests | Self::Reporting)
+        !kind.is_some_and(Kind::is_limited) || self != Self::KidsAndGuests
     }
 }
 
@@ -169,34 +174,16 @@ fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
     {
         preferences.add(Part::Appearance, &here, Shown::Advanced);
     }
-    preferences.add(Part::Library, &browse::usual_order_row(), Shown::Advanced);
-    if !preferences.state.kind().is_some_and(Kind::is_limited)
-        && let Ok(engine) = backend::engine()
-    {
-        let hint = tr!(settings_lyrics_lookup_hint);
-        let look_up = switch(tr!(settings_lyrics_lookup), hint, "seidr-lyrics-symbolic");
-        look_up.set_active(engine.choices.now().look_up_lyrics);
-        look_up.connect_active_notify(|row| {
-            if let Ok(engine) = backend::engine() {
-                engine.choices.set_look_up_lyrics(row.is_active());
-            }
-        });
-        preferences.add(Part::Library, &look_up, Shown::Advanced);
-        // It may be switched on another device.
-        let weak = look_up.downgrade();
-        preferences.keep(browse::follow(engine.choices.watch(), move |now| {
-            if let Some(row) = weak.upgrade() {
-                row.set_active(now.look_up_lyrics);
-            }
-        }));
-    }
-    near_row(preferences);
+    preferences.add(Part::Appearance, &browse::usual_order_row(), Shown::Advanced);
     if preferences.state.kind() == Some(Kind::GrownUp) {
         lists::hide_kids(preferences);
     }
     lists::fill(preferences);
     playback::fill(preferences);
     visualiser::fill(preferences, window);
+    if preferences.state.kind() == Some(Kind::GrownUp) {
+        backup::fill(preferences, window);
+    }
     accounts::certificate::fill(preferences);
     // What's new, the version and Say hello are in there. The rest of this part isn't.
     let about = link(&tr!(about_app, app = "Seiðr"), config::VERSION, "help-about-symbolic");
@@ -213,9 +200,6 @@ fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
         move |_| preferences.open(&licences::page(&preferences))
     ));
     preferences.add(Part::About, &licences, Shown::Always);
-    if preferences.state.kind() == Some(Kind::GrownUp) {
-        backup::fill(preferences, window);
-    }
     let share = link(tr!(settings_share_log), tr!(settings_share_log_hint), "text-x-generic-symbolic");
     share.connect_activated(glib::clone!(
         #[weak]
@@ -225,9 +209,33 @@ fn fill(preferences: &std::rc::Rc<Preferences>, window: &Window) {
     preferences.add(Part::About, &share, Shown::Advanced);
 }
 
+/// Lyrics from elsewhere when the server has none, which isn't a kid's to choose, nor the guest's.
+fn lyrics_row(preferences: &Preferences) {
+    if preferences.state.kind().is_some_and(Kind::is_limited) {
+        return;
+    }
+    let Ok(engine) = backend::engine() else { return };
+    let hint = tr!(settings_lyrics_lookup_hint);
+    let look_up = switch(tr!(settings_lyrics_lookup), hint, "seidr-lyrics-symbolic");
+    look_up.set_active(engine.choices.now().look_up_lyrics);
+    look_up.connect_active_notify(|row| {
+        if let Ok(engine) = backend::engine() {
+            engine.choices.set_look_up_lyrics(row.is_active());
+        }
+    });
+    preferences.add(Part::Playback, &look_up, Shown::Advanced);
+    // It may be switched on another device.
+    let weak = look_up.downgrade();
+    preferences.keep(browse::follow(engine.choices.watch(), move |now| {
+        if let Some(row) = weak.upgrade() {
+            row.set_active(now.look_up_lyrics);
+        }
+    }));
+}
+
 /// Whether people near are looked for, and can find this computer, over Bluetooth. Only on a computer that has it, and not for
 /// the guest, who has no queue to share.
-fn near_row(preferences: &Preferences) {
+pub fn near_row(preferences: &Preferences) {
     let Ok(engine) = backend::engine() else { return };
     if preferences.state.kind() == Some(Kind::Guest) || *engine.sharing.bluetooth().borrow() == Radio::None {
         return;
@@ -241,7 +249,7 @@ fn near_row(preferences: &Preferences) {
             engine.sharing.let_near(row.is_active());
         }
     });
-    preferences.add(Part::Connection, &row, Shown::Always);
+    preferences.add(Part::Devices, &row, Shown::Always);
     let weak = row.downgrade();
     preferences.keep(browse::follow(engine.sharing.lets_near(), move |lets| {
         if let Some(row) = weak.upgrade() {
@@ -270,7 +278,7 @@ fn make(window: &Window) -> (adw::PreferencesDialog, std::rc::Rc<Preferences>) {
     page.add(&card);
 
     let kind = state.kind();
-    let groups = Part::ALL.map(|part| adw::PreferencesGroup::builder().title(part.title()).build());
+    let groups = Part::ALL.map(|part| adw::PreferencesGroup::builder().title(part.title(kind)).build());
     let preferences = std::rc::Rc::new(Preferences {
         dialog: dialog.clone(),
         state: state.clone(),

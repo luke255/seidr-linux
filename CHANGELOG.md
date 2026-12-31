@@ -16,8 +16,9 @@ released.
 - A folder's page lists its playlists in rows, with a picture only for the ones that have their own.
 - In a folder, the arrow keys go on from its playlists to its songs, and Enter opens a playlist.
 - On the queue's last song, Now Playing no longer leaves an empty space where Next was.
-- Back up settings and Restore settings, in Settings → About with Advanced settings on, save your settings and this computer's to a file and put them back. Seiðr for Android can read it too. There are no passwords or PINs in it.
+- Back up settings and Restore settings, in Settings → Backup and connection with Advanced settings on, save your settings and this computer's to a file and put them back. Seiðr for Android can read it too. There are no passwords or PINs in it.
 - Music you send to this computer from another of your devices no longer takes over the whole window: your library's still there, and it stays signed in afterwards.
+- Settings has new sections, so related things are together: Kids and guests are with Accounts, playlist order and the visualiser with Appearance, reporting problems with Library, and Your devices has One queue on all your devices, Let anyone play here and the firewall. Nothing you've set has changed.
 
 ## 0.1.5
 

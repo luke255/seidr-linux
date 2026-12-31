@@ -124,12 +124,13 @@ fn song_sort(sort: SongSort) -> &'static str {
     }
 }
 
-/// Settings → Library → Playlist order: how a playlist lists its songs until one's chosen for it.
+/// Settings → Appearance → Playlist order: how a playlist lists its songs until one's chosen for it.
 pub fn usual_order_row() -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(tr!(settings_playlist_order))
         .subtitle(tr!(settings_playlist_order_hint))
         .build();
+    row.add_prefix(&gtk::Image::from_icon_name("view-sort-descending-symbolic"));
     let Ok(engine) = backend::engine() else { return row };
     let choices = engine.choices.clone();
     let orders = Orders::new(move |key| {

@@ -569,11 +569,6 @@ msgstr "Відтворення зупиниться, а завантажене, 
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "Діти та гості"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "Гість"
@@ -2769,14 +2764,19 @@ msgid "Track info and presets"
 msgstr "Відомості про пісню та пресети"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "Що показувати поверх; вподобані й сховані пресети"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "Завантаження і дані"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "Відтворення й завантаження"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "Ваші пристрої"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "Резервна копія та підключення"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2799,11 +2799,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "Ви адміністратор, тож сервер показує вам плейлисти всіх. Вимкніть, щоб їх не було у вашій бібліотеці."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "Повідомлення про проблеми"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3356,6 +3351,11 @@ msgstr "Журнал Seiðr"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "Ваш сервер не вміє конвертувати музику для потокового відтворення (Navidrome для цього потрібен ffmpeg), тому Seiðr відтворює оригінальні файли."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "Відтворення"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

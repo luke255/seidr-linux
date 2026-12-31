@@ -567,11 +567,6 @@ msgstr ""
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr ""
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr ""
@@ -2735,13 +2730,18 @@ msgid "Track info and presets"
 msgstr ""
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
 msgstr ""
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr ""
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
 msgstr ""
 
 #: android/strings_settings.xml
@@ -2765,11 +2765,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr ""
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr ""
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3321,6 +3316,11 @@ msgstr ""
 #: android/strings_settings.xml
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
+msgstr ""
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
 msgstr ""
 
 #: android/strings_settings.xml

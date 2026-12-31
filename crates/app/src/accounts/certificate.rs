@@ -51,9 +51,9 @@ pub fn fill(preferences: &Rc<Preferences>) {
             }
         }
     ));
-    preferences.add(Part::Connection, &row, Shown::Advanced);
-    preferences.add(Part::Connection, &import, Shown::Advanced);
-    preferences.add(Part::Connection, &stop, Shown::Advanced);
+    preferences.add(Part::Backup, &row, Shown::Advanced);
+    preferences.add(Part::Backup, &import, Shown::Advanced);
+    preferences.add(Part::Backup, &stop, Shown::Advanced);
     let (row, stop, show) = (row.downgrade(), stop.downgrade(), preferences.hider());
     glib::spawn_future_local(async move {
         loop {

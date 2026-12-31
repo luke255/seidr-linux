@@ -16,8 +16,10 @@ use crate::{backend, outside, state::Kind};
 pub fn fill(preferences: &Preferences) {
     let awake = switch(tr!(settings_keep_awake), tr!(settings_keep_awake_hint), "display-brightness-symbolic");
     preferences.state.bind_property("keep-awake", &awake, "active").sync_create().bidirectional().build();
-    preferences.add(Part::Playback, &awake, Shown::Advanced);
     let Ok(engine) = backend::engine() else { return };
+    preferences.add(Part::Playback, &even_out(&engine), Shown::Advanced);
+    super::lyrics_row(preferences);
+    preferences.add(Part::Playback, &awake, Shown::Advanced);
     if preferences.state.kind() != Some(Kind::Guest) {
         let downloads =
             link(tr!(settings_downloads_storage), tr!(settings_downloads_storage_hint), "folder-download-symbolic");
@@ -31,10 +33,9 @@ pub fn fill(preferences: &Preferences) {
                 }
             }
         ));
-        preferences.add(Part::Playback, &downloads, Shown::Always);
+        preferences.add(Part::Downloads, &downloads, Shown::Always);
     }
-    preferences.add(Part::Playback, &even_out(&engine), Shown::Advanced);
-    preferences.add(Part::Playback, &save_data(&engine), Shown::Advanced);
+    preferences.add(Part::Downloads, &save_data(&engine), Shown::Advanced);
     preferences.add(Part::Playback, &in_background(&engine), Shown::Advanced);
     preferences.add(Part::Playback, &runs(&engine), Shown::Advanced);
     preferences.add(Part::Playback, &icon(&engine), Shown::Advanced);

@@ -71,8 +71,8 @@ pub fn fill(preferences: &Rc<Preferences>, window: &Window) {
             }
         })
     ));
-    preferences.add(Part::About, &save_row, Shown::Advanced);
-    preferences.add(Part::About, &restore_row, Shown::Advanced);
+    preferences.add(Part::Backup, &save_row, Shown::Advanced);
+    preferences.add(Part::Backup, &restore_row, Shown::Advanced);
 }
 
 fn changed_their_mind(e: &glib::Error) -> bool {

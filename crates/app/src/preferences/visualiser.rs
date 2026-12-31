@@ -18,7 +18,7 @@ pub fn fill(preferences: &Rc<Preferences>, window: &Window) {
     if backend::engine().is_err() {
         return;
     }
-    let row = link(tr!(settings_vis_item), tr!(settings_vis_item_hint), "seidr-visualiser-symbolic");
+    let row = link(tr!(settings_visualiser), tr!(settings_vis_item), "seidr-visualiser-symbolic");
     row.connect_activated(glib::clone!(
         #[weak]
         preferences,
@@ -26,7 +26,7 @@ pub fn fill(preferences: &Rc<Preferences>, window: &Window) {
         window,
         move |_| open(&preferences, &window, None)
     ));
-    preferences.add(Part::Visualiser, &row, Shown::Advanced);
+    preferences.add(Part::Appearance, &row, Shown::Advanced);
 }
 
 /// Settings with this page open and the keyboard on `preset`'s row: where a preview goes back to.

@@ -568,11 +568,6 @@ msgstr "Çalma durur ve buradaki başka hiçbir hesabın kullanmadığı indiril
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "Çocuklar ve misafirler"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "Misafir"
@@ -2752,14 +2747,19 @@ msgid "Track info and presets"
 msgstr "Parça bilgisi ve ön ayarlar"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "Üzerinde neler görünür; beğenilen ve gizlenen ön ayarlar"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "İndirmeler ve veri"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "Çalma ve indirmeler"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "Cihazların"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "Yedek ve bağlantı"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2782,11 +2782,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "Yöneticisin, bu yüzden sunucu sana herkesinkini gösterir. Kapalıyken kitaplığına girmezler."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "Bildirme"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3339,6 +3334,11 @@ msgstr "Seiðr günlüğü"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "Sunucun müziği akış için dönüştüremiyor (Navidrome'un bunun için ffmpeg'e ihtiyacı var), bu yüzden Seiðr orijinal dosyaları çalıyor."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "Oynatma"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

@@ -567,11 +567,6 @@ msgstr "播放會停止，此裝置上其他帳號都不用的下載內容會被
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "兒童與訪客"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "訪客"
@@ -2735,14 +2730,19 @@ msgid "Track info and presets"
 msgstr "曲目資訊和預設集"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "疊加顯示的內容；最愛和已隱藏的預設集"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "下載和數據用量"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "播放和下載"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "你的裝置"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "備份和連線"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2765,11 +2765,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "你是管理員，所以伺服器會向你顯示所有人的播放清單。關閉後，它們不會出現在你的音樂庫中。"
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "回報"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3323,6 +3318,11 @@ msgstr "Seiðr 記錄"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "你的伺服器無法為串流轉換音樂（Navidrome 需要 ffmpeg 才能做到），所以 Seiðr 串流原始檔案。"
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "播放"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

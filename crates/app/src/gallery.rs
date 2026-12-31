@@ -775,21 +775,21 @@ pub fn fill_preferences(to: &Preferences) {
     link(Accounts, tr!(accounts_switch), tr!(accounts_switch_hint), "system-switch-user-symbolic", Always);
     switch(Accounts, tr!(accounts_ask), tr!(accounts_ask_hint), "avatar-default-symbolic", Always);
     switch(Appearance, tr!(settings_theme_here), tr!(settings_theme_here_hint), "computer-symbolic", Advanced);
-    link(Visualiser, tr!(settings_vis_item), tr!(settings_vis_item_hint), "seidr-playing-symbolic", Advanced);
+    link(Appearance, tr!(settings_visualiser), tr!(settings_vis_item), "seidr-playing-symbolic", Advanced);
     switch(Playback, tr!(settings_keep_awake), tr!(settings_keep_awake_hint), "display-brightness-symbolic", Advanced);
-    switch(Playback, tr!(settings_one_queue), tr!(settings_one_queue_hint), "seidr-queue-symbolic", Advanced);
+    switch(Devices, tr!(settings_one_queue), tr!(settings_one_queue_hint), "seidr-queue-symbolic", Advanced);
     link(
-        Playback,
+        Downloads,
         tr!(settings_downloads_storage),
         tr!(settings_downloads_storage_hint),
         "folder-download-symbolic",
         Always,
     );
-    link(Connection, tr!(settings_client_cert), tr!(settings_client_cert_hint), "auth-smartcard-symbolic", Advanced);
+    link(Backup, tr!(settings_client_cert), tr!(settings_client_cert_hint), "auth-smartcard-symbolic", Advanced);
     link(KidsAndGuests, tr!(kids_add), "", "contact-new-symbolic", Always);
     link(Library, tr!(deleted_playlists), tr!(deleted_playlists_summary), "user-trash-symbolic", Advanced);
     switch(
-        Reporting,
+        Library,
         tr!(settings_report_problems),
         tr!(settings_report_problems_hint),
         "dialog-warning-symbolic",

@@ -569,11 +569,6 @@ msgstr "Redarea se oprește, iar descărcările pe care nu le folosește niciun 
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "Copii și invitați"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "Invitat"
@@ -2769,14 +2764,19 @@ msgid "Track info and presets"
 msgstr "Informații despre piesă și preseturi"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "Ce apare peste el; preseturi favorite și ascunse"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "Descărcări și date"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "Redare și descărcări"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "Dispozitivele tale"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "Copie de rezervă și conexiune"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2799,11 +2799,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "Ești administrator, așa că serverul ți le arată pe ale tuturor. Dezactivat, rămân în afara bibliotecii tale."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "Semnalări"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3356,6 +3351,11 @@ msgstr "Jurnal Seiðr"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "Serverul tău nu poate converti muzica pentru streaming (Navidrome are nevoie de ffmpeg pentru asta), așa că Seiðr redă fișierele originale."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "Redare"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

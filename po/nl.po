@@ -568,11 +568,6 @@ msgstr "Het afspelen stopt en downloads die geen ander account hier gebruikt wor
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "Kinderen en gasten"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "Gast"
@@ -2752,14 +2747,19 @@ msgid "Track info and presets"
 msgstr "Nummerinfo en presets"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "Wat eroverheen staat; favoriete en verborgen presets"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "Downloads en data"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "Afspelen en downloads"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "Je apparaten"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "Back-up en verbinding"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2782,11 +2782,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "Als beheerder laat de server je die van iedereen zien. Uit houdt ze buiten je bibliotheek."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "Meldingen"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3339,6 +3334,11 @@ msgstr "Seiðr-logboek"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "Je server kan geen muziek omzetten om te streamen (Navidrome heeft daar ffmpeg voor nodig), dus Seiðr streamt de originele bestanden."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "Afspelen"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"

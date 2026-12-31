@@ -567,11 +567,6 @@ msgstr "재생이 멈추고 여기서 다른 계정이 쓰지 않는 다운로�
 
 #. The guest account
 #: android/strings_accounts.xml
-msgctxt "accounts_kids_and_guests"
-msgid "Kids and guests"
-msgstr "어린이와 손님"
-
-#: android/strings_accounts.xml
 msgctxt "accounts_guest"
 msgid "Guest"
 msgstr "손님"
@@ -2735,14 +2730,19 @@ msgid "Track info and presets"
 msgstr "곡 정보 및 프리셋"
 
 #: android/strings_settings.xml
-msgctxt "settings_vis_item_hint"
-msgid "What shows over it; loved and hidden presets"
-msgstr "위에 표시할 정보, 좋아요 표시한 프리셋과 숨긴 프리셋"
+msgctxt "settings_downloads_data"
+msgid "Downloads and data"
+msgstr "다운로드 및 데이터"
 
 #: android/strings_settings.xml
-msgctxt "settings_playback_downloads"
-msgid "Playback and downloads"
-msgstr "재생 및 다운로드"
+msgctxt "settings_your_devices"
+msgid "Your devices"
+msgstr "내 기기"
+
+#: android/strings_settings.xml
+msgctxt "settings_backup_connection"
+msgid "Backup and connection"
+msgstr "백업 및 연결"
 
 #: android/strings_settings.xml
 msgctxt "settings_downloads_storage"
@@ -2765,11 +2765,6 @@ msgid "You're an admin, so the server shows you everyone's. Off keeps them out o
 msgstr "관리자라서 서버가 모든 사람의 플레이리스트를 보여 줘요. 끄면 내 보관함에 표시되지 않아요."
 
 #. Settings: Reporting
-#: android/strings_settings.xml
-msgctxt "settings_reporting"
-msgid "Reporting"
-msgstr "신고"
-
 #: android/strings_settings.xml
 msgctxt "settings_report_problems"
 msgid "Report problems"
@@ -3322,6 +3317,11 @@ msgstr "Seiðr 로그"
 msgctxt "settings_mobile_unsupported"
 msgid "Your server can't convert music for streaming (Navidrome needs ffmpeg for that), so Seiðr streams the original files."
 msgstr "서버가 스트리밍용으로 음악을 변환할 수 없습니다(Navidrome에는 ffmpeg가 필요합니다). 그래서 Seiðr는 원본 파일을 스트리밍합니다."
+
+#: android/strings_settings.xml
+msgctxt "settings_playback"
+msgid "Playback"
+msgstr "재생"
 
 #: android/strings_settings.xml
 msgctxt "settings_replay_gain"
