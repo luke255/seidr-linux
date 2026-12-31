@@ -232,8 +232,8 @@ async fn where_anyone_can_say_theyre_ann_it_takes_anns_password() {
     assert_eq!(h.phone.connect.may_take_locks_off(), May::Yes);
     assert_eq!(h.tv.connect.may_take_locks_off(), May::No, "at a lock");
     // Told not to by a kid who picked ann, for all this device knows; and a lock they've put on her doesn't help.
-    h.phone.accounts.set_asks_who(true);
-    h.phone.accounts.set_asks_who(false);
+    h.phone.accounts.set_asks_who(Some(true));
+    h.phone.accounts.set_asks_who(Some(false));
     let ann = h.phone.in_use().borrow().account.as_ref().and_then(|w| w.id().cloned()).expect("ann");
     assert!(h.phone.accounts.set_lock(&ann, "1111".into()).await);
     assert_eq!(h.phone.connect.may_take_locks_off(), May::Password);

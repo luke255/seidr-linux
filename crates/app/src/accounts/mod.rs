@@ -333,7 +333,7 @@ pub fn fill(preferences: &Rc<Preferences>, kind: Option<Kind>) {
         let engine = Rc::downgrade(&engine);
         ask.connect_active_notify(move |ask| {
             if let Some(engine) = engine.upgrade() {
-                engine.accounts.set_asks_who(ask.is_active());
+                engine.accounts.set_asks_who(Some(ask.is_active()));
             }
         });
         preferences.add(Part::Accounts, &ask, Shown::Always);

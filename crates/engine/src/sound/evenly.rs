@@ -69,8 +69,9 @@ impl Evenly {
     }
 
     /// The switch. There's no way back to the library's choice, as on Android.
-    pub fn choose(&self, on: bool) {
-        self.prefs.set(Store::Device, CHOICE, Some(if on { "true" } else { "false" }));
+    /// None: it's worked out again.
+    pub fn choose(&self, on: Option<bool>) {
+        self.prefs.set(Store::Device, CHOICE, on.map(|on| if on { "true" } else { "false" }));
         self.work_out();
     }
 

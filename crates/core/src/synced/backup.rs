@@ -86,6 +86,15 @@ impl Backup {
         }
     }
 
+    /// It says there was no choice, which isn't the same as not saying.
+    pub fn unset(&self, name: &str) -> bool {
+        self.here.get(name).is_some_and(Value::is_null)
+    }
+
+    pub fn number(&self, name: &str) -> Option<i64> {
+        self.here.get(name)?.as_long()
+    }
+
     pub fn texts(&self, name: &str) -> Option<BTreeSet<String>> {
         Some(self.here.get(name)?.as_list()?.iter().filter_map(Value::as_text).map(str::to_owned).collect())
     }

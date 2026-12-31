@@ -63,7 +63,7 @@ fn even_out(engine: &Rc<Engine>) -> adw::SwitchRow {
         following,
         move |row| {
             if !following.get() {
-                with(&engine, |e| e.evenly.choose(row.is_active()));
+                with(&engine, |e| e.evenly.choose(Some(row.is_active())));
             }
         }
     ));

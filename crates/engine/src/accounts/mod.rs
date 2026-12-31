@@ -350,8 +350,9 @@ impl Accounts {
         self.prefs.get(Store::Device, ASK_WHO).map(|on| on == "true")
     }
 
-    pub fn set_asks_who(&self, on: bool) {
-        self.prefs.set(Store::Device, ASK_WHO, Some(if on { "true" } else { "false" }));
+    /// None: as it is until somebody says.
+    pub fn set_asks_who(&self, on: Option<bool>) {
+        self.prefs.set(Store::Device, ASK_WHO, on.map(|on| if on { "true" } else { "false" }));
     }
 
     fn opening(&self, in_use: Option<&Account>, away: Option<Duration>) -> Opens {

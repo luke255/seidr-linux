@@ -558,7 +558,7 @@ async fn coming_back_asks_after_five_minutes() {
     let (soon, late) = (Duration::from_secs(299), Duration::from_secs(300));
     e.accounts.back_after(late);
     assert_eq!(now.borrow().stage, Stage::App, "not asked for, and not locked");
-    e.accounts.set_asks_who(true);
+    e.accounts.set_asks_who(Some(true));
     joined.playing.store(true, Ordering::SeqCst);
     e.accounts.back_after(late);
     assert_eq!(now.borrow().stage, Stage::App, "the music's still on");
@@ -571,7 +571,7 @@ async fn coming_back_asks_after_five_minutes() {
     stage(&mut now, Stage::App).await;
 
     // Locked: its code, music or not, and however it was left.
-    e.accounts.set_asks_who(false);
+    e.accounts.set_asks_who(Some(false));
     e.accounts.set_locked(&ann, true);
     joined.playing.store(true, Ordering::SeqCst);
     let code = Stage::Code { id: ann.clone(), can_cancel: false };
@@ -614,7 +614,7 @@ async fn coming_back_asks_after_five_minutes() {
     let mut now = e.accounts.watch();
     assert_ne!(now.borrow().stage, Stage::App);
     stage(&mut now, code).await;
-    e.accounts.set_asks_who(true);
+    e.accounts.set_asks_who(Some(true));
     quit(e).await;
     let e = rig.start();
     assert_eq!(e.accounts.watch().borrow().stage, PICKER);

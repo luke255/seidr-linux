@@ -6,7 +6,7 @@ pub mod accounts;
 mod asks;
 pub mod avatars;
 pub mod background;
-mod backup;
+pub mod backup;
 pub mod bluetooth;
 pub mod bus;
 pub mod cast;

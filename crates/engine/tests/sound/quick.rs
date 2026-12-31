@@ -586,7 +586,7 @@ fn saving_data_streams_an_mp3_and_a_seek_asks_for_another() {
 fn each_song_has_its_own_volume_from_its_first_sample() {
     let d = Desk::new();
     let s = starts();
-    d.engine.evenly.choose(true);
+    d.engine.evenly.choose(Some(true));
     let item = |i: usize, album: &str, track, album_gain| Item {
         key: i.to_string(),
         song: S[i].into(),
@@ -631,7 +631,7 @@ fn time_really_played_survives_a_pause_and_ignores_a_seek() {
 #[test]
 fn the_tap_has_the_sound_before_its_volume() {
     let d = Desk::new();
-    d.engine.evenly.choose(true);
+    d.engine.evenly.choose(Some(true));
     d.play(&S[..1]);
     d.paper.run_to(1.0);
     assert!(d.sound.audible(4096).is_none(), "nobody's listening");

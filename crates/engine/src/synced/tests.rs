@@ -276,7 +276,9 @@ async fn a_file_of_settings_puts_them_back_everywhere() {
     until("all of it", || world.set(List::Settings)["library_grid"].value.is_null()).await;
     phone.hear().await;
     until("the phone's go back too", || phone.get("theme").as_deref() == Some("teal")).await;
-    assert_eq!((phone.e.choices.now().albums, phone.e.choices.now().grid), (AlbumSort::Year, false));
+    // The other list comes after the colour's.
+    let phones = || (phone.e.choices.now().albums, phone.e.choices.now().grid);
+    until("the rest of the phone's", || phones() == (AlbumSort::Year, false)).await;
 
     // One for this computer only stays here, and the one for everywhere stays there.
     desk.e.synced.set_theme_here(desk.id(), true).await;
@@ -290,6 +292,92 @@ async fn a_file_of_settings_puts_them_back_everywhere() {
         (desk.get("theme").as_deref(), world.word(List::Profile, "theme").as_deref()),
         (Some("red"), Some("teal"))
     );
+}
+
+/// Each is given each of its values, saved, given every other, and put back. Android's is `SettingsKeptTest`.
+#[tokio::test(flavor = "multi_thread")]
+async fn every_setting_comes_back_whatever_it_was_and_whatever_its_been_since() {
+    use crate::backup::{HERE, HereSetting};
+    use seidr_core::synced::backup::{Backup, Here};
+    let world = World::new().await;
+    let desk = Device::new(&world).await;
+    let e = &desk.e;
+    let paths = |of: &[&str]| Value::List(of.iter().map(|p| Value::text(format!("{p}.milk"))).collect());
+    let values = |name: &str| match name {
+        "vis_loved" => vec![paths(&["l/a"]), paths(&["l/a", "l/b"]), paths(&[])],
+        "vis_hidden" => vec![paths(&["h/a"]), paths(&["h/a", "h/b"]), paths(&[])],
+        "connect_port" => vec![Value::number(47_321), Value::number(0)],
+        _ => vec![Value::bool(true), Value::bool(false)],
+    };
+    let put = |s: &HereSetting, v: &Value<'static>| {
+        (s.put)(e, &Backup { at: 1, set: Set::new(), here: [(s.name.to_owned(), v.clone())].into() }, s.name);
+    };
+    for s in HERE {
+        // Before anybody's touched it, too: that's a choice for some.
+        let before = (s.get)(e);
+        for was in before.clone().into_iter().chain(values(s.name)) {
+            if (s.get)(e).as_ref() != Some(&was) {
+                put(s, &was);
+            }
+            assert_eq!((s.get)(e).as_ref(), Some(&was), "{}", s.name);
+            let file = Backup::read(&e.back_up(Here::new()).await.expect("theirs")).expect("one");
+            for since in values(s.name) {
+                put(s, &since);
+                assert!(e.restore(&file).await);
+                assert_eq!((s.get)(e).as_ref(), Some(&was), "{} was {was:?}, then {since:?}", s.name);
+            }
+        }
+    }
+
+    // Those that follow them. One never chosen is unchosen again.
+    let some = |name: &str| match name {
+        "theme" => ["red", "teal"].map(Value::text),
+        "playlists_sort" => ["name", "updated"].map(Value::text),
+        "album_sort" => ["year", "artist"].map(Value::text),
+        "artist_sort" => ["albums", "plays"].map(Value::text),
+        "playlist_sort_default" => ["title", "album"].map(Value::text),
+        _ => [true, false].map(Value::bool),
+    };
+    let plain = |v: Option<Value<'static>>| v.filter(|v| !v.is_null());
+    let theirs = async || Backup::read(&e.back_up(Here::new()).await.expect("theirs")).expect("one").set;
+    let names: Vec<_> = theirs().await.into_iter().filter(|(_, s)| s.value.is_null()).map(|(name, _)| name).collect();
+    assert_eq!(names.len(), 12, "{names:?}");
+    for name in names {
+        let [a, b] = some(&name);
+        for was in [None, Some(a.clone()), Some(b.clone())] {
+            let choose = async |v: &Option<Value<'static>>| {
+                let changes = [(name.clone(), v.clone())].into();
+                assert!(e.synced.restore(desk.id(), changes, None).await);
+            };
+            choose(&was).await;
+            let file = Backup::read(&e.back_up(Here::new()).await.expect("theirs")).expect("one");
+            for since in [&a, &b] {
+                choose(&Some(since.clone())).await;
+                assert!(e.restore(&file).await);
+                assert_eq!(plain(theirs().await.remove(&name).map(|s| s.value)), was, "{name}, then {since:?}");
+            }
+        }
+    }
+}
+
+/// Android's tests read the same one.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_file_from_android_is_put_back_whole() {
+    use crate::backup::HERE;
+    use seidr_core::synced::backup::{Backup, Here};
+    let world = World::new().await;
+    let desk = Device::new(&world).await;
+    let file = Backup::read(include_str!("../../../../vectors/notes/settings-file.json")).expect("one");
+    desk.e.evenly.choose(Some(false));
+    desk.e.accounts.set_asks_who(Some(false));
+    assert!(desk.e.restore(&file).await);
+    for s in HERE {
+        assert_eq!((s.get)(&desk.e).as_ref(), file.here.get(s.name), "{}", s.name);
+    }
+    let now = Backup::read(&desk.e.back_up(Here::new()).await.expect("theirs")).expect("one");
+    for (name, s) in &file.set {
+        assert_eq!(now.set[name].value, s.value, "{name}");
+    }
 }
 
 // ACC-139: two at the same moment, and the second writes over the first.

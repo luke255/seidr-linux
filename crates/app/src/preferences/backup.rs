@@ -6,14 +6,42 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use seidr_core::connect::json::Value;
 use seidr_core::synced::backup::{Backup, Here, MAX_FILE};
+use seidr_engine::Engine;
 use seidr_i18n::tr;
 
 use super::{Part, Preferences, Shown, link};
-use crate::{backend, outside::background, smart::words, window::Window};
+use crate::{
+    backend,
+    outside::{self, background},
+    smart::words,
+    window::Window,
+};
 
-// What only the app keeps.
-const KEEP_AWAKE: &str = "keep_awake";
-const CARRIES_ON: &str = "plays_in_background";
+/// What only the app keeps, as `seidr_engine::backup::HERE` has the rest: what's in the file for it, and putting that back.
+struct Ours {
+    name: &'static str,
+    get: fn(&Window, &Engine) -> bool,
+    put: fn(&Window, &adw::Application, &Engine, bool),
+}
+
+const OURS: [Ours; 3] = [
+    Ours { name: "keep_awake", get: |w, _| w.state().keep_awake(), put: |w, _, _, on| w.state().set_keep_awake(on) },
+    Ours {
+        name: "plays_in_background",
+        get: |_, e| background::carries_on(e),
+        put: |_, app, e, on| background::set_carries_on(app, e, on),
+    },
+    Ours {
+        name: "menu_bar_icon",
+        get: |_, e| outside::shows_icon(e),
+        put: |_, app, e, on| {
+            if on != outside::shows_icon(e) {
+                outside::show_icon(app, e, on);
+            }
+        },
+    },
+];
+/// By itself: the desktop may ask, or say no.
 const RUNS: &str = "runs_in_background";
 
 pub fn fill(preferences: &Rc<Preferences>, window: &Window) {
@@ -65,11 +93,8 @@ async fn save(window: &Window) -> Option<&'static str> {
         }
     };
     let engine = backend::engine().ok()?;
-    let more = Here::from([
-        (KEEP_AWAKE.to_owned(), Value::bool(window.state().keep_awake())),
-        (CARRIES_ON.to_owned(), Value::bool(background::carries_on(&engine))),
-        (RUNS.to_owned(), Value::bool(background::runs(&engine))),
-    ]);
+    let ours = OURS.iter().map(|s| (s.name, (s.get)(window, &engine))).chain([(RUNS, background::runs(&engine))]);
+    let more: Here = ours.map(|(name, on)| (name.to_owned(), Value::bool(on))).collect();
     let Some(text) = engine.back_up(more).await else { return Some(tr!(backup_failed)) };
     let flags = gio::FileCreateFlags::REPLACE_DESTINATION;
     Some(match to.replace_contents_future(text.into_bytes(), None, false, flags).await {
@@ -147,17 +172,101 @@ async fn restore(window: &Window, found: &Backup) -> bool {
     if !engine.restore(found).await {
         return false;
     }
-    if let Some(on) = found.on(KEEP_AWAKE) {
-        window.state().set_keep_awake(on);
-    }
     if let Some(app) = window.application().and_downcast::<adw::Application>() {
-        if let Some(on) = found.on(CARRIES_ON) {
-            background::set_carries_on(&app, &engine, on);
+        for s in &OURS {
+            if let Some(on) = found.on(s.name) {
+                (s.put)(window, &app, &engine, on);
+            }
         }
-        // The desktop may ask, or say no.
         if let Some(on) = found.on(RUNS).filter(|on| *on != background::runs(&engine)) {
             background::set_runs(&app, &engine, on).await;
         }
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{collections::BTreeSet, fs, path::Path};
+
+    use super::{OURS, RUNS};
+
+    /// Every switch in Settings, by its title, and its name in the file. One that follows its person has theirs.
+    const KEPT: &[(&str, &str)] = &[
+        ("settings_keep_awake", "keep_awake"),
+        ("settings_plays_in_background", "plays_in_background"),
+        ("settings_tray", "menu_bar_icon"),
+        ("settings_run_in_background", RUNS),
+        ("settings_replay_gain", "replay_gain"),
+        ("settings_save_mobile_data", "save_mobile_data"),
+        ("settings_pause_others", "pause_for_others"),
+        ("settings_one_queue", "one_queue"),
+        ("settings_anyone_plays", "anyone_plays"),
+        ("settings_connect_port", "connect_port"),
+        ("settings_near", "near"),
+        ("accounts_ask", "ask_who"),
+        ("settings_report_problems", "reporting"),
+        ("downloads_wifi_only", "wifi_only"),
+        ("vissettings_track_info", "vis_info"),
+        ("vissettings_performance", "vis_stats"),
+        ("vissettings_quality_first", "vis_quality_first"),
+        ("settings_theme_here", seidr_engine::backup::THEME_HERE),
+        ("settings_lyrics_lookup", "lyrics_lookup"),
+        ("settings_advanced", "advanced_settings"),
+        ("settings_others_private", "others_private_playlists"),
+        ("settings_hide_bad", "hide_bad_playlists"),
+        ("kids_hide_lists", "hide_kids_playlists"),
+    ];
+    /// In the file with no switch in Settings: the visualiser's lists, and what Library and Home remember.
+    const ELSEWHERE: &[&str] = &["vis_loved", "vis_hidden"];
+
+    fn titles(dir: &Path, found: &mut BTreeSet<String>) {
+        for f in fs::read_dir(dir).expect("the source").flatten().map(|f| f.path()) {
+            if f.is_dir() {
+                titles(&f, found);
+                continue;
+            }
+            // Made-up rows to look at, and this.
+            if f.ends_with("gallery.rs") || f.ends_with("preferences/backup.rs") {
+                continue;
+            }
+            let text = fs::read_to_string(&f).unwrap_or_default();
+            for (at, _) in text.match_indices("switch(") {
+                let after = text[at + 7..].trim_start();
+                if let Some(name) = after.strip_prefix("tr!(").and_then(|t| t.split([',', ')']).next()) {
+                    found.insert(name.trim().to_owned());
+                }
+            }
+            // The ones made in another way.
+            for made in ["let title = tr!(", "port.set_title(tr!(", "            title: tr!("] {
+                let after = text.split(made).skip(1).filter_map(|t| t.split(')').next());
+                if made.contains("port")
+                    || f.ends_with("preferences/lists.rs")
+                    || f.ends_with("preferences/playback.rs")
+                {
+                    found.extend(after.map(str::to_owned));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn every_switch_in_settings_is_in_the_file() {
+        let mut found = BTreeSet::new();
+        titles(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut found);
+        let listed: BTreeSet<_> = KEPT.iter().map(|(title, _)| (*title).to_owned()).collect();
+        assert_eq!(found, listed, "a new switch has to be saved and put back, and be in KEPT");
+
+        let here = seidr_engine::backup::HERE.iter().map(|s| s.name).chain(OURS.iter().map(|s| s.name));
+        let known: BTreeSet<_> = here.chain([RUNS, seidr_engine::backup::THEME_HERE]).collect();
+        let file = include_str!("../../../../vectors/notes/settings-file.json");
+        let file = seidr_core::synced::backup::Backup::read(file).expect("one");
+        for (title, name) in KEPT {
+            assert!(known.contains(name) || file.set.contains_key(*name), "{title} is {name}, which nothing saves");
+        }
+        for name in known {
+            assert!(KEPT.iter().any(|(_, n)| *n == name) || ELSEWHERE.contains(&name), "{name} isn't said here");
+            assert!(file.here.contains_key(name), "{name} isn't in vectors/notes/settings-file.json");
+        }
+    }
 }
