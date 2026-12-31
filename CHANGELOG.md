@@ -10,6 +10,7 @@ released.
 - Journey to another song, in the same menu, plays songs that lead little by little from one to the other. It needs the plugin too.
 - Artists have a Similar artists row, if your server knows any.
 - If the song is already playing when you start its radio, or a journey from it, it plays on and only what comes after it changes.
+- Quit is in the main menu. Closing the window leaves the music playing; this stops it.
 
 ## 0.1.5
 

@@ -989,6 +989,8 @@ pub fn menu_button() -> gtk::MenuButton {
         (tr!(whatsnew_title), "win.whats-new"),
         (&tr!(about_app, app = "Seiðr"), "win.about"),
     ]);
+    // Closing the window may well leave it running.
+    section(&[(tr!(shortcuts_quit), "app.quit")]);
     gtk::MenuButton::builder()
         .icon_name("open-menu-symbolic")
         .tooltip_text(tr!(common_main_menu))
