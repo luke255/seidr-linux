@@ -6,6 +6,7 @@ released.
 
 ## 0.2.1
 
+<!-- released: 2027-01-01 -->
 - Fixed: if you started music just as it moved to another of your devices, it could stop again straight away.
 
 ## 0.2.0
