@@ -4,6 +4,10 @@ Newest first. Each version's list is what the app shows under What's New, and wh
 people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
 released.
 
+## 0.2.1
+
+- Fixed: if you started music just as it moved to another of your devices, it could stop again straight away.
+
 ## 0.2.0
 
 <!-- released: 2027-01-01 -->

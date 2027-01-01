@@ -412,12 +412,15 @@ impl Connect {
 
     /// The queue's to be here, wherever it plays, and paused: this device is joining somebody else's, or another of this
     /// person's has theirs.
-    pub async fn put_away(self: &Arc<Self>) {
+    /// How often music had been asked for here when it was paused: anything since came after ([`Queue::presses`](crate::queue::Queue)).
+    pub async fn put_away(self: &Arc<Self>) -> u64 {
         if let Some(link) = self.link() {
             self.bring_back(&link, false, false).await;
         }
         self.end_cast(false);
+        let presses = *self.p.queue.presses().borrow();
         self.p.sound.pause(How::Fade);
+        presses
     }
 
     /// The music someone sent here is on another of their devices now.

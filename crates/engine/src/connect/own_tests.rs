@@ -372,9 +372,10 @@ async fn their_own_music_sent_to_a_device_in_use_puts_nobody_away() {
     b.own.step_away();
     b.connect.look(false);
     play(&b, "w");
-    until("the first gives way", || a.own.has_given_way() && !sounds(&a) && sounds(&b)).await;
+    // Played again at once, each time, while it may still be giving way.
+    until("the first gives way", || !sounds(&a) && sounds(&b)).await;
     play(&a, "xyz");
-    until("and the other", || b.own.has_given_way() && sounds(&a) && !sounds(&b)).await;
+    until("and the other", || sounds(&a) && !sounds(&b)).await;
 
     let to = a.sees(&b).await;
     assert_eq!(a.connect.play_on(Some(to)).await, Moved::Done);

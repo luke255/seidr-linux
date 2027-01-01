@@ -117,6 +117,8 @@ struct Inside {
     copied: bool,
     paused_at: i64,
     played: bool,
+    /// How often music had been asked for by then ([`Queue::presses`](crate::queue::Queue)).
+    presses: u64,
     /// Its own queue has come to its end.
     ended: bool,
     /// Something's about to play here, which the player doesn't know yet.
@@ -344,13 +346,20 @@ impl Own {
         about || (self.holds(i) && self.p.queue.shown().playing)
     }
 
-    /// The player's been started or stopped since it was last asked.
+    /// The player's been started or stopped since it was last asked, or something else picked while it played.
     fn notice(&self, i: &mut Inside) {
         let holds = self.holds(i);
         let shown = self.p.queue.shown();
         let plays = holds && shown.playing;
         i.ended &= !shown.playing;
+        let presses = *self.p.queue.presses().borrow();
+        let pressed = std::mem::replace(&mut i.presses, presses) != presses;
         if std::mem::replace(&mut i.played, plays) == plays {
+            if plays && pressed {
+                // Another device may have started since, which hasn't been heard of yet.
+                self.choose(i);
+                self.changed(true);
+            }
             return;
         }
         if plays {
@@ -523,23 +532,30 @@ impl Own {
             if me.p.connect.was_sent() {
                 me.p.connect.end_visit().await;
             }
+            let mut before = *me.p.queue.presses().borrow();
             if !visited {
-                me.p.connect.put_away().await;
+                before = me.p.connect.put_away().await;
             }
-            // The player takes a moment to say so, and it'd be given way to again.
-            _ = tokio::time::timeout(ABOUT, me.p.queue.watch().wait_for(|s| !s.playing)).await;
-            lock(&me.inside).giving_way = false;
+            // The player takes a moment to say so, and it'd be given way to again. Unless it's played again meanwhile: that's
+            // somebody's choice, later than the other device's.
+            let (mut shown, mut presses) = (me.p.queue.watch(), me.p.queue.presses());
+            let stopped = async {
+                tokio::select! {
+                    _ = shown.wait_for(|s| !s.playing) => {}
+                    _ = presses.wait_for(|n| *n != before) => {}
+                }
+            };
+            let stopped = tokio::time::timeout(ABOUT, stopped).await.is_ok();
+            {
+                let mut i = lock(&me.inside);
+                i.giving_way = false;
+                // So that playing now is news.
+                i.played &= !stopped;
+            }
             me.evaluate();
             me.changed(false);
         };
         self.p.work.spawn(gives).detach();
-    }
-
-    /// It's stopped for another device, and is done with it. Played again before then, it doesn't count as chosen, and stops again.
-    #[cfg(test)]
-    pub(crate) fn has_given_way(&self) -> bool {
-        let i = lock(&self.inside);
-        !i.giving_way && !i.played
     }
 
     /// This device is joining somebody else's queue, so it shows none of this person's.

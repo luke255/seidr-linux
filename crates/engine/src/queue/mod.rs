@@ -80,6 +80,7 @@ pub struct Queue {
     prefs: Prefs,
     files: Arc<Files>,
     work: Worker,
+    presses: watch::Sender<u64>,
 }
 
 pub(crate) struct Parts {
@@ -152,6 +153,7 @@ impl Queue {
             prefs,
             files: Arc::new(Files::new(folder)),
             work,
+            presses: watch::Sender::new(0),
         })
     }
 
@@ -371,6 +373,7 @@ impl Queue {
         let fits = |s: &Song| !s.locked && known.may_have(&s.id) && (online || known.file(&s.id).is_some());
         let client = self.clients.now().ok();
         let owner = self.owner();
+        self.pressed();
         let started = self.change(|i, player| {
             let all = i.keys.context(songs, from);
             let key = first.and_then(|f| all.get(f)).map(|e| e.key.clone());
@@ -520,6 +523,7 @@ impl Queue {
             self.seek(0.0);
             return self.play();
         }
+        self.pressed();
         self.change(|i, _| {
             let there = i.queue.moved_to(key);
             ((), if there { Tell::Jump { play: Some(true) } } else { Tell::Nothing })
@@ -533,8 +537,18 @@ impl Queue {
     /// At the end of the queue, plays its last song again.
     pub fn play(&self) {
         if !self.only_adds() {
+            self.pressed();
             self.player().play(How::Fade);
         }
+    }
+
+    fn pressed(&self) {
+        self.presses.send_modify(|n| *n += 1);
+    }
+
+    /// How often music has been asked for here: what's shown can go from playing to playing again with no pause seen between.
+    pub(crate) fn presses(&self) -> watch::Receiver<u64> {
+        self.presses.subscribe()
     }
 
     pub fn pause(&self) {
@@ -548,6 +562,7 @@ impl Queue {
         if self.only_adds() {
             return;
         }
+        self.pressed();
         let going = {
             let i = lock(&self.inside);
             i.going.is_some() && i.away.is_none()
