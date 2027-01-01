@@ -535,6 +535,13 @@ impl Own {
         self.p.work.spawn(gives).detach();
     }
 
+    /// It's stopped for another device, and is done with it. Played again before then, it doesn't count as chosen, and stops again.
+    #[cfg(test)]
+    pub(crate) fn has_given_way(&self) -> bool {
+        let i = lock(&self.inside);
+        !i.giving_way && !i.played
+    }
+
     /// This device is joining somebody else's queue, so it shows none of this person's.
     pub(crate) fn step_away(&self) {
         self.step_aside(&mut lock(&self.inside));
