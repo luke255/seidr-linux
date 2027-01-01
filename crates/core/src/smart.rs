@@ -84,6 +84,17 @@ impl Field {
         Test::ALL.iter().copied().filter(move |t| t.suits(self.kind()))
     }
 
+    /// Navidrome keeps the time of these, not just the day, so none ever "is" a day: that matches nothing, and "is not"
+    /// everything.
+    fn is_timed(self) -> bool {
+        matches!(self, Field::DateAdded | Field::LastPlayed | Field::DateLoved)
+    }
+
+    /// The tests to choose from: those that can work, and `now`, the one a rule has already.
+    pub fn offered(self, now: Option<Test>) -> impl Iterator<Item = Test> {
+        self.tests().filter(move |t| Some(*t) == now || !self.is_timed() || !matches!(t, Test::Is | Test::IsNot))
+    }
+
     pub fn sortable(self) -> bool {
         self.kind() != FieldType::Playlist
     }
@@ -251,9 +262,18 @@ impl Rule {
         Rule::starting(field, test, today)
     }
 
-    /// Text to look for, with nothing in it: that matches everything, or nothing.
-    pub fn is_blank(&self) -> bool {
-        matches!(self.read(), Some((_, _, Given::Text(text))) if text.is_empty())
+    /// It can't be meant: text with nothing in it (which matches everything, or nothing), or a range that ends before it
+    /// starts.
+    pub fn is_senseless(&self) -> bool {
+        match self.read() {
+            Some((_, _, Given::Text(text))) => text.is_empty(),
+            Some((_, _, Given::Range(from, to))) => match (*from, *to) {
+                (Given::Number(from), Given::Number(to)) => from > to,
+                (Given::Date(from), Given::Date(to)) => from > to,
+                _ => false,
+            },
+            _ => false,
+        }
     }
 }
 
@@ -365,8 +385,8 @@ pub enum Problem {
     /// Navidrome refuses one (422).
     EmptyGroup,
     BadLimit,
-    /// The rule there has no text to look for.
-    Blank(Vec<usize>),
+    /// The rule there can't be meant.
+    Senseless(Vec<usize>),
 }
 
 /// A whole set of rules.
@@ -443,11 +463,11 @@ impl Criteria {
         if self.limit.is_some_and(|n| n <= 0) && before.is_none_or(|b| b.limit != self.limit) {
             return Some(Problem::BadLimit);
         }
-        let mut there = before.map(|b| b.root.blanks()).unwrap_or_default();
-        for (path, blank) in self.root.blanks() {
-            match there.iter().position(|(_, b)| *b == blank) {
+        let mut there = before.map(|b| b.root.senseless()).unwrap_or_default();
+        for (path, rule) in self.root.senseless() {
+            match there.iter().position(|(_, r)| *r == rule) {
                 Some(at) => drop(there.swap_remove(at)),
-                None => return Some(Problem::Blank(path)),
+                None => return Some(Problem::Senseless(path)),
             }
         }
         None
@@ -506,12 +526,12 @@ impl Group {
         found
     }
 
-    fn blanks(&self) -> Vec<(Vec<usize>, &Rule)> {
+    fn senseless(&self) -> Vec<(Vec<usize>, &Rule)> {
         let mut found = vec![];
         for (i, node) in self.items.iter().enumerate() {
             match node {
-                Node::Group(g) => found.extend(g.blanks().into_iter().map(|(p, r)| ([vec![i], p].concat(), r))),
-                Node::Rule(r) if r.is_blank() => found.push((vec![i], r)),
+                Node::Group(g) => found.extend(g.senseless().into_iter().map(|(p, r)| ([vec![i], p].concat(), r))),
+                Node::Rule(r) if r.is_senseless() => found.push((vec![i], r)),
                 _ => {}
             }
         }
@@ -650,7 +670,23 @@ mod tests {
         assert_eq!(emptied.problem(None), Some(Problem::EmptyGroup));
         assert_eq!(Criteria { limit: Some(0), ..c.clone() }.problem(None), Some(Problem::BadLimit));
         // SMT-046: a new one with nothing to look for matches everything.
-        assert_eq!(Criteria::starter().problem(None), Some(Problem::Blank(vec![0])));
+        assert_eq!(Criteria::starter().problem(None), Some(Problem::Senseless(vec![0])));
+        let ranged =
+            |range: &str| read(&format!(r#"{{"all": [{{"any": [{{"inTheRange": {range}}}]}}]}}"#)).problem(None);
+        let back = Some(Problem::Senseless(vec![0, 0]));
+        assert_eq!(ranged(r#"{"year": [2009, 2000]}"#), back);
+        assert_eq!(ranged(r#"{"dateadded": ["2026-02-01", "2026-01-01"]}"#), back);
+        assert_eq!(ranged(r#"{"year": [2000, 2000]}"#), None);
+    }
+
+    #[test]
+    fn a_time_is_never_offered_as_a_day() {
+        for f in [Field::DateAdded, Field::LastPlayed, Field::DateLoved] {
+            assert_eq!(f.offered(None).next(), Some(Test::Before));
+            // A rule that has it already keeps it.
+            assert_eq!(f.offered(Some(Test::Is)).next(), Some(Test::Is));
+        }
+        assert_eq!(Field::ReleaseDate.offered(None).next(), Some(Test::Is));
     }
 
     // SMT-046 and 047
@@ -661,7 +697,7 @@ mod tests {
         now.root.append(&[], rock());
         assert_eq!(now.problem(Some(&before)), None);
         now.root.append(&[], Node::Rule(Rule { test: "contains".into(), field: "title".into(), value: json!("") }));
-        assert_eq!(now.problem(Some(&before)), Some(Problem::Blank(vec![2])));
+        assert_eq!(now.problem(Some(&before)), Some(Problem::Senseless(vec![2])));
         let mut now = before.clone();
         now.set_limit(Some(-1));
         assert_eq!(now.problem(Some(&before)), Some(Problem::BadLimit));

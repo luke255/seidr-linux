@@ -22,6 +22,8 @@ struct Editing {
     names: Names,
     fields: adw::ComboRow,
     tests: adw::ComboRow,
+    /// What `tests` lists.
+    offered: RefCell<Vec<Test>>,
     group: adw::PreferencesGroup,
     values: RefCell<(Vec<gtk::Widget>, Option<Read>)>,
     wrong: gtk::Label,
@@ -59,6 +61,7 @@ pub fn edit(over: &impl IsA<gtk::Widget>, rule: Rule, names: Names, wrong: bool,
         names,
         fields: combo(tr!(smart_field), true),
         tests: combo(tr!(smart_test), false),
+        offered: RefCell::default(),
         group: adw::PreferencesGroup::new(),
         values: RefCell::default(),
         wrong: gtk::Label::builder()
@@ -114,9 +117,9 @@ pub fn edit(over: &impl IsA<gtk::Widget>, rule: Rule, names: Names, wrong: bool,
     let weak = Rc::downgrade(&this);
     this.tests.connect_selected_notify(move |row| {
         if let Some(this) = weak.upgrade().filter(|this| !this.telling.get())
-            && let Some(test) = this.tests_now().get(row.selected() as usize)
+            && let Some(test) = this.offered.borrow().get(row.selected() as usize).copied()
         {
-            this.pick_test(*test);
+            this.pick_test(test);
         }
     });
     cancel.connect_clicked(glib::clone!(
@@ -148,15 +151,13 @@ impl Editing {
         Field::of(&self.rule.borrow().field).unwrap_or(Field::Artist)
     }
 
-    fn tests_now(&self) -> Vec<Test> {
-        self.field().tests().collect()
-    }
-
     fn show_tests(&self) {
-        let (tests, now) = (self.tests_now(), Test::of(&self.rule.borrow().test));
+        let now = Test::of(&self.rule.borrow().test);
+        let tests: Vec<_> = self.field().offered(now).collect();
         let before = self.telling.replace(true);
         self.tests.set_model(Some(&words_of(tests.iter().map(|t| words::test(*t).into()))));
         self.tests.set_selected(tests.iter().position(|t| Some(*t) == now).unwrap_or_default() as u32);
+        self.offered.replace(tests);
         self.telling.set(before);
     }
 
@@ -165,7 +166,7 @@ impl Editing {
         if field == self.field() {
             return;
         }
-        let test = field.tests().next().unwrap_or(Test::Is);
+        let test = field.offered(None).next().unwrap_or(Test::Is);
         self.rule.replace(Rule::starting(field, test, today()));
         self.show_tests();
         self.show_value();
@@ -191,9 +192,9 @@ impl Editing {
         let test = Test::of(&rule.test)?;
         // Left as it was, it stays as it was written.
         if Given::read(self.field().kind(), test, &rule.value).as_ref() == Some(&given) {
-            return Some(rule).filter(|r| !r.is_blank());
+            return Some(rule).filter(|r| !r.is_senseless());
         }
-        Some(Rule { value: given.write(), ..rule }).filter(|r| !r.is_blank())
+        Some(Rule { value: given.write(), ..rule }).filter(|r| !r.is_senseless())
     }
 
     fn show_value(&self) {

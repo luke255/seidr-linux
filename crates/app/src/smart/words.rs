@@ -144,8 +144,8 @@ mod tests {
         let said = seidr_i18n::in_language("en", || summary(&c.root, &names));
         assert_eq!(
             said,
-            "Year is between 2000 – 2009 · Loved is Yes · Date added is in the last 7 days · Playlist has the song Mix · \
-             Playlist doesn't have the song A playlist you can't see · lossysource contains \"\" · Title contains “Intro” · [1]"
+            "Year is between 2000 – 2009 · Loved is Yes · Date added is in the last 7 days · Playlist is in Mix · \
+             Playlist isn't in A playlist you can't see · lossysource contains \"\" · Title contains “Intro” · [1]"
         );
         let sorts = seidr_i18n::in_language("en", || ["artists", "RANDOM", "year", "size", "id"].map(sort));
         assert_eq!(sorts, ["Artist", "Random", "Year", "size", "id"]);

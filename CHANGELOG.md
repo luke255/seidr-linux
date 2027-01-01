@@ -4,6 +4,12 @@ Newest first. Each version's list is what the app shows under What's New, and wh
 people using the app: what changed for them, not how. A version gets a `released:` comment with its date when it's
 released.
 
+## 0.2.2
+
+- In a smart playlist's rules, one about a playlist says that the song "is in" it or "isn't in" it. It said that the playlist "has the song", followed by the playlist's name.
+- A rule with a range that ends before it starts can't be saved by mistake: Seiðr asks you to check it.
+- Date added, Last played and Date loved no longer offer "is" and "is not" a date. Your server keeps the time as well as the day, so those never worked. Rules that have one keep it.
+
 ## 0.2.1
 
 <!-- released: 2027-01-01 -->

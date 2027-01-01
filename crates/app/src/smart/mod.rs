@@ -639,7 +639,7 @@ impl Editor {
                 self.say(tr!(smart_problem_limit));
                 self.limit.grab_focus();
             }
-            Some(Problem::Blank(path)) => self.edit_rule(path, true),
+            Some(Problem::Senseless(path)) => self.edit_rule(path, true),
         }
     }
 

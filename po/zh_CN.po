@@ -4258,13 +4258,13 @@ msgstr "介于"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_in_playlist"
-msgid "has the song"
-msgstr "包含该歌曲"
+msgid "is in"
+msgstr "属于"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_not_in_playlist"
-msgid "doesn't have the song"
-msgstr "不包含该歌曲"
+msgid "isn't in"
+msgstr "不属于"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

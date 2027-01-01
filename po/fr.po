@@ -4297,13 +4297,13 @@ msgstr "est entre"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_in_playlist"
-msgid "has the song"
-msgstr "contient le titre"
+msgid "is in"
+msgstr "est dans"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_not_in_playlist"
-msgid "doesn't have the song"
-msgstr "ne contient pas le titre"
+msgid "isn't in"
+msgstr "n'est pas dans"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

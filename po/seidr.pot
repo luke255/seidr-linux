@@ -4257,12 +4257,12 @@ msgstr ""
 
 #: android/strings_smart.xml
 msgctxt "smart_op_in_playlist"
-msgid "has the song"
+msgid "is in"
 msgstr ""
 
 #: android/strings_smart.xml
 msgctxt "smart_op_not_in_playlist"
-msgid "doesn't have the song"
+msgid "isn't in"
 msgstr ""
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.

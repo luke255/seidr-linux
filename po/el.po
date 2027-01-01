@@ -4277,13 +4277,13 @@ msgstr "είναι μεταξύ"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_in_playlist"
-msgid "has the song"
-msgstr "έχει το τραγούδι"
+msgid "is in"
+msgstr "είναι στο"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_not_in_playlist"
-msgid "doesn't have the song"
-msgstr "δεν έχει το τραγούδι"
+msgid "isn't in"
+msgstr "δεν είναι στο"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

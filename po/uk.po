@@ -4297,13 +4297,13 @@ msgstr "від і до"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_in_playlist"
-msgid "has the song"
-msgstr "містить пісню"
+msgid "is in"
+msgstr "у плейлисті"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_not_in_playlist"
-msgid "doesn't have the song"
-msgstr "не містить пісню"
+msgid "isn't in"
+msgstr "не в плейлисті"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

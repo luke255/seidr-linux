@@ -4277,13 +4277,13 @@ msgstr "er mellom"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_in_playlist"
-msgid "has the song"
-msgstr "har låten"
+msgid "is in"
+msgstr "er i"
 
 #: android/strings_smart.xml
 msgctxt "smart_op_not_in_playlist"
-msgid "doesn't have the song"
-msgstr "har ikke låten"
+msgid "isn't in"
+msgstr "er ikke i"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story
