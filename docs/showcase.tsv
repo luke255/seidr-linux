@@ -5,7 +5,7 @@
 # Tab-separated: feature, phrase that must be in README.md or "-", pictures in docs/screenshots (no extension) or "-",
 # notes or "-". Shown nowhere at all? Say why in the notes.
 # The website (docs/index.html in the Android repo) says nothing of Linux that isn't in README.md.
-# Reviewed for: 0.1.5
+# Reviewed for: 0.2.0
 Icon in the menu bar	icon in the menu	-	Nothing to photograph: each desktop draws the menu its own way
 Say hello	Say hello	-	A link in About: nothing to show off
 What's New and About	-	-	Every app has them: nothing to show off
