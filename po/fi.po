@@ -3888,6 +3888,11 @@ msgid "No limit"
 msgstr "Ei rajoitusta"
 
 #: android/strings_smart.xml
+msgctxt "smart_limit_percent"
+msgid "Percentage"
+msgstr "Prosenttiosuus"
+
+#: android/strings_smart.xml
 msgctxt "smart_rule_title"
 msgid "Rule"
 msgstr "Sääntö"
@@ -4023,6 +4028,11 @@ msgstr "Jokaisessa ryhmässä on oltava vähintään yksi sääntö."
 msgctxt "smart_problem_limit"
 msgid "The limit must be at least 1."
 msgstr "Rajoituksen on oltava vähintään 1."
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_percent"
+msgid "The percentage must be from 1 to 100."
+msgstr "Prosenttiosuuden on oltava 1–100."
 
 #: android/strings_smart.xml
 msgctxt "smart_problem_value"
@@ -4211,6 +4221,61 @@ msgid "File path"
 msgstr "Tiedostopolku"
 
 #: android/strings_smart.xml
+msgctxt "smart_field_album_rating"
+msgid "Album rating"
+msgstr "Albumin arvio"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_starred"
+msgid "Album starred"
+msgstr "Albumi merkitty tähdellä"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_play_count"
+msgid "Album play count"
+msgstr "Albumin soittokerrat"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_rating"
+msgid "Artist rating"
+msgstr "Esittäjän arvio"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_starred"
+msgid "Artist starred"
+msgstr "Esittäjä merkitty tähdellä"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_play_count"
+msgid "Artist play count"
+msgstr "Esittäjän soittokerrat"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_date_modified"
+msgid "Date modified"
+msgstr "Muokattu"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_codec"
+msgid "Codec"
+msgstr "Koodekki"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_sample_rate"
+msgid "Sample rate (Hz)"
+msgstr "Näytteenottotaajuus (Hz)"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_bit_depth"
+msgid "Bit depth"
+msgstr "Bittisyvyys"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_language"
+msgid "Language"
+msgstr "Kieli"
+
+#: android/strings_smart.xml
 msgctxt "smart_op_is"
 msgid "is"
 msgstr "on"
@@ -4284,6 +4349,16 @@ msgstr "on listalla"
 msgctxt "smart_op_not_in_playlist"
 msgid "isn't in"
 msgstr "ei ole listalla"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_missing"
+msgid "is missing"
+msgstr "puuttuu"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_present"
+msgid "is present"
+msgstr "on olemassa"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

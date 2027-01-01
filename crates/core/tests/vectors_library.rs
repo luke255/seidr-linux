@@ -281,6 +281,7 @@ fn smart_rules() {
             Shape::One => "ONE",
             Shape::Range => "RANGE",
             Shape::Days => "DAYS",
+            Shape::Nothing => "NONE",
         };
         json!({ "key": t.key(), "shape": shape })
     });
@@ -304,6 +305,7 @@ fn smart_rules() {
                 let problem = match got.problem(None) {
                     Some(smart::Problem::EmptyGroup) => json!("EMPTY_GROUP"),
                     Some(smart::Problem::BadLimit) => json!("BAD_LIMIT"),
+                    Some(smart::Problem::BadPercent) => json!("BAD_PERCENT"),
                     Some(smart::Problem::Senseless(_)) => panic!("{c}"),
                     None => Value::Null,
                 };

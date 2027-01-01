@@ -3905,6 +3905,11 @@ msgid "No limit"
 msgstr "Fără limită"
 
 #: android/strings_smart.xml
+msgctxt "smart_limit_percent"
+msgid "Percentage"
+msgstr "Procent"
+
+#: android/strings_smart.xml
 msgctxt "smart_rule_title"
 msgid "Rule"
 msgstr "Regulă"
@@ -4043,6 +4048,11 @@ msgstr "Fiecare grup are nevoie de cel puțin o regulă."
 msgctxt "smart_problem_limit"
 msgid "The limit must be at least 1."
 msgstr "Limita trebuie să fie cel puțin 1."
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_percent"
+msgid "The percentage must be from 1 to 100."
+msgstr "Procentul trebuie să fie între 1 și 100."
 
 #: android/strings_smart.xml
 msgctxt "smart_problem_value"
@@ -4231,6 +4241,61 @@ msgid "File path"
 msgstr "Calea fișierului"
 
 #: android/strings_smart.xml
+msgctxt "smart_field_album_rating"
+msgid "Album rating"
+msgstr "Evaluarea albumului"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_starred"
+msgid "Album starred"
+msgstr "Album cu stea"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_play_count"
+msgid "Album play count"
+msgstr "Numărul de redări ale albumului"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_rating"
+msgid "Artist rating"
+msgstr "Evaluarea artistului"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_starred"
+msgid "Artist starred"
+msgstr "Artist cu stea"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_play_count"
+msgid "Artist play count"
+msgstr "Numărul de redări ale artistului"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_date_modified"
+msgid "Date modified"
+msgstr "Data modificării"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_codec"
+msgid "Codec"
+msgstr "Codec"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_sample_rate"
+msgid "Sample rate (Hz)"
+msgstr "Rată de eșantionare (Hz)"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_bit_depth"
+msgid "Bit depth"
+msgstr "Adâncime de biți"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_language"
+msgid "Language"
+msgstr "Limbă"
+
+#: android/strings_smart.xml
 msgctxt "smart_op_is"
 msgid "is"
 msgstr "este"
@@ -4304,6 +4369,16 @@ msgstr "este în"
 msgctxt "smart_op_not_in_playlist"
 msgid "isn't in"
 msgstr "nu este în"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_missing"
+msgid "is missing"
+msgstr "lipsește"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_present"
+msgid "is present"
+msgstr "este prezent"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

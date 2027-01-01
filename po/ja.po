@@ -3871,6 +3871,11 @@ msgid "No limit"
 msgstr "上限なし"
 
 #: android/strings_smart.xml
+msgctxt "smart_limit_percent"
+msgid "Percentage"
+msgstr "割合"
+
+#: android/strings_smart.xml
 msgctxt "smart_rule_title"
 msgid "Rule"
 msgstr "ルール"
@@ -4003,6 +4008,11 @@ msgstr "各グループには少なくとも1つのルールが必要です。"
 msgctxt "smart_problem_limit"
 msgid "The limit must be at least 1."
 msgstr "上限は1以上にしてください。"
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_percent"
+msgid "The percentage must be from 1 to 100."
+msgstr "割合は 1～100 で指定してください。"
 
 #: android/strings_smart.xml
 msgctxt "smart_problem_value"
@@ -4191,6 +4201,61 @@ msgid "File path"
 msgstr "ファイルパス"
 
 #: android/strings_smart.xml
+msgctxt "smart_field_album_rating"
+msgid "Album rating"
+msgstr "アルバムの評価"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_starred"
+msgid "Album starred"
+msgstr "スター付きアルバム"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_play_count"
+msgid "Album play count"
+msgstr "アルバムの再生回数"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_rating"
+msgid "Artist rating"
+msgstr "アーティストの評価"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_starred"
+msgid "Artist starred"
+msgstr "スター付きアーティスト"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_play_count"
+msgid "Artist play count"
+msgstr "アーティストの再生回数"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_date_modified"
+msgid "Date modified"
+msgstr "変更日"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_codec"
+msgid "Codec"
+msgstr "コーデック"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_sample_rate"
+msgid "Sample rate (Hz)"
+msgstr "サンプルレート（Hz）"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_bit_depth"
+msgid "Bit depth"
+msgstr "ビット深度"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_language"
+msgid "Language"
+msgstr "言語"
+
+#: android/strings_smart.xml
 msgctxt "smart_op_is"
 msgid "is"
 msgstr "が次と一致："
@@ -4264,6 +4329,16 @@ msgstr "次に含まれる："
 msgctxt "smart_op_not_in_playlist"
 msgid "isn't in"
 msgstr "次に含まれない："
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_missing"
+msgid "is missing"
+msgstr "がない"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_present"
+msgid "is present"
+msgstr "がある"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

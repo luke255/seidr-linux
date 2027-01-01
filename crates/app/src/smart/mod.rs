@@ -39,6 +39,8 @@ struct Editor {
     shown: RefCell<Vec<(Path, gtk::Widget)>>,
     order: gtk::ListBox,
     limit: adw::EntryRow,
+    /// Whether the limit is a number of songs or a share of them.
+    limits: adw::ToggleGroup,
     save: gtk::Button,
     /// Takes Back's place while there's something to lose.
     cancel: gtk::Button,
@@ -119,6 +121,7 @@ fn make(window: &Window, playlist: Option<&str>, name: &str) -> (Page, Rc<Editor
             .input_purpose(gtk::InputPurpose::Digits)
             .max_length(6)
             .build(),
+        limits: adw::ToggleGroup::builder().can_shrink(true).homogeneous(true).build(),
         save: fit::button(
             if playlist.is_some() { tr!(playlist_save) } else { tr!(library_create) },
             "object-select-symbolic",
@@ -188,6 +191,11 @@ impl Editor {
         let limit = heading(tr!(smart_limit_header));
         limit.set_margin_top(12);
         self.all.append(&limit);
+        for (name, label) in [("songs", tr!(smart_limit)), ("percent", tr!(smart_limit_percent))] {
+            self.limits.add(adw::Toggle::builder().name(name).label(label).tooltip(label).build());
+        }
+        self.limits.update_property(&[gtk::accessible::Property::Label(tr!(smart_limit_header))]);
+        self.all.append(&self.limits);
         let most = boxed();
         // Its title moves up once there's something in it.
         let none = gtk::Label::builder()
@@ -230,6 +238,16 @@ impl Editor {
         self.limit.connect_changed(move |row| {
             if let Some(this) = weak.upgrade() {
                 this.typed_limit(row);
+            }
+        });
+        let weak = Rc::downgrade(self);
+        self.limits.connect_active_name_notify(move |_| {
+            if let Some(this) = weak.upgrade() {
+                this.show_limits();
+                // A number of one isn't a number of the other.
+                if !this.telling.get() {
+                    this.limit.set_text("");
+                }
             }
         });
         page.on_leave(on(Self::leave));
@@ -287,7 +305,10 @@ impl Editor {
     fn take(self: &Rc<Self>, seen: Option<Rules>, now: Option<Criteria>) {
         self.seen.replace(seen);
         self.telling.set(true);
-        let limit = now.as_ref().and_then(|c| c.limit).map(|n| n.to_string()).unwrap_or_default();
+        let percent = now.as_ref().and_then(Criteria::percent);
+        let limit = now.as_ref().and_then(|c| c.limit.or(percent)).map(|n| n.to_string()).unwrap_or_default();
+        self.limits.set_active_name(Some(if percent.is_some() { "percent" } else { "songs" }));
+        self.show_limits();
         self.limit.set_text(&limit);
         self.telling.set(false);
         self.all.set_visible(now.is_some());
@@ -347,6 +368,16 @@ impl Editor {
         self.look();
     }
 
+    fn is_percent(&self) -> bool {
+        self.limits.active_name().as_deref() == Some("percent")
+    }
+
+    fn show_limits(&self) {
+        let percent = self.is_percent();
+        self.limit.set_title(if percent { tr!(smart_limit_percent) } else { tr!(smart_limit) });
+        self.limit.set_max_length(if percent { 3 } else { 6 });
+    }
+
     fn typed_limit(&self, row: &adw::EntryRow) {
         if self.telling.get() {
             return;
@@ -364,7 +395,8 @@ impl Editor {
             return;
         }
         if let Some(now) = &mut *self.now.borrow_mut() {
-            now.set_limit(digits.parse().ok());
+            let n = digits.parse().ok();
+            if self.is_percent() { now.set_percent(n) } else { now.set_limit(n) }
         }
         self.look();
     }
@@ -637,6 +669,10 @@ impl Editor {
             Some(Problem::EmptyGroup) => self.say(tr!(smart_problem_empty_group)),
             Some(Problem::BadLimit) => {
                 self.say(tr!(smart_problem_limit));
+                self.limit.grab_focus();
+            }
+            Some(Problem::BadPercent) => {
+                self.say(tr!(smart_problem_percent));
                 self.limit.grab_focus();
             }
             Some(Problem::Senseless(path)) => self.edit_rule(path, true),

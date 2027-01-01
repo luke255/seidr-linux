@@ -3905,6 +3905,11 @@ msgid "No limit"
 msgstr "Bez limitu"
 
 #: android/strings_smart.xml
+msgctxt "smart_limit_percent"
+msgid "Percentage"
+msgstr "Procent"
+
+#: android/strings_smart.xml
 msgctxt "smart_rule_title"
 msgid "Rule"
 msgstr "Reguła"
@@ -4043,6 +4048,11 @@ msgstr "Każda grupa musi mieć co najmniej jedną regułę."
 msgctxt "smart_problem_limit"
 msgid "The limit must be at least 1."
 msgstr "Limit musi wynosić co najmniej 1."
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_percent"
+msgid "The percentage must be from 1 to 100."
+msgstr "Procent musi wynosić od 1 do 100."
 
 #: android/strings_smart.xml
 msgctxt "smart_problem_value"
@@ -4231,6 +4241,61 @@ msgid "File path"
 msgstr "Ścieżka pliku"
 
 #: android/strings_smart.xml
+msgctxt "smart_field_album_rating"
+msgid "Album rating"
+msgstr "Ocena albumu"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_starred"
+msgid "Album starred"
+msgstr "Album z gwiazdką"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_play_count"
+msgid "Album play count"
+msgstr "Liczba odtworzeń albumu"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_rating"
+msgid "Artist rating"
+msgstr "Ocena wykonawcy"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_starred"
+msgid "Artist starred"
+msgstr "Wykonawca z gwiazdką"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_play_count"
+msgid "Artist play count"
+msgstr "Liczba odtworzeń wykonawcy"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_date_modified"
+msgid "Date modified"
+msgstr "Data modyfikacji"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_codec"
+msgid "Codec"
+msgstr "Kodek"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_sample_rate"
+msgid "Sample rate (Hz)"
+msgstr "Częstotliwość próbkowania (Hz)"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_bit_depth"
+msgid "Bit depth"
+msgstr "Głębia bitowa"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_language"
+msgid "Language"
+msgstr "Język"
+
+#: android/strings_smart.xml
 msgctxt "smart_op_is"
 msgid "is"
 msgstr "to"
@@ -4304,6 +4369,16 @@ msgstr "jest na playliście"
 msgctxt "smart_op_not_in_playlist"
 msgid "isn't in"
 msgstr "nie jest na playliście"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_missing"
+msgid "is missing"
+msgstr "nie podano"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_present"
+msgid "is present"
+msgstr "podano"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

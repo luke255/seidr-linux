@@ -51,11 +51,18 @@ fields! {
     OriginalYear "originalyear" Number,
     ReleaseDate "releasedate" Date,
     DateAdded "dateadded" Date,
+    DateModified "datemodified" Date,
     LastPlayed "lastplayed" Date,
     PlayCount "playcount" Number,
     Loved "loved" Bool,
     DateLoved "dateloved" Date,
     Rating "rating" Number,
+    AlbumRating "albumrating" Number,
+    AlbumStarred "albumloved" Bool,
+    AlbumPlayCount "albumplaycount" Number,
+    ArtistRating "artistrating" Number,
+    ArtistStarred "artistloved" Bool,
+    ArtistPlayCount "artistplaycount" Number,
     Playlist "id" Playlist,
     Duration "duration" Number,
     TrackNumber "tracknumber" Number,
@@ -65,12 +72,16 @@ fields! {
     RecordLabel "recordlabel" Text,
     Composer "composer" Text,
     Mood "mood" Text,
+    Language "language" Text,
     Bpm "bpm" Number,
     Comment "comment" Text,
     Lyrics "lyrics" Text,
     HasCoverArt "hascoverart" Bool,
     FileType "filetype" Text,
+    Codec "codec" Text,
     Bitrate "bitrate" Number,
+    SampleRate "samplerate" Number,
+    BitDepth "bitdepth" Number,
     FilePath "filepath" Text,
 }
 
@@ -81,13 +92,38 @@ impl Field {
     }
 
     pub fn tests(self) -> impl Iterator<Item = Test> {
-        Test::ALL.iter().copied().filter(move |t| t.suits(self.kind()))
+        Test::ALL.iter().copied().filter(move |t| self.takes(*t))
+    }
+
+    fn takes(self, test: Test) -> bool {
+        test.suits(self.kind()) && (test.shape() != Shape::Nothing || self.can_be_missing())
+    }
+
+    /// Whether Navidrome can say it's missing. Asked that of any other field, it never fills the playlist at all.
+    fn can_be_missing(self) -> bool {
+        use Field::*;
+        matches!(
+            self,
+            Artist
+                | AlbumArtist
+                | Album
+                | Genre
+                | ReleaseType
+                | RecordLabel
+                | Composer
+                | Mood
+                | Language
+                | Bpm
+                | Comment
+                | Lyrics
+                | BitDepth
+        )
     }
 
     /// Navidrome keeps the time of these, not just the day, so none ever "is" a day: that matches nothing, and "is not"
     /// everything.
     fn is_timed(self) -> bool {
-        matches!(self, Field::DateAdded | Field::LastPlayed | Field::DateLoved)
+        matches!(self, Field::DateAdded | Field::DateModified | Field::LastPlayed | Field::DateLoved)
     }
 
     /// The tests to choose from: those that can work, and `now`, the one a rule has already.
@@ -107,6 +143,8 @@ pub enum Shape {
     Range,
     /// How many days.
     Days,
+    /// There's none to give: it's written as true.
+    Nothing,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -126,6 +164,8 @@ pub enum Test {
     InTheRange,
     InPlaylist,
     NotInPlaylist,
+    IsMissing,
+    IsPresent,
 }
 
 impl Test {
@@ -145,6 +185,8 @@ impl Test {
         Test::InTheRange,
         Test::InPlaylist,
         Test::NotInPlaylist,
+        Test::IsMissing,
+        Test::IsPresent,
     ];
 
     pub fn key(self) -> &'static str {
@@ -164,6 +206,8 @@ impl Test {
             Test::InTheRange => "inTheRange",
             Test::InPlaylist => "inPlaylist",
             Test::NotInPlaylist => "notInPlaylist",
+            Test::IsMissing => "isMissing",
+            Test::IsPresent => "isPresent",
         }
     }
 
@@ -181,6 +225,7 @@ impl Test {
             Test::Before | Test::After | Test::InTheLast | Test::NotInTheLast => kind == Date,
             Test::InTheRange => matches!(kind, Number | Date),
             Test::InPlaylist | Test::NotInPlaylist => kind == Playlist,
+            Test::IsMissing | Test::IsPresent => matches!(kind, Text | Number),
         }
     }
 
@@ -188,6 +233,7 @@ impl Test {
         match self {
             Test::InTheLast | Test::NotInTheLast => Shape::Days,
             Test::InTheRange => Shape::Range,
+            Test::IsMissing | Test::IsPresent => Shape::Nothing,
             _ => Shape::One,
         }
     }
@@ -221,7 +267,7 @@ impl Rule {
     /// Its field, test and value, if they're known and go together: then it can be shown and changed.
     pub fn read(&self) -> Option<(Field, Test, Given)> {
         let (field, test) = (Field::of(&self.field)?, Test::of(&self.test)?);
-        let given = test.suits(field.kind()).then(|| Given::read(field.kind(), test, &self.value))??;
+        let given = field.takes(test).then(|| Given::read(field.kind(), test, &self.value))??;
         Some((field, test, given))
     }
 
@@ -240,6 +286,7 @@ impl Rule {
         let given = match test.shape() {
             Shape::One => one(),
             Shape::Days => Given::Days(30),
+            Shape::Nothing => Given::Bool(true),
             Shape::Range if field.kind() == FieldType::Date => {
                 Given::Range(Box::new(Given::Date(today.saturating_sub(1.year()))), Box::new(one()))
             }
@@ -318,6 +365,8 @@ impl Given {
                 [a, b] => Some(Given::Range(Box::new(Given::one(kind, a)?), Box::new(Given::one(kind, b)?))),
                 _ => None,
             },
+            // "Is missing: false" is another way to say it's present, which isn't shown as anything.
+            Shape::Nothing => Given::one(FieldType::Bool, value).filter(|given| *given == Given::Bool(true)),
         }
     }
 
@@ -385,6 +434,7 @@ pub enum Problem {
     /// Navidrome refuses one (422).
     EmptyGroup,
     BadLimit,
+    BadPercent,
     /// The rule there can't be meant.
     Senseless(Vec<usize>),
 }
@@ -414,7 +464,7 @@ impl Criteria {
             _ => return None,
         };
         let items = rules[key].as_array()?.iter().map(Node::of).collect();
-        let limit = rules.get("limit").and_then(Value::as_i64).and_then(|n| n.try_into().ok());
+        let limit = rules.get("limit").and_then(Value::as_i64).and_then(|n| n.try_into().ok()).filter(|n| *n > 0);
         let sort = rules.get("sort").and_then(Value::as_str).map(str::to_owned);
         let known = |k: &str| k == key || (k == "sort" && sort.is_some()) || (k == "limit" && limit.is_some());
         let extra = rules.iter().filter(|(k, _)| !known(k)).map(|(k, v)| (k.clone(), v.clone())).collect();
@@ -453,6 +503,18 @@ impl Criteria {
     pub fn set_limit(&mut self, limit: Option<i32>) {
         self.limit = limit;
         self.extra.shift_remove("limit");
+        self.extra.shift_remove("limitPercent");
+    }
+
+    /// At most this share of what matches, in percent. It's in `extra`, and `limit` wins over it.
+    pub fn percent(&self) -> Option<i32> {
+        let percent = self.extra.get("limitPercent").filter(|_| self.limit.is_none())?;
+        percent.as_i64()?.try_into().ok()
+    }
+
+    pub fn set_percent(&mut self, percent: Option<i32>) {
+        self.set_limit(None);
+        self.extra.extend(percent.map(|n| ("limitPercent".into(), json!(n))));
     }
 
     /// Why they can't be saved. What was wrong with them already, as `before`, is nobody's to put right here.
@@ -462,6 +524,11 @@ impl Criteria {
         }
         if self.limit.is_some_and(|n| n <= 0) && before.is_none_or(|b| b.limit != self.limit) {
             return Some(Problem::BadLimit);
+        }
+        if self.percent().is_some_and(|n| !(1..=100).contains(&n))
+            && before.is_none_or(|b| b.percent() != self.percent())
+        {
+            return Some(Problem::BadPercent);
         }
         let mut there = before.map(|b| b.root.senseless()).unwrap_or_default();
         for (path, rule) in self.root.senseless() {
@@ -632,7 +699,7 @@ mod tests {
     #[test]
     fn unknown_fields_and_tests_are_kept_but_cant_be_edited() {
         let odd = read(
-            r#"{"all": [{"contains": {"lossysource": ""}}, {"isMissing": {"genre": true}}, {"is": {"title": 5}}, {"gt": {"title": "a"}}, [1, 2]]}"#,
+            r#"{"all": [{"contains": {"lossysource": ""}}, {"isMissing": {"title": true}}, {"is": {"title": 5}}, {"gt": {"title": "a"}}, [1, 2]]}"#,
         );
         assert!(odd.root.rules().iter().all(|r| r.read().is_none()));
         assert_eq!(odd.root.rules().len(), 4);
@@ -709,6 +776,40 @@ mod tests {
     }
 
     #[test]
+    fn missing_is_asked_only_of_what_can_be() {
+        let rule = |text: &str| Node::of(&serde_json::from_str(text).expect("json"));
+        for (text, there) in [
+            (r#"{"isMissing": {"genre": true}}"#, true),
+            (r#"{"isPresent": {"bpm": "true"}}"#, true),
+            (r#"{"isMissing": {"genre": false}}"#, false),
+            (r#"{"isMissing": {"year": true}}"#, false),
+        ] {
+            let Node::Rule(r) = rule(text) else { panic!("{text}") };
+            assert_eq!(r.read().is_some(), there, "{text}");
+        }
+        assert_eq!(Field::ALL.iter().filter(|f| f.tests().any(|t| t == Test::IsMissing)).count(), 13);
+        let was = Rule { test: "is".into(), field: "genre".into(), value: json!("Rock") };
+        assert_eq!(was.with_test(Test::IsMissing, Date::ZERO).value, json!(true));
+    }
+
+    #[test]
+    fn a_limit_is_songs_or_a_share_of_them() {
+        let mut c = read(r#"{"all": [{"is": {"loved": true}}], "limitPercent": 10, "offset": 3}"#);
+        assert_eq!((c.limit, c.percent()), (None, Some(10)));
+        c.set_limit(Some(50));
+        assert_eq!(c.write(), obj(r#"{"all": [{"is": {"loved": true}}], "limit": 50, "offset": 3}"#));
+        c.set_percent(Some(25));
+        assert_eq!(c.write(), obj(r#"{"all": [{"is": {"loved": true}}], "limitPercent": 25, "offset": 3}"#));
+        assert_eq!(c.problem(None), None);
+        for n in [0, 101] {
+            c.set_percent(Some(n));
+            assert_eq!(c.problem(None), Some(Problem::BadPercent));
+        }
+        c.set_percent(None);
+        assert_eq!(c.write(), obj(r#"{"all": [{"is": {"loved": true}}], "offset": 3}"#));
+    }
+
+    #[test]
     fn numbers_as_typed() {
         for (text, n) in
             [("1,5", 1.5), (" 2000 ", 2000.0), ("-3", -3.0), ("0.125", 0.125), (".5", 0.5), ("1.2345", 1.2345)]
@@ -723,7 +824,7 @@ mod tests {
 
     #[test]
     fn every_field_has_tests() {
-        assert_eq!(Field::ALL.len(), 30);
+        assert_eq!(Field::ALL.len(), 41);
         assert!(Field::ALL.iter().all(|f| f.tests().count() > 0));
     }
 }

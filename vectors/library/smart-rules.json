@@ -1,37 +1,103 @@
 {
  "about": "SmartRules: a smart playlist's rules, read and written back. `json` and `back` are text, as it's compared: numbers must keep their spelling (1.50, 1e3), so Rust's parser needs arbitrary precision. The order of keys doesn't matter; `back` has Android's.",
  "from": ["data/SmartRules.kt"],
- "commit": "3714b632",
+ "commit": "d0ae3345",
  "fields": [
   {"key": "title", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "artist", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "albumartist", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "album", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "genre", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {
+   "key": "artist",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {
+   "key": "albumartist",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {
+   "key": "album",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {
+   "key": "genre",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
   {"key": "year", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
   {"key": "originalyear", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
   {"key": "releasedate", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
   {"key": "dateadded", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
+  {"key": "datemodified", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
   {"key": "lastplayed", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
   {"key": "playcount", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
   {"key": "loved", "type": "BOOL", "ops": ["is", "isNot"], "sortable": true},
   {"key": "dateloved", "type": "DATE", "ops": ["is", "isNot", "before", "after", "inTheLast", "notInTheLast", "inTheRange"], "sortable": true},
   {"key": "rating", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "albumrating", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "albumloved", "type": "BOOL", "ops": ["is", "isNot"], "sortable": true},
+  {"key": "albumplaycount", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "artistrating", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "artistloved", "type": "BOOL", "ops": ["is", "isNot"], "sortable": true},
+  {"key": "artistplaycount", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
   {"key": "id", "type": "PLAYLIST", "ops": ["inPlaylist", "notInPlaylist"], "sortable": false},
   {"key": "duration", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
   {"key": "tracknumber", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
   {"key": "discnumber", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
   {"key": "compilation", "type": "BOOL", "ops": ["is", "isNot"], "sortable": true},
-  {"key": "releasetype", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "recordlabel", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "composer", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "mood", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "bpm", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
-  {"key": "comment", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
-  {"key": "lyrics", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {
+   "key": "releasetype",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {
+   "key": "recordlabel",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {
+   "key": "composer",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {
+   "key": "mood",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {
+   "key": "language",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {"key": "bpm", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange", "isMissing", "isPresent"], "sortable": true},
+  {
+   "key": "comment",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
+  {
+   "key": "lyrics",
+   "type": "TEXT",
+   "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith", "isMissing", "isPresent"],
+   "sortable": true
+  },
   {"key": "hascoverart", "type": "BOOL", "ops": ["is", "isNot"], "sortable": true},
   {"key": "filetype", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
+  {"key": "codec", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true},
   {"key": "bitrate", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "samplerate", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange"], "sortable": true},
+  {"key": "bitdepth", "type": "NUMBER", "ops": ["is", "isNot", "gt", "lt", "inTheRange", "isMissing", "isPresent"], "sortable": true},
   {"key": "filepath", "type": "TEXT", "ops": ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"], "sortable": true}
  ],
  "ops": [
@@ -49,7 +115,9 @@
   {"key": "notInTheLast", "shape": "DAYS"},
   {"key": "inTheRange", "shape": "RANGE"},
   {"key": "inPlaylist", "shape": "ONE"},
-  {"key": "notInPlaylist", "shape": "ONE"}
+  {"key": "notInPlaylist", "shape": "ONE"},
+  {"key": "isMissing", "shape": "NONE"},
+  {"key": "isPresent", "shape": "NONE"}
  ],
  "tree": {"all": [{"is": {"title": "a"}}, {"any": [{"is": {"title": "b"}}, {"is": {"title": "c"}}]}]},
  "cases": [
@@ -257,7 +325,7 @@
    "fn": "parse",
    "name": "keys we don't know",
    "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"order\":\"desc\",\"offset\":10,\"limitPercent\":5,\"new\":{\"a\":[1,2]},\"sort\":\"title\"}",
-   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"sort\":\"title\",\"order\":\"desc\",\"offset\":10,\"limitPercent\":5,\"new\":{\"a\":[1,2]}}",
+   "back": "{\"order\":\"desc\",\"offset\":10,\"limitPercent\":5,\"new\":{\"a\":[1,2]},\"all\":[{\"is\":{\"title\":\"x\"}}],\"sort\":\"title\"}",
    "any": false,
    "sort": "title",
    "limit": null,
@@ -270,7 +338,7 @@
    "fn": "parse",
    "name": "spelling of numbers",
    "json": "{\"all\":[{\"gt\":{\"year\":1.50}},{\"gt\":{\"year\":1e3}},{\"lt\":{\"playcount\":123456789012345678901234567890}},{\"is\":{\"rating\":-0}},{\"is\":{\"bpm\":120.0}}],\"offset\":1.10}",
-   "back": "{\"all\":[{\"gt\":{\"year\":1.50}},{\"gt\":{\"year\":1e3}},{\"lt\":{\"playcount\":123456789012345678901234567890}},{\"is\":{\"rating\":-0}},{\"is\":{\"bpm\":120.0}}],\"offset\":1.10}",
+   "back": "{\"offset\":1.10,\"all\":[{\"gt\":{\"year\":1.50}},{\"gt\":{\"year\":1e3}},{\"lt\":{\"playcount\":123456789012345678901234567890}},{\"is\":{\"rating\":-0}},{\"is\":{\"bpm\":120.0}}]}",
    "any": false,
    "sort": null,
    "limit": null,
@@ -337,7 +405,7 @@
    "fn": "parse",
    "name": "a limit that isn't a whole number",
    "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":10.5}",
-   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":10.5}",
+   "back": "{\"limit\":10.5,\"all\":[{\"is\":{\"title\":\"x\"}}]}",
    "any": false,
    "sort": null,
    "limit": null,
@@ -350,7 +418,7 @@
    "fn": "parse",
    "name": "a limit in quotes",
    "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":\"10\"}",
-   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":\"10\"}",
+   "back": "{\"limit\":\"10\",\"all\":[{\"is\":{\"title\":\"x\"}}]}",
    "any": false,
    "sort": null,
    "limit": null,
@@ -363,7 +431,7 @@
    "fn": "parse",
    "name": "a sort that isn't text",
    "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"sort\":5}",
-   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"sort\":5}",
+   "back": "{\"sort\":5,\"all\":[{\"is\":{\"title\":\"x\"}}]}",
    "any": false,
    "sort": null,
    "limit": null,
@@ -406,15 +474,46 @@
   },
   {
    "fn": "parse",
-   "name": "a limit of nought",
-   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":0}",
-   "back": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":0}",
+   "name": "missing or there",
+   "json": "{\"all\":[{\"isMissing\":{\"genre\":true}},{\"isPresent\":{\"bpm\":\"true\"}},{\"isMissing\":{\"genre\":false}},{\"isMissing\":{\"year\":true}}]}",
+   "back": "{\"all\":[{\"isMissing\":{\"genre\":true}},{\"isPresent\":{\"bpm\":\"true\"}},{\"isMissing\":{\"genre\":false}},{\"isMissing\":{\"year\":true}}]}",
    "any": false,
    "sort": null,
-   "limit": 0,
+   "limit": null,
    "extra": [],
+   "ruleCount": 4,
+   "problem": null,
+   "rows": [
+    {"path": [0], "is": "rule", "field": "genre", "op": "isMissing", "understood": true, "value": {"is": "Bool", "yes": true}},
+    {"path": [1], "is": "rule", "field": "bpm", "op": "isPresent", "understood": true, "value": {"is": "Bool", "yes": true}},
+    {"path": [2], "is": "rule", "field": "genre", "op": "isMissing", "understood": false, "value": null},
+    {"path": [3], "is": "rule", "field": "year", "op": "isMissing", "understood": false, "value": {"is": "Bool", "yes": true}}
+   ]
+  },
+  {
+   "fn": "parse",
+   "name": "a share of more than all",
+   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limitPercent\":101}",
+   "back": "{\"limitPercent\":101,\"all\":[{\"is\":{\"title\":\"x\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": ["limitPercent"],
    "ruleCount": 1,
-   "problem": "BAD_LIMIT",
+   "problem": "BAD_PERCENT",
+   "rows": [{"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "x"}}]
+  },
+  {
+   "fn": "parse",
+   "name": "a limit of nought",
+   "json": "{\"all\":[{\"is\":{\"title\":\"x\"}}],\"limit\":0}",
+   "back": "{\"limit\":0,\"all\":[{\"is\":{\"title\":\"x\"}}]}",
+   "any": false,
+   "sort": null,
+   "limit": null,
+   "extra": ["limit"],
+   "ruleCount": 1,
+   "problem": null,
    "rows": [{"path": [0], "is": "rule", "field": "title", "op": "is", "understood": true, "value": {"is": "Text", "text": "x"}}]
   },
   {"fn": "sortKeys", "sort": "title", "order": null, "out": [{"field": "title", "descending": false}], "written": "{\"all\":[],\"sort\":\"+title\"}"},

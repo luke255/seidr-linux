@@ -119,6 +119,8 @@ class LibraryRecorder : Recorder() {
             "text to keep" to """{"all":[{"is":{"title":"Ça \"ira\" \/ \u266a \n"}}]}""",
             "a limit that isn't a whole number" to """{"all":[{"is":{"title":"x"}}],"limit":10.5}""", "a limit in quotes" to """{"all":[{"is":{"title":"x"}}],"limit":"10"}""", "a sort that isn't text" to """{"all":[{"is":{"title":"x"}}],"sort":5}""",
             "both all and any" to """{"all":[],"any":[]}""", "neither" to """{"sort":"title"}""", "all isn't a list" to """{"all":{"is":{"title":"x"}}}""", "nothing in it" to """{"all":[]}""", "a group with nothing in it" to """{"all":[{"is":{"title":"x"}},{"any":[]}]}""",
+            "missing or there" to """{"all":[{"isMissing":{"genre":true}},{"isPresent":{"bpm":"true"}},{"isMissing":{"genre":false}},{"isMissing":{"year":true}}]}""",
+            "a share of more than all" to """{"all":[{"is":{"title":"x"}}],"limitPercent":101}""",
             "a limit of nought" to """{"all":[{"is":{"title":"x"}}],"limit":0}""",
         )) {
             val c = SmartRules.parse(parse(t) as JsonObject)

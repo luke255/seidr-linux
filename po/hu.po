@@ -3888,6 +3888,11 @@ msgid "No limit"
 msgstr "Nincs korlát"
 
 #: android/strings_smart.xml
+msgctxt "smart_limit_percent"
+msgid "Percentage"
+msgstr "Százalék"
+
+#: android/strings_smart.xml
 msgctxt "smart_rule_title"
 msgid "Rule"
 msgstr "Szabály"
@@ -4023,6 +4028,11 @@ msgstr "Minden csoportban legalább egy szabálynak lennie kell."
 msgctxt "smart_problem_limit"
 msgid "The limit must be at least 1."
 msgstr "A korlát legalább 1 legyen."
+
+#: android/strings_smart.xml
+msgctxt "smart_problem_percent"
+msgid "The percentage must be from 1 to 100."
+msgstr "A százalék 1 és 100 között lehet."
 
 #: android/strings_smart.xml
 msgctxt "smart_problem_value"
@@ -4211,6 +4221,61 @@ msgid "File path"
 msgstr "Fájl elérési útja"
 
 #: android/strings_smart.xml
+msgctxt "smart_field_album_rating"
+msgid "Album rating"
+msgstr "Album értékelése"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_starred"
+msgid "Album starred"
+msgstr "Csillagozott album"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_album_play_count"
+msgid "Album play count"
+msgstr "Album lejátszásainak száma"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_rating"
+msgid "Artist rating"
+msgstr "Előadó értékelése"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_starred"
+msgid "Artist starred"
+msgstr "Csillagozott előadó"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_artist_play_count"
+msgid "Artist play count"
+msgstr "Előadó lejátszásainak száma"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_date_modified"
+msgid "Date modified"
+msgstr "Módosítás dátuma"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_codec"
+msgid "Codec"
+msgstr "Kodek"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_sample_rate"
+msgid "Sample rate (Hz)"
+msgstr "Mintavételi frekvencia (Hz)"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_bit_depth"
+msgid "Bit depth"
+msgstr "Bitmélység"
+
+#: android/strings_smart.xml
+msgctxt "smart_field_language"
+msgid "Language"
+msgstr "Nyelv"
+
+#: android/strings_smart.xml
 msgctxt "smart_op_is"
 msgid "is"
 msgstr "értéke"
@@ -4284,6 +4349,16 @@ msgstr "benne van:"
 msgctxt "smart_op_not_in_playlist"
 msgid "isn't in"
 msgstr "nincs benne:"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_missing"
+msgid "is missing"
+msgstr "hiányzik"
+
+#: android/strings_smart.xml
+msgctxt "smart_op_is_present"
+msgid "is present"
+msgstr "meg van adva"
 
 #. The Wrapped! story: a year in numbers (docs/wrapped-playlists.md has what it is). "Wrapped!" itself is never translated.
 #. Button-like label on Home's card: opens the story

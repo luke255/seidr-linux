@@ -2,7 +2,7 @@
 
 use gtk::glib;
 use jiff::civil::Date;
-use seidr_core::smart::{Field, FieldType, Given, Group, Node, RANDOM, Rule, Test, number_text};
+use seidr_core::smart::{Field, FieldType, Given, Group, Node, RANDOM, Rule, Shape, Test, number_text};
 use seidr_i18n::tr;
 
 use crate::browse::line;
@@ -38,6 +38,17 @@ pub fn field(f: Field) -> &'static str {
         Field::Bpm => tr!(smart_field_bpm),
         Field::Comment => tr!(smart_field_comment),
         Field::Lyrics => tr!(smart_field_lyrics),
+        Field::AlbumRating => tr!(smart_field_album_rating),
+        Field::AlbumStarred => tr!(smart_field_album_starred),
+        Field::AlbumPlayCount => tr!(smart_field_album_play_count),
+        Field::ArtistRating => tr!(smart_field_artist_rating),
+        Field::ArtistStarred => tr!(smart_field_artist_starred),
+        Field::ArtistPlayCount => tr!(smart_field_artist_play_count),
+        Field::DateModified => tr!(smart_field_date_modified),
+        Field::Codec => tr!(smart_field_codec),
+        Field::SampleRate => tr!(smart_field_sample_rate),
+        Field::BitDepth => tr!(smart_field_bit_depth),
+        Field::Language => tr!(smart_field_language),
         Field::HasCoverArt => tr!(smart_field_has_cover_art),
         Field::FileType => tr!(smart_field_file_type),
         Field::Bitrate => tr!(smart_field_bitrate),
@@ -62,6 +73,8 @@ pub fn test(t: Test) -> &'static str {
         Test::InTheRange => tr!(smart_op_in_the_range),
         Test::InPlaylist => tr!(smart_op_in_playlist),
         Test::NotInPlaylist => tr!(smart_op_not_in_playlist),
+        Test::IsMissing => tr!(smart_op_is_missing),
+        Test::IsPresent => tr!(smart_op_is_present),
     }
 }
 
@@ -103,7 +116,11 @@ fn value(v: &Given, names: &Names) -> String {
 /// A rule's field, and its test and value. None for one that can't be read.
 pub fn rule(r: &Rule, names: &Names) -> Option<(&'static str, String)> {
     let (f, t, v) = r.read()?;
-    Some((field(f), format!("{} {}", test(t), value(&v, names))))
+    let said = match t.shape() {
+        Shape::Nothing => test(t).to_owned(),
+        _ => format!("{} {}", test(t), value(&v, names)),
+    };
+    Some((field(f), said))
 }
 
 /// One that can't be read, as it's written.
@@ -138,14 +155,14 @@ mod tests {
     fn what_rules_say() {
         let rules = json!({"all": [{"inTheRange": {"year": [2000, 2009]}}, {"any": [{"is": {"loved": true}},
             {"inTheLast": {"dateadded": "7"}}, {"inPlaylist": {"id": "p"}}, {"notInPlaylist": {"id": "q"}}]},
-            {"contains": {"lossysource": ""}}, {"contains": {"title": "Intro"}}, [1]]});
+            {"contains": {"lossysource": ""}}, {"contains": {"title": "Intro"}}, {"isMissing": {"genre": true}}, [1]]});
         let c = Criteria::parse(rules.as_object().expect("an object")).expect("rules");
         let names = vec![("p".to_owned(), "Mix".to_owned())];
         let said = seidr_i18n::in_language("en", || summary(&c.root, &names));
         assert_eq!(
             said,
             "Year is between 2000 – 2009 · Loved is Yes · Date added is in the last 7 days · Playlist is in Mix · \
-             Playlist isn't in A playlist you can't see · lossysource contains \"\" · Title contains “Intro” · [1]"
+             Playlist isn't in A playlist you can't see · lossysource contains \"\" · Title contains “Intro” · Genre is missing · [1]"
         );
         let sorts = seidr_i18n::in_language("en", || ["artists", "RANDOM", "year", "size", "id"].map(sort));
         assert_eq!(sorts, ["Artist", "Random", "Year", "size", "id"]);

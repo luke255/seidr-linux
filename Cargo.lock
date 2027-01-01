@@ -2816,7 +2816,7 @@ dependencies = [
 
 [[package]]
 name = "seidr"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "glib-build-tools",
  "gtk4",
@@ -2833,7 +2833,7 @@ dependencies = [
 
 [[package]]
 name = "seidr-core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "aes-gcm",
  "base64",
@@ -2855,7 +2855,7 @@ dependencies = [
 
 [[package]]
 name = "seidr-engine"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "ashpd",
  "base64",
@@ -2896,7 +2896,7 @@ dependencies = [
 
 [[package]]
 name = "seidr-i18n"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "icu_collator",
  "icu_decimal",
@@ -2907,7 +2907,7 @@ dependencies = [
 
 [[package]]
 name = "seidr-visualiser"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "glow",
  "image",
@@ -3928,7 +3928,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "seidr-core",
 ]

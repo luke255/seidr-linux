@@ -78,3 +78,18 @@ accounts_kids_and_guests	skip	Gone from Android when the sections were rearrange
 settings_playback_downloads	skip	Gone from Android when the sections were rearranged in both apps
 settings_reporting	skip	Gone from Android when the sections were rearranged in both apps
 settings_vis_item_hint	skip	Gone from Android when the sections were rearranged in both apps
+smart_field_album_rating	use	The rules editor, added to both apps after the list was made
+smart_field_album_starred	use	The rules editor, added to both apps after the list was made
+smart_field_album_play_count	use	The rules editor, added to both apps after the list was made
+smart_field_artist_rating	use	The rules editor, added to both apps after the list was made
+smart_field_artist_starred	use	The rules editor, added to both apps after the list was made
+smart_field_artist_play_count	use	The rules editor, added to both apps after the list was made
+smart_field_date_modified	use	The rules editor, added to both apps after the list was made
+smart_field_codec	use	The rules editor, added to both apps after the list was made
+smart_field_sample_rate	use	The rules editor, added to both apps after the list was made
+smart_field_bit_depth	use	The rules editor, added to both apps after the list was made
+smart_field_language	use	The rules editor, added to both apps after the list was made
+smart_op_is_missing	use	The rules editor, added to both apps after the list was made
+smart_op_is_present	use	The rules editor, added to both apps after the list was made
+smart_limit_percent	use	The rules editor, added to both apps after the list was made
+smart_problem_percent	use	The rules editor, added to both apps after the list was made

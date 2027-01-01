@@ -203,6 +203,7 @@ impl Editing {
         let now = Test::of(&rule.test).and_then(|t| Given::read(field.kind(), t, &rule.value));
         let kind = field.kind();
         let (rows, read): (Vec<gtk::Widget>, Read) = match (shape, now) {
+            (Shape::Nothing, _) => (vec![], Box::new(|| Some(Given::Bool(true)))),
             (Shape::Days, now) => {
                 let row = widgets::number_row(f64::from(i32::MAX));
                 row.set_title(tr!(smart_days_label));
